@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { SiteNewPeoplePoint } from '../../../generated/site/types.gen.ts'
+import type { SiteNewPeoplePoint } from '../../../generated/site-orval/models.ts'
 
 type Source = Exclude<keyof SiteNewPeoplePoint, 'date'>
 

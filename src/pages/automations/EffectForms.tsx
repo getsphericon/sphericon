@@ -8,8 +8,8 @@ import { MergeTagMenu } from '../../components/MergeTagMenu.tsx'
 import { RecordOptOutFields } from '../../components/RecordOptOutFields.tsx'
 import { SetFieldFields } from '../../components/SetFieldFields.tsx'
 import { shownError } from '../../forms/fieldState.ts'
-import { SetFieldValueKind } from '../../generated/site/types.gen.ts'
-import { zNotifyStepInput } from '../../generated/site/zod.gen.ts'
+import { NotifyStepInput as zNotifyStepInput } from '../../generated/site-orval/forms.ts'
+import { SetFieldValueKind } from '../../generated/site-orval/models.ts'
 import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { maxItemsOf } from '../../utils/bounds.ts'
@@ -136,7 +136,7 @@ export function SetFieldForm({
       />
       <form.Subscribe selector={(state) => state.values.write}>
         {(write) =>
-          write === SetFieldValueKind.PROPERTY ? (
+          write === SetFieldValueKind.property ? (
             <>
               <form.AppField name="source">
                 {(source) => (

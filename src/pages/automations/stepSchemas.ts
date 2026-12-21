@@ -1,20 +1,20 @@
 import * as z from 'zod'
 
 import {
+  ApplyTagStepInput as zApplyTagStepInput,
+  AutomationHttpHeader as zAutomationHttpHeader,
+  NotifyStepInput as zNotifyStepInput,
+  RemoveTagStepInput as zRemoveTagStepInput,
+  SigningSecret as zSigningSecret,
+  StepPropertySourceInput as zStepPropertySourceInput,
+  StepName as zStepName,
+  WaitStepInput as zWaitStepInput,
+} from '../../generated/site-orval/forms.ts'
+import {
   ChannelStateChannel,
   SendingSourceKind,
   SetFieldValueKind,
-} from '../../generated/site/types.gen.ts'
-import {
-  zApplyTagStepInput,
-  zAutomationHttpHeader,
-  zNotifyStepInput,
-  zRemoveTagStepInput,
-  zSigningSecret,
-  zStepPropertySourceInput,
-  zStepName,
-  zWaitStepInput,
-} from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { i18n } from '../../i18n.ts'
 import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import type { EditedKind, StepDrafts } from './definition.ts'
@@ -98,7 +98,7 @@ export const stepSchemas = {
       if (draft.sourceKind === 'topic' && draft.topicId === '') {
         context.addIssue({ code: 'custom', path: ['topicId'], input: '' })
       }
-      if (!takesNarrowSource[draft.channel] && draft.sourceKind !== SendingSourceKind.EVERYTHING) {
+      if (!takesNarrowSource[draft.channel] && draft.sourceKind !== SendingSourceKind.everything) {
         context.addIssue({
           code: 'custom',
           path: ['sourceKind'],

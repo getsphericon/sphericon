@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import type { SiteAnalyticsRange } from '../../../generated/site/types.gen.ts'
-import { zSiteAnalyticsRange } from '../../../generated/site/zod.gen.ts'
+import { SiteAnalyticsRange as zSiteAnalyticsRange } from '../../../generated/site-orval/forms.ts'
+import type { SiteAnalyticsRange } from '../../../generated/site-orval/models.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 
 interface ReportBoundaryProps {

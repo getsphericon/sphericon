@@ -8,12 +8,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { ConnectionOptionsInput as zConnectionOptionsInput } from '../generated/site-orval/forms.ts'
+import type { ConnectionOptionsPage } from '../generated/site-orval/models.ts'
 import {
   siteConnectionsPreviewSenderOptions,
   siteConnectionsSenderOptions,
-} from '../generated/site/sdk.gen.ts'
-import type { ConnectionOptionsPage } from '../generated/site/types.gen.ts'
-import { zConnectionOptionsInput } from '../generated/site/zod.gen.ts'
+} from '../generated/site-orval/site-connections/site-connections.ts'
 import { optionsOf } from './schemaForm.ts'
 import type { Values } from './schemaForm.ts'
 
@@ -117,19 +117,15 @@ function Options({
       queryFn: async ({ pageParam, signal }): Promise<ConnectionOptionsPage> => {
         const lookup = { dependencies, search: term, pageToken: pageParam }
         if (access) {
-          const { data } = await siteConnectionsPreviewSenderOptions({
-            path: { workspaceId },
-            body: { providerId: access.providerId, authorization: access.authorization, lookup },
-            signal,
-            throwOnError: true,
-          })
+          const data = await siteConnectionsPreviewSenderOptions(
+            workspaceId,
+            { providerId: access.providerId, authorization: access.authorization, lookup },
+            { signal },
+          )
           return data
         }
-        const { data } = await siteConnectionsSenderOptions({
-          path: { workspaceId, connectionId },
-          body: lookup,
+        const data = await siteConnectionsSenderOptions(workspaceId, connectionId, lookup, {
           signal,
-          throwOnError: true,
         })
         return data
       },

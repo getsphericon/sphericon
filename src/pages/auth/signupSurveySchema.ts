@@ -1,13 +1,13 @@
 import type * as z from 'zod'
 
+import { SiteSignupSurveyInput as zSiteSignupSurveyInput } from '../../generated/site-orval/forms.ts'
 import type {
   SignupCompanySize,
   SignupGoal,
   SignupRole,
   SignupSource,
   SiteSignupSurveyInput,
-} from '../../generated/site/types.gen.ts'
-import { zSiteSignupSurveyInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 
 // A question is a field of the input that is not an `…Other` text.
 export type Question = Exclude<keyof SiteSignupSurveyInput, `${string}Other`>

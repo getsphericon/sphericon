@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { zSiteSigninError } from './generated/site/zod.gen.ts'
+import { SiteSigninError as zSiteSigninError } from './generated/site-orval/forms.ts'
 
 // A search param that carries a link the server built: an absolute http(s) URL, anything else
 // (a `javascript:` or `data:` URL, plain text) is dropped so a page never renders it as an href.

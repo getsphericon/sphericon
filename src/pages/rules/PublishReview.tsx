@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
-import type { SiteRuleDraftReview } from '../../generated/site/types.gen.ts'
+import type { SiteRuleDraftReview } from '../../generated/site-orval/models.ts'
 import {
   offersPublication,
   publicationLabel,

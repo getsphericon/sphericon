@@ -1,34 +1,48 @@
 import { useTranslation } from 'react-i18next'
 
 import {
-  siteIntegrationsDeleteMutation,
-  siteIntegrationsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  useSiteIntegrationsDelete,
+  useSiteIntegrationsUpdate,
+} from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 export function useSenderActions(workspaceId: string) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   // A deleted provider is never restored: the person types its name to confirm.
+  const deleteIntegrationMutation = useSiteIntegrationsDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.integrations.deleted)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.integrations.deleteError),
+        ),
+    },
+  })
   const deleteIntegration = useDeleteResource({
-    mutation: siteIntegrationsDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, integrationId: id }),
-    successMessage: t(($) => $.settings.integrations.deleted),
-    errorTitle: t(($) => $.settings.integrations.deleteError),
     consequence: t(($) => $.settings.integrations.deleteConsequence),
+    remove: (id) => deleteIntegrationMutation.mutate({ workspaceId, integrationId: id }),
   })
 
   // Promoting a provider clears the channel's current default on the server; the QueryClient then
   // reads the list again.
-  const update = useResourceMutation({
-    mutation: siteIntegrationsUpdateMutation(),
-    successMessage: t(($) => $.settings.integrations.defaultChanged),
-    errorTitle: t(($) => $.settings.integrations.defaultError),
+  const update = useSiteIntegrationsUpdate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.integrations.defaultChanged)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.integrations.defaultError),
+        ),
+    },
   })
   return {
     deleteIntegration,
     isPending: update.isPending,
     makeDefault: (id: string) =>
-      update.mutate({ path: { workspaceId, integrationId: id }, body: { isDefault: true } }),
+      update.mutate({ workspaceId, integrationId: id, data: { isDefault: true } }),
   }
 }

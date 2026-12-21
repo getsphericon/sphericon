@@ -1,19 +1,26 @@
 import { QueryClient } from '@tanstack/react-query'
 import { createMemoryHistory } from '@tanstack/react-router'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { siteUserGetMeQueryKey } from './generated/site/@tanstack/react-query.gen.ts'
+import { IntegrationChannel as zIntegrationChannel } from './generated/site-orval/forms.ts'
+import { getSiteIntegrationsListMockHandler } from './generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteUserGetMeMockHandler } from './generated/site-orval/site-user/site-user.msw.ts'
 import {
-  handleSiteIntegrationsList,
-  handleSiteUserGetMe,
-  handleSiteWorkspacesList,
-} from './generated/site/msw.gen.ts'
-import { zIntegrationChannel } from './generated/site/zod.gen.ts'
-import { staffMeGetQueryKey } from './generated/staff/@tanstack/react-query.gen.ts'
-import { handleStaffInstanceGetLicense, handleStaffMeGet } from './generated/staff/msw.gen.ts'
-import { StaffLicenseFeature, StaffPermission } from './generated/staff/types.gen.ts'
-import { handleStaffWorkspacesList } from './generated/staffee/msw.gen.ts'
+  getSiteUserGetMeQueryKey,
+  getSiteUserGetMeUrl,
+} from './generated/site-orval/site-user/site-user.ts'
+import { getSiteWorkspacesListMockHandler } from './generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesListUrl } from './generated/site-orval/site-workspaces/site-workspaces.ts'
+import { StaffLicenseFeature, StaffPermission } from './generated/staff-orval/models.ts'
+import { getStaffMeGetMockHandler } from './generated/staff-orval/staff-member/staff-member.msw.ts'
+import {
+  getStaffMeGetUrl,
+  getStaffMeGetQueryKey,
+} from './generated/staff-orval/staff-member/staff-member.ts'
+import { getStaffInstanceGetLicenseMockHandler } from './generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
+import { getStaffInstanceGetLicenseUrl } from './generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+import { getStaffWorkspacesListMockHandler } from './generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.msw.ts'
 import { createAppRouter } from './router.ts'
 import { Route as consoleWorkspacesRoute } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { Route as consoleHomeRoute } from './routes/console/_authed/index.tsx'
@@ -64,12 +71,14 @@ const workspace = (workspaceId: string) =>
 function serveWorkspaces(ids: string[] | 'unauthorized') {
   if (ids === 'unauthorized') {
     worker.use(
-      handleSiteUserGetMe(() => siteRefusal(401, { fields: {}, form: 'unauthorized' })),
-      handleSiteWorkspacesList(() => siteRefusal(401, { fields: {}, form: 'unauthorized' })),
+      http.get(getSiteUserGetMeUrl(), () => siteRefusal(401, { fields: {}, form: 'unauthorized' })),
+      http.get(getSiteWorkspacesListUrl(), () =>
+        siteRefusal(401, { fields: {}, form: 'unauthorized' }),
+      ),
     )
     return
   }
-  worker.use(handleSiteWorkspacesList({ body: ids.map((workspaceId) => workspace(workspaceId)) }))
+  worker.use(getSiteWorkspacesListMockHandler(ids.map((workspaceId) => workspace(workspaceId))))
 }
 
 test('the check-email route sends a signed-in user to their workspace', async () => {
@@ -108,7 +117,7 @@ test('the index route sends an unauthorized user to login', async () => {
 
 test('a protected route preserves the return path when an expired Site session has no error body', async () => {
   const router = newRouter()
-  worker.use(handleSiteUserGetMe(() => new HttpResponse(null, { status: 401 })))
+  worker.use(http.get(getSiteUserGetMeUrl(), () => new HttpResponse(null, { status: 401 })))
 
   await router.navigate({ to: workspaceRoute.to, params: { workspaceId: '1' } })
 
@@ -137,8 +146,8 @@ test('an unknown workspace workspaceId with no workspaces goes to the create scr
 test('the console sends a visitor without a staff member session to the console login', async () => {
   const router = newRouter()
   worker.use(
-    handleStaffMeGet(() => staffProblem(401, { detail: 'unauthorized' })),
-    handleStaffInstanceGetLicense(() => staffProblem(401, { detail: 'unauthorized' })),
+    http.get(getStaffMeGetUrl(), () => staffProblem(401, { detail: 'unauthorized' })),
+    http.get(getStaffInstanceGetLicenseUrl(), () => staffProblem(401, { detail: 'unauthorized' })),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
@@ -149,8 +158,8 @@ test('the console sends a visitor without a staff member session to the console 
 test('the console leads to the login on an Instance without the Staff sign-in, whose surface is a 404', async () => {
   const router = newRouter()
   worker.use(
-    handleStaffMeGet(() => staffProblem(404, { detail: 'not found' })),
-    handleStaffInstanceGetLicense(() => staffProblem(404, { detail: 'not found' })),
+    http.get(getStaffMeGetUrl(), () => staffProblem(404, { detail: 'not found' })),
+    http.get(getStaffInstanceGetLicenseUrl(), () => staffProblem(404, { detail: 'not found' })),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
@@ -160,7 +169,7 @@ test('the console leads to the login on an Instance without the Staff sign-in, w
 
 // The License with its features in effect.
 const instanceWith = (...features: StaffLicenseFeature[]) =>
-  handleStaffInstanceGetLicense({ body: staffLicense({ features }) })
+  getStaffInstanceGetLicenseMockHandler(staffLicense({ features }))
 
 test('the console opens for a signed-in staff member without the staff feature', async () => {
   const router = newRouter()
@@ -173,7 +182,7 @@ test('the console opens for a signed-in staff member without the staff feature',
 
 test('the console sends an Enterprise section of an Instance without the staff feature to the console home', async () => {
   const router = newRouter()
-  worker.use(signedInStaff(), instanceWith(StaffLicenseFeature.AUDIT))
+  worker.use(signedInStaff(), instanceWith(StaffLicenseFeature.audit))
 
   await router.navigate({ to: consoleWorkspacesRoute.to })
 
@@ -184,8 +193,8 @@ test('the console opens an Enterprise section of an Instance with the staff feat
   const router = newRouter()
   worker.use(
     signedInStaff(),
-    instanceWith(StaffLicenseFeature.STAFF),
-    handleStaffWorkspacesList({ body: page([]) }),
+    instanceWith(StaffLicenseFeature.staff),
+    getStaffWorkspacesListMockHandler(page([])),
   )
 
   await router.navigate({ to: consoleWorkspacesRoute.to })
@@ -195,7 +204,7 @@ test('the console opens an Enterprise section of an Instance with the staff feat
 
 test('a Staff member without the section permission cannot open the Enterprise section of a licensed Instance', async () => {
   const router = newRouter()
-  worker.use(signedInStaff([]), instanceWith(StaffLicenseFeature.STAFF))
+  worker.use(signedInStaff([]), instanceWith(StaffLicenseFeature.staff))
 
   await router.navigate({ to: consoleHomeRoute.to })
   expect(router.state.location.pathname).toBe('/console')
@@ -207,9 +216,9 @@ test('a Staff member without the section permission cannot open the Enterprise s
 test('a Staff member without the Instance settings read grant opens the Enterprise section they may use', async () => {
   const router = newRouter()
   worker.use(
-    signedInStaff([StaffPermission.WORKSPACES_READ]),
-    instanceWith(StaffLicenseFeature.STAFF),
-    handleStaffWorkspacesList({ body: page([]) }),
+    signedInStaff([StaffPermission.workspacesread]),
+    instanceWith(StaffLicenseFeature.staff),
+    getStaffWorkspacesListMockHandler(page([])),
   )
 
   await router.navigate({ to: consoleWorkspacesRoute.to })
@@ -221,8 +230,8 @@ test('a console of an Instance with the staff feature opens on the Workspaces, a
   const router = newRouter()
   worker.use(
     signedInStaff(),
-    instanceWith(StaffLicenseFeature.STAFF),
-    handleStaffWorkspacesList({ body: page([]) }),
+    instanceWith(StaffLicenseFeature.staff),
+    getStaffWorkspacesListMockHandler(page([])),
   )
 
   await router.navigate({ to: consoleHomeRoute.to })
@@ -235,13 +244,13 @@ test('the console reads the Staff profile and the License together', async () =>
   const started: string[] = []
   const profile = requestGate()
   worker.use(
-    handleStaffMeGet(async () => {
+    http.get(getStaffMeGetUrl(), async () => {
       started.push('profile')
       await profile.hold()
       started.push('profile answered')
       return HttpResponse.json(staffMe())
     }),
-    handleStaffInstanceGetLicense(() => {
+    http.get(getStaffInstanceGetLicenseUrl(), () => {
       started.push('license')
       profile.release()
       return HttpResponse.json({ features: [] })
@@ -290,28 +299,28 @@ test('a refused Staff session clears Staff data while retaining the signed-in Si
   const { queryClient } = router.options.context
   serveWorkspaces(['1'])
   worker.use(
-    handleSiteUserGetMe({ body: user(false) }, { baseUrl: '/site' }),
-    handleStaffMeGet({ body: staffMe() }, { baseUrl: '/staff' }),
+    getSiteUserGetMeMockHandler(user(false)),
+    getStaffMeGetMockHandler(staffMe()),
     instanceWith(),
   )
   await router.navigate({ to: indexRoute.to })
-  const siteUser = queryClient.getQueryData(siteUserGetMeQueryKey())
+  const siteUser = queryClient.getQueryData(getSiteUserGetMeQueryKey())
   expect(siteUser).toMatchObject({ emailVerified: true })
 
   await router.navigate({ to: consoleHomeRoute.to })
-  expect(queryClient.getQueryData(staffMeGetQueryKey())).toBeDefined()
-  worker.use(handleStaffMeGet(() => staffProblem(401), { baseUrl: '/staff' }))
+  expect(queryClient.getQueryData(getStaffMeGetQueryKey())).toBeDefined()
+  worker.use(http.get(getStaffMeGetUrl(), () => staffProblem(401)))
   await router.invalidate()
 
   expect(router.state.location.pathname).toBe(consoleLoginRoute.fullPath)
-  expect(queryClient.getQueryData(staffMeGetQueryKey())).toBeUndefined()
-  expect(queryClient.getQueryData(siteUserGetMeQueryKey())).toEqual(siteUser)
+  expect(queryClient.getQueryData(getStaffMeGetQueryKey())).toBeUndefined()
+  expect(queryClient.getQueryData(getSiteUserGetMeQueryKey())).toEqual(siteUser)
 })
 
 test('a user who owes the Sign-up survey is sent to it from the index route', async () => {
   const router = newRouter()
   serveWorkspaces(['1'])
-  worker.use(handleSiteUserGetMe({ body: user(true) }))
+  worker.use(getSiteUserGetMeMockHandler(user(true)))
 
   await router.navigate({ to: indexRoute.to })
 
@@ -321,7 +330,7 @@ test('a user who owes the Sign-up survey is sent to it from the index route', as
 test('a user who does not owe the Sign-up survey is never sent to it', async () => {
   const router = newRouter()
   serveWorkspaces(['1'])
-  worker.use(handleSiteUserGetMe({ body: user(false) }))
+  worker.use(getSiteUserGetMeMockHandler(user(false)))
 
   await router.navigate({ to: signupSurveyRoute.to })
 
@@ -387,7 +396,7 @@ test.each([
 ])('a Workspace with $workspace opens the analytics on $lands', async ({ integrations, lands }) => {
   const router = newRouter()
   serveWorkspaces(['1'])
-  worker.use(handleSiteIntegrationsList({ body: integrations }))
+  worker.use(getSiteIntegrationsListMockHandler(integrations))
 
   await router.navigate({ to: analyticsRoute.to, params: { workspaceId: '1' } })
 

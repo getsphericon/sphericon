@@ -1,6 +1,6 @@
 import { PICTURE_SCHEMES } from '@sphericon/email-editor/addresses'
 
-import { ImageType } from '../generated/site/types.gen.ts'
+import { ImageType } from '../generated/site-orval/models.ts'
 
 // The file picker's types for a picture: those of the image library (the contract's ImageType), as
 // MIME types. The server reads the type from the bytes and refuses any other.

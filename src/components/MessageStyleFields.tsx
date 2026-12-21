@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import { zMessageStyleInput } from '../generated/site/zod.gen.ts'
+import { MessageStyleInput as zMessageStyleInput } from '../generated/site-orval/forms.ts'
 import { boundsOf } from '../utils/bounds.ts'
 import { BLANK_STYLE } from '../utils/messageStyle.ts'
 

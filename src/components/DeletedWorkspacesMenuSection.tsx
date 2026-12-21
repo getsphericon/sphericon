@@ -5,27 +5,35 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import {
-  siteWorkspaceDeletionsListOptions,
-  siteWorkspaceDeletionsRestoreMutation,
-} from '../generated/site/@tanstack/react-query.gen.ts'
+  getSiteWorkspaceDeletionsListQueryOptions,
+  useSiteWorkspaceDeletionsRestore,
+} from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useFormat } from '../hooks/useFormat.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 
 // DeletedWorkspacesMenuSection lists the Workspaces the User owns that are in their
 // deletion window, with the date their data is erased, and restores one (ADR 0043). It
 // renders inside the open menu, so the list is fetched when the menu opens.
 export function DeletedWorkspacesMenuSection() {
+  const actionFeedback = useMutationFeedback()
+
   const { formatDate } = useFormat()
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const deleted = useQuery(siteWorkspaceDeletionsListOptions())
-  const restoreMutation = useResourceMutation({
-    mutation: siteWorkspaceDeletionsRestoreMutation(),
-    successMessage: t(($) => $.userMenu.restored),
-    errorTitle: t(($) => $.userMenu.restoreErrorTitle),
-    onDone: async (restored) =>
-      navigate({ to: overviewRoute.to, params: { workspaceId: restored.id } }),
+  const deleted = useQuery(getSiteWorkspaceDeletionsListQueryOptions())
+  const restoreMutation = useSiteWorkspaceDeletionsRestore({
+    mutation: {
+      onSuccess: async (restored) => {
+        actionFeedback.success(t(($) => $.userMenu.restored))
+        return navigate({ to: overviewRoute.to, params: { workspaceId: restored.id } })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.userMenu.restoreErrorTitle),
+        ),
+    },
   })
 
   const items = deleted.data ?? []
@@ -44,7 +52,7 @@ export function DeletedWorkspacesMenuSection() {
           leftSection={<IconRestore size={16} />}
           aria-label={t(($) => $.userMenu.restore, { name: workspace.name })}
           disabled={restoreMutation.isPending}
-          onClick={() => restoreMutation.mutate({ path: { workspaceId: workspace.id } })}
+          onClick={() => restoreMutation.mutate({ workspaceId: workspace.id })}
         >
           <Group gap="xs" wrap="nowrap">
             <Text size="sm">{workspace.name}</Text>

@@ -1,12 +1,14 @@
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
+import { BroadcastChannel, MailboxProvider } from '../../generated/site-orval/models.ts'
+import { getSiteAttentionGetMockHandler } from '../../generated/site-orval/site-attention/site-attention.msw.ts'
+import { getSiteAttentionGetUrl } from '../../generated/site-orval/site-attention/site-attention.ts'
 import {
-  handleSiteAttentionGet,
-  handleSiteConnectionsCatalog,
-  handleSiteConnectionsList,
-  handleSiteIntegrationsList,
-} from '../../generated/site/msw.gen.ts'
-import { BroadcastChannel, MailboxProvider } from '../../generated/site/types.gen.ts'
+  getSiteConnectionsListMockHandler,
+  getSiteConnectionsCatalogMockHandler,
+} from '../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -31,14 +33,14 @@ const sendingAccount = connection(50, 'smtp', { name: 'Marketing relay' })
 
 function serveSenders(...ids: string[]) {
   worker.use(
-    handleSiteConnectionsList({ body: [sendingAccount] }),
-    handleSiteIntegrationsList({
-      body: ids.map((id) =>
+    getSiteConnectionsListMockHandler([sendingAccount]),
+    getSiteIntegrationsListMockHandler(
+      ids.map((id) =>
         emailIntegration(id, 'Sender', {
           config: genericEmailConfig(sendingAccount.id, 'a@example.com'),
         }),
       ),
-    }),
+    ),
   )
 }
 
@@ -55,7 +57,11 @@ test('nothing open says that nothing needs attention', async () => {
 })
 
 test('a failed read says so, not that nothing needs attention', async () => {
-  worker.use(handleSiteAttentionGet(() => siteRefusal(500)))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteAttentionGetUrl(':workspaceId'), () =>
+      siteRefusal(500),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
@@ -65,31 +71,25 @@ test('a failed read says so, not that nothing needs attention', async () => {
 
 test("the rows keep the read's order, a grouped row where its first item stood", async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
-            testId(1),
-            'mail.acme.com',
-          ),
-          attentionItem(
-            { kind: 'broadcastFailed', severity: 'notice' },
-            testId(2),
-            'Spring launch',
-          ),
-          attentionItem(
-            { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
-            testId(3),
-            'news.acme.com',
-          ),
-          attentionItem(
-            { kind: 'webhookDisabled', severity: 'notice' },
-            testId(4),
-            'https://a.test/x',
-          ),
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
+          testId(1),
+          'mail.acme.com',
+        ),
+        attentionItem({ kind: 'broadcastFailed', severity: 'notice' }, testId(2), 'Spring launch'),
+        attentionItem(
+          { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
+          testId(3),
+          'news.acme.com',
+        ),
+        attentionItem(
+          { kind: 'webhookDisabled', severity: 'notice' },
+          testId(4),
+          'https://a.test/x',
+        ),
+      ],
     }),
   )
 
@@ -121,21 +121,19 @@ test("the rows keep the read's order, a grouped row where its first item stood",
 
 test('a row says its title and detail, and lists the objects of a group', async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'webhookDisabled', severity: 'notice' },
-            testId(1),
-            'https://a.test/x',
-          ),
-          attentionItem(
-            { kind: 'webhookDisabled', severity: 'notice' },
-            testId(2),
-            'https://b.test/y',
-          ),
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'webhookDisabled', severity: 'notice' },
+          testId(1),
+          'https://a.test/x',
+        ),
+        attentionItem(
+          { kind: 'webhookDisabled', severity: 'notice' },
+          testId(2),
+          'https://b.test/y',
+        ),
+      ],
     }),
   )
 
@@ -159,25 +157,23 @@ test('a row says its title and detail, and lists the objects of a group', async 
 
 test('each item says what is wrong and links to where it is fixed', async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'sendingDomainVerificationLost', severity: 'blocked' },
-            testId(6),
-            'lost.acme.com',
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'sendingDomainVerificationLost', severity: 'blocked' },
+          testId(6),
+          'lost.acme.com',
+        ),
+        {
+          ...attentionItem(
+            { kind: 'enrollmentsFailed', severity: 'notice' },
+            testId(100),
+            'Welcome series',
           ),
-          {
-            ...attentionItem(
-              { kind: 'enrollmentsFailed', severity: 'notice' },
-              testId(100),
-              'Welcome series',
-            ),
-            count: 2,
-          },
-          attentionItem({ kind: 'sendCapSpent', severity: 'degraded' }),
-        ],
-      },
+          count: 2,
+        },
+        attentionItem({ kind: 'sendCapSpent', severity: 'degraded' }),
+      ],
     }),
   )
 
@@ -202,16 +198,14 @@ test('each item says what is wrong and links to where it is fixed', async () => 
 test('a refused connection links to the page that saves its credentials', async () => {
   serveSenders(testId(8))
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'connectionProviderRefused', severity: 'blocked' },
-            sendingAccount.id,
-            'Twilio (+15017250604)',
-          ),
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'connectionProviderRefused', severity: 'blocked' },
+          sendingAccount.id,
+          'Twilio (+15017250604)',
+        ),
+      ],
     }),
   )
 
@@ -234,22 +228,20 @@ test('refused connections in one row each link to their own page', async () => {
   const twilio = connection(50, 'smtp', { name: 'Twilio' })
   const news = connection(51, 'smtp', { name: 'News bot' })
   worker.use(
-    handleSiteConnectionsList({ body: [twilio, news] }),
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'connectionProviderRefused', severity: 'blocked' },
-            twilio.id,
-            'Twilio',
-          ),
-          attentionItem(
-            { kind: 'connectionProviderRefused', severity: 'blocked' },
-            news.id,
-            'News bot',
-          ),
-        ],
-      },
+    getSiteConnectionsListMockHandler([twilio, news]),
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'connectionProviderRefused', severity: 'blocked' },
+          twilio.id,
+          'Twilio',
+        ),
+        attentionItem(
+          { kind: 'connectionProviderRefused', severity: 'blocked' },
+          news.id,
+          'News bot',
+        ),
+      ],
     }),
   )
 
@@ -275,16 +267,14 @@ test('refused connections in one row each link to their own page', async () => {
 test('a silent hook describes both causes and links to the inbound settings', async () => {
   serveSenders(testId(1))
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'integrationSilentIngestHook', severity: 'degraded' },
-            testId(1),
-            'Custom SES',
-          ),
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'integrationSilentIngestHook', severity: 'degraded' },
+          testId(1),
+          'Custom SES',
+        ),
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
@@ -309,7 +299,7 @@ const noAdapter = (id: string, name: string) =>
 
 test('an integration without an inbound adapter links to its inbound settings', async () => {
   serveSenders(testId(1))
-  worker.use(handleSiteAttentionGet({ body: { items: [noAdapter(testId(1), 'Custom SES')] } }))
+  worker.use(getSiteAttentionGetMockHandler({ items: [noAdapter(testId(1), 'Custom SES')] }))
 
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
@@ -325,8 +315,8 @@ test('an integration without an inbound adapter links to its inbound settings', 
 test('integrations without an inbound adapter in one row each link to their own inbound settings', async () => {
   serveSenders(testId(1), testId(2))
   worker.use(
-    handleSiteAttentionGet({
-      body: { items: [noAdapter(testId(1), 'Custom SES'), noAdapter(testId(2), 'Main SES')] },
+    getSiteAttentionGetMockHandler({
+      items: [noAdapter(testId(1), 'Custom SES'), noAdapter(testId(2), 'Main SES')],
     }),
   )
 
@@ -347,41 +337,39 @@ test('integrations without an inbound adapter in one row each link to their own 
 
 test('items of one kind are one row that names every object, with one link', async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'webhookDisabled', severity: 'notice' },
-            testId(1),
-            'https://a.test/x',
-          ),
-          attentionItem(
-            { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
-            testId(2),
-            'mail.acme.com',
-          ),
-          attentionItem(
-            { kind: 'webhookDisabled', severity: 'notice' },
-            testId(3),
-            'https://b.test/y',
-          ),
-          attentionItem(
-            { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
-            testId(4),
-            'news.acme.com',
-          ),
-          attentionItem(
-            { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
-            testId(5),
-            'shop.acme.com',
-          ),
-          attentionItem(
-            { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
-            testId(6),
-            'help.acme.com',
-          ),
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'webhookDisabled', severity: 'notice' },
+          testId(1),
+          'https://a.test/x',
+        ),
+        attentionItem(
+          { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
+          testId(2),
+          'mail.acme.com',
+        ),
+        attentionItem(
+          { kind: 'webhookDisabled', severity: 'notice' },
+          testId(3),
+          'https://b.test/y',
+        ),
+        attentionItem(
+          { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
+          testId(4),
+          'news.acme.com',
+        ),
+        attentionItem(
+          { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
+          testId(5),
+          'shop.acme.com',
+        ),
+        attentionItem(
+          { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
+          testId(6),
+          'help.acme.com',
+        ),
+      ],
     }),
   )
 
@@ -414,35 +402,33 @@ test('items of one kind are one row that names every object, with one link', asy
 
 test('grouped broadcasts link each by its name, and differ by what holds them', async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            ...attentionItem(
-              { kind: 'broadcastHeld', severity: 'blocked' },
-              testId(12),
-              'Spring launch',
-            ),
-            holdReason: 'unverified_domain',
-          },
-          {
-            ...attentionItem(
-              { kind: 'broadcastHeld', severity: 'blocked' },
-              testId(13),
-              'Summer launch',
-            ),
-            holdReason: 'unverified_domain',
-          },
-          {
-            ...attentionItem(
-              { kind: 'broadcastHeld', severity: 'blocked' },
-              testId(14),
-              'Autumn launch',
-            ),
-            holdReason: 'no_integration',
-          },
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        {
+          ...attentionItem(
+            { kind: 'broadcastHeld', severity: 'blocked' },
+            testId(12),
+            'Spring launch',
+          ),
+          holdReason: 'unverified_domain',
+        },
+        {
+          ...attentionItem(
+            { kind: 'broadcastHeld', severity: 'blocked' },
+            testId(13),
+            'Summer launch',
+          ),
+          holdReason: 'unverified_domain',
+        },
+        {
+          ...attentionItem(
+            { kind: 'broadcastHeld', severity: 'blocked' },
+            testId(14),
+            'Autumn launch',
+          ),
+          holdReason: 'no_integration',
+        },
+      ],
     }),
   )
 
@@ -488,10 +474,8 @@ test.each(Object.values(BroadcastChannel))(
       subject: { type: 'broadcast', id: testId(3), name: 'Autumn launch', channel } as const,
     }
     worker.use(
-      handleSiteAttentionGet({
-        body: {
-          items: [held(testId(1), 'Spring launch'), held(testId(2), 'Summer launch'), failed],
-        },
+      getSiteAttentionGetMockHandler({
+        items: [held(testId(1), 'Spring launch'), held(testId(2), 'Summer launch'), failed],
       }),
     )
 
@@ -517,19 +501,17 @@ test.each(Object.values(BroadcastChannel))(
 
 test('an automation that cannot send says why and links to it', async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            ...attentionItem(
-              { kind: 'automationCannotSend', severity: 'blocked' },
-              testId(31),
-              'Welcome series',
-            ),
-            holdReason: 'provider_stopped',
-          },
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        {
+          ...attentionItem(
+            { kind: 'automationCannotSend', severity: 'blocked' },
+            testId(31),
+            'Welcome series',
+          ),
+          holdReason: 'provider_stopped',
+        },
+      ],
     }),
   )
 
@@ -568,15 +550,13 @@ test.each([
   'a %s item held for an unverified domain leads to Domains, any other hold keeps its action',
   async ({ kind, name, ownAction, title }) => {
     worker.use(
-      handleSiteAttentionGet({
-        body: {
-          items: [
-            {
-              ...attentionItem({ kind, severity: 'blocked' }, testId(1), name),
-              holdReason: 'unverified_domain',
-            },
-          ],
-        },
+      getSiteAttentionGetMockHandler({
+        items: [
+          {
+            ...attentionItem({ kind, severity: 'blocked' }, testId(1), name),
+            holdReason: 'unverified_domain',
+          },
+        ],
       }),
     )
     const { screen } = await renderWithRouter(<AttentionPage />, mount)
@@ -590,27 +570,25 @@ test.each([
 
 test('grouped items held for an unverified domain name each object and link once to Domains', async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            ...attentionItem(
-              { kind: 'broadcastHeld', severity: 'blocked' },
-              testId(1),
-              'Spring launch',
-            ),
-            holdReason: 'unverified_domain',
-          },
-          {
-            ...attentionItem(
-              { kind: 'broadcastHeld', severity: 'blocked' },
-              testId(2),
-              'Summer launch',
-            ),
-            holdReason: 'unverified_domain',
-          },
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        {
+          ...attentionItem(
+            { kind: 'broadcastHeld', severity: 'blocked' },
+            testId(1),
+            'Spring launch',
+          ),
+          holdReason: 'unverified_domain',
+        },
+        {
+          ...attentionItem(
+            { kind: 'broadcastHeld', severity: 'blocked' },
+            testId(2),
+            'Summer launch',
+          ),
+          holdReason: 'unverified_domain',
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
@@ -625,16 +603,14 @@ test('grouped items held for an unverified domain name each object and link once
 test('a Connection that sent its Provider limit opens its page', async () => {
   serveSenders(testId(1))
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'providerLimitSpent', severity: 'degraded' },
-            sendingAccount.id,
-            'Twilio',
-          ),
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'providerLimitSpent', severity: 'degraded' },
+          sendingAccount.id,
+          'Twilio',
+        ),
+      ],
     }),
   )
 
@@ -663,8 +639,8 @@ const rejection = (provider: MailboxProvider) => ({
 
 test('a provider rejecting a Sending domain says the provider, the domain, the code and the answer, and opens Domains', async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: { items: [rejection('gmail'), rejection('yahoo'), rejection('other')] },
+    getSiteAttentionGetMockHandler({
+      items: [rejection('gmail'), rejection('yahoo'), rejection('other')],
     }),
   )
 
@@ -706,8 +682,8 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
   const quiet = attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(1))
   const explained = { type: 'automation' as const, id: testId(100), name: 'Segment onboarding' }
   worker.use(
-    handleSiteConnectionsCatalog({
-      body: [
+    getSiteConnectionsCatalogMockHandler(
+      [
         { providerId: 'segment', displayName: 'Renamed Segment' },
         { providerId: 'rudderstack', displayName: 'RudderStack' },
       ].map((entry) =>
@@ -723,41 +699,39 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
           setup: 'eventSource',
         }),
       ),
-    }),
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            ...quiet,
-            affectedAutomations: [explained],
-            since: '2026-06-02T10:00:00Z',
-            subject: {
-              type: 'eventSource',
-              id: testId(1),
-              platform: 'segment',
-              inputId: testId(11),
-              inputName: 'Website',
-            },
+    ),
+    getSiteAttentionGetMockHandler({
+      items: [
+        {
+          ...quiet,
+          affectedAutomations: [explained],
+          since: '2026-06-02T10:00:00Z',
+          subject: {
+            type: 'eventSource',
+            id: testId(1),
+            platform: 'segment',
+            inputId: testId(11),
+            inputName: 'Website',
           },
-          {
-            ...quiet,
-            affectedAutomations: [explained],
-            since: '2026-06-03T10:00:00Z',
-            subject: {
-              type: 'eventSource',
-              id: testId(1),
-              platform: 'segment',
-              inputId: testId(12),
-              inputName: 'Backend',
-            },
+        },
+        {
+          ...quiet,
+          affectedAutomations: [explained],
+          since: '2026-06-03T10:00:00Z',
+          subject: {
+            type: 'eventSource',
+            id: testId(1),
+            platform: 'segment',
+            inputId: testId(12),
+            inputName: 'Backend',
           },
-          attentionItem(
-            { kind: 'automationTriggerQuiet', severity: 'degraded' },
-            testId(101),
-            'Mixed-source onboarding',
-          ),
-        ],
-      },
+        },
+        attentionItem(
+          { kind: 'automationTriggerQuiet', severity: 'degraded' },
+          testId(101),
+          'Mixed-source onboarding',
+        ),
+      ],
     }),
   )
 
@@ -796,16 +770,14 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
 
 test('a quiet Event Trigger links to the affected Automation', async () => {
   worker.use(
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          attentionItem(
-            { kind: 'automationTriggerQuiet', severity: 'degraded' },
-            testId(100),
-            'Quiet onboarding',
-          ),
-        ],
-      },
+    getSiteAttentionGetMockHandler({
+      items: [
+        attentionItem(
+          { kind: 'automationTriggerQuiet', severity: 'degraded' },
+          testId(100),
+          'Quiet onboarding',
+        ),
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
@@ -818,18 +790,16 @@ test('a quiet Event Trigger links to the affected Automation', async () => {
 
 test('a quiet Event source links to the Automations whose triggers it explains', async () => {
   worker.use(
-    handleSiteConnectionsCatalog({ body: [] }),
-    handleSiteAttentionGet({
-      body: {
-        items: [
-          {
-            ...attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(1)),
-            affectedAutomations: [
-              { type: 'automation', id: testId(100), name: 'Segment onboarding' },
-            ],
-          },
-        ],
-      },
+    getSiteConnectionsCatalogMockHandler([]),
+    getSiteAttentionGetMockHandler({
+      items: [
+        {
+          ...attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(1)),
+          affectedAutomations: [
+            { type: 'automation', id: testId(100), name: 'Segment onboarding' },
+          ],
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<AttentionPage />, mount)

@@ -1,11 +1,13 @@
+// Package mapping projects classified refusals into Problem Details members.
 package mapping
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -25,8 +27,6 @@ type Members struct {
 	Debug         OptionalDebug
 	UsedBy        []UsedBy
 	Workspaces    []Workspace
-	// Only the external renderer populates this optional member (ADR 0222).
-	ServedVersions []string
 }
 
 // Field records a refused input and its JSON Pointer.
@@ -38,7 +38,7 @@ type Field struct {
 
 // UsedBy identifies a row that blocks a removal.
 type UsedBy struct {
-	Kind  liveuse.Kind
+	Kind  string
 	ID    string
 	Name  string
 	Count OptionalInt32
@@ -79,6 +79,8 @@ func optional[T any](p *T) Optional[T] {
 	return Optional[T]{Value: *p, Set: true}
 }
 
+func entityID(key int64) string { return convert.ID[string](key) }
+
 // ProblemMembers prepares a classified failure for a Problem Details converter.
 func ProblemMembers(f response.Failure) *Members {
 	p := &Members{
@@ -109,7 +111,7 @@ func ProblemMembers(f response.Failure) *Members {
 		p.UsedBy = make([]UsedBy, 0, len(f.UsedBy))
 	}
 	for _, u := range f.UsedBy {
-		by := UsedBy{Kind: u.Kind, ID: entityID(u.ID), Name: u.Name}
+		by := UsedBy{Kind: string(u.Kind), ID: entityID(u.ID), Name: u.Name}
 		if u.Count > 0 {
 			by.Count = optional(new(narrow.Int32(u.Count)))
 		}
@@ -122,4 +124,16 @@ func ProblemMembers(f response.Failure) *Members {
 		p.Workspaces = append(p.Workspaces, Workspace{ID: entityID(ws.ID), Name: ws.Name})
 	}
 	return p
+}
+
+// UsedByKind validates the projection against the destination contract's enum.
+func UsedByKind[T ~string, P interface {
+	*T
+	UnmarshalText([]byte) error
+}](kind string) T {
+	value, ok := convert.ParseEnum[T, P](kind)
+	if !ok {
+		panic(fmt.Sprintf("invalid Problem Details use kind %q", kind))
+	}
+	return value
 }

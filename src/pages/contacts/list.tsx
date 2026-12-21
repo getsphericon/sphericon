@@ -27,14 +27,21 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
-import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
-import { siteContactsListQueryKey } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  ChannelState as zChannelState,
+  ChannelStateChannel as zChannelStateChannel,
+} from '../../generated/site-orval/forms.ts'
 import type {
   ChannelState,
   ChannelStateChannel,
   SiteContactListItem,
-} from '../../generated/site/types.gen.ts'
-import { zChannelState, zChannelStateChannel } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteContactsListQueryKey,
+  getSiteContactsListQueryOptions,
+} from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
+import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
@@ -45,9 +52,9 @@ import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
 import {
   contactsFilterQuery,
-  contactsListQuery,
-  tagSuggestionsQuery,
-} from '../../utils/listQueries.ts'
+  tagSuggestionsParams,
+  contactsListParams,
+} from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { channelStateColors } from './channelConsent.ts'
@@ -62,7 +69,7 @@ import { useContactActions } from './useContactActions.ts'
 function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
   const [opened, setOpened] = useState(false)
   const tags = useQuery({
-    ...tagSuggestionsQuery(workspaceId),
+    ...getSiteTagsListQueryOptions(workspaceId, tagSuggestionsParams()),
     enabled: opened,
   })
   const names = (tags.data?.items ?? []).map((item) => item.name)
@@ -235,7 +242,7 @@ export function ContactsListPage() {
           showImport(undefined)
           if (importView?.kind === 'details') {
             void queryClient.invalidateQueries({
-              queryKey: siteContactsListQueryKey({ path: { workspaceId } }),
+              queryKey: getSiteContactsListQueryKey(workspaceId),
             })
           }
         }}
@@ -261,7 +268,7 @@ export function ContactsListPage() {
       />
       <PagedTable
         onPageChange={(next) => void navigate({ search: withPage(next) })}
-        options={contactsListQuery(workspaceId, search)}
+        options={getSiteContactsListQueryOptions(workspaceId, contactsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}

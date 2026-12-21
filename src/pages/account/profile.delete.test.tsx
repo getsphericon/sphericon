@@ -1,19 +1,21 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteSecondFactorGetStatus,
-  handleSiteUserDeleteMe,
-  handleSiteUserDeletionLinksCreate,
-  handleSiteUserGetMe,
-  handleSiteUserPasswordProofsCreate,
-  handleSiteWorkspaceDeletionsList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   SiteDeletedWorkspaceResource,
   SiteSecondFactorStatus,
   SiteUserResource,
-} from '../../generated/site/types.gen.ts'
+  SitePasswordProofInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteSecondFactorGetStatusUrl } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
+import {
+  getSiteUserGetMeUrl,
+  getSiteUserPasswordProofsCreateUrl,
+  getSiteUserDeleteMeUrl,
+  getSiteUserDeletionLinksCreateUrl,
+} from '../../generated/site-orval/site-user/site-user.ts'
+import { getSiteWorkspaceDeletionsListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
@@ -65,15 +67,19 @@ function serve(
   deleted: SiteDeletedWorkspaceResource[] = [],
 ) {
   worker.use(
-    handleSiteUserGetMe(() => HttpResponse.json(user)),
-    handleSiteSecondFactorGetStatus(() => HttpResponse.json(status(over))),
-    handleSiteWorkspaceDeletionsList(() => HttpResponse.json(deleted)),
-    handleSiteUserPasswordProofsCreate(async ({ request }) => {
-      bodies.push(await request.clone().json())
-      return new Response(null, { status: 204 })
-    }),
+    http.get(getSiteUserGetMeUrl(), () => HttpResponse.json(user)),
+    http.get(getSiteSecondFactorGetStatusUrl(), () => HttpResponse.json(status(over))),
+    http.get(getSiteWorkspaceDeletionsListUrl(), () => HttpResponse.json(deleted)),
+    http.post<PathParams, SitePasswordProofInput>(
+      getSiteUserPasswordProofsCreateUrl(),
+      async ({ request }) => {
+        bodies.push(await request.clone().json())
+        return new Response(null, { status: 204 })
+      },
+    ),
   )
-  return (response: () => Response) => worker.use(handleSiteUserDeleteMe(() => response()))
+  return (response: () => Response) =>
+    worker.use(http.delete(getSiteUserDeleteMeUrl(), () => response()))
 }
 
 const noContent = () => new Response(null, { status: 204 })
@@ -163,7 +169,7 @@ test('a user with no password asks for the mailed link once the typed email is t
   const asked: string[] = []
   serve([], { passwordSet: false })(noContent)
   worker.use(
-    handleSiteUserDeletionLinksCreate(({ request }) => {
+    http.post(getSiteUserDeletionLinksCreateUrl(), ({ request }) => {
       asked.push(request.method)
       return new Response(null, { status: 202 })
     }),

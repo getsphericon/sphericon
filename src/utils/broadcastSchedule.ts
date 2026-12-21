@@ -1,4 +1,4 @@
-import type { BroadcastSchedule, BroadcastSendState } from '../generated/site/types.gen.ts'
+import type { BroadcastSchedule, BroadcastSendState } from '../generated/site-orval/models.ts'
 
 // scheduleStart is the moment a Broadcast's schedule first sends at (ADR 0157): the instant of a
 // moment, and the start of the span of a local time, when it reaches the first time zone.

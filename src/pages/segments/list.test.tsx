@@ -1,11 +1,12 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { getSiteSegmentsListMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import {
-  handleSiteSegmentsArchive,
-  handleSiteSegmentsList,
-  handleSiteSegmentsUnarchive,
-} from '../../generated/site/msw.gen.ts'
+  getSiteSegmentsListUrl,
+  getSiteSegmentsArchiveUrl,
+  getSiteSegmentsUnarchiveUrl,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
@@ -43,7 +44,7 @@ const TRIAL = {
 }
 
 test('lists the workspace segments', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([VIPS, TRIAL]) }))
+  worker.use(getSiteSegmentsListMockHandler(page([VIPS, TRIAL])))
 
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
 
@@ -87,7 +88,7 @@ test('says what each segment condition tests, and every contact for an empty one
       ],
     },
   }
-  worker.use(handleSiteSegmentsList({ body: page([tested, TRIAL]) }))
+  worker.use(getSiteSegmentsListMockHandler(page([tested, TRIAL])))
 
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
 
@@ -110,15 +111,18 @@ test('archiving a segment calls archive and refreshes the list', async () => {
   const listRequests: string[] = []
   let listed = [VIPS, TRIAL]
   worker.use(
-    handleSiteSegmentsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteSegmentsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page(listed, 2))
     }),
-    handleSiteSegmentsArchive(({ params }) => {
-      archived.push(params.segmentId)
-      listed = [TRIAL]
-      return HttpResponse.json({ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' })
-    }),
+    http.post<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsArchiveUrl(':workspaceId', ':segmentId'),
+      ({ params }) => {
+        archived.push(params.segmentId)
+        listed = [TRIAL]
+        return HttpResponse.json({ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
@@ -140,12 +144,14 @@ test('archiving a segment calls archive and refreshes the list', async () => {
 // and keeps the row.
 test('an archive the server refuses names what uses the segment and keeps it', async () => {
   worker.use(
-    handleSiteSegmentsList({ body: page([VIPS]) }),
-    handleSiteSegmentsArchive(() =>
-      siteRefusal(409, {
-        fields: {},
-        usedBy: [{ kind: 'broadcast', id: testId(7), name: 'Summer sale teaser' }],
-      }),
+    getSiteSegmentsListMockHandler(page([VIPS])),
+    http.post<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsArchiveUrl(':workspaceId', ':segmentId'),
+      () =>
+        siteRefusal(409, {
+          fields: {},
+          usedBy: [{ kind: 'broadcast', id: testId(7), name: 'Summer sale teaser' }],
+        }),
     ),
   )
 
@@ -161,7 +167,7 @@ test('an archive the server refuses names what uses the segment and keeps it', a
 })
 
 test('the Archived chip filters the list through the URL', async () => {
-  worker.use(handleSiteSegmentsList({ body: page([]) }))
+  worker.use(getSiteSegmentsListMockHandler(page([])))
 
   const { screen, router } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'Archived', exact: true }).click()
@@ -176,14 +182,17 @@ test('the archived filter lists archived segments and restores one', async () =>
   const flags: (string | null)[] = []
   const restored: string[] = []
   worker.use(
-    handleSiteSegmentsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteSegmentsListUrl(':workspaceId'), ({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
       return HttpResponse.json(page([{ ...VIPS, archivedAt: '2026-01-01T00:00:00Z' }]))
     }),
-    handleSiteSegmentsUnarchive(({ params }) => {
-      restored.push(params.segmentId)
-      return HttpResponse.json(VIPS)
-    }),
+    http.post<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentsUnarchiveUrl(':workspaceId', ':segmentId'),
+      ({ params }) => {
+        restored.push(params.segmentId)
+        return HttpResponse.json(VIPS)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentsListPage />, ARCHIVED_ROUTE)

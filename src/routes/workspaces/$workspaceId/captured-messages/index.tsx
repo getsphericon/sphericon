@@ -1,8 +1,9 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
+import { getSiteCapturedMessagesListQueryOptions } from '../../../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
 import { i18n } from '../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
-import { capturedMessagesListQuery } from '../../../../utils/listQueries.ts'
+import { capturedMessagesListParams } from '../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
@@ -13,7 +14,10 @@ export const Route = createFileRoute('/workspaces/$workspaceId/captured-messages
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in.
   loader: async ({ context, params, deps }) => {
-    await preload(context.queryClient, capturedMessagesListQuery(params.workspaceId, deps))
+    await preload(
+      context.queryClient,
+      getSiteCapturedMessagesListQueryOptions(params.workspaceId, capturedMessagesListParams(deps)),
+    )
   },
   head: (context) =>
     workspacePageHead(

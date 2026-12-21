@@ -1,11 +1,8 @@
 import { Avatar } from '@mantine/core'
 import type { Icon } from '@tabler/icons-react'
 
-import { client } from '../generated/site/client.gen.ts'
-import type {
-  SiteConnectionsLogoData,
-  SiteProviderCatalogEntry,
-} from '../generated/site/types.gen.ts'
+import type { SiteProviderCatalogEntry } from '../generated/site-orval/models.ts'
+import { getSiteConnectionsLogoUrl } from '../generated/site-orval/site-connections/site-connections.ts'
 import { RemoteAvatar } from './RemoteAvatar.tsx'
 
 export function ProviderLogo({
@@ -30,12 +27,7 @@ export function ProviderLogo({
     return null
   }
 
-  const src = entry?.logoHash
-    ? client.buildUrl<SiteConnectionsLogoData>({
-        url: '/workspaces/{workspaceId}/provider-catalog/logos/{hash}',
-        path: { workspaceId, hash: entry.logoHash },
-      })
-    : null
+  const src = entry?.logoHash ? getSiteConnectionsLogoUrl(workspaceId, entry.logoHash) : null
   return (
     <Avatar src={src} alt="" aria-hidden size={size} radius="sm" color="gray">
       {FallbackIcon && <FallbackIcon size={size * 0.65} />}

@@ -7,13 +7,11 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import {
-  siteEmailBroadcastsTestSendMutation,
-  siteUserGetMeOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { TestSendSender } from '../../../generated/site/types.gen.ts'
-import { zSiteTestSendEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { SiteTestSendEmailBroadcastInput as zSiteTestSendEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
+import type { TestSendSender } from '../../../generated/site-orval/models.ts'
+import { useSiteEmailBroadcastsTestSend } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteUserGetMeQueryOptions } from '../../../generated/site-orval/site-user/site-user.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 type EmailTestSendValues = z.input<typeof zSiteTestSendEmailBroadcastInput>
 
@@ -27,8 +25,10 @@ export function EmailTestSendForm({
 }: {
   path: { workspaceId: string; broadcastId: string }
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const me = useSuspenseQuery(siteUserGetMeOptions()).data
+  const me = useSuspenseQuery(getSiteUserGetMeQueryOptions()).data
   const start: EmailTestSendValues = { email: me.email }
   const form = useAppForm({
     defaultValues: start,
@@ -38,14 +38,23 @@ export function EmailTestSendForm({
         refusedBy(formApi, send(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteEmailBroadcastsTestSendMutation(),
-    successMessage: t(($) => $.notifications.testSent),
-    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form,
+  const mutation = useSiteEmailBroadcastsTestSend({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.testSent)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastSendErrorTitle),
+          form,
+        ),
+    },
   })
   async function send(value: EmailTestSendValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({
+      workspaceId: path.workspaceId,
+      broadcastId: path.broadcastId,
+      data: value,
+    })
   }
   const sentFrom: Record<TestSendSender, (from: string) => string> = {
     system: (from) => t(($) => $.broadcasts.testSendFromSystem, { from }),

@@ -1,15 +1,19 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
+import type { SiteOnsiteFormDetail, RevisionInput } from '../../generated/site-orval/models.ts'
 import {
-  handleSiteOnsiteFormsGet,
-  handleSiteOnsiteFormsPublish,
-  handleSiteOnsiteFormsReview,
-  handleSiteOnsiteFormsRevert,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteOnsiteFormDetail } from '../../generated/site/types.gen.ts'
+  getSiteOnsiteFormsReviewMockHandler,
+  getSiteOnsiteFormsGetMockHandler,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.msw.ts'
+import {
+  getSiteOnsiteFormsGetUrl,
+  getSiteOnsiteFormsReviewUrl,
+  getSiteOnsiteFormsPublishUrl,
+  getSiteOnsiteFormsRevertUrl,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -46,27 +50,35 @@ test(
       },
     )
     worker.use(
-      handleSiteWorkspacesList({ body: [workspace({ permissions: ['onsite_forms:publish'] })] }),
-      handleSiteOnsiteFormsGet(() => HttpResponse.json(saved)),
-      handleSiteOnsiteFormsReview(() =>
-        HttpResponse.json({
-          revision: saved.revision,
-          authors: [
-            {
-              kind: 'user',
-              user: { id: '102', name: 'Ann Lee' },
-              firstWriteAt: '2026-12-17T12:00:00Z',
-              lastWriteAt: '2026-12-17T12:00:00Z',
-            },
-          ],
-          hosts: [{ host: 'newsletter.example.com', new: true, uses: ['link'] }],
-        }),
+      getSiteWorkspacesListMockHandler([workspace({ permissions: ['onsite_forms:publish'] })]),
+      http.get<{ workspaceId: string; onsiteFormId: string }>(
+        getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
+        () => HttpResponse.json(saved),
       ),
-      handleSiteOnsiteFormsPublish(async ({ request }) => {
-        const body = await request.json()
-        published.push(body.revision)
-        return publishResult()
-      }),
+      http.get<{ workspaceId: string; onsiteFormId: string }>(
+        getSiteOnsiteFormsReviewUrl(':workspaceId', ':onsiteFormId'),
+        () =>
+          HttpResponse.json({
+            revision: saved.revision,
+            authors: [
+              {
+                kind: 'user',
+                user: { id: '102', name: 'Ann Lee' },
+                firstWriteAt: '2026-12-17T12:00:00Z',
+                lastWriteAt: '2026-12-17T12:00:00Z',
+              },
+            ],
+            hosts: [{ host: 'newsletter.example.com', new: true, uses: ['link'] }],
+          }),
+      ),
+      http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
+        getSiteOnsiteFormsPublishUrl(':workspaceId', ':onsiteFormId'),
+        async ({ request }) => {
+          const body = await request.json()
+          published.push(body.revision)
+          return publishResult()
+        },
+      ),
     )
     await renderWithRouter(
       <OnsiteFormDetailPage />,
@@ -99,15 +111,21 @@ test('an author can read the review and Revert without the Publish permission', 
   let saved = form
   const reverted: number[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: [] })] }),
-    handleSiteOnsiteFormsGet(() => HttpResponse.json(saved)),
-    handleSiteOnsiteFormsReview({ body: { revision: form.revision, authors: [], hosts: [] } }),
-    handleSiteOnsiteFormsRevert(async ({ request }) => {
-      const { revision } = await request.json()
-      reverted.push(revision)
-      saved = { ...saved, draftVersion: null, revision: 3 }
-      return HttpResponse.json(saved)
-    }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    http.get<{ workspaceId: string; onsiteFormId: string }>(
+      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
+      () => HttpResponse.json(saved),
+    ),
+    getSiteOnsiteFormsReviewMockHandler({ revision: form.revision, authors: [], hosts: [] }),
+    http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
+      getSiteOnsiteFormsRevertUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        const { revision } = await request.json()
+        reverted.push(revision)
+        saved = { ...saved, draftVersion: null, revision: 3 }
+        return HttpResponse.json(saved)
+      },
+    ),
   )
   await renderWithRouter(
     <OnsiteFormDetailPage />,
@@ -131,13 +149,15 @@ test('an author can read the review and Revert without the Publish permission', 
 
 test('a refused publication identifies the block to repair', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ permissions: ['onsite_forms:publish'] })] }),
-    handleSiteOnsiteFormsGet({ body: form }),
-    handleSiteOnsiteFormsReview({ body: { revision: form.revision, authors: [], hosts: [] } }),
-    handleSiteOnsiteFormsPublish(() =>
-      siteRefusal(400, {
-        fields: { 'definition.content.root.props.capture[2]': 'Use this control only once.' },
-      }),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['onsite_forms:publish'] })]),
+    getSiteOnsiteFormsGetMockHandler(form),
+    getSiteOnsiteFormsReviewMockHandler({ revision: form.revision, authors: [], hosts: [] }),
+    http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
+      getSiteOnsiteFormsPublishUrl(':workspaceId', ':onsiteFormId'),
+      () =>
+        siteRefusal(400, {
+          fields: { 'definition.content.root.props.capture[2]': 'Use this control only once.' },
+        }),
     ),
   )
   await renderWithRouter(

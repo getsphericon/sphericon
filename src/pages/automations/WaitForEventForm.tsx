@@ -8,7 +8,10 @@ import { WeakOpenWarning } from '../../components/conditions/WeakOpenWarning.tsx
 import { refusalsUnder } from '../../forms/refusals.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import { useRefusals } from '../../forms/useRefusals.ts'
-import { zMessageEngagement, zWaitForEventStepInput } from '../../generated/site/zod.gen.ts'
+import {
+  MessageEngagement as zMessageEngagement,
+  WaitForEventStepInput as zWaitForEventStepInput,
+} from '../../generated/site-orval/forms.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { awaitedBefore } from './awaitedNames.ts'

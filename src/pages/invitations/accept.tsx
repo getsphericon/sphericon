@@ -14,15 +14,15 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteAcceptInvitationInput as zSiteAcceptInvitationInput } from '../../generated/site-orval/forms.ts'
 import {
-  siteLegalDocumentsSignUpItemsListOptions,
-  sitePublicInvitationsAcceptMutation,
-  sitePublicInvitationsLookupOptions,
-  siteWorkspacesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteAcceptInvitationInput } from '../../generated/site/zod.gen.ts'
+  getSitePublicInvitationsLookupQueryOptions,
+  useSitePublicInvitationsAccept,
+} from '../../generated/site-orval/site-invitations/site-invitations.ts'
+import { getSiteLegalDocumentsSignUpItemsListQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
+import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as acceptInvitationRoute } from '../../routes/invitations/$token.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -47,10 +47,10 @@ function InvitationLoading() {
 // The reads of the page that do not depend on each other. The invitation is looked up with
 // `retry: false`, as is the session probe (a refused probe means signed out).
 const lookupOptions = (token: string) => ({
-  ...sitePublicInvitationsLookupOptions({ path: { token } }),
+  ...getSitePublicInvitationsLookupQueryOptions(token),
   retry: false,
 })
-const sessionOptions = () => ({ ...siteWorkspacesListOptions(), retry: false })
+const sessionOptions = () => ({ ...getSiteWorkspacesListQueryOptions(), retry: false })
 
 export function AcceptInvitationPage() {
   const { t } = useTranslation()
@@ -58,7 +58,7 @@ export function AcceptInvitationPage() {
   // All three start with the page, before the boundary below waits for the first of them.
   usePrefetchQuery(lookupOptions(token))
   usePrefetchQuery(sessionOptions())
-  usePrefetchQuery(siteLegalDocumentsSignUpItemsListOptions())
+  usePrefetchQuery(getSiteLegalDocumentsSignUpItemsListQueryOptions())
 
   return (
     <QueryBoundary
@@ -79,6 +79,8 @@ export function AcceptInvitationPage() {
 }
 
 function AcceptInvitation() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const notify = useNotify()
   const navigate = useNavigate()
@@ -97,7 +99,7 @@ function AcceptInvitation() {
 
   // The Sign-up items in effect (ADR 0062), asked only of an invitee who sets up an account:
   // consent follows an existing User, so joining with a session answers none.
-  const { items } = useSuspenseQuery(siteLegalDocumentsSignUpItemsListOptions()).data
+  const { items } = useSuspenseQuery(getSiteLegalDocumentsSignUpItemsListQueryOptions()).data
   const blank: SetUpValues = { name: '', password: '', signupItems: blankAnswers(items) }
   const form = useAppForm({
     defaultValues: blank,
@@ -108,26 +110,31 @@ function AcceptInvitation() {
     },
   })
 
-  const mutation = useResourceMutation({
-    mutation: sitePublicInvitationsAcceptMutation(),
-    errorTitle: t(($) => $.acceptInvitation.errorTitle),
-    form,
-    onDone: (_data, variables) => {
-      const joined = Object.keys(variables.body).length === 0
-      notify({
-        outcome: 'success',
-        title: t(($) => $.acceptInvitation.successTitle),
-        message: joined
-          ? t(($) => $.acceptInvitation.joinedMessage)
-          : t(($) => $.acceptInvitation.successMessage),
-      })
-      void navigate({ to: joined ? indexRoute.to : loginRoute.to })
+  const mutation = useSitePublicInvitationsAccept({
+    mutation: {
+      onSuccess: (_data, variables) => {
+        const joined = Object.keys(variables.data).length === 0
+        notify({
+          outcome: 'success',
+          title: t(($) => $.acceptInvitation.successTitle),
+          message: joined
+            ? t(($) => $.acceptInvitation.joinedMessage)
+            : t(($) => $.acceptInvitation.successMessage),
+        })
+        void navigate({ to: joined ? indexRoute.to : loginRoute.to })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.acceptInvitation.errorTitle),
+          form,
+        ),
     },
   })
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function accept(body: SetUpValues) {
-    await mutation.mutateAsync({ path: { token }, body })
+    await mutation.mutateAsync({ token, data: body })
   }
 
   if (session.isLoading) {
@@ -178,7 +185,7 @@ function AcceptInvitation() {
         <Button
           variant="default"
           loading={mutation.isPending}
-          onClick={() => mutation.mutate({ path: { token }, body: {} })}
+          onClick={() => mutation.mutate({ token, data: {} })}
         >
           {t(($) => $.acceptInvitation.acceptExistingButton)}
         </Button>

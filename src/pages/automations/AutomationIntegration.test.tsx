@@ -1,22 +1,21 @@
 import { focusManager } from '@tanstack/react-query'
 import { omit } from 'es-toolkit'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteConnectionsList,
-  handleSiteIntegrationsList,
-  handleSiteSendingDomainsList,
-  handleSiteSetupChecklistGet,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   AutomationStep,
   ConnectionResource,
   EmailStep,
   SiteIntegrationResource,
   SiteSetupSender,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteConnectionsListMockHandler } from '../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteIntegrationsListUrl } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSendingDomainsListMockHandler } from '../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
+import { getSiteSetupChecklistGetUrl } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
   draftAutomation,
   eventTrigger,
@@ -75,7 +74,7 @@ const INTEGRATIONS = [
 async function editing(steps: AutomationStep[]) {
   return renderEditor(
     draftAutomation(steps, { trigger: eventTrigger('message.clicked') }),
-    handleSiteIntegrationsList({ body: INTEGRATIONS }),
+    getSiteIntegrationsListMockHandler(INTEGRATIONS),
   )
 }
 
@@ -159,15 +158,17 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
   let setupSenders: SiteSetupSender[] = []
   const { screen, saved } = await renderEditor(
     draftAutomation([FIRST, SECOND]),
-    handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] })],
-    }),
-    handleSiteIntegrationsList(() => HttpResponse.json(senders)),
-    handleSiteConnectionsList({ body: [] }),
-    handleSiteSetupChecklistGet(() =>
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] }),
+    ]),
+    http.get<{ workspaceId: string }>(getSiteIntegrationsListUrl(':workspaceId'), () =>
+      HttpResponse.json(senders),
+    ),
+    getSiteConnectionsListMockHandler([]),
+    http.get<{ workspaceId: string }>(getSiteSetupChecklistGetUrl(':workspaceId'), () =>
       HttpResponse.json({ dismissed: false, completedAt: null, senders: setupSenders }),
     ),
-    handleSiteSendingDomainsList({ body: page([]) }),
+    getSiteSendingDomainsListMockHandler(page([])),
   )
   const picker = await integrationPickerOf(screen, 'Bye')
   const subject = screen.getByRole('textbox', { name: 'Subject', exact: true })

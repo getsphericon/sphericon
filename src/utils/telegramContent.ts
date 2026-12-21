@@ -1,5 +1,8 @@
-import type { TelegramBroadcastContentInput, TelegramButton } from '../generated/site/types.gen.ts'
-import { zTelegramBroadcastContentInput } from '../generated/site/zod.gen.ts'
+import { TelegramBroadcastContentInput as zTelegramBroadcastContentInput } from '../generated/site-orval/forms.ts'
+import type {
+  TelegramBroadcastContentInput,
+  TelegramButton,
+} from '../generated/site-orval/models.ts'
 import { maxItemsOf, maxLengthOf } from './bounds.ts'
 
 // The most characters Telegram takes in a text message, and in the caption of a photo.

@@ -1,4 +1,4 @@
-import type { ComparisonDirection, PathComparison } from '../generated/site/types.gen.ts'
+import type { ComparisonDirection, PathComparison } from '../generated/site-orval/models.ts'
 
 // What a comparison of a Split's path with the first says (ADR 0192), decided once for every screen
 // that draws it: which words (by key), what the difference is measured in, how the status reads and

@@ -1,26 +1,42 @@
 import { useQuery } from '@tanstack/react-query'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { siteRulesGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
+import type {
+  RuleCondition,
+  SiteRuleResource,
+  SiteCreateRuleInput,
+  SiteUpdateRuleInput,
+  RevisionInput,
+  DryRunRuleInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteAutomationEnrollmentTargetsGet,
-  handleSiteAutomationEnrollmentTargetsList,
-  handleSiteCustomFieldsList,
-  handleSiteEventsActions,
-  handleSiteEventsList,
-  handleSiteMembershipsList,
-  handleSiteRulesPreviewFiring,
-  handleSiteRulesCreate,
-  handleSiteRulesGet,
-  handleSiteRulesPublish,
-  handleSiteRulesReview,
-  handleSiteRulesRevert,
-  handleSiteRulesUpdate,
-} from '../../generated/site/msw.gen.ts'
-import type { RuleCondition, SiteRuleResource } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+  getSiteAutomationEnrollmentTargetsListMockHandler,
+  getSiteAutomationEnrollmentTargetsGetMockHandler,
+} from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import { getSiteAutomationEnrollmentTargetsGetUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import {
+  getSiteEventsActionsMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteMembershipsListMockHandler } from '../../generated/site-orval/site-memberships/site-memberships.msw.ts'
+import {
+  getSiteRulesGetMockHandler,
+  getSiteRulesReviewMockHandler,
+} from '../../generated/site-orval/site-rules/site-rules.msw.ts'
+import {
+  getSiteRulesCreateUrl,
+  getSiteRulesGetQueryOptions,
+  getSiteRulesGetUrl,
+  getSiteRulesPreviewFiringUrl,
+  getSiteRulesPublishUrl,
+  getSiteRulesRevertUrl,
+  getSiteRulesReviewUrl,
+  getSiteRulesUpdateUrl,
+} from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { answerOf } from '../../test/answers.ts'
@@ -101,16 +117,14 @@ const EDIT_ROUTE = routeMount(rulesEditRoute, { workspaceId: '101', ruleId: test
 // condition builder) and the custom fields (condition builder).
 function serveCatalogue() {
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(['signed_up', 'purchased']),
-    }),
-    handleSiteCustomFieldsList({ body: page([]) }),
-    handleSiteEventsList({ body: page([]) }),
+    getSiteEventsActionsMockHandler(eventActions(['signed_up', 'purchased'])),
+    getSiteCustomFieldsListMockHandler(page([])),
+    getSiteEventsListMockHandler(page([])),
   )
 }
 
 function RefetchRule() {
-  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: '101', ruleId: testId(7) } }))
+  const query = useQuery(getSiteRulesGetQueryOptions('101', testId(7)))
   return (
     <>
       <button
@@ -129,7 +143,12 @@ function RefetchRule() {
 test('creating a rule sends its name, trigger events, empty condition and actions, then opens the editor', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
-  worker.use(handleSiteRulesCreate(recording(bodies, { ...STORED, id: testId(42) }, 201)))
+  worker.use(
+    http.post<{ workspaceId: string }, SiteCreateRuleInput>(
+      getSiteRulesCreateUrl(':workspaceId'),
+      recording(bodies, { ...STORED, id: testId(42) }, 201),
+    ),
+  )
 
   const { screen, router } = await renderWithRouter(<RuleCreatePage />, CREATE_ROUTE)
 
@@ -160,7 +179,12 @@ test('creating a rule sends its name, trigger events, empty condition and action
 test('a rule without trigger events is rejected before anything is sent', async () => {
   const bodies: unknown[] = []
   serveCatalogue()
-  worker.use(handleSiteRulesCreate(recording(bodies, STORED, 201)))
+  worker.use(
+    http.post<{ workspaceId: string }, SiteCreateRuleInput>(
+      getSiteRulesCreateUrl(':workspaceId'),
+      recording(bodies, STORED, 201),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<RuleCreatePage />, CREATE_ROUTE)
 
@@ -175,8 +199,9 @@ test('editing shows the stored rule and saves a change, a removed action include
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesUpdate(
+    getSiteRulesGetMockHandler(STORED),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
       recording(
         bodies,
         ruleRead({
@@ -214,16 +239,20 @@ test('Publish from the editor confirms with the draft review', async () => {
   const published: string[] = []
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesReview({
-      body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada Lovelace')] },
+    getSiteRulesGetMockHandler(STORED),
+    getSiteRulesReviewMockHandler({
+      ...EMPTY_PUBLICATION_REVIEW,
+      authors: [inAppAuthor('Ada Lovelace')],
     }),
-    handleSiteRulesPublish(({ params }) => {
-      published.push(params.ruleId)
-      return HttpResponse.json(
-        ruleRead({ ...STORED, activityState: 'active', live: STORED.draft, draft: null }),
-      )
-    }),
+    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
+      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        published.push(params.ruleId)
+        return HttpResponse.json(
+          ruleRead({ ...STORED, activityState: 'active', live: STORED.draft, draft: null }),
+        )
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -251,12 +280,15 @@ test('Publish from the editor names the revision its review was read on, and a r
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
-    handleSiteRulesPublish(async ({ request }) => {
-      bodies.push(await request.json())
-      return siteRefusal(409, { fields: {}, form: 'Changed' })
-    }),
+    getSiteRulesGetMockHandler(STORED),
+    getSiteRulesReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
+    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
+      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return siteRefusal(409, { fields: {}, form: 'Changed' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -287,18 +319,20 @@ test("Publish of a draft whose review is refused shows the refusal under the Act
   const published: string[] = []
   serveCatalogue()
   worker.use(
-    handleSiteAutomationEnrollmentTargetsList({ body: page([welcomeTarget]) }),
-    handleSiteAutomationEnrollmentTargetsGet({
-      body: { ...welcomeTarget, unavailableReason: null },
-    }),
-    handleSiteRulesGet({ body: ENROLLING }),
-    handleSiteRulesReview(() =>
-      siteRefusal(400, { fields: { 'actions[0].automationId': 'automation not found' } }),
+    getSiteAutomationEnrollmentTargetsListMockHandler(page([welcomeTarget])),
+    getSiteAutomationEnrollmentTargetsGetMockHandler({ ...welcomeTarget, unavailableReason: null }),
+    getSiteRulesGetMockHandler(ENROLLING),
+    http.get<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesReviewUrl(':workspaceId', ':ruleId'),
+      () => siteRefusal(400, { fields: { 'actions[0].automationId': 'automation not found' } }),
     ),
-    handleSiteRulesPublish(({ params }) => {
-      published.push(params.ruleId)
-      return HttpResponse.json(ENROLLING)
-    }),
+    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
+      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        published.push(params.ruleId)
+        return HttpResponse.json(ENROLLING)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -319,15 +353,20 @@ test('an enroll action picks one of the automations and saves it', async () => {
   const targets = new Map([welcomeTarget, nurtureTarget].map((target) => [target.id, target]))
   serveCatalogue()
   worker.use(
-    handleSiteAutomationEnrollmentTargetsList({ body: page([welcomeTarget, nurtureTarget]) }),
-    handleSiteAutomationEnrollmentTargetsGet(({ params }) =>
-      HttpResponse.json({
-        ...answerOf(targets, params.targetId),
-        unavailableReason: null,
-      }),
+    getSiteAutomationEnrollmentTargetsListMockHandler(page([welcomeTarget, nurtureTarget])),
+    http.get<{ workspaceId: string; targetId: string }>(
+      getSiteAutomationEnrollmentTargetsGetUrl(':workspaceId', ':targetId'),
+      ({ params }) =>
+        HttpResponse.json({
+          ...answerOf(targets, params.targetId),
+          unavailableReason: null,
+        }),
     ),
-    handleSiteRulesGet({ body: ENROLLING }),
-    handleSiteRulesUpdate(recording(bodies, STORED)),
+    getSiteRulesGetMockHandler(ENROLLING),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -352,17 +391,20 @@ test('an enroll action picks one of the automations and saves it', async () => {
 test('an inaccessible target loses its label even when a cached page still offers it', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: ENROLLING }),
-    handleSiteAutomationEnrollmentTargetsList({ body: page([welcomeTarget, nurtureTarget]) }),
-    handleSiteAutomationEnrollmentTargetsGet({
-      body: { ...welcomeTarget, unavailableReason: null },
-    }),
+    getSiteRulesGetMockHandler(ENROLLING),
+    getSiteAutomationEnrollmentTargetsListMockHandler(page([welcomeTarget, nurtureTarget])),
+    getSiteAutomationEnrollmentTargetsGetMockHandler({ ...welcomeTarget, unavailableReason: null }),
   )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   const picker = screen.getByRole('combobox', { name: 'Automation' })
   await expect.element(picker).toHaveValue(welcomeTarget.name)
   await picker.click()
-  worker.use(handleSiteAutomationEnrollmentTargetsGet(() => siteRefusal(404)))
+  worker.use(
+    http.get<{ workspaceId: string; targetId: string }>(
+      getSiteAutomationEnrollmentTargetsGetUrl(':workspaceId', ':targetId'),
+      () => siteRefusal(404),
+    ),
+  )
   await screen.getByRole('option', { name: nurtureTarget.name }).click()
   await expect.element(screen.getByText(/saved automation is no longer available/)).toBeVisible()
   await expect.element(picker).toHaveValue('')
@@ -376,11 +418,9 @@ test('an inaccessible target loses its label even when a cached page still offer
 test('an enroll action does not offer an automation a date starts', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteAutomationEnrollmentTargetsList({ body: page([welcomeTarget]) }),
-    handleSiteAutomationEnrollmentTargetsGet({
-      body: { ...welcomeTarget, unavailableReason: null },
-    }),
-    handleSiteRulesGet({ body: ENROLLING }),
+    getSiteAutomationEnrollmentTargetsListMockHandler(page([welcomeTarget])),
+    getSiteAutomationEnrollmentTargetsGetMockHandler({ ...welcomeTarget, unavailableReason: null }),
+    getSiteRulesGetMockHandler(ENROLLING),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -395,12 +435,13 @@ test('an enroll action does not offer an automation a date starts', async () => 
 test('a stored enroll action shows the name of an automation that a date starts by now', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteAutomationEnrollmentTargetsList({ body: page([]) }),
-    handleSiteAutomationEnrollmentTargetsGet({
-      body: { ...birthdayTarget, unavailableReason: 'dateTrigger' },
+    getSiteAutomationEnrollmentTargetsListMockHandler(page([])),
+    getSiteAutomationEnrollmentTargetsGetMockHandler({
+      ...birthdayTarget,
+      unavailableReason: 'dateTrigger',
     }),
-    handleSiteRulesGet({
-      body: ruleRead({
+    getSiteRulesGetMockHandler(
+      ruleRead({
         ...STORED,
         draft: {
           number: 1,
@@ -409,7 +450,7 @@ test('a stored enroll action shows the name of an automation that a date starts 
           actions: [ruleAction({ type: 'enroll', automationId: birthdayTarget.id })],
         },
       }),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -445,9 +486,12 @@ test('a notify action shows a Member who left as such and saves the chosen Membe
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteMembershipsList({ body: [OWNER] }),
-    handleSiteRulesGet({ body: NOTIFYING }),
-    handleSiteRulesUpdate(recording(bodies, STORED)),
+    getSiteMembershipsListMockHandler([OWNER]),
+    getSiteRulesGetMockHandler(NOTIFYING),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -476,9 +520,9 @@ test('a notify action shows a Member who left as such and saves the chosen Membe
 test('a notify action with no Member shows the refusal under its Members', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteMembershipsList({ body: [OWNER] }),
-    handleSiteRulesGet({
-      body: ruleRead({
+    getSiteMembershipsListMockHandler([OWNER]),
+    getSiteRulesGetMockHandler(
+      ruleRead({
         ...STORED,
         draft: {
           number: 1,
@@ -487,9 +531,11 @@ test('a notify action with no Member shows the refusal under its Members', async
           actions: [ruleAction({ type: 'notify', membershipIds: [], text: 'Hi' })],
         },
       }),
-    }),
-    handleSiteRulesUpdate(() =>
-      siteRefusal(400, { fields: { 'actions[0].membershipIds': 'name at least one Member' } }),
+    ),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      () =>
+        siteRefusal(400, { fields: { 'actions[0].membershipIds': 'name at least one Member' } }),
     ),
   )
 
@@ -521,11 +567,10 @@ test('trying the rule on a recorded event shows whether it would fire and which 
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: STORED }),
-    handleSiteEventsList({
-      body: page([RECORDED_EVENT]),
-    }),
-    handleSiteRulesPreviewFiring(
+    getSiteRulesGetMockHandler(STORED),
+    getSiteEventsListMockHandler(page([RECORDED_EVENT])),
+    http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>(
+      getSiteRulesPreviewFiringUrl(':workspaceId', ':ruleId'),
       recording(bodies, {
         outcome: 'would_fire',
         actions: [{ type: 'apply_tag', summary: 'Apply tag "new"' }],
@@ -552,13 +597,19 @@ test('trying the rule with no event picked says one is needed, and a refusal sho
   let answer = siteRefusal(400, { fields: { eventId: 'the event is no longer stored' } })
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: STORED }),
-    handleSiteRulesUpdate(recording(saved, STORED)),
-    handleSiteEventsList({ body: page([RECORDED_EVENT]) }),
-    handleSiteRulesPreviewFiring(async ({ request }) => {
-      tried.push(await request.json())
-      return answer
-    }),
+    getSiteRulesGetMockHandler(STORED),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(saved, STORED),
+    ),
+    getSiteEventsListMockHandler(page([RECORDED_EVENT])),
+    http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>(
+      getSiteRulesPreviewFiringUrl(':workspaceId', ':ruleId'),
+      async ({ request }) => {
+        tried.push(await request.json())
+        return answer
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -589,7 +640,7 @@ test('trying the rule with no event picked says one is needed, and a refusal sho
 
 test('the editor edits the draft of a live rule, and Publish waits for unsaved changes', async () => {
   serveCatalogue()
-  worker.use(handleSiteRulesGet({ body: EDITED }))
+  worker.use(getSiteRulesGetMockHandler(EDITED))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
@@ -617,12 +668,18 @@ test('after a revert the editor shows the live version', async () => {
   })
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet(() => HttpResponse.json(stored)),
-    handleSiteRulesRevert(({ params }) => {
-      reverted.push(params.ruleId)
-      stored = afterRevert
-      return HttpResponse.json(afterRevert)
-    }),
+    http.get<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
+      () => HttpResponse.json(stored),
+    ),
+    http.post<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesRevertUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        reverted.push(params.ruleId)
+        stored = afterRevert
+        return HttpResponse.json(afterRevert)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -639,7 +696,12 @@ test('after a revert the editor shows the live version', async () => {
 test('a background refetch preserves unfinished structured edits and their dirty state', async () => {
   let latest = STORED
   serveCatalogue()
-  worker.use(handleSiteRulesGet(() => HttpResponse.json(latest)))
+  worker.use(
+    http.get<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
+      () => HttpResponse.json(latest),
+    ),
+  )
 
   const { screen } = await renderWithRouter(
     <>
@@ -665,25 +727,31 @@ function gatedRuleServer(initial: SiteRuleResource) {
   const gate = requestGate()
   let server = initial
   worker.use(
-    handleSiteRulesGet(() => HttpResponse.json(server)),
-    handleSiteRulesUpdate(async ({ request }) => {
-      const { name, triggerEvents, condition, actions } = zSiteUpdateRuleInput.parse(
-        await request.json(),
-      )
-      await gate.hold()
-      const number = server.draft?.number ?? (server.live?.number ?? 0) + 1
-      server = ruleRead({
-        ...server,
-        name,
-        draft: {
-          number,
-          triggerEvents,
-          condition,
-          actions: actions.map((action) => ruleAction(action)),
-        },
-      })
-      return HttpResponse.json(server)
-    }),
+    http.get<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
+      () => HttpResponse.json(server),
+    ),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      async ({ request }) => {
+        const { name, triggerEvents, condition, actions } = zSiteUpdateRuleInput.parse(
+          await request.json(),
+        )
+        await gate.hold()
+        const number = server.draft?.number ?? (server.live?.number ?? 0) + 1
+        server = ruleRead({
+          ...server,
+          name,
+          draft: {
+            number,
+            triggerEvents,
+            condition,
+            actions: actions.map((action) => ruleAction(action)),
+          },
+        })
+        return HttpResponse.json(server)
+      },
+    ),
   )
   return gate
 }
@@ -719,7 +787,7 @@ test.each([
 test('the editor offers Resume for a paused live rule until it has unsaved changes', async () => {
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: ruleRead({ ...EDITED, activityState: 'inactive', draft: null }) }),
+    getSiteRulesGetMockHandler(ruleRead({ ...EDITED, activityState: 'inactive', draft: null })),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -750,7 +818,7 @@ test('Publish and Revert wait while Save is pending', async () => {
 // and once the changes are typed back they act again.
 test('Publish and Revert wait while the form holds unsaved changes', async () => {
   serveCatalogue()
-  worker.use(handleSiteRulesGet({ body: EDITED }))
+  worker.use(getSiteRulesGetMockHandler(EDITED))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeEnabled()
@@ -814,8 +882,11 @@ test("a Rule's Condition edited in the builder is saved in the typed shape it wa
   })
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: withProperty }),
-    handleSiteRulesUpdate(recording(bodies, STORED)),
+    getSiteRulesGetMockHandler(withProperty),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -875,8 +946,11 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
   })
   serveCatalogue()
   worker.use(
-    handleSiteRulesGet({ body: keyedRule }),
-    handleSiteRulesUpdate(recording(bodies, STORED)),
+    getSiteRulesGetMockHandler(keyedRule),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
   )
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
@@ -941,9 +1015,12 @@ test.each([
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
-    handleSiteEventsActions({ body: eventActions([action, 'signed_up']) }),
-    handleSiteRulesGet({ body: stored }),
-    handleSiteRulesUpdate(recording(bodies, stored)),
+    getSiteEventsActionsMockHandler(eventActions([action, 'signed_up'])),
+    getSiteRulesGetMockHandler(stored),
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, stored),
+    ),
   )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('Name', { exact: false }).fill('Engaged')

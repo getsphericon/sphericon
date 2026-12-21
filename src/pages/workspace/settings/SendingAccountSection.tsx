@@ -7,7 +7,7 @@ import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
 
 // What a section of an account's page reads: the Workspace, the account, its Provider (absent when
 // the catalog no longer lists it) and whether the person may change it. A section is one component

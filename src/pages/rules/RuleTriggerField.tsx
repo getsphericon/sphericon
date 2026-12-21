@@ -10,8 +10,8 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusalsUnder } from '../../forms/refusals.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import { useRefusals } from '../../forms/useRefusals.ts'
-import { siteEventsActionsOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { RuleTriggerAction } from '../../generated/site/types.gen.ts'
+import { RuleTriggerAction } from '../../generated/site-orval/models.ts'
+import { getSiteEventsActionsQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import {
   codeGroups,
@@ -58,7 +58,7 @@ function LoadedRuleTriggerField({ workspaceId }: { workspaceId: string }) {
   const eventGroups = useEventActionGroups()
   const labelOf = useEventActionLabel()
   const channelNames = useAnalyticsChannelNames()
-  const tracked = useSuspenseQuery(siteEventsActionsOptions({ path: { workspaceId } }))
+  const tracked = useSuspenseQuery(getSiteEventsActionsQueryOptions(workspaceId))
   const observed = tracked.data.actions.filter(
     (action) => isCustomerEventAction(action) || isInstanceActivity(action),
   )

@@ -1,7 +1,7 @@
 import type {
   SiteAutomationResource,
-  SiteAutomationsUpdateData,
-} from '../../generated/site/types.gen.ts'
+  SiteUpdateAutomationInput,
+} from '../../generated/site-orval/models.ts'
 import { definitionOf, flowOf } from './definition.ts'
 import type { Flow } from './definition.ts'
 
@@ -40,7 +40,7 @@ export function automationSubmission(
   name: string,
   flow: Flow,
   topicId?: string | null,
-): (SiteAutomationsUpdateData['body'] & { name: string }) | null {
+): (SiteUpdateAutomationInput & { name: string }) | null {
   const { trigger, filterIncomplete, exitEvents, goalEvent, steps } = definitionOf(flow)
   if ('holds' in trigger || 'holds' in steps || filterIncomplete) {
     return null

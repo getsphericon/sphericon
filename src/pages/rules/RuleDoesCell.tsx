@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionName } from '../../components/EventActionName.tsx'
-import type { SiteRuleVersion } from '../../generated/site/types.gen.ts'
+import type { SiteRuleVersion } from '../../generated/site-orval/models.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useRuleActionsText } from './ruleActionText.ts'
 

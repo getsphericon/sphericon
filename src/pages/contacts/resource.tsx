@@ -15,14 +15,14 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteUpdateContactInput as zSiteUpdateContactInput } from '../../generated/site-orval/forms.ts'
+import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
 import {
-  siteContactConsentsGetOptions,
-  siteContactsCreateMutation,
-  siteContactsGetOptions,
-  siteContactsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteContactsGetQueryOptions,
+  useSiteContactsCreate,
+  useSiteContactsUpdate,
+} from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
@@ -46,6 +46,8 @@ export function ContactCreateModal({ opened, onClose }: { opened: boolean; onClo
 }
 
 function ContactCreate({ onClose }: { onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
@@ -56,16 +58,23 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteContactsCreateMutation(),
-    successMessage: t(($) => $.notifications.contactCreated),
-    errorTitle: t(($) => $.alerts.saveErrorTitle),
-    form,
-    onDone: onClose,
+  const mutation = useSiteContactsCreate({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.notifications.contactCreated))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.saveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: ContactValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
 
   return (
@@ -101,10 +110,12 @@ export function ContactEditPage() {
 // The defaults are read from the query on every render; by the time the answer resets the form,
 // the query holds it too (the QueryClient reads every query again first).
 function ContactEdit() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, contactId } = contactsEditRoute.useParams()
-  const path = { workspaceId, contactId }
-  const { data } = useSuspenseQuery(siteContactsGetOptions({ path }))
+
+  const { data } = useSuspenseQuery(getSiteContactsGetQueryOptions(workspaceId, contactId))
   // The read Contact is the form's values as it is; it is typed as the values its fields edit.
   const contact: ContactValues = data
   const form = useAppForm({
@@ -115,15 +126,22 @@ function ContactEdit() {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteContactsUpdateMutation(),
-    successMessage: t(($) => $.notifications.contactUpdated),
-    errorTitle: t(($) => $.alerts.saveErrorTitle),
-    form,
-    onDone: (updated) => form.reset(updated),
+  const mutation = useSiteContactsUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.notifications.contactUpdated))
+        return form.reset(updated)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.saveErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(value: ContactValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({ workspaceId, contactId, data: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -132,7 +150,7 @@ function ContactEdit() {
   // Save. Clearing it, or typing a number into an empty field, loses nothing the server warns of.
   const phone = useSelector(form.store, (state) => state.values.phone)
   const consent = useQuery({
-    ...siteContactConsentsGetOptions({ path: { workspaceId, contactId } }),
+    ...getSiteContactConsentsGetQueryOptions(workspaceId, contactId),
     enabled: contact.phone !== '',
   })
   // Only a Confirmation known to exist warns: not while the read loads, when it fails, or when the

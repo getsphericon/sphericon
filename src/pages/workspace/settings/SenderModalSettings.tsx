@@ -6,8 +6,8 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { siteConnectionsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
+import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
+import { getSiteConnectionsGetQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useSenderActions } from '../useSenderActions.ts'
 import { ProviderLimitValue } from './ConnectionLimit.tsx'
 import { SettingItem } from './Setting.tsx'
@@ -23,7 +23,7 @@ function ConnectionLimitSetting({
 }) {
   const { t } = useTranslation()
   const { data: connection } = useSuspenseQuery(
-    siteConnectionsGetOptions({ path: { workspaceId, connectionId } }),
+    getSiteConnectionsGetQueryOptions(workspaceId, connectionId),
   )
   return (
     <SettingItem label={t(($) => $.settings.connections.limit.title)}>

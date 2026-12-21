@@ -2,8 +2,8 @@ import { Group, MultiSelect, NumberInput, Stack, Text } from '@mantine/core'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import { useTranslation } from 'react-i18next'
 
-import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
-import { zEventLeafInput } from '../../generated/site/zod.gen.ts'
+import { EventLeafInput as zEventLeafInput } from '../../generated/site-orval/forms.ts'
+import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
 import { isCountSystemEvent, systemEventChannels } from '../../utils/systemEvents.ts'
 import {
   emptyGroup,

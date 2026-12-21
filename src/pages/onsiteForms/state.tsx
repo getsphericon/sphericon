@@ -2,7 +2,10 @@ import { Badge, Group, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { StatusLine } from '../../components/StatusLine.tsx'
-import type { SiteOnsiteFormFormat, SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
+import type {
+  SiteOnsiteFormFormat,
+  SiteOnsiteFormStatus,
+} from '../../generated/site-orval/models.ts'
 
 export function FormFormat({ format }: { format: SiteOnsiteFormFormat }) {
   const { t } = useTranslation()

@@ -10,7 +10,7 @@ import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { deliveryFeedback } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
 import { parseSchema } from '../../forms/schemaForm.ts'
-import type { SenderWarning, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { SenderWarning, SiteIntegrationResource } from '../../generated/site-orval/models.ts'
 import { holdExplanation } from '../../utils/hold.ts'
 
 // The title the Provider's use schemas give a property, which the warning words name it by; the

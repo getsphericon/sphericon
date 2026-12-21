@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { DeferralCauseCount, SkippedReasonCount } from '../generated/site/types.gen.ts'
+import type { DeferralCauseCount, SkippedReasonCount } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 
 interface Labelled {

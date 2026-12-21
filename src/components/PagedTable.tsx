@@ -11,7 +11,7 @@ import { pick } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SortDirection } from '../generated/site/types.gen.ts'
+import type { SortDirection } from '../generated/site-orval/models.ts'
 import { columnFilters as columnFiltersOf, filterValues } from '../utils/columnFilters.ts'
 import { serverPage } from '../utils/serverPage.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
@@ -30,7 +30,7 @@ interface Page {
 }
 
 interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
-  // The list query of the route's search (src/utils/listQueries.ts), which the route's loader
+  // The generated list query with the route's canonical parameters, which the route's loader
   // loads first, and the move to another page (a navigation with withPage).
   options: UseQueryOptions<TPage, TError, TPage, TKey>
   onPageChange: (page: number) => void

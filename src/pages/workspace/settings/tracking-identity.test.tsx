@@ -1,21 +1,29 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  handleSiteIdentitySecretGet,
-  handleSiteIdentitySecretRegenerate,
-  handleSiteLiveEventsList,
-  handleSiteWorkspacesGet,
-  handleSiteWorkspacesGetLinkIdentity,
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesSetLinkIdentity,
-} from '../../../generated/site/msw.gen.ts'
+import { getSiteLiveEventsListMockHandler } from '../../../generated/site-orval/live-events/live-events.msw.ts'
 import type {
   Permission,
   SiteLinkIdentityResource,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+  SiteSetLinkIdentityInput,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteIdentitySecretGetUrl,
+  getSiteIdentitySecretRegenerateUrl,
+} from '../../../generated/site-orval/site-identity-secret/site-identity-secret.ts'
+import {
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetMockHandler,
+  getSiteWorkspacesGetLinkIdentityMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesListUrl,
+  getSiteWorkspacesGetUrl,
+  getSiteWorkspacesGetLinkIdentityUrl,
+  getSiteWorkspacesSetLinkIdentityUrl,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as identityRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -28,7 +36,7 @@ import { WebsiteSourcePage } from './website-source.tsx'
 const IDENTITY_ROUTE = routeMount(identityRoute, { workspaceId: '101' })
 
 beforeEach(() => {
-  worker.use(handleSiteLiveEventsList({ body: page([]) }))
+  worker.use(getSiteLiveEventsListMockHandler(page([])))
 })
 
 const workspace: SiteWorkspaceResource = workspacePayload({
@@ -44,9 +52,9 @@ const linkIdentityOf = (w: SiteWorkspaceResource): SiteLinkIdentityResource => (
 
 function serveWorkspace(served: SiteWorkspaceResource = workspace) {
   worker.use(
-    handleSiteWorkspacesList({ body: [served] }),
-    handleSiteWorkspacesGet({ body: served }),
-    handleSiteWorkspacesGetLinkIdentity({ body: linkIdentityOf(served) }),
+    getSiteWorkspacesListMockHandler([served]),
+    getSiteWorkspacesGetMockHandler(served),
+    getSiteWorkspacesGetLinkIdentityMockHandler(linkIdentityOf(served)),
   )
 }
 
@@ -55,9 +63,11 @@ function serveWorkspace(served: SiteWorkspaceResource = workspace) {
 test('generates the identity secret for an owner and shows it', async () => {
   let stored: { secret?: string } = {}
   worker.use(
-    handleSiteWorkspacesList({ body: [{ ...workspace, permissions: ['tokens:manage'] }] }),
-    handleSiteIdentitySecretGet(() => HttpResponse.json(stored)),
-    handleSiteIdentitySecretRegenerate(() => {
+    getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['tokens:manage'] }]),
+    http.get<{ workspaceId: string }>(getSiteIdentitySecretGetUrl(':workspaceId'), () =>
+      HttpResponse.json(stored),
+    ),
+    http.post<{ workspaceId: string }>(getSiteIdentitySecretRegenerateUrl(':workspaceId'), () => {
       stored = { secret: 'idsec_generated' }
       return HttpResponse.json(stored)
     }),
@@ -93,20 +103,27 @@ test('an owner turns link identity tokens on for their sites', async () => {
   const bodies: unknown[] = []
   serveWorkspace(owner)
   worker.use(
-    handleSiteWorkspacesList(() => HttpResponse.json([stored])),
-    handleSiteWorkspacesGet(() => HttpResponse.json(stored)),
-    handleSiteWorkspacesGetLinkIdentity(() => HttpResponse.json(linkIdentityOf(stored))),
-    handleSiteWorkspacesSetLinkIdentity(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      stored = {
-        ...stored,
-        linkIdentityEnabled: body.linkIdentityEnabled,
-        linkIdentityHosts: body.linkIdentityHosts,
-        revision: stored.revision + 1,
-      }
-      return HttpResponse.json(linkIdentityOf(stored))
-    }),
+    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored])),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
+      HttpResponse.json(stored),
+    ),
+    http.get<{ workspaceId: string }>(getSiteWorkspacesGetLinkIdentityUrl(':workspaceId'), () =>
+      HttpResponse.json(linkIdentityOf(stored)),
+    ),
+    http.put<{ workspaceId: string }, SiteSetLinkIdentityInput>(
+      getSiteWorkspacesSetLinkIdentityUrl(':workspaceId'),
+      async ({ request }) => {
+        const body = await request.json()
+        bodies.push(body)
+        stored = {
+          ...stored,
+          linkIdentityEnabled: body.linkIdentityEnabled,
+          linkIdentityHosts: body.linkIdentityHosts,
+          revision: stored.revision + 1,
+        }
+        return HttpResponse.json(linkIdentityOf(stored))
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)

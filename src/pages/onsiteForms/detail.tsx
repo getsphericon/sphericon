@@ -9,7 +9,7 @@ import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { siteOnsiteFormsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteOnsiteFormsGetQueryOptions } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { FormLifecycleActions } from './actions.tsx'
@@ -31,7 +31,7 @@ function OnsiteFormDetail() {
   const kind = useResourceKind('onsiteForm')
   const { workspaceId, onsiteFormId } = Route.useParams()
   const { data: form } = useSuspenseQuery(
-    siteOnsiteFormsGetOptions({ path: { workspaceId, onsiteFormId } }),
+    getSiteOnsiteFormsGetQueryOptions(workspaceId, onsiteFormId),
   )
   return (
     <Stack>

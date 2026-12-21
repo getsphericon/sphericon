@@ -9,22 +9,24 @@ import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
+import { StaffPermission } from '../generated/staff-orval/models.ts'
+import { StaffSuspendInput as zStaffSuspendInput } from '../generated/staffee-orval/forms.ts'
+import type { StaffWorkspaceResource } from '../generated/staffee-orval/models.ts'
 import {
-  staffWorkspacesExemptMutation,
-  staffWorkspacesSuspendMutation,
-  staffWorkspacesUnexemptMutation,
-  staffWorkspacesUnsuspendMutation,
-} from '../generated/staffee/@tanstack/react-query.gen.ts'
-import type { StaffWorkspaceResource } from '../generated/staffee/types.gen.ts'
-import { zStaffSuspendInput } from '../generated/staffee/zod.gen.ts'
+  useStaffWorkspacesSuspend,
+  useStaffWorkspacesUnsuspend,
+  useStaffWorkspacesExempt,
+  useStaffWorkspacesUnexempt,
+} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useChangeNotice } from './useChangeNotice.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
 
 // The reason is sent as typed: the server trims it and refuses one left blank.
 function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { reason: '' },
@@ -38,18 +40,23 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
     t(($) => $.console.workspace.suspend.done),
     t(($) => $.console.workspace.suspend.unchanged),
   )
-  const mutation = useResourceMutation({
-    mutation: staffWorkspacesSuspendMutation(),
-    errorTitle: t(($) => $.console.workspace.suspend.error),
-    form,
-    onDone: (change) => {
-      notifyUnchanged(change)
-      onClose()
+  const mutation = useStaffWorkspacesSuspend({
+    mutation: {
+      onSuccess: (change) => {
+        notifyUnchanged(change)
+        onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.workspace.suspend.error),
+          form,
+        ),
     },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: typeof form.state.values) {
-    await mutation.mutateAsync({ path: { workspaceId }, body })
+    await mutation.mutateAsync({ workspaceId, data: body })
   }
 
   return (
@@ -87,23 +94,28 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
 // Workspace's outbound sending (ADR 0007). Login, the dashboard, API reads and /collect
 // are unaffected, so the copy says only that sending stops.
 function useSuspensionAction(workspaceId: string, suspended: boolean) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const ask = useConfirmation()
   const can = useStaffAccess()
   const allowed = can(
-    suspended
-      ? StaffPermission.WORKSPACE_SENDING_RESUME
-      : StaffPermission.WORKSPACE_SENDING_SUSPEND,
+    suspended ? StaffPermission.workspace_sendingresume : StaffPermission.workspace_sendingsuspend,
   )
   const [opened, { open, close }] = useDisclosure(false)
   const notifyUnchanged = useChangeNotice(
     t(($) => $.console.workspace.unsuspend.done),
     t(($) => $.console.workspace.unsuspend.unchanged),
   )
-  const unsuspend = useResourceMutation({
-    mutation: staffWorkspacesUnsuspendMutation(),
-    errorTitle: t(($) => $.console.workspace.unsuspend.error),
-    onDone: notifyUnchanged,
+  const unsuspend = useStaffWorkspacesUnsuspend({
+    mutation: {
+      onSuccess: notifyUnchanged,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.workspace.unsuspend.error),
+        ),
+    },
   })
 
   if (suspended) {
@@ -116,7 +128,7 @@ function useSuspensionAction(workspaceId: string, suspended: boolean) {
           title: t(($) => $.console.workspace.unsuspend.title),
           description: t(($) => $.console.workspace.unsuspend.description),
           confirmLabel: t(($) => $.console.workspace.unsuspend.confirm),
-          onConfirm: () => unsuspend.mutate({ path: { workspaceId } }),
+          onConfirm: () => unsuspend.mutate({ workspaceId }),
         }),
       dialog: null,
     }
@@ -161,6 +173,8 @@ export function SuspensionActions({
 // Exempt a Workspace from the abuse detector, or police it again (ADR 0026). An exempt
 // Workspace is neither warned nor frozen automatically but can still be suspended by hand.
 function useExemptionAction(workspaceId: string, exempt: boolean) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const ask = useConfirmation()
   const can = useStaffAccess()
@@ -170,15 +184,25 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
       : t(($) => $.console.workspace.abuse.exemptDone),
     t(($) => $.console.workspace.abuse.unchanged),
   )
-  const exemptMutation = useResourceMutation({
-    mutation: staffWorkspacesExemptMutation(),
-    errorTitle: t(($) => $.console.workspace.abuse.error),
-    onDone: notifyUnchanged,
+  const exemptMutation = useStaffWorkspacesExempt({
+    mutation: {
+      onSuccess: notifyUnchanged,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.workspace.abuse.error),
+        ),
+    },
   })
-  const unexemptMutation = useResourceMutation({
-    mutation: staffWorkspacesUnexemptMutation(),
-    errorTitle: t(($) => $.console.workspace.abuse.error),
-    onDone: notifyUnchanged,
+  const unexemptMutation = useStaffWorkspacesUnexempt({
+    mutation: {
+      onSuccess: notifyUnchanged,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.workspace.abuse.error),
+        ),
+    },
   })
   const mutation = exempt ? unexemptMutation : exemptMutation
   const label = exempt
@@ -186,7 +210,7 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
     : t(($) => $.console.workspace.abuse.exemptButton)
 
   return {
-    allowed: can(StaffPermission.WORKSPACE_ABUSE_WRITE),
+    allowed: can(StaffPermission.workspace_abusewrite),
     label,
     pending: mutation.isPending,
     onClick: () =>
@@ -198,7 +222,7 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
           ? t(($) => $.console.workspace.abuse.unexemptDescription)
           : t(($) => $.console.workspace.abuse.exemptDescription),
         confirmLabel: label,
-        onConfirm: () => mutation.mutate({ path: { workspaceId } }),
+        onConfirm: () => mutation.mutate({ workspaceId }),
       }),
   }
 }

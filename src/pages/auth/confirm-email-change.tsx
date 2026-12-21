@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
 
 import { OneShotLinkPage } from '../../components/OneShotLinkPage.tsx'
-import { siteAuthEmailChangeConfirmationsCreateMutationKey } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { siteAuthEmailChangeConfirmationsCreate } from '../../generated/site/sdk.gen.ts'
+import {
+  getSiteAuthEmailChangeConfirmationsCreateMutationKey,
+  siteAuthEmailChangeConfirmationsCreate,
+} from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as confirmEmailChangeRoute } from '../../routes/confirm-email-change.tsx'
 
 // Opening the link is the confirmation of the new address.
@@ -12,10 +14,8 @@ export function ConfirmEmailChangePage() {
 
   return (
     <OneShotLinkPage
-      queryKey={siteAuthEmailChangeConfirmationsCreateMutationKey({ body: { token } })}
-      send={async () =>
-        siteAuthEmailChangeConfirmationsCreate({ body: { token }, throwOnError: true })
-      }
+      queryKey={[...getSiteAuthEmailChangeConfirmationsCreateMutationKey(), token]}
+      send={async () => siteAuthEmailChangeConfirmationsCreate({ token })}
       copy={{
         working: t(($) => $.confirmEmailChange.verifying),
         successTitle: t(($) => $.confirmEmailChange.successTitle),

@@ -1,12 +1,15 @@
 import { expect, test } from 'vitest'
 
-import { handleSiteEventsActions, handleSiteEventsList } from '../../generated/site/msw.gen.ts'
-import { BroadcastChannel } from '../../generated/site/types.gen.ts'
+import { BroadcastChannel } from '../../generated/site-orval/models.ts'
 import type {
   SiteEventBroadcastReference,
   SiteEventReference,
   SiteEventResource,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteEventsActionsMockHandler,
+  getSiteEventsListMockHandler,
+} from '../../generated/site-orval/site-events/site-events.msw.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -52,10 +55,8 @@ const launch: SiteEventBroadcastReference = { id: testId(5), name: 'Launch', cha
 
 function serve(...items: SiteEventResource[]) {
   worker.use(
-    handleSiteEventsActions({
-      body: eventActions(),
-    }),
-    handleSiteEventsList({ body: page(items) }),
+    getSiteEventsActionsMockHandler(eventActions()),
+    getSiteEventsListMockHandler(page(items)),
   )
 }
 

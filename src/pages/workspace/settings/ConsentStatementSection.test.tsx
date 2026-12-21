@@ -1,12 +1,10 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { ConsentStatementSection } from '../../../components/workspace-settings/ConsentStatementSection.tsx'
-import {
-  handleSiteWorkspacesList,
-  handleSiteWorkspacesStateConsent,
-} from '../../../generated/site/msw.gen.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesStateConsentUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -24,11 +22,14 @@ const workspace = (over: Partial<SiteWorkspaceResource> = {}): SiteWorkspaceReso
 test('an admin states it after a confirmation that says what is affirmed', async () => {
   const sent: string[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteWorkspacesStateConsent(({ params }) => {
-      sent.push(params.workspaceId)
-      return HttpResponse.json({ statedAt: '2026-03-01T00:00:00Z', statedBy: null })
-    }),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    http.post<{ workspaceId: string }>(
+      getSiteWorkspacesStateConsentUrl(':workspaceId'),
+      ({ params }) => {
+        sent.push(params.workspaceId)
+        return HttpResponse.json({ statedAt: '2026-03-01T00:00:00Z', statedBy: null })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<ConsentStatementSection workspace={workspace()} />)
@@ -47,7 +48,7 @@ test('an admin states it after a confirmation that says what is affirmed', async
 
 test('a member is told who can state it', async () => {
   const member = workspace({ permissions: [], role: 'member' })
-  worker.use(handleSiteWorkspacesList({ body: [member] }))
+  worker.use(getSiteWorkspacesListMockHandler([member]))
 
   const { screen } = await renderWithRouter(<ConsentStatementSection workspace={member} />)
 
@@ -60,7 +61,7 @@ test('a stated Workspace shows who stated it and when, and offers nothing', asyn
     consentStatementRequired: false,
     consentStatement: { statedAt: '2026-03-01T10:00:00Z', statedBy: 'owner@acme.test' },
   })
-  worker.use(handleSiteWorkspacesList({ body: [stated] }))
+  worker.use(getSiteWorkspacesListMockHandler([stated]))
 
   const { screen } = await renderWithRouter(<ConsentStatementSection workspace={stated} />)
 

@@ -1,13 +1,17 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test, vi } from 'vitest'
 
+import { getSiteAuthSessionDeleteUrl } from '../generated/site-orval/site-auth/site-auth.ts'
 import {
-  handleSiteAuthSessionDelete,
-  handleSiteWorkspacesMintAccountLinkToken,
-  handleSiteWorkspacesList,
-  handleSiteWorkspaceDeletionsList,
-  handleSiteWorkspaceDeletionsRestore,
-} from '../generated/site/msw.gen.ts'
+  getSiteWorkspaceDeletionsListMockHandler,
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesMintAccountLinkTokenMockHandler,
+} from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesListUrl,
+  getSiteWorkspacesMintAccountLinkTokenUrl,
+  getSiteWorkspaceDeletionsRestoreUrl,
+} from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { workspace } from '../test/payloads.ts'
 import { requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
@@ -18,22 +22,20 @@ import { UserMenu } from './UserMenu.tsx'
 // Account link; most tests have no deleted workspace and an active one without the link.
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspaceDeletionsList({ body: [] }),
-    handleSiteWorkspacesList({ body: [workspace({ id: '1' })] }),
+    getSiteWorkspaceDeletionsListMockHandler([]),
+    getSiteWorkspacesListMockHandler([workspace({ id: '1' })]),
   )
 })
 
 // The active workspace offers the Account link.
 function offerAccountLink() {
-  worker.use(
-    handleSiteWorkspacesList({ body: [workspace({ id: '1', accountLinkAvailable: true })] }),
-  )
+  worker.use(getSiteWorkspacesListMockHandler([workspace({ id: '1', accountLinkAvailable: true })]))
 }
 
 test('logout calls the site logout operation and navigates to login', async () => {
   const requests: string[] = []
   worker.use(
-    handleSiteAuthSessionDelete(({ request }) => {
+    http.delete(getSiteAuthSessionDeleteUrl(), ({ request }) => {
       requests.push(requestTarget(request))
       return new HttpResponse(null, { status: 204 })
     }),
@@ -76,7 +78,7 @@ test('without a workspace one divider stands between the profile and logout', as
 })
 
 test('a failed logout shows an error and stays put', async () => {
-  worker.use(handleSiteAuthSessionDelete(() => HttpResponse.error()))
+  worker.use(http.delete(getSiteAuthSessionDeleteUrl(), () => HttpResponse.error()))
   const { screen, router } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button').click()
   await screen.getByText('Sign out').click()
@@ -88,7 +90,7 @@ test('a failed logout shows an error and stays put', async () => {
 test('the account link item is absent unless the workspace offers it', async () => {
   const served: string[] = []
   worker.use(
-    handleSiteWorkspacesList(({ request }) => {
+    http.get(getSiteWorkspacesListUrl(), ({ request }) => {
       served.push(requestTarget(request))
       return HttpResponse.json([workspace({ id: '1' })])
     }),
@@ -104,7 +106,12 @@ test('the account link item is absent unless the workspace offers it', async () 
 
 test('a failed account link shows an error and opens nothing', async () => {
   offerAccountLink()
-  worker.use(handleSiteWorkspacesMintAccountLinkToken(() => HttpResponse.error()))
+  worker.use(
+    http.post<{ workspaceId: string }>(
+      getSiteWorkspacesMintAccountLinkTokenUrl(':workspaceId'),
+      () => HttpResponse.error(),
+    ),
+  )
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
   const { screen } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button', { expanded: false }).click()
@@ -117,12 +124,10 @@ test('a failed account link shows an error and opens nothing', async () => {
 test('the account link item opens the external page with the token', async () => {
   offerAccountLink()
   worker.use(
-    handleSiteWorkspacesMintAccountLinkToken({
-      body: {
-        url: 'https://accounts.example.test/open',
-        token: 'signed.jwt.token',
-        expiresAt: '2026-05-01T12:02:00Z',
-      },
+    getSiteWorkspacesMintAccountLinkTokenMockHandler({
+      url: 'https://accounts.example.test/open',
+      token: 'signed.jwt.token',
+      expiresAt: '2026-05-01T12:02:00Z',
     }),
   )
   const open = vi.spyOn(window, 'open').mockReturnValue(null)
@@ -150,27 +155,30 @@ const deletedInitech = {
 test('lists the deleted workspaces with their erase date and restores one', async () => {
   const restored: string[] = []
   worker.use(
-    handleSiteWorkspaceDeletionsList({ body: [deletedInitech] }),
-    handleSiteWorkspaceDeletionsRestore(({ params }) => {
-      restored.push(params.workspaceId)
-      return HttpResponse.json({
-        id: '3',
-        name: 'Initech',
-        collectKey: 'omck_test_key',
-        postalAddress: null,
-        timezone: 'UTC',
-        accountLinkAvailable: false,
-        permissions: [],
-        mcpUrl: 'https://sphericon.test',
-        trackerUrl: 'https://t.sphericon.test',
-        formUrl: 'https://forms.sphericon.test',
-        shortLinkLength: 35,
-        smsMaxLength: { gsm7: 1600, ucs2: 700 },
-        holds: [],
-        role: 'owner',
-        createdAt: '2026-01-01T00:00:00Z',
-      })
-    }),
+    getSiteWorkspaceDeletionsListMockHandler([deletedInitech]),
+    http.delete<{ workspaceId: string }>(
+      getSiteWorkspaceDeletionsRestoreUrl(':workspaceId'),
+      ({ params }) => {
+        restored.push(params.workspaceId)
+        return HttpResponse.json({
+          id: '3',
+          name: 'Initech',
+          collectKey: 'omck_test_key',
+          postalAddress: null,
+          timezone: 'UTC',
+          accountLinkAvailable: false,
+          permissions: [],
+          mcpUrl: 'https://sphericon.test',
+          trackerUrl: 'https://t.sphericon.test',
+          formUrl: 'https://forms.sphericon.test',
+          shortLinkLength: 35,
+          smsMaxLength: { gsm7: 1600, ucs2: 700 },
+          holds: [],
+          role: 'owner',
+          createdAt: '2026-01-01T00:00:00Z',
+        })
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<UserMenu workspaceId="1" />)
   await screen.getByRole('button').click()

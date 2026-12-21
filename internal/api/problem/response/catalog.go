@@ -8,7 +8,7 @@ import (
 
 // The error catalog (ADR 0222) has one declaration and one table.
 //
-// The declaration is the contract's ProblemCode enum (typespec/common/errors.tsp): every code, with
+// The declaration is the external contract's ProblemCode enum (typespec/external/transport/errors.tsp): every code, with
 // its description, which `mise run generate` copies into validation.Code. A code a module's refusal
 // carries is set where the sentinel is declared (validation.Conflict(...).Coded(validation.CodeX));
 // the problem then answers with it as it is.

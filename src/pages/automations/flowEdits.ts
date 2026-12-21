@@ -1,8 +1,8 @@
 import { sumBy } from 'es-toolkit'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
-import type { EmailBlock, MessageStyle } from '../../generated/site/types.gen.ts'
-import { zSplitStepInput } from '../../generated/site/zod.gen.ts'
+import { SplitStepInput as zSplitStepInput } from '../../generated/site-orval/forms.ts'
+import type { EmailBlock, MessageStyle } from '../../generated/site-orval/models.ts'
 import {
   allSteps,
   forkPaths,

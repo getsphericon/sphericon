@@ -6,17 +6,22 @@ import { useTranslation } from 'react-i18next'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
-import { siteCapturedMessagesDeleteAllMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteCapturedMessageSummary } from '../../generated/site/types.gen.ts'
+import type { SiteCapturedMessageSummary } from '../../generated/site-orval/models.ts'
+import {
+  useSiteCapturedMessagesDeleteAll,
+  getSiteCapturedMessagesListQueryOptions,
+} from '../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { capturedMessagesListQuery } from '../../utils/listQueries.ts'
+import { capturedMessagesListParams } from '../../utils/listParams.ts'
 
 export function CapturedMessagesListPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { formatDateTime } = useFormat()
   const listSearch = capturedMessagesRoute.useSearch()
   const { t } = useTranslation()
@@ -26,16 +31,24 @@ export function CapturedMessagesListPage() {
     linkOptions({ to: capturedMessageRoute.to, params: { workspaceId, messageId: record.id } })
   const confirm = useConfirmation()
 
-  const deleteAll = useResourceMutation({
-    mutation: siteCapturedMessagesDeleteAllMutation(),
-    successMessage: t(($) => $.capturedMessages.deletedAll),
-    errorTitle: t(($) => $.capturedMessages.deleteError),
+  const deleteAll = useSiteCapturedMessagesDeleteAll({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.capturedMessages.deletedAll)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.capturedMessages.deleteError),
+        ),
+    },
   })
 
   return (
     <PagedTable
       onPageChange={(next) => void navigate({ search: withPage(next) })}
-      options={capturedMessagesListQuery(workspaceId, listSearch)}
+      options={getSiteCapturedMessagesListQueryOptions(
+        workspaceId,
+        capturedMessagesListParams(listSearch),
+      )}
       search={listSearch}
       loadErrorTitle={t(($) => $.capturedMessages.loadError)}
       collection={t(($) => $.capturedMessages.title)}
@@ -51,7 +64,7 @@ export function CapturedMessagesListPage() {
                 title: t(($) => $.capturedMessages.deleteAllTitle),
                 description: t(($) => $.capturedMessages.deleteAllDescription),
                 confirmLabel: t(($) => $.capturedMessages.deleteAll),
-                onConfirm: () => deleteAll.mutate({ path: { workspaceId } }),
+                onConfirm: () => deleteAll.mutate({ workspaceId }),
               })
             }}
           />

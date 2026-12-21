@@ -23,13 +23,13 @@ src/routeTree.gen.ts (`FileRoutesByTo`)  ──tools/pagegen──▶ internal/k
 internal/kernel/paths (server-rendered pages linked from the SPA) ──tools/pagegen──▶ src/generated/serverPages.ts
 ent/schema/*.go     ──entc──▶ ent/*           (Go ORM)
 ent/schema/*.go + ent/template/*.tmpl  ──entc + internal/entgen──▶ ent/scoped*.go (scoped client: `client.Scoped(ws)`), ent/kinds.go (the manifest of kinds), ent/roles.go (the manifest of roles), ent/stateform.go, ent/revision.go, ent/unchanged.go (ent.IfChanged, the condition the Revision hook puts on an update)
-ent + gen/{site,external,staff,staffee,service}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go, ee/api/staff/resources/{staff,service}_converter_gen.go
-ent + liveuse + gen/* ──goverter──▶ internal/api/problem/{mapping,external/mapping}/converter_gen.go (legacy and external error mappings)
+ent + gen/{site,external,staff,staffee,service}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go, ee/api/{staff,service}/resources/{staff,service}_converter_gen.go
+refusal members + each surface’s gen/* ──goverter──▶ the surface’s error mapping package (Problem Details)
 gen/{site,external,staff,collect} request bodies  ──goverter──▶ internal/api/{site,external,staff,collect}/resources/inputs_gen.go  (`Inputs`: bodies to module inputs, updates as internal/kernel/patch fields)
-gen/service request bodies  ──goverter──▶ ee/api/staff/resources/service_inputs_gen.go  (`ServiceInputs`; no gen/staffee body is a module input)
-openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes`) ──tools/scopegen──▶ ee/api/staff/service_scopes_gen.go (`ServiceOperationScopes`)
-openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/auth/external_scopes_gen.go (`ExternalOperationScopes`)
-openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what an Agent connection's User must hold) ──tools/scopegen──▶ internal/api/auth/external_permissions_gen.go (`ExternalOperationPermissions`)
+gen/service request bodies  ──goverter──▶ ee/api/service/resources/service_inputs_gen.go  (`ServiceInputs`; no gen/staffee body is a module input)
+openapi/service (`x-required-scopes` per operation, from `@requiresServiceScopes`) ──tools/scopegen──▶ ee/api/service/service_scopes_gen.go (`ServiceOperationScopes`)
+openapi/external (`x-required-scopes` per operation, from `@requiresScopes`) ──tools/scopegen──▶ internal/api/external/external_scopes_gen.go (`ExternalOperationScopes`)
+openapi/external (`x-required-permissions` from `@requiresPermissions`, optional per operation: what an Agent connection's User must hold) ──tools/scopegen──▶ internal/api/external/external_permissions_gen.go (`ExternalOperationPermissions`)
 openapi/site (`x-required-permissions`, `x-allowed-while-withheld` per operation, from `@requiresPermissions`, `@allowedWhileWithheld`) ──tools/scopegen──▶ internal/api/site/access_gen.go (`operationAccess`)
 openapi/{staff,staffee} (`x-required-permissions` per operation that takes the Staff cookie, from `@requiresStaffPermissions`, `#[]` for any signed-in Staff member; ADR 0230) ──tools/scopegen──▶ internal/api/staff/permissions_gen.go, ee/api/staff/permissions_gen.go (`permissions`, read by each surface's security handler through `staffmembers.RequireOperation`)
 openapi/site (`x-grant-permissions` on each grantable scope enum, from `@grantable` and `@grantedWith`) ──tools/scopegen──▶ internal/domain/identity/memberships/grant_permissions_gen.go (`GrantPermissions`)

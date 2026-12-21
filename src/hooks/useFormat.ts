@@ -1,8 +1,8 @@
 import { hashKey, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useSyncExternalStore } from 'react'
 
-import { siteUserGetMeQueryKey } from '../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteUserResource } from '../generated/site/types.gen.ts'
+import type { SiteUserResource } from '../generated/site-orval/models.ts'
+import { getSiteUserGetMeQueryKey } from '../generated/site-orval/site-user/site-user.ts'
 import { resolveLocale } from '../i18n.ts'
 import { formatChange, formatPointChange } from '../utils/change.ts'
 import {
@@ -34,7 +34,7 @@ const regionalFormatOf = (me: SiteUserResource) => me.regionalFormat ?? undefine
 function useCachedProfile(pick: (me: SiteUserResource) => string | undefined): string | undefined {
   const queryClient = useQueryClient()
   // The key carries the client's base URL, set once the app starts: hashed here, not at import.
-  const profileHash = hashKey(siteUserGetMeQueryKey())
+  const profileHash = hashKey(getSiteUserGetMeQueryKey())
   const subscribe = useCallback(
     (onChange: () => void) =>
       queryClient.getQueryCache().subscribe((event) => {

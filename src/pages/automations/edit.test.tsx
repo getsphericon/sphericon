@@ -1,30 +1,41 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import type { Locator } from 'vitest/browser'
 
-import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
-import {
-  handleSiteAutomationPathPreviewsPreview,
-  handleSiteAutomationsGet,
-  handleSiteAutomationsPublish,
-  handleSiteAutomationsReview,
-  handleSiteAutomationsCheckUnknownPath,
-  handleSiteAutomationsUpdate,
-  handleSiteContactsList,
-  handleSiteEnrollmentsList,
-  handleSiteEventsActions,
-  handleSiteEventsPropertyKeys,
-  handleSiteTagsList,
-  handleSiteTemplatesGet,
-  handleSiteTemplatesList,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   AutomationStep,
   EventFilter,
   SiteAutomationResource,
-} from '../../generated/site/types.gen.ts'
+  PathPreviewInput,
+  SiteUpdateAutomationInput,
+  RevisionInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteAutomationsCheckUnknownPathMockHandler,
+  getSiteEnrollmentsListMockHandler,
+  getSiteAutomationsGetMockHandler,
+  getSiteAutomationsReviewMockHandler,
+  getSiteAutomationsUpdateMockHandler,
+} from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import {
+  getSiteAutomationPathPreviewsPreviewUrl,
+  getSiteEnrollmentsListUrl,
+  getSiteAutomationsGetUrl,
+  getSiteAutomationsUpdateUrl,
+  getSiteAutomationsPublishUrl,
+  getSiteAutomationsReviewUrl,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteEventsPropertyKeysUrl } from '../../generated/site-orval/site-events/site-events.ts'
+import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
+import {
+  getSiteTemplatesListMockHandler,
+  getSiteTemplatesGetMockHandler,
+} from '../../generated/site-orval/site-templates/site-templates.msw.ts'
+import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { answerOf, revisionChanged } from '../../test/answers.ts'
 import {
@@ -84,8 +95,8 @@ test('previews the saved draft for a contact with the sample trigger properties'
   const requests: unknown[] = []
   const { screen, bodies } = await renderEditor(
     STORED,
-    handleSiteContactsList({
-      body: page([
+    getSiteContactsListMockHandler(
+      page([
         {
           ...NO_CONTACT_FIELDS,
           ...NO_CHANNEL_STATES,
@@ -96,14 +107,17 @@ test('previews the saved draft for a contact with the sample trigger properties'
           revision: 1,
         },
       ]),
-    }),
-    handleSiteAutomationPathPreviewsPreview(async ({ request }) => {
-      requests.push(await request.json())
-      return HttpResponse.json({
-        steps: [{ stepId: stepId(11), kind: 'wait', reachedAt: NOW }],
-        keyValue: 'order-42',
-      })
-    }),
+    ),
+    http.post<{ workspaceId: string; automationId: string }, PathPreviewInput>(
+      getSiteAutomationPathPreviewsPreviewUrl(':workspaceId', ':automationId'),
+      async ({ request }) => {
+        requests.push(await request.json())
+        return HttpResponse.json({
+          steps: [{ stepId: stepId(11), kind: 'wait', reachedAt: NOW }],
+          keyValue: 'order-42',
+        })
+      },
+    ),
   )
 
   await screen.getByRole('button', { name: 'Preview path' }).click()
@@ -131,8 +145,8 @@ test('sample trigger properties that are no JSON object block the preview under 
   const requests: unknown[] = []
   const { screen } = await renderEditor(
     STORED,
-    handleSiteContactsList({
-      body: page([
+    getSiteContactsListMockHandler(
+      page([
         {
           ...NO_CONTACT_FIELDS,
           ...NO_CHANNEL_STATES,
@@ -143,11 +157,14 @@ test('sample trigger properties that are no JSON object block the preview under 
           revision: 1,
         },
       ]),
-    }),
-    handleSiteAutomationPathPreviewsPreview(async ({ request }) => {
-      requests.push(await request.json())
-      return HttpResponse.json({ steps: [] })
-    }),
+    ),
+    http.post<{ workspaceId: string; automationId: string }, PathPreviewInput>(
+      getSiteAutomationPathPreviewsPreviewUrl(':workspaceId', ':automationId'),
+      async ({ request }) => {
+        requests.push(await request.json())
+        return HttpResponse.json({ steps: [] })
+      },
+    ),
   )
 
   await screen.getByRole('button', { name: 'Preview path' }).click()
@@ -257,10 +274,13 @@ test('the Trigger card suggests the property keys of recent events of its action
   const asked: (string | null)[] = []
   const { screen, bodies } = await renderEditor(
     STORED,
-    handleSiteEventsPropertyKeys(({ request }) => {
-      asked.push(new URL(request.url).searchParams.get('action'))
-      return HttpResponse.json({ keys: ['order_id', 'total'] })
-    }),
+    http.get<{ workspaceId: string }>(
+      getSiteEventsPropertyKeysUrl(':workspaceId'),
+      ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get('action'))
+        return HttpResponse.json({ keys: ['order_id', 'total'] })
+      },
+    ),
   )
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('combobox', { name: 'Enrollment key' }).click()
@@ -435,14 +455,12 @@ test('the stored filters of the Trigger and of an exit event show in their build
 test("the filter of a Tag's Trigger offers the Workspace's Tags as the tag tested", async () => {
   const { screen } = await renderEditor(
     STORED,
-    handleSiteTagsList({
-      body: {
-        items: [{ id: testId(1), name: 'trial', createdAt: NOW }],
-        page: 1,
-        pageSize: 100,
-        totalItems: 1,
-        totalPages: 1,
-      },
+    getSiteTagsListMockHandler({
+      items: [{ id: testId(1), name: 'trial', createdAt: NOW }],
+      page: 1,
+      pageSize: 100,
+      totalItems: 1,
+      totalPages: 1,
     }),
   )
 
@@ -545,7 +563,7 @@ const TREE: AutomationStep[] = [
 test('a version holding forks and an End opens editable', async () => {
   const { screen } = await renderEditor(
     stored(TREE),
-    handleSiteAutomationsCheckUnknownPath({ body: { needed: true } }),
+    getSiteAutomationsCheckUnknownPathMockHandler({ needed: true }),
   )
   await expect.element(nodeButton(screen, 'Branch')).toBeInTheDocument()
   await expect.element(nodeButton(screen, 'Split')).toBeInTheDocument()
@@ -591,11 +609,14 @@ test('a version holding a step of a kind the editor does not know opens read-onl
 test('shows no failed enrollments when none has a recorded reason', async () => {
   const { screen } = await renderEditor(
     STORED,
-    handleSiteEnrollmentsList(({ request }) => {
-      const params = new URL(request.url).searchParams
-      expect(params.get('withFailure')).toBe('true')
-      return HttpResponse.json(page([]))
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteEnrollmentsListUrl(':workspaceId', ':automationId'),
+      ({ request }) => {
+        const params = new URL(request.url).searchParams
+        expect(params.get('withFailure')).toBe('true')
+        return HttpResponse.json(page([]))
+      },
+    ),
   )
 
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeInTheDocument()
@@ -607,8 +628,8 @@ test('shows no failed enrollments when none has a recorded reason', async () => 
 test('lists the enrollments an HTTP step failed, with the reason and the response', async () => {
   const { screen } = await renderEditor(
     STORED,
-    handleSiteEnrollmentsList({
-      body: page([
+    getSiteEnrollmentsListMockHandler(
+      page([
         {
           id: testId(9),
           automationId: testId(5),
@@ -623,7 +644,7 @@ test('lists the enrollments an HTTP step failed, with the reason and the respons
           updatedAt: NOW,
         },
       ]),
-    }),
+    ),
   )
 
   await screen.getByRole('button', { name: 'Failed enrollments (1)' }).click()
@@ -660,12 +681,15 @@ test('pages and searches the failed enrollments through the route', async () => 
   ])
   const { screen, router } = await renderEditor(
     STORED,
-    handleSiteEnrollmentsList(({ request }) => {
-      const params = new URL(request.url).searchParams
-      const key = `${params.get('page')}|${params.get('search') ?? ''}`
-      requests.push(key)
-      return HttpResponse.json(answerOf(lists, key))
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteEnrollmentsListUrl(':workspaceId', ':automationId'),
+      ({ request }) => {
+        const params = new URL(request.url).searchParams
+        const key = `${params.get('page')}|${params.get('search') ?? ''}`
+        requests.push(key)
+        return HttpResponse.json(answerOf(lists, key))
+      },
+    ),
   )
 
   await screen.getByRole('button', { name: 'Failed enrollments (2)' }).click()
@@ -772,8 +796,8 @@ test('an email step starts from a Template, which copies its content into the st
   })
   const { screen, saved } = await renderEditor(
     stored([AUTHORED]),
-    handleSiteTemplatesList({ body: page([welcome]) }),
-    handleSiteTemplatesGet({ body: welcome }),
+    getSiteTemplatesListMockHandler(page([welcome])),
+    getSiteTemplatesGetMockHandler(welcome),
   )
   const dialog = await openMessage(screen)
 
@@ -845,8 +869,10 @@ test('the builder edits the draft and shows it pending above the live version', 
 test('an archived automation opens its page instead of the builder', async () => {
   // Mounted by hand rather than through renderEditor, for the router it navigates.
   worker.use(
-    handleSiteAutomationsGet({
-      body: { ...STORED, publicationDecision: 'archived', archivedAt: NOW },
+    getSiteAutomationsGetMockHandler({
+      ...STORED,
+      publicationDecision: 'archived',
+      archivedAt: NOW,
     }),
   )
 
@@ -929,7 +955,7 @@ test('an email step on the canvas shows the missing postal address with a link t
         doc: null,
       },
     ]),
-    handleSiteWorkspacesList({ body: [NO_ADDRESS] }),
+    getSiteWorkspacesListMockHandler([NO_ADDRESS]),
   )
 
   await expect.element(screen.getByText(/This workspace has no postal address/)).toBeInTheDocument()
@@ -939,7 +965,7 @@ test('an email step on the canvas shows the missing postal address with a link t
 })
 
 test('a canvas without an email step shows no postal address notice', async () => {
-  const { screen } = await renderEditor(STORED, handleSiteWorkspacesList({ body: [NO_ADDRESS] }))
+  const { screen } = await renderEditor(STORED, getSiteWorkspacesListMockHandler([NO_ADDRESS]))
 
   await expect.element(nodeButton(screen, 'Wait')).toBeVisible()
   await expect
@@ -987,11 +1013,17 @@ test("a save shows each email step's warnings in its panel, with their message a
   let current = EMAILS
   const { screen } = await renderEditor(
     EMAILS,
-    handleSiteAutomationsGet(() => HttpResponse.json(current)),
-    handleSiteAutomationsUpdate(() => {
-      current = WARNED
-      return HttpResponse.json(WARNED)
-    }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
+      () => HttpResponse.json(current),
+    ),
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
+      () => {
+        current = WARNED
+        return HttpResponse.json(WARNED)
+      },
+    ),
   )
   await nodeButton(screen, 'Send email', 'Hi').click()
   const properties = panelOf(screen, 'Send email')
@@ -1009,19 +1041,23 @@ test('Publish shows the warnings of the email steps beside the review, and still
   const published: string[] = []
   const { screen } = await renderEditor(
     WARNED,
-    handleSiteAutomationsReview({
-      body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada')] },
+    getSiteAutomationsReviewMockHandler({
+      ...EMPTY_PUBLICATION_REVIEW,
+      authors: [inAppAuthor('Ada')],
     }),
-    handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.automationId)
-      return HttpResponse.json({
-        ...WARNED,
-        activityState: 'active',
-        live: WARNED.draft,
-        publicationDecision: 'nothingToPublish',
-        draft: null,
-      })
-    }),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        published.push(params.automationId)
+        return HttpResponse.json({
+          ...WARNED,
+          activityState: 'active',
+          live: WARNED.draft,
+          publicationDecision: 'nothingToPublish',
+          draft: null,
+        })
+      },
+    ),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
 
@@ -1046,7 +1082,7 @@ test('Publish tells which topic the automation is in and that it is fixed once i
   const { screen } = await renderEditor(
     { ...WARNED, topicId: promotions.id },
     getSiteTopicsGetMockHandler(promotions),
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
 
@@ -1071,8 +1107,9 @@ test('a purchase ending warning points to its settings and appears in Publish re
   }
   const { screen } = await renderEditor(
     automation,
-    handleSiteAutomationsReview({
-      body: { ...EMPTY_PUBLICATION_REVIEW, structuralWarnings: [...warnings] },
+    getSiteAutomationsReviewMockHandler({
+      ...EMPTY_PUBLICATION_REVIEW,
+      structuralWarnings: [...warnings],
     }),
   )
 
@@ -1111,8 +1148,9 @@ test('a repeat Order warning points to the entry settings and appears in Publish
   }
   const { screen } = await renderEditor(
     automation,
-    handleSiteAutomationsReview({
-      body: { ...EMPTY_PUBLICATION_REVIEW, structuralWarnings: [...warnings] },
+    getSiteAutomationsReviewMockHandler({
+      ...EMPTY_PUBLICATION_REVIEW,
+      structuralWarnings: [...warnings],
     }),
   )
 
@@ -1152,8 +1190,9 @@ test('a send-before-wait warning identifies the send Step in the builder and Pub
   }
   const { screen } = await renderEditor(
     automation,
-    handleSiteAutomationsReview({
-      body: { ...EMPTY_PUBLICATION_REVIEW, structuralWarnings: [...warnings] },
+    getSiteAutomationsReviewMockHandler({
+      ...EMPTY_PUBLICATION_REVIEW,
+      structuralWarnings: [...warnings],
     }),
   )
 
@@ -1187,7 +1226,7 @@ test('structural warnings follow the saved definition after an edit', async () =
       structuralWarnings: [],
     },
   }
-  const { screen } = await renderEditor(initial, handleSiteAutomationsUpdate({ body: saved }))
+  const { screen } = await renderEditor(initial, getSiteAutomationsUpdateMockHandler(saved))
 
   await screen.getByRole('button', { name: 'Review exit and goal events' }).click()
   const warning = panelOf(screen, 'Trigger').getByText(/can continue after a purchase/)
@@ -1205,8 +1244,11 @@ test('Publish names the revision its review was read on, and a refusal is said',
   const bodies: unknown[] = []
   const { screen } = await renderEditor(
     WARNED,
-    handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 7 } }),
-    handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
+    getSiteAutomationsReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 7 }),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      recording(bodies, revisionChanged),
+    ),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, 'Publish this automation?')
@@ -1220,13 +1262,15 @@ test('Publish names the revision its review was read on, and a refusal is said',
 test('a Publish refused for an unverified From links to Domains', async () => {
   const { screen } = await renderEditor(
     WARNED,
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteAutomationsPublish(() =>
-      siteRefusal(409, {
-        fields: {},
-        form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
-        code: 'unverified_from',
-      }),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      () =>
+        siteRefusal(409, {
+          fields: {},
+          form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
+          code: 'unverified_from',
+        }),
     ),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
@@ -1241,12 +1285,14 @@ test('a Publish refused for an unverified From links to Domains', async () => {
 test('a review refused for an unverified From links to Domains and opens nothing', async () => {
   const { screen } = await renderEditor(
     WARNED,
-    handleSiteAutomationsReview(() =>
-      siteRefusal(409, {
-        fields: {},
-        form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
-        code: 'unverified_from',
-      }),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsReviewUrl(':workspaceId', ':automationId'),
+      () =>
+        siteRefusal(409, {
+          fields: {},
+          form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
+          code: 'unverified_from',
+        }),
     ),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()
@@ -1301,7 +1347,7 @@ test.each([
 test("the Trigger event suggests the Workspace's own actions after the built-in events, and no other System event", async () => {
   const { screen } = await renderEditor(
     STORED,
-    handleSiteEventsActions({ body: eventActions(['message.sent', 'order.completed']) }),
+    getSiteEventsActionsMockHandler(eventActions(['message.sent', 'order.completed'])),
   )
   await nodeButton(screen, 'Trigger').click()
   const trigger = screen.getByRole('combobox', { name: 'Trigger event' })

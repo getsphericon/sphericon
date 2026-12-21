@@ -59,6 +59,7 @@ func TestTheEditionIsEeAndEveryPackageBelowIt(t *testing.T) {
 func TestOnlyHTTPDriversAreHandlers(t *testing.T) {
 	assert.True(t, tier.IsHandler(tier.Module+"internal/api/tracking"))
 	assert.True(t, tier.IsHandler(tier.Module+"ee/api/staff"))
+	assert.True(t, tier.IsHandler(tier.Module+"ee/api/service"))
 	assert.False(t, tier.IsHandler(tier.Module+"internal/api/auth"))
 	assert.False(t, tier.IsHandler(tier.Module+"internal/jobs"))
 	assert.False(t, tier.IsHandler(tier.Module+"cmd/sphericon"))

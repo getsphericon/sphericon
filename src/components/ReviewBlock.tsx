@@ -3,7 +3,7 @@ import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { Author, ReviewHost } from '../generated/site/types.gen.ts'
+import type { Author, ReviewHost } from '../generated/site-orval/models.ts'
 
 // ReviewBlock shows the review of what a person is about to arm (ADR 0132): every author of the
 // changes since its last approval, who last changed the Segment it sends to, and every host its

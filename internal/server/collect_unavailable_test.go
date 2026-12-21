@@ -38,7 +38,8 @@ func TestCollectAnswers503WithRetryAfterWhenTheDatabaseIsUnavailable(t *testing.
 
 	require.Equal(t, http.StatusServiceUnavailable, rec.Code)
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
-	assert.NotEmpty(t, rec.Header().Get("Retry-After"))
+	assert.Equal(t, "5", rec.Header().Get("Retry-After"))
+	assert.JSONEq(t, `{"code":"unavailable","title":"Service Unavailable","status":503,"detail":"database unavailable, retry later"}`, rec.Body.String())
 	collected := env.QueuedEnvelopes(t, events.NameCollected)
 	assert.Empty(t, collected, "the request changed nothing")
 }

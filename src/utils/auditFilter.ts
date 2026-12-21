@@ -1,8 +1,11 @@
 import { omit } from 'es-toolkit'
 import { z } from 'zod'
 
-import type { AuditActor } from '../generated/site/types.gen.ts'
-import { zAuditAction, zAuditActorKind } from '../generated/site/zod.gen.ts'
+import {
+  AuditAction as zAuditAction,
+  AuditActorKind as zAuditActorKind,
+} from '../generated/site-orval/forms.ts'
+import type { AuditActor } from '../generated/site-orval/models.ts'
 import { nextDay, startOfDay } from './datetime.ts'
 
 // The Audit log filter lives in the settings route's search, so a Change history link

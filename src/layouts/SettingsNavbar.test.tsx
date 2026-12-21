@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'vitest'
 
-import { handleSiteWorkspacesList } from '../generated/site/msw.gen.ts'
-import type { Permission } from '../generated/site/types.gen.ts'
+import type { Permission } from '../generated/site-orval/models.ts'
+import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as websiteRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -22,9 +22,9 @@ const workspace = (permissions: Permission[]) =>
 
 beforeEach(() => {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [workspace(['audit:read', 'webhooks:manage', 'contacts:erase'])],
-    }),
+    getSiteWorkspacesListMockHandler([
+      workspace(['audit:read', 'webhooks:manage', 'contacts:erase']),
+    ]),
   )
 })
 
@@ -84,7 +84,7 @@ test('General is not current on a page under settings', async () => {
 })
 
 test('without their Permissions the Audit log and Webhooks are not offered, Privacy and consent is', async () => {
-  worker.use(handleSiteWorkspacesList({ body: [workspace([])] }))
+  worker.use(getSiteWorkspacesListMockHandler([workspace([])]))
 
   const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />)
 

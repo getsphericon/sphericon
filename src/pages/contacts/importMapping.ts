@@ -1,5 +1,9 @@
 import type { TFunction } from 'i18next'
 
+import {
+  ContactImportAttribute as zContactImportAttribute,
+  ContactImportKey as zContactImportKey,
+} from '../../generated/site-orval/forms.ts'
 import type {
   ContactImportAttribute,
   ContactImportColumnInput,
@@ -8,8 +12,7 @@ import type {
   ContactImportRefusalColumnInput,
   ContactImportRefusalValueInput,
   CustomFieldType,
-} from '../../generated/site/types.gen.ts'
-import { zContactImportAttribute, zContactImportKey } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { consent, engagementTracking, refusal, time } from './importFacts.ts'
 
 // What a column of a CSV import writes, as the value of its type control: `ignore`, `tags`,

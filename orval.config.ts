@@ -1,38 +1,94 @@
-import { defineConfig } from 'orval'
+import { defineConfig, defineTransformer } from 'orval'
+import type { OverrideOutput } from 'orval'
+import { z } from 'zod'
 
-import { orvalSiteTags } from './orval-tags.ts'
-
-const input = {
-  target: './openapi/site.openapi.json',
-  filters: { tags: orvalSiteTags },
-}
+// Orval otherwise treats the OpenAPI 3.2 CSV upload as text and Zod's default
+// email rule excludes internationalized domains accepted by the server (ADR 0244).
+const browserInput = defineTransformer((document) => {
+  const upload = document.paths?.['/workspaces/{workspaceId}/contact-imports']?.post?.requestBody
+  if (upload && 'content' in upload) {
+    const csv = upload.content['text/csv']
+    if (csv) {
+      csv.schema = { type: 'string', format: 'binary' }
+    }
+  }
+  const email = document.components?.schemas?.EmailAddress
+  if (email && typeof email === 'object' && 'format' in email) {
+    delete email.format
+    Object.assign(email, { pattern: z.regexes.unicodeEmail.source })
+  }
+  return document
+})
+const readPost = { query: { useQuery: true, useMutation: false } }
+const infinite = (parameter: string) => ({
+  query: { useQuery: true, useInfinite: true, useInfiniteQueryParam: parameter },
+})
+const download = { fetch: { includeHttpResponseReturnType: true } }
 const project = { tsconfig: './tsconfig.json', packageJson: './package.json' }
 
-export default defineConfig({
-  site: {
-    input,
-    output: {
-      ...project,
-      mode: 'tags-split',
-      client: 'react-query',
-      httpClient: 'fetch',
-      baseUrl: '/site',
-      target: './src/generated/site-orval/client.ts',
-      schemas: { path: './src/generated/site-orval/models.ts', mode: 'single' },
-      override: {
-        mock: { exactOptional: true },
-        fetch: { forceSuccessResponse: true, includeHttpResponseReturnType: false },
+type ConsoleSurface = 'site' | 'staff' | 'staffee'
+
+function browserClient(name: ConsoleSurface, operations: OverrideOutput['operations']) {
+  const baseUrl = name === 'site' ? '/site' : '/staff'
+  const input = {
+    target: `./openapi/${name}.openapi.json`,
+    override: { transformer: browserInput },
+  }
+  const directory = `./src/generated/${name}-orval`
+  return {
+    [name]: {
+      input,
+      output: {
+        ...project,
+        mode: 'tags-split' as const,
+        client: 'react-query' as const,
+        httpClient: 'fetch' as const,
+        baseUrl,
+        target: `${directory}/client.ts`,
+        schemas: { path: `${directory}/models.ts`, mode: 'single' as const },
+        override: {
+          operations,
+          mock: { exactOptional: true },
+          fetch: { forceSuccessResponse: true, includeHttpResponseReturnType: false },
+        },
+        mock: { generators: [{ type: 'msw' as const, baseUrl: `*${baseUrl}` }] },
       },
-      mock: { generators: [{ type: 'msw', baseUrl: '*/site' }] },
     },
-  },
-  forms: {
-    input,
-    output: {
-      ...project,
-      client: 'zod',
-      target: './src/generated/site-orval/forms.ts',
-      override: { zod: { generateReusableSchemas: true, exactOptional: true } },
+    [`${name}Forms`]: {
+      input,
+      output: {
+        ...project,
+        client: 'zod' as const,
+        target: `${directory}/forms.ts`,
+        override: { zod: { generateReusableSchemas: true, exactOptional: true } },
+      },
     },
-  },
+  }
+}
+
+export default defineConfig({
+  ...browserClient('site', {
+    SiteSendingWindowForecasts_create: readPost,
+    SiteAutomations_checkUnknownPath: readPost,
+    SiteConnections_check: readPost,
+    SiteAutomationEnrollmentTargets_list: infinite('page'),
+    SiteSegments_list: infinite('page'),
+    SiteSendingDomains_list: infinite('page'),
+    SiteSegmentContacts_list: infinite('cursor'),
+    SiteAudit_list: infinite('cursor'),
+    SiteConnections_listStoreOrderEvents: infinite('before'),
+    SiteContactDataExports_create: download,
+    SitePrivacyDataExports_create: download,
+    SiteConnections_logo: { mock: { data: () => new Blob() } },
+  }),
+  ...browserClient('staff', {
+    StaffActivation_lookupCreate: { query: { useQuery: true, useMutation: false } },
+    StaffJobs_list: { query: { useInfinite: true, useInfiniteQueryParam: 'cursor' } },
+    StaffInstance_listAuditEntries: {
+      query: { useInfinite: true, useInfiniteQueryParam: 'cursor' },
+    },
+  }),
+  ...browserClient('staffee', {
+    StaffWorkspaceAudit_list: { query: { useInfinite: true, useInfiniteQueryParam: 'cursor' } },
+  }),
 })

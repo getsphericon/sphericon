@@ -16,20 +16,23 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteTokensCreateMutation,
-  siteTokensDeleteMutation,
-  siteTokensListOptions,
-  siteTokensUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteCreateTokenInput, SiteUpdateTokenInput } from '../../generated/site/types.gen.ts'
+  ApiTokenScope as zApiTokenScope,
+  SiteCreateTokenInput as zSiteCreateTokenInput,
+  SiteUpdateTokenInput as zSiteUpdateTokenInput,
+} from '../../generated/site-orval/forms.ts'
+import type {
+  SiteCreateTokenInput,
+  SiteUpdateTokenInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  zApiTokenScope,
-  zSiteCreateTokenInput,
-  zSiteUpdateTokenInput,
-} from '../../generated/site/zod.gen.ts'
+  getSiteTokensListQueryOptions,
+  useSiteTokensUpdate,
+  useSiteTokensCreate,
+  useSiteTokensDelete,
+} from '../../generated/site-orval/site-tokens/site-tokens.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePickerField } from './ScopePicker.tsx'
 
@@ -50,7 +53,7 @@ function ApiKeysTable({
 }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const listOptions = siteTokensListOptions({ path: { workspaceId } })
+  const listOptions = getSiteTokensListQueryOptions(workspaceId)
   const records = useSuspenseQuery(listOptions).data
 
   return (
@@ -122,6 +125,8 @@ function TokenRename({
   token: { id: string; name: string }
   onDone: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { name: token.name },
@@ -131,15 +136,20 @@ function TokenRename({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteTokensUpdateMutation(),
-    errorTitle: t(($) => $.settings.tokens.renameError),
-    form,
-    onDone,
+  const mutation = useSiteTokensUpdate({
+    mutation: {
+      onSuccess: onDone,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.tokens.renameError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SiteUpdateTokenInput) {
-    await mutation.mutateAsync({ path: { workspaceId, tokenId: token.id }, body })
+    await mutation.mutateAsync({ workspaceId, tokenId: token.id, data: body })
   }
 
   return (
@@ -175,6 +185,8 @@ function TokenCreate({
   workspaceId: string
   onCreated: (secret: string) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankToken,
@@ -184,14 +196,19 @@ function TokenCreate({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteTokensCreateMutation(),
-    errorTitle: t(($) => $.settings.tokens.createError),
-    form,
-    onDone: (data) => onCreated(data.token),
+  const mutation = useSiteTokensCreate({
+    mutation: {
+      onSuccess: (data) => onCreated(data.token),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.tokens.createError),
+          form,
+        ),
+    },
   })
   async function save(body: TokenValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body })
+    await mutation.mutateAsync({ workspaceId, data: body })
   }
 
   return (
@@ -232,6 +249,8 @@ export function ApiKeysSection({
   workspaceId: string
   canManage: boolean
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [newSecret, setNewSecret] = useState<string | null>(null)
@@ -241,12 +260,19 @@ export function ApiKeysSection({
     setNewSecret(null)
   }
 
+  const revokeMutation = useSiteTokensDelete({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.tokens.revokeError),
+        ),
+    },
+  })
   const revoke = useDeleteResource({
-    mutation: siteTokensDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, tokenId: id }),
-    errorTitle: t(($) => $.settings.tokens.revokeError),
     title: t(($) => $.settings.tokens.revokeConfirmTitle),
     consequence: t(($) => $.settings.tokens.revokeConfirmDescription),
+    remove: (id) => revokeMutation.mutate({ workspaceId, tokenId: id }),
   })
   const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 

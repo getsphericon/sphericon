@@ -1,6 +1,6 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
-import { siteSegmentsGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteSegmentsGetQueryOptions } from '../../../../../generated/site-orval/site-segments/site-segments.ts'
 import { i18n } from '../../../../../i18n.ts'
 import { listTextSearch, PAGED_DEFAULTS, pagedSearch } from '../../../../../searchSchemas.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
@@ -14,9 +14,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segment
   loader: async ({ context, params }) => {
     await preload(
       context.queryClient,
-      siteSegmentsGetOptions({
-        path: { workspaceId: params.workspaceId, segmentId: params.segmentId },
-      }),
+      getSiteSegmentsGetQueryOptions(params.workspaceId, params.segmentId),
     )
   },
   head: (context) =>

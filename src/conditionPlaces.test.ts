@@ -1,20 +1,20 @@
 // What each place's generated Condition type and schema admit (ADR 0181).
 import { expect, test } from 'vitest'
 
-import type { RuleConditionInput, SegmentConditionInput } from './generated/site/types.gen.ts'
 import {
-  zBranchConditionInput,
-  zElementFilterInput,
-  zEventFilterInput,
-  zLineFilterInput,
-  zRuleConditionInput,
-  zRuleConditionNode,
-  zRuleConditionNodeInput,
-  zSegmentConditionInput,
-  zSegmentConditionNode,
-  zSegmentConditionNodeInput,
-  zWaitForEventConditionInput,
-} from './generated/site/zod.gen.ts'
+  BranchConditionInput as zBranchConditionInput,
+  ElementFilterInput as zElementFilterInput,
+  EventFilterInput as zEventFilterInput,
+  LineFilterInput as zLineFilterInput,
+  RuleConditionInput as zRuleConditionInput,
+  RuleConditionNode as zRuleConditionNode,
+  RuleConditionNodeInput as zRuleConditionNodeInput,
+  SegmentConditionInput as zSegmentConditionInput,
+  SegmentConditionNode as zSegmentConditionNode,
+  SegmentConditionNodeInput as zSegmentConditionNodeInput,
+  WaitForEventConditionInput as zWaitForEventConditionInput,
+} from './generated/site-orval/forms.ts'
+import type { RuleConditionInput, SegmentConditionInput } from './generated/site-orval/models.ts'
 
 const propertyTest = {
   kind: 'property',

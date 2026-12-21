@@ -7,16 +7,18 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import {
-  siteConnectionsCatalogOptions,
-  siteConnectionsCreateOAuthAttemptCompletionMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteConnectionsCatalogQueryOptions,
+  useSiteConnectionsCreateOAuthAttemptCompletion,
+} from '../../generated/site-orval/site-connections/site-connections.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
 import { catalogEntry } from '../../utils/catalogEntry.ts'
 import { dataSourceKind, dataSourceLink } from '../../utils/dataSourceLink.ts'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
 
 export function ProviderOAuthPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { history } = useRouter()
   // Pass the exact Provider query for signature verification. Router search values are re-encoded.
@@ -27,18 +29,23 @@ export function ProviderOAuthPage() {
   const workspaceId = state?.match(/^([1-9][0-9]*)\./)?.[1]
   const attempt = workspaceId ? readStoreOAuth(workspaceId) : undefined
   const pending = attempt?.state === state ? attempt : undefined
-  const finish = useResourceMutation({
-    mutation: siteConnectionsCreateOAuthAttemptCompletionMutation(),
-    errorTitle: t(($) => $.settings.connectionOAuth.error),
-    onDone: (_result, request) => {
-      if (pending) {
-        clearStoreOAuth(request.path.workspaceId)
-      }
+  const finish = useSiteConnectionsCreateOAuthAttemptCompletion({
+    mutation: {
+      onSuccess: (_result, request) => {
+        if (pending) {
+          clearStoreOAuth(request.workspaceId)
+        }
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connectionOAuth.error),
+        ),
     },
   })
   const providerId = finish.data?.providerId ?? pending?.providerId
   const catalog = useQuery({
-    ...siteConnectionsCatalogOptions({ path: { workspaceId: workspaceId ?? '' } }),
+    ...getSiteConnectionsCatalogQueryOptions(workspaceId ?? ''),
     enabled: workspaceId !== undefined && providerId !== undefined,
   })
   const provider = catalogEntry(catalog.data, providerId)
@@ -73,7 +80,7 @@ export function ProviderOAuthPage() {
             {!finish.data && !interrupted && (
               <Button
                 loading={finish.isPending}
-                onClick={() => finish.mutate({ path: { workspaceId }, body: { callbackQuery } })}
+                onClick={() => finish.mutate({ workspaceId, data: { callbackQuery } })}
               >
                 {t(($) => $.settings.connectionOAuth.finish)}
               </Button>

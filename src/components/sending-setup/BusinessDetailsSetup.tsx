@@ -1,7 +1,7 @@
 import { Alert, Stack, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../generated/site-orval/models.ts'
 import { can } from '../../utils/permissions.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'

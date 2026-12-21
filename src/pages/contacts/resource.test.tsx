@@ -1,27 +1,32 @@
 import { useQuery } from '@tanstack/react-query'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { useState } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
-  siteContactsGetOptions,
-  siteContactsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import {
-  handleSiteContactConsentsGet,
-  handleSiteContactsCreate,
-  handleSiteContactsGet,
-  handleSiteContactsList,
-  handleSiteContactsUpdate,
-  handleSiteTagsList,
-} from '../../generated/site/msw.gen.ts'
+  SiteContactFieldsAsIs as zSiteContactFieldsAsIs,
+  SiteUpdateContactInput as zSiteUpdateContactInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   DestinationConfirmation,
   SiteContactFieldsAsIs,
   SiteContactResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteContactFieldsAsIs, zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
+  SiteCreateContactInput,
+  SiteUpdateContactInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteContactConsentsGetMockHandler } from '../../generated/site-orval/site-consent/site-consent.msw.ts'
+import { getSiteContactConsentsGetUrl } from '../../generated/site-orval/site-consent/site-consent.ts'
+import { getSiteContactsGetMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
+import {
+  getSiteContactsCreateUrl,
+  getSiteContactsGetQueryOptions,
+  getSiteContactsGetUrl,
+  getSiteContactsListQueryOptions,
+  getSiteContactsListUrl,
+  getSiteContactsUpdateUrl,
+} from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -43,7 +48,7 @@ import { ContactCreateModal, ContactEditPage } from './resource.tsx'
 
 // The form's tags field suggests the workspace's existing tags.
 beforeEach(() => {
-  worker.use(handleSiteTagsList({ body: page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }]) }))
+  worker.use(getSiteTagsListMockHandler(page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }])))
 })
 
 const CREATE_ROUTE = routeMount(contactsRoute, { workspaceId: '101' })
@@ -52,7 +57,7 @@ const LIST_REQUEST = 'GET /site/workspaces/101/contacts'
 // Stands in for the contacts list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
 function ListProbe() {
-  useQuery(siteContactsListOptions({ path: { workspaceId: '101' } }))
+  useQuery(getSiteContactsListQueryOptions('101'))
   return null
 }
 
@@ -80,10 +85,11 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
   const bodies: unknown[] = []
   const requests: string[] = []
   worker.use(
-    handleSiteContactsCreate(
+    http.post<{ workspaceId: string }, SiteCreateContactInput>(
+      getSiteContactsCreateUrl(':workspaceId'),
       recording(bodies, { id: testId(42), email: 'ada@example.com', firstName: 'Ada' }, 201),
     ),
-    handleSiteContactsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
       requests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
@@ -119,7 +125,8 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
 test('a Contact on an internationalized domain is sent as typed', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteContactsCreate(
+    http.post<{ workspaceId: string }, SiteCreateContactInput>(
+      getSiteContactsCreateUrl(':workspaceId'),
       recording(bodies, { id: testId(42), email: 'ada@xn--e1afmkfd.xn--p1ai', firstName: '' }, 201),
     ),
   )
@@ -136,8 +143,9 @@ test('a Contact on an internationalized domain is sent as typed', async () => {
 
 test('a refused email address shows under its field and the modal stays open', async () => {
   worker.use(
-    handleSiteContactsCreate(() =>
-      siteRefusal(400, { fields: { email: 'Invalid email address' } }),
+    http.post<{ workspaceId: string }, SiteCreateContactInput>(
+      getSiteContactsCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { email: 'Invalid email address' } }),
     ),
   )
 
@@ -170,7 +178,7 @@ const LOADED_CONTACT: SiteContactResource = {
 
 // Active detail query next to the edit page, so its invalidation is observable.
 function DetailProbe() {
-  useQuery(siteContactsGetOptions({ path: { workspaceId: '101', contactId: testId(7) } }))
+  useQuery(getSiteContactsGetQueryOptions('101', testId(7)))
   return null
 }
 
@@ -206,15 +214,21 @@ test('editing shows the loaded values; a cleared field is sent as an empty text'
   const detailRequests: string[] = []
   const server = contactServer(bodies)
   worker.use(
-    handleSiteContactsUpdate(server.update),
-    handleSiteContactsList(({ request }) => {
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      server.update,
+    ),
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([]))
     }),
-    handleSiteContactsGet(({ request }) => {
-      detailRequests.push(requestTarget(request))
-      return server.get()
-    }),
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      ({ request }) => {
+        detailRequests.push(requestTarget(request))
+        return server.get()
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(
@@ -244,7 +258,16 @@ test('editing shows the loaded values; a cleared field is sent as an empty text'
 test('a second Save sends the saved Contact with the new change, at its new revision', async () => {
   const bodies: unknown[] = []
   const server = contactServer(bodies, (body) => ({ ...LOADED_CONTACT, ...body, revision: 2 }))
-  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  worker.use(
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      server.get,
+    ),
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      server.update,
+    ),
+  )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
 
   await screen.getByLabelText('First name').fill('Grace')
@@ -264,7 +287,16 @@ test('a second Save sends the saved Contact with the new change, at its new revi
 test('picking a country sends its code', async () => {
   const bodies: unknown[] = []
   const server = contactServer(bodies)
-  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  worker.use(
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      server.get,
+    ),
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      server.update,
+    ),
+  )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('combobox', { name: 'Country' }).fill('Germ')
@@ -277,7 +309,16 @@ test('picking a country sends its code', async () => {
 test('the city, the locale and the photo are sent as typed', async () => {
   const bodies: unknown[] = []
   const server = contactServer(bodies)
-  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  worker.use(
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      server.get,
+    ),
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      server.update,
+    ),
+  )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
 
   await screen.getByLabelText('City').fill('London')
@@ -300,7 +341,16 @@ test('the city, the locale and the photo are sent as typed', async () => {
 test('clearing the last Tag submits an empty collection and shows the normalized saved contact', async () => {
   const bodies: unknown[] = []
   const server = contactServer(bodies, () => ({ ...LOADED_CONTACT, firstName: 'Grace', tags: [] }))
-  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  worker.use(
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      server.get,
+    ),
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      server.update,
+    ),
+  )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('First name')).toHaveValue('Ada')
   await screen.getByRole('combobox', { name: 'Tags' }).click()
@@ -316,11 +366,14 @@ test('clearing the last Tag submits an empty collection and shows the normalized
 test('a refused field shows under it, and a second Save sends the same values again', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteContactsGet({ body: LOADED_CONTACT }),
-    handleSiteContactsUpdate(async ({ request }) => {
-      bodies.push(await request.json())
-      return siteRefusal(400, { fields: { email: 'Address taken' } })
-    }),
+    getSiteContactsGetMockHandler(LOADED_CONTACT),
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return siteRefusal(400, { fields: { email: 'Address taken' } })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('Email').fill('grace@example.com')
@@ -340,11 +393,17 @@ test('the form is disabled while its Save is pending', async () => {
   const bodies: unknown[] = []
   const server = contactServer(bodies)
   worker.use(
-    handleSiteContactsGet(server.get),
-    handleSiteContactsUpdate(async (info) => {
-      await gate.hold()
-      return server.update(info)
-    }),
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      server.get,
+    ),
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      async (info) => {
+        await gate.hold()
+        return server.update(info)
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('First name').fill('Grace')
@@ -360,7 +419,7 @@ test('the form is disabled while its Save is pending', async () => {
 })
 
 test('leaving with changes asks, and not once they are typed back', async () => {
-  worker.use(handleSiteContactsGet({ body: LOADED_CONTACT }))
+  worker.use(getSiteContactsGetMockHandler(LOADED_CONTACT))
   const { screen, router } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('First name').fill('Grace')
   await screen.getByRole('link', { name: 'Cancel' }).click()
@@ -375,7 +434,16 @@ test('leaving with changes asks, and not once they are typed back', async () => 
 
 test('after a Save, leaving asks nothing', async () => {
   const server = contactServer([])
-  worker.use(handleSiteContactsGet(server.get), handleSiteContactsUpdate(server.update))
+  worker.use(
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      server.get,
+    ),
+    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
+      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
+      server.update,
+    ),
+  )
   const { screen, router } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('First name').fill('Grace')
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -389,10 +457,13 @@ test('after a Save, leaving asks nothing', async () => {
 test('editing shows no form while the contact loads, then the loaded values', async () => {
   const gate = Promise.withResolvers<undefined>()
   worker.use(
-    handleSiteContactsGet(async () => {
-      await gate.promise
-      return HttpResponse.json(LOADED_CONTACT)
-    }),
+    http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactsGetUrl(':workspaceId', ':contactId'),
+      async () => {
+        await gate.promise
+        return HttpResponse.json(LOADED_CONTACT)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
@@ -437,12 +508,10 @@ test.each([
   },
 ])('the phone field warns when $name: $warns', async ({ confirmation, typed, shown, warns }) => {
   worker.use(
-    handleSiteContactsGet({ body: { ...LOADED_CONTACT, phone: TEXTER_PHONE } }),
-    handleSiteContactConsentsGet({
-      body: contactConsent([
-        channelConsent({ channel: 'sms', destination: TEXTER_PHONE, confirmation }),
-      ]),
-    }),
+    getSiteContactsGetMockHandler({ ...LOADED_CONTACT, phone: TEXTER_PHONE }),
+    getSiteContactConsentsGetMockHandler(
+      contactConsent([channelConsent({ channel: 'sms', destination: TEXTER_PHONE, confirmation })]),
+    ),
   )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Phone')).toHaveValue('+1 (415) 555-0810')
@@ -461,18 +530,24 @@ test.each([
 test.each([
   {
     name: 'the consent read fails',
-    consent: handleSiteContactConsentsGet(() => new HttpResponse(null, { status: 500 })),
+    consent: http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactConsentsGetUrl(':workspaceId', ':contactId'),
+      () => new HttpResponse(null, { status: 500 }),
+    ),
   },
   {
     name: 'the Contact has no SMS entry',
-    consent: handleSiteContactConsentsGet({ body: contactConsent([]) }),
+    consent: getSiteContactConsentsGetMockHandler(contactConsent([])),
   },
   {
     name: 'the consent read has not answered',
-    consent: handleSiteContactConsentsGet(async () => new Promise<never>(vi.fn<() => void>())),
+    consent: http.get<{ workspaceId: string; contactId: string }>(
+      getSiteContactConsentsGetUrl(':workspaceId', ':contactId'),
+      async () => new Promise<never>(vi.fn<() => void>()),
+    ),
   },
 ])('the phone field does not warn when $name', async ({ consent }) => {
-  worker.use(handleSiteContactsGet({ body: { ...LOADED_CONTACT, phone: TEXTER_PHONE } }), consent)
+  worker.use(getSiteContactsGetMockHandler({ ...LOADED_CONTACT, phone: TEXTER_PHONE }), consent)
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Phone')).toHaveValue('+1 (415) 555-0810')
 

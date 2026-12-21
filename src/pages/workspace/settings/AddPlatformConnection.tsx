@@ -11,13 +11,13 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { siteEventSourcesAddInputMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteCreateEventSourceInput } from '../../../generated/site/types.gen.ts'
 import {
-  zEventSourceInputLabel,
-  zSiteCreateEventSourceInput,
-} from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+  EventSourceInputLabel as zEventSourceInputLabel,
+  SiteCreateEventSourceInput as zSiteCreateEventSourceInput,
+} from '../../../generated/site-orval/forms.ts'
+import type { SiteCreateEventSourceInput } from '../../../generated/site-orval/models.ts'
+import { useSiteEventSourcesAddInput } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 
 export function AddPlatformConnection({
@@ -31,6 +31,8 @@ export function AddPlatformConnection({
   canAdd: boolean
   children: (addButton: ReactNode) => ReactNode
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const label = t(($) => $.settings.eventSources.addConnection)
   const [opened, setOpened] = useState(false)
@@ -44,15 +46,20 @@ export function AddPlatformConnection({
         refusedBy(formApi, save(value)),
     },
   })
-  const add = useResourceMutation({
-    form,
-    mutation: siteEventSourcesAddInputMutation(),
-    errorTitle: t(($) => $.settings.eventSources.addInputError),
-    onDone: ({ key }) => setIssuedKey(key),
+  const add = useSiteEventSourcesAddInput({
+    mutation: {
+      onSuccess: ({ key }) => setIssuedKey(key),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.eventSources.addInputError),
+          form,
+        ),
+    },
   })
 
   async function save(value: SiteCreateEventSourceInput) {
-    await add.mutateAsync({ path: { workspaceId, platform }, body: value })
+    await add.mutateAsync({ workspaceId, platform, data: value })
   }
 
   function close() {

@@ -1,7 +1,11 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteTemplatesDelete, handleSiteTemplatesList } from '../../generated/site/msw.gen.ts'
+import { getSiteTemplatesListMockHandler } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
+import {
+  getSiteTemplatesListUrl,
+  getSiteTemplatesDeleteUrl,
+} from '../../generated/site-orval/site-templates/site-templates.ts'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { DEFAULT_STYLE, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
@@ -43,7 +47,7 @@ const RECEIPT = {
 }
 
 test('lists the workspace templates', async () => {
-  worker.use(handleSiteTemplatesList({ body: page([WELCOME, RECEIPT]) }))
+  worker.use(getSiteTemplatesListMockHandler(page([WELCOME, RECEIPT])))
 
   const { screen } = await renderWithRouter(<TemplatesListPage />, LIST_ROUTE)
 
@@ -59,15 +63,18 @@ test('deleting a template asks for confirmation, deletes it and refreshes the li
   const listRequests: string[] = []
   let listed = [WELCOME, RECEIPT]
   worker.use(
-    handleSiteTemplatesList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page(listed, 2))
     }),
-    handleSiteTemplatesDelete(({ params }) => {
-      deleted.push(params.templateId)
-      listed = [RECEIPT]
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; templateId: string }>(
+      getSiteTemplatesDeleteUrl(':workspaceId', ':templateId'),
+      ({ params }) => {
+        deleted.push(params.templateId)
+        listed = [RECEIPT]
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<TemplatesListPage />, LIST_ROUTE)
@@ -94,7 +101,7 @@ test('deleting a template asks for confirmation, deletes it and refreshes the li
 test('lists the templates of the purpose the link names', async () => {
   const purposes: string[][] = []
   worker.use(
-    handleSiteTemplatesList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
       purposes.push(new URL(request.url).searchParams.getAll('purpose'))
       return HttpResponse.json(page([RECEIPT]))
     }),

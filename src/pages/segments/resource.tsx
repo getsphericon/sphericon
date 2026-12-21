@@ -16,13 +16,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
 import {
-  siteSegmentsCreateMutation,
-  siteSegmentsGetOptions,
-  siteSegmentsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteSegmentsGetQueryOptions,
+  useSiteSegmentsCreate,
+  useSiteSegmentsUpdate,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
@@ -35,6 +35,8 @@ import { SegmentSaveNotice } from './SegmentUses.tsx'
 
 // A new Segment: a success opens its edit page, where the list reads it again (src/queryClient.ts).
 export function SegmentCreatePage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
@@ -46,18 +48,26 @@ export function SegmentCreatePage() {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteSegmentsCreateMutation(),
-    successMessage: t(($) => $.notifications.segmentCreated),
-    errorTitle: t(($) => $.alerts.segmentSaveErrorTitle),
-    form,
-    // The write stays pending until the edit page opens, so leaving for it asks nothing.
-    onDone: async (created) =>
-      navigate({ to: segmentsEditRoute.to, params: { workspaceId, segmentId: created.id } }),
+  const mutation = useSiteSegmentsCreate({
+    mutation: {
+      onSuccess: async (created) => {
+        actionFeedback.success(t(($) => $.notifications.segmentCreated))
+        return navigate({
+          to: segmentsEditRoute.to,
+          params: { workspaceId, segmentId: created.id },
+        })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.segmentSaveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: SegmentValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -95,7 +105,7 @@ export function SegmentEditPage() {
 // which has no Edit, instead of a form whose Save would answer 409.
 function SegmentEdit() {
   const { workspaceId, segmentId } = segmentsEditRoute.useParams()
-  const { data } = useSuspenseQuery(siteSegmentsGetOptions({ path: { workspaceId, segmentId } }))
+  const { data } = useSuspenseQuery(getSiteSegmentsGetQueryOptions(workspaceId, segmentId))
   if (data.archivedAt) {
     return <Navigate to={segmentsDetailRoute.to} params={{ workspaceId, segmentId }} replace />
   }
@@ -105,9 +115,11 @@ function SegmentEdit() {
 // The edit of a read Segment (ADR 0205): its Save blocks the form and sends the form's values, and
 // the Segment the server answered is the form's new start, so the form is clean once it is saved.
 function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, segmentId } = segmentsEditRoute.useParams()
-  const path = { workspaceId, segmentId }
+
   // The read Segment is the form's values as it is; it is typed as the values its fields edit.
   const values: SegmentValues = segment
   const form = useAppForm({
@@ -118,15 +130,22 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteSegmentsUpdateMutation(),
-    successMessage: t(($) => $.notifications.segmentUpdated),
-    errorTitle: t(($) => $.alerts.segmentSaveErrorTitle),
-    form,
-    onDone: (updated) => form.reset(updated),
+  const mutation = useSiteSegmentsUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.notifications.segmentUpdated))
+        return form.reset(updated)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.segmentSaveErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(value: SegmentValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({ workspaceId, segmentId, data: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   // The Condition itself, not whether the form changed: a rename makes no version (ADR 0316).

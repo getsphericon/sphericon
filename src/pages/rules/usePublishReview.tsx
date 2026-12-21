@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { siteRulesReviewOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteRulesReviewQueryOptions } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { PublishReview } from './PublishReview.tsx'
@@ -25,7 +25,7 @@ export function usePublishReview() {
         ? t(($) => $.rules.publishReview.resumeTitle)
         : t(($) => $.rules.publishReview.title),
     review: (request: PublishRequest) =>
-      siteRulesReviewOptions({ path: { workspaceId, ruleId: request.ruleId } }),
+      getSiteRulesReviewQueryOptions(workspaceId, request.ruleId),
     errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
     render: (request, snapshot, close) => (
       <PublishReview

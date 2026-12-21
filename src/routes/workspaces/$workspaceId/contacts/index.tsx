@@ -2,10 +2,14 @@ import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 import { z } from 'zod'
 
-import { zChannelState, zCountryCode } from '../../../../generated/site/zod.gen.ts'
+import {
+  ChannelState as zChannelState,
+  CountryCode as zCountryCode,
+} from '../../../../generated/site-orval/forms.ts'
+import { getSiteContactsListQueryOptions } from '../../../../generated/site-orval/site-contacts/site-contacts.ts'
 import { i18n } from '../../../../i18n.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
-import { contactsListQuery } from '../../../../utils/listQueries.ts'
+import { contactsListParams } from '../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
@@ -29,7 +33,10 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts/')({
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in.
   loader: async ({ context, params, deps }) => {
-    await preload(context.queryClient, contactsListQuery(params.workspaceId, deps))
+    await preload(
+      context.queryClient,
+      getSiteContactsListQueryOptions(params.workspaceId, contactsListParams(deps)),
+    )
   },
   head: (context) =>
     workspacePageHead(

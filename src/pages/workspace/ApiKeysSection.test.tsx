@@ -1,12 +1,19 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import type {
+  SiteApiTokenResource,
+  SiteCreateTokenInput,
+} from '../../generated/site-orval/models.ts'
 import {
-  handleSiteTokensCreate,
-  handleSiteTokensDelete,
-  handleSiteTokensList,
-} from '../../generated/site/msw.gen.ts'
-import type { SiteApiTokenResource } from '../../generated/site/types.gen.ts'
+  getSiteTokensListMockHandler,
+  getSiteTokensCreateMockHandler,
+} from '../../generated/site-orval/site-tokens/site-tokens.msw.ts'
+import {
+  getSiteTokensCreateUrl,
+  getSiteTokensListUrl,
+  getSiteTokensDeleteUrl,
+} from '../../generated/site-orval/site-tokens/site-tokens.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -24,15 +31,20 @@ test('creates a token and reveals the one-time secret', async () => {
   }
   let listed: (typeof token)[] = []
   worker.use(
-    handleSiteTokensCreate(() => {
-      listed = [token]
-      return HttpResponse.json(
-        { token: 'omtk_newprefix_supersecret', resource: token },
-        { status: 201 },
-      )
-    }),
+    http.post<{ workspaceId: string }, SiteCreateTokenInput>(
+      getSiteTokensCreateUrl(':workspaceId'),
+      () => {
+        listed = [token]
+        return HttpResponse.json(
+          { token: 'omtk_newprefix_supersecret', resource: token },
+          { status: 201 },
+        )
+      },
+    ),
     // GET list: empty before creation, the created token after.
-    handleSiteTokensList(() => HttpResponse.json(listed)),
+    http.get<{ workspaceId: string }>(getSiteTokensListUrl(':workspaceId'), () =>
+      HttpResponse.json(listed),
+    ),
   )
 
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
@@ -51,13 +63,15 @@ test('creates a token and reveals the one-time secret', async () => {
 
 test('a plain member who is forbidden to create a token sees why', async () => {
   worker.use(
-    handleSiteTokensCreate(() =>
-      siteRefusal(403, {
-        fields: {},
-        form: 'your role in this workspace does not allow managing API tokens',
-      }),
+    http.post<{ workspaceId: string }, SiteCreateTokenInput>(
+      getSiteTokensCreateUrl(':workspaceId'),
+      () =>
+        siteRefusal(403, {
+          fields: {},
+          form: 'your role in this workspace does not allow managing API tokens',
+        }),
     ),
-    handleSiteTokensList({ body: [] }),
+    getSiteTokensListMockHandler([]),
   )
 
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
@@ -75,10 +89,11 @@ test('a plain member who is forbidden to create a token sees why', async () => {
 // A refusal of the scopes shows under the scope list, not as a toast: the form keeps it.
 test('a refused scope shows its message under the scopes', async () => {
   worker.use(
-    handleSiteTokensCreate(() =>
-      siteRefusal(400, { fields: { scopes: 'unknown scope contacts:launch' } }),
+    http.post<{ workspaceId: string }, SiteCreateTokenInput>(
+      getSiteTokensCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { scopes: 'unknown scope contacts:launch' } }),
     ),
-    handleSiteTokensList({ body: [] }),
+    getSiteTokensListMockHandler([]),
   )
 
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
@@ -105,16 +120,19 @@ const token: SiteApiTokenResource = {
   createdAt: '2026-06-01T00:00:00Z',
 }
 
-const listTokens = (items: SiteApiTokenResource[]) => handleSiteTokensList({ body: items })
+const listTokens = (items: SiteApiTokenResource[]) => getSiteTokensListMockHandler(items)
 
 test('revokes a token after confirmation', async () => {
   let revoked = false
   worker.use(
     listTokens([token]),
-    handleSiteTokensDelete(() => {
-      revoked = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; tokenId: string }>(
+      getSiteTokensDeleteUrl(':workspaceId', ':tokenId'),
+      () => {
+        revoked = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 
@@ -141,7 +159,10 @@ test('a revoked token is marked as revoked and offers no revoke button', async (
 test('a failed revoke shows the error toast', async () => {
   worker.use(
     listTokens([token]),
-    handleSiteTokensDelete(() => siteRefusal(500, { fields: {}, form: 'boom' })),
+    http.delete<{ workspaceId: string; tokenId: string }>(
+      getSiteTokensDeleteUrl(':workspaceId', ':tokenId'),
+      () => siteRefusal(500, { fields: {}, form: 'boom' }),
+    ),
   )
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 
@@ -157,10 +178,7 @@ test('a failed revoke shows the error toast', async () => {
 test('closing the modal drops the one-time secret', async () => {
   worker.use(
     listTokens([]),
-    handleSiteTokensCreate({
-      body: { token: 'omtk_secret_value', resource: token },
-      status: 201,
-    }),
+    getSiteTokensCreateMockHandler({ token: 'omtk_secret_value', resource: token }),
   )
   const { screen } = await renderWithRouter(<ApiKeysSection workspaceId="101" canManage />)
 

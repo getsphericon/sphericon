@@ -3,7 +3,7 @@ import type {
   ChannelState,
   ChannelStateChannel,
   ContactConsent,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 
 // channelConsent is a Channel's entry of the Contact's consent read, undefined while the read loads
 // or when the Contact has no entry on the Channel. Each Channel's section reads its own entry by it.

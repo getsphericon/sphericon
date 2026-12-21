@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
 import type { Field } from 'react-querybuilder'
 
-import { MessageEngagement } from '../../generated/site/types.gen.ts'
+import { MessageEngagement } from '../../generated/site-orval/models.ts'
 import { awaitedFieldId, stepMessageFieldId } from './condition.ts'
 import { propertyOperators } from './fieldOperators.ts'
 
@@ -25,7 +25,7 @@ export function messageFields(t: TFunction, steps: readonly MessageStep[]): Fiel
     name: stepMessageFieldId(step.id),
     label: t(($) => $.conditions.stepMessage, { step: step.label }),
     operators: Object.values(MessageEngagement)
-      .filter((engagement) => step.opens || engagement !== MessageEngagement.OPENED)
+      .filter((engagement) => step.opens || engagement !== MessageEngagement.opened)
       .map((engagement) => ({
         name: engagement,
         label: t(($) => $.conditions.messageEngagements[engagement]),

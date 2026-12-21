@@ -2,9 +2,9 @@ import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteSendingDomainsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import type { SiteWorkspaceResource } from '../../generated/site-orval/models.ts'
+import { useSiteSendingDomainsCreate } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
@@ -23,19 +23,29 @@ export function SendingDomainSetup({
   workspace: SiteWorkspaceResource
   domain: string
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const client = useQueryClient()
   const workspaceId = workspace.id
   const options = senderDomainOptions(workspaceId, domain)
   const { data: record, isFetching } = useSuspenseQuery(options)
   const canEdit = can(workspace, 'sending_domains:manage')
-  const create = useResourceMutation({
-    mutation: siteSendingDomainsCreateMutation(),
-    successMessage: t(($) => $.settings.sendingDomains.saved),
-    errorTitle: t(($) => $.settings.sendingDomains.createError),
-    // If another admin added the domain, the refused write rereads the match before this runs.
-    handleError: (error) =>
-      hasErrorStatus(error, [409]) && Boolean(client.getQueryData(options.queryKey)?.items.length),
+  const create = useSiteSendingDomainsCreate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.sendingDomains.saved)),
+      onError: (error) => {
+        if (!(
+          hasErrorStatus(error, [409]) &&
+          Boolean(client.getQueryData(options.queryKey)?.items.length)
+        )) {
+          actionFeedback.error(
+            error,
+            t(($) => $.settings.sendingDomains.createError),
+          )
+        }
+      },
+    },
   })
   const verify = useVerifySendingDomain()
   const checkedWithoutDkim = record?.lastCheckedAt && !record.verificationLostAt
@@ -66,7 +76,7 @@ export function SendingDomainSetup({
             {record ? (
               <Button
                 loading={verify.isPending}
-                onClick={() => verify.mutate({ path: { workspaceId, sendingDomainId: record.id } })}
+                onClick={() => verify.mutate({ workspaceId, sendingDomainId: record.id })}
               >
                 {t(($) => $.settings.sendingDomains.verifyNow)}
               </Button>
@@ -75,10 +85,7 @@ export function SendingDomainSetup({
                 disabled={isFetching}
                 loading={create.isPending}
                 onClick={() =>
-                  create.mutate({
-                    path: { workspaceId },
-                    body: { domain, defaultReplyTo: null },
-                  })
+                  create.mutate({ workspaceId, data: { domain, defaultReplyTo: null } })
                 }
               >
                 {t(($) => $.settings.sendingDomains.create)}

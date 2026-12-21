@@ -1,14 +1,18 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
+import type { SiteSignUpInput } from '../../generated/site-orval/models.ts'
+import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
+import { getSiteAuthSignUpsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSitePublicJoinLinksLookupMockHandler } from '../../generated/site-orval/site-join-link/site-join-link.msw.ts'
 import {
-  handleSiteAuthSignInProvidersList,
-  handleSiteAuthSignUpsCreate,
-  handleSiteLegalDocumentsSignUpItemsList,
-  handleSitePublicJoinLinksAccept,
-  handleSitePublicJoinLinksLookup,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
+  getSitePublicJoinLinksAcceptUrl,
+  getSitePublicJoinLinksLookupUrl,
+} from '../../generated/site-orval/site-join-link/site-join-link.ts'
+import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as joinRoute } from '../../routes/join/$token.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { recording } from '../../test/recording.ts'
@@ -23,9 +27,9 @@ const MOUNT = routeMount(joinRoute, { token: 'join-1' })
 test('a signed-in person joins at once and lands in the workspace', async () => {
   const joined: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList({ body: [] }),
-    handleSitePublicJoinLinksLookup({ body: { workspaceName: 'Acme' } }),
-    handleSitePublicJoinLinksAccept(() => {
+    getSiteWorkspacesListMockHandler([]),
+    getSitePublicJoinLinksLookupMockHandler({ workspaceName: 'Acme' }),
+    http.post<{ token: string }>(getSitePublicJoinLinksAcceptUrl(':token'), () => {
       joined.push('accepted')
       return HttpResponse.json({ workspaceId: '77' })
     }),
@@ -45,11 +49,14 @@ test('a signed-in person joins at once and lands in the workspace', async () => 
 test('a signed-out person signs up from the link, which the sign-up carries', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteWorkspacesList(() => siteRefusal(401)),
-    handleSitePublicJoinLinksLookup({ body: { workspaceName: 'Acme' } }),
-    handleSiteAuthSignInProvidersList({ body: { items: [], signUpOpen: false } }),
-    handleSiteLegalDocumentsSignUpItemsList({ body: { items: [] } }),
-    handleSiteAuthSignUpsCreate(recording(bodies, {}, 202)),
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    getSitePublicJoinLinksLookupMockHandler({ workspaceName: 'Acme' }),
+    getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: false }),
+    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: [] }),
+    http.post<PathParams, SiteSignUpInput>(
+      getSiteAuthSignUpsCreateUrl(),
+      recording(bodies, {}, 202),
+    ),
   )
   const { screen } = await renderWithRouter(<JoinWorkspacePage />, MOUNT)
 
@@ -74,8 +81,8 @@ test('a signed-out person signs up from the link, which the sign-up carries', as
 
 test('a link that admits nobody says so', async () => {
   worker.use(
-    handleSiteWorkspacesList(() => siteRefusal(401)),
-    handleSitePublicJoinLinksLookup(() => siteRefusal(404)),
+    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(401)),
+    http.get<{ token: string }>(getSitePublicJoinLinksLookupUrl(':token'), () => siteRefusal(404)),
   )
   const { screen } = await renderWithRouter(<JoinWorkspacePage />, MOUNT)
 

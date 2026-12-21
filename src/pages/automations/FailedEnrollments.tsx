@@ -7,11 +7,12 @@ import { useTranslation } from 'react-i18next'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { getSiteEnrollmentsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { failedEnrollmentsListQuery } from '../../utils/listQueries.ts'
+import { failedEnrollmentsListParams } from '../../utils/listParams.ts'
 
 /**
  * A button with the number of Enrollments an HTTP step failed, opening the reason each recorded.
@@ -45,7 +46,11 @@ function FailedEnrollmentsButton({
   const pageNavigate = editRoute.useNavigate()
   // The count on the button is the total of the list unsearched, which the route's loader has read.
   const unsearched = useSuspenseQuery(
-    failedEnrollmentsListQuery(workspaceId, automationId, { page: 1 }),
+    getSiteEnrollmentsListQueryOptions(
+      workspaceId,
+      automationId,
+      failedEnrollmentsListParams({ page: 1 }),
+    ),
   ).data
   const total = unsearched.totalItems
   if (total === 0) {
@@ -62,7 +67,11 @@ function FailedEnrollmentsButton({
       <Drawer opened={opened} onClose={close} title={title} position="right" size="xl">
         <PagedTable
           onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-          options={failedEnrollmentsListQuery(workspaceId, automationId, search)}
+          options={getSiteEnrollmentsListQueryOptions(
+            workspaceId,
+            automationId,
+            failedEnrollmentsListParams(search),
+          )}
           search={search}
           searchField={
             <DataGrid.GlobalFilter

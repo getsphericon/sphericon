@@ -4,7 +4,7 @@ import type {
   AutomationReport,
   AutomationStepFigures,
   PathComparison,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { effectSteps } from './effectFigures.ts'
 
 // What a send Step's node shows: the messages it sent and skipped, over every version that had it.

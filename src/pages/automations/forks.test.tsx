@@ -1,17 +1,19 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAutomationReportsGet,
-  handleSiteAutomationsPublish,
-  handleSiteAutomationsCheckUnknownPath,
-  handleSiteEventsActions,
-} from '../../generated/site/msw.gen.ts'
 import type {
   AutomationReport,
   AutomationStep,
   BranchCondition,
-} from '../../generated/site/types.gen.ts'
+  BranchUnknownPathInput,
+  RevisionInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationReportsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import {
+  getSiteAutomationsCheckUnknownPathUrl,
+  getSiteAutomationsPublishUrl,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
 import { draftAutomation, nodeButton, renderEditor, save } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, NO_AUTOMATION_REPORT, stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
@@ -68,14 +70,17 @@ function planIs(value: string): BranchCondition {
 async function editing(steps: AutomationStep[], report: AutomationReport = NO_AUTOMATION_REPORT) {
   return renderEditor(
     draftAutomation(steps),
-    handleSiteAutomationReportsGet({ body: report }),
-    handleSiteAutomationsCheckUnknownPath(async ({ request }) => {
-      const { conditions } = await request.json()
-      return HttpResponse.json({
-        needed: /email\.opened|stepMessage/.test(JSON.stringify(conditions)),
-      })
-    }),
-    handleSiteEventsActions({ body: eventActions(['email.opened']) }),
+    getSiteAutomationReportsGetMockHandler(report),
+    http.post<{ workspaceId: string }, BranchUnknownPathInput>(
+      getSiteAutomationsCheckUnknownPathUrl(':workspaceId'),
+      async ({ request }) => {
+        const { conditions } = await request.json()
+        return HttpResponse.json({
+          needed: /email\.opened|stepMessage/.test(JSON.stringify(conditions)),
+        })
+      },
+    ),
+    getSiteEventsActionsMockHandler(eventActions(['email.opened'])),
   )
 }
 
@@ -526,7 +531,12 @@ test("Publish's refusal of a Branch's unknown path shows in the editor", async (
   }
   const refusal = `step ${stepId(20)} (branch): a branch whose conditions count an open or a click, or test a message of the enrollment, needs an unknown path`
   const { screen } = await editing([branch])
-  worker.use(handleSiteAutomationsPublish(() => siteRefusal(400, { fields: {}, form: refusal })))
+  worker.use(
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      () => siteRefusal(400, { fields: {}, form: refusal }),
+    ),
+  )
 
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, 'Publish this automation?')

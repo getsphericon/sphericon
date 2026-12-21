@@ -5,7 +5,7 @@ import * as z from 'zod'
 import { FormActions } from '../forms/FormActions.tsx'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
-import { zMaxPerDay } from '../generated/staff/zod.gen.ts'
+import { MaxPerDay as zMaxPerDay } from '../generated/staff-orval/forms.ts'
 
 // The contract's bounds (TypeSpec -> zod) are the single source for the input's range.
 const PER_DAY = { min: zMaxPerDay.minValue ?? 1, max: zMaxPerDay.maxValue ?? 1 }

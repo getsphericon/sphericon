@@ -3,7 +3,7 @@ import type {
   IntegrationChannel,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
 
 // The senders that send through the account.
 export function accountSenders(senders: SiteIntegrationResource[], connectionId: string) {

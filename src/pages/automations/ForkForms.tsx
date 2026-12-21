@@ -11,7 +11,7 @@ import {
 } from '../../components/conditions/branchFields.ts'
 import { httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
-import { zSplitPathInput } from '../../generated/site/zod.gen.ts'
+import { SplitPathInput as zSplitPathInput } from '../../generated/site-orval/forms.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { awaitedBefore, httpBefore } from './awaitedNames.ts'

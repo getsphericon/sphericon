@@ -1,11 +1,10 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 
+import { siteSendingDomainsListQueryPageSizeMax } from '../../../generated/site-orval/forms.ts'
 import {
-  siteSendingDomainsListInfiniteOptions,
-  siteSendingDomainsListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { zSiteSendingDomainsListQuery } from '../../../generated/site/zod.gen.ts'
-import { maxPageSize } from '../../../utils/bounds.ts'
+  getSiteSendingDomainsListQueryOptions,
+  getSiteSendingDomainsListInfiniteQueryOptions,
+} from '../../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { splitEmail } from '../../../utils/emailAddress.ts'
 
 export function useEmailSendingDomains(
@@ -16,17 +15,14 @@ export function useEmailSendingDomains(
   const effectiveDomain = splitEmail(effectiveEmail.trim()).domain
   const checkFrom = checkVerification && effectiveDomain !== ''
   const fromDomain = useQuery({
-    ...siteSendingDomainsListOptions({
-      path: { workspaceId },
-      query: { domain: effectiveDomain, pageSize: 1 },
-    }),
+    ...getSiteSendingDomainsListQueryOptions(workspaceId, { domain: effectiveDomain, pageSize: 1 }),
     enabled: checkFrom,
     retry: false,
   })
   const domains = useInfiniteQuery({
-    ...siteSendingDomainsListInfiniteOptions({
-      path: { workspaceId },
-      query: { verified: true, pageSize: maxPageSize(zSiteSendingDomainsListQuery) },
+    ...getSiteSendingDomainsListInfiniteQueryOptions(workspaceId, {
+      verified: true,
+      pageSize: siteSendingDomainsListQueryPageSizeMax,
     }),
     initialPageParam: 1,
     getNextPageParam: (page) => (page.page < page.totalPages ? page.page + 1 : undefined),

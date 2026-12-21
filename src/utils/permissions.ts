@@ -1,4 +1,4 @@
-import type { Permission, SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import type { Permission, SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 
 // can tells whether the signed-in User's Membership holds a Permission in a Workspace
 // (ADR 0061). The server lists the Permissions on the Workspace resource; the client reads

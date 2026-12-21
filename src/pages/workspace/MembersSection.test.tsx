@@ -1,29 +1,37 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteDomainJoinGet,
-  handleSiteInvitationsCreate,
-  handleSiteJoinDomainsList,
-  handleSiteJoinLinkGet,
-  handleSiteInvitationsDelete,
-  handleSiteInvitationsList,
-  handleSiteInvitationsResend,
-  handleSiteMembershipsDeactivate,
-  handleSiteMembershipsDelete,
-  handleSiteMembershipsList,
-  handleSiteMembershipsReactivate,
-  handleSiteMembershipsResetSecondFactor,
-  handleSiteMembershipsUpdate,
-  handleSiteUserGetMe,
-  handleSiteWorkspacesList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   Permission,
   SiteInvitationResource,
   SiteMembershipResource,
   SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
+  SiteCreateInvitationInput,
+  SiteUpdateMembershipInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteInvitationsListMockHandler,
+  getSiteInvitationsResendMockHandler,
+} from '../../generated/site-orval/site-invitations/site-invitations.msw.ts'
+import {
+  getSiteInvitationsCreateUrl,
+  getSiteInvitationsDeleteUrl,
+} from '../../generated/site-orval/site-invitations/site-invitations.ts'
+import {
+  getSiteDomainJoinGetMockHandler,
+  getSiteJoinDomainsListMockHandler,
+} from '../../generated/site-orval/site-join-domains/site-join-domains.msw.ts'
+import { getSiteJoinLinkGetMockHandler } from '../../generated/site-orval/site-join-link/site-join-link.msw.ts'
+import { getSiteMembershipsListMockHandler } from '../../generated/site-orval/site-memberships/site-memberships.msw.ts'
+import {
+  getSiteMembershipsDeactivateUrl,
+  getSiteMembershipsReactivateUrl,
+  getSiteMembershipsDeleteUrl,
+  getSiteMembershipsUpdateUrl,
+  getSiteMembershipsResetSecondFactorUrl,
+} from '../../generated/site-orval/site-memberships/site-memberships.ts'
+import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
@@ -78,17 +86,17 @@ const ME = {
   signupSurveyDue: false,
   createdAt: '2026-01-01T00:00:00Z',
 }
-const me = () => handleSiteUserGetMe({ body: ME })
+const me = () => getSiteUserGetMeMockHandler(ME)
 const members = () => [
   me(),
-  handleSiteMembershipsList({ body: [member] }),
+  getSiteMembershipsListMockHandler([member]),
   // The invite dialog shows the Join link, none made yet.
-  handleSiteJoinLinkGet({ body: {} }),
+  getSiteJoinLinkGetMockHandler({}),
 ]
-const invites = (items: SiteInvitationResource[]) => handleSiteInvitationsList({ body: items })
+const invites = (items: SiteInvitationResource[]) => getSiteInvitationsListMockHandler(items)
 
 test('switches between members and pending invitations on the team page', async () => {
-  worker.use(handleSiteWorkspacesList({ body: [workspace] }), ...members(), invites([invitation]))
+  worker.use(getSiteWorkspacesListMockHandler([workspace]), ...members(), invites([invitation]))
   const { screen } = await renderWithRouter(
     <TeamPage />,
     routeMount(teamRoute, { workspaceId: workspace.id }),
@@ -109,10 +117,10 @@ test('switches between members and pending invitations on the team page', async 
 
 test('shows the Join domains on the Access tab to who manages them', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspaceWith(['join_domains:manage'])] }),
+    getSiteWorkspacesListMockHandler([workspaceWith(['join_domains:manage'])]),
     ...members(),
-    handleSiteDomainJoinGet({ body: { enabled: false, notifyMe: true, revision: 1 } }),
-    handleSiteJoinDomainsList({ body: [] }),
+    getSiteDomainJoinGetMockHandler({ enabled: false, notifyMe: true, revision: 1 }),
+    getSiteJoinDomainsListMockHandler([]),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
@@ -125,10 +133,10 @@ test('shows the Join domains on the Access tab to who manages them', async () =>
 
 test('opens the Access tab from a link to it', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspaceWith(['join_domains:manage'])] }),
+    getSiteWorkspacesListMockHandler([workspaceWith(['join_domains:manage'])]),
     ...members(),
-    handleSiteDomainJoinGet({ body: { enabled: false, notifyMe: true, revision: 1 } }),
-    handleSiteJoinDomainsList({ body: [] }),
+    getSiteDomainJoinGetMockHandler({ enabled: false, notifyMe: true, revision: 1 }),
+    getSiteJoinDomainsListMockHandler([]),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
@@ -142,7 +150,7 @@ test('opens the Access tab from a link to it', async () => {
 })
 
 test('shows no Access tab to who manages neither members nor Join domains', async () => {
-  worker.use(handleSiteWorkspacesList({ body: [workspaceWith([])] }), ...members())
+  worker.use(getSiteWorkspacesListMockHandler([workspaceWith([])]), ...members())
   const { screen } = await renderWithRouter(
     <TeamPage />,
     withSearch(routeMount(teamRoute, { workspaceId: workspace.id }), { tab: 'access' }),
@@ -153,7 +161,7 @@ test('shows no Access tab to who manages neither members nor Join domains', asyn
 })
 
 test('hides the invite action without permission to manage members', async () => {
-  worker.use(handleSiteWorkspacesList({ body: [workspaceWith([])] }), ...members())
+  worker.use(getSiteWorkspacesListMockHandler([workspaceWith([])]), ...members())
   const { screen } = await renderWithRouter(
     <TeamPage />,
     routeMount(teamRoute, { workspaceId: workspace.id }),
@@ -173,7 +181,7 @@ test('labels how a member got in', async () => {
     name: 'Dan',
     source: 'domain',
   }
-  worker.use(me(), handleSiteMembershipsList({ body: [member, joined] }), invites([]))
+  worker.use(me(), getSiteMembershipsListMockHandler([member, joined]), invites([]))
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
   await expect.element(screen.getByText('Joined by domain')).toBeInTheDocument()
@@ -183,8 +191,9 @@ test('invites several addresses and reveals each invite link and the skipped add
   const bodies: unknown[] = []
   worker.use(
     ...members(),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate(
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.post<{ workspaceId: string }, SiteCreateInvitationInput>(
+      getSiteInvitationsCreateUrl(':workspaceId'),
       recording(
         bodies,
         {
@@ -244,9 +253,10 @@ test('invites several addresses and reveals each invite link and the skipped add
 test('shows a refused address on the field', async () => {
   worker.use(
     ...members(),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate(() =>
-      siteRefusal(400, { fields: { 'emails[1]': 'is not a valid email address' } }),
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.post<{ workspaceId: string }, SiteCreateInvitationInput>(
+      getSiteInvitationsCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { 'emails[1]': 'is not a valid email address' } }),
     ),
   )
   const { screen } = await renderWithRouter(
@@ -266,8 +276,11 @@ test('shows an address over the length cap on the field without asking the serve
   const bodies: unknown[] = []
   worker.use(
     ...members(),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate(recording(bodies, { invitations: [], skipped: [] }, 201)),
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.post<{ workspaceId: string }, SiteCreateInvitationInput>(
+      getSiteInvitationsCreateUrl(':workspaceId'),
+      recording(bodies, { invitations: [], skipped: [] }, 201),
+    ),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
@@ -289,8 +302,11 @@ test('refuses an empty address field without asking the server', async () => {
   const bodies: unknown[] = []
   worker.use(
     ...members(),
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteInvitationsCreate(recording(bodies, { invitations: [], skipped: [] }, 201)),
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.post<{ workspaceId: string }, SiteCreateInvitationInput>(
+      getSiteInvitationsCreateUrl(':workspaceId'),
+      recording(bodies, { invitations: [], skipped: [] }, 201),
+    ),
   )
   const { screen } = await renderWithRouter(
     <TeamPage />,
@@ -311,8 +327,9 @@ test('resends an invitation and shows its new link once', async () => {
   worker.use(
     ...members(),
     invites([invitation]),
-    handleSiteInvitationsResend({
-      body: { inviteUrl: 'https://app.test/invite/new', resource: invitation },
+    getSiteInvitationsResendMockHandler({
+      inviteUrl: 'https://app.test/invite/new',
+      resource: invitation,
     }),
   )
   const { screen } = await renderWithRouter(<InvitationsSection workspace={workspace} />)
@@ -334,10 +351,13 @@ test('revokes an invitation after confirmation', async () => {
   worker.use(
     ...members(),
     invites([invitation]),
-    handleSiteInvitationsDelete(() => {
-      revoked = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; invitationId: string }>(
+      getSiteInvitationsDeleteUrl(':workspaceId', ':invitationId'),
+      () => {
+        revoked = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<InvitationsSection workspace={workspace} />)
 
@@ -356,10 +376,13 @@ test('deactivates a member after confirmation', async () => {
   worker.use(
     ...members(),
     invites([]),
-    handleSiteMembershipsDeactivate(() => {
-      deactivated = true
-      return HttpResponse.json({ ...member, deactivatedAt: '2026-02-01T00:00:00Z' })
-    }),
+    http.post<{ workspaceId: string; membershipId: string }>(
+      getSiteMembershipsDeactivateUrl(':workspaceId', ':membershipId'),
+      () => {
+        deactivated = true
+        return HttpResponse.json({ ...member, deactivatedAt: '2026-02-01T00:00:00Z' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
@@ -385,7 +408,7 @@ test('the Deactivate dialog stays silent about the Join link of a member who mad
 test('the Deactivate dialog of a member with a Join link says it will end', async () => {
   worker.use(
     me(),
-    handleSiteMembershipsList({ body: [{ ...member, hasJoinLink: true }] }),
+    getSiteMembershipsListMockHandler([{ ...member, hasJoinLink: true }]),
     invites([]),
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
@@ -399,9 +422,9 @@ test('the Deactivate dialog of a member with a Join link says it will end', asyn
 test('the Delete for good dialog of a member with a Join link says it will end', async () => {
   worker.use(
     me(),
-    handleSiteMembershipsList({
-      body: [{ ...member, deactivatedAt: '2026-02-01T00:00:00Z', hasJoinLink: true }],
-    }),
+    getSiteMembershipsListMockHandler([
+      { ...member, deactivatedAt: '2026-02-01T00:00:00Z', hasJoinLink: true },
+    ]),
     invites([]),
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
@@ -426,15 +449,21 @@ test('lists a Deactivated member marked, with Reactivate and Delete for good', a
   let deleted = false
   worker.use(
     me(),
-    handleSiteMembershipsList({ body: [member, deactivatedMember] }),
-    handleSiteMembershipsReactivate(() => {
-      reactivated = true
-      return HttpResponse.json({ ...deactivatedMember, deactivatedAt: null })
-    }),
-    handleSiteMembershipsDelete(() => {
-      deleted = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    getSiteMembershipsListMockHandler([member, deactivatedMember]),
+    http.post<{ workspaceId: string; membershipId: string }>(
+      getSiteMembershipsReactivateUrl(':workspaceId', ':membershipId'),
+      () => {
+        reactivated = true
+        return HttpResponse.json({ ...deactivatedMember, deactivatedAt: null })
+      },
+    ),
+    http.delete<{ workspaceId: string; membershipId: string }>(
+      getSiteMembershipsDeleteUrl(':workspaceId', ':membershipId'),
+      () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
@@ -460,7 +489,10 @@ test('changes a member role', async () => {
   worker.use(
     ...members(),
     invites([]),
-    handleSiteMembershipsUpdate(recording(bodies, { ...member, role: 'admin' })),
+    http.put<{ workspaceId: string; membershipId: string }, SiteUpdateMembershipInput>(
+      getSiteMembershipsUpdateUrl(':workspaceId', ':membershipId'),
+      recording(bodies, { ...member, role: 'admin' }),
+    ),
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
@@ -476,10 +508,13 @@ test('locks the role select with a loader while the change is saved', async () =
   worker.use(
     ...members(),
     invites([]),
-    handleSiteMembershipsUpdate(async () => {
-      await gate.promise
-      return HttpResponse.json({ ...member, role: 'admin' })
-    }),
+    http.put<{ workspaceId: string; membershipId: string }, SiteUpdateMembershipInput>(
+      getSiteMembershipsUpdateUrl(':workspaceId', ':membershipId'),
+      async () => {
+        await gate.promise
+        return HttpResponse.json({ ...member, role: 'admin' })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
 
@@ -501,17 +536,20 @@ function teamWithSam() {
     email: 'sam@example.com',
     name: 'Sam',
   }
-  return [me(), handleSiteMembershipsList({ body: [member, sam] }), invites([])]
+  return [me(), getSiteMembershipsListMockHandler([member, sam]), invites([])]
 }
 
 test('a member with second_factor:manage resets another member Second factor', async () => {
   let reset = false
   worker.use(
     ...teamWithSam(),
-    handleSiteMembershipsResetSecondFactor(({ params }) => {
-      reset = params.membershipId === testId(2)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.post<{ workspaceId: string; membershipId: string }>(
+      getSiteMembershipsResetSecondFactorUrl(':workspaceId', ':membershipId'),
+      ({ params }) => {
+        reset = params.membershipId === testId(2)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(
     <MembersSection workspace={workspaceWith(['second_factor:manage'])} />,

@@ -12,13 +12,13 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { SiteSetLinkIdentityInput as zSiteSetLinkIdentityInput } from '../../../generated/site-orval/forms.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  siteWorkspacesGetLinkIdentityOptions,
-  siteWorkspacesSetLinkIdentityMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
-import { zSiteSetLinkIdentityInput } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+  getSiteWorkspacesGetLinkIdentityQueryOptions,
+  useSiteWorkspacesSetLinkIdentity,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { maxItemsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
@@ -31,9 +31,11 @@ type LinkIdentityValues = z.input<typeof zSiteSetLinkIdentityInput>
 // The switch and the hostnames of the Workspace's own sites, where its tracker runs, over the
 // singleton as read. A Save the server accepts closes the modal.
 function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const path = { workspaceId }
-  const { data } = useSuspenseQuery(siteWorkspacesGetLinkIdentityOptions({ path }))
+
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetLinkIdentityQueryOptions(workspaceId))
   const values: LinkIdentityValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -43,16 +45,23 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesSetLinkIdentityMutation(),
-    successMessage: t(($) => $.settings.saved),
-    errorTitle: t(($) => $.settings.linkIdentity.errorTitle),
-    form,
-    onDone: onClose,
+  const mutation = useSiteWorkspacesSetLinkIdentity({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.saved))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.linkIdentity.errorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: LinkIdentityValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -114,9 +123,7 @@ export function LinkIdentitySection({ workspace }: { workspace: SiteWorkspaceRes
 
 function LinkIdentitySetting({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const { data } = useSuspenseQuery(
-    siteWorkspacesGetLinkIdentityOptions({ path: { workspaceId: workspace.id } }),
-  )
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetLinkIdentityQueryOptions(workspace.id))
   const hosts = data.linkIdentityHosts.join(', ')
 
   return (

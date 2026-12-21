@@ -1,7 +1,6 @@
 import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -11,12 +10,12 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteOnsiteFormsPreviewMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteOnsiteFormsPreviewData } from '../../generated/site/types.gen.ts'
+import { useSiteOnsiteFormsPreview } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+import type { SiteOnsiteFormsPreviewMutationVariables } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 
 interface PreviewProps {
-  path: SiteOnsiteFormsPreviewData['path']
-  revision: SiteOnsiteFormsPreviewData['body']['revision']
+  path: Omit<SiteOnsiteFormsPreviewMutationVariables, 'data'>
+  revision: SiteOnsiteFormsPreviewMutationVariables['data']['revision']
 }
 
 export function PreviewSavedDraft(props: PreviewProps) {
@@ -38,7 +37,7 @@ export function PreviewSavedDraft(props: PreviewProps) {
 function PreviewLinkForm({ path, revision }: PreviewProps) {
   const { t } = useTranslation()
   const [preview, setPreview] = useState<{ input: string; href: string }>()
-  const request = useMutation({ ...siteOnsiteFormsPreviewMutation(), gcTime: 0 })
+  const request = useSiteOnsiteFormsPreview({ mutation: { gcTime: 0 } })
   const form = useAppForm({
     defaultValues: { page: '' },
     validators: {
@@ -64,7 +63,11 @@ function PreviewLinkForm({ path, revision }: PreviewProps) {
     if (!url) {
       return
     }
-    const { token } = await request.mutateAsync({ path, body: { revision } })
+    const { token } = await request.mutateAsync({
+      workspaceId: path.workspaceId,
+      onsiteFormId: path.onsiteFormId,
+      data: { revision },
+    })
     url.hash += (url.hash ? '&' : '#') + 'sph_form_preview=' + token
     setPreview({ input, href: url.href })
   }

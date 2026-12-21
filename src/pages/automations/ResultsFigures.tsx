@@ -8,7 +8,10 @@ import type { FigureRow } from '../../components/figures/FigureTable.tsx'
 import { HeadlineCard } from '../../components/figures/HeadlineCard.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import type { AutomationPeriodResults, AutomationReport } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationPeriodResults,
+  AutomationReport,
+} from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'

@@ -1,4 +1,4 @@
-import { RuleActionType } from '../../generated/site/types.gen.ts'
+import { RuleActionType } from '../../generated/site-orval/models.ts'
 
 // Every kind of Action the editor offers. An Action holds the fields of every kind, and the form
 // shows those of its own: a write reads them and ignores the rest (ADR 0206). A new kind is one more

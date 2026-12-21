@@ -1,7 +1,7 @@
 import type { CustomTypeOptions, TFunction } from 'i18next'
 import type { And, IsUnion } from 'type-fest'
 
-import type { AttentionKind, SiteAttentionItem } from '../generated/site/types.gen.ts'
+import type { AttentionKind, SiteAttentionItem } from '../generated/site-orval/models.ts'
 import type { useFormat } from '../hooks/useFormat.ts'
 import { holdExplanation } from './hold.ts'
 

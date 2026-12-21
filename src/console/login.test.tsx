@@ -1,9 +1,16 @@
+import { http } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test, vi } from 'vitest'
 
+import type { StaffSecondFactorInput, StaffLoginInput } from '../generated/staff-orval/models.ts'
 import {
-  handleStaffSessionCreate,
-  handleStaffSessionSecondFactorCreate,
-} from '../generated/staff/msw.gen.ts'
+  getStaffSessionCreateMockHandler,
+  getStaffSessionSecondFactorCreateMockHandler,
+} from '../generated/staff-orval/staffmember-auth/staffmember-auth.msw.ts'
+import {
+  getStaffSessionSecondFactorCreateUrl,
+  getStaffSessionCreateUrl,
+} from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
 import { Route as consoleHomeRoute } from '../routes/console/_authed/index.tsx'
 import { Route as loginRoute } from '../routes/console/sign-in.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -25,10 +32,15 @@ const CONSOLE_HOME = routeMount(consoleHomeRoute).initialPath
 test('a complete TOTP code opens the console automatically', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleStaffSessionCreate({
-      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
+    getStaffSessionCreateMockHandler({
+      outcome: 'challenge',
+      challenge: 'signed',
+      challengeLifetimeSeconds: 300,
     }),
-    handleStaffSessionSecondFactorCreate(recording(bodies, staff)),
+    http.post<PathParams, StaffSecondFactorInput>(
+      getStaffSessionSecondFactorCreateUrl(),
+      recording(bodies, staff),
+    ),
   )
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
@@ -47,18 +59,16 @@ test('a complete TOTP code opens the console automatically', async () => {
 
 test('first login shows the enrolment secret and confirms it with the first code', async () => {
   worker.use(
-    handleStaffSessionCreate({
-      body: {
-        outcome: 'enrolment',
-        challenge: 'signed',
-        challengeLifetimeSeconds: 300,
-        enrolment: {
-          secret: 'JBSWY3DPEHPK3PXP',
-          uri: 'otpauth://totp/x',
-        },
+    getStaffSessionCreateMockHandler({
+      outcome: 'enrolment',
+      challenge: 'signed',
+      challengeLifetimeSeconds: 300,
+      enrolment: {
+        secret: 'JBSWY3DPEHPK3PXP',
+        uri: 'otpauth://totp/x',
       },
     }),
-    handleStaffSessionSecondFactorCreate({ body: staff }),
+    getStaffSessionSecondFactorCreateMockHandler(staff),
   )
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
@@ -84,13 +94,18 @@ test('Back to sign in abandons a pending Staff code even if the next challenge i
   const answer = Promise.withResolvers<Response>()
   const asked = Promise.withResolvers<Request>()
   worker.use(
-    handleStaffSessionCreate({
-      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
+    getStaffSessionCreateMockHandler({
+      outcome: 'challenge',
+      challenge: 'signed',
+      challengeLifetimeSeconds: 300,
     }),
-    handleStaffSessionSecondFactorCreate(async ({ request }) => {
-      asked.resolve(request)
-      return answer.promise
-    }),
+    http.post<PathParams, StaffSecondFactorInput>(
+      getStaffSessionSecondFactorCreateUrl(),
+      async ({ request }) => {
+        asked.resolve(request)
+        return answer.promise
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleLoginPage />, routeMount(loginRoute))
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
@@ -112,7 +127,9 @@ test('Back to sign in abandons a pending Staff code even if the next challenge i
 
 test('Staff sign-in shows each refusal on the cleared field', async () => {
   worker.use(
-    handleStaffSessionCreate(() => problem(400, { errors: { password: 'Password refused' } })),
+    http.post<PathParams, StaffLoginInput>(getStaffSessionCreateUrl(), () =>
+      problem(400, { errors: { password: 'Password refused' } }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleLoginPage />, routeMount(loginRoute))
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
@@ -123,10 +140,14 @@ test('Staff sign-in shows each refusal on the cleared field', async () => {
   await expect.element(password).toHaveValue('')
 
   worker.use(
-    handleStaffSessionCreate({
-      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
+    getStaffSessionCreateMockHandler({
+      outcome: 'challenge',
+      challenge: 'signed',
+      challengeLifetimeSeconds: 300,
     }),
-    handleStaffSessionSecondFactorCreate(() => problem(400, { errors: { code: 'Code refused' } })),
+    http.post<PathParams, StaffSecondFactorInput>(getStaffSessionSecondFactorCreateUrl(), () =>
+      problem(400, { errors: { code: 'Code refused' } }),
+    ),
   )
   await password.fill('fresh')
   await screen.getByRole('button', { name: 'Sign in' }).click()
@@ -139,10 +160,14 @@ test('Staff sign-in shows each refusal on the cleared field', async () => {
 
 test('a rejected code clears and refocuses the input for an automatic retry', async () => {
   worker.use(
-    handleStaffSessionCreate({
-      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 300 },
+    getStaffSessionCreateMockHandler({
+      outcome: 'challenge',
+      challenge: 'signed',
+      challengeLifetimeSeconds: 300,
     }),
-    handleStaffSessionSecondFactorCreate(() => problem(401, { detail: 'Invalid code' })),
+    http.post<PathParams, StaffSecondFactorInput>(getStaffSessionSecondFactorCreateUrl(), () =>
+      problem(401, { detail: 'Invalid code' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
@@ -158,15 +183,17 @@ test('a rejected code clears and refocuses the input for an automatic retry', as
   await expect.element(firstDigit).toHaveValue('')
   await expect.element(firstDigit).toHaveFocus()
 
-  worker.use(handleStaffSessionSecondFactorCreate({ body: staff }))
+  worker.use(getStaffSessionSecondFactorCreateMockHandler(staff))
   await firstDigit.fill('654321')
   await expect.poll(() => router.state.location.pathname).toBe(CONSOLE_HOME)
 })
 
 test('an expired verification step asks for the password again', async () => {
   worker.use(
-    handleStaffSessionCreate({
-      body: { outcome: 'challenge', challenge: 'signed', challengeLifetimeSeconds: 1 },
+    getStaffSessionCreateMockHandler({
+      outcome: 'challenge',
+      challenge: 'signed',
+      challengeLifetimeSeconds: 1,
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleLoginPage />)
@@ -183,7 +210,11 @@ test('an expired verification step asks for the password again', async () => {
 })
 
 test('a wrong password shows the error and stays on the password step', async () => {
-  worker.use(handleStaffSessionCreate(() => problem(401, { detail: 'Invalid credentials' })))
+  worker.use(
+    http.post<PathParams, StaffLoginInput>(getStaffSessionCreateUrl(), () =>
+      problem(401, { detail: 'Invalid credentials' }),
+    ),
+  )
   const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
 
   await screen.getByLabelText(/^Email/).fill('ops@example.com')
@@ -195,7 +226,11 @@ test('a wrong password shows the error and stays on the password step', async ()
 })
 
 test('a rate-limited attempt says how long to wait', async () => {
-  worker.use(handleStaffSessionCreate(() => problem(429, { retryAfter: 90 })))
+  worker.use(
+    http.post<PathParams, StaffLoginInput>(getStaffSessionCreateUrl(), () =>
+      problem(429, { retryAfter: 90 }),
+    ),
+  )
   const { screen } = await renderWithRouter(<ConsoleLoginPage />)
 
   await screen.getByLabelText(/^Email/).fill('ops@example.com')

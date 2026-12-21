@@ -10,14 +10,14 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { SiteUpdateConnectionInput as zSiteUpdateConnectionInput } from '../../../generated/site-orval/forms.ts'
+import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
 import {
-  siteConnectionsGetOptions,
-  siteConnectionsUpdateMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateConnectionInput } from '../../../generated/site/zod.gen.ts'
+  getSiteConnectionsGetQueryOptions,
+  useSiteConnectionsUpdate,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { ProviderLimitStatus } from '../ProviderLimitStatus.tsx'
 import { Setting } from './Setting.tsx'
 
@@ -57,8 +57,8 @@ function ConnectionLimitForm({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId, connectionId: id }
-  const { data } = useSuspenseQuery(siteConnectionsGetOptions({ path }))
+  const feedback = useMutationFeedback()
+  const { data } = useSuspenseQuery(getSiteConnectionsGetQueryOptions(workspaceId, id))
   const values: ConnectionValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -68,15 +68,22 @@ function ConnectionLimitForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteConnectionsUpdateMutation(),
-    successMessage: t(($) => $.settings.connections.limit.saved),
-    errorTitle: t(($) => $.settings.connections.limit.saveError),
-    form,
-    onDone: onClose,
+  const mutation = useSiteConnectionsUpdate({
+    mutation: {
+      onSuccess: () => {
+        feedback.success(t(($) => $.settings.connections.limit.saved))
+        onClose()
+      },
+      onError: (error) =>
+        feedback.error(
+          error,
+          t(($) => $.settings.connections.limit.saveError),
+          form,
+        ),
+    },
   })
   async function save(body: ConnectionValues) {
-    await mutation.mutateAsync({ path, body })
+    await mutation.mutateAsync({ workspaceId, connectionId: id, data: body })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

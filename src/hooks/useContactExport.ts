@@ -1,15 +1,16 @@
+import { useMutation } from '@tanstack/react-query'
 import { parse } from 'content-disposition-header'
 import { useTranslation } from 'react-i18next'
 
 import {
   siteContactDataExportsCreate,
   sitePrivacyDataExportsCreate,
-} from '../generated/site/sdk.gen.ts'
-import { useResourceMutation } from './useResourceMutation.ts'
+} from '../generated/site-orval/site-contacts/site-contacts.ts'
+import { useMutationFeedback } from './useMutationFeedback.ts'
 
 // The filename the server suggested in Content-Disposition (RFC 6266, `filename*` included).
-function exportFilename(response: Response): string {
-  const header = response.headers.get('Content-Disposition')
+function exportFilename(headers: Headers): string {
+  const header = headers.get('Content-Disposition')
   return (header ? parse(header).parameters.filename : undefined) ?? ''
 }
 
@@ -22,30 +23,25 @@ export type ContactExportTarget = { contactId: string } | { email: string }
 // is called to keep both. A refusal shows the mutation's toast and rejects, so the trigger saves
 // nothing; its onError is exportRefused.
 export function useContactExport(workspaceId: string) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  return useResourceMutation({
-    mutation: {
-      mutationFn: async (target: ContactExportTarget) => {
-        const { data, response } =
-          'contactId' in target
-            ? await siteContactDataExportsCreate({
-                path: { workspaceId, contactId: target.contactId },
-                parseAs: 'json',
-                throwOnError: true,
-              })
-            : await sitePrivacyDataExportsCreate({
-                path: { workspaceId },
-                body: { email: target.email },
-                parseAs: 'json',
-                throwOnError: true,
-              })
-        return new File([JSON.stringify(data, null, 2)], exportFilename(response), {
-          type: 'application/json',
-        })
-      },
+  return useMutation({
+    mutationFn: async (target: ContactExportTarget) => {
+      const { data, headers } =
+        'contactId' in target
+          ? await siteContactDataExportsCreate(workspaceId, target.contactId)
+          : await sitePrivacyDataExportsCreate(workspaceId, { email: target.email })
+      return new File([JSON.stringify(data, null, 2)], exportFilename(headers), {
+        type: 'application/json',
+      })
     },
-    invalidate: false,
-    errorTitle: t(($) => $.alerts.exportErrorTitle),
+    meta: { invalidates: false },
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.alerts.exportErrorTitle),
+      ),
   })
 }
 

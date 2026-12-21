@@ -1,34 +1,43 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import {
-  handleStaffSessionTotpConfirmationCreate,
-  handleStaffInstanceAcknowledgeNotice,
-  handleStaffInstanceClearActivityDestination,
-  handleStaffInstanceClearDefaultSendCap,
-  handleStaffInstanceGetEmailFigures,
-  handleStaffInstanceGetActivityDestination,
-  handleStaffInstanceGetLicense,
-  handleStaffInstanceGetState,
-  handleStaffInstanceGetWriteOptions,
-  handleStaffInstanceListActivityWorkspaces,
-  handleStaffInstanceListAuditEntries,
-  handleStaffInstanceSetActivityDestination,
-  handleStaffInstanceSetDefaultSendCap,
-  handleStaffInstanceSetSignUp,
-  handleStaffInstanceSetTelemetry,
-} from '../generated/staff/msw.gen.ts'
 import {
   ProblemCode,
   StaffInstanceTelemetryLock,
   StaffPermission,
-} from '../generated/staff/types.gen.ts'
+} from '../generated/staff-orval/models.ts'
 import type {
   StaffActivityDestination,
   StaffActivityDestinationInput,
   StaffDefaultSendCapInput,
   StaffInstanceState,
-} from '../generated/staff/types.gen.ts'
+  StaffInstanceTelemetryInput,
+  StaffInstanceSignUpInput,
+  StaffReconfirmTOTPInput,
+} from '../generated/staff-orval/models.ts'
+import { getStaffSessionTotpConfirmationCreateUrl } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
+import {
+  getStaffInstanceListAuditEntriesMockHandler,
+  getStaffInstanceGetActivityDestinationMockHandler,
+  getStaffInstanceGetLicenseMockHandler,
+  getStaffInstanceGetEmailFiguresMockHandler,
+  getStaffInstanceGetStateMockHandler,
+  getStaffInstanceGetWriteOptionsMockHandler,
+  getStaffInstanceListActivityWorkspacesMockHandler,
+} from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
+import {
+  getStaffInstanceGetActivityDestinationUrl,
+  getStaffInstanceListActivityWorkspacesUrl,
+  getStaffInstanceSetActivityDestinationUrl,
+  getStaffInstanceGetStateUrl,
+  getStaffInstanceSetTelemetryUrl,
+  getStaffInstanceSetSignUpUrl,
+  getStaffInstanceAcknowledgeNoticeUrl,
+  getStaffInstanceSetDefaultSendCapUrl,
+  getStaffInstanceClearDefaultSendCapUrl,
+  getStaffInstanceClearActivityDestinationUrl,
+} from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { answerOf, inTurn } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
@@ -61,10 +70,10 @@ const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
 beforeEach(() => {
   worker.use(
     signedInStaff(),
-    handleStaffInstanceListAuditEntries({ body: { nextCursor: null, items: [] } }),
-    handleStaffInstanceGetActivityDestination({ body: {} }),
-    handleStaffInstanceGetLicense({ body: staffLicense() }),
-    handleStaffInstanceGetEmailFigures({ body: { accepted: 0, unconfirmed: 0 } }),
+    getStaffInstanceListAuditEntriesMockHandler({ nextCursor: null, items: [] }),
+    getStaffInstanceGetActivityDestinationMockHandler({}),
+    getStaffInstanceGetLicenseMockHandler(staffLicense()),
+    getStaffInstanceGetEmailFiguresMockHandler({ accepted: 0, unconfirmed: 0 }),
   )
 })
 
@@ -79,19 +88,22 @@ test('the activity destination suggests workspaces for the typed search', async 
     ['00102', idResult.promise],
   ])
   worker.use(
-    handleStaffInstanceGetState({ body: state() }),
-    handleStaffInstanceGetActivityDestination(() => HttpResponse.json(current)),
-    handleStaffInstanceListActivityWorkspaces(async ({ request }) => {
+    getStaffInstanceGetStateMockHandler(state()),
+    http.get(getStaffInstanceGetActivityDestinationUrl(), () => HttpResponse.json(current)),
+    http.get(getStaffInstanceListActivityWorkspacesUrl(), async ({ request }) => {
       const search = new URL(request.url).searchParams.get('search')
       searches.push(search)
       return await answerOf(results, search)
     }),
-    handleStaffInstanceSetActivityDestination(async ({ request }) => {
-      const body = await request.json()
-      expect(body).toEqual({ workspaceId: globex.id })
-      current = { workspace: globex }
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.put<PathParams, StaffActivityDestinationInput>(
+      getStaffInstanceSetActivityDestinationUrl(),
+      async ({ request }) => {
+        const body = await request.json()
+        expect(body).toEqual({ workspaceId: globex.id })
+        current = { workspace: globex }
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
   const destination = screen.getByRole('combobox', { name: 'Destination workspace' })
@@ -118,8 +130,8 @@ test('the activity destination suggests workspaces for the typed search', async 
 
 test('the email card shows the exact accepted and Unconfirmed counts and says Unconfirmed is not accepted', async () => {
   worker.use(
-    handleStaffInstanceGetState({ body: state() }),
-    handleStaffInstanceGetEmailFigures({ body: { accepted: 12345, unconfirmed: 7 } }),
+    getStaffInstanceGetStateMockHandler(state()),
+    getStaffInstanceGetEmailFiguresMockHandler({ accepted: 12345, unconfirmed: 7 }),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
@@ -136,12 +148,15 @@ test('the email card shows the exact accepted and Unconfirmed counts and says Un
 test('a Staff member switches the report off', async () => {
   let current = state()
   worker.use(
-    handleStaffInstanceGetState(() => HttpResponse.json(current)),
-    handleStaffInstanceSetTelemetry(async ({ request }) => {
-      const { enabled } = await request.json()
-      current = state({ telemetry: { enabled, locked: false } })
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.get(getStaffInstanceGetStateUrl(), () => HttpResponse.json(current)),
+    http.put<PathParams, StaffInstanceTelemetryInput>(
+      getStaffInstanceSetTelemetryUrl(),
+      async ({ request }) => {
+        const { enabled } = await request.json()
+        current = state({ telemetry: { enabled, locked: false } })
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
   const toggle = screen.getByRole('switch', { name: SWITCH })
@@ -158,13 +173,16 @@ test('the Sign-up card shows the switch and the default of the Mode, and a Staff
   let current = state()
   const bodies: unknown[] = []
   worker.use(
-    handleStaffInstanceGetState(() => HttpResponse.json(current)),
-    handleStaffInstanceSetSignUp(async ({ request }) => {
-      const body = await request.json()
-      bodies.push(body)
-      current = state({ signUp: { open: body.open, modeDefault: false, set: true } })
-      return HttpResponse.json(current.signUp)
-    }),
+    http.get(getStaffInstanceGetStateUrl(), () => HttpResponse.json(current)),
+    http.put<PathParams, StaffInstanceSignUpInput>(
+      getStaffInstanceSetSignUpUrl(),
+      async ({ request }) => {
+        const body = await request.json()
+        bodies.push(body)
+        current = state({ signUp: { open: body.open, modeDefault: false, set: true } })
+        return HttpResponse.json(current.signUp)
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
   const toggle = screen.getByRole('switch', { name: 'Anyone can sign up' })
@@ -186,9 +204,9 @@ test('the Sign-up card shows the switch and the default of the Mode, and a Staff
 
 test('the Sign-up card warns only of an open sign-up on a self-hosted Instance', async () => {
   worker.use(
-    handleStaffInstanceGetState({
-      body: state({ signUp: { open: true, modeDefault: true, set: false } }),
-    }),
+    getStaffInstanceGetStateMockHandler(
+      state({ signUp: { open: true, modeDefault: true, set: false } }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
@@ -200,8 +218,8 @@ test('the Sign-up card warns only of an open sign-up on a self-hosted Instance',
 
 test('a Staff member without the write permission sees the Sign-up switch but cannot set it', async () => {
   worker.use(
-    signedInStaff([StaffPermission.INSTANCE_SETTINGS_READ]),
-    handleStaffInstanceGetState({ body: state() }),
+    signedInStaff([StaffPermission.instance_settingsread]),
+    getStaffInstanceGetStateMockHandler(state()),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
@@ -210,15 +228,15 @@ test('a Staff member without the write permission sees the Sign-up switch but ca
 
 test('SPHERICON_DO_NOT_TRACK locks the setting off and says why', async () => {
   worker.use(
-    handleStaffInstanceGetState({
-      body: state({
+    getStaffInstanceGetStateMockHandler(
+      state({
         telemetry: {
           enabled: false,
           locked: true,
-          lockedBy: StaffInstanceTelemetryLock.DO_NOT_TRACK,
+          lockedBy: StaffInstanceTelemetryLock.do_not_track,
         },
       }),
-    }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
@@ -232,10 +250,8 @@ test('SPHERICON_DO_NOT_TRACK locks the setting off and says why', async () => {
 
 test('the page tells of a newer release and of an expired license key', async () => {
   worker.use(
-    handleStaffInstanceGetState({ body: state({ latestRelease: '0.4.0' }) }),
-    handleStaffInstanceGetLicense({
-      body: staffLicense({ expiredAt: '2026-06-01T00:00:00Z' }),
-    }),
+    getStaffInstanceGetStateMockHandler(state({ latestRelease: '0.4.0' })),
+    getStaffInstanceGetLicenseMockHandler(staffLicense({ expiredAt: '2026-06-01T00:00:00Z' })),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
@@ -246,8 +262,8 @@ test('the page tells of a newer release and of an expired license key', async ()
 test('the notice shows until a Staff member acknowledges it', async () => {
   let current = state({ noticeAcknowledged: false })
   worker.use(
-    handleStaffInstanceGetState(() => HttpResponse.json(current)),
-    handleStaffInstanceAcknowledgeNotice(() => {
+    http.get(getStaffInstanceGetStateUrl(), () => HttpResponse.json(current)),
+    http.post(getStaffInstanceAcknowledgeNoticeUrl(), () => {
       current = state({ noticeAcknowledged: true })
       return new HttpResponse(null, { status: 204 })
     }),
@@ -262,16 +278,16 @@ test('the notice shows until a Staff member acknowledges it', async () => {
 
 test('the notice is not shown while the environment keeps the report off', async () => {
   worker.use(
-    handleStaffInstanceGetState({
-      body: state({
+    getStaffInstanceGetStateMockHandler(
+      state({
         noticeAcknowledged: false,
         telemetry: {
           enabled: false,
           locked: true,
-          lockedBy: StaffInstanceTelemetryLock.ENVIRONMENT,
+          lockedBy: StaffInstanceTelemetryLock.environment,
         },
       }),
-    }),
+    ),
   )
   const { screen } = await renderWithRouter(<InstanceNotice />)
 
@@ -279,7 +295,7 @@ test('the notice is not shown while the environment keeps the report off', async
 })
 
 test('an instance without Send caps shows no default Send cap and no warning', async () => {
-  worker.use(handleStaffInstanceGetState({ body: state() }))
+  worker.use(getStaffInstanceGetStateMockHandler(state()))
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
   await expect.element(screen.getByRole('switch', { name: SWITCH })).toBeInTheDocument()
@@ -291,13 +307,16 @@ test('warns while no default Send cap is set, and a Staff member sets one', asyn
   let current = state({ defaultSendCap: { perDay: null } })
   const set: StaffDefaultSendCapInput[] = []
   worker.use(
-    handleStaffInstanceGetState(() => HttpResponse.json(current)),
-    handleStaffInstanceSetDefaultSendCap(async ({ request }) => {
-      const body = await request.json()
-      set.push(body)
-      current = state({ defaultSendCap: { perDay: body.perDay } })
-      return HttpResponse.json({ changed: true, defaultSendCap: { perDay: body.perDay } })
-    }),
+    http.get(getStaffInstanceGetStateUrl(), () => HttpResponse.json(current)),
+    http.put<PathParams, StaffDefaultSendCapInput>(
+      getStaffInstanceSetDefaultSendCapUrl(),
+      async ({ request }) => {
+        const body = await request.json()
+        set.push(body)
+        current = state({ defaultSendCap: { perDay: body.perDay } })
+        return HttpResponse.json({ changed: true, defaultSendCap: { perDay: body.perDay } })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
@@ -320,8 +339,9 @@ test('warns while no default Send cap is set, and a Staff member sets one', asyn
 test('a default Send cap outside the bounds is refused before anything is sent', async () => {
   const set: unknown[] = []
   worker.use(
-    handleStaffInstanceGetState({ body: state({ defaultSendCap: { perDay: null } }) }),
-    handleStaffInstanceSetDefaultSendCap(
+    getStaffInstanceGetStateMockHandler(state({ defaultSendCap: { perDay: null } })),
+    http.put<PathParams, StaffDefaultSendCapInput>(
+      getStaffInstanceSetDefaultSendCapUrl(),
       recording(set, { changed: true, defaultSendCap: { perDay: 1 } }),
     ),
   )
@@ -340,8 +360,8 @@ test('a default Send cap outside the bounds is refused before anything is sent',
 test('shows the default Send cap and removes it only after the confirm button', async () => {
   const clearRequests: string[] = []
   worker.use(
-    handleStaffInstanceGetState({ body: state({ defaultSendCap: { perDay: 2000 } }) }),
-    handleStaffInstanceClearDefaultSendCap(({ request }) => {
+    getStaffInstanceGetStateMockHandler(state({ defaultSendCap: { perDay: 2000 } })),
+    http.delete(getStaffInstanceClearDefaultSendCapUrl(), ({ request }) => {
       clearRequests.push(requestTarget(request))
       return HttpResponse.json({ changed: true, defaultSendCap: { perDay: null } })
     }),
@@ -365,27 +385,25 @@ test('shows the default Send cap and removes it only after the confirm button', 
 
 test('the Instance audit log says who changed which setting from what to what', async () => {
   worker.use(
-    handleStaffInstanceGetState({ body: state({ defaultSendCap: { perDay: 2000 } }) }),
-    handleStaffInstanceListAuditEntries({
-      body: {
-        nextCursor: null,
-        items: [
-          {
-            id: testId(2),
-            occurredAt: '2026-10-31T12:00:00Z',
-            actor: { id: testId(7), email: 'ops@example.com' },
-            action: 'instance.default_send_cap_change',
-            diff: { default_send_cap: { from: 500, to: 2000 } },
-          },
-          {
-            id: testId(1),
-            occurredAt: '2026-10-30T12:00:00Z',
-            actor: { id: testId(7), email: 'ops@example.com' },
-            action: 'instance.default_send_cap_change',
-            diff: { default_send_cap: { to: 500 } },
-          },
-        ],
-      },
+    getStaffInstanceGetStateMockHandler(state({ defaultSendCap: { perDay: 2000 } })),
+    getStaffInstanceListAuditEntriesMockHandler({
+      nextCursor: null,
+      items: [
+        {
+          id: testId(2),
+          occurredAt: '2026-10-31T12:00:00Z',
+          actor: { id: testId(7), email: 'ops@example.com' },
+          action: 'instance.default_send_cap_change',
+          diff: { default_send_cap: { from: 500, to: 2000 } },
+        },
+        {
+          id: testId(1),
+          occurredAt: '2026-10-30T12:00:00Z',
+          actor: { id: testId(7), email: 'ops@example.com' },
+          action: 'instance.default_send_cap_change',
+          diff: { default_send_cap: { to: 500 } },
+        },
+      ],
     }),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
@@ -399,7 +417,7 @@ test('the Instance audit log says who changed which setting from what to what', 
 })
 
 test('a Staff member with just the destination grant opens its editor from the console', async () => {
-  worker.use(signedInStaff([StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE]))
+  worker.use(signedInStaff([StaffPermission.instance_activity_destinationwrite]))
   const { screen } = await renderApp('/console')
 
   await screen.getByRole('button', { name: 'Toggle navigation' }).click()
@@ -421,19 +439,24 @@ test('an Instance settings writer can make changes without reading settings', as
   const reads: string[] = []
   const writes: boolean[] = []
   worker.use(
-    signedInStaff([StaffPermission.INSTANCE_SETTINGS_WRITE]),
-    handleStaffInstanceGetState(({ request }) => {
+    signedInStaff([StaffPermission.instance_settingswrite]),
+    http.get(getStaffInstanceGetStateUrl(), ({ request }) => {
       reads.push(request.url)
       return problem(403)
     }),
-    handleStaffInstanceGetWriteOptions({
-      body: { telemetryEditable: true, noticeAvailable: true, defaultSendCapAvailable: true },
+    getStaffInstanceGetWriteOptionsMockHandler({
+      telemetryEditable: true,
+      noticeAvailable: true,
+      defaultSendCapAvailable: true,
     }),
-    handleStaffInstanceSetTelemetry(async ({ request }) => {
-      const { enabled } = await request.json()
-      writes.push(enabled)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.put<PathParams, StaffInstanceTelemetryInput>(
+      getStaffInstanceSetTelemetryUrl(),
+      async ({ request }) => {
+        const { enabled } = await request.json()
+        writes.push(enabled)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
   await screen.getByRole('button', { name: 'Disable usage report' }).click()
@@ -449,12 +472,9 @@ test('an Instance settings writer can make changes without reading settings', as
 
 test('Instance settings permission leaves the destination editor unavailable', async () => {
   worker.use(
-    signedInStaff([
-      StaffPermission.INSTANCE_SETTINGS_READ,
-      StaffPermission.INSTANCE_SETTINGS_WRITE,
-    ]),
-    handleStaffInstanceGetState({ body: state() }),
-    handleStaffInstanceGetActivityDestination(inTurn<Response>()),
+    signedInStaff([StaffPermission.instance_settingsread, StaffPermission.instance_settingswrite]),
+    getStaffInstanceGetStateMockHandler(state()),
+    http.get(getStaffInstanceGetActivityDestinationUrl(), inTurn<Response>()),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
@@ -475,17 +495,24 @@ test('Staff can save and clear the destination after confirming each stale sessi
     },
   )
   worker.use(
-    signedInStaff([StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE]),
-    handleStaffInstanceGetActivityDestination(() => HttpResponse.json(current)),
-    handleStaffInstanceListActivityWorkspaces({ body: { items: [acme] } }),
-    handleStaffInstanceSetActivityDestination(async ({ request }) => save()(await request.json())),
-    handleStaffInstanceClearActivityDestination(
+    signedInStaff([StaffPermission.instance_activity_destinationwrite]),
+    http.get(getStaffInstanceGetActivityDestinationUrl(), () => HttpResponse.json(current)),
+    getStaffInstanceListActivityWorkspacesMockHandler({ items: [acme] }),
+    http.put<PathParams, StaffActivityDestinationInput>(
+      getStaffInstanceSetActivityDestinationUrl(),
+      async ({ request }) => save()(await request.json()),
+    ),
+    http.delete(
+      getStaffInstanceClearActivityDestinationUrl(),
       inTurn(reconfirmationRequired, () => {
         current = {}
         return new HttpResponse(null, { status: 204 })
       }),
     ),
-    handleStaffSessionTotpConfirmationCreate(() => new HttpResponse(null, { status: 204 })),
+    http.post<PathParams, StaffReconfirmTOTPInput>(
+      getStaffSessionTotpConfirmationCreateUrl(),
+      () => new HttpResponse(null, { status: 204 }),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleInstancePage />, PAGE)
 
@@ -507,11 +534,11 @@ test('Staff can save and clear the destination after confirming each stale sessi
 
 test('a permission refusal does not prompt for Staff session confirmation', async () => {
   worker.use(
-    signedInStaff([StaffPermission.INSTANCE_ACTIVITY_DESTINATION_WRITE]),
-    handleStaffInstanceGetActivityDestination({ body: { workspace: acme } }),
-    handleStaffInstanceClearActivityDestination(() =>
+    signedInStaff([StaffPermission.instance_activity_destinationwrite]),
+    getStaffInstanceGetActivityDestinationMockHandler({ workspace: acme }),
+    http.delete(getStaffInstanceClearActivityDestinationUrl(), () =>
       problem(403, {
-        code: ProblemCode.PERMISSION_REQUIRED,
+        code: ProblemCode.permission_required,
         detail: 'Your Staff permissions have changed.',
       }),
     ),

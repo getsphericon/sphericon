@@ -9,17 +9,23 @@ import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { siteTemplatesDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteEmailTemplateResource } from '../../generated/site/types.gen.ts'
-import { zTemplatePurpose } from '../../generated/site/zod.gen.ts'
+import { TemplatePurpose as zTemplatePurpose } from '../../generated/site-orval/forms.ts'
+import type { SiteEmailTemplateResource } from '../../generated/site-orval/models.ts'
+import {
+  useSiteTemplatesDelete,
+  getSiteTemplatesListQueryOptions,
+} from '../../generated/site-orval/site-templates/site-templates.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { templatesListQuery } from '../../utils/listQueries.ts'
+import { templatesListParams } from '../../utils/listParams.ts'
 
 export function TemplatesListPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const listSearch = templatesRoute.useSearch()
   const pageNavigate = templatesRoute.useNavigate()
@@ -27,19 +33,26 @@ export function TemplatesListPage() {
   const templateEditor = (record: SiteEmailTemplateResource) =>
     linkOptions({ to: templatesEditRoute.to, params: { workspaceId, templateId: record.id } })
 
+  const deleteTemplateMutation = useSiteTemplatesDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.templateDeleted)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.templateDeleteErrorTitle),
+        ),
+    },
+  })
   const deleteTemplate = useDeleteResource({
-    mutation: siteTemplatesDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, templateId: id }),
-    successMessage: t(($) => $.notifications.templateDeleted),
-    errorTitle: t(($) => $.alerts.templateDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteTemplate),
+    remove: (id) => deleteTemplateMutation.mutate({ workspaceId, templateId: id }),
   })
 
   return (
     <Stack flex={1}>
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-        options={templatesListQuery(workspaceId, listSearch)}
+        options={getSiteTemplatesListQueryOptions(workspaceId, templatesListParams(listSearch))}
         search={listSearch}
         loadErrorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
         collection={t(($) => $.nav.templates)}

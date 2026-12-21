@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 import type * as z from 'zod'
 
-import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
+import type { SiteCustomFieldResource } from '../../generated/site-orval/models.ts'
 import { testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { newDateDraft, newTimeOfDayDraft } from './definition.ts'
 import type { DateDraft } from './definition.ts'

@@ -3,16 +3,16 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
-import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
 import {
-  zCustomFieldType,
-  zDateFieldInput,
-  zDateOffsetDays,
-  zDateRecurrence,
-  zLocalTime,
-  zWeekday,
-} from '../../generated/site/zod.gen.ts'
+  CustomFieldType as zCustomFieldType,
+  DateFieldInput as zDateFieldInput,
+  DateOffsetDays as zDateOffsetDays,
+  DateRecurrence as zDateRecurrence,
+  LocalTime as zLocalTime,
+  Weekday as zWeekday,
+} from '../../generated/site-orval/forms.ts'
+import type { SiteCustomFieldResource } from '../../generated/site-orval/models.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
 import { allSteps } from './definition.ts'
@@ -98,7 +98,7 @@ export function namesDate(flow: Flow): boolean {
 export function useDatetimeFields(enabled = true): SiteCustomFieldResource[] | undefined {
   const { workspaceId } = workspaceRoute.useParams()
   const catalogue = useQuery({
-    ...siteCustomFieldsListOptions({ path: { workspaceId } }),
+    ...getSiteCustomFieldsListQueryOptions(workspaceId),
     enabled,
   })
   return useMemo(

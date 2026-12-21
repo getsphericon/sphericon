@@ -1,9 +1,10 @@
+import { http } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteAuthSessionSecondFactorCreate,
-  handleSiteAuthSignInProvidersList,
-} from '../../generated/site/msw.gen.ts'
+import type { SiteLoginSecondFactorInput } from '../../generated/site-orval/models.ts'
+import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
+import { getSiteAuthSessionSecondFactorCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as secondFactorRoute } from '../../routes/sign-in_/second-factor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -21,14 +22,12 @@ const GOOGLE = { items: [{ name: 'google', displayName: 'Google' }], signUpOpen:
 
 test('every enabled provider gets its own button, in the order the server lists them', async () => {
   worker.use(
-    handleSiteAuthSignInProvidersList({
-      body: {
-        items: [
-          { name: 'google', displayName: 'Google' },
-          { name: 'github', displayName: 'GitHub' },
-        ],
-        signUpOpen: true,
-      },
+    getSiteAuthSignInProvidersListMockHandler({
+      items: [
+        { name: 'google', displayName: 'Google' },
+        { name: 'github', displayName: 'GitHub' },
+      ],
+      signUpOpen: true,
     }),
   )
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
@@ -41,7 +40,7 @@ test('every enabled provider gets its own button, in the order the server lists 
 })
 
 test('the login page hands its return address to the provider flow', async () => {
-  worker.use(handleSiteAuthSignInProvidersList({ body: GOOGLE }))
+  worker.use(getSiteAuthSignInProvidersListMockHandler(GOOGLE))
   const { screen } = await renderWithRouter(
     <LoginPage />,
     withSearch(LOGIN, { redirect: '/w/abc' }),
@@ -53,7 +52,7 @@ test('the login page hands its return address to the provider flow', async () =>
 })
 
 test('the sign-up page offers the same buttons', async () => {
-  worker.use(handleSiteAuthSignInProvidersList({ body: GOOGLE }))
+  worker.use(getSiteAuthSignInProvidersListMockHandler(GOOGLE))
   const { screen } = await renderWithRouter(<SignUpPage />)
 
   await expect.element(screen.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
@@ -69,7 +68,10 @@ test('with no provider enabled the login page has no provider button', async () 
 test('a provider sign-in that needs a second factor opens the code step', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(
-    handleSiteAuthSessionSecondFactorCreate(recording(secondStepBodies, { outcome: 'session' })),
+    http.post<PathParams, SiteLoginSecondFactorInput>(
+      getSiteAuthSessionSecondFactorCreateUrl(),
+      recording(secondStepBodies, { outcome: 'session' }),
+    ),
   )
   const { screen, router } = await renderWithRouter(
     <SecondFactorPage />,

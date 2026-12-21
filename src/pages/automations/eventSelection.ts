@@ -4,8 +4,8 @@ import {
   AutomationStartAction,
   AutomationWaitAction,
   SystemEventAction,
-} from '../../generated/site/types.gen.ts'
-import type { ChannelStateChannel } from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
 import { isInstanceActivity, isSystemEvent, systemEventChannels } from '../../utils/systemEvents.ts'
 
 export const automationEventActions = {
@@ -45,7 +45,7 @@ export function automationEventChannels(action: string, use: AutomationEventUse)
   }
   const applicable = systemEventChannels(action)
   const allowed = systemEventChannels(action, use)
-  if (use === 'start' && action === SystemEventAction.MESSAGE_UNDELIVERED) {
+  if (use === 'start' && action === SystemEventAction.messageundelivered) {
     return { required: true, channels: allowed }
   }
   return applicable.length > 1

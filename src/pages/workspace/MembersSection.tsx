@@ -7,45 +7,57 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import {
-  siteMembershipsDeactivateMutation,
-  siteMembershipsDeleteMutation,
-  siteMembershipsListOptions,
-  siteMembershipsReactivateMutation,
-  siteMembershipsResetSecondFactorMutation,
-  siteMembershipsUpdateMutation,
-  siteUserGetMeOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteMembershipRole as zSiteMembershipRole } from '../../generated/site-orval/forms.ts'
 import type {
   SiteMembershipResource,
   SiteMembershipRole,
   SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteMembershipRole } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteMembershipsListQueryOptions,
+  useSiteMembershipsUpdate,
+  useSiteMembershipsDeactivate,
+  useSiteMembershipsDelete,
+  useSiteMembershipsReactivate,
+  useSiteMembershipsResetSecondFactor,
+} from '../../generated/site-orval/site-memberships/site-memberships.ts'
+import { getSiteUserGetMeQueryOptions } from '../../generated/site-orval/site-user/site-user.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { can } from '../../utils/permissions.ts'
 
 const MEMBER_ROLES = zSiteMembershipRole.options
 export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const workspaceId = workspace.id
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const canManage = can(workspace, 'members:manage')
   const canResetSecondFactor = can(workspace, 'second_factor:manage')
 
-  const roleMutation = useResourceMutation({
-    mutation: siteMembershipsUpdateMutation(),
-    successMessage: t(($) => $.settings.members.roleUpdated),
-    errorTitle: t(($) => $.settings.members.roleUpdateError),
+  const roleMutation = useSiteMembershipsUpdate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.members.roleUpdated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.roleUpdateError),
+        ),
+    },
   })
 
   // Deactivation keeps the Membership and takes the access away; the member comes back by a
   // Reactivation, so it takes the simple confirmation (ADR 0318).
-  const deactivateMutation = useResourceMutation({
-    mutation: siteMembershipsDeactivateMutation(),
-    successMessage: t(($) => $.settings.members.deactivated),
-    errorTitle: t(($) => $.settings.members.deactivateError),
+  const deactivateMutation = useSiteMembershipsDeactivate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.members.deactivated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.deactivateError),
+        ),
+    },
   })
   // A member who made the Workspace's Join link ends it with their access: the dialog says so (ADR 0325).
   const withJoinLinkNote = (description: string, member: SiteMembershipResource) =>
@@ -60,14 +72,18 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
         member,
       ),
       confirmLabel: t(($) => $.settings.members.deactivate),
-      onConfirm: () =>
-        deactivateMutation.mutate({ path: { workspaceId, membershipId: member.id } }),
+      onConfirm: () => deactivateMutation.mutate({ workspaceId, membershipId: member.id }),
     })
 
-  const deleteForGoodMutation = useResourceMutation({
-    mutation: siteMembershipsDeleteMutation(),
-    successMessage: t(($) => $.settings.members.deletedForGood),
-    errorTitle: t(($) => $.settings.members.deleteForGoodError),
+  const deleteForGoodMutation = useSiteMembershipsDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.members.deletedForGood)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.deleteForGoodError),
+        ),
+    },
   })
   const onDeleteForGood = (member: SiteMembershipResource) =>
     confirm({
@@ -76,20 +92,29 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
         t(($) => $.settings.members.deleteForGoodConfirmDescription),
         member,
       ),
-      onConfirm: () =>
-        deleteForGoodMutation.mutate({ path: { workspaceId, membershipId: member.id } }),
+      onConfirm: () => deleteForGoodMutation.mutate({ workspaceId, membershipId: member.id }),
     })
 
-  const reactivateMutation = useResourceMutation({
-    mutation: siteMembershipsReactivateMutation(),
-    successMessage: t(($) => $.settings.members.reactivated),
-    errorTitle: t(($) => $.settings.members.reactivateError),
+  const reactivateMutation = useSiteMembershipsReactivate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.members.reactivated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.reactivateError),
+        ),
+    },
   })
 
-  const resetMutation = useResourceMutation({
-    mutation: siteMembershipsResetSecondFactorMutation(),
-    successMessage: t(($) => $.settings.members.secondFactorReset),
-    errorTitle: t(($) => $.settings.members.resetSecondFactorError),
+  const resetMutation = useSiteMembershipsResetSecondFactor({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.members.secondFactorReset)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.resetSecondFactorError),
+        ),
+    },
   })
 
   const onResetSecondFactor = (id: string) =>
@@ -97,7 +122,7 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
       title: t(($) => $.settings.members.resetSecondFactorConfirmTitle),
       description: t(($) => $.settings.members.resetSecondFactorConfirmDescription),
       confirmLabel: t(($) => $.settings.members.resetSecondFactorConfirm),
-      onConfirm: () => resetMutation.mutate({ path: { workspaceId, membershipId: id } }),
+      onConfirm: () => resetMutation.mutate({ workspaceId, membershipId: id }),
     })
 
   return (
@@ -109,19 +134,17 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
         roleChange={
           roleMutation.isPending
             ? {
-                id: roleMutation.variables.path.membershipId,
-                role: roleMutation.variables.body.role,
+                id: roleMutation.variables.membershipId,
+                role: roleMutation.variables.data.role,
               }
             : null
         }
         onChangeRole={(id, role) =>
-          roleMutation.mutate({ path: { workspaceId, membershipId: id }, body: { role } })
+          roleMutation.mutate({ workspaceId, membershipId: id, data: { role } })
         }
         onResetSecondFactor={onResetSecondFactor}
         onDeactivate={onDeactivate}
-        onReactivate={(id) =>
-          reactivateMutation.mutate({ path: { workspaceId, membershipId: id } })
-        }
+        onReactivate={(id) => reactivateMutation.mutate({ workspaceId, membershipId: id })}
         onDeleteForGood={onDeleteForGood}
       />
     </QueryBoundary>
@@ -150,9 +173,9 @@ function MembersTable({
   onDeleteForGood: (member: SiteMembershipResource) => void
 }) {
   const { t } = useTranslation()
-  const listOptions = siteMembershipsListOptions({ path: { workspaceId } })
+  const listOptions = getSiteMembershipsListQueryOptions(workspaceId)
   const [{ data: me }, { data: members }] = useSuspenseQueries({
-    queries: [siteUserGetMeOptions(), listOptions],
+    queries: [getSiteUserGetMeQueryOptions(), listOptions],
   })
 
   return (

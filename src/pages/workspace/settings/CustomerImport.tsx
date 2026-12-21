@@ -8,18 +8,18 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import {
-  siteConnectionsCreateCustomerImportPreviewMutation,
-  siteConnectionsRunCustomerImportMutation,
-  siteConnectionsUpdateCustomerImportMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { siteConnectionsRunCustomerImport } from '../../../generated/site/sdk.gen.ts'
+import { CustomerImportSettings as zCustomerImportSettings } from '../../../generated/site-orval/forms.ts'
 import type {
   CustomerImportField,
   CustomerImportSettings,
-} from '../../../generated/site/types.gen.ts'
-import { zCustomerImportSettings } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  siteConnectionsRunCustomerImport,
+  useSiteConnectionsCreateCustomerImportPreview,
+  useSiteConnectionsUpdateCustomerImport,
+  useSiteConnectionsRunCustomerImport,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 export function CustomerImport({
   workspaceId,
@@ -28,35 +28,38 @@ export function CustomerImport({
   workspaceId: string
   connectionId: string
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [settings, setSettings] = useState<CustomerImportSettings>()
   const [fields, setFields] = useState<CustomerImportField[]>([])
   const [nextPreview, setNextPreview] = useState('')
   const path = { workspaceId, connectionId }
   const errorTitle = t(($) => $.settings.customerImport.error)
-  const preview = useResourceMutation({
-    mutation: siteConnectionsCreateCustomerImportPreviewMutation(),
-    invalidate: false,
-    errorTitle,
-    onDone: (data, request) => {
-      if (!request.body.pageToken) {
-        setSettings(data.settings)
-      }
-      setFields((previous) => {
-        const known = new Map(previous.map((field) => [field.key, field]))
-        for (const field of data.fields) {
-          if (!known.get(field.key)?.example) {
-            known.set(field.key, field)
-          }
+  const preview = useSiteConnectionsCreateCustomerImportPreview({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: (data, request) => {
+        if (!request.data.pageToken) {
+          setSettings(data.settings)
         }
-        for (const key of data.settings.fields) {
-          if (!known.has(key)) {
-            known.set(key, { key, example: '' })
+        setFields((previous) => {
+          const known = new Map(previous.map((field) => [field.key, field]))
+          for (const field of data.fields) {
+            if (!known.get(field.key)?.example) {
+              known.set(field.key, field)
+            }
           }
-        }
-        return [...known.values()]
-      })
-      setNextPreview(data.nextPageToken)
+          for (const key of data.settings.fields) {
+            if (!known.has(key)) {
+              known.set(key, { key, example: '' })
+            }
+          }
+          return [...known.values()]
+        })
+        setNextPreview(data.nextPageToken)
+      },
+      onError: (error) => actionFeedback.error(error, errorTitle),
     },
   })
   return (
@@ -71,12 +74,26 @@ export function CustomerImport({
           previewBusy={preview.isPending}
           loadMore={
             nextPreview
-              ? () => preview.mutate({ path, body: { pageToken: nextPreview } })
+              ? () =>
+                  preview.mutate({
+                    workspaceId: path.workspaceId,
+                    connectionId: path.connectionId,
+                    data: { pageToken: nextPreview },
+                  })
               : undefined
           }
         />
       ) : (
-        <Button loading={preview.isPending} onClick={() => preview.mutate({ path, body: {} })}>
+        <Button
+          loading={preview.isPending}
+          onClick={() =>
+            preview.mutate({
+              workspaceId: path.workspaceId,
+              connectionId: path.connectionId,
+              data: {},
+            })
+          }
+        >
           {t(($) => $.settings.customerImport.load)}
         </Button>
       )}
@@ -99,6 +116,8 @@ function CustomerImportSettingsForm({
   previewBusy: boolean
   loadMore: (() => void) | undefined
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const commonLabels = new Map([
     ['email', t(($) => $.contactCsvExport.columns.email)],
@@ -116,26 +135,27 @@ function CustomerImportSettingsForm({
         refusedBy(formApi, submit(value)),
     },
   })
-  const save = useResourceMutation({
-    mutation: siteConnectionsUpdateCustomerImportMutation(),
-    errorTitle,
-    successMessage: t(($) => $.settings.customerImport.saved),
-    form,
-    onDone: (_data, request) => {
-      onSaved(request.body)
-      form.reset(request.body)
+  const save = useSiteConnectionsUpdateCustomerImport({
+    mutation: {
+      onSuccess: (_data, request) => {
+        actionFeedback.success(t(($) => $.settings.customerImport.saved))
+
+        onSaved(request.data)
+        form.reset(request.data)
+      },
+      onError: (error) => actionFeedback.error(error, errorTitle, form),
     },
   })
   async function submit(value: CustomerImportSettings) {
     await save.mutateAsync({
-      path,
-      body: { ...value, fields: value.mode === 'manual' ? value.fields : [] },
+      workspaceId: path.workspaceId,
+      connectionId: path.connectionId,
+      data: { ...value, fields: value.mode === 'manual' ? value.fields : [] },
     })
   }
-  const run = useResourceMutation({
+  const run = useSiteConnectionsRunCustomerImport({
     mutation: {
-      ...siteConnectionsRunCustomerImportMutation(),
-      mutationFn: async (request) => {
+      mutationFn: async () => {
         let pageToken: string | undefined
         let created = 0
         let updated = 0
@@ -143,11 +163,11 @@ function CustomerImportSettingsForm({
         const seen = new Set<string>()
         do {
           // oxlint-disable-next-line eslint/no-await-in-loop -- Each page supplies the next page token.
-          const { data } = await siteConnectionsRunCustomerImport({
-            ...request,
-            body: pageToken ? { pageToken } : {},
-            throwOnError: true,
-          })
+          const data = await siteConnectionsRunCustomerImport(
+            workspaceId,
+            connectionId,
+            pageToken ? { pageToken } : {},
+          )
           created += data.created
           updated += data.updated
           skipped += data.skipped
@@ -159,10 +179,12 @@ function CustomerImportSettingsForm({
         } while (pageToken)
         return { created, updated, skipped, nextPageToken: '' }
       },
+      onSuccess: ({ created, updated, skipped }) =>
+        actionFeedback.success(
+          t(($) => $.settings.customerImport.summary, { created, updated, skipped }),
+        ),
+      onError: (error) => actionFeedback.error(error, errorTitle),
     },
-    errorTitle,
-    successMessage: ({ created, updated, skipped }) =>
-      t(($) => $.settings.customerImport.summary, { created, updated, skipped }),
   })
 
   const busy = previewBusy || save.isPending || run.isPending
@@ -230,7 +252,13 @@ function CustomerImportSettingsForm({
               variant="default"
               loading={run.isPending}
               disabled={changed || mode === 'disabled'}
-              onClick={() => run.mutate({ path, body: {} })}
+              onClick={() =>
+                run.mutate({
+                  workspaceId: path.workspaceId,
+                  connectionId: path.connectionId,
+                  data: {},
+                })
+              }
             >
               {t(($) => $.settings.customerImport.run)}
             </Button>

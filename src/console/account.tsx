@@ -10,20 +10,22 @@ import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
-  staffMeChangePasswordMutation,
-  staffMeReplaceAuthenticatorMutation,
-  staffMeStartAuthenticatorReplacementMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
-import type { StaffAuthenticatorReplacement } from '../generated/staff/types.gen.ts'
+  StaffChangePasswordInput as zStaffChangePasswordInput,
+  StaffReplaceAuthenticatorInput as zStaffReplaceAuthenticatorInput,
+} from '../generated/staff-orval/forms.ts'
+import type { StaffAuthenticatorReplacement } from '../generated/staff-orval/models.ts'
 import {
-  zStaffChangePasswordInput,
-  zStaffReplaceAuthenticatorInput,
-} from '../generated/staff/zod.gen.ts'
+  useStaffMeChangePassword,
+  useStaffMeReplaceAuthenticator,
+  useStaffMeStartAuthenticatorReplacement,
+} from '../generated/staff-orval/staff-member/staff-member.ts'
 import { useActionModal } from '../hooks/useActionModal.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
 
 function ChangePasswordForm({ onClose }: { onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '', code: '' },
@@ -33,14 +35,20 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const change = useResourceMutation({
-    mutation: { ...staffMeChangePasswordMutation(), gcTime: 0 },
-    form,
-    successMessage: t(($) => $.console.account.passwordChanged),
-    errorTitle: t(($) => $.profile.passwordErrorTitle),
+  const change = useStaffMeChangePassword({
+    mutation: {
+      gcTime: 0,
+      onSuccess: () => actionFeedback.success(t(($) => $.console.account.passwordChanged)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.profile.passwordErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(body: typeof form.state.values) {
-    await change.mutateAsync({ body })
+    await change.mutateAsync({ data: body })
   }
 
   return (
@@ -87,6 +95,8 @@ function ConfirmReplacementForm({
   replacement: StaffAuthenticatorReplacement
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '', newCode: '' },
@@ -100,14 +110,20 @@ function ConfirmReplacementForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const replace = useResourceMutation({
-    mutation: { ...staffMeReplaceAuthenticatorMutation(), gcTime: 0 },
-    form,
-    successMessage: t(($) => $.console.account.authenticatorChanged),
-    errorTitle: t(($) => $.console.account.authenticatorError),
+  const replace = useStaffMeReplaceAuthenticator({
+    mutation: {
+      gcTime: 0,
+      onSuccess: () => actionFeedback.success(t(($) => $.console.account.authenticatorChanged)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.account.authenticatorError),
+          form,
+        ),
+    },
   })
   async function save(proof: typeof form.state.values) {
-    await replace.mutateAsync({ body: { ...proof, challenge: replacement.challenge } })
+    await replace.mutateAsync({ data: { ...proof, challenge: replacement.challenge } })
   }
 
   return (
@@ -145,11 +161,19 @@ function ConfirmReplacementForm({
 }
 
 function ReplaceAuthenticatorForm({ onClose }: { onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const start = useResourceMutation({
-    mutation: { ...staffMeStartAuthenticatorReplacementMutation(), gcTime: 0 },
-    invalidate: false,
-    errorTitle: t(($) => $.console.account.startReplacementError),
+  const start = useStaffMeStartAuthenticatorReplacement({
+    mutation: {
+      gcTime: 0,
+      meta: { invalidates: false },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.console.account.startReplacementError),
+        ),
+    },
   })
   if (start.data) {
     return <ConfirmReplacementForm replacement={start.data} onClose={onClose} />
@@ -161,7 +185,7 @@ function ReplaceAuthenticatorForm({ onClose }: { onClose: () => void }) {
         <Button variant="default" onClick={onClose}>
           {t(($) => $.actions.cancel)}
         </Button>
-        <Button onClick={() => start.mutate({})} loading={start.isPending}>
+        <Button onClick={() => start.mutate()} loading={start.isPending}>
           {t(($) => $.console.account.startReplacement)}
         </Button>
       </Group>

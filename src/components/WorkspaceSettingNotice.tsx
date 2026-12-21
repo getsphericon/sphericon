@@ -1,7 +1,7 @@
 import { Alert } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 
-import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 import { Route as generalRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { workspaceOptions } from '../utils/workspace.ts'
 import { QueryBoundary } from './QueryBoundary.tsx'

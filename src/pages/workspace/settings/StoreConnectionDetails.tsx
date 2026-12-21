@@ -5,19 +5,19 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import {
-  siteConnectionsGetOptions,
-  siteConnectionsDeleteOrderSubscriptionMutation,
-  siteConnectionsPutOrderSubscriptionMutation,
-  siteConnectionsCreateOAuthAttemptMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { ProviderCapability, ProviderSetup } from '../../../generated/site/types.gen.ts'
+import { ProviderCapability, ProviderSetup } from '../../../generated/site-orval/models.ts'
 import type {
   ConnectionDetails,
   SiteWorkspaceResource,
   SiteProviderCatalogEntry,
-} from '../../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteConnectionsGetQueryOptions,
+  useSiteConnectionsPutOrderSubscription,
+  useSiteConnectionsDeleteOrderSubscription,
+  useSiteConnectionsCreateOAuthAttempt,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
@@ -54,12 +54,12 @@ function StoreDetails({
   const { t } = useTranslation()
   const workspaceId = workspace.id
   const { data: store } = useSuspenseQuery(
-    siteConnectionsGetOptions({ path: { workspaceId, connectionId } }),
+    getSiteConnectionsGetQueryOptions(workspaceId, connectionId),
   )
   if (store.providerId !== provider.providerId) {
     return <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
   }
-  const oauth = provider.setup === ProviderSetup.OAUTH
+  const oauth = provider.setup === ProviderSetup.oauth
   const canManage = can(workspace, 'integrations:manage')
   return (
     <Stack gap="xl">
@@ -82,7 +82,7 @@ function StoreDetails({
       )}
       {canManage && (
         <>
-          {provider.capabilities.includes(ProviderCapability.COMMERCE_SYNC) && (
+          {provider.capabilities.includes(ProviderCapability.commerceSync) && (
             <StoreSync
               workspaceId={workspaceId}
               store={store}
@@ -90,7 +90,7 @@ function StoreDetails({
               available={oauth}
             />
           )}
-          {provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS) && (
+          {provider.capabilities.includes(ProviderCapability.businessEvents) && (
             <StoreEvents workspaceId={workspaceId} store={store} available={oauth} />
           )}
         </>
@@ -151,7 +151,7 @@ function StoreAuthentication({
       ) : (
         <Text>{t(($) => $.settings.store.accountCredentials)}</Text>
       )}
-      {provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS) && (
+      {provider.capabilities.includes(ProviderCapability.businessEvents) && (
         <Text>
           {t(($) => $.settings.store.orderCallbackVerification, { provider: provider.displayName })}
         </Text>
@@ -205,14 +205,26 @@ function StoreEvents({
   store: ConnectionDetails
   available: boolean
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const start = useResourceMutation({
-    mutation: siteConnectionsPutOrderSubscriptionMutation(),
-    errorTitle: t(($) => $.settings.connections.liveOrdersError),
+  const start = useSiteConnectionsPutOrderSubscription({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connections.liveOrdersError),
+        ),
+    },
   })
-  const stop = useResourceMutation({
-    mutation: siteConnectionsDeleteOrderSubscriptionMutation(),
-    errorTitle: t(($) => $.settings.connections.liveOrdersError),
+  const stop = useSiteConnectionsDeleteOrderSubscription({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connections.liveOrdersError),
+        ),
+    },
   })
   const pending = start.isPending || stop.isPending
   const canStart =
@@ -232,7 +244,9 @@ function StoreEvents({
               variant="default"
               disabled={pending}
               loading={start.isPending}
-              onClick={() => start.mutate({ path })}
+              onClick={() =>
+                start.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
+              }
             >
               {t(($) => $.settings.connections.startLiveOrders)}
             </Button>
@@ -242,7 +256,9 @@ function StoreEvents({
               variant="default"
               disabled={pending}
               loading={stop.isPending}
-              onClick={() => stop.mutate({ path })}
+              onClick={() =>
+                stop.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
+              }
             >
               {t(($) => $.settings.connections.stopLiveOrders)}
             </Button>
@@ -268,21 +284,28 @@ function StoreSettings({
   oauth: boolean
   onDelete: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const start = useResourceMutation({
-    mutation: siteConnectionsCreateOAuthAttemptMutation(),
-    errorTitle: t(($) => $.settings.connectionOAuth.error),
-    onDone: ({ authorizationUrl }) => {
-      rememberStoreOAuth(workspaceId, authorizationUrl, {
-        providerId: store.providerId,
-      })
-      window.location.assign(authorizationUrl)
+  const start = useSiteConnectionsCreateOAuthAttempt({
+    mutation: {
+      onSuccess: ({ authorizationUrl }) => {
+        rememberStoreOAuth(workspaceId, authorizationUrl, {
+          providerId: store.providerId,
+        })
+        window.location.assign(authorizationUrl)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connectionOAuth.error),
+        ),
     },
   })
   const reauthorize = () =>
     start.mutate({
-      path: { workspaceId },
-      body: {
+      workspaceId,
+      data: {
         connectionId: store.id,
         providerId: store.providerId,
         name: '',

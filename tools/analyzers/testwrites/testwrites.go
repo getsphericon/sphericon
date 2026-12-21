@@ -243,7 +243,7 @@ var Servers = map[string]string{
 	"gen/forms":    "internal/server",
 	"gen/staff":    "internal/api/staff",
 	"gen/staffee":  "ee/api/staff",
-	"gen/service":  "ee/api/staff",
+	"gen/service":  "ee/api/service",
 }
 
 // Outside names the generated clients whose server is not in this repository: the Instance is the

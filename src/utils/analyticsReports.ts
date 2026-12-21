@@ -1,5 +1,8 @@
-import type { SiteAnalyticsChannel, SiteIntegrationResource } from '../generated/site/types.gen.ts'
-import { zSiteAnalyticsChannel } from '../generated/site/zod.gen.ts'
+import { SiteAnalyticsChannel as zSiteAnalyticsChannel } from '../generated/site-orval/forms.ts'
+import type {
+  SiteAnalyticsChannel,
+  SiteIntegrationResource,
+} from '../generated/site-orval/models.ts'
 import { Route as emailReportRoute } from '../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as telegramReportRoute } from '../routes/workspaces/$workspaceId/analytics/telegram.tsx'

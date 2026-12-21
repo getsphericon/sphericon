@@ -11,16 +11,14 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import {
-  siteConnectionsListOptions,
-  siteDataSourcesListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { ProviderCapability, ProviderSetup } from '../../../generated/site/types.gen.ts'
+import { ProviderCapability, ProviderSetup } from '../../../generated/site-orval/models.ts'
 import type {
   ConnectionResource,
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import { getSiteConnectionsListQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { readStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
@@ -37,7 +35,7 @@ function AddStoreConnection({
   label: string
 }) {
   const [opened, { open, close }] = useDisclosure()
-  if (provider.setup !== ProviderSetup.OAUTH || !provider.canAuthorizeAccount) {
+  if (provider.setup !== ProviderSetup.oauth || !provider.canAuthorizeAccount) {
     return null
   }
   const providerId = provider.providerId
@@ -89,8 +87,8 @@ function StoreConnectionTable({
 }: StoreConnectionsProps) {
   const { t } = useTranslation()
   const path = { workspaceId: workspace.id }
-  const options = siteConnectionsListOptions({ path })
-  const activityOptions = siteDataSourcesListOptions({ path })
+  const options = getSiteConnectionsListQueryOptions(path.workspaceId)
+  const activityOptions = getSiteDataSourcesListQueryOptions(path.workspaceId)
   const [{ data }, { data: summaries }] = useSuspenseQueries({
     queries: [options, activityOptions],
   })
@@ -101,7 +99,7 @@ function StoreConnectionTable({
   )
   const stores = data.filter(({ providerId }) => providerId === provider.providerId)
   const selected = stores.find(({ id }) => id === connectionId)
-  const tracksOrders = provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS)
+  const tracksOrders = provider.capabilities.includes(ProviderCapability.businessEvents)
   const openStore = (store: ConnectionResource) => onSelect(store.id)
   const close = () => onSelect()
   const addButton = provider.canAuthorizeAccount && (

@@ -1,6 +1,6 @@
 import { Button, Image, Stack } from '@mantine/core'
 
-import type { SitePublicBrand } from '../generated/site/types.gen.ts'
+import type { SitePublicBrand } from '../generated/site-orval/models.ts'
 
 // PublicBrand is the page's content in the Workspace's Brand kit: its logo, its text color on its
 // background color, and its font. The kit's text and background go together, so the page reads the

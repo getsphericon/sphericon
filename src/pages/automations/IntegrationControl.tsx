@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { EditorSenderSetup } from '../../components/sending-setup/EditorSenderSetup.tsx'
 import { editorSendersOptions } from '../../components/sending-setup/senderSetup.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
-import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
+import type { IntegrationChannel } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 
 // The picker's value for "no Integration named", which sends through the Channel's default. The

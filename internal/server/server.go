@@ -32,6 +32,7 @@ import (
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
+	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/api/problem"
@@ -100,7 +101,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 	siteHandlers := apisite.NewHandlers(site)
 	siteSrv, err := siteapi.NewServer(
 		siteHandlers,
-		apiauth.NewSiteSecurityHandler(cfg.JWTSecret, site.Users, site.Clock, cfg.JWTVerifySecrets()...),
+		apisite.Security{Sessions: apiauth.NewSiteSecurityHandler(cfg.JWTSecret, site.Users, site.Clock, cfg.JWTVerifySecrets()...)},
 		siteapi.WithPathPrefix(paths.Site),
 		siteapi.WithMiddleware(siteHandlers.Access),
 		siteapi.WithErrorHandler(siteerror.ErrorHandler),
@@ -155,10 +156,10 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 	collectKeys := apiauth.NewCollectSecurityHandler(surfaces.Workspaces)
 	colSrv, err := collectapi.NewServer(
 		collectErrors{Handler: collect, observer: observer},
-		collectKeys,
+		apicollect.Security{Keys: collectKeys},
 		collectapi.WithPathPrefix(paths.Collect),
 		collectapi.WithMiddleware(observer.observeTracking),
-		collectapi.WithErrorHandler(problem.CollectErrorHandler),
+		collectapi.WithErrorHandler(collecterror.ErrorHandler),
 	)
 	if err != nil {
 		return nil, err
@@ -238,7 +239,8 @@ func ExternalSecurity(unscoped *ent.Unscoped, deps apiexternal.Deps) *apiauth.Ex
 // NewExternalAPI builds the external API (/api) ogen server: Bearer API-token
 // auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, the Deprecation and
 // Sunset headers of a deprecated operation, mounted under the /api prefix.
-func NewExternalAPI(deps apiexternal.Deps, security *apiauth.ExternalSecurityHandler) (http.Handler, error) {
+func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (http.Handler, error) {
+	security := apiexternal.Security{Tokens: tokens}
 	observer := intakeObserver{now: deps.Clock}
 	srv, err := externalapi.NewServer(
 		externalErrors{Handler: apiexternal.NewHandlers(deps), observer: observer},
@@ -284,13 +286,13 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 	}
 	rest := http.NotFoundHandler()
 	if sections != nil {
-		h, err := sections.Server(staffeeapi.WithErrorHandler(problem.StaffeeErrorHandler))
+		h, err := sections.Server()
 		if err != nil {
 			return nil, err
 		}
 		rest = problem.Middleware[staffeeapi.Handler](h)
 	}
-	srv, err := core.Server(staffapi.WithErrorHandler(problem.StaffErrorHandler), staffapi.WithNotFound(rest.ServeHTTP))
+	srv, err := core.Server(staffapi.WithNotFound(rest.ServeHTTP))
 	if err != nil {
 		return nil, err
 	}
@@ -310,7 +312,7 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 	return mux, nil
 }
 
-// ServiceSurface is the service endpoints of the Staff surface (ee/api/staff), built
+// ServiceSurface is the service endpoints of the Enterprise Edition (ee/api/service), built
 // into an ogen server here so it renders errors like the other surfaces.
 type ServiceSurface interface {
 	Server(opts ...serviceapi.ServerOption) (http.Handler, error)
@@ -327,7 +329,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 	mux := http.NewServeMux()
 	mux.Handle("GET "+paths.TLSAsk, tlsAsk)
 	if surface != nil {
-		srv, err := surface.Server(serviceapi.WithErrorHandler(problem.ServiceErrorHandler))
+		srv, err := surface.Server()
 		if err != nil {
 			return nil, err
 		}

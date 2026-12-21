@@ -2,8 +2,8 @@ import { Modal } from '@mantine/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ProblemCode } from '../generated/staff/types.gen.ts'
-import type { ProblemDetails } from '../generated/staff/types.gen.ts'
+import { ProblemCode } from '../generated/staff-orval/models.ts'
+import { getStaffProblem } from '../utils/apiErrors.ts'
 import { StaffTOTPForm } from './StaffTOTPForm.tsx'
 
 // A sensitive mutation supplies the action to retry only when the server requires a fresh code.
@@ -13,8 +13,8 @@ export function useStaffTOTPRetry() {
   const close = () => setRetry(undefined)
 
   return {
-    handleError: (error: ProblemDetails, action: () => void) => {
-      if (error.code !== ProblemCode.STAFF_TOTP_RECONFIRMATION_REQUIRED) {
+    handleError: (error: unknown, action: () => void) => {
+      if (getStaffProblem(error)?.code !== ProblemCode.staff_totp_reconfirmation_required) {
         return false
       }
       setRetry(() => action)

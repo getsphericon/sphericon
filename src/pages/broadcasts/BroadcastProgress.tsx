@@ -2,7 +2,10 @@ import { Group, Progress, Stack, Text } from '@mantine/core'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteBroadcastLimit, SiteBroadcastProgress } from '../../generated/site/types.gen.ts'
+import type {
+  SiteBroadcastLimit,
+  SiteBroadcastProgress,
+} from '../../generated/site-orval/models.ts'
 import { minutesUntil } from '../../utils/datetime.ts'
 
 const MINUTES_PER_HOUR = 60

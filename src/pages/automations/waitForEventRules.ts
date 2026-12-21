@@ -5,10 +5,10 @@ import * as z from 'zod'
 import type { MessageStep } from '../../components/conditions/branchFields.ts'
 import { refuseDraft } from '../../components/conditions/condition.ts'
 import {
-  zMessageEngagement,
-  zStepName,
-  zWaitForEventStepInput,
-} from '../../generated/site/zod.gen.ts'
+  MessageEngagement as zMessageEngagement,
+  StepName as zStepName,
+  WaitForEventStepInput as zWaitForEventStepInput,
+} from '../../generated/site-orval/forms.ts'
 import { AWAITED_FORMS, awaitedMatchersOf, waitForEventConditionOf } from './definition.ts'
 import type { EndingDraft, WaitForEventConditionDraft, WaitForEventDraft } from './definition.ts'
 

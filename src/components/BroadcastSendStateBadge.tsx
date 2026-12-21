@@ -2,7 +2,7 @@ import { Badge } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { BroadcastSendState } from '../generated/site/types.gen.ts'
+import type { BroadcastSendState } from '../generated/site-orval/models.ts'
 
 const SEND_STATE_COLORS: Record<BroadcastSendState, string> = {
   draft: 'gray',

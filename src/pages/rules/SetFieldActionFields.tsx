@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { SetFieldFields } from '../../components/SetFieldFields.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { SetFieldValueKind } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
+import { SetFieldValueKind } from '../../generated/site-orval/models.ts'
 import { blankRule } from './ruleValues.ts'
 
 // The Action of the form these fields are for, by its place in the form's Actions.
@@ -34,7 +34,7 @@ export const SetFieldActionFields = withForm({
           }}
           fieldHint={t(($) => $.rules.setField.fieldHint)}
         />
-        {kind === SetFieldValueKind.PROPERTY ? (
+        {kind === SetFieldValueKind.property ? (
           <form.AppField name={`actions[${index}].propertyKey`}>
             {(field) => (
               <field.TextField

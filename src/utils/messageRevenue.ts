@@ -1,4 +1,4 @@
-import type { MessageRevenue } from '../generated/site/types.gen.ts'
+import type { MessageRevenue } from '../generated/site-orval/models.ts'
 import { formatMoney } from './money.ts'
 
 // The net revenue credited to a Broadcast or an Automation, formatted in the Reporting currency.

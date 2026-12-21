@@ -16,19 +16,21 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import {
-  sitePostalAddressFormatsGetOptions,
-  sitePostalAddressFormatsListCountriesOptions,
-  siteWorkspacesGetOptions,
-  siteWorkspacesUpdateMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteUpdateWorkspaceInput as zSiteUpdateWorkspaceInput } from '../../../generated/site-orval/forms.ts'
 import type {
   SitePostalAddress,
   SiteWorkspaceResource,
   SiteWorkspaceUpdateResult,
-} from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateWorkspaceInput } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSitePostalAddressFormatsListCountriesQueryOptions,
+  getSitePostalAddressFormatsGetQueryOptions,
+} from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
+import {
+  getSiteWorkspacesGetQueryOptions,
+  useSiteWorkspacesUpdate,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { TIME_ZONES } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -48,9 +50,11 @@ type TimezoneValues = z.input<typeof zSiteUpdateWorkspaceInput>
 // The Workspace time zone (ADR 0057): the zone every report counts its days in. Changing it needs
 // workspace:timezone.
 function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const path = { workspaceId }
-  const { data } = useSuspenseQuery(siteWorkspacesGetOptions({ path }))
+
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetQueryOptions(workspaceId))
   const values: TimezoneValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -60,15 +64,22 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesUpdateMutation(),
-    successMessage: t(($) => $.settings.saved),
-    errorTitle: t(($) => $.settings.errorTitle),
-    form,
-    onDone: onClose,
+  const mutation = useSiteWorkspacesUpdate({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.saved))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.errorTitle),
+          form,
+        ),
+    },
   })
   async function save(value: TimezoneValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -97,9 +108,11 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
 
 // The postal address as lines of text, in its country's layout, the country last.
 function AddressLines({ address }: { address: SitePostalAddress }) {
-  const { data: countries } = useSuspenseQuery(sitePostalAddressFormatsListCountriesOptions())
+  const { data: countries } = useSuspenseQuery(
+    getSitePostalAddressFormatsListCountriesQueryOptions(),
+  )
   const { data: format } = useSuspenseQuery(
-    sitePostalAddressFormatsGetOptions({ path: { country: address.country } }),
+    getSitePostalAddressFormatsGetQueryOptions(address.country),
   )
   const lines = format.fields
     .map((name) => ({
@@ -127,7 +140,7 @@ function AddressLines({ address }: { address: SitePostalAddress }) {
 function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
-  const { data } = useSuspenseQuery(siteWorkspacesGetOptions({ path: { workspaceId } }))
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetQueryOptions(workspaceId))
   // The last update's answer, whose advice on the postal code outlives its modal.
   const [saved, setSaved] = useState<SiteWorkspaceUpdateResult>()
   const advice = postalCodeAdvice(saved, data.postalAddress)

@@ -1,18 +1,20 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import {
-  handleSiteSendingDomainsList,
-  handleSiteTrackingDomainsList,
-  handleSiteTrackingDomainsRemove,
-  handleSiteTrackingDomainsSet,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
 import type {
   Permission,
   TrackingDomainResource,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+  SetTrackingDomainInput,
+} from '../../../generated/site-orval/models.ts'
+import { getSiteSendingDomainsListMockHandler } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
+import { getSiteTrackingDomainsListMockHandler } from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.msw.ts'
+import {
+  getSiteTrackingDomainsListUrl,
+  getSiteTrackingDomainsSetUrl,
+  getSiteTrackingDomainsRemoveUrl,
+} from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.ts'
+import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -36,11 +38,11 @@ function serveTrackingDomains(
   permissions: Permission[] = ['tracking_domains:manage'],
 ) {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [{ ...workspace, permissions, trackingTarget: 'edge.sphericon.test' }],
-    }),
-    handleSiteSendingDomainsList({ body: page([]) }),
-    handleSiteTrackingDomainsList({ body: domains }),
+    getSiteWorkspacesListMockHandler([
+      { ...workspace, permissions, trackingTarget: 'edge.sphericon.test' },
+    ]),
+    getSiteSendingDomainsListMockHandler(page([])),
+    getSiteTrackingDomainsListMockHandler(domains),
   )
 }
 
@@ -83,8 +85,8 @@ test('shows the Sending domains and the Tracking domain', async () => {
 
 test('shows only the Sending domains when the Instance offers no Tracking domains', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace] }),
-    handleSiteSendingDomainsList({ body: page([]) }),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteSendingDomainsListMockHandler(page([])),
   )
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
@@ -100,12 +102,17 @@ test('sets the first Tracking domain in its modal', async () => {
   let domains: TrackingDomainResource[] = []
   serveTrackingDomains(domains)
   worker.use(
-    handleSiteTrackingDomainsList(() => HttpResponse.json(domains)),
-    handleSiteTrackingDomainsSet(async ({ request }) => {
-      bodies.push(await request.json())
-      domains = [trackingDomain()]
-      return HttpResponse.json(domains[0])
-    }),
+    http.get<{ workspaceId: string }>(getSiteTrackingDomainsListUrl(':workspaceId'), () =>
+      HttpResponse.json(domains),
+    ),
+    http.post<{ workspaceId: string }, SetTrackingDomainInput>(
+      getSiteTrackingDomainsSetUrl(':workspaceId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        domains = [trackingDomain()]
+        return HttpResponse.json(domains[0])
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
@@ -130,8 +137,9 @@ test('sets the first Tracking domain in its modal', async () => {
 test('shows a refused host on the field and keeps the modal open', async () => {
   serveTrackingDomains([])
   worker.use(
-    handleSiteTrackingDomainsSet(() =>
-      siteRefusal(400, { fields: { host: 'Use a host below your domain' } }),
+    http.post<{ workspaceId: string }, SetTrackingDomainInput>(
+      getSiteTrackingDomainsSetUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { host: 'Use a host below your domain' } }),
     ),
   )
 
@@ -154,10 +162,13 @@ test('a blank host is refused on the field without asking the API', async () => 
   serveTrackingDomains([])
   let asked = false
   worker.use(
-    handleSiteTrackingDomainsSet(() => {
-      asked = true
-      return siteRefusal(400, { fields: { host: 'not a valid host' } })
-    }),
+    http.post<{ workspaceId: string }, SetTrackingDomainInput>(
+      getSiteTrackingDomainsSetUrl(':workspaceId'),
+      () => {
+        asked = true
+        return siteRefusal(400, { fields: { host: 'not a valid host' } })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
@@ -237,10 +248,13 @@ test('removing a host that served retires it after saying sent links keep workin
     trackingDomain({ servingState: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
   ])
   worker.use(
-    handleSiteTrackingDomainsRemove(({ params }) => {
-      removed.push(params.trackingDomainId)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; trackingDomainId: string }>(
+      getSiteTrackingDomainsRemoveUrl(':workspaceId', ':trackingDomainId'),
+      ({ params }) => {
+        removed.push(params.trackingDomainId)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
@@ -267,10 +281,13 @@ test('forgetting a retired host warns that its links stop working', async () => 
     }),
   ])
   worker.use(
-    handleSiteTrackingDomainsRemove(({ params }) => {
-      removed.push(params.trackingDomainId)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string; trackingDomainId: string }>(
+      getSiteTrackingDomainsRemoveUrl(':workspaceId', ':trackingDomainId'),
+      ({ params }) => {
+        removed.push(params.trackingDomainId)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)

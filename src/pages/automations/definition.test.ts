@@ -6,7 +6,7 @@ import type {
   AutomationVersion,
   BranchCondition,
   EventFilterInput,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { DEFAULT_STYLE, paragraphBlocks, stepId, testId } from '../../test/payloads.ts'
 import { definitionOf, flowOf, holdsKept, pathInputOf, stepsBefore } from './definition.ts'
 import type { EventFilterDraft, Flow, FlowStep, TriggerDraft } from './definition.ts'

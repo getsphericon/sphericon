@@ -3,21 +3,21 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import {
-  siteConnectionsDeleteMutation,
-  siteConnectionsDependenciesOptions,
-  siteConnectionsDeleteAuthorizationMutation,
-  siteConnectionsPauseMutation,
-  siteConnectionsResumeMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { ProviderCapability } from '../../../generated/site/types.gen.ts'
+import { ProviderCapability } from '../../../generated/site-orval/models.ts'
 import type {
   SiteConnectionDependencies,
   ConnectionResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteConnectionsDependenciesQueryOptions,
+  useSiteConnectionsDelete,
+  useSiteConnectionsPause,
+  useSiteConnectionsResume,
+  useSiteConnectionsDeleteAuthorization,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 
 export type ConnectionUseAction = 'review' | 'pause' | 'resume' | 'revoke'
 
@@ -60,37 +60,61 @@ function ConnectionUses({
   onClose,
   onDelete,
 }: ConnectionUsesProps) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const path = { workspaceId, connectionId: connection.id }
   const { data, isFetching, isRefetchError } = useSuspenseQuery({
-    ...siteConnectionsDependenciesOptions({ path }),
+    ...getSiteConnectionsDependenciesQueryOptions(path.workspaceId, path.connectionId),
     staleTime: 0,
   })
   const label = useActionLabel(action)
   const confirm = useConfirmation()
-  const remove = useResourceMutation({
-    mutation: siteConnectionsDeleteMutation(),
-    errorTitle: t(($) => $.settings.connections.deleteError),
-    onDone: () => {
-      onClose()
-      onDelete?.()
+  const remove = useSiteConnectionsDelete({
+    mutation: {
+      onSuccess: () => {
+        onClose()
+        onDelete?.()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connections.deleteError),
+        ),
     },
   })
-  const pause = useResourceMutation({
-    mutation: siteConnectionsPauseMutation(),
-    errorTitle: t(($) => $.settings.connections.pauseError),
-    onDone: onClose,
+  const pause = useSiteConnectionsPause({
+    mutation: {
+      onSuccess: onClose,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connections.pauseError),
+        ),
+    },
   })
-  const resume = useResourceMutation({
-    mutation: siteConnectionsResumeMutation(),
-    errorTitle: t(($) => $.settings.connections.pauseError),
-    onDone: onClose,
+  const resume = useSiteConnectionsResume({
+    mutation: {
+      onSuccess: onClose,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connections.pauseError),
+        ),
+    },
   })
-  const revoke = useResourceMutation({
-    mutation: siteConnectionsDeleteAuthorizationMutation(),
-    successMessage: t(($) => $.settings.connectionOAuth.revoked),
-    errorTitle: t(($) => $.settings.connectionOAuth.error),
-    onDone: onClose,
+  const revoke = useSiteConnectionsDeleteAuthorization({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.connectionOAuth.revoked))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connectionOAuth.error),
+        ),
+    },
   })
   const canRevoke =
     action === 'revoke' && connection.canChangeAuthorization && !data.orderSubscription
@@ -107,7 +131,8 @@ function ConnectionUses({
           onClick={() =>
             confirm({
               description: t(($) => $.settings.connections.deleteDescription),
-              onConfirm: () => remove.mutate({ path }),
+              onConfirm: () =>
+                remove.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId }),
             })
           }
         >
@@ -125,11 +150,11 @@ function ConnectionUses({
             loading={pause.isPending || resume.isPending || revoke.isPending}
             onClick={() => {
               if (action === 'revoke') {
-                revoke.mutate({ path })
+                revoke.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
               } else if (action === 'pause') {
-                pause.mutate({ path })
+                pause.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
               } else {
-                resume.mutate({ path })
+                resume.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
               }
             }}
           >
@@ -159,7 +184,7 @@ function AffectedUses({
     senders: t(($) => $.settings.connections.deleteBlockedSenders),
   }
   const entry = useProviderEntry(workspaceId, connection.providerId)
-  const storeSync = entry?.capabilities.includes(ProviderCapability.COMMERCE_SYNC) === true
+  const storeSync = entry?.capabilities.includes(ProviderCapability.commerceSync) === true
   const hasDependencies = data.senders.length > 0 || data.orderSubscription
   const noUses = t(($) => $.settings.connections.unused)
   return (

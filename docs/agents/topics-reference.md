@@ -22,7 +22,7 @@ To locate the relevant browser cases, look at:
 - `src/components/TopicSelect.test.tsx`, `src/pages/broadcasts/email/EmailBroadcastForm.test.tsx`,
   `src/pages/automations/edit.test.tsx` and `src/pages/contacts/detail.email.test.tsx` for search,
   saved choices, Workspace changes and selecting an archived Topic when recording opt-outs.
-- `src/pages/broadcasts/list.test.tsx` for a separate Hey API list and `src/router.test.ts` for
+- `src/pages/broadcasts/list.test.tsx` for the Broadcasts list and `src/router.test.ts` for
   recovery, including independent Staff and Site sessions.
 
 Review cross-Workspace read and write isolation with the Topic API actor tests
@@ -34,9 +34,8 @@ Staff actor tests cover their own responses and the headers their callers depend
 
 After generation, compare every operation tagged `Site Topics` in `openapi/site.openapi.json`
 with `src/generated/site-orval/site-topics/site-topics.ts`. The generated tag has seven operations
-covering list, create, read, rename, archive, restore and choice search. The Hey API SDK at
-`src/generated/site/sdk.gen.ts` covers the other Site tags. `orval-tags.ts` is the shared include
-and exclude list. The editor generation keeps its separate type selection.
+covering list, create, read, rename, archive, restore and choice search. Each console surface has a separate
+client and model set. The editor generates only its reusable document types.
 
 ## Applying the reference
 
@@ -59,9 +58,5 @@ those messages. Archive and restore report a failed action once. Two-factor enro
 the shared recovery path.
 
 Orval's Fetch settings return the successful body and expose the parsed error and HTTP status
-through `info` and `status`. The shared Site error reader understands this shape and Hey API's
-shape throughout the transition. Generated MSW handlers accept deterministic per-test responses
-and match requests under `/site`.
-
-Record maintainer acceptance of the demonstrated Topics reference in issue #3426 before
-closing it or expanding the rollout.
+through `info` and `status`. Generated MSW handlers accept deterministic per-test responses
+and match requests under `/site`. For refusals and special headers use MSW with the generated URL.

@@ -10,14 +10,16 @@ import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import {
-  siteConnectionsCatalogOptions,
-  siteEventSourcesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
-import { zSiteTrackingCall, zSiteTrackingOutcome } from '../../generated/site/zod.gen.ts'
+  SiteTrackingCall as zSiteTrackingCall,
+  SiteTrackingOutcome as zSiteTrackingOutcome,
+} from '../../generated/site-orval/forms.ts'
+import { getSiteLiveEventsListQueryOptions } from '../../generated/site-orval/live-events/live-events.ts'
+import type { SiteTrackingAttempt } from '../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteEventSourcesListQueryOptions } from '../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { liveEventsListQuery } from '../../utils/listQueries.ts'
+import { liveEventsListParams } from '../../utils/listParams.ts'
 
 export function LiveEventsPage() {
   const { t } = useTranslation()
@@ -25,10 +27,10 @@ export function LiveEventsPage() {
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const [live, setLive] = useState(true)
-  const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } })).data
+  const catalog = useQuery(getSiteConnectionsCatalogQueryOptions(workspaceId)).data
   const eventSources = catalog?.filter((entry) => entry.capabilities.includes('eventSource')) ?? []
   const { data: inputs = [] } = useQuery({
-    ...siteEventSourcesListOptions({ path: { workspaceId } }),
+    ...getSiteEventSourcesListQueryOptions(workspaceId),
     enabled:
       Boolean(search.inputId) ||
       eventSources.some(({ providerId }) => providerId === search.source),
@@ -57,7 +59,7 @@ export function LiveEventsPage() {
     <PagedTable
       // Live mode is the query's refetch interval.
       options={{
-        ...liveEventsListQuery(workspaceId, search),
+        ...getSiteLiveEventsListQueryOptions(workspaceId, liveEventsListParams(search)),
         refetchInterval: live ? 5000 : false,
         refetchOnWindowFocus: live,
       }}

@@ -10,13 +10,14 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
-  siteAgentConnectionsDeleteMutation,
-  siteAgentConnectionsListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+  getSiteAgentConnectionsListQueryOptions,
+  useSiteAgentConnectionsDelete,
+} from '../../../generated/site-orval/site-agent-connections/site-agent-connections.ts'
 import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as aiAgentsRoute } from '../../../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -72,17 +73,26 @@ function AgentConnectionsSection({ workspace }: { workspace: SiteWorkspaceResour
 }
 
 function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const listOptions = siteAgentConnectionsListOptions({ path: { workspaceId } })
+  const listOptions = getSiteAgentConnectionsListQueryOptions(workspaceId)
   const { data: records } = useSuspenseQuery(listOptions)
+  const revokeMutation = useSiteAgentConnectionsDelete({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.agentConnections.revokeError),
+        ),
+    },
+  })
   const revoke = useDeleteResource({
-    mutation: siteAgentConnectionsDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, agentConnectionId: id }),
-    errorTitle: t(($) => $.settings.agentConnections.revokeError),
     title: t(($) => $.settings.agentConnections.revokeConfirmTitle),
     consequence: t(($) => $.settings.agentConnections.revokeConfirmDescription),
     confirmLabel: t(($) => $.settings.agentConnections.revoke),
+    remove: (id) => revokeMutation.mutate({ workspaceId, agentConnectionId: id }),
   })
   const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 

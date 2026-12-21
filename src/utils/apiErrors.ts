@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
-import { SiteErrorCode } from '../generated/site/types.gen.ts'
-import type { SiteReviewRefusal, SiteError } from '../generated/site/types.gen.ts'
-import { zSiteError } from '../generated/site/zod.gen.ts'
-import { zProblemDetails } from '../generated/staff/zod.gen.ts'
+import { SiteError as zSiteError } from '../generated/site-orval/forms.ts'
+import { SiteErrorCode } from '../generated/site-orval/models.ts'
+import type { SiteReviewRefusal, SiteError } from '../generated/site-orval/models.ts'
+import { ProblemDetails as zProblemDetails } from '../generated/staff-orval/forms.ts'
 
 // The Site clients keep the HTTP status alongside the parsed body.
 const zSiteFailure = zSiteError.extend({ status: z.number().optional() })
@@ -11,19 +11,35 @@ const zSiteFailure = zSiteError.extend({ status: z.number().optional() })
 export function getSiteError(error: unknown) {
   if (error instanceof Error && 'status' in error && typeof error.status === 'number') {
     const parsed = zSiteError.safeParse('info' in error ? error.info : undefined)
-    return { ...(parsed.success ? parsed.data : { fields: {} }), status: error.status }
+    if (parsed.success) {
+      return { ...parsed.data, status: error.status }
+    }
+    return getStaffProblem(error) ? undefined : { fields: {}, status: error.status }
   }
   const parsed = zSiteFailure.safeParse(error)
   return parsed.success ? parsed.data : undefined
 }
 
-function asStaffProblem(error: unknown) {
-  const parsed = zProblemDetails.safeParse(error)
-  return parsed.success ? parsed.data : undefined
+export function getStaffProblem(error: unknown) {
+  if (!(error instanceof Error) || !('info' in error)) {
+    return undefined
+  }
+  const parsed = zProblemDetails.safeParse(error.info)
+  if (parsed.success) {
+    const status =
+      'status' in error && typeof error.status === 'number' ? error.status : parsed.data.status
+    return { ...parsed.data, ...(status === undefined ? {} : { status }) }
+  }
+  return undefined
 }
 
 export function hasStaffErrorStatus(error: unknown, statuses: readonly number[]) {
-  return statuses.includes(asStaffProblem(error)?.status ?? 0)
+  return (
+    error instanceof Error &&
+    'status' in error &&
+    typeof error.status === 'number' &&
+    statuses.includes(error.status)
+  )
 }
 
 // Match the HTTP status recorded by the Site client.
@@ -43,7 +59,7 @@ function hasSiteCode(error: unknown, status: number, code: SiteErrorCode) {
 
 // An invalid reference describes a link or pending sign-up that cannot be used.
 export function isInvalidReferenceError(error: unknown) {
-  return hasSiteCode(error, 400, SiteErrorCode.INVALID_REFERENCE)
+  return hasSiteCode(error, 400, SiteErrorCode.invalid_reference)
 }
 
 // A 410 describes a mailed link that aged out and can be requested again (ADRs 0013, 0229).
@@ -55,19 +71,19 @@ export function isGoneError(error: unknown) {
 // factor and the User's grace is over (ADR 0020). Any request to that Workspace
 // answers it until the User enrolls one.
 export function isSecondFactorRequiredError(error: unknown) {
-  return hasSiteCode(error, 403, SiteErrorCode.SECOND_FACTOR_REQUIRED)
+  return hasSiteCode(error, 403, SiteErrorCode.second_factor_required)
 }
 
 // A 403 problem with code email_verification_required: login refused an Unverified
 // User until the emailed link is followed (ADR 0030).
 export function isEmailVerificationRequiredError(error: unknown) {
-  return hasSiteCode(error, 403, SiteErrorCode.EMAIL_VERIFICATION_REQUIRED)
+  return hasSiteCode(error, 403, SiteErrorCode.email_verification_required)
 }
 
 // A 503 problem with code migrations_pending: a development server's database has not run the
 // migrations its build needs (ADR 0033), and the error page offers to run them.
 export function isMigrationsPendingError(error: unknown) {
-  return hasSiteCode(error, 503, SiteErrorCode.MIGRATIONS_PENDING)
+  return hasSiteCode(error, 503, SiteErrorCode.migrations_pending)
 }
 
 // Both consoles use HTTP 429 for a rate limit (ADR 0025).
@@ -80,7 +96,7 @@ export function isRateLimitedError(error: unknown) {
 // Undefined when the error is not a 429 or carries no wait. Screens pick their own localized
 // sentence from it.
 export function getRateLimitWait(error: unknown) {
-  const problem = getSiteError(error) ?? asStaffProblem(error)
+  const problem = getSiteError(error) ?? getStaffProblem(error)
   const seconds = problem?.retryAfter
   if (problem?.status !== 429 || seconds === undefined || seconds <= 0) {
     return undefined
@@ -97,7 +113,7 @@ export function getProblemMessage(error: unknown) {
   if (site) {
     return site.form
   }
-  const staff = asStaffProblem(error)
+  const staff = getStaffProblem(error)
   return staff?.detail ?? staff?.title
 }
 
@@ -121,7 +137,7 @@ export function getProblemStatusLine(error: unknown) {
   if (site?.status !== undefined) {
     return String(site.status)
   }
-  const staff = asStaffProblem(error)
+  const staff = getStaffProblem(error)
   if (staff?.status !== undefined) {
     return staff.title ? `${staff.status} ${staff.title}` : String(staff.status)
   }
@@ -130,7 +146,7 @@ export function getProblemStatusLine(error: unknown) {
 
 // The diagnostic block a development instance can send on the Staff surface.
 export function getProblemDebug(error: unknown) {
-  return asStaffProblem(error)?.debug
+  return getStaffProblem(error)?.debug
 }
 
 // The rows that use the one a refused removal named (the `usedBy` member of a 409, ADR 0049),
@@ -161,7 +177,7 @@ export function getSiteFieldErrors(error: unknown) {
 
 // Staff Problem Details identifies fields with JSON Pointers.
 export function getStaffFieldErrors(error: unknown) {
-  const listed = asStaffProblem(error)?.errors
+  const listed = getStaffProblem(error)?.errors
   if (listed === undefined || listed.length === 0) {
     return undefined
   }
@@ -201,24 +217,24 @@ export function fieldNameOfPath(keys: readonly string[]) {
 // A 409 problem with code postal_address_required: marketing email was not armed because the
 // Workspace has no postal address (ADR 0156); the refusal points the person to the setting.
 export function isPostalAddressRequiredError(error: unknown) {
-  return hasSiteCode(error, 409, SiteErrorCode.POSTAL_ADDRESS_REQUIRED)
+  return hasSiteCode(error, 409, SiteErrorCode.postal_address_required)
 }
 
 // A 409 problem with code consent_statement_required: marketing email was not armed because the
 // Workspace has not stated that its list consented (ADR 0268); the refusal points the person to the
 // setting.
 export function isConsentStatementRequiredError(error: unknown) {
-  return hasSiteCode(error, 409, SiteErrorCode.CONSENT_STATEMENT_REQUIRED)
+  return hasSiteCode(error, 409, SiteErrorCode.consent_statement_required)
 }
 
 // A 409 problem with code local_time_passed: the local time of a Local-time schedule has already come
 // in the first time zone to reach it (ADR 0157); its detail names the earliest date it can still take.
 export function isLocalTimePassedError(error: unknown) {
-  return hasSiteCode(error, 409, SiteErrorCode.LOCAL_TIME_PASSED)
+  return hasSiteCode(error, 409, SiteErrorCode.local_time_passed)
 }
 
 // A 409 problem with code unverified_from: a send step sends from a From on no verified Sending
 // domain (ADR 0233); the refusal points the person to Domains.
 export function isUnverifiedFromError(error: unknown) {
-  return hasSiteCode(error, 409, SiteErrorCode.UNVERIFIED_FROM)
+  return hasSiteCode(error, 409, SiteErrorCode.unverified_from)
 }

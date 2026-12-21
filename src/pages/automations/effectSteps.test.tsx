@@ -1,25 +1,30 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import {
-  getSiteTopicChoicesListMockHandler,
-  getSiteTopicsGetMockHandler,
-} from '../../generated/site-orval/site-topics/site-topics.msw.ts'
-import {
-  handleSiteAutomationEnrollmentTargetsGet,
-  handleSiteAutomationEnrollmentTargetsList,
-  handleSiteAutomationsList,
-  handleSiteAutomationsUpdate,
-  handleSiteCustomFieldsList,
-  handleSiteMembershipsList,
-} from '../../generated/site/msw.gen.ts'
 import type {
   AutomationStep,
   SavedEnrollmentTarget,
   SiteAutomationResource,
   SiteCustomFieldResource,
-} from '../../generated/site/types.gen.ts'
+  SiteUpdateAutomationInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteAutomationEnrollmentTargetsListMockHandler,
+  getSiteAutomationEnrollmentTargetsGetMockHandler,
+} from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import {
+  getSiteAutomationsListUrl,
+  getSiteAutomationEnrollmentTargetsGetUrl,
+  getSiteAutomationEnrollmentTargetsListUrl,
+  getSiteAutomationsUpdateUrl,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import { getSiteMembershipsListMockHandler } from '../../generated/site-orval/site-memberships/site-memberships.msw.ts'
+import {
+  getSiteTopicChoicesListMockHandler,
+  getSiteTopicsGetMockHandler,
+} from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import { answerOf } from '../../test/answers.ts'
 import {
   draftAutomation,
@@ -106,16 +111,18 @@ function listing<T>(kept: T[], archived: T[] = []) {
 async function editing(steps: AutomationStep[] = [TAG]) {
   return renderEditor(
     draftAutomation(steps),
-    handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
-    handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList((info) =>
+    getSiteCustomFieldsListMockHandler(pageOf(CATALOGUE)),
+    getSiteMembershipsListMockHandler([ANN]),
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), (info) =>
       HttpResponse.json(listing([THIS, NURTURE, BIRTHDAY])(info)),
     ),
-    handleSiteAutomationEnrollmentTargetsList({
-      body: pageOf([{ id: NURTURE.id, name: NURTURE.name }]),
-    }),
-    handleSiteAutomationEnrollmentTargetsGet({
-      body: { id: NURTURE.id, name: NURTURE.name, unavailableReason: null },
+    getSiteAutomationEnrollmentTargetsListMockHandler(
+      pageOf([{ id: NURTURE.id, name: NURTURE.name }]),
+    ),
+    getSiteAutomationEnrollmentTargetsGetMockHandler({
+      id: NURTURE.id,
+      name: NURTURE.name,
+      unavailableReason: null,
     }),
     getSiteTopicChoicesListMockHandler(pageOf([PROMOTIONS])),
     getSiteTopicsGetMockHandler(PROMOTIONS),
@@ -232,14 +239,18 @@ test('an Enroll searches suggestions and keeps an archived target across searche
   ])
   const { screen, saved } = await renderEditor(
     draftAutomation([enroll]),
-    handleSiteAutomationEnrollmentTargetsGet(({ params: { targetId } }) =>
-      HttpResponse.json(answerOf(targets, targetId)),
+    http.get<{ workspaceId: string; targetId: string }>(
+      getSiteAutomationEnrollmentTargetsGetUrl(':workspaceId', ':targetId'),
+      ({ params: { targetId } }) => HttpResponse.json(answerOf(targets, targetId)),
     ),
-    handleSiteAutomationEnrollmentTargetsList(({ request }) => {
-      const query = new URL(request.url).searchParams
-      params.push({ source: query.get('sourceAutomationId'), search: query.get('search') })
-      return HttpResponse.json(pageOf(answerOf(answers, query.get('search'))))
-    }),
+    http.get<{ workspaceId: string }>(
+      getSiteAutomationEnrollmentTargetsListUrl(':workspaceId'),
+      ({ request }) => {
+        const query = new URL(request.url).searchParams
+        params.push({ source: query.get('sourceAutomationId'), search: query.get('search') })
+        return HttpResponse.json(pageOf(answerOf(answers, query.get('search'))))
+      },
+    ),
   )
   await nodeButton(screen, 'Enroll in an automation').click()
   const panel = panelOf(screen, 'Enroll in an automation')
@@ -344,7 +355,8 @@ test("a refused save shows the server's error on the node and in its panel", asy
   const sent: unknown[] = []
   const { screen } = await editing([])
   worker.use(
-    handleSiteAutomationsUpdate(
+    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
+      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
       recording(sent, () =>
         siteRefusal(400, {
           fields: { 'steps.steps[0]': refusal },
@@ -594,9 +606,11 @@ test('a stored Record opt-out of an archived Topic shows its name', async () => 
   }
   const { screen } = await renderEditor(
     draftAutomation([stored]),
-    handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
-    handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList((info) => HttpResponse.json(listing([THIS])(info))),
+    getSiteCustomFieldsListMockHandler(pageOf(CATALOGUE)),
+    getSiteMembershipsListMockHandler([ANN]),
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), (info) =>
+      HttpResponse.json(listing([THIS])(info)),
+    ),
     getSiteTopicsGetMockHandler({ id: testId(32), name: 'Old promotions', archived: true }),
   )
 
@@ -616,9 +630,9 @@ test('a stored Record opt-out of an archived Automation shows its name', async (
   }
   const { screen } = await renderEditor(
     draftAutomation([stored]),
-    handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
-    handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList((info) =>
+    getSiteCustomFieldsListMockHandler(pageOf(CATALOGUE)),
+    getSiteMembershipsListMockHandler([ANN]),
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), (info) =>
       HttpResponse.json(
         listing(
           [THIS, NURTURE],

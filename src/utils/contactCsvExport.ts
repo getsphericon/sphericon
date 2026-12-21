@@ -1,4 +1,4 @@
-import { ContactCsvColumn } from '../generated/site/types.gen.ts'
+import { ContactCsvColumn } from '../generated/site-orval/models.ts'
 
 // The column choices of the CSV export of Contacts, grouped as the export modal shows them: every
 // member of the contract's ContactCsvColumn, each in one group.
@@ -8,34 +8,34 @@ export const csvExportGroups: {
 }[] = [
   {
     name: 'keys',
-    columns: [ContactCsvColumn.EMAIL, ContactCsvColumn.PHONE, ContactCsvColumn.SUBJECT_ID],
+    columns: [ContactCsvColumn.email, ContactCsvColumn.phone, ContactCsvColumn.subjectId],
   },
   {
     name: 'attributes',
     columns: [
-      ContactCsvColumn.FIRST_NAME,
-      ContactCsvColumn.LAST_NAME,
-      ContactCsvColumn.TIME_ZONE,
-      ContactCsvColumn.COUNTRY,
-      ContactCsvColumn.LOCALE,
-      ContactCsvColumn.BIRTHDAY,
-      ContactCsvColumn.CITY,
-      ContactCsvColumn.AVATAR,
-      ContactCsvColumn.SOURCE,
-      ContactCsvColumn.CREATED_AT,
-      ContactCsvColumn.UPDATED_AT,
+      ContactCsvColumn.firstName,
+      ContactCsvColumn.lastName,
+      ContactCsvColumn.timeZone,
+      ContactCsvColumn.country,
+      ContactCsvColumn.locale,
+      ContactCsvColumn.birthday,
+      ContactCsvColumn.city,
+      ContactCsvColumn.avatar,
+      ContactCsvColumn.source,
+      ContactCsvColumn.createdAt,
+      ContactCsvColumn.updatedAt,
     ],
   },
   {
     name: 'fields',
-    columns: [ContactCsvColumn.CUSTOM_FIELDS, ContactCsvColumn.TAGS],
+    columns: [ContactCsvColumn.customFields, ContactCsvColumn.tags],
   },
   {
     name: 'channels',
     columns: [
-      ContactCsvColumn.EMAIL_CHANNEL,
-      ContactCsvColumn.SMS_CHANNEL,
-      ContactCsvColumn.TELEGRAM_CHANNEL,
+      ContactCsvColumn.emailChannel,
+      ContactCsvColumn.smsChannel,
+      ContactCsvColumn.telegramChannel,
     ],
   },
 ]

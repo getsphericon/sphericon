@@ -1,6 +1,6 @@
 import { Button, Divider, Group, Modal, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useQueryClient, useSuspenseQuery, useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,17 +18,17 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
+import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
+import type { SiteRuleDraftReview } from '../../generated/site-orval/models.ts'
 import {
-  siteRulesCreateMutation,
-  siteRulesGetOptions,
-  siteRulesPublishMutation,
-  siteRulesReviewOptions,
-  siteRulesRevertMutation,
-  siteRulesUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteRuleDraftReview } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteRulesGetQueryOptions,
+  getSiteRulesReviewQueryOptions,
+  useSiteRulesCreate,
+  useSiteRulesUpdate,
+  useSiteRulesPublish,
+  useSiteRulesRevert,
+} from '../../generated/site-orval/site-rules/site-rules.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
@@ -46,6 +46,8 @@ type RuleAction = { action: 'review' } | { action: 'publish'; revision: number }
 
 // A new Rule is created inactive, with its definition as its draft; its edit page opens then.
 export function RuleCreatePage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
@@ -57,17 +59,23 @@ export function RuleCreatePage() {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteRulesCreateMutation(),
-    successMessage: t(($) => $.notifications.ruleCreated),
-    errorTitle: t(($) => $.alerts.ruleSaveErrorTitle),
-    form,
-    onDone: async (created) =>
-      navigate({ to: rulesEditRoute.to, params: { workspaceId, ruleId: created.id } }),
+  const mutation = useSiteRulesCreate({
+    mutation: {
+      onSuccess: async (created) => {
+        actionFeedback.success(t(($) => $.notifications.ruleCreated))
+        return navigate({ to: rulesEditRoute.to, params: { workspaceId, ruleId: created.id } })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleSaveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: RuleValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -105,10 +113,12 @@ export function RuleEditPage() {
 // are submits of the form (ADR 0203): a draft the server would not publish is refused at the
 // review, under the field it names, and the confirmation does not open.
 function RuleEdit() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesEditRoute.useParams()
-  const path = { workspaceId, ruleId }
-  const { data } = useSuspenseQuery(siteRulesGetOptions({ path }))
+
+  const { data } = useSuspenseQuery(getSiteRulesGetQueryOptions(workspaceId, ruleId))
   // The read Rule is the form's values as it is; it is typed as the values its fields edit.
   const rule: RuleValues = data
   const queryClient = useQueryClient()
@@ -126,37 +136,51 @@ function RuleEdit() {
         ),
     },
   })
-  const update = useResourceMutation({
-    mutation: siteRulesUpdateMutation(),
-    successMessage: t(($) => $.notifications.ruleUpdated),
-    errorTitle: t(($) => $.alerts.ruleSaveErrorTitle),
-    form,
-    onDone: (updated) => form.reset(updated),
+  const update = useSiteRulesUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.notifications.ruleUpdated))
+        return form.reset(updated)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleSaveErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(value: RuleValues) {
-    await update.mutateAsync({ path, body: value })
+    await update.mutateAsync({ workspaceId, ruleId, data: value })
   }
   // The review is read afresh: a read stays fresh for a while (src/queryClient.ts), and someone
   // may have written since. It stores nothing.
-  const review = useResourceMutation({
-    mutation: {
-      mutationFn: async () => {
-        const reviewed = await queryClient.query({
-          ...siteRulesReviewOptions({ path }),
-          staleTime: 0,
-        })
-        return reviewed
-      },
+  const review = useMutation({
+    mutationFn: async () => {
+      const reviewed = await queryClient.query({
+        ...getSiteRulesReviewQueryOptions(workspaceId, ruleId),
+        staleTime: 0,
+      })
+      return reviewed
     },
-    invalidate: false,
-    errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
-    form,
+    meta: { invalidates: false },
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.alerts.ruleStatusErrorTitle),
+        form,
+      ),
   })
-  const publish = useResourceMutation({
-    mutation: siteRulesPublishMutation(),
-    successMessage: t(($) => $.notifications.rulePublished),
-    errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
-    form,
+  const publish = useSiteRulesPublish({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.rulePublished)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleStatusErrorTitle),
+          form,
+        ),
+    },
   })
   // What each action of the Rule's submit does, besides its Save.
   submits.handle(async (meta) => {
@@ -164,14 +188,25 @@ function RuleEdit() {
       setConfirming(await review.mutateAsync())
       return
     }
-    await publish.mutateAsync({ path, body: { revision: meta.revision } })
+    await publish.mutateAsync({
+      workspaceId,
+      ruleId,
+      data: { revision: meta.revision },
+    })
   })
   // Revert drops the draft: the live version is what the form edits then.
-  const revert = useResourceMutation({
-    mutation: siteRulesRevertMutation(),
-    successMessage: t(($) => $.notifications.ruleReverted),
-    errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
-    onDone: (reverted) => form.reset(reverted),
+  const revert = useSiteRulesRevert({
+    mutation: {
+      onSuccess: (reverted) => {
+        actionFeedback.success(t(($) => $.notifications.ruleReverted))
+        return form.reset(reverted)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleStatusErrorTitle),
+        ),
+    },
   })
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -219,7 +254,7 @@ function RuleEdit() {
           onPublish={() => {
             void submits.submit(form, { action: 'review' })
           }}
-          onRevert={() => revert.mutate({ path })}
+          onRevert={() => revert.mutate({ workspaceId, ruleId })}
         >
           <ViewLink target={{ to: rulesDetailRoute.to, params: { workspaceId, ruleId } }} />
         </DraftActions>

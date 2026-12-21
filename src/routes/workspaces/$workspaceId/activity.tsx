@@ -1,9 +1,10 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { getSiteEventsListQueryOptions } from '../../../generated/site-orval/site-events/site-events.ts'
 import { i18n } from '../../../i18n.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
-import { eventsListQuery } from '../../../utils/listQueries.ts'
+import { eventsListParams } from '../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
 
@@ -22,7 +23,10 @@ export const Route = createFileRoute('/workspaces/$workspaceId/activity')({
   // The page's list, loaded before the page shows it: a new page or filter keeps the page on screen
   // until its list is in.
   loader: async ({ context, params, deps }) => {
-    await preload(context.queryClient, eventsListQuery(params.workspaceId, deps))
+    await preload(
+      context.queryClient,
+      getSiteEventsListQueryOptions(params.workspaceId, eventsListParams(deps)),
+    )
   },
   head: (context) =>
     workspacePageHead(

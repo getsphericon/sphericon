@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
 import { ProviderGuide } from './ProviderGuide.tsx'
@@ -30,9 +30,7 @@ function ConnectStore() {
   const { providerId, connectionId } = Route.useSearch()
   const navigate = Route.useNavigate()
   const kind = useResourceKind('dataSource')
-  const { data: catalog } = useSuspenseQuery(
-    siteConnectionsCatalogOptions({ path: { workspaceId } }),
-  )
+  const { data: catalog } = useSuspenseQuery(getSiteConnectionsCatalogQueryOptions(workspaceId))
   const provider = catalog.find((entry) => entry.providerId === providerId && entry.storeProvider)
   const label = t(($) => $.settings.eventSources.addConnection)
 

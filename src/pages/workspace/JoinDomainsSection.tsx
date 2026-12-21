@@ -27,23 +27,23 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteDomainJoinGetOptions,
-  siteDomainJoinSetMutation,
-  siteJoinDomainsAddMutation,
-  siteJoinDomainsListOptions,
-  siteJoinDomainsRemoveMutation,
-  siteJoinDomainsVerifyMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteAddJoinDomainInput as zSiteAddJoinDomainInput } from '../../generated/site-orval/forms.ts'
 import type {
   DnsProof,
   SiteAddJoinDomainInput,
   SiteJoinDomainResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteAddJoinDomainInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteJoinDomainsListQueryOptions,
+  getSiteDomainJoinGetQueryOptions,
+  useSiteDomainJoinSet,
+  useSiteJoinDomainsVerify,
+  useSiteJoinDomainsRemove,
+  useSiteJoinDomainsAdd,
+} from '../../generated/site-orval/site-join-domains/site-join-domains.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 // JoinDomainRow shows one Join domain. A verified one is a single line with the date it was
 // proven; a pending one has Verify next to its menu and shows the TXT record to publish, each part
@@ -142,7 +142,7 @@ function JoinDomainsList({
   onRemove: (id: string) => void
 }) {
   const { t } = useTranslation()
-  const domains = useSuspenseQuery(siteJoinDomainsListOptions({ path: { workspaceId } })).data
+  const domains = useSuspenseQuery(getSiteJoinDomainsListQueryOptions(workspaceId)).data
 
   if (domains.length === 0) {
     return <Text size="sm">{t(($) => $.joinDomains.empty)}</Text>
@@ -163,9 +163,11 @@ function JoinDomainsList({
 // verified domain after that becomes a member). It needs join_domains:manage: the page does not
 // render it for anyone else, and the API refuses them.
 export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirmDelete = useConfirmation()
-  const joinQuery = useQuery(siteDomainJoinGetOptions({ path: { workspaceId } }))
+  const joinQuery = useQuery(getSiteDomainJoinGetQueryOptions(workspaceId))
   const [addOpened, { open: openAdd, close: closeAdd }] = useDisclosure(false)
   // "Tell me when someone joins" is asked when the switch is turned on, ticked by default (ADR
   // 0317). Once it is on, the box shows the choice the Workspace kept with the switch.
@@ -175,19 +177,34 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
   const notifyMe = enabled ? (joinQuery.data?.notifyMe ?? asked) : asked
 
   // The switch writes what it is turned to, and the last write wins (ADR 0205).
-  const joinMutation = useResourceMutation({
-    mutation: siteDomainJoinSetMutation(),
-    successMessage: t(($) => $.joinDomains.switchSaved),
-    errorTitle: t(($) => $.joinDomains.switchError),
+  const joinMutation = useSiteDomainJoinSet({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.joinDomains.switchSaved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.joinDomains.switchError),
+        ),
+    },
   })
-  const verifyMutation = useResourceMutation({
-    mutation: siteJoinDomainsVerifyMutation(),
-    successMessage: t(($) => $.joinDomains.verifiedToast),
-    errorTitle: t(($) => $.joinDomains.verifyError),
+  const verifyMutation = useSiteJoinDomainsVerify({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.joinDomains.verifiedToast)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.joinDomains.verifyError),
+        ),
+    },
   })
-  const removeMutation = useResourceMutation({
-    mutation: siteJoinDomainsRemoveMutation(),
-    errorTitle: t(($) => $.joinDomains.removeError),
+  const removeMutation = useSiteJoinDomainsRemove({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.joinDomains.removeError),
+        ),
+    },
   })
 
   const onRemove = (id: string) => {
@@ -195,7 +212,7 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
       title: t(($) => $.joinDomains.removeConfirmTitle),
       description: t(($) => $.joinDomains.removeConfirmDescription),
       confirmLabel: t(($) => $.joinDomains.remove),
-      onConfirm: () => removeMutation.mutate({ path: { workspaceId, joinDomainId: id } }),
+      onConfirm: () => removeMutation.mutate({ workspaceId, joinDomainId: id }),
     })
   }
 
@@ -213,8 +230,8 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
           onChange={(event) => {
             if (joinQuery.data) {
               joinMutation.mutate({
-                path: { workspaceId },
-                body: { enabled: event.currentTarget.checked, notifyMe },
+                workspaceId,
+                data: { enabled: event.currentTarget.checked, notifyMe },
               })
             }
           }}
@@ -234,10 +251,8 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
         <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.joinDomains.loadError)}>
           <JoinDomainsList
             workspaceId={workspaceId}
-            verifyingId={
-              verifyMutation.isPending ? verifyMutation.variables.path.joinDomainId : null
-            }
-            onVerify={(id) => verifyMutation.mutate({ path: { workspaceId, joinDomainId: id } })}
+            verifyingId={verifyMutation.isPending ? verifyMutation.variables.joinDomainId : null}
+            onVerify={(id) => verifyMutation.mutate({ workspaceId, joinDomainId: id })}
             onRemove={onRemove}
           />
         </QueryBoundary>
@@ -252,6 +267,8 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
 
 // JoinDomainAdd claims a domain, sent as typed: the server trims and canonicalizes it (ADR 0206).
 function JoinDomainAdd({ workspaceId, onDone }: { workspaceId: string; onDone: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { domain: '' },
@@ -261,16 +278,23 @@ function JoinDomainAdd({ workspaceId, onDone }: { workspaceId: string; onDone: (
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteJoinDomainsAddMutation(),
-    successMessage: t(($) => $.joinDomains.added),
-    errorTitle: t(($) => $.joinDomains.addError),
-    form,
-    onDone,
+  const mutation = useSiteJoinDomainsAdd({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.joinDomains.added))
+        return onDone()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.joinDomains.addError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SiteAddJoinDomainInput) {
-    await mutation.mutateAsync({ path: { workspaceId }, body })
+    await mutation.mutateAsync({ workspaceId, data: body })
   }
 
   return (

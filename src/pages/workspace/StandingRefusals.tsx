@@ -7,7 +7,7 @@ import type {
   SendingSourceKind,
   SiteContactHoldings,
   SiteHeldOptOut,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useOptOutVias, useTrackingProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'

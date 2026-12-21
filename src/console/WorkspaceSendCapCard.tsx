@@ -1,11 +1,11 @@
 import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import type { StaffSendCap } from '../generated/staffee-orval/models.ts'
 import {
-  staffWorkspacesClearSendCapMutation,
-  staffWorkspacesSetSendCapMutation,
-} from '../generated/staffee/@tanstack/react-query.gen.ts'
-import type { StaffSendCap } from '../generated/staffee/types.gen.ts'
+  getStaffWorkspacesClearSendCapMutationOptions,
+  getStaffWorkspacesSetSendCapMutationOptions,
+} from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { SendCapCard } from './SendCapCard.tsx'
 
 // A Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across
@@ -48,10 +48,10 @@ export function WorkspaceSendCapCard({
         unchanged: t(($) => $.console.workspace.sendCap.unchanged),
         error: t(($) => $.console.workspace.sendCap.error),
       }}
-      save={staffWorkspacesSetSendCapMutation()}
-      saveVariables={(body) => ({ path: { workspaceId }, body })}
-      clear={staffWorkspacesClearSendCapMutation()}
-      clearVariables={{ path: { workspaceId } }}
+      save={getStaffWorkspacesSetSendCapMutationOptions()}
+      saveVariables={(data) => ({ workspaceId, data })}
+      clear={getStaffWorkspacesClearSendCapMutationOptions()}
+      clearVariables={{ workspaceId }}
     >
       <Text size="sm">
         {perDay === null

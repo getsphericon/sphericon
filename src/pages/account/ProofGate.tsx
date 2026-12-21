@@ -1,38 +1,44 @@
 import { Alert, Button, Stack } from '@mantine/core'
 import { startAuthentication } from '@simplewebauthn/browser'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { ErrorText, PasswordField } from '../../forms/fields.tsx'
-import { sitePasskeysListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteSecondFactorStatus } from '../../generated/site-orval/models.ts'
 import {
   sitePasskeysCheckChallengeCreate,
   sitePasskeysChecksCreate,
-} from '../../generated/site/sdk.gen.ts'
-import type { SiteSecondFactorStatus } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSitePasskeysListQueryOptions,
+} from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 
 // The browser's side of a fresh Passkey check (ADR 0052): the server's request options, naming
 // the User's own Passkeys, go to the authenticator and its answer goes back. The server then
 // reissues the session with the check, which counts as the proof for a few minutes.
 async function checkPasskey() {
-  const begun = await sitePasskeysCheckChallengeCreate({ throwOnError: true })
-  const credential = await startAuthentication({ optionsJSON: begun.data.options })
-  return sitePasskeysChecksCreate({ body: { credential: { ...credential } }, throwOnError: true })
+  const begun = await sitePasskeysCheckChallengeCreate()
+  const credential = await startAuthentication({ optionsJSON: begun.options })
+  return sitePasskeysChecksCreate({ credential: { ...credential } })
 }
 
 // The proof a User with no password gives where others type the password: a fresh Passkey check
 // when they hold a Passkey, or a fresh sign-in with a provider (ADR 0048, ADR 0052). `hint` says
 // which step needs it. Either proof lands back on the security page with the proof fresh.
 function IdentityProof({ hint }: { hint: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const passkeys = useQuery(sitePasskeysListOptions())
-  const check = useResourceMutation({
-    mutation: { mutationFn: checkPasskey },
-    errorTitle: t(($) => $.security.passkeyCheck.errorTitle),
+  const passkeys = useQuery(getSitePasskeysListQueryOptions())
+  const check = useMutation({
+    mutationFn: checkPasskey,
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.security.passkeyCheck.errorTitle),
+      ),
   })
   const canCheck = passkeys.data?.available === true && passkeys.data.items.length > 0
 

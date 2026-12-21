@@ -10,12 +10,13 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButton } from '../../components/PageHeader.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
+import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
+import { getSiteOnsiteFormsListQueryOptions } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { onsiteFormsListQuery } from '../../utils/listQueries.ts'
+import { onsiteFormsListParams } from '../../utils/listParams.ts'
 import { FormLifecycleActions } from './actions.tsx'
 import { OnsiteFormCreateModal } from './create.tsx'
 import { OnsiteFormReportModal } from './report.tsx'
@@ -46,7 +47,7 @@ export function OnsiteFormsListPage() {
       />
       <PagedTable
         onPageChange={(next) => void navigate({ search: withPage(next) })}
-        options={onsiteFormsListQuery(workspaceId, search)}
+        options={getSiteOnsiteFormsListQueryOptions(workspaceId, onsiteFormsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.onsiteForms.loadError)}
         collection={t(($) => $.nav.onsiteForms)}

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { SegmentCondition } from '../../generated/site/types.gen.ts'
+import type { SegmentCondition } from '../../generated/site-orval/models.ts'
 import { i18n } from '../../i18n.ts'
 import { and, EMPTY_CONDITION, propertyIs } from '../../test/payloads.ts'
 import { conditionText } from './conditionText.ts'

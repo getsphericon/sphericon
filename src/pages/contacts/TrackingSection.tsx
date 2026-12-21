@@ -6,19 +6,19 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import {
-  siteContactConsentsGetOptions,
-  siteEngagementTrackingGrantsCreateMutation,
-  siteEngagementTrackingRefusalsCreateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   EngagementTrackingChannel,
   EngagementTrackingConsent,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
+import {
+  useSiteEngagementTrackingGrantsCreate,
+  useSiteEngagementTrackingRefusalsCreate,
+} from '../../generated/site-orval/site-engagement-tracking/site-engagement-tracking.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useTrackingProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 interface Props {
   workspaceId: string
@@ -44,7 +44,7 @@ export function TrackingSection({ workspaceId, contactId }: Props) {
 function TrackingTable({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const path = { workspaceId, contactId }
-  const consentOptions = siteContactConsentsGetOptions({ path })
+  const consentOptions = getSiteContactConsentsGetQueryOptions(path.workspaceId, path.contactId)
   const { channels } = useSuspenseQuery(consentOptions).data
   const destinations = channels.flatMap((channel) => channel.engagementTracking)
 
@@ -116,20 +116,32 @@ function TrackingActions({
   path: { workspaceId: string; contactId: string }
   consent: EngagementTrackingConsent
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirmRefusal = useConfirmation()
 
   // A refused observation, the grant's or the refusal's (a grant over a refusal recorded meanwhile),
   // says why; the QueryClient reads the consent again, so the row shows what stands.
-  const grant = useResourceMutation({
-    mutation: siteEngagementTrackingGrantsCreateMutation(),
-    successMessage: t(($) => $.contacts.trackingGrantedRecorded),
-    errorTitle: t(($) => $.contacts.trackingError),
+  const grant = useSiteEngagementTrackingGrantsCreate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.contacts.trackingGrantedRecorded)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contacts.trackingError),
+        ),
+    },
   })
-  const refuse = useResourceMutation({
-    mutation: siteEngagementTrackingRefusalsCreateMutation(),
-    successMessage: t(($) => $.contacts.trackingRefused),
-    errorTitle: t(($) => $.contacts.trackingError),
+  const refuse = useSiteEngagementTrackingRefusalsCreate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.contacts.trackingRefused)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contacts.trackingError),
+        ),
+    },
   })
   const body = { channel: consent.channel, destination: consent.destination }
   const onRefuse = () =>
@@ -141,7 +153,8 @@ function TrackingActions({
       confirmLabel: t(($) => $.contacts.trackingRefuse),
       // Irreversible for a member and cascading (what was recorded is deleted): the typed tier.
       typedName: consent.destination,
-      onConfirm: () => refuse.mutate({ path, body }),
+      onConfirm: () =>
+        refuse.mutate({ workspaceId: path.workspaceId, contactId: path.contactId, data: body }),
     })
 
   const denied = consent.state === 'denied'
@@ -164,7 +177,9 @@ function TrackingActions({
           size="xs"
           disabled={denied}
           loading={grant.isPending}
-          onClick={() => grant.mutate({ path, body })}
+          onClick={() =>
+            grant.mutate({ workspaceId: path.workspaceId, contactId: path.contactId, data: body })
+          }
         >
           {t(($) => $.contacts.trackingGrant)}
         </Button>

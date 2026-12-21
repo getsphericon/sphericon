@@ -1,9 +1,9 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { handleSiteImagesUpload } from '../generated/site/msw.gen.ts'
-import type { SiteImage } from '../generated/site/types.gen.ts'
+import type { SiteImage } from '../generated/site-orval/models.ts'
+import { getSiteImagesUploadUrl } from '../generated/site-orval/site-images/site-images.ts'
 import { TIMESTAMPS, testId } from './payloads.ts'
 import type { Screen } from './renderWithProviders.tsx'
 import { worker } from './worker.ts'
@@ -22,14 +22,23 @@ export const UPLOADED_IMAGE: SiteImage = {
 
 // servePictureUploads makes the image library take every file, at UPLOADED_PICTURE.
 export function servePictureUploads() {
-  worker.use(handleSiteImagesUpload(() => HttpResponse.json(UPLOADED_IMAGE)))
+  worker.use(
+    http.post<{ workspaceId: string }, Blob>(getSiteImagesUploadUrl(':workspaceId'), () =>
+      HttpResponse.json(UPLOADED_IMAGE),
+    ),
+  )
 }
 
 // holdPictureUploads makes the image library hold every upload unanswered, until the returned
 // function is called: then it answers them as servePictureUploads does.
 export function holdPictureUploads() {
   const upload = Promise.withResolvers<Response>()
-  worker.use(handleSiteImagesUpload(async () => upload.promise))
+  worker.use(
+    http.post<{ workspaceId: string }, Blob>(
+      getSiteImagesUploadUrl(':workspaceId'),
+      async () => upload.promise,
+    ),
+  )
   return () => {
     upload.resolve(HttpResponse.json(UPLOADED_IMAGE))
   }

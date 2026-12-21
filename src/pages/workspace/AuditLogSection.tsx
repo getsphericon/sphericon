@@ -40,30 +40,30 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteAuditExportOptions,
-  siteAuditFacetsOptions,
-  siteAuditGetRetentionOptions,
-  siteAuditListInfiniteOptions,
-  siteAuditListOptions,
-  siteAuditSetRetentionMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  AuditActorKind as zAuditActorKind,
+  RetentionDays as zRetentionDays,
+  SiteAuditRetentionInput as zSiteAuditRetentionInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   AuditActor,
   AuditActorKind,
   AuditEntryResource,
   SiteAuditFacets,
   SiteAuditRetention,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
-  zAuditActorKind,
-  zRetentionDays,
-  zSiteAuditRetentionInput,
-} from '../../generated/site/zod.gen.ts'
+  getSiteAuditListInfiniteQueryOptions,
+  getSiteAuditFacetsQueryOptions,
+  getSiteAuditExportQueryOptions,
+  getSiteAuditGetRetentionQueryOptions,
+  getSiteAuditListQueryOptions,
+  useSiteAuditSetRetention,
+} from '../../generated/site-orval/site-audit/site-audit.ts'
 import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as auditLogRoute } from '../../routes/workspaces/$workspaceId/settings/audit-log.tsx'
 import { labelledActionFilter } from '../../utils/actionFilter.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
@@ -249,11 +249,10 @@ function auditEntriesOptions(
   filter: AuditFilter,
   timeZone: string | undefined,
 ) {
-  const options = {
-    path: { workspaceId },
-    query: { ...auditQuery(filter, timeZone), limit: PAGE_SIZE },
-  }
-  return siteAuditListInfiniteOptions(options)
+  return getSiteAuditListInfiniteQueryOptions(workspaceId, {
+    ...auditQuery(filter, timeZone),
+    limit: PAGE_SIZE,
+  })
 }
 
 // AuditEntries is the log narrowed by the filter: a cursor table with the filters in its toolbar,
@@ -283,7 +282,7 @@ function AuditTable({
 }: FilterProps & { workspaceId: string }) {
   const { t } = useTranslation()
   const timeZone = useTimeZone()
-  const facets = useSuspenseQuery(siteAuditFacetsOptions({ path: { workspaceId } }))
+  const facets = useSuspenseQuery(getSiteAuditFacetsQueryOptions(workspaceId))
   const { formatDateTime } = useFormat()
   const actorLabel = useActorLabel()
 
@@ -384,7 +383,7 @@ function AuditExportAction({ workspaceId, filter }: { workspaceId: string; filte
     <DownloadTrigger
       data={async () =>
         queryClient.query({
-          ...siteAuditExportOptions({ path: { workspaceId }, query: auditQuery(filter, timeZone) }),
+          ...getSiteAuditExportQueryOptions(workspaceId, auditQuery(filter, timeZone)),
           staleTime: 0,
           gcTime: 0,
         })
@@ -421,6 +420,8 @@ function RetentionForm({
   retention: SiteAuditRetention
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const values: RetentionValues = retention
   const form = useAppForm({
@@ -431,16 +432,23 @@ function RetentionForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteAuditSetRetentionMutation(),
-    successMessage: t(($) => $.settings.auditLog.retentionSaved),
-    errorTitle: t(($) => $.settings.auditLog.retentionError),
-    form,
-    onDone: onClose,
+  const mutation = useSiteAuditSetRetention({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.auditLog.retentionSaved))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.auditLog.retentionError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: RetentionValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -486,7 +494,7 @@ function RetentionForm({
 function RetentionControl({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const [opened, { open, close }] = useDisclosure(false)
-  const query = useQuery(siteAuditGetRetentionOptions({ path: { workspaceId } }))
+  const query = useQuery(getSiteAuditGetRetentionQueryOptions(workspaceId))
   if (!query.isSuccess) {
     return null
   }
@@ -711,7 +719,7 @@ export function AuditLogSection({
   onFilterChange: (filter: AuditFilter) => void
   canConfigureRetention: boolean
 }) {
-  const probe = useQuery(siteAuditListOptions({ path: { workspaceId }, query: { limit: 1 } }))
+  const probe = useQuery(getSiteAuditListQueryOptions(workspaceId, { limit: 1 }))
   if (isHidden(probe.error)) {
     return null
   }

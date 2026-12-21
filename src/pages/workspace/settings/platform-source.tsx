@@ -30,23 +30,23 @@ import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
-import {
-  siteAttentionGetOptions,
-  siteConnectionsCatalogOptions,
-  siteEventSourcesListOptions,
-  siteEventSourcesIssueKeyMutation,
-  siteEventSourcesRevokeKeysMutation,
-  siteEventSourcesUpdateMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
 import type {
   SiteEventSourceKeyResponse,
   SiteEventSourcePaths,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import { getSiteAttentionGetQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import {
+  getSiteEventSourcesListQueryOptions,
+  useSiteEventSourcesIssueKey,
+  useSiteEventSourcesRevokeKeys,
+  useSiteEventSourcesUpdate,
+} from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
@@ -118,13 +118,13 @@ type PlatformProps = Pick<PlatformAddress, 'workspaceId' | 'platform'> & {
 
 function PlatformSource({ workspaceId, platform, inputId, connectionId }: PlatformAddress) {
   const { t } = useTranslation()
-  const path = { workspaceId }
+
   const [{ data: workspace }, { data: catalog }, { data: sources }] = useSuspenseQueries({
     queries: [
       workspaceOptions(workspaceId),
-      siteConnectionsCatalogOptions({ path }),
+      getSiteConnectionsCatalogQueryOptions(workspaceId),
       queryOptions({
-        ...siteEventSourcesListOptions({ path }),
+        ...getSiteEventSourcesListQueryOptions(workspaceId),
         refetchInterval: (query) =>
           query.state.data?.some((source) => source.platform === platform && source.previousKey)
             ? 60_000
@@ -216,10 +216,10 @@ function PlatformOverview({
             getRowId={(input) => input.inputId}
             rowClick={{ open: openInput }}
             search={false}
-            refreshQueryKey={siteEventSourcesListOptions({ path: { workspaceId } }).queryKey}
+            refreshQueryKey={getSiteEventSourcesListQueryOptions(workspaceId).queryKey}
             refreshAlsoQueryKeys={[
-              siteConnectionsCatalogOptions({ path: { workspaceId } }).queryKey,
-              siteAttentionGetOptions({ path: { workspaceId } }).queryKey,
+              getSiteConnectionsCatalogQueryOptions(workspaceId).queryKey,
+              getSiteAttentionGetQueryOptions(workspaceId).queryKey,
             ]}
             emptyState={
               <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
@@ -561,17 +561,29 @@ function PlatformActions({
   source: SiteEventSourceResource
   onKeyChange: (issued: SiteEventSourceKeyResponse | null) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const reissue = useResourceMutation({
-    mutation: siteEventSourcesIssueKeyMutation(),
-    errorTitle: t(($) => $.settings.eventSources.issueError),
-    onDone: onKeyChange,
+  const reissue = useSiteEventSourcesIssueKey({
+    mutation: {
+      onSuccess: onKeyChange,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.eventSources.issueError),
+        ),
+    },
   })
-  const revoke = useResourceMutation({
-    mutation: siteEventSourcesRevokeKeysMutation(),
-    errorTitle: t(($) => $.settings.eventSources.disconnectError),
-    onDone: () => onKeyChange(null),
+  const revoke = useSiteEventSourcesRevokeKeys({
+    mutation: {
+      onSuccess: () => onKeyChange(null),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.eventSources.disconnectError),
+        ),
+    },
   })
 
   if (source.archivedAt !== null) {
@@ -581,7 +593,10 @@ function PlatformActions({
     <>
       <PlatformInputNameAction path={path} source={source} />
       {source.keyPrefix === null && (
-        <Button loading={reissue.isPending} onClick={() => reissue.mutate({ path })}>
+        <Button
+          loading={reissue.isPending}
+          onClick={() => reissue.mutate({ workspaceId: path.workspaceId, inputId: path.inputId })}
+        >
           {t(($) => $.settings.eventSources.issueNewKey)}
         </Button>
       )}
@@ -599,7 +614,8 @@ function PlatformActions({
                 description: t(($) => $.settings.eventSources.disconnectConfirmDescription),
                 confirmLabel: t(($) => $.settings.eventSources.revokeAccess),
                 typedName: source.inputName,
-                onConfirm: () => revoke.mutate({ path }),
+                onConfirm: () =>
+                  revoke.mutate({ workspaceId: path.workspaceId, inputId: path.inputId }),
               })
             }
           >
@@ -627,21 +643,29 @@ function ServerOnlySwitch({
   canManage: boolean
   onKeyChange: (issued: SiteEventSourceKeyResponse | null) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const declare = useResourceMutation({
-    mutation: siteEventSourcesUpdateMutation(),
-    errorTitle: t(($) => $.settings.eventSources.serverOnlyError),
-    onDone: (data) => {
-      if (data.key) {
-        onKeyChange({ key: data.key, resource: data.resource })
-      }
+  const declare = useSiteEventSourcesUpdate({
+    mutation: {
+      onSuccess: (data) => {
+        if (data.key) {
+          onKeyChange({ key: data.key, resource: data.resource })
+        }
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.eventSources.serverOnlyError),
+        ),
     },
   })
   const changeTrust = (serverOnly: boolean) =>
     declare.mutate({
-      path,
-      body: { name: source.inputName, serverOnly },
+      workspaceId: path.workspaceId,
+      inputId: path.inputId,
+      data: { name: source.inputName, serverOnly },
     })
 
   if (!canManage) {

@@ -16,7 +16,7 @@ import type {
   OpenCount,
   OpenRate,
   SiteBroadcastFigures,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'

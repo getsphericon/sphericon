@@ -1,91 +1,16 @@
 import { Badge, Button, Group, Tooltip } from '@mantine/core'
 import { IconArrowBackUp, IconUpload } from '@tabler/icons-react'
-import type { UseMutationOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SitePublicationDecision } from '../generated/site/types.gen.ts'
+import type { SitePublicationDecision } from '../generated/site-orval/models.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
 import {
   offersPublication,
   publicationLabel,
   publicationUnavailable,
 } from '../utils/publicationDecision.ts'
 import { headerControl } from './headerControl.ts'
-
-// Publish names the revision its review was read on (ADR 0205), which `beforePublish` hands it;
-// Revert names none, and the last write wins.
-// The id sits in the path under the resource's own name (`automationId`, `ruleId`): `pathOf`
-// builds the path the generated mutations take.
-interface ResourcePath<TPath> {
-  path: TPath
-}
-interface PublishVariables<TPath> extends ResourcePath<TPath> {
-  body: { revision: number }
-}
-
-// DraftControls shows what an Automation or a Rule has beside its live version (ADR 0065): a
-// pending-draft badge, Publish and Revert, which run the generated mutations it is given (each
-// refreshes its resource's queries). A never-published draft is not offered Revert.
-// `beforePublish` takes Publish over to show the review first, and runs the publish it is handed
-// with the revision that review was read on to go ahead; Publish is pending while `reviewing`, the
-// read of that review, is.
-// `children` are the page's other header controls (Edit, its menu): they join Revert in one
-// button group after Publish (docs/standards/ui.md, "Page header").
-export function DraftControls<TPath, TPublished, TPublishError, TReverted, TRevertError>({
-  pathOf,
-  resource,
-  publishMutation,
-  revertMutation,
-  messages,
-  handlePublishError,
-  beforePublish,
-  reviewing,
-  children,
-}: {
-  pathOf: (id: string) => TPath
-  resource: {
-    id: string
-    publicationDecision: SitePublicationDecision
-    live: object | null
-    draft: object | null
-  }
-  publishMutation: UseMutationOptions<TPublished, TPublishError, PublishVariables<TPath>>
-  revertMutation: UseMutationOptions<TReverted, TRevertError, ResourcePath<TPath>>
-  messages: { published: string; reverted: string; errorTitle: string }
-  // Takes over a refused Publish before its toast: true when it dealt with the error itself.
-  handlePublishError?: (error: TPublishError) => boolean
-  beforePublish: (publish: (revision: number) => void) => void
-  reviewing: boolean
-  children?: ReactNode
-}) {
-  const path = pathOf(resource.id)
-  const publish = useResourceMutation({
-    mutation: publishMutation,
-    successMessage: messages.published,
-    errorTitle: messages.errorTitle,
-    ...(handlePublishError && { handleError: handlePublishError }),
-  })
-  const revert = useResourceMutation({
-    mutation: revertMutation,
-    successMessage: messages.reverted,
-    errorTitle: messages.errorTitle,
-  })
-
-  return (
-    <DraftActions
-      pending={resource.live !== null && resource.draft !== null}
-      decision={resource.publicationDecision}
-      publishing={publish.isPending || reviewing}
-      reverting={revert.isPending}
-      onPublish={() => beforePublish((revision) => publish.mutate({ path, body: { revision } }))}
-      onRevert={() => revert.mutate({ path })}
-    >
-      {children}
-    </DraftActions>
-  )
-}
 
 // The draft actions of an editor that runs its own Publish and Revert mutations (a Rule's edit
 // page, the Automation builder). Revert asks first: the draft it drops cannot be got back

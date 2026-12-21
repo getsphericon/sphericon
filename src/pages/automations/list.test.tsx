@@ -1,26 +1,31 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
-import {
-  handleSiteAutomationsPublish,
-  handleSiteAutomationsArchive,
-  handleSiteAutomationsDeactivate,
-  handleSiteAutomationsGet,
-  handleSiteAutomationsList,
-  handleSiteCustomFieldsList,
-  handleSiteSegmentsList,
-  handleSiteAutomationsReview,
-  handleSiteEnrollmentsList,
-  handleSiteAutomationsUnarchive,
-} from '../../generated/site/msw.gen.ts'
-import { HostUse } from '../../generated/site/types.gen.ts'
+import { HostUse } from '../../generated/site-orval/models.ts'
 import type {
   AutomationTrigger,
   SiteAutomationResource,
   SiteCustomFieldResource,
   SiteSegmentResource,
-} from '../../generated/site/types.gen.ts'
+  RevisionInput,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteAutomationsListMockHandler,
+  getSiteAutomationsGetMockHandler,
+  getSiteAutomationsReviewMockHandler,
+} from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import {
+  getSiteAutomationsPublishUrl,
+  getSiteAutomationsListUrl,
+  getSiteAutomationsReviewUrl,
+  getSiteEnrollmentsListUrl,
+  getSiteAutomationsDeactivateUrl,
+  getSiteAutomationsUnarchiveUrl,
+  getSiteAutomationsArchiveUrl,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import { getSiteSegmentsListMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -118,7 +123,7 @@ const PAUSED: SiteAutomationResource = {
 }
 
 test('lists automations with their status: Draft until first published', async () => {
-  worker.use(handleSiteAutomationsList({ body: page([WELCOME, NURTURE, PAUSED]) }))
+  worker.use(getSiteAutomationsListMockHandler(page([WELCOME, NURTURE, PAUSED])))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
@@ -136,12 +141,15 @@ test('lists automations with their status: Draft until first published', async (
 test('a paused automation resumes the reviewed revision from its row menu', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAutomationsList({ body: page([PAUSED]) }),
-    handleSiteAutomationsGet({ body: PAUSED }),
-    handleSiteAutomationsReview({
-      body: { ...EMPTY_PUBLICATION_REVIEW, publicationDecision: 'resume', revision: 7 },
+    getSiteAutomationsListMockHandler(page([PAUSED])),
+    getSiteAutomationsGetMockHandler(PAUSED),
+    getSiteAutomationsReviewMockHandler({
+      ...EMPTY_PUBLICATION_REVIEW,
+      publicationDecision: 'resume',
+      revision: 7,
     }),
-    handleSiteAutomationsPublish(
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
       recording(bodies, {
         ...PAUSED,
         activityState: 'active',
@@ -159,7 +167,7 @@ test('a paused automation resumes the reviewed revision from its row menu', asyn
 })
 
 test('shows the Enrollment counts, the failed ones under Entered only above zero, and a dash for a Draft', async () => {
-  worker.use(handleSiteAutomationsList({ body: page([WELCOME, NURTURE, PAUSED]) }))
+  worker.use(getSiteAutomationsListMockHandler(page([WELCOME, NURTURE, PAUSED])))
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
@@ -178,9 +186,7 @@ test('shows the Enrollment counts, the failed ones under Entered only above zero
 test("shows Can't send in place of Active, with the reason in the status's details", async () => {
   const held: SiteAutomationResource = { ...WELCOME, holdReason: 'unverified_domain' }
   worker.use(
-    handleSiteAutomationsList({
-      body: page([held, { ...WELCOME, id: testId(9), name: 'Healthy' }]),
-    }),
+    getSiteAutomationsListMockHandler(page([held, { ...WELCOME, id: testId(9), name: 'Healthy' }])),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
@@ -199,9 +205,7 @@ test("shows Can't send in place of Active, with the reason in the status's detai
 test("keeps the unpublished changes as a detail of the Can't send status", async () => {
   const draft = NURTURE.draft
   worker.use(
-    handleSiteAutomationsList({
-      body: page([{ ...WELCOME, draft, holdReason: 'no_integration' }]),
-    }),
+    getSiteAutomationsListMockHandler(page([{ ...WELCOME, draft, holdReason: 'no_integration' }])),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
@@ -217,7 +221,7 @@ test("keeps the unpublished changes as a detail of the Can't send status", async
 test("the Status filter keeps its three states, and a row that can't send stays under Active", async () => {
   const requested: Record<string, string>[] = []
   worker.use(
-    handleSiteAutomationsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       requested.push(Object.fromEntries(new URL(request.url).searchParams))
       return HttpResponse.json(page([{ ...WELCOME, holdReason: 'provider_stopped' }]))
     }),
@@ -240,7 +244,11 @@ test("the Status filter keeps its three states, and a row that can't send stays 
 })
 
 test('shows an error alert when the list fails to load', async () => {
-  worker.use(handleSiteAutomationsList(() => siteRefusal(500)))
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), () =>
+      siteRefusal(500),
+    ),
+  )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
@@ -253,16 +261,19 @@ test('publishing an inactive automation calls the API and refreshes the list', a
   const published: string[] = []
   const listRequests: string[] = []
   worker.use(
-    handleSiteAutomationsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([NURTURE]))
     }),
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteAutomationsGet({ body: NURTURE }),
-    handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.automationId)
-      return HttpResponse.json({ ...NURTURE, activityState: 'active' })
-    }),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    getSiteAutomationsGetMockHandler(NURTURE),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        published.push(params.automationId)
+        return HttpResponse.json({ ...NURTURE, activityState: 'active' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
@@ -280,10 +291,13 @@ test('publishing an inactive automation calls the API and refreshes the list', a
 test('Publish from the row menu names the revision its review was read on, and a refusal is said', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAutomationsList({ body: page([NURTURE]) }),
-    handleSiteAutomationsReview({ body: { ...EMPTY_PUBLICATION_REVIEW, revision: 3 } }),
-    handleSiteAutomationsGet({ body: NURTURE }),
-    handleSiteAutomationsPublish(recording(bodies, revisionChanged)),
+    getSiteAutomationsListMockHandler(page([NURTURE])),
+    getSiteAutomationsReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
+    getSiteAutomationsGetMockHandler(NURTURE),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      recording(bodies, revisionChanged),
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
@@ -300,21 +314,27 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   const published: string[] = []
   const reviewed: string[] = []
   worker.use(
-    handleSiteAutomationsList({ body: page([NURTURE]) }),
-    handleSiteAutomationsReview(({ params }) => {
-      reviewed.push(params.automationId)
-      return HttpResponse.json({
-        publicationDecision: 'publish',
-        revision: 1,
-        authors: [agentConnectionAuthor(null), inAppAuthor('Ada Lovelace')],
-        hosts: [{ host: 'api.shopfront.io', new: true, uses: [HostUse.HTTP] }],
-      })
-    }),
-    handleSiteAutomationsGet({ body: NURTURE }),
-    handleSiteAutomationsPublish(({ params }) => {
-      published.push(params.automationId)
-      return HttpResponse.json({ ...NURTURE, activityState: 'active' })
-    }),
+    getSiteAutomationsListMockHandler(page([NURTURE])),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsReviewUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        reviewed.push(params.automationId)
+        return HttpResponse.json({
+          publicationDecision: 'publish',
+          revision: 1,
+          authors: [agentConnectionAuthor(null), inAppAuthor('Ada Lovelace')],
+          hosts: [{ host: 'api.shopfront.io', new: true, uses: [HostUse.http] }],
+        })
+      },
+    ),
+    getSiteAutomationsGetMockHandler(NURTURE),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        published.push(params.automationId)
+        return HttpResponse.json({ ...NURTURE, activityState: 'active' })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
@@ -387,11 +407,12 @@ test('Publish from the row menu shows the Content checks beside the review', asy
     warnings: [{ stepId: stepId(11), warnings: [missingAlt] }],
   }
   worker.use(
-    handleSiteAutomationsList({ body: page([NURTURE]) }),
-    handleSiteAutomationsReview({
-      body: { ...EMPTY_PUBLICATION_REVIEW, authors: [inAppAuthor('Ada')] },
+    getSiteAutomationsListMockHandler(page([NURTURE])),
+    getSiteAutomationsReviewMockHandler({
+      ...EMPTY_PUBLICATION_REVIEW,
+      authors: [inAppAuthor('Ada')],
     }),
-    handleSiteAutomationsGet({ body: warned }),
+    getSiteAutomationsGetMockHandler(warned),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
@@ -409,15 +430,17 @@ test('Publish from the row menu shows the Content checks beside the review', asy
 
 test('a Publish refused for the missing postal address links to the setting', async () => {
   worker.use(
-    handleSiteAutomationsList({ body: page([NURTURE]) }),
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteAutomationsGet({ body: NURTURE }),
-    handleSiteAutomationsPublish(() =>
-      siteRefusal(409, {
-        fields: {},
-        form: 'the workspace has no postal address',
-        code: 'postal_address_required',
-      }),
+    getSiteAutomationsListMockHandler(page([NURTURE])),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    getSiteAutomationsGetMockHandler(NURTURE),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      () =>
+        siteRefusal(409, {
+          fields: {},
+          form: 'the workspace has no postal address',
+          code: 'postal_address_required',
+        }),
     ),
   )
 
@@ -435,15 +458,17 @@ test('a Publish refused for the missing postal address links to the setting', as
 
 test('a Publish refused for an unverified From links to Domains', async () => {
   worker.use(
-    handleSiteAutomationsList({ body: page([NURTURE]) }),
-    handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
-    handleSiteAutomationsGet({ body: NURTURE }),
-    handleSiteAutomationsPublish(() =>
-      siteRefusal(409, {
-        fields: {},
-        form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
-        code: 'unverified_from',
-      }),
+    getSiteAutomationsListMockHandler(page([NURTURE])),
+    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
+    getSiteAutomationsGetMockHandler(NURTURE),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      () =>
+        siteRefusal(409, {
+          fields: {},
+          form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
+          code: 'unverified_from',
+        }),
     ),
   )
 
@@ -463,22 +488,28 @@ test('deactivating an active automation asks first with the active enrollments i
   const deactivated: string[] = []
   const counted: string[] = []
   worker.use(
-    handleSiteAutomationsList({ body: page([WELCOME]) }),
-    handleSiteEnrollmentsList(({ request, params }) => {
-      counted.push(
-        `${params.automationId} ${new URL(request.url).searchParams.get('progressState')}`,
-      )
-      return HttpResponse.json(page([], 7))
-    }),
-    handleSiteAutomationsDeactivate(({ params }) => {
-      deactivated.push(params.automationId)
-      return HttpResponse.json({
-        ...WELCOME,
-        publicationDecision: 'resume',
-        activityState: 'inactive',
-        ended: 7,
-      })
-    }),
+    getSiteAutomationsListMockHandler(page([WELCOME])),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteEnrollmentsListUrl(':workspaceId', ':automationId'),
+      ({ request, params }) => {
+        counted.push(
+          `${params.automationId} ${new URL(request.url).searchParams.get('progressState')}`,
+        )
+        return HttpResponse.json(page([], 7))
+      },
+    ),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsDeactivateUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        deactivated.push(params.automationId)
+        return HttpResponse.json({
+          ...WELCOME,
+          publicationDecision: 'resume',
+          activityState: 'inactive',
+          ended: 7,
+        })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
@@ -500,7 +531,7 @@ test('deactivating an active automation asks first with the active enrollments i
 })
 
 test('the Archived chip filters the list through the URL, and a second press clears it', async () => {
-  worker.use(handleSiteAutomationsList({ body: page([]) }))
+  worker.use(getSiteAutomationsListMockHandler(page([])))
 
   const { screen, router } = await renderWithRouter(
     <AutomationsListPage />,
@@ -519,16 +550,19 @@ test('the archived filter lists archived automations and restores one', async ()
   const flags: (string | null)[] = []
   const restored: string[] = []
   worker.use(
-    handleSiteAutomationsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
       return HttpResponse.json(
         page([{ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW }]),
       )
     }),
-    handleSiteAutomationsUnarchive(({ params }) => {
-      restored.push(params.automationId)
-      return HttpResponse.json(NURTURE)
-    }),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsUnarchiveUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        restored.push(params.automationId)
+        return HttpResponse.json(NURTURE)
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, ARCHIVED_ROUTE)
@@ -548,14 +582,17 @@ test('archiving an automation calls archive and refreshes the list', async () =>
   const archived: string[] = []
   const listRequests: string[] = []
   worker.use(
-    handleSiteAutomationsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
       return HttpResponse.json(page([NURTURE]))
     }),
-    handleSiteAutomationsArchive(({ params }) => {
-      archived.push(params.automationId)
-      return HttpResponse.json({ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW })
-    }),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsArchiveUrl(':workspaceId', ':automationId'),
+      ({ params }) => {
+        archived.push(params.automationId)
+        return HttpResponse.json({ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW })
+      },
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
@@ -569,12 +606,14 @@ test('archiving an automation calls archive and refreshes the list', async () =>
 
 test('an automation with active enrollments is not archived and their count is shown', async () => {
   worker.use(
-    handleSiteAutomationsList({ body: page([WELCOME]) }),
-    handleSiteAutomationsArchive(() =>
-      siteRefusal(409, {
-        fields: {},
-        usedBy: [{ kind: 'enrollment', id: testId(1), name: 'Welcome flow', count: 3 }],
-      }),
+    getSiteAutomationsListMockHandler(page([WELCOME])),
+    http.post<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationsArchiveUrl(':workspaceId', ':automationId'),
+      () =>
+        siteRefusal(409, {
+          fields: {},
+          usedBy: [{ kind: 'enrollment', id: testId(1), name: 'Welcome flow', count: 3 }],
+        }),
     ),
   )
 
@@ -588,7 +627,7 @@ test('an automation with active enrollments is not archived and their count is s
 test('the list asks the API with the search, the state and the order in the URL', async () => {
   const requested: Record<string, string>[] = []
   worker.use(
-    handleSiteAutomationsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       requested.push(Object.fromEntries(new URL(request.url).searchParams))
       return HttpResponse.json(page([WELCOME]))
     }),
@@ -623,7 +662,7 @@ test('the list asks the API with the search, the state and the order in the URL'
 test('the Updated column shows the last change, and the plain URL asks for that order', async () => {
   const requested: Record<string, string>[] = []
   worker.use(
-    handleSiteAutomationsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       requested.push(Object.fromEntries(new URL(request.url).searchParams))
       return HttpResponse.json(page([{ ...WELCOME, updatedAt: '2026-01-02T03:04:05Z' }]))
     }),
@@ -642,7 +681,7 @@ test('the Updated column shows the last change, and the plain URL asks for that 
 test('the creation order, kept in the URL, is asked for as it is', async () => {
   const requested: Record<string, string>[] = []
   worker.use(
-    handleSiteAutomationsList(({ request }) => {
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       requested.push(Object.fromEntries(new URL(request.url).searchParams))
       return HttpResponse.json(page([WELCOME]))
     }),
@@ -659,7 +698,7 @@ test('the creation order, kept in the URL, is asked for as it is', async () => {
 })
 
 test('typing a name and picking states put them in the URL search and keep the order', async () => {
-  worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
+  worker.use(getSiteAutomationsListMockHandler(page([WELCOME])))
 
   const { screen, router } = await renderWithRouter(
     <AutomationsListPage />,
@@ -679,7 +718,7 @@ test('typing a name and picking states put them in the URL search and keep the o
 })
 
 test('a search that matches nothing offers to clear it and keeps the order, not to create an automation', async () => {
-  worker.use(handleSiteAutomationsList({ body: page([]) }))
+  worker.use(getSiteAutomationsListMockHandler(page([])))
 
   const { screen, router } = await renderWithRouter(
     <AutomationsListPage />,
@@ -693,7 +732,7 @@ test('a search that matches nothing offers to clear it and keeps the order, not 
 })
 
 test('a sortable header orders the list; the default order is the plain URL', async () => {
-  worker.use(handleSiteAutomationsList({ body: page([WELCOME]) }))
+  worker.use(getSiteAutomationsListMockHandler(page([WELCOME])))
 
   const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
@@ -731,12 +770,15 @@ test('the Archived chip keeps the kept rows until the archived list is in', asyn
   ])
   worker.use(
     ...appShell(),
-    handleSiteAutomationsList(async ({ request }) => {
-      requests.push(requestTarget(request))
-      const { list, ready } = answerOf(views, new URL(request.url).searchParams.get('archived'))
-      await ready()
-      return HttpResponse.json(list)
-    }),
+    http.get<{ workspaceId: string }>(
+      getSiteAutomationsListUrl(':workspaceId'),
+      async ({ request }) => {
+        requests.push(requestTarget(request))
+        const { list, ready } = answerOf(views, new URL(request.url).searchParams.get('archived'))
+        await ready()
+        return HttpResponse.json(list)
+      },
+    ),
   )
   await renderApp('/workspaces/101/automations')
   const current = browserPage.getByRole('row', { name: /Welcome flow/ })
@@ -804,10 +846,10 @@ const PAST_BUYERS: SiteSegmentResource = {
 
 test('the Trigger cell names its kind: System and customer Events, dates and Segment entry', async () => {
   worker.use(
-    handleSiteCustomFieldsList({ body: page([RENEWAL]) }),
-    handleSiteSegmentsList({ body: page([PAST_BUYERS]) }),
-    handleSiteAutomationsList({
-      body: page([
+    getSiteCustomFieldsListMockHandler(page([RENEWAL])),
+    getSiteSegmentsListMockHandler(page([PAST_BUYERS])),
+    getSiteAutomationsListMockHandler(
+      page([
         withTrigger(11, 'System flow', eventTrigger('contact.created')),
         withTrigger(12, 'Own flow', eventTrigger('lesson_completed')),
         withTrigger(13, 'Renewal flow', {
@@ -835,7 +877,7 @@ test('the Trigger cell names its kind: System and customer Events, dates and Seg
           cooldownHours: 1,
         }),
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)

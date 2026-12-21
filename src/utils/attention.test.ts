@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { expect, test } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 
-import type { SiteAttentionItem } from '../generated/site/types.gen.ts'
+import type { SiteAttentionItem } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { attentionItem, testId } from '../test/payloads.ts'
 import { makeQueryClient } from '../test/renderWithProviders.tsx'

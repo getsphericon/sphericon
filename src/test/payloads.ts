@@ -1,3 +1,4 @@
+import { ProviderSetupStep } from '../generated/site-orval/models.ts'
 import type {
   Author,
   IntegrationChannel,
@@ -39,10 +40,9 @@ import type {
   SiteRuleAction,
   SiteRuleResource,
   SiteWorkspaceResource,
-} from '../generated/site/types.gen.ts'
-import { ProviderSetupStep } from '../generated/site/types.gen.ts'
-import { StaffPermission } from '../generated/staff/types.gen.ts'
-import type { StaffLicense, StaffMeResource } from '../generated/staff/types.gen.ts'
+} from '../generated/site-orval/models.ts'
+import { StaffPermission } from '../generated/staff-orval/models.ts'
+import type { StaffLicense, StaffMeResource } from '../generated/staff-orval/models.ts'
 import { automationStartSelection } from '../pages/automations/eventSelection.ts'
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.

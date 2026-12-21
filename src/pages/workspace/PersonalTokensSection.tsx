@@ -13,20 +13,20 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  sitePersonalTokensCreateMutation,
-  sitePersonalTokensDeleteMutation,
-  sitePersonalTokensGrantableScopesOptions,
-  sitePersonalTokensListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { SiteCreatePersonalTokenInput as zSiteCreatePersonalTokenInput } from '../../generated/site-orval/forms.ts'
 import type {
   SiteCreatePersonalTokenInput,
   SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreatePersonalTokenInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSitePersonalTokensListQueryOptions,
+  getSitePersonalTokensGrantableScopesQueryOptions,
+  useSitePersonalTokensCreate,
+  useSitePersonalTokensDelete,
+} from '../../generated/site-orval/site-personal-tokens/site-personal-tokens.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePickerField } from './ScopePicker.tsx'
 
@@ -43,7 +43,7 @@ function PersonalTokensTable({
 }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
-  const listOptions = sitePersonalTokensListOptions({ path: { workspaceId } })
+  const listOptions = getSitePersonalTokensListQueryOptions(workspaceId)
   const records = useSuspenseQuery(listOptions).data
 
   return (
@@ -117,8 +117,10 @@ function PersonalTokenCreate({
   workspaceId: string
   onCreated: (secret: string) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const grantable = useQuery(sitePersonalTokensGrantableScopesOptions({ path: { workspaceId } }))
+  const grantable = useQuery(getSitePersonalTokensGrantableScopesQueryOptions(workspaceId))
   const form = useAppForm({
     defaultValues: blankPersonalToken,
     validators: {
@@ -127,15 +129,20 @@ function PersonalTokenCreate({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: sitePersonalTokensCreateMutation(),
-    errorTitle: t(($) => $.settings.personalTokens.createError),
-    form,
-    onDone: (data) => onCreated(data.token),
+  const mutation = useSitePersonalTokensCreate({
+    mutation: {
+      onSuccess: (data) => onCreated(data.token),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.personalTokens.createError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SiteCreatePersonalTokenInput) {
-    await mutation.mutateAsync({ path: { workspaceId }, body })
+    await mutation.mutateAsync({ workspaceId, data: body })
   }
 
   return (
@@ -192,6 +199,8 @@ function PersonalTokenCreate({
 // members:manage, which the server decides) and mints one of the caller's own (ADR 0061). Under its
 // header a line says whose a Personal token is and when it ends (ADR 0220).
 export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const workspaceId = workspace.id
   const [newSecret, setNewSecret] = useState<string | null>(null)
@@ -201,13 +210,20 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
     setNewSecret(null)
   }
 
+  const revokeMutation = useSitePersonalTokensDelete({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.personalTokens.revokeError),
+        ),
+    },
+  })
   const revoke = useDeleteResource({
-    mutation: sitePersonalTokensDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, personalTokenId: id }),
-    errorTitle: t(($) => $.settings.personalTokens.revokeError),
     title: t(($) => $.settings.personalTokens.revokeConfirmTitle),
     consequence: t(($) => $.settings.personalTokens.revokeConfirmDescription),
     confirmLabel: t(($) => $.settings.personalTokens.revoke),
+    remove: (id) => revokeMutation.mutate({ workspaceId, personalTokenId: id }),
   })
   const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 

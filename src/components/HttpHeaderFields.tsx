@@ -3,7 +3,7 @@ import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import type { HttpStep } from '../generated/site/types.gen.ts'
+import type { HttpStep } from '../generated/site-orval/models.ts'
 
 const noHeaders: Pick<HttpStep, 'headers'> = { headers: [] }
 

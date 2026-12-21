@@ -10,10 +10,9 @@ import {
   UnstyledButton,
 } from '@mantine/core'
 import { IconAlertTriangle, IconDatabaseImport, IconRefresh } from '@tabler/icons-react'
-import { useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteSchemaApplyMigrationsMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteSchemaApplyMigrations } from '../generated/site-orval/site-schema/site-schema.ts'
 import {
   getApiErrorMessage,
   getProblemDebug,
@@ -37,10 +36,11 @@ interface AppErrorPageProps {
 // database is behind (migrations_pending, ADR 0033) gets a button that runs the migrations.
 export function AppErrorPage({ error }: AppErrorPageProps) {
   const { t } = useTranslation()
-  const migrate = useMutation({
-    ...siteSchemaApplyMigrationsMutation(),
-    onSuccess: () => {
-      globalThis.location.reload()
+  const migrate = useSiteSchemaApplyMigrations({
+    mutation: {
+      onSuccess: () => {
+        globalThis.location.reload()
+      },
     },
   })
   const pending = isMigrationsPendingError(error)
@@ -83,7 +83,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
             leftSection={<IconDatabaseImport size={16} />}
             loading={migrate.isPending}
             onClick={() => {
-              migrate.mutate({})
+              migrate.mutate()
             }}
           >
             {t(($) => $.appError.migrate)}

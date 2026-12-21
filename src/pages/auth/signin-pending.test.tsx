@@ -1,13 +1,20 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
+import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
+import { SignupItemKind } from '../../generated/site-orval/models.ts'
+import type {
+  SiteSigninPendingSubmitInput,
+  SiteSigninPendingDeclineInput,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAuthPendingSignUpGetMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
 import {
-  handleSiteAuthPendingSignUpGet,
-  handleSiteAuthPendingSignUpDecline,
-  handleSiteAuthPendingSignUpAccept,
-  handleSiteLegalDocumentsSignUpItemsList,
-} from '../../generated/site/msw.gen.ts'
-import { SignupItemKind } from '../../generated/site/types.gen.ts'
+  getSiteAuthPendingSignUpAcceptUrl,
+  getSiteAuthPendingSignUpGetUrl,
+  getSiteAuthPendingSignUpDeclineUrl,
+} from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
+import { getSiteLegalDocumentsSignUpItemsListUrl } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -25,24 +32,26 @@ const SIGNUP_ITEMS = [
   {
     key: 'terms',
     title: 'Terms of service',
-    kind: SignupItemKind.REQUIRED_ACCEPTANCE,
+    kind: SignupItemKind.required_acceptance,
     version: '2026-02',
   },
-  { key: 'news', title: 'News from us', kind: SignupItemKind.OPTIONAL_CONSENT, version: '2026-01' },
+  { key: 'news', title: 'News from us', kind: SignupItemKind.optional_consent, version: '2026-01' },
   {
     key: 'data-notice',
     title: 'How we use your data',
-    kind: SignupItemKind.NOTICE,
+    kind: SignupItemKind.notice,
     version: '2026-01',
   },
 ]
 
 function pendingSignup() {
   worker.use(
-    handleSiteAuthPendingSignUpGet({
-      body: { provider: 'Google', email: 'nina@gmail.com', name: 'Nina' },
+    getSiteAuthPendingSignUpGetMockHandler({
+      provider: 'Google',
+      email: 'nina@gmail.com',
+      name: 'Nina',
     }),
-    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
+    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
   )
 }
 
@@ -50,10 +59,13 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   pendingSignup()
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthPendingSignUpAccept(async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.post<PathParams, SiteSigninPendingSubmitInput>(
+      getSiteAuthPendingSignUpAcceptUrl(),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
@@ -87,12 +99,12 @@ test('the Sign-up items are read while the pending sign-up is', async () => {
   const reads: string[] = []
   const held = Promise.withResolvers<undefined>()
   worker.use(
-    handleSiteAuthPendingSignUpGet(async () => {
+    http.get(getSiteAuthPendingSignUpGetUrl(), async () => {
       reads.push('pending')
       await held.promise
       return HttpResponse.json({ provider: 'Google', email: 'nina@gmail.com', name: 'Nina' })
     }),
-    handleSiteLegalDocumentsSignUpItemsList(() => {
+    http.get(getSiteLegalDocumentsSignUpItemsListUrl(), () => {
       reads.push('items')
       return HttpResponse.json({ items: SIGNUP_ITEMS })
     }),
@@ -107,7 +119,7 @@ test('the Sign-up items are read while the pending sign-up is', async () => {
 test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
   pendingSignup()
   worker.use(
-    handleSiteAuthPendingSignUpAccept(() =>
+    http.post<PathParams, SiteSigninPendingSubmitInput>(getSiteAuthPendingSignUpAcceptUrl(), () =>
       siteRefusal(400, {
         fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
       }),
@@ -132,10 +144,13 @@ test('declining sends the reference and goes back to sign up', async () => {
   pendingSignup()
   const bodies: unknown[] = []
   worker.use(
-    handleSiteAuthPendingSignUpDecline(async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.post<PathParams, SiteSigninPendingDeclineInput>(
+      getSiteAuthPendingSignUpDeclineUrl(),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
@@ -149,10 +164,10 @@ test('declining sends the reference and goes back to sign up', async () => {
 
 test('an expired sign-up says so and offers to start again', async () => {
   worker.use(
-    handleSiteAuthPendingSignUpGet(() =>
+    http.get(getSiteAuthPendingSignUpGetUrl(), () =>
       siteRefusal(400, { fields: {}, form: 'this sign-up has expired', code: 'invalid_reference' }),
     ),
-    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
+    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
   )
   const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
@@ -168,7 +183,7 @@ test('an expired sign-up says so and offers to start again', async () => {
 test('a sign-up that expired before the answers came says so in place of the page', async () => {
   pendingSignup()
   worker.use(
-    handleSiteAuthPendingSignUpAccept(() =>
+    http.post<PathParams, SiteSigninPendingSubmitInput>(getSiteAuthPendingSignUpAcceptUrl(), () =>
       siteRefusal(400, { fields: {}, form: 'this sign-up has expired', code: 'invalid_reference' }),
     ),
   )

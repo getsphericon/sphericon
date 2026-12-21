@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DeleteWorkspaceControl } from '../../../components/DeleteWorkspaceControl.tsx'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import { Route as indexRoute } from '../../../routes/index.tsx'
 import { can } from '../../../utils/permissions.ts'
 

@@ -6,7 +6,7 @@ import type {
   EntityId,
   OptOutMessage,
   SendingSource,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 

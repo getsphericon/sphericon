@@ -12,25 +12,25 @@ import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { submitForm } from '../forms/submitForm.ts'
 import { useAppForm } from '../forms/useAppForm.ts'
-import {
-  staffInstanceClearActivityDestinationMutation,
-  staffInstanceGetActivityDestinationOptions,
-  staffInstanceListActivityWorkspacesOptions,
-  staffInstanceSetActivityDestinationMutation,
-} from '../generated/staff/@tanstack/react-query.gen.ts'
+import { StaffActivityDestinationInput as zStaffActivityDestinationInput } from '../generated/staff-orval/forms.ts'
 import type {
   StaffActivityDestinationInput,
   StaffActivityWorkspace,
-} from '../generated/staff/types.gen.ts'
-import { zStaffActivityDestinationInput } from '../generated/staff/zod.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+} from '../generated/staff-orval/models.ts'
+import {
+  getStaffInstanceListActivityWorkspacesQueryOptions,
+  getStaffInstanceGetActivityDestinationQueryOptions,
+  useStaffInstanceSetActivityDestination,
+  useStaffInstanceClearActivityDestination,
+} from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useStaffTOTPRetry } from './useStaffTOTPRetry.tsx'
 
 function useActivityWorkspaceSearch(search: string, opened: boolean) {
   const [term] = useDebouncedValue(search, 250)
   const ready = Boolean(search) && search === term
   const query = useQuery({
-    ...staffInstanceListActivityWorkspacesOptions({ query: { search: term } }),
+    ...getStaffInstanceListActivityWorkspacesQueryOptions({ search: term }),
     enabled: opened && ready,
   })
 
@@ -42,8 +42,12 @@ function useActivityWorkspaceSearch(search: string, opened: boolean) {
 }
 
 export function ActivityDestinationCard() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const { workspace: current } = useSuspenseQuery(staffInstanceGetActivityDestinationOptions()).data
+  const { workspace: current } = useSuspenseQuery(
+    getStaffInstanceGetActivityDestinationQueryOptions(),
+  ).data
   const [selected, setSelected] = useState<StaffActivityWorkspace | undefined>(current)
   const [search, setSearch] = useState('')
   const [opened, setOpened] = useState(false)
@@ -63,28 +67,45 @@ export function ActivityDestinationCard() {
   const workspaceId = useSelector(form.store, (state) => state.values.workspaceId)
   const dirty = useSelector(form.store, (state) => state.isDirty)
   const totp = useStaffTOTPRetry()
-  const save = useResourceMutation({
-    mutation: staffInstanceSetActivityDestinationMutation(),
-    successMessage: t(($) => $.console.instance.activity.saved),
-    errorTitle: t(($) => $.console.instance.activity.error),
-    form,
-    handleError: (error) => totp.handleError(error, () => void submitForm(form)),
-    onDone: (_, { body }) => form.reset(body),
+  const save = useStaffInstanceSetActivityDestination({
+    mutation: {
+      onSuccess: (_, { data }) => {
+        actionFeedback.success(t(($) => $.console.instance.activity.saved))
+        form.reset(data)
+      },
+      onError: (error) => {
+        if (!totp.handleError(error, () => void submitForm(form))) {
+          actionFeedback.error(
+            error,
+            t(($) => $.console.instance.activity.error),
+            form,
+          )
+        }
+      },
+    },
   })
-  const clear = useResourceMutation({
-    mutation: staffInstanceClearActivityDestinationMutation(),
-    successMessage: t(($) => $.console.instance.activity.cleared),
-    errorTitle: t(($) => $.console.instance.activity.error),
-    handleError: (error, variables) => totp.handleError(error, () => clear.mutate(variables)),
-    onDone: () => {
-      form.reset({ workspaceId: '' })
-      setSelected(undefined)
-      setSearch('')
+  const clear = useStaffInstanceClearActivityDestination({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.console.instance.activity.cleared))
+
+        form.reset({ workspaceId: '' })
+        setSelected(undefined)
+        setSearch('')
+      },
+      onError: (error, variables) => {
+        if (!totp.handleError(error, () => clear.mutate(variables))) {
+          actionFeedback.error(
+            error,
+            t(($) => $.console.instance.activity.error),
+          )
+        }
+      },
     },
   })
 
   async function submit(body: StaffActivityDestinationInput) {
-    await save.mutateAsync({ body })
+    await save.mutateAsync({ data: body })
   }
 
   // Seed the field with the current selection while closed. Select retains its label
@@ -148,7 +169,7 @@ export function ActivityDestinationCard() {
               {t(($) => $.console.instance.activity.save)}
             </Button>
             {current ? (
-              <Button variant="default" loading={clear.isPending} onClick={() => clear.mutate({})}>
+              <Button variant="default" loading={clear.isPending} onClick={() => clear.mutate()}>
                 {t(($) => $.console.instance.activity.clear)}
               </Button>
             ) : null}

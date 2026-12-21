@@ -18,21 +18,22 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { SiteAutomationState as zSiteAutomationState } from '../../generated/site-orval/forms.ts'
+import { SiteAutomationsSort } from '../../generated/site-orval/models.ts'
+import type { SiteAutomationResource, SortDirection } from '../../generated/site-orval/models.ts'
 import {
-  siteAutomationsPublishMutation,
-  siteAutomationsArchiveMutation,
-  siteAutomationsUnarchiveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
-import type { SiteAutomationResource, SortDirection } from '../../generated/site/types.gen.ts'
-import { zSiteAutomationState } from '../../generated/site/zod.gen.ts'
+  useSiteAutomationsPublish,
+  useSiteAutomationsArchive,
+  useSiteAutomationsUnarchive,
+  getSiteAutomationsListQueryOptions,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { automationsListQuery } from '../../utils/listQueries.ts'
+import { automationsListParams } from '../../utils/listParams.ts'
 import { offersPublication, publicationLabel } from '../../utils/publicationDecision.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 import { AutomationCreateModal } from './create.tsx'
@@ -44,19 +45,28 @@ import { usePublishReview } from './usePublishReview.tsx'
 // The direction a column sorts in until the person turns it: by name A to Z, by the last change
 // the newest first.
 const defaultDirection = (column: SiteAutomationsSort) =>
-  column === SiteAutomationsSort.NAME ? 'asc' : 'desc'
+  column === SiteAutomationsSort.name ? 'asc' : 'desc'
 
 export function AutomationsListPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
   const { workspaceId } = automationsRoute.useParams()
 
-  const publishMutation = useResourceMutation({
-    mutation: siteAutomationsPublishMutation(),
-    successMessage: t(($) => $.notifications.automationPublished),
-    errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
-    // A Publish refused for the missing postal address or an unverified From links to the setting.
-    handleError: usePublishRefusal(workspaceId),
+  const handlePublishRefusal = usePublishRefusal(workspaceId)
+  const publishMutation = useSiteAutomationsPublish({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationPublished)),
+      onError: (error) => {
+        if (!handlePublishRefusal(error)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.alerts.automationStatusErrorTitle),
+          )
+        }
+      },
+    },
   })
 
   // Publish from a row asks first with the review of the draft (ADR 0132) and the lint's warnings
@@ -65,16 +75,26 @@ export function AutomationsListPage() {
 
   const deactivation = useDeactivateAutomation(workspaceId)
 
-  const archiveMutation = useResourceMutation({
-    mutation: siteAutomationsArchiveMutation(),
-    successMessage: t(($) => $.notifications.automationArchived),
-    errorTitle: t(($) => $.alerts.automationArchiveErrorTitle),
+  const archiveMutation = useSiteAutomationsArchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationArchived)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationArchiveErrorTitle),
+        ),
+    },
   })
 
-  const unarchiveMutation = useResourceMutation({
-    mutation: siteAutomationsUnarchiveMutation(),
-    successMessage: t(($) => $.notifications.automationRestored),
-    errorTitle: t(($) => $.alerts.automationRestoreErrorTitle),
+  const unarchiveMutation = useSiteAutomationsUnarchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationRestored)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationRestoreErrorTitle),
+        ),
+    },
   })
 
   const search = automationsRoute.useSearch()
@@ -99,12 +119,12 @@ export function AutomationsListPage() {
   // A column picked anew starts in its own direction; the column already sorted by turns round.
   const changeSort = (nextColumn: string, nextDirection: SortDirection) => {
     const nextSort =
-      nextColumn === SiteAutomationsSort.NAME
-        ? SiteAutomationsSort.NAME
-        : SiteAutomationsSort.UPDATED_AT
+      nextColumn === SiteAutomationsSort.name
+        ? SiteAutomationsSort.name
+        : SiteAutomationsSort.updatedAt
     const turned = nextSort === column ? nextDirection : defaultDirection(nextSort)
     changeSearch({
-      sort: nextSort === SiteAutomationsSort.UPDATED_AT ? undefined : nextSort,
+      sort: nextSort === SiteAutomationsSort.updatedAt ? undefined : nextSort,
       direction: turned === defaultDirection(nextSort) ? undefined : turned,
     })
   }
@@ -140,7 +160,12 @@ export function AutomationsListPage() {
           {reportLink}
           <Menu.Item
             leftSection={<IconArchiveOff size={16} />}
-            onClick={() => unarchiveMutation.mutate({ path })}
+            onClick={() =>
+              unarchiveMutation.mutate({
+                workspaceId: path.workspaceId,
+                automationId: path.automationId,
+              })
+            }
           >
             {t(($) => $.actions.unarchive)}
           </Menu.Item>
@@ -163,7 +188,12 @@ export function AutomationsListPage() {
             onClick={() =>
               publishReview.review({
                 automationId: record.id,
-                publish: (revision) => publishMutation.mutate({ path, body: { revision } }),
+                publish: (revision) =>
+                  publishMutation.mutate({
+                    workspaceId: path.workspaceId,
+                    automationId: path.automationId,
+                    data: { revision },
+                  }),
               })
             }
           >
@@ -180,7 +210,12 @@ export function AutomationsListPage() {
         ) : null}
         <Menu.Item
           leftSection={<IconArchive size={16} />}
-          onClick={() => archiveMutation.mutate({ path })}
+          onClick={() =>
+            archiveMutation.mutate({
+              workspaceId: path.workspaceId,
+              automationId: path.automationId,
+            })
+          }
         >
           {t(($) => $.actions.archive)}
         </Menu.Item>
@@ -194,7 +229,7 @@ export function AutomationsListPage() {
       {publishReview.modal}
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
-        options={automationsListQuery(workspaceId, search)}
+        options={getSiteAutomationsListQueryOptions(workspaceId, automationsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}
@@ -224,7 +259,7 @@ export function AutomationsListPage() {
         rowClick={{ link: automationReport }}
         columns={[
           {
-            accessorKey: SiteAutomationsSort.NAME,
+            accessorKey: SiteAutomationsSort.name,
             header: t(($) => $.automations.nameLabel),
             enableSorting: true,
             cell: ({ row: { original: record } }) => (
@@ -283,7 +318,7 @@ export function AutomationsListPage() {
             },
           },
           {
-            accessorKey: SiteAutomationsSort.UPDATED_AT,
+            accessorKey: SiteAutomationsSort.updatedAt,
             header: t(($) => $.automations.updatedLabel),
             enableSorting: true,
             cell: ({ row: { original: record } }) => <RelativeTime value={record.updatedAt} />,

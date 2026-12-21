@@ -1,5 +1,5 @@
 import { Button, Code, Group, Modal, SimpleGrid, Stack, Switch, Text } from '@mantine/core'
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,23 +13,23 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteSecondFactorConfirmEnrollmentMutation,
-  siteSecondFactorDisableMutation,
-  siteSecondFactorGetStatusOptions,
-  siteSecondFactorRegenerateRecoveryCodesMutation,
-  siteSecondFactorStartEnrollmentMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  SiteSecondFactorConfirmInput as zSiteSecondFactorConfirmInput,
+  SiteSecondFactorDisableInput as zSiteSecondFactorDisableInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   SiteSecondFactorEnrollment,
   SiteSecondFactorStartInput,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
-  zSiteSecondFactorConfirmInput,
-  zSiteSecondFactorDisableInput,
-} from '../../generated/site/zod.gen.ts'
+  getSiteSecondFactorGetStatusQueryOptions,
+  useSiteSecondFactorConfirmEnrollment,
+  useSiteSecondFactorRegenerateRecoveryCodes,
+  useSiteSecondFactorStartEnrollment,
+  useSiteSecondFactorDisable,
+} from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
@@ -67,27 +67,37 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 // Regenerate, and keeps the fresh set in the section's state, not in the modal's forms: a modal
 // closed while its mutation is pending must not lose a set the server never returns again.
 function useRecoveryCodes() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [codes, setCodes] = useState<string[] | null>(null)
   const notify = useNotify()
   // Success belongs to the section. Only the submitting modal knows which fields
   // are still mounted when a refusal arrives.
-  const confirm = useMutation({
-    ...siteSecondFactorConfirmEnrollmentMutation(),
-    onSuccess: (data) => {
-      setCodes(data.codes)
-      notify({
-        outcome: 'success',
-        title: t(($) => $.notifications.successTitle),
-        message: t(($) => $.security.enabledMessage),
-      })
+  const confirm = useSiteSecondFactorConfirmEnrollment({
+    mutation: {
+      onSuccess: (data) => {
+        setCodes(data.codes)
+        notify({
+          outcome: 'success',
+          title: t(($) => $.notifications.successTitle),
+          message: t(($) => $.security.enabledMessage),
+        })
+      },
     },
   })
-  const regenerate = useResourceMutation({
-    mutation: siteSecondFactorRegenerateRecoveryCodesMutation(),
-    errorTitle: t(($) => $.security.regenerateErrorTitle),
-    handleError: (error) => getSiteFieldErrors(error)?.currentPassword !== undefined,
-    onDone: (data) => setCodes(data.codes),
+  const regenerate = useSiteSecondFactorRegenerateRecoveryCodes({
+    mutation: {
+      onSuccess: (data) => setCodes(data.codes),
+      onError: (error) => {
+        if (!(getSiteFieldErrors(error)?.currentPassword !== undefined)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.security.regenerateErrorTitle),
+          )
+        }
+      },
+    },
   })
   return { codes, dismiss: () => setCodes(null), confirm, regenerate }
 }
@@ -127,7 +137,7 @@ function Enrollment({
     // A newer enrollment can confirm before this one settles. TanStack drops
     // per-call callbacks in that case, so handle this attempt's own promise.
     try {
-      await confirm.mutateAsync({ body: { ...proof, code, enrollmentId: enrollment.enrollmentId } })
+      await confirm.mutateAsync({ data: { ...proof, code, enrollmentId: enrollment.enrollmentId } })
     } catch (error) {
       const { fields, unplaced, unplacedMessage } = placeRefusals(form, error)
       if (fields.code) {
@@ -152,7 +162,7 @@ function Enrollment({
   // The section's confirmation may still be pending for an earlier enrollment, which this one's
   // Start replaced: only a confirmation of this one makes the button wait.
   const confirming =
-    confirm.isPending && confirm.variables.body.enrollmentId === enrollment.enrollmentId
+    confirm.isPending && confirm.variables.data.enrollmentId === enrollment.enrollmentId
 
   return (
     <Stack>
@@ -186,6 +196,8 @@ function SetUp({
   confirm: CodeMutations['confirm']
   onCancel: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
@@ -198,15 +210,20 @@ function SetUp({
     enrollment: SiteSecondFactorEnrollment
     proof: Proof
   } | null>(null)
-  const start = useResourceMutation({
-    mutation: siteSecondFactorStartEnrollmentMutation(),
-    errorTitle: t(($) => $.security.startErrorTitle),
-    form,
-    onDone: (data, variables) => setStarted({ enrollment: data, proof: variables.body }),
+  const start = useSiteSecondFactorStartEnrollment({
+    mutation: {
+      onSuccess: (data, variables) => setStarted({ enrollment: data, proof: variables.data }),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.security.startErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: Proof) {
-    await start.mutateAsync({ body })
+    await start.mutateAsync({ data: body })
   }
 
   if (started) {
@@ -252,7 +269,7 @@ function Regenerate({
     defaultValues: { currentPassword: '' },
     validators: {
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, regenerate.mutateAsync({ body: value })),
+        refusedBy(formApi, regenerate.mutateAsync({ data: value })),
     },
   })
 
@@ -275,6 +292,8 @@ function Regenerate({
 
 // Disable turns the Second factor off with the proof and a code.
 function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '' },
@@ -288,15 +307,22 @@ function Disable({ passwordless, onClose }: { passwordless: boolean; onClose: ()
         refusedBy(formApi, save(value)),
     },
   })
-  const disable = useResourceMutation({
-    mutation: siteSecondFactorDisableMutation(),
-    successMessage: t(($) => $.security.disabledMessage),
-    errorTitle: t(($) => $.security.disableErrorTitle),
-    form,
-    onDone: onClose,
+  const disable = useSiteSecondFactorDisable({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.security.disabledMessage))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.security.disableErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(body: typeof form.state.values) {
-    await disable.mutateAsync({ body })
+    await disable.mutateAsync({ data: body })
   }
 
   return (
@@ -329,7 +355,7 @@ type Step = 'enable' | 'disable' | 'regenerate'
 // while its mutation was pending.
 function TwoFactor() {
   const { t } = useTranslation()
-  const status = useSuspenseQuery(siteSecondFactorGetStatusOptions()).data
+  const status = useSuspenseQuery(getSiteSecondFactorGetStatusQueryOptions()).data
   const [step, setStep] = useState<Step | null>(null)
   const { codes, dismiss, confirm, regenerate } = useRecoveryCodes()
   const close = () => setStep(null)

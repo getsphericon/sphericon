@@ -1,11 +1,11 @@
 import { expect, test, vi } from 'vitest'
 
+import { getSiteLiveEventsListMockHandler } from '../../../generated/site-orval/live-events/live-events.msw.ts'
+import { getSiteIdentitySecretGetMockHandler } from '../../../generated/site-orval/site-identity-secret/site-identity-secret.msw.ts'
 import {
-  handleSiteIdentitySecretGet,
-  handleSiteLiveEventsList,
-  handleSiteWorkspacesGetTrackerConsent,
-  handleSiteWorkspacesList,
-} from '../../../generated/site/msw.gen.ts'
+  getSiteWorkspacesListMockHandler,
+  getSiteWorkspacesGetTrackerConsentMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace } from '../../../test/payloads.ts'
@@ -18,11 +18,11 @@ const WEBSITE_ROUTE = routeMount(websiteRoute, { workspaceId: '101' })
 
 test('a manager can install Website tracking and manage identity and consent', async () => {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [workspace({ permissions: ['tokens:manage', 'workspace:update'] })],
-    }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteIdentitySecretGet({ body: {} }),
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['tokens:manage', 'workspace:update'] }),
+    ]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteIdentitySecretGetMockHandler({}),
   )
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
 
@@ -48,8 +48,8 @@ test('a manager can install Website tracking and manage identity and consent', a
 
 test('a manager can switch from direct installation to a Google Tag Manager tag', async () => {
   worker.use(
-    handleSiteWorkspacesList({ body: [workspace()] }),
-    handleSiteLiveEventsList({ body: page([]) }),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteLiveEventsListMockHandler(page([])),
   )
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
 
@@ -73,11 +73,11 @@ test('a manager can switch from direct installation to a Google Tag Manager tag'
 
 test('a restricted Member can check Website activity and read the consent policy', async () => {
   worker.use(
-    handleSiteWorkspacesList({
-      body: [workspace({ role: 'member', permissions: [], requireTrackerConsent: true })],
-    }),
-    handleSiteLiveEventsList({ body: page([]) }),
-    handleSiteWorkspacesGetTrackerConsent({ body: { requireTrackerConsent: true, revision: 1 } }),
+    getSiteWorkspacesListMockHandler([
+      workspace({ role: 'member', permissions: [], requireTrackerConsent: true }),
+    ]),
+    getSiteLiveEventsListMockHandler(page([])),
+    getSiteWorkspacesGetTrackerConsentMockHandler({ requireTrackerConsent: true, revision: 1 }),
   )
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
 

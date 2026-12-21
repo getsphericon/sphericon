@@ -86,7 +86,7 @@ export const submitRefusals = async (_props: any): Promise<Refused> =>
 // the fields placeRefusals names, shown at once and dropped by the next submit that is not
 // refused. A write that fails otherwise (the network, a permission) also fails the submit, with no
 // field to show it, so the form is not left as submitted; the mutation's toast tells it
-// (useResourceMutation). The validator cannot read the submit's meta: a form with several writes
+// (through the mutation’s error callback). The validator cannot read the submit's meta: a form with several writes
 // holds the action it runs in useSubmitActions.
 export async function refusedBy(
   form: AnyFormApi,

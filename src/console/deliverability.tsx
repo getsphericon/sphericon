@@ -2,7 +2,7 @@ import { Card, Group, Table, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { RateCell } from '../components/RateCell.tsx'
-import type { StaffDeliverability, StaffRate } from '../generated/staffee/types.gen.ts'
+import type { StaffDeliverability, StaffRate } from '../generated/staffee-orval/models.ts'
 import { formatNumber, formatPercent } from './format.ts'
 
 // A rate whose percentage is replaced by the floor notice while it is undefined (ADR 0011). A

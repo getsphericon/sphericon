@@ -2,25 +2,33 @@ import { Button, Group, Stack, Text } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { siteWorkspacesLeaveMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
+import { useSiteWorkspacesLeave } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../../routes/index.tsx'
 
 // LeaveWorkspaceSection removes the caller's own Membership (Leaving, ADR 0050). Every Role
 // can leave; the server refuses when the caller is the only Owner and says why.
 export function LeaveWorkspaceSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const confirmLeave = useConfirmation()
 
-  const leaveMutation = useResourceMutation({
-    mutation: siteWorkspacesLeaveMutation(),
-    successMessage: t(($) => $.settings.danger.left),
-    errorTitle: t(($) => $.settings.danger.leaveError),
-    // The index route sends the User to another Workspace, or to the create screen.
-    onDone: async () => navigate({ to: indexRoute.to }),
+  const leaveMutation = useSiteWorkspacesLeave({
+    mutation: {
+      onSuccess: async () => {
+        actionFeedback.success(t(($) => $.settings.danger.left))
+        return navigate({ to: indexRoute.to })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.danger.leaveError),
+        ),
+    },
   })
 
   const onLeave = () =>
@@ -28,7 +36,7 @@ export function LeaveWorkspaceSection({ workspace }: { workspace: SiteWorkspaceR
       title: t(($) => $.settings.danger.leaveConfirmTitle),
       description: t(($) => $.settings.danger.leaveConfirmDescription),
       confirmLabel: t(($) => $.settings.danger.leaveConfirm),
-      onConfirm: () => leaveMutation.mutate({ path: { workspaceId: workspace.id } }),
+      onConfirm: () => leaveMutation.mutate({ workspaceId: workspace.id }),
     })
 
   return (

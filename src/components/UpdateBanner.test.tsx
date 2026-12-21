@@ -1,14 +1,17 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { handleSiteInstanceGetRelease } from '../generated/site/msw.gen.ts'
+import { getSiteInstanceGetReleaseMockHandler } from '../generated/site-orval/site-instance/site-instance.msw.ts'
+import { getSiteInstanceGetReleaseUrl } from '../generated/site-orval/site-instance/site-instance.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { siteRefusal } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
 import { UpdateBanner } from './UpdateBanner.tsx'
 
 test('an owner is told which release is newer', async () => {
-  worker.use(handleSiteInstanceGetRelease(() => HttpResponse.json({ latestRelease: '0.4.0' })))
+  worker.use(
+    http.get(getSiteInstanceGetReleaseUrl(), () => HttpResponse.json({ latestRelease: '0.4.0' })),
+  )
   const { screen } = await renderWithRouter(<UpdateBanner />)
 
   await expect.element(screen.getByText('A new version is available')).toBeInTheDocument()
@@ -16,14 +19,14 @@ test('an owner is told which release is newer', async () => {
 })
 
 test('no banner without a newer release', async () => {
-  worker.use(handleSiteInstanceGetRelease({ body: {} }))
+  worker.use(getSiteInstanceGetReleaseMockHandler({}))
   const { screen } = await renderWithRouter(<UpdateBanner />)
 
   await expect.poll(() => screen.getByText('A new version is available').query()).toBeNull()
 })
 
 test('someone who owns no workspace sees no banner', async () => {
-  worker.use(handleSiteInstanceGetRelease(() => siteRefusal(403)))
+  worker.use(http.get(getSiteInstanceGetReleaseUrl(), () => siteRefusal(403)))
   const { screen } = await renderWithRouter(<UpdateBanner />)
 
   await expect.poll(() => screen.getByText('A new version is available').query()).toBeNull()

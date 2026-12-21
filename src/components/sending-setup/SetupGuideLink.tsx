@@ -2,7 +2,7 @@ import { Anchor } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteConnectionsCatalogOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { catalogEntry } from '../../utils/catalogEntry.ts'
 
 // The guide to a Provider's setup, beside the fields it explains.
@@ -14,7 +14,7 @@ export function SetupGuideLink({
   providerId: string
 }) {
   const { t } = useTranslation()
-  const catalog = useQuery(siteConnectionsCatalogOptions({ path: { workspaceId } }))
+  const catalog = useQuery(getSiteConnectionsCatalogQueryOptions(workspaceId))
   const entry = catalogEntry(catalog.data, providerId)
   const href = entry?.documentationUrl
   return href ? (

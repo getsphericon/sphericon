@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react'
 
-import { SystemEventAction } from '../generated/site/types.gen.ts'
-import type { BroadcastChannel, EntityId } from '../generated/site/types.gen.ts'
+import { SystemEventAction } from '../generated/site-orval/models.ts'
+import type { BroadcastChannel, EntityId } from '../generated/site-orval/models.ts'
 import { Route as activityRoute } from '../routes/workspaces/$workspaceId/activity.tsx'
 import { AnchorLink } from './RouterLink.tsx'
 
 // The Event each Channel records of an unsubscribe.
 const UNSUBSCRIBED = {
-  email: SystemEventAction.EMAIL_UNSUBSCRIBED,
-  sms: SystemEventAction.SMS_UNSUBSCRIBED,
-  telegram: SystemEventAction.TELEGRAM_UNSUBSCRIBED,
+  email: SystemEventAction.emailunsubscribed,
+  sms: SystemEventAction.smsunsubscribed,
+  telegram: SystemEventAction.telegramunsubscribed,
 } as const satisfies Record<BroadcastChannel, SystemEventAction>
 
 // UnsubscribesLink leads from a send's unsubscribe count to the people who unsubscribed: the Activity

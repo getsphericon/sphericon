@@ -345,7 +345,7 @@ export default interface Resources {
         },
         "providerLimitSpent": {
           "detail": "The rest goes out as the limit refills" | "The rest goes out as the limits refill",
-          "title": "{{name}} has sent its daily limit" | "{{count, number}} integrations have sent their daily limits"
+          "title": "{{name}} has sent its daily limit" | "{{count, number}} connections have sent their daily limits"
         },
         "scheduledBroadcastOverSendCap": {
           "detail": "It goes to about {{count, number}} contact and, with what is scheduled before it, is expected to finish by {{finish}}" | "It goes to about {{count, number}} contacts and, with what is scheduled before it, is expected to finish by {{finish}}",

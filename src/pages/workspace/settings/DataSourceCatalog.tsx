@@ -6,11 +6,9 @@ import { useTranslation } from 'react-i18next'
 import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import {
-  siteConnectionsCatalogOptions,
-  siteDataSourcesListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
+import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/backend.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
@@ -82,9 +80,12 @@ export function DataSourceCatalog({
 
 function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const { t } = useTranslation()
-  const path = { workspaceId }
+
   const [{ data: catalog }, { data: summaries }] = useSuspenseQueries({
-    queries: [siteConnectionsCatalogOptions({ path }), siteDataSourcesListOptions({ path })],
+    queries: [
+      getSiteConnectionsCatalogQueryOptions(workspaceId),
+      getSiteDataSourcesListQueryOptions(workspaceId),
+    ],
   })
   const connectedProviders = new Set(summaries.map(({ providerId }) => providerId))
   const groups: Record<'platform' | 'store' | 'guide', SiteProviderCatalogEntry[]> = {

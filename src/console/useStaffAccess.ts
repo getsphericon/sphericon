@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { staffMeGetOptions } from '../generated/staff/@tanstack/react-query.gen.ts'
-import type { StaffPermission } from '../generated/staff/types.gen.ts'
+import type { StaffPermission } from '../generated/staff-orval/models.ts'
+import { getStaffMeGetQueryOptions } from '../generated/staff-orval/staff-member/staff-member.ts'
 
 // The same query guards the console and refreshes its actions when current grants change.
 export function useStaffAccess() {
-  const { data, isError } = useQuery({ ...staffMeGetOptions(), retry: false })
+  const { data, isError } = useQuery({ ...getStaffMeGetQueryOptions(), retry: false })
   return (permission: StaffPermission) =>
     !isError && (data?.permissions.includes(permission) ?? false)
 }

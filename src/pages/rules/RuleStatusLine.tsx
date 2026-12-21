@@ -2,7 +2,7 @@ import { Badge, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
-import type { SiteRuleResource, SiteRuleVersion } from '../../generated/site/types.gen.ts'
+import type { SiteRuleResource, SiteRuleVersion } from '../../generated/site-orval/models.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useRuleActionsText } from './ruleActionText.ts'
 import { RuleStateBadge } from './RuleStateBadge.tsx'

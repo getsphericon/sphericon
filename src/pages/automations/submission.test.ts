@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { AutomationStep, AutomationVersion } from '../../generated/site/types.gen.ts'
+import type { AutomationStep, AutomationVersion } from '../../generated/site-orval/models.ts'
 import { EMPTY_CONDITION, stepId } from '../../test/payloads.ts'
 import { flowOf } from './definition.ts'
 import { automationSubmission } from './submission.ts'

@@ -5,7 +5,7 @@ import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { EmailBlock, MessageStyle } from '../generated/site/types.gen.ts'
+import type { EmailBlock, MessageStyle } from '../generated/site-orval/models.ts'
 import { useUploadImage } from '../hooks/useUploadImage.ts'
 import { withoutSchemeBeforeVariable, channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'

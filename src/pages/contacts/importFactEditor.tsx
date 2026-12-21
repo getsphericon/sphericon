@@ -5,15 +5,15 @@ import { useTranslation } from 'react-i18next'
 
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
+import {
+  ContactImportMappingInput as zContactImportMappingInput,
+  ContactImportRefusal as zContactImportRefusal,
+  ContactImportRefusalChannel as zContactImportRefusalChannel,
+} from '../../generated/site-orval/forms.ts'
 import type {
   ContactImportRefusal,
   ContactImportRefusalChannel,
-} from '../../generated/site/types.gen.ts'
-import {
-  zContactImportMappingInput,
-  zContactImportRefusal,
-  zContactImportRefusalChannel,
-} from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { takesNarrowSource } from '../../utils/optOutChannels.ts'
 import { consentChannels, keepsBroadcasts, timesFacts } from './importFacts.ts'
 import { blankMapping, columnHeading } from './importMapping.ts'

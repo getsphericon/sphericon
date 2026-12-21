@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { siteConnectionsGetOptions } from '../../../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteConnectionsGetQueryOptions } from '../../../../../../../generated/site-orval/site-connections/site-connections.ts'
 import { i18n } from '../../../../../../../i18n.ts'
 import { workspacePageHead } from '../../../../../../../utils/pageHead.ts'
 import { preloadFound } from '../../../../../../../utils/preload.ts'
@@ -12,10 +12,7 @@ export const Route = createFileRoute(
   '/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId',
 )({
   loader: async ({ context: { queryClient }, params: { workspaceId, accountId } }) =>
-    preloadFound(
-      queryClient,
-      siteConnectionsGetOptions({ path: { workspaceId, connectionId: accountId } }),
-    ),
+    preloadFound(queryClient, getSiteConnectionsGetQueryOptions(workspaceId, accountId)),
   head: (context) =>
     workspacePageHead(
       context,

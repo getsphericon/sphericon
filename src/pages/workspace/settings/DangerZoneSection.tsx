@@ -1,7 +1,7 @@
 import { Stack, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import { DeleteWorkspaceSection } from './DeleteWorkspaceSection.tsx'
 import { LeaveWorkspaceSection } from './LeaveWorkspaceSection.tsx'
 

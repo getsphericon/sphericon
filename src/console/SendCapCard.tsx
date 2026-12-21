@@ -1,10 +1,11 @@
 import { Button, Card, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { useMutation } from '@tanstack/react-query'
 import type { UseMutationOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { SendCapForm } from './SendCapForm.tsx'
 import { useChangeNotice } from './useChangeNotice.ts'
 
@@ -89,10 +90,11 @@ export function SendCapCard<
   const ask = useConfirmation()
   const [opened, { open, close }] = useDisclosure(false)
   const notifyCleared = useChangeNotice(copy.removed, copy.unchanged)
-  const clearing = useResourceMutation({
-    mutation: clear,
-    errorTitle: copy.error,
-    onDone: notifyCleared,
+  const feedback = useMutationFeedback()
+  const clearing = useMutation({
+    ...clear,
+    onError: (error) => feedback.error(error, copy.error),
+    onSuccess: notifyCleared,
   })
 
   return (
@@ -159,10 +161,11 @@ function SaveForm<TSave extends Change, TSaveError, TSaveVars, TSaveCtx>({
   onClose: () => void
 }) {
   const notify = useChangeNotice(copy.saved, copy.unchanged)
-  const saving = useResourceMutation({
-    mutation: save,
-    errorTitle: copy.error,
-    onDone: (change) => {
+  const feedback = useMutationFeedback()
+  const saving = useMutation({
+    ...save,
+    onError: (error) => feedback.error(error, copy.error),
+    onSuccess: (change) => {
       notify(change)
       onClose()
     },

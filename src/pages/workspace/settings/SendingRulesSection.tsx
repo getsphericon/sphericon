@@ -23,22 +23,22 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
-  siteWorkspacesGetSendingRulesOptions,
-  siteWorkspacesReplaceSendingRulesMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  FrequencyCapMaxMessages as zFrequencyCapMaxMessages,
+  FrequencyCapPeriodMinutes as zFrequencyCapPeriodMinutes,
+  SiteReplaceSendingRulesInput as zSiteReplaceSendingRulesInput,
+} from '../../../generated/site-orval/forms.ts'
 import type {
   FrequencyCap,
   FrequencyCapChannel,
   SiteSendingWindow,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
 import {
-  zFrequencyCapMaxMessages,
-  zFrequencyCapPeriodMinutes,
-  zSiteReplaceSendingRulesInput,
-} from '../../../generated/site/zod.gen.ts'
+  getSiteWorkspacesGetSendingRulesQueryOptions,
+  useSiteWorkspacesReplaceSendingRules,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { countryName, countryOptions } from '../../../utils/countries.ts'
 import { weekdayName } from '../../../utils/datetime.ts'
@@ -145,9 +145,11 @@ function WindowLine({ window }: { window: SiteSendingWindow }) {
 // as read and its Save. The server checks what they may hold, and a refusal of a field shows under
 // it; a Save it accepts closes the modal.
 function useSendingRulesForm(workspaceId: string, onClose: () => void) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const path = { workspaceId }
-  const { data } = useSuspenseQuery(siteWorkspacesGetSendingRulesOptions({ path }))
+
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetSendingRulesQueryOptions(workspaceId))
   const values: SendingRulesValues = data
   const form = useAppForm({
     defaultValues: values,
@@ -157,16 +159,23 @@ function useSendingRulesForm(workspaceId: string, onClose: () => void) {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesReplaceSendingRulesMutation(),
-    successMessage: t(($) => $.settings.sendingRules.saved),
-    errorTitle: t(($) => $.settings.sendingRules.saveError),
-    form,
-    onDone: onClose,
+  const mutation = useSiteWorkspacesReplaceSendingRules({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.sendingRules.saved))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.sendingRules.saveError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: SendingRulesValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({ workspaceId, data: value })
   }
   return { form, pending: mutation.isPending }
 }
@@ -385,9 +394,7 @@ function SendingWindowsForm({ workspaceId, onClose }: FormProps) {
 // The rules as lines of text: the caps and the windows, each a setting with a pencil of its own.
 function SendingRules({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const { data } = useSuspenseQuery(
-    siteWorkspacesGetSendingRulesOptions({ path: { workspaceId: workspace.id } }),
-  )
+  const { data } = useSuspenseQuery(getSiteWorkspacesGetSendingRulesQueryOptions(workspace.id))
   // Only an Owner or Admin changes them (ADR 0137); every member reads them.
   const canUpdate = can(workspace, 'workspace:update')
   const errorTitle = t(($) => $.settings.sendingRules.loadError)
