@@ -678,6 +678,7 @@ depends = [
 description = "OpenAPI -> TS clients, Channel capabilities for System events, and form paths"
 run = [
   "pnpm exec openapi-ts -f openapi-ts.config.ts",
+  "pnpm exec orval --config orval.config.ts",
   "node mise/scripts/generate-form-paths.ts",
   "node mise/scripts/generate-system-events.ts",
 ]

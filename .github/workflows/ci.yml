@@ -144,6 +144,8 @@ jobs:
               - '!oxfmt.config.ts'
               - '!i18next.config.ts'
               - '!openapi-ts.config.ts'
+              - '!orval.config.ts'
+              - '!orval-tags.ts'
               - '!tsr.config.json'
             frontend:
               - '**'

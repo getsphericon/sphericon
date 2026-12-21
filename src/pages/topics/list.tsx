@@ -10,17 +10,22 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
+import type { SiteTopicResource } from '../../generated/site-orval/models.ts'
 import {
-  siteTopicsArchiveMutation,
-  siteTopicsUnarchiveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteTopicResource } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  getSiteTopicsListQueryOptions,
+  useSiteTopicsArchive,
+  useSiteTopicsUnarchive,
+} from '../../generated/site-orval/site-topics/site-topics.ts'
+import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
+import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
-import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics/index.tsx'
+import {
+  Route as topicsRoute,
+  topicListParams,
+} from '../../routes/workspaces/$workspaceId/topics/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
+import { isSecondFactorRequiredError } from '../../utils/apiErrors.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { topicsListQuery } from '../../utils/listQueries.ts'
 import { TopicModal } from './TopicModal.tsx'
 
 // What a modal over the list is for: a new Topic (no record) or the rename of one.
@@ -35,15 +40,49 @@ export function TopicsListPage() {
   const routeNavigate = topicsRoute.useNavigate()
   const [editing, setEditing] = useState<Editing>(null)
 
-  const archiveTopic = useResourceMutation({
-    mutation: siteTopicsArchiveMutation(),
-    successMessage: t(($) => $.notifications.topicArchived),
-    errorTitle: t(($) => $.alerts.topicArchiveErrorTitle),
+  const notify = useNotify()
+  const apiErrorMessage = useApiErrorMessage()
+  const showError = (title: string, error: unknown) => {
+    if (!isSecondFactorRequiredError(error)) {
+      notify({
+        outcome: 'error',
+        title,
+        message: apiErrorMessage(
+          error,
+          t(($) => $.notifications.errorMessage),
+        ),
+      })
+    }
+  }
+  const archiveTopic = useSiteTopicsArchive({
+    mutation: {
+      onSuccess: () =>
+        notify({
+          outcome: 'success',
+          title: t(($) => $.notifications.successTitle),
+          message: t(($) => $.notifications.topicArchived),
+        }),
+      onError: (error) =>
+        showError(
+          t(($) => $.alerts.topicArchiveErrorTitle),
+          error,
+        ),
+    },
   })
-  const restoreTopic = useResourceMutation({
-    mutation: siteTopicsUnarchiveMutation(),
-    successMessage: t(($) => $.notifications.topicRestored),
-    errorTitle: t(($) => $.alerts.topicRestoreErrorTitle),
+  const restoreTopic = useSiteTopicsUnarchive({
+    mutation: {
+      onSuccess: () =>
+        notify({
+          outcome: 'success',
+          title: t(($) => $.notifications.successTitle),
+          message: t(($) => $.notifications.topicRestored),
+        }),
+      onError: (error) =>
+        showError(
+          t(($) => $.alerts.topicRestoreErrorTitle),
+          error,
+        ),
+    },
   })
   const openCreate = () => setEditing({ record: null })
 
@@ -51,7 +90,7 @@ export function TopicsListPage() {
     <Stack flex={1}>
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
-        options={topicsListQuery(workspaceId, listSearch)}
+        options={getSiteTopicsListQueryOptions(workspaceId, topicListParams(listSearch))}
         search={listSearch}
         loadErrorTitle={t(($) => $.alerts.topicLoadErrorTitle)}
         collection={t(($) => $.nav.topics)}
@@ -158,9 +197,7 @@ export function TopicsListPage() {
                 {record.archivedAt ? (
                   <Menu.Item
                     leftSection={<IconArchiveOff size={16} />}
-                    onClick={() =>
-                      restoreTopic.mutate({ path: { workspaceId, topicId: record.id } })
-                    }
+                    onClick={() => restoreTopic.mutate({ workspaceId, topicId: record.id })}
                   >
                     {t(($) => $.actions.unarchive)}
                   </Menu.Item>
@@ -174,9 +211,7 @@ export function TopicsListPage() {
                     </Menu.Item>
                     <Menu.Item
                       leftSection={<IconArchive size={16} />}
-                      onClick={() =>
-                        archiveTopic.mutate({ path: { workspaceId, topicId: record.id } })
-                      }
+                      onClick={() => archiveTopic.mutate({ workspaceId, topicId: record.id })}
                     >
                       {t(($) => $.actions.archive)}
                     </Menu.Item>

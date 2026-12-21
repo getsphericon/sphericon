@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import type { RequestHandler } from 'msw'
 import { page } from 'vitest/browser'
 
+import { getSiteTopicsListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationReportsGet,
   handleSiteAutomationsGet,
@@ -15,7 +16,6 @@ import {
   handleSiteEventsPropertyKeys,
   handleSiteIntegrationsList,
   handleSiteTemplatesList,
-  handleSiteTopicsList,
   handleSiteWorkspacesList,
 } from '../generated/site/msw.gen.ts'
 import type {
@@ -93,7 +93,7 @@ function emptyReads() {
     handleSiteEnrollmentsList({ body: pageOf([]) }),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
     handleSiteTemplatesList({ body: pageOf([]) }),
-    handleSiteTopicsList({ body: pageOf([]) }),
+    getSiteTopicsListMockHandler(pageOf([])),
   ]
 }
 

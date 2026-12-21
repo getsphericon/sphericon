@@ -1,0 +1,45 @@
+diff --git a/dist/generate-content-mapper-output-kcDqsPYQ.mjs b/dist/generate-content-mapper-output-kcDqsPYQ.mjs
+index 7badda5385d2db2d1da7c647643a526261259980..0f8de7ce801220fe3c33ddbb4e8c0f05cd18cd4e 100644
+--- a/dist/generate-content-mapper-output-kcDqsPYQ.mjs
++++ b/dist/generate-content-mapper-output-kcDqsPYQ.mjs
+@@ -7,7 +7,7 @@ import fs, { readFile } from "node:fs/promises";
+ import { bundle } from "@scalar/json-magic/bundle";
+ import { fetchUrls, parseJson, parseYaml, readFiles } from "@scalar/json-magic/bundle/plugins/node";
+ import { upgrade, validate } from "@scalar/openapi-parser";
+-import yaml from "js-yaml";
++import * as yaml from "js-yaml";
+ import fs$1 from "node:fs";
+ import { styleText } from "node:util";
+ import { createJiti } from "jiti";
+@@ -1466,16 +1466,8 @@ async function bundleAndDereferenceExternalRefs(input, parserOptions, origin, is
+ * document as a literal property and the validator would reject it with
+ * "Property << is not expected to be here" (#4102). Add `merge` back on top of
+ * JSON_SCHEMA to keep both behaviours.
+-*
+-* js-yaml ships this exact type as `types.merge` but does not declare it in
+-* `@types/js-yaml`, so it is redefined here; the loader keys the merge off the
+-* tag name, not the type instance.
+-*/
+-const MERGE_KEY_TYPE = new yaml.Type("tag:yaml.org,2002:merge", {
+-	kind: "scalar",
+-	resolve: (data) => data === "<<" || data === null
+-});
+-const SPEC_YAML_SCHEMA = yaml.JSON_SCHEMA.extend({ implicit: [MERGE_KEY_TYPE] });
++*/
++const SPEC_YAML_SCHEMA = yaml.JSON_SCHEMA.withTags(yaml.mergeTag);
+ /**
+ * Load the top-level spec into an inline object so we can scan it for external
+ * `$ref`s before `bundle()` resolves them. The top-level target is trusted
+diff --git a/dist/options-vuA692Dr.mjs b/dist/options-vuA692Dr.mjs
+index 736ce3e7627f2f08983747121193c209cddb58f5..94b4e91ce0048ff9794e06ef634b9d378a64ad47 100644
+--- a/dist/options-vuA692Dr.mjs
++++ b/dist/options-vuA692Dr.mjs
+@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
+ import path from "node:path";
+ import { FETCH_HTTP_CLIENTS, FormDataArrayHandling, NamingConvention, OutputClient, OutputHttpClient, OutputMockType, OutputMode, PropertySortOrder, RefComponentSuffix, createLogger, dynamicImport, getFileInfo, getSchemaLibrary, getTagKey, isBoolean, isFunction, isNullish, isObject, isString, isUrl, normalizeAngularRuntimeValidation, normalizeRuntimeValidation, operationZodOverrideKeys, pascal, resolveInstalledVersions, upath } from "@orval/core";
+ import { access } from "node:fs/promises";
+-import yaml from "js-yaml";
++import * as yaml from "js-yaml";
+ import fs$1, { existsSync } from "node:fs";
+ import { styleText } from "node:util";
+ import JSON5 from "json5";

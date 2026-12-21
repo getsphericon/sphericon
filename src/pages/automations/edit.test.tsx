@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import type { Locator } from 'vitest/browser'
 
+import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationPathPreviewsPreview,
   handleSiteAutomationsGet,
@@ -17,7 +18,6 @@ import {
   handleSiteTagsList,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
-  handleSiteTopicsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type {
@@ -1053,7 +1053,7 @@ test('Publish tells which topic the automation is in and that it is fixed once i
   }
   const { screen } = await renderEditor(
     { ...WARNED, topicId: promotions.id },
-    handleSiteTopicsList({ body: page([promotions]) }),
+    getSiteTopicsListMockHandler(page([promotions])),
     handleSiteAutomationsReview({ body: EMPTY_PUBLICATION_REVIEW }),
   )
   await screen.getByRole('button', { name: 'Publish' }).click()

@@ -16,7 +16,6 @@ import {
   siteSuppressionsListOptions,
   siteTagsListOptions,
   siteTemplatesListOptions,
-  siteTopicsListOptions,
   siteTransactionalEmailsListOptions,
   siteWebhooksListOptions,
 } from '../generated/site/@tanstack/react-query.gen.ts'
@@ -203,16 +202,6 @@ export const rulesListQuery = (
 
 export const segmentsListQuery = (workspaceId: string, search: Archivable & TextSearch) =>
   siteSegmentsListOptions({
-    path: { workspaceId },
-    query: {
-      ...paging(search),
-      ...searched(search),
-      ...(search.archived && { archived: true }),
-    },
-  })
-
-export const topicsListQuery = (workspaceId: string, search: Archivable & TextSearch) =>
-  siteTopicsListOptions({
     path: { workspaceId },
     query: {
       ...paging(search),

@@ -1,6 +1,8 @@
 import { defineConfig } from '@hey-api/openapi-ts'
 import type { UserConfig } from '@hey-api/openapi-ts'
 
+import { orvalSiteTags } from './orval-tags.ts'
+
 // The generated TS types declare optional props as `field?: T` and tsconfig enables
 // exactOptionalPropertyTypes. Zod's `.optional()` / `.nullish()` output `field?: T | undefined`,
 // so a parsed value would not be assignable to the SDK body type. zod 4 has `.exactOptional()`
@@ -48,7 +50,11 @@ const binaryBodies = (spec: object): void => {
 const surface = (name: 'site' | 'staff' | 'staffee'): UserConfig => ({
   input: `./openapi/${name}.openapi.json`,
   output: { header, module: { extension: '.ts' }, path: `./src/generated/${name}` },
-  parser: { patch: { input: binaryBodies } },
+  parser: {
+    patch: { input: binaryBodies },
+    // Some reusable Site schemas are used by forms and routes outside operation responses.
+    ...(name === 'site' && { filters: { orphans: true, tags: { exclude: orvalSiteTags } } }),
+  },
   plugins: [
     {
       enums: 'javascript',

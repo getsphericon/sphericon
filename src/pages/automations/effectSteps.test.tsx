@@ -2,6 +2,8 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import type { SiteTopicResource } from '../../generated/site-orval/models.ts'
+import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationEnrollmentTargetsGet,
   handleSiteAutomationEnrollmentTargetsList,
@@ -9,14 +11,12 @@ import {
   handleSiteAutomationsUpdate,
   handleSiteCustomFieldsList,
   handleSiteMembershipsList,
-  handleSiteTopicsList,
 } from '../../generated/site/msw.gen.ts'
 import type {
   AutomationStep,
   SavedEnrollmentTarget,
   SiteAutomationResource,
   SiteCustomFieldResource,
-  SiteTopicResource,
 } from '../../generated/site/types.gen.ts'
 import { answerOf } from '../../test/answers.ts'
 import {
@@ -104,11 +104,9 @@ const PROMOTIONS: SiteTopicResource = {
 }
 
 // The lists serve the kept rows, and with `archived=true` the archived ones, as the API does.
-function listing(kept: object[], archived: object[] = []) {
+function listing<T>(kept: T[], archived: T[] = []) {
   return ({ request }: { request: Request }) =>
-    HttpResponse.json(
-      pageOf(new URL(request.url).searchParams.get('archived') === 'true' ? archived : kept),
-    )
+    pageOf(new URL(request.url).searchParams.get('archived') === 'true' ? archived : kept)
 }
 
 async function editing(steps: AutomationStep[] = [TAG]) {
@@ -116,14 +114,14 @@ async function editing(steps: AutomationStep[] = [TAG]) {
     draftAutomation(steps),
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList(listing([THIS, NURTURE, BIRTHDAY])),
+    handleSiteAutomationsList({ body: pageOf([THIS, NURTURE, BIRTHDAY]) }),
     handleSiteAutomationEnrollmentTargetsList({
       body: pageOf([{ id: NURTURE.id, name: NURTURE.name }]),
     }),
     handleSiteAutomationEnrollmentTargetsGet({
       body: { id: NURTURE.id, name: NURTURE.name, unavailableReason: null },
     }),
-    handleSiteTopicsList(listing([PROMOTIONS])),
+    getSiteTopicsListMockHandler(pageOf([PROMOTIONS])),
   )
 }
 
@@ -601,8 +599,8 @@ test('a stored Record opt-out of an archived Topic shows its name', async () => 
     draftAutomation([stored]),
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList(listing([THIS])),
-    handleSiteTopicsList(
+    handleSiteAutomationsList({ body: pageOf([THIS]) }),
+    getSiteTopicsListMockHandler(
       listing(
         [PROMOTIONS],
         [
@@ -635,13 +633,15 @@ test('a stored Record opt-out of an archived Automation shows its name', async (
     draftAutomation([stored]),
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList(
-      listing(
-        [THIS, NURTURE],
-        [liveAutomation({ id: testId(9), name: 'Old flow', archivedAt: TIMESTAMPS.createdAt })],
+    handleSiteAutomationsList((info) =>
+      HttpResponse.json(
+        listing(
+          [THIS, NURTURE],
+          [liveAutomation({ id: testId(9), name: 'Old flow', archivedAt: TIMESTAMPS.createdAt })],
+        )(info),
       ),
     ),
-    handleSiteTopicsList(listing([PROMOTIONS])),
+    getSiteTopicsListMockHandler(pageOf([PROMOTIONS])),
   )
 
   await nodeButton(screen, 'Record opt-out').click()

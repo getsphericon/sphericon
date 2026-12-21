@@ -1,24 +1,28 @@
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import {
-  handleSiteTopicsArchive,
-  handleSiteTopicsCreate,
-  handleSiteTopicsList,
-  handleSiteTopicsUnarchive,
-  handleSiteTopicsUpdate,
-} from '../../generated/site/msw.gen.ts'
+  getSiteTopicsArchiveMockHandler,
+  getSiteTopicsCreateMockHandler,
+  getSiteTopicsListMockHandler,
+  getSiteTopicsUnarchiveMockHandler,
+  getSiteTopicsUpdateMockHandler,
+} from '../../generated/site-orval/site-topics/site-topics.msw.ts'
+import {
+  getSiteTopicsCreateUrl,
+  getSiteTopicsUnarchiveUrl,
+} from '../../generated/site-orval/site-topics/site-topics.ts'
 import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { TopicsListPage } from './list.tsx'
 
-const LIST_ROUTE = routeMount(topicsRoute, { workspaceId: '101' })
+const WORKSPACE_ID = '101'
+const LIST_ROUTE = routeMount(topicsRoute, { workspaceId: WORKSPACE_ID })
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const PROMOTIONS = {
@@ -41,7 +45,7 @@ const UPDATES = {
 }
 
 test('lists the workspace topics', async () => {
-  worker.use(handleSiteTopicsList({ body: page([PROMOTIONS, UPDATES]) }))
+  worker.use(getSiteTopicsListMockHandler(page([PROMOTIONS, UPDATES])))
 
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
 
@@ -52,7 +56,7 @@ test('lists the workspace topics', async () => {
 })
 
 test('the empty state says what a topic is for and that none is needed to send', async () => {
-  worker.use(handleSiteTopicsList({ body: page([]) }))
+  worker.use(getSiteTopicsListMockHandler(page([])))
 
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
 
@@ -61,11 +65,16 @@ test('the empty state says what a topic is for and that none is needed to send',
   await expect.element(screen.getByText(/You do not need a topic to send/)).toBeInTheDocument()
 })
 
-test('creates a topic from its name', async () => {
+test('creates a topic from its name and refreshes the list', async () => {
   const bodies: unknown[] = []
+  const listed: (typeof PROMOTIONS)[] = []
   worker.use(
-    handleSiteTopicsList({ body: page([]) }),
-    handleSiteTopicsCreate(recording(bodies, PROMOTIONS, 201)),
+    getSiteTopicsListMockHandler(() => page(listed)),
+    getSiteTopicsCreateMockHandler(async ({ request }) => {
+      bodies.push(await request.json())
+      listed.push(PROMOTIONS)
+      return PROMOTIONS
+    }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
 
@@ -77,6 +86,7 @@ test('creates a topic from its name', async () => {
 
   await expect.poll(() => bodies).toEqual([{ name: 'Promotions' }])
   await expect.element(screen.getByText('Topic created')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Promotions' })).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
@@ -84,8 +94,8 @@ test('creates a topic from its name', async () => {
 // the name.
 test('a name that is taken is refused under the name field', async () => {
   worker.use(
-    handleSiteTopicsList({ body: page([PROMOTIONS]) }),
-    handleSiteTopicsCreate(() =>
+    getSiteTopicsListMockHandler(page([PROMOTIONS])),
+    http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), () =>
       HttpResponse.json(
         { fields: { name: 'a topic named "Promotions" already exists: choose another name' } },
         { status: 409 },
@@ -107,8 +117,8 @@ test('a name that is taken is refused under the name field', async () => {
 test('a refusal shows the general and unmatched messages alongside the field error', async () => {
   const taken = 'Choose another topic name.'
   worker.use(
-    handleSiteTopicsList({ body: page([PROMOTIONS]) }),
-    handleSiteTopicsCreate(() =>
+    getSiteTopicsListMockHandler(page([PROMOTIONS])),
+    http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), () =>
       HttpResponse.json(
         {
           form: 'The topic could not be saved.',
@@ -143,11 +153,11 @@ test('a pending topic save ignores a second submit', async () => {
   const gate = requestGate()
   const bodies: unknown[] = []
   worker.use(
-    handleSiteTopicsList({ body: page([]) }),
-    handleSiteTopicsCreate(async ({ request }) => {
+    getSiteTopicsListMockHandler(page([])),
+    getSiteTopicsCreateMockHandler(async ({ request }) => {
       bodies.push(await request.json())
       await gate.hold()
-      return HttpResponse.json(PROMOTIONS, { status: 201 })
+      return PROMOTIONS
     }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
@@ -174,8 +184,11 @@ test('a pending topic save ignores a second submit', async () => {
 test('renames a topic', async () => {
   const bodies: unknown[] = []
   worker.use(
-    handleSiteTopicsList({ body: page([PROMOTIONS]) }),
-    handleSiteTopicsUpdate(recording(bodies, { ...PROMOTIONS, name: 'Offers', revision: 2 })),
+    getSiteTopicsListMockHandler(page([PROMOTIONS])),
+    getSiteTopicsUpdateMockHandler(async ({ request }) => {
+      bodies.push(await request.json())
+      return { ...PROMOTIONS, name: 'Offers', revision: 2 }
+    }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
 
@@ -193,11 +206,11 @@ test('archiving a topic calls archive and refreshes the list', async () => {
   const archived: string[] = []
   let listed = [PROMOTIONS, UPDATES]
   worker.use(
-    handleSiteTopicsList(() => HttpResponse.json(page(listed, 2))),
-    handleSiteTopicsArchive(({ params }) => {
+    getSiteTopicsListMockHandler(() => page(listed, 2)),
+    getSiteTopicsArchiveMockHandler(({ params }) => {
       archived.push(params.topicId)
       listed = [UPDATES]
-      return HttpResponse.json({ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' })
+      return { ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }
     }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
@@ -219,13 +232,13 @@ test('the archived filter lists archived topics and restores one', async () => {
   const flags: (string | null)[] = []
   const restored: string[] = []
   worker.use(
-    handleSiteTopicsList(({ request }) => {
+    getSiteTopicsListMockHandler(({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
-      return HttpResponse.json(page([{ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }]))
+      return page([{ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }])
     }),
-    handleSiteTopicsUnarchive(({ params }) => {
+    getSiteTopicsUnarchiveMockHandler(({ params }) => {
       restored.push(params.topicId)
-      return HttpResponse.json(PROMOTIONS)
+      return PROMOTIONS
     }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, ARCHIVED_ROUTE)
@@ -250,8 +263,8 @@ test.each([
     const archived = { ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }
     let listed = [archived]
     worker.use(
-      handleSiteTopicsList(() => HttpResponse.json(page(listed))),
-      handleSiteTopicsUnarchive(() => {
+      getSiteTopicsListMockHandler(() => page(listed)),
+      http.post(getSiteTopicsUnarchiveUrl(WORKSPACE_ID, archived.id), () => {
         listed = [archived, { ...UPDATES, archivedAt: archived.archivedAt }]
         return HttpResponse.json(body, { status: 409 })
       }),
@@ -279,8 +292,8 @@ test.each([
   { reason: 'a network failure', response: () => HttpResponse.error() },
 ])('a restore receiving $reason shows an error and keeps the row', async ({ response }) => {
   worker.use(
-    handleSiteTopicsList({ body: page([{ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }]) }),
-    handleSiteTopicsUnarchive(response),
+    getSiteTopicsListMockHandler(page([{ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }])),
+    http.post(getSiteTopicsUnarchiveUrl(WORKSPACE_ID, PROMOTIONS.id), response),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, ARCHIVED_ROUTE)
 

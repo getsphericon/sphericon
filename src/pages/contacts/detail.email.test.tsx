@@ -1,13 +1,13 @@
 import { HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
+import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationsList,
   handleSiteConfirmationRequestsCreate,
   handleSiteContactConsentsGet,
   handleSiteContactOptOutsCreate,
   handleSiteContactsGet,
-  handleSiteTopicsList,
 } from '../../generated/site/msw.gen.ts'
 import type { ChannelConsent, StandingOptOut } from '../../generated/site/types.gen.ts'
 import { ADA, renderChannels, serveContactChannels } from '../../test/contactChannels.tsx'
@@ -392,8 +392,8 @@ test('Record opt-out offers each scope, asks first, and the new row appears in t
 test('an opt-out of a Topic is recorded as one, named by the Topic, and leaves the address able to receive', async () => {
   const { bodies } = recordingOptOut(optOut({ kind: 'topic', topicId: TOPIC_ID }))
   worker.use(
-    handleSiteTopicsList({
-      body: page([
+    getSiteTopicsListMockHandler(
+      page([
         {
           id: TOPIC_ID,
           name: 'Promotions',
@@ -404,7 +404,7 @@ test('an opt-out of a Topic is recorded as one, named by the Topic, and leaves t
           ...TIMESTAMPS,
         },
       ]),
-    }),
+    ),
   )
 
   const { screen } = await renderChannels()

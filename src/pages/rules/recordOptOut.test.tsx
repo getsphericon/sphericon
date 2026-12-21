@@ -1,6 +1,7 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteAutomationsList,
   handleSiteCustomFieldsList,
@@ -8,10 +9,10 @@ import {
   handleSiteEventsList,
   handleSiteRulesGet,
   handleSiteRulesUpdate,
-  handleSiteTopicsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteRuleResource } from '../../generated/site/types.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
@@ -124,7 +125,7 @@ function serveLists(kept: object[], archived: object[]) {
     HttpResponse.json(
       page(new URL(request.url).searchParams.get('archived') === 'true' ? archived : kept),
     )
-  worker.use(handleSiteAutomationsList(answer), handleSiteTopicsList(answer))
+  worker.use(handleSiteAutomationsList(answer))
 }
 
 test('a saved record opt-out of an archived Topic shows its name', async () => {
@@ -143,7 +144,28 @@ test('a saved record opt-out of an archived Topic shows its name', async () => {
       },
     }),
   )
-  serveLists([], [{ id: testId(31), name: 'Old promotions', archivedAt: TIMESTAMPS.createdAt }])
+  const lists = new Map([
+    [null, page([])],
+    [
+      'true',
+      page([
+        {
+          id: testId(31),
+          name: 'Old promotions',
+          archivedAt: TIMESTAMPS.createdAt,
+          automations: [],
+          broadcasts: [],
+          revision: 1,
+          ...TIMESTAMPS,
+        },
+      ]),
+    ],
+  ])
+  worker.use(
+    getSiteTopicsListMockHandler(({ request }) =>
+      answerOf(lists, new URL(request.url).searchParams.get('archived')),
+    ),
+  )
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await expect

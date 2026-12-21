@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { getSiteTopicsListMockHandler } from '../../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteConnectionsCatalog,
   handleSiteConnectionsList,
@@ -14,7 +15,6 @@ import {
   handleSiteSetupChecklistGet,
   handleSiteTemplatesGet,
   handleSiteTemplatesList,
-  handleSiteTopicsList,
   handleSiteWorkspacesList,
 } from '../../../generated/site/msw.gen.ts'
 import type {
@@ -160,7 +160,7 @@ function serve({
       HttpResponse.json(templates.find((tpl) => tpl.id === params.templateId)),
     ),
     handleSiteSendingDomainsList(() => HttpResponse.json(page([]))),
-    handleSiteTopicsList({ body: page([]) }),
+    getSiteTopicsListMockHandler(page([])),
     handleSiteIntegrationsList({ body: [EMAIL_INTEGRATION] }),
     handleSiteConnectionsList({ body: [] }),
   )
@@ -244,8 +244,8 @@ test('the template picker is hidden when the workspace has no templates', async 
 test('the topic chosen for the audience is saved with the broadcast', async () => {
   const bodies = serve()
   worker.use(
-    handleSiteTopicsList({
-      body: page([
+    getSiteTopicsListMockHandler(
+      page([
         {
           id: testId(31),
           name: 'Promotions',
@@ -257,7 +257,7 @@ test('the topic chosen for the audience is saved with the broadcast', async () =
           updatedAt: '2026-01-01T00:00:00Z',
         },
       ]),
-    }),
+    ),
   )
   const screen = await openEditor()
 

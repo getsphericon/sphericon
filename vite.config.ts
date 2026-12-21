@@ -110,6 +110,7 @@ export default defineConfig({
       '@sphericon/email-editor > @blocknote/mantine',
       '@sphericon/email-editor > @blocknote/react',
       '@dagrejs/dagre',
+      '@faker-js/faker',
       '@mantine/charts',
       '@mantine/core',
       '@mantine/data-grid',

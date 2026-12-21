@@ -1,12 +1,12 @@
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteContactImportsGet,
   handleSiteContactImportsPreview,
   handleSiteContactImportsSaveMapping,
   handleSiteCustomFieldsList,
-  handleSiteTopicsList,
   handleSiteWorkspacesList,
 } from '../../generated/site/msw.gen.ts'
 import type { ContactImportMappingInput, Permission } from '../../generated/site/types.gen.ts'
@@ -126,8 +126,8 @@ test('changing the Channel keeps compatible refusals and requires a replacement 
   })
   const sent: ContactImportMappingInput[] = []
   worker.use(
-    handleSiteTopicsList({
-      body: page([
+    getSiteTopicsListMockHandler(
+      page([
         {
           id: topicId,
           name: 'Promotions',
@@ -138,7 +138,7 @@ test('changing the Channel keeps compatible refusals and requires a replacement 
           ...TIMESTAMPS,
         },
       ]),
-    }),
+    ),
     handleSiteContactImportsSaveMapping(
       recording(sent, () =>
         HttpResponse.json({ ...uploaded, progressState: 'ready', mapping: sent.at(-1) }),

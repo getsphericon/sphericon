@@ -6,12 +6,16 @@ import { zSiteError } from '../generated/site/zod.gen.ts'
 import type { ProblemDetails as StaffProblem } from '../generated/staff/types.gen.ts'
 import { zProblemDetails } from '../generated/staff/zod.gen.ts'
 
-// The Site client appends the HTTP status to the parsed body in memory.
+// The Site clients keep the HTTP status alongside the parsed body.
 export type ApiErrorLike = SiteError | StaffProblem
 
 const zSiteFailure = zSiteError.extend({ status: z.number().optional() })
 
 export function getSiteError(error: unknown) {
+  if (error instanceof Error && 'status' in error && typeof error.status === 'number') {
+    const parsed = zSiteError.safeParse('info' in error ? error.info : undefined)
+    return { ...(parsed.success ? parsed.data : { fields: {} }), status: error.status }
+  }
   const parsed = zSiteFailure.safeParse(error)
   return parsed.success ? parsed.data : undefined
 }

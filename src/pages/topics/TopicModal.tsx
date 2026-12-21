@@ -4,21 +4,23 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
-import { refusedBy } from '../../forms/refusals.ts'
+import { placeRefusals } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteTopicsCreateBody } from '../../generated/site-orval/forms.ts'
+import type { SiteTopicResource } from '../../generated/site-orval/models.ts'
 import {
-  siteTopicsCreateMutation,
-  siteTopicsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteTopicResource } from '../../generated/site/types.gen.ts'
-import { zCreateTopicInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+  useSiteTopicsCreate,
+  useSiteTopicsUpdate,
+} from '../../generated/site-orval/site-topics/site-topics.ts'
+import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
+import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { isSecondFactorRequiredError } from '../../utils/apiErrors.ts'
 
 // A Topic has one value, its name, so a create and a rename take the same body.
-type TopicValues = z.input<typeof zCreateTopicInput>
+type TopicValues = z.input<typeof SiteTopicsCreateBody>
 
 // A new Topic or the rename of one, in a modal over the list: `topic` is the Topic to rename, null
 // to make a new one, and `opened` is whether the modal shows. A Save the server accepts closes it.
@@ -47,36 +49,67 @@ export function TopicModal({
 function TopicForm({ topic, onClose }: { topic: SiteTopicResource | null; onClose: () => void }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
+  const notify = useNotify()
+  const apiErrorMessage = useApiErrorMessage()
+  const successTitle = t(($) => $.notifications.successTitle)
+  const create = useSiteTopicsCreate({
+    mutation: {
+      onSuccess: () => {
+        notify({
+          outcome: 'success',
+          title: successTitle,
+          message: t(($) => $.notifications.topicCreated),
+        })
+        onClose()
+      },
+    },
+  })
+  const rename = useSiteTopicsUpdate({
+    mutation: {
+      onSuccess: () => {
+        notify({
+          outcome: 'success',
+          title: successTitle,
+          message: t(($) => $.notifications.topicUpdated),
+        })
+        onClose()
+      },
+    },
+  })
   const form = useAppForm({
     defaultValues: { name: topic?.name ?? '' } satisfies TopicValues,
     validators: {
-      onDynamic: zCreateTopicInput,
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, save(value)),
+      onDynamic: SiteTopicsCreateBody,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
+        try {
+          if (topic) {
+            await rename.mutateAsync({ workspaceId, topicId: topic.id, data: value })
+          } else {
+            await create.mutateAsync({ workspaceId, data: value })
+          }
+          return undefined
+        } catch (error) {
+          const refusal = placeRefusals(formApi, error)
+          if (refusal.unplaced !== undefined && !isSecondFactorRequiredError(error)) {
+            notify({
+              outcome: 'error',
+              title: t(($) => $.alerts.topicSaveErrorTitle),
+              message:
+                refusal.unplacedMessage ??
+                apiErrorMessage(
+                  error,
+                  t(($) => $.notifications.errorMessage),
+                ),
+            })
+          }
+          return {
+            form: refusal.unplaced === undefined ? undefined : (refusal.form ?? 'refused'),
+            fields: refusal.fields,
+          }
+        }
+      },
     },
   })
-  const create = useResourceMutation({
-    mutation: siteTopicsCreateMutation(),
-    successMessage: t(($) => $.notifications.topicCreated),
-    errorTitle: t(($) => $.alerts.topicSaveErrorTitle),
-    form,
-    onDone: onClose,
-  })
-  const rename = useResourceMutation({
-    mutation: siteTopicsUpdateMutation(),
-    successMessage: t(($) => $.notifications.topicUpdated),
-    errorTitle: t(($) => $.alerts.topicSaveErrorTitle),
-    form,
-    onDone: onClose,
-  })
-  // The form's submit and the mutations each name the other: a function declaration is hoisted.
-  async function save(value: TopicValues) {
-    if (topic) {
-      await rename.mutateAsync({ path: { workspaceId, topicId: topic.id }, body: value })
-    } else {
-      await create.mutateAsync({ path: { workspaceId }, body: value })
-    }
-  }
   const pending = create.isPending || rename.isPending
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

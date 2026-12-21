@@ -5,13 +5,13 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import {
-  siteAutomationsListOptions,
-  siteTopicsListOptions,
-} from '../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteRuleAction, SiteTopicResource } from '../generated/site/types.gen.ts'
+import { siteTopicsListQueryPageSizeMax } from '../generated/site-orval/forms.ts'
+import type { SiteTopicResource } from '../generated/site-orval/models.ts'
+import { useSiteTopicsList } from '../generated/site-orval/site-topics/site-topics.ts'
+import { siteAutomationsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import type { SiteRuleAction } from '../generated/site/types.gen.ts'
 import { ChannelStateChannel, SendingSourceKind } from '../generated/site/types.gen.ts'
-import { zSiteAutomationsListQuery, zSiteTopicsListQuery } from '../generated/site/zod.gen.ts'
+import { zSiteAutomationsListQuery } from '../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../utils/bounds.ts'
 import { takesNarrowSource } from '../utils/optOutChannels.ts'
@@ -58,17 +58,19 @@ export const RecordOptOutFields = withFieldGroup({
       }),
       enabled: kind === SendingSourceKind.AUTOMATION,
     })
-    const topicQuery = (archived: boolean) => ({
-      ...siteTopicsListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteTopicsListQuery), archived },
-      }),
-      enabled: kind === SendingSourceKind.TOPIC,
-    })
     const automations = useQuery(automationQuery(false))
     const oldAutomations = useQuery(automationQuery(true))
-    const topics = useQuery(topicQuery(false))
-    const oldTopics = useQuery(topicQuery(true))
+    const topicOptions = { query: { enabled: kind === SendingSourceKind.TOPIC } }
+    const topics = useSiteTopicsList(
+      workspaceId,
+      { pageSize: siteTopicsListQueryPageSizeMax },
+      topicOptions,
+    )
+    const oldTopics = useSiteTopicsList(
+      workspaceId,
+      { pageSize: siteTopicsListQueryPageSizeMax, archived: true },
+      topicOptions,
+    )
     // The kept rows, then the archived ones marked.
     const named = (kept: Named[] = [], old: Named[] = []) => [
       ...kept.map(({ id, name }) => ({ value: id, label: name })),

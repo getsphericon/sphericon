@@ -12,7 +12,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { SortDirection } from '../generated/site/types.gen.ts'
-import type { ApiErrorLike } from '../utils/apiErrors.ts'
 import { columnFilters as columnFiltersOf, filterValues } from '../utils/columnFilters.ts'
 import { serverPage } from '../utils/serverPage.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
@@ -30,7 +29,7 @@ interface Page {
   totalItems: number
 }
 
-interface PagedTableProps<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey> {
+interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
   // The list query of the route's search (src/utils/listQueries.ts), which the route's loader
   // loads first, and the move to another page (a navigation with withPage).
   options: UseQueryOptions<TPage, TError, TPage, TKey>
@@ -97,7 +96,7 @@ interface PageHeaderSlots {
 // is the boundary's. The page, the order and the filters live in the route's search, so they are
 // linkable and Back returns to them; the grid holds none of its own. A link that changes the list
 // (a filter, the Archived chip) sets the first page, which the route leaves out of the URL.
-export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
+export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>({
   collection,
   pageHeader,
   loadErrorTitle,
@@ -124,7 +123,7 @@ export function PagedTable<TPage extends Page, TError extends ApiErrorLike, TKey
 }
 
 // The rows of the list with its toolbar and pagination, or its empty state.
-function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey extends QueryKey>({
+function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
   options,
   empty,
   loadErrorTitle,

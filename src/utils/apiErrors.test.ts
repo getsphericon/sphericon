@@ -113,3 +113,11 @@ describe('field refusals', () => {
     })
   })
 })
+
+test('a generated Fetch refusal uses the HTTP status and the Site body', () => {
+  const error = Object.assign(new Error('Request failed'), {
+    status: 403,
+    info: { code: 'second_factor_required', fields: {} },
+  })
+  expect(isSecondFactorRequiredError(error)).toBe(true)
+})

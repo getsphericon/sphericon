@@ -1,10 +1,10 @@
+import { getSiteTopicsListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteSendingWindowForecastsCreate,
   handleSiteBroadcastsReview,
   handleSiteSegmentsGet,
   handleSiteSegmentsList,
   handleSiteSegmentsPreview,
-  handleSiteTopicsList,
 } from '../generated/site/msw.gen.ts'
 import type { SiteSegmentResource } from '../generated/site/types.gen.ts'
 import { EMPTY_CONDITION, page, testId, TIMESTAMPS } from './payloads.ts'
@@ -38,7 +38,7 @@ export function broadcastReads() {
     handleSiteSegmentsList({ body: page([EVERYONE]) }),
     handleSiteSegmentsGet({ body: EVERYONE }),
     handleSiteSegmentsPreview({ body: { count: 0, recipients: 0, unknownEngagement: 0 } }),
-    handleSiteTopicsList({ body: page([]) }),
+    getSiteTopicsListMockHandler(page([])),
     handleSiteSendingWindowForecastsCreate({ body: { held: 0, schedule: null } }),
     handleSiteBroadcastsReview({
       body: {

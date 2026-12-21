@@ -1,8 +1,8 @@
+import { getSiteTopicsListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
   handleSiteContactsGet,
   handleSiteIntegrationsList,
   handleSiteTelegramListBindings,
-  handleSiteTopicsList,
 } from '../generated/site/msw.gen.ts'
 import type { SiteContactResource } from '../generated/site/types.gen.ts'
 import { ContactChannelsPage } from '../pages/contacts/detail.tsx'
@@ -38,7 +38,7 @@ export function serveContactChannels(contact: SiteContactResource = ADA) {
     handleSiteTelegramListBindings({ body: [] }),
     handleSiteIntegrationsList({ body: [] }),
     // The Topics the Record opt-out menu offers: the Workspace has none until a test says so.
-    handleSiteTopicsList({ body: page([]) }),
+    getSiteTopicsListMockHandler(page([])),
   )
 }
 
