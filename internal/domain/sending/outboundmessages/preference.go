@@ -5,14 +5,15 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
@@ -61,7 +62,11 @@ func (m *Module) preferenceURL(ctx context.Context, s *ent.Scoped, req Request, 
 
 // NarrowingLink is the link a customer's server gets for the Preference page of an email address
 // (ADR 0278), on the Workspace's Tracking domain as its messages' links are, and when it expires.
-func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (messagetoken.NarrowingLink, error) {
+func (m *Module) NarrowingLink(ctx context.Context, s *ent.Scoped, raw string) (messagetoken.NarrowingLink, error) {
+	address, err := unsubscribes.EmailDestination(raw)
+	if err != nil {
+		return messagetoken.NarrowingLink{}, err
+	}
 	tr, err := m.trackerFor(ctx, s)
 	if err != nil {
 		return messagetoken.NarrowingLink{}, err
@@ -100,4 +105,23 @@ func (m *Module) renderPreferenceTelegram(ctx context.Context, s *ent.Scoped, re
 		buttons:       []messaging.TelegramButton{{Label: i18n.T(i18n.EmailPreferenceLinkButton, nil), URL: url}},
 		noLinkPreview: true,
 	}, nil
+}
+
+// PreferenceBot reads the bot of the verified link, taking the oldest current Binding only after
+// the message that supplied the link is gone.
+func (m *Module) PreferenceBot(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (int64, error) {
+	if link.Fresh() {
+		return link.IntegrationID(), nil
+	}
+	if target.OutboundMessageID != 0 {
+		origin, err := m.FindOrigin(ctx, s, target.OutboundMessageID)
+		if err != nil || origin.Found {
+			return origin.IntegrationID, err
+		}
+	}
+	row, err := bindings.NewReads().TelegramRecipient(ctx, s, target.Destination, 0)
+	if err != nil || row == nil {
+		return 0, err
+	}
+	return row.IntegrationID, nil
 }

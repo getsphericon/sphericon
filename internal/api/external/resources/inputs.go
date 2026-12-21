@@ -142,6 +142,7 @@ type Inputs interface {
 
 	// goverter:enum:transform value
 	CustomerImportMode(source externalapi.CustomerImportMode) customerimportmode.Mode
+	// goverter:ignore Progress
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput

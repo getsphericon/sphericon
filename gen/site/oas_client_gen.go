@@ -735,13 +735,6 @@ type Invoker interface {
 	//
 	// DELETE /workspaces/{workspaceId}/connections/{connectionId}/authorization
 	SiteConnectionsDeleteAuthorization(ctx context.Context, params SiteConnectionsDeleteAuthorizationParams, options ...RequestOption) error
-	// SiteConnectionsDeleteOrderSubscription invokes SiteConnections_deleteOrderSubscription operation.
-	//
-	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
-	// nothing.
-	//
-	// DELETE /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-	SiteConnectionsDeleteOrderSubscription(ctx context.Context, params SiteConnectionsDeleteOrderSubscriptionParams, options ...RequestOption) error
 	// SiteConnectionsDependencies invokes SiteConnections_dependencies operation.
 	//
 	// List affected uses and explain what currently blocks deletion.
@@ -767,18 +760,22 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/customer-import
 	SiteConnectionsGetCustomerImport(ctx context.Context, params SiteConnectionsGetCustomerImportParams, options ...RequestOption) (*CustomerImportSettings, error)
+	// SiteConnectionsGetEventImport invokes SiteConnections_getEventImport operation.
+	//
+	// Read the saved configuration and progress of a historical Event stream.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/event-import
+	SiteConnectionsGetEventImport(ctx context.Context, params SiteConnectionsGetEventImportParams, options ...RequestOption) (*EventImportSettings, error)
 	// SiteConnectionsGetOrderImport invokes SiteConnections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 	SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams, options ...RequestOption) (*OrderImportProgress, error)
-	// SiteConnectionsGetOrderSubscription invokes SiteConnections_getOrderSubscription operation.
+	// SiteConnectionsGetReception invokes SiteConnections_getReception operation.
 	//
-	// Read where this Connection's paid order subscription stands.
-	//
-	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-	SiteConnectionsGetOrderSubscription(ctx context.Context, params SiteConnectionsGetOrderSubscriptionParams, options ...RequestOption) (*OrderSubscription, error)
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/reception
+	SiteConnectionsGetReception(ctx context.Context, params SiteConnectionsGetReceptionParams, options ...RequestOption) (*SiteReception, error)
 	// SiteConnectionsList invokes SiteConnections_list operation.
 	//
 	// List the Workspace's Connections.
@@ -791,6 +788,10 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
 	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, options ...RequestOption) (*StoreOrderEventHistory, error)
+	// SiteConnectionsListTopicSubscriptions invokes SiteConnections_listTopicSubscriptions operation.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
+	SiteConnectionsListTopicSubscriptions(ctx context.Context, params SiteConnectionsListTopicSubscriptionsParams, options ...RequestOption) ([]SiteTopicSubscription, error)
 	// SiteConnectionsLogo invokes SiteConnections_logo operation.
 	//
 	// Fetch an installed adapter's catalog logo.
@@ -803,6 +804,12 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/pause
 	SiteConnectionsPause(ctx context.Context, params SiteConnectionsPauseParams, options ...RequestOption) (*ConnectionResource, error)
+	// SiteConnectionsPreviewAccountOptions invokes SiteConnections_previewAccountOptions operation.
+	//
+	// List options for a Data source account setting using the authorization supplied so far.
+	//
+	// POST /workspaces/{workspaceId}/connection-previews/account-options
+	SiteConnectionsPreviewAccountOptions(ctx context.Context, request *PreviewAccountOptionsInput, params SiteConnectionsPreviewAccountOptionsParams, options ...RequestOption) (*ConnectionOptionsPage, error)
 	// SiteConnectionsPreviewSenderOptions invokes SiteConnections_previewSenderOptions operation.
 	//
 	// Read the sender choices the given access would offer, before any account is saved: nothing is
@@ -810,13 +817,16 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/connection-previews/sender-options
 	SiteConnectionsPreviewSenderOptions(ctx context.Context, request *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams, options ...RequestOption) (*ConnectionOptionsPage, error)
-	// SiteConnectionsPutOrderSubscription invokes SiteConnections_putOrderSubscription operation.
+	// SiteConnectionsPutReception invokes SiteConnections_putReception operation.
 	//
-	// Register this Connection's live paid order subscription with the Provider. Registering an active
-	// subscription changes nothing.
+	// Save the write-only settings needed to verify direct callbacks.
 	//
-	// PUT /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-	SiteConnectionsPutOrderSubscription(ctx context.Context, params SiteConnectionsPutOrderSubscriptionParams, options ...RequestOption) (*OrderSubscription, error)
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
+	SiteConnectionsPutReception(ctx context.Context, request *SiteReceptionInput, params SiteConnectionsPutReceptionParams, options ...RequestOption) (*SiteReception, error)
+	// SiteConnectionsPutTopicSubscription invokes SiteConnections_putTopicSubscription operation.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions/{topicId}
+	SiteConnectionsPutTopicSubscription(ctx context.Context, request *SiteTopicSubscriptionChange, params SiteConnectionsPutTopicSubscriptionParams, options ...RequestOption) (*SiteTopicSubscription, error)
 	// SiteConnectionsResume invokes SiteConnections_resume operation.
 	//
 	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
@@ -836,13 +846,19 @@ type Invoker interface {
 	// Import one page of customers using the saved configuration.
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
-	SiteConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams, options ...RequestOption) (*CustomerImportPage, error)
+	SiteConnectionsRunCustomerImport(ctx context.Context, request *RunCustomerImportInput, params SiteConnectionsRunCustomerImportParams, options ...RequestOption) (*CustomerImportPage, error)
+	// SiteConnectionsRunEventImport invokes SiteConnections_runEventImport operation.
+	//
+	// Import one page of historical Events using the saved configuration.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/event-import/run
+	SiteConnectionsRunEventImport(ctx context.Context, request *RunEventImportInput, params SiteConnectionsRunEventImportParams, options ...RequestOption) (*EventImportProgress, error)
 	// SiteConnectionsRunOrderImport invokes SiteConnections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
-	SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams, options ...RequestOption) (*OrderImportProgress, error)
+	SiteConnectionsRunOrderImport(ctx context.Context, request *RunOrderImportInput, params SiteConnectionsRunOrderImportParams, options ...RequestOption) (*OrderImportProgress, error)
 	// SiteConnectionsSenderOptions invokes SiteConnections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -863,6 +879,12 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}/customer-import
 	SiteConnectionsUpdateCustomerImport(ctx context.Context, request *SetCustomerImportInput, params SiteConnectionsUpdateCustomerImportParams, options ...RequestOption) (*CustomerImportSettings, error)
+	// SiteConnectionsUpdateEventImport invokes SiteConnections_updateEventImport operation.
+	//
+	// Save the configuration of a historical Event stream.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/event-import
+	SiteConnectionsUpdateEventImport(ctx context.Context, request *SetEventImportInput, params SiteConnectionsUpdateEventImportParams, options ...RequestOption) (*EventImportSettings, error)
 	// SiteContactConsentsGet invokes SiteContactConsents_get operation.
 	//
 	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
@@ -16412,6 +16434,24 @@ func (c *Client) sendSiteConnectionsCreateCustomerImportPreview(ctx context.Cont
 	pathParts[4] = "/customer-import/previews"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
@@ -17186,190 +17226,6 @@ func (c *Client) sendSiteConnectionsDeleteAuthorization(ctx context.Context, par
 	return result, nil
 }
 
-// SiteConnectionsDeleteOrderSubscription invokes SiteConnections_deleteOrderSubscription operation.
-//
-// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
-// nothing.
-//
-// DELETE /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-func (c *Client) SiteConnectionsDeleteOrderSubscription(ctx context.Context, params SiteConnectionsDeleteOrderSubscriptionParams, options ...RequestOption) error {
-	_, err := c.sendSiteConnectionsDeleteOrderSubscription(ctx, params, options...)
-	return err
-}
-
-func (c *Client) sendSiteConnectionsDeleteOrderSubscription(ctx context.Context, params SiteConnectionsDeleteOrderSubscriptionParams, requestOptions ...RequestOption) (res *SiteConnectionsDeleteOrderSubscriptionNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_deleteOrderSubscription"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-subscription"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsDeleteOrderSubscriptionOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [5]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/connections/"
-	{
-		// Encode "connectionId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "connectionId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.ConnectionID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[3] = encoded
-	}
-	pathParts[4] = "/order-subscription"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "DELETE", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsDeleteOrderSubscriptionOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteConnectionsDeleteOrderSubscriptionResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
 // SiteConnectionsDependencies invokes SiteConnections_dependencies operation.
 //
 // List affected uses and explain what currently blocks deletion.
@@ -18024,6 +17880,24 @@ func (c *Client) sendSiteConnectionsGetCustomerImport(ctx context.Context, param
 	pathParts[4] = "/customer-import"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
@@ -18095,6 +17969,207 @@ func (c *Client) sendSiteConnectionsGetCustomerImport(ctx context.Context, param
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteConnectionsGetCustomerImportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteConnectionsGetEventImport invokes SiteConnections_getEventImport operation.
+//
+// Read the saved configuration and progress of a historical Event stream.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/event-import
+func (c *Client) SiteConnectionsGetEventImport(ctx context.Context, params SiteConnectionsGetEventImportParams, options ...RequestOption) (*EventImportSettings, error) {
+	res, err := c.sendSiteConnectionsGetEventImport(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteConnectionsGetEventImport(ctx context.Context, params SiteConnectionsGetEventImportParams, requestOptions ...RequestOption) (res *EventImportSettings, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteConnections_getEventImport"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/event-import"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsGetEventImportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/event-import"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsGetEventImportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteConnectionsGetEventImportResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -18207,6 +18282,24 @@ func (c *Client) sendSiteConnectionsGetOrderImport(ctx context.Context, params S
 	pathParts[4] = "/order-import"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "GET", u)
 	if err != nil {
@@ -18285,21 +18378,19 @@ func (c *Client) sendSiteConnectionsGetOrderImport(ctx context.Context, params S
 	return result, nil
 }
 
-// SiteConnectionsGetOrderSubscription invokes SiteConnections_getOrderSubscription operation.
+// SiteConnectionsGetReception invokes SiteConnections_getReception operation.
 //
-// Read where this Connection's paid order subscription stands.
-//
-// GET /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-func (c *Client) SiteConnectionsGetOrderSubscription(ctx context.Context, params SiteConnectionsGetOrderSubscriptionParams, options ...RequestOption) (*OrderSubscription, error) {
-	res, err := c.sendSiteConnectionsGetOrderSubscription(ctx, params, options...)
+// GET /workspaces/{workspaceId}/connections/{connectionId}/reception
+func (c *Client) SiteConnectionsGetReception(ctx context.Context, params SiteConnectionsGetReceptionParams, options ...RequestOption) (*SiteReception, error) {
+	res, err := c.sendSiteConnectionsGetReception(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteConnectionsGetOrderSubscription(ctx context.Context, params SiteConnectionsGetOrderSubscriptionParams, requestOptions ...RequestOption) (res *OrderSubscription, err error) {
+func (c *Client) sendSiteConnectionsGetReception(ctx context.Context, params SiteConnectionsGetReceptionParams, requestOptions ...RequestOption) (res *SiteReception, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_getOrderSubscription"),
+		otelogen.OperationID("SiteConnections_getReception"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-subscription"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/reception"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -18315,7 +18406,7 @@ func (c *Client) sendSiteConnectionsGetOrderSubscription(ctx context.Context, pa
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsGetOrderSubscriptionOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsGetReceptionOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -18387,7 +18478,7 @@ func (c *Client) sendSiteConnectionsGetOrderSubscription(ctx context.Context, pa
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/order-subscription"
+	pathParts[4] = "/reception"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -18401,7 +18492,7 @@ func (c *Client) sendSiteConnectionsGetOrderSubscription(ctx context.Context, pa
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsGetOrderSubscriptionOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsGetReceptionOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -18460,7 +18551,7 @@ func (c *Client) sendSiteConnectionsGetOrderSubscription(ctx context.Context, pa
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteConnectionsGetOrderSubscriptionResponse(resp)
+	result, err := decodeSiteConnectionsGetReceptionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -18850,6 +18941,187 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 	return result, nil
 }
 
+// SiteConnectionsListTopicSubscriptions invokes SiteConnections_listTopicSubscriptions operation.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
+func (c *Client) SiteConnectionsListTopicSubscriptions(ctx context.Context, params SiteConnectionsListTopicSubscriptionsParams, options ...RequestOption) ([]SiteTopicSubscription, error) {
+	res, err := c.sendSiteConnectionsListTopicSubscriptions(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteConnectionsListTopicSubscriptions(ctx context.Context, params SiteConnectionsListTopicSubscriptionsParams, requestOptions ...RequestOption) (res []SiteTopicSubscription, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteConnections_listTopicSubscriptions"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsListTopicSubscriptionsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/topic-subscriptions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsListTopicSubscriptionsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteConnectionsListTopicSubscriptionsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteConnectionsLogo invokes SiteConnections_logo operation.
 //
 // Fetch an installed adapter's catalog logo.
@@ -19229,6 +19501,170 @@ func (c *Client) sendSiteConnectionsPause(ctx context.Context, params SiteConnec
 	return result, nil
 }
 
+// SiteConnectionsPreviewAccountOptions invokes SiteConnections_previewAccountOptions operation.
+//
+// List options for a Data source account setting using the authorization supplied so far.
+//
+// POST /workspaces/{workspaceId}/connection-previews/account-options
+func (c *Client) SiteConnectionsPreviewAccountOptions(ctx context.Context, request *PreviewAccountOptionsInput, params SiteConnectionsPreviewAccountOptionsParams, options ...RequestOption) (*ConnectionOptionsPage, error) {
+	res, err := c.sendSiteConnectionsPreviewAccountOptions(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteConnectionsPreviewAccountOptions(ctx context.Context, request *PreviewAccountOptionsInput, params SiteConnectionsPreviewAccountOptionsParams, requestOptions ...RequestOption) (res *ConnectionOptionsPage, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteConnections_previewAccountOptions"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connection-previews/account-options"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsPreviewAccountOptionsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connection-previews/account-options"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteConnectionsPreviewAccountOptionsRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsPreviewAccountOptionsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteConnectionsPreviewAccountOptionsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteConnectionsPreviewSenderOptions invokes SiteConnections_previewSenderOptions operation.
 //
 // Read the sender choices the given access would offer, before any account is saved: nothing is
@@ -19394,22 +19830,21 @@ func (c *Client) sendSiteConnectionsPreviewSenderOptions(ctx context.Context, re
 	return result, nil
 }
 
-// SiteConnectionsPutOrderSubscription invokes SiteConnections_putOrderSubscription operation.
+// SiteConnectionsPutReception invokes SiteConnections_putReception operation.
 //
-// Register this Connection's live paid order subscription with the Provider. Registering an active
-// subscription changes nothing.
+// Save the write-only settings needed to verify direct callbacks.
 //
-// PUT /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-func (c *Client) SiteConnectionsPutOrderSubscription(ctx context.Context, params SiteConnectionsPutOrderSubscriptionParams, options ...RequestOption) (*OrderSubscription, error) {
-	res, err := c.sendSiteConnectionsPutOrderSubscription(ctx, params, options...)
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
+func (c *Client) SiteConnectionsPutReception(ctx context.Context, request *SiteReceptionInput, params SiteConnectionsPutReceptionParams, options ...RequestOption) (*SiteReception, error) {
+	res, err := c.sendSiteConnectionsPutReception(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteConnectionsPutOrderSubscription(ctx context.Context, params SiteConnectionsPutOrderSubscriptionParams, requestOptions ...RequestOption) (res *OrderSubscription, err error) {
+func (c *Client) sendSiteConnectionsPutReception(ctx context.Context, request *SiteReceptionInput, params SiteConnectionsPutReceptionParams, requestOptions ...RequestOption) (res *SiteReception, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_putOrderSubscription"),
+		otelogen.OperationID("SiteConnections_putReception"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-subscription"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/reception"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -19425,7 +19860,7 @@ func (c *Client) sendSiteConnectionsPutOrderSubscription(ctx context.Context, pa
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsPutOrderSubscriptionOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsPutReceptionOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -19497,7 +19932,7 @@ func (c *Client) sendSiteConnectionsPutOrderSubscription(ctx context.Context, pa
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/order-subscription"
+	pathParts[4] = "/reception"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -19505,13 +19940,16 @@ func (c *Client) sendSiteConnectionsPutOrderSubscription(ctx context.Context, pa
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
+	if err := encodeSiteConnectionsPutReceptionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
 
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsPutOrderSubscriptionOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsPutReceptionOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -19570,7 +20008,209 @@ func (c *Client) sendSiteConnectionsPutOrderSubscription(ctx context.Context, pa
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteConnectionsPutOrderSubscriptionResponse(resp)
+	result, err := decodeSiteConnectionsPutReceptionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteConnectionsPutTopicSubscription invokes SiteConnections_putTopicSubscription operation.
+//
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions/{topicId}
+func (c *Client) SiteConnectionsPutTopicSubscription(ctx context.Context, request *SiteTopicSubscriptionChange, params SiteConnectionsPutTopicSubscriptionParams, options ...RequestOption) (*SiteTopicSubscription, error) {
+	res, err := c.sendSiteConnectionsPutTopicSubscription(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteConnectionsPutTopicSubscription(ctx context.Context, request *SiteTopicSubscriptionChange, params SiteConnectionsPutTopicSubscriptionParams, requestOptions ...RequestOption) (res *SiteTopicSubscription, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteConnections_putTopicSubscription"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions/{topicId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsPutTopicSubscriptionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [6]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/topic-subscriptions/"
+	{
+		// Encode "topicId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "topicId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.TopicID))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[5] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteConnectionsPutTopicSubscriptionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsPutTopicSubscriptionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteConnectionsPutTopicSubscriptionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -19951,12 +20591,12 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 // Import one page of customers using the saved configuration.
 //
 // POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
-func (c *Client) SiteConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams, options ...RequestOption) (*CustomerImportPage, error) {
+func (c *Client) SiteConnectionsRunCustomerImport(ctx context.Context, request *RunCustomerImportInput, params SiteConnectionsRunCustomerImportParams, options ...RequestOption) (*CustomerImportPage, error) {
 	res, err := c.sendSiteConnectionsRunCustomerImport(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteConnectionsRunCustomerImport(ctx context.Context, request *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams, requestOptions ...RequestOption) (res *CustomerImportPage, err error) {
+func (c *Client) sendSiteConnectionsRunCustomerImport(ctx context.Context, request *RunCustomerImportInput, params SiteConnectionsRunCustomerImportParams, requestOptions ...RequestOption) (res *CustomerImportPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_runCustomerImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -20051,6 +20691,24 @@ func (c *Client) sendSiteConnectionsRunCustomerImport(ctx context.Context, reque
 	pathParts[4] = "/customer-import/run"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
@@ -20132,17 +20790,221 @@ func (c *Client) sendSiteConnectionsRunCustomerImport(ctx context.Context, reque
 	return result, nil
 }
 
+// SiteConnectionsRunEventImport invokes SiteConnections_runEventImport operation.
+//
+// Import one page of historical Events using the saved configuration.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/event-import/run
+func (c *Client) SiteConnectionsRunEventImport(ctx context.Context, request *RunEventImportInput, params SiteConnectionsRunEventImportParams, options ...RequestOption) (*EventImportProgress, error) {
+	res, err := c.sendSiteConnectionsRunEventImport(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteConnectionsRunEventImport(ctx context.Context, request *RunEventImportInput, params SiteConnectionsRunEventImportParams, requestOptions ...RequestOption) (res *EventImportProgress, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteConnections_runEventImport"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/event-import/run"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsRunEventImportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/event-import/run"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteConnectionsRunEventImportRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsRunEventImportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteConnectionsRunEventImportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteConnectionsRunOrderImport invokes SiteConnections_runOrderImport operation.
 //
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
 // POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
-func (c *Client) SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams, options ...RequestOption) (*OrderImportProgress, error) {
-	res, err := c.sendSiteConnectionsRunOrderImport(ctx, params, options...)
+func (c *Client) SiteConnectionsRunOrderImport(ctx context.Context, request *RunOrderImportInput, params SiteConnectionsRunOrderImportParams, options ...RequestOption) (*OrderImportProgress, error) {
+	res, err := c.sendSiteConnectionsRunOrderImport(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams, requestOptions ...RequestOption) (res *OrderImportProgress, err error) {
+func (c *Client) sendSiteConnectionsRunOrderImport(ctx context.Context, request *RunOrderImportInput, params SiteConnectionsRunOrderImportParams, requestOptions ...RequestOption) (res *OrderImportProgress, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteConnections_runOrderImport"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -20237,10 +21099,31 @@ func (c *Client) sendSiteConnectionsRunOrderImport(ctx context.Context, params S
 	pathParts[4] = "/order-import/run"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteConnectionsRunOrderImportRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
@@ -20793,6 +21676,24 @@ func (c *Client) sendSiteConnectionsUpdateCustomerImport(ctx context.Context, re
 	pathParts[4] = "/customer-import"
 	uri.AddPathParts(u, pathParts[:]...)
 
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
 	stage = "EncodeRequest"
 	r, err := ht.NewRequest(ctx, "PUT", u)
 	if err != nil {
@@ -20867,6 +21768,210 @@ func (c *Client) sendSiteConnectionsUpdateCustomerImport(ctx context.Context, re
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteConnectionsUpdateCustomerImportResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteConnectionsUpdateEventImport invokes SiteConnections_updateEventImport operation.
+//
+// Save the configuration of a historical Event stream.
+//
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/event-import
+func (c *Client) SiteConnectionsUpdateEventImport(ctx context.Context, request *SetEventImportInput, params SiteConnectionsUpdateEventImportParams, options ...RequestOption) (*EventImportSettings, error) {
+	res, err := c.sendSiteConnectionsUpdateEventImport(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteConnectionsUpdateEventImport(ctx context.Context, request *SetEventImportInput, params SiteConnectionsUpdateEventImportParams, requestOptions ...RequestOption) (res *EventImportSettings, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteConnections_updateEventImport"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/event-import"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsUpdateEventImportOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/event-import"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "streamId" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.StreamID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteConnectionsUpdateEventImportRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsUpdateEventImportOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteConnectionsUpdateEventImportResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

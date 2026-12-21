@@ -906,16 +906,6 @@ func (UnimplementedHandler) SiteConnectionsDeleteAuthorization(ctx context.Conte
 	return ht.ErrNotImplemented
 }
 
-// SiteConnectionsDeleteOrderSubscription implements SiteConnections_deleteOrderSubscription operation.
-//
-// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
-// nothing.
-//
-// DELETE /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-func (UnimplementedHandler) SiteConnectionsDeleteOrderSubscription(ctx context.Context, params SiteConnectionsDeleteOrderSubscriptionParams) error {
-	return ht.ErrNotImplemented
-}
-
 // SiteConnectionsDependencies implements SiteConnections_dependencies operation.
 //
 // List affected uses and explain what currently blocks deletion.
@@ -953,6 +943,15 @@ func (UnimplementedHandler) SiteConnectionsGetCustomerImport(ctx context.Context
 	return r, ht.ErrNotImplemented
 }
 
+// SiteConnectionsGetEventImport implements SiteConnections_getEventImport operation.
+//
+// Read the saved configuration and progress of a historical Event stream.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/event-import
+func (UnimplementedHandler) SiteConnectionsGetEventImport(ctx context.Context, params SiteConnectionsGetEventImportParams) (r *EventImportSettings, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
 //
 // Read the saved progress of this store's historical order import.
@@ -962,12 +961,10 @@ func (UnimplementedHandler) SiteConnectionsGetOrderImport(ctx context.Context, p
 	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsGetOrderSubscription implements SiteConnections_getOrderSubscription operation.
+// SiteConnectionsGetReception implements SiteConnections_getReception operation.
 //
-// Read where this Connection's paid order subscription stands.
-//
-// GET /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-func (UnimplementedHandler) SiteConnectionsGetOrderSubscription(ctx context.Context, params SiteConnectionsGetOrderSubscriptionParams) (r *OrderSubscription, _ error) {
+// GET /workspaces/{workspaceId}/connections/{connectionId}/reception
+func (UnimplementedHandler) SiteConnectionsGetReception(ctx context.Context, params SiteConnectionsGetReceptionParams) (r *SiteReception, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -989,6 +986,13 @@ func (UnimplementedHandler) SiteConnectionsListStoreOrderEvents(ctx context.Cont
 	return r, ht.ErrNotImplemented
 }
 
+// SiteConnectionsListTopicSubscriptions implements SiteConnections_listTopicSubscriptions operation.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
+func (UnimplementedHandler) SiteConnectionsListTopicSubscriptions(ctx context.Context, params SiteConnectionsListTopicSubscriptionsParams) (r []SiteTopicSubscription, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteConnectionsLogo implements SiteConnections_logo operation.
 //
 // Fetch an installed adapter's catalog logo.
@@ -1007,6 +1011,15 @@ func (UnimplementedHandler) SiteConnectionsPause(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteConnectionsPreviewAccountOptions implements SiteConnections_previewAccountOptions operation.
+//
+// List options for a Data source account setting using the authorization supplied so far.
+//
+// POST /workspaces/{workspaceId}/connection-previews/account-options
+func (UnimplementedHandler) SiteConnectionsPreviewAccountOptions(ctx context.Context, req *PreviewAccountOptionsInput, params SiteConnectionsPreviewAccountOptionsParams) (r *ConnectionOptionsPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteConnectionsPreviewSenderOptions implements SiteConnections_previewSenderOptions operation.
 //
 // Read the sender choices the given access would offer, before any account is saved: nothing is
@@ -1017,13 +1030,19 @@ func (UnimplementedHandler) SiteConnectionsPreviewSenderOptions(ctx context.Cont
 	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsPutOrderSubscription implements SiteConnections_putOrderSubscription operation.
+// SiteConnectionsPutReception implements SiteConnections_putReception operation.
 //
-// Register this Connection's live paid order subscription with the Provider. Registering an active
-// subscription changes nothing.
+// Save the write-only settings needed to verify direct callbacks.
 //
-// PUT /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-func (UnimplementedHandler) SiteConnectionsPutOrderSubscription(ctx context.Context, params SiteConnectionsPutOrderSubscriptionParams) (r *OrderSubscription, _ error) {
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
+func (UnimplementedHandler) SiteConnectionsPutReception(ctx context.Context, req *SiteReceptionInput, params SiteConnectionsPutReceptionParams) (r *SiteReception, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsPutTopicSubscription implements SiteConnections_putTopicSubscription operation.
+//
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions/{topicId}
+func (UnimplementedHandler) SiteConnectionsPutTopicSubscription(ctx context.Context, req *SiteTopicSubscriptionChange, params SiteConnectionsPutTopicSubscriptionParams) (r *SiteTopicSubscription, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1052,7 +1071,16 @@ func (UnimplementedHandler) SiteConnectionsRetryStoreOrderEvent(ctx context.Cont
 // Import one page of customers using the saved configuration.
 //
 // POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
-func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
+func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params SiteConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsRunEventImport implements SiteConnections_runEventImport operation.
+//
+// Import one page of historical Events using the saved configuration.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/event-import/run
+func (UnimplementedHandler) SiteConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params SiteConnectionsRunEventImportParams) (r *EventImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1061,7 +1089,7 @@ func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
 // POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
-func (UnimplementedHandler) SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
+func (UnimplementedHandler) SiteConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params SiteConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1091,6 +1119,15 @@ func (UnimplementedHandler) SiteConnectionsUpdate(ctx context.Context, req *Site
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}/customer-import
 func (UnimplementedHandler) SiteConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsUpdateCustomerImportParams) (r *CustomerImportSettings, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteConnectionsUpdateEventImport implements SiteConnections_updateEventImport operation.
+//
+// Save the configuration of a historical Event stream.
+//
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/event-import
+func (UnimplementedHandler) SiteConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params SiteConnectionsUpdateEventImportParams) (r *EventImportSettings, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

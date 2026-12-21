@@ -221,32 +221,10 @@ func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *send
 		return err
 	}
 	return eachContact(ctx, s, contactIDs, func(c *ent.Contact) error {
-		return m.PublishTelegramReturn(ctx, s, c, TelegramReturn{
+		return m.unsubs.PublishTelegramReturn(ctx, s, c, unsubscribes.TelegramReturn{
 			Destination: e.Destination, IntegrationID: e.IntegrationID, Source: sendingsource.Everything(),
 			Via: string(e.By), DedupID: fmt.Sprintf("%s/resubscribed/%d", e.DedupID, c.ID), ObservedAt: at,
 		})
-	})
-}
-
-// TelegramReturn is the return of a Telegram user to a sending source, on the bot of IntegrationID.
-type TelegramReturn struct {
-	Destination   string
-	IntegrationID int64
-	Source        sendingsource.Source
-	Via           string
-	// DedupID keys the Event of a return an observation made; "" for one a person made.
-	DedupID    string
-	ObservedAt time.Time
-}
-
-// PublishTelegramReturn records telegram.resubscribed for the Contact c, read under contactlock,
-// of a user whose opt-out a lift deleted. Run it inside the bus transaction s is bound to.
-func (m *Module) PublishTelegramReturn(ctx context.Context, s *ent.Scoped, c *ent.Contact, r TelegramReturn) error {
-	automationID, _ := r.Source.AutomationID()
-	topicID, _ := r.Source.TopicID()
-	return m.bus.PublishIn(ctx, s, &contactevents.TelegramResubscribed{
-		WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Destination: r.Destination, IntegrationID: r.IntegrationID,
-		Source: r.Source.Kind(), AutomationID: automationID, TopicID: topicID, Via: r.Via, DedupID: r.DedupID, ObservedAt: r.ObservedAt,
 	})
 }
 

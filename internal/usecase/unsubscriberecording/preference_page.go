@@ -6,29 +6,38 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
-	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-var (
-	errPreferenceLinkInvalid       = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
-	errPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
-)
+// PreferencePage reads and applies the recipient's choices from a Preference link.
+type PreferencePage struct {
+	link        *Link
+	out         *outboundmessages.Module
+	automations *automations.Module
+	consent     *contactconsent.Module
+	topics      *topics.Module
+	actions     *preferenceactions.Module
+}
+
+// NewPreferencePage builds the page's source and consent reads and the actions it offers.
+func NewPreferencePage(link *Link, out *outboundmessages.Module, enrollments *automations.Module, consent *contactconsent.Module, sourceTopics *topics.Module, actions *preferenceactions.Module) *PreferencePage {
+	return &PreferencePage{link: link, out: out, automations: enrollments, consent: consent, topics: sourceTopics, actions: actions}
+}
 
 // MaskedDestination is the public label of a Destination. Its construction never retains the
 // unmasked Destination.
@@ -130,9 +139,9 @@ const (
 )
 
 // ReadPreferences uses a verified link and its Workspace's scope. An inert link has no recipient data.
-func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) (PreferenceView, error) {
-	if err := liveWorkspace(ctx, s); err != nil {
-		return PreferenceView{}, err
+func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) (PreferenceView, error) {
+	if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, s); err != nil {
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {
@@ -149,21 +158,22 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 
 	target, proof, err := u.verifyPreference(ctx, s, link)
 	if err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	consent, err := u.consent.ReadDestination(ctx, s, target.Channel, target.Destination)
 	if err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	target.Destination = consent.Destination
 	page.Channel = &target.Channel
-	label, held, err := u.describe(ctx, s, target, link)
+	description, err := u.actions.Describe(ctx, s, preferenceactions.LinkInput{Link: link, Target: target, Proof: proof})
 	if err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
-	page.Destination = &MaskedDestination{Label: label}
-	page.HasContact = held
-	if held && unsubscribes.SupportsSourceReturn(target.Channel) && proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
+	page.Destination = &MaskedDestination{Label: description.Label}
+	page.HasContact = description.Held
+	proven := proof.Matches(s.WorkspaceID(), target.Channel, target.Destination)
+	if page.HasContact && unsubscribes.SupportsSourceReturn(target.Channel) && proven {
 		page.Grant = GrantDirect
 	}
 	if consent.Suppression != nil {
@@ -171,7 +181,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	}
 	listed, err := u.sources(ctx, s, target, consent.OptOuts)
 	if err != nil {
-		return PreferenceView{}, err
+		return PreferenceView{}, preferenceRefusal(err)
 	}
 	page.Sources, page.Topics = nest(listed)
 	for _, choice := range listed {
@@ -182,11 +192,8 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 			page.ChannelStop = channelStop(target.Channel)
 		}
 	}
-	if held && page.Grant != GrantDirect {
-		page.Grant, page.WideningReason, err = u.freshLinkOption(ctx, s, target, link)
-		if err != nil {
-			return PreferenceView{}, err
-		}
+	if description.FreshLink != nil {
+		page.Grant, page.WideningReason = freshLinkOption(*description.FreshLink)
 	}
 	switch target.Channel {
 	case channels.Email:
@@ -198,13 +205,15 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 		}
 	case channels.SMS, channels.Telegram:
 	}
-	page.Tracking, err = u.preferenceTracking(ctx, s, target, proof, held, page.Grant, page.WideningReason)
-	return page, err
+	page.Tracking = preferenceTracking(consent.Tracking, page, proven)
+	return page, nil
 }
+
+var errPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
 
 // optOutPreference validates a selection against this Destination's sources and records the choice with its
 // signed message attribution. A zero selection is the link's first action.
-func (u *UseCase) optOutPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, selection sendingsource.Source) error {
+func (u *PreferencePage) optOutPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, selection sendingsource.Source) error {
 	target := link.Target()
 	if selection.IsZero() {
 		selection = firstSource(target)
@@ -226,18 +235,7 @@ func (u *UseCase) optOutPreference(ctx context.Context, s *ent.Scoped, link mess
 	originSource := target.Source
 	target.Source = selection
 	target.Source = firstSource(target)
-	return u.record(ctx, s, target, stop{via: events.UnsubscribedByLink, at: u.now(), page: true, originSource: originSource})
-}
-
-func liveWorkspace(ctx context.Context, s *ent.Scoped) error {
-	erased, err := workspaces.NewErasures().Erased(ctx, s)
-	if ent.IsNotFound(err) || erased {
-		return errPreferenceLinkInvalid
-	}
-	if err != nil {
-		return fmt.Errorf("read the preference link's workspace: %w", err)
-	}
-	return nil
+	return u.link.recordPreferenceOptOut(ctx, s, target, originSource)
 }
 
 func firstSource(target linktarget.Unsubscribe) sendingsource.Source {
@@ -266,7 +264,7 @@ func channelStop(channel channels.Channel) *ChannelStop {
 // archived (a Topic is offered whether or not a message was sent under it, and never on SMS, whose
 // opt-out is Channel-wide), the Automations and Everything. An Automation of a listed Topic carries
 // it, and is Covered while the Topic stands opted out.
-func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, optOuts []*ent.Unsubscribe) ([]PreferenceSource, error) {
+func (u *PreferencePage) sources(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, optOuts []*ent.Unsubscribe) ([]PreferenceSource, error) {
 	sent, err := u.out.DestinationSources(ctx, s, target.Channel, target.Destination)
 	if err != nil {
 		return nil, err
@@ -349,7 +347,7 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 }
 
 // withLinkTopic adds the Topic the link names to the kept ones when it is archived, in id order.
-func (u *UseCase) withLinkTopic(ctx context.Context, s *ent.Scoped, kept []*ent.Topic, source sendingsource.Source) ([]*ent.Topic, error) {
+func (u *PreferencePage) withLinkTopic(ctx context.Context, s *ent.Scoped, kept []*ent.Topic, source sendingsource.Source) ([]*ent.Topic, error) {
 	id, ok := source.TopicID()
 	if !ok || slices.ContainsFunc(kept, func(t *ent.Topic) bool { return t.ID == id }) {
 		return kept, nil
@@ -387,49 +385,4 @@ func nest(list []PreferenceSource) ([]PreferenceSource, []PreferenceTopic) {
 		}
 	}
 	return sources, groups
-}
-
-func (u *UseCase) describe(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (label string, hasContact bool, err error) {
-	switch target.Channel {
-	case channels.Email:
-		address := emailaddress.Address(target.Destination)
-		local := address.Local()
-		_, size := utf8.DecodeRuneInString(local)
-		held, err := u.contacts.HoldsEmail(ctx, s, address)
-		return local[:size] + "***@" + address.Domain(), held, err
-	case channels.SMS:
-		digits := target.Destination[len(target.Destination)-2:]
-		held, err := u.contacts.HoldsPhone(ctx, s, target.Destination)
-		return digits, held, err
-	case channels.Telegram:
-		ids, err := bindings.NewReads().TelegramUserContacts(ctx, s, target.Destination)
-		if err != nil {
-			return "", false, err
-		}
-		integrationID, err := u.preferenceBot(ctx, s, target, link)
-		if err != nil {
-			return "", false, err
-		}
-		name, err := u.botName(ctx, s, integrationID)
-		return name, len(ids) > 0, err
-	}
-	return "", false, errPreferenceLinkInvalid
-}
-
-func (u *UseCase) botName(ctx context.Context, s *ent.Scoped, integrationID int64) (string, error) {
-	if integrationID == 0 {
-		return "", nil
-	}
-	bot, err := u.integrations.Get(ctx, s, integrationID)
-	if errors.Is(err, integrations.ErrNotFound) {
-		return "", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	cfg, err := u.integrations.Redact(bot)
-	if err != nil || cfg.Generic == nil || cfg.Generic.Address == "" {
-		return "", err
-	}
-	return "@" + cfg.Generic.Address, nil
 }

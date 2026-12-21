@@ -6,12 +6,13 @@ require_relative "./authorization/authorization_request_builder"
 require_relative "./check/check_request_builder"
 require_relative "./customer_import/customer_import_request_builder"
 require_relative "./dependencies/dependencies_request_builder"
+require_relative "./event_import/event_import_request_builder"
 require_relative "./order_events/order_events_request_builder"
 require_relative "./order_import/order_import_request_builder"
-require_relative "./order_subscription/order_subscription_request_builder"
 require_relative "./pause/pause_request_builder"
 require_relative "./resume/resume_request_builder"
 require_relative "./sender_options/sender_options_request_builder"
+require_relative "./topic_subscriptions/topic_subscriptions_request_builder"
 
 module Sphericon
   module Generated
@@ -39,6 +40,11 @@ module Sphericon
             Sphericon::Generated::Connections::Item::Dependencies::DependenciesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
+          # The eventImport property
+          def event_import
+            Sphericon::Generated::Connections::Item::EventImport::EventImportRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
           # The orderEvents property
           def order_events
             Sphericon::Generated::Connections::Item::OrderEvents::OrderEventsRequestBuilder.new(@path_parameters, @request_adapter)
@@ -47,11 +53,6 @@ module Sphericon
           # The orderImport property
           def order_import
             Sphericon::Generated::Connections::Item::OrderImport::OrderImportRequestBuilder.new(@path_parameters, @request_adapter)
-          end
-
-          # The orderSubscription property
-          def order_subscription
-            Sphericon::Generated::Connections::Item::OrderSubscription::OrderSubscriptionRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The pause property
@@ -67,6 +68,11 @@ module Sphericon
           # The senderOptions property
           def sender_options
             Sphericon::Generated::Connections::Item::SenderOptions::SenderOptionsRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The topicSubscriptions property
+          def topic_subscriptions
+            Sphericon::Generated::Connections::Item::TopicSubscriptions::TopicSubscriptionsRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # Instantiates a new WithConnectionItemRequestBuilder and sets the default values.

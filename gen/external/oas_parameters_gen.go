@@ -4306,29 +4306,29 @@ func decodeCapturedMessagesGetParams(args [1]string, argsEscaped bool, r *http.R
 
 // CapturedMessagesListParams is parameters of CapturedMessages_list operation.
 type CapturedMessagesListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 func unpackCapturedMessagesListParams(packed middleware.Parameters) (params CapturedMessagesListParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "cursor",
+			Name: "page",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
+			params.Page = v.(OptInt32)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt32)
+			params.PageSize = v.(OptInt32)
 		}
 	}
 	return params
@@ -4336,63 +4336,22 @@ func unpackCapturedMessagesListParams(packed middleware.Parameters) (params Capt
 
 func decodeCapturedMessagesListParams(args [0]string, argsEscaped bool, r *http.Request) (params CapturedMessagesListParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: cursor.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCursorVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Cursor.SetTo(paramsDotCursorVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cursor",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: limit.
+	// Set default value for query: page.
 	{
-		val := int32(25)
-		params.Limit.SetTo(val)
+		val := int32(1)
+		params.Page.SetTo(val)
 	}
-	// Decode query: limit.
+	// Decode query: page.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int32
+				var paramsDotPageVal int32
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4404,18 +4363,89 @@ func decodeCapturedMessagesListParams(args [0]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotLimitVal = c
+					paramsDotPageVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Limit.SetTo(paramsDotLimitVal)
+				params.Page.SetTo(paramsDotPageVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        false,
+							Max:           0,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: pageSize.
+	{
+		val := int32(25)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: pageSize.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "pageSize",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int32
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt32(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
 					if err := func() error {
 						if err := (validate.Int{
 							MinSet:        true,
@@ -4443,7 +4473,7 @@ func decodeCapturedMessagesListParams(args [0]string, argsEscaped bool, r *http.
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 			Err:  err,
 		}
@@ -5103,6 +5133,8 @@ func decodeConnectionsCreateParams(args [0]string, argsEscaped bool, r *http.Req
 type ConnectionsCreateCustomerImportPreviewParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackConnectionsCreateCustomerImportPreviewParams(packed middleware.Parameters) (params ConnectionsCreateCustomerImportPreviewParams) {
@@ -5113,10 +5145,18 @@ func unpackConnectionsCreateCustomerImportPreviewParams(packed middleware.Parame
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeConnectionsCreateCustomerImportPreviewParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsCreateCustomerImportPreviewParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: connectionId.
 	if err := func() error {
 		param := args[0]
@@ -5174,6 +5214,42 @@ func decodeConnectionsCreateCustomerImportPreviewParams(args [1]string, argsEsca
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -5279,87 +5355,6 @@ func unpackConnectionsDeleteAuthorizationParams(packed middleware.Parameters) (p
 }
 
 func decodeConnectionsDeleteAuthorizationParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsDeleteAuthorizationParams, _ error) {
-	// Decode path: connectionId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "connectionId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotConnectionIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotConnectionIDVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.ConnectionID.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "connectionId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// ConnectionsDeleteOrderSubscriptionParams is parameters of Connections_deleteOrderSubscription operation.
-type ConnectionsDeleteOrderSubscriptionParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-}
-
-func unpackConnectionsDeleteOrderSubscriptionParams(packed middleware.Parameters) (params ConnectionsDeleteOrderSubscriptionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "connectionId",
-			In:   "path",
-		}
-		params.ConnectionID = packed[key].(EntityID)
-	}
-	return params
-}
-
-func decodeConnectionsDeleteOrderSubscriptionParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsDeleteOrderSubscriptionParams, _ error) {
 	// Decode path: connectionId.
 	if err := func() error {
 		param := args[0]
@@ -5589,6 +5584,8 @@ func decodeConnectionsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 type ConnectionsGetCustomerImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackConnectionsGetCustomerImportParams(packed middleware.Parameters) (params ConnectionsGetCustomerImportParams) {
@@ -5599,10 +5596,18 @@ func unpackConnectionsGetCustomerImportParams(packed middleware.Parameters) (par
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeConnectionsGetCustomerImportParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsGetCustomerImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: connectionId.
 	if err := func() error {
 		param := args[0]
@@ -5660,6 +5665,169 @@ func decodeConnectionsGetCustomerImportParams(args [1]string, argsEscaped bool, 
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ConnectionsGetEventImportParams is parameters of Connections_getEventImport operation.
+type ConnectionsGetEventImportParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+func unpackConnectionsGetEventImportParams(packed middleware.Parameters) (params ConnectionsGetEventImportParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeConnectionsGetEventImportParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsGetEventImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -5670,6 +5838,8 @@ func decodeConnectionsGetCustomerImportParams(args [1]string, argsEscaped bool, 
 type ConnectionsGetOrderImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackConnectionsGetOrderImportParams(packed middleware.Parameters) (params ConnectionsGetOrderImportParams) {
@@ -5680,10 +5850,18 @@ func unpackConnectionsGetOrderImportParams(packed middleware.Parameters) (params
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeConnectionsGetOrderImportParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsGetOrderImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: connectionId.
 	if err := func() error {
 		param := args[0]
@@ -5744,84 +5922,39 @@ func decodeConnectionsGetOrderImportParams(args [1]string, argsEscaped bool, r *
 			Err:  err,
 		}
 	}
-	return params, nil
-}
-
-// ConnectionsGetOrderSubscriptionParams is parameters of Connections_getOrderSubscription operation.
-type ConnectionsGetOrderSubscriptionParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-}
-
-func unpackConnectionsGetOrderSubscriptionParams(packed middleware.Parameters) (params ConnectionsGetOrderSubscriptionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "connectionId",
-			In:   "path",
-		}
-		params.ConnectionID = packed[key].(EntityID)
-	}
-	return params
-}
-
-func decodeConnectionsGetOrderSubscriptionParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsGetOrderSubscriptionParams, _ error) {
-	// Decode path: connectionId.
+	// Decode query: streamId.
 	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
 		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "connectionId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
 
-			if err := func() error {
-				var paramsDotConnectionIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotConnectionIDVal = c
-					return nil
-				}(); err != nil {
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
 					return err
 				}
-				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.ConnectionID.Validate(); err != nil {
+
+				c, err := conv.ToString(val)
+				if err != nil {
 					return err
 				}
+
+				params.StreamID = c
 				return nil
-			}(); err != nil {
+			}); err != nil {
 				return err
 			}
 		} else {
-			return validate.ErrFieldRequired
+			return err
 		}
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "connectionId",
-			In:   "path",
+			Name: "streamId",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -6191,6 +6324,87 @@ func decodeConnectionsListStoreOrderEventsParams(args [1]string, argsEscaped boo
 	return params, nil
 }
 
+// ConnectionsListTopicSubscriptionsParams is parameters of Connections_listTopicSubscriptions operation.
+type ConnectionsListTopicSubscriptionsParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+}
+
+func unpackConnectionsListTopicSubscriptionsParams(packed middleware.Parameters) (params ConnectionsListTopicSubscriptionsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeConnectionsListTopicSubscriptionsParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsListTopicSubscriptionsParams, _ error) {
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // ConnectionsPauseParams is parameters of Connections_pause operation.
 type ConnectionsPauseParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -6287,87 +6501,6 @@ func decodeConnectionsPauseParams(args [1]string, argsEscaped bool, r *http.Requ
 			Err:  err,
 		}
 	}
-	// Decode path: connectionId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "connectionId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotConnectionIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotConnectionIDVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.ConnectionID.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "connectionId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// ConnectionsPutOrderSubscriptionParams is parameters of Connections_putOrderSubscription operation.
-type ConnectionsPutOrderSubscriptionParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-}
-
-func unpackConnectionsPutOrderSubscriptionParams(packed middleware.Parameters) (params ConnectionsPutOrderSubscriptionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "connectionId",
-			In:   "path",
-		}
-		params.ConnectionID = packed[key].(EntityID)
-	}
-	return params
-}
-
-func decodeConnectionsPutOrderSubscriptionParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsPutOrderSubscriptionParams, _ error) {
 	// Decode path: connectionId.
 	if err := func() error {
 		param := args[0]
@@ -6755,6 +6888,8 @@ type ConnectionsRunCustomerImportParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackConnectionsRunCustomerImportParams(packed middleware.Parameters) (params ConnectionsRunCustomerImportParams) {
@@ -6774,10 +6909,18 @@ func unpackConnectionsRunCustomerImportParams(packed middleware.Parameters) (par
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeConnectionsRunCustomerImportParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsRunCustomerImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	h := uri.NewHeaderDecoder(r.Header)
 	// Decode header: Idempotency-Key.
 	if err := func() error {
@@ -6905,6 +7048,247 @@ func decodeConnectionsRunCustomerImportParams(args [1]string, argsEscaped bool, 
 			Err:  err,
 		}
 	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ConnectionsRunEventImportParams is parameters of Connections_runEventImport operation.
+type ConnectionsRunEventImportParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+func unpackConnectionsRunEventImportParams(packed middleware.Parameters) (params ConnectionsRunEventImportParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "Idempotency-Key",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeConnectionsRunEventImportParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsRunEventImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIdempotencyKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Idempotency-Key",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -6914,6 +7298,8 @@ type ConnectionsRunOrderImportParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackConnectionsRunOrderImportParams(packed middleware.Parameters) (params ConnectionsRunOrderImportParams) {
@@ -6933,10 +7319,18 @@ func unpackConnectionsRunOrderImportParams(packed middleware.Parameters) (params
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeConnectionsRunOrderImportParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsRunOrderImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	h := uri.NewHeaderDecoder(r.Header)
 	// Decode header: Idempotency-Key.
 	if err := func() error {
@@ -7061,6 +7455,42 @@ func decodeConnectionsRunOrderImportParams(args [1]string, argsEscaped bool, r *
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -7233,6 +7663,8 @@ func decodeConnectionsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 type ConnectionsUpdateCustomerImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackConnectionsUpdateCustomerImportParams(packed middleware.Parameters) (params ConnectionsUpdateCustomerImportParams) {
@@ -7243,10 +7675,18 @@ func unpackConnectionsUpdateCustomerImportParams(packed middleware.Parameters) (
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeConnectionsUpdateCustomerImportParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsUpdateCustomerImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: connectionId.
 	if err := func() error {
 		param := args[0]
@@ -7303,6 +7743,304 @@ func decodeConnectionsUpdateCustomerImportParams(args [1]string, argsEscaped boo
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ConnectionsUpdateEventImportParams is parameters of Connections_updateEventImport operation.
+type ConnectionsUpdateEventImportParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+func unpackConnectionsUpdateEventImportParams(packed middleware.Parameters) (params ConnectionsUpdateEventImportParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeConnectionsUpdateEventImportParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsUpdateEventImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// ConnectionsUpdateTopicSubscriptionParams is parameters of Connections_updateTopicSubscription operation.
+type ConnectionsUpdateTopicSubscriptionParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// The topic identifier declared by the Provider.
+	TopicID string
+}
+
+func unpackConnectionsUpdateTopicSubscriptionParams(packed middleware.Parameters) (params ConnectionsUpdateTopicSubscriptionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "topicId",
+			In:   "path",
+		}
+		params.TopicID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeConnectionsUpdateTopicSubscriptionParams(args [2]string, argsEscaped bool, r *http.Request) (params ConnectionsUpdateTopicSubscriptionParams, _ error) {
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: topicId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "topicId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.TopicID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "topicId",
 			In:   "path",
 			Err:  err,
 		}
@@ -13247,10 +13985,10 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 type SegmentVersionsListParams struct {
 	// Unique identifier.
 	SegmentID EntityID
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 func unpackSegmentVersionsListParams(packed middleware.Parameters) (params SegmentVersionsListParams) {
@@ -13263,20 +14001,20 @@ func unpackSegmentVersionsListParams(packed middleware.Parameters) (params Segme
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "cursor",
+			Name: "page",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
+			params.Page = v.(OptInt32)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt32)
+			params.PageSize = v.(OptInt32)
 		}
 	}
 	return params
@@ -13344,63 +14082,22 @@ func decodeSegmentVersionsListParams(args [1]string, argsEscaped bool, r *http.R
 			Err:  err,
 		}
 	}
-	// Decode query: cursor.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCursorVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Cursor.SetTo(paramsDotCursorVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cursor",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: limit.
+	// Set default value for query: page.
 	{
-		val := int32(25)
-		params.Limit.SetTo(val)
+		val := int32(1)
+		params.Page.SetTo(val)
 	}
-	// Decode query: limit.
+	// Decode query: page.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int32
+				var paramsDotPageVal int32
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13412,18 +14109,89 @@ func decodeSegmentVersionsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotLimitVal = c
+					paramsDotPageVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Limit.SetTo(paramsDotLimitVal)
+				params.Page.SetTo(paramsDotPageVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        false,
+							Max:           0,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: pageSize.
+	{
+		val := int32(25)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: pageSize.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "pageSize",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int32
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt32(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
 					if err := func() error {
 						if err := (validate.Int{
 							MinSet:        true,
@@ -13451,7 +14219,7 @@ func decodeSegmentVersionsListParams(args [1]string, argsEscaped bool, r *http.R
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 			Err:  err,
 		}
@@ -13791,10 +14559,10 @@ func decodeSegmentsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 
 // SegmentsListParams is parameters of Segments_list operation.
 type SegmentsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived resources instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 }
@@ -13802,20 +14570,20 @@ type SegmentsListParams struct {
 func unpackSegmentsListParams(packed middleware.Parameters) (params SegmentsListParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "cursor",
+			Name: "page",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
+			params.Page = v.(OptInt32)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt32)
+			params.PageSize = v.(OptInt32)
 		}
 	}
 	{
@@ -13832,63 +14600,22 @@ func unpackSegmentsListParams(packed middleware.Parameters) (params SegmentsList
 
 func decodeSegmentsListParams(args [0]string, argsEscaped bool, r *http.Request) (params SegmentsListParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: cursor.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCursorVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Cursor.SetTo(paramsDotCursorVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cursor",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: limit.
+	// Set default value for query: page.
 	{
-		val := int32(25)
-		params.Limit.SetTo(val)
+		val := int32(1)
+		params.Page.SetTo(val)
 	}
-	// Decode query: limit.
+	// Decode query: page.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int32
+				var paramsDotPageVal int32
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13900,18 +14627,89 @@ func decodeSegmentsListParams(args [0]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotLimitVal = c
+					paramsDotPageVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Limit.SetTo(paramsDotLimitVal)
+				params.Page.SetTo(paramsDotPageVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        false,
+							Max:           0,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: pageSize.
+	{
+		val := int32(25)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: pageSize.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "pageSize",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int32
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt32(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
 					if err := func() error {
 						if err := (validate.Int{
 							MinSet:        true,
@@ -13939,7 +14737,7 @@ func decodeSegmentsListParams(args [0]string, argsEscaped bool, r *http.Request)
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 			Err:  err,
 		}
@@ -17110,10 +17908,10 @@ func decodeTemplatesGetParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // TemplatesListParams is parameters of Templates_list operation.
 type TemplatesListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Keeps the templates made for any of these purposes; every purpose when absent.
 	Purpose []TemplatePurpose `json:",omitempty"`
 }
@@ -17121,20 +17919,20 @@ type TemplatesListParams struct {
 func unpackTemplatesListParams(packed middleware.Parameters) (params TemplatesListParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "cursor",
+			Name: "page",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
+			params.Page = v.(OptInt32)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt32)
+			params.PageSize = v.(OptInt32)
 		}
 	}
 	{
@@ -17151,63 +17949,22 @@ func unpackTemplatesListParams(packed middleware.Parameters) (params TemplatesLi
 
 func decodeTemplatesListParams(args [0]string, argsEscaped bool, r *http.Request) (params TemplatesListParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: cursor.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCursorVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Cursor.SetTo(paramsDotCursorVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cursor",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: limit.
+	// Set default value for query: page.
 	{
-		val := int32(25)
-		params.Limit.SetTo(val)
+		val := int32(1)
+		params.Page.SetTo(val)
 	}
-	// Decode query: limit.
+	// Decode query: page.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int32
+				var paramsDotPageVal int32
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17219,18 +17976,89 @@ func decodeTemplatesListParams(args [0]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotLimitVal = c
+					paramsDotPageVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Limit.SetTo(paramsDotLimitVal)
+				params.Page.SetTo(paramsDotPageVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        false,
+							Max:           0,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: pageSize.
+	{
+		val := int32(25)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: pageSize.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "pageSize",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int32
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt32(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
 					if err := func() error {
 						if err := (validate.Int{
 							MinSet:        true,
@@ -17258,7 +18086,7 @@ func decodeTemplatesListParams(args [0]string, argsEscaped bool, r *http.Request
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 			Err:  err,
 		}
@@ -18190,10 +19018,10 @@ func decodeTopicsGetParams(args [1]string, argsEscaped bool, r *http.Request) (p
 
 // TopicsListParams is parameters of Topics_list operation.
 type TopicsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived resources instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 }
@@ -18201,20 +19029,20 @@ type TopicsListParams struct {
 func unpackTopicsListParams(packed middleware.Parameters) (params TopicsListParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "cursor",
+			Name: "page",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Cursor = v.(OptString)
+			params.Page = v.(OptInt32)
 		}
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Limit = v.(OptInt32)
+			params.PageSize = v.(OptInt32)
 		}
 	}
 	{
@@ -18231,63 +19059,22 @@ func unpackTopicsListParams(packed middleware.Parameters) (params TopicsListPara
 
 func decodeTopicsListParams(args [0]string, argsEscaped bool, r *http.Request) (params TopicsListParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
-	// Decode query: cursor.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "cursor",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotCursorVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotCursorVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Cursor.SetTo(paramsDotCursorVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "cursor",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Set default value for query: limit.
+	// Set default value for query: page.
 	{
-		val := int32(25)
-		params.Limit.SetTo(val)
+		val := int32(1)
+		params.Page.SetTo(val)
 	}
-	// Decode query: limit.
+	// Decode query: page.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "limit",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotLimitVal int32
+				var paramsDotPageVal int32
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18299,18 +19086,89 @@ func decodeTopicsListParams(args [0]string, argsEscaped bool, r *http.Request) (
 						return err
 					}
 
-					paramsDotLimitVal = c
+					paramsDotPageVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Limit.SetTo(paramsDotLimitVal)
+				params.Page.SetTo(paramsDotPageVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Limit.Get(); ok {
+				if value, ok := params.Page.Get(); ok {
+					if err := func() error {
+						if err := (validate.Int{
+							MinSet:        true,
+							Min:           1,
+							MaxSet:        false,
+							Max:           0,
+							MinExclusive:  false,
+							MaxExclusive:  false,
+							MultipleOfSet: false,
+							MultipleOf:    0,
+							Pattern:       nil,
+						}).Validate(int64(value)); err != nil {
+							return errors.Wrap(err, "int")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "page",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Set default value for query: pageSize.
+	{
+		val := int32(25)
+		params.PageSize.SetTo(val)
+	}
+	// Decode query: pageSize.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "pageSize",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotPageSizeVal int32
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt32(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotPageSizeVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.PageSize.SetTo(paramsDotPageSizeVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.PageSize.Get(); ok {
 					if err := func() error {
 						if err := (validate.Int{
 							MinSet:        true,
@@ -18338,7 +19196,7 @@ func decodeTopicsListParams(args [0]string, argsEscaped bool, r *http.Request) (
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "limit",
+			Name: "pageSize",
 			In:   "query",
 			Err:  err,
 		}

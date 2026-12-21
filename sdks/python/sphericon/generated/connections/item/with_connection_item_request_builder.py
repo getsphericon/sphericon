@@ -21,12 +21,13 @@ if TYPE_CHECKING:
     from .check.check_request_builder import CheckRequestBuilder
     from .customer_import.customer_import_request_builder import CustomerImportRequestBuilder
     from .dependencies.dependencies_request_builder import DependenciesRequestBuilder
+    from .event_import.event_import_request_builder import EventImportRequestBuilder
     from .order_events.order_events_request_builder import OrderEventsRequestBuilder
     from .order_import.order_import_request_builder import OrderImportRequestBuilder
-    from .order_subscription.order_subscription_request_builder import OrderSubscriptionRequestBuilder
     from .pause.pause_request_builder import PauseRequestBuilder
     from .resume.resume_request_builder import ResumeRequestBuilder
     from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
+    from .topic_subscriptions.topic_subscriptions_request_builder import TopicSubscriptionsRequestBuilder
 
 class WithConnectionItemRequestBuilder(BaseRequestBuilder):
     """
@@ -186,6 +187,15 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         return DependenciesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def event_import(self) -> EventImportRequestBuilder:
+        """
+        The eventImport property
+        """
+        from .event_import.event_import_request_builder import EventImportRequestBuilder
+
+        return EventImportRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def order_events(self) -> OrderEventsRequestBuilder:
         """
         The orderEvents property
@@ -202,15 +212,6 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from .order_import.order_import_request_builder import OrderImportRequestBuilder
 
         return OrderImportRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def order_subscription(self) -> OrderSubscriptionRequestBuilder:
-        """
-        The orderSubscription property
-        """
-        from .order_subscription.order_subscription_request_builder import OrderSubscriptionRequestBuilder
-
-        return OrderSubscriptionRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def pause(self) -> PauseRequestBuilder:
@@ -238,6 +239,15 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
 
         return SenderOptionsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def topic_subscriptions(self) -> TopicSubscriptionsRequestBuilder:
+        """
+        The topicSubscriptions property
+        """
+        from .topic_subscriptions.topic_subscriptions_request_builder import TopicSubscriptionsRequestBuilder
+
+        return TopicSubscriptionsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithConnectionItemRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):

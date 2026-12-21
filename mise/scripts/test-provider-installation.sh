@@ -16,7 +16,8 @@ sed '/"github.com\/getsphericon\/integrations\/gen\/integration\/v1"/a\
 	"github.com/getsphericon/integrations/integrationstest"
 	/providers := \[\]integrations.Provider{/a\
 		integrationstest.InstalledEmail(),\
-		integrationstest.EventFeed{},
+		integrationstest.EventFeed{},\
+		&integrationstest.LifecycleSupportDesk{},
 ' "$catalog" > "$proof_dir/catalog.go"
 cat "$proof_dir/catalog.go" > "$catalog"
 

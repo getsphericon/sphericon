@@ -74,11 +74,13 @@ func (r *receiver) sentAt() []time.Time {
 }
 
 type rig struct {
-	mod   *instancestates.Module
-	recv  *receiver
-	clock *testhelper.Clock
-	db    *ent.Client
-	host  instancestates.TelemetryHost
+	mod         *instancestates.Telemetry
+	settings    *instancestates.Settings
+	environment instancestates.Environment
+	recv        *receiver
+	clock       *testhelper.Clock
+	db          *ent.Client
+	host        instancestates.TelemetryHost
 }
 
 // newRig builds an Instance state module and a Telemetry report that would send: a production-like config (not dev) over
@@ -91,7 +93,7 @@ func newRig(t *testing.T, version string, edit func(*config.Config), observe ...
 	t.Helper()
 	r := newUnacknowledgedRig(t, version, edit, observe...)
 	// test writes: the Instance state is one row, which the fixtures hold with the notice unacknowledged (newUnacknowledgedRig's tests); every caller of newRig needs it acknowledged to send, so this is the move into that state, kept
-	require.NoError(t, r.mod.AcknowledgeNotice(t.Context()))
+	require.NoError(t, r.settings.AcknowledgeNotice(t.Context()))
 	return r
 }
 
@@ -110,9 +112,10 @@ func newUnacknowledgedRig(t *testing.T, version string, edit func(*config.Config
 	host.AppVersion = version
 	client, err := instancestates.NewTelemetryReceiver(recv.URL, httptelemetry.New())
 	require.NoError(t, err)
-	mod := instancestates.New(env.Unscoped, instancestates.EnvironmentOf(cfg, version, time.Time{}, nil), clk.Now,
-		nil, nil, nil, nil, host, client, slog.Default())
-	return &rig{mod: mod, recv: recv, clock: clk, db: env.DB, host: host}
+	environment := instancestates.EnvironmentOf(cfg, version, time.Time{}, nil)
+	mod := instancestates.NewTelemetry(env.Unscoped, environment, clk.Now, host, client, slog.Default())
+	settings := instancestates.NewSettings(env.Unscoped, environment, clk.Now, nil, nil, nil)
+	return &rig{mod: mod, settings: settings, environment: environment, recv: recv, clock: clk, db: env.DB, host: host}
 }
 
 func (r *rig) lastSent(t *testing.T) *time.Time {
@@ -228,7 +231,7 @@ func TestSenderStaysSilent(t *testing.T) {
 		"do not track beats environment on": {"1.4.2", func(c *config.Config) { c.Telemetry = &yes; c.DoNotTrack = true }, noPrep},
 		"switched off in the app": {"1.4.2", nil, func(t *testing.T, r *rig) {
 			t.Helper()
-			err := r.mod.SetTelemetry(t.Context(), false)
+			err := r.settings.SetTelemetry(t.Context(), false)
 			require.NoError(t, err)
 		}},
 		"development environment": {"1.4.2", func(c *config.Config) { c.IsDev = true }, noPrep},
@@ -284,7 +287,7 @@ func TestSenderLeavesThingsHealthyWhenTheReceiverIsUnreachableOrRefuses(t *testi
 	failing := newReceiver(t, http.StatusInternalServerError)
 	client, err := instancestates.NewTelemetryReceiver(failing.URL, httptelemetry.New())
 	require.NoError(t, err)
-	sender := instancestates.New(testhelper.UnscopedOf(r.db), r.mod.Environment(), r.clock.Now, nil, nil, nil, nil, r.host, client, slog.Default())
+	sender := instancestates.NewTelemetry(testhelper.UnscopedOf(r.db), r.environment, r.clock.Now, r.host, client, slog.Default())
 
 	require.NoError(t, sender.SendTelemetryReport(t.Context()))
 	sent = r.lastSent(t)

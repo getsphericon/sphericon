@@ -13,6 +13,7 @@ import {
 } from '../generated/site-orval/forms.ts'
 import type { ConnectionOptionsPage, IntegrationChannel } from '../generated/site-orval/models.ts'
 import {
+  siteConnectionsPreviewAccountOptions,
   siteConnectionsPreviewSenderOptions,
   siteConnectionsSenderOptions,
 } from '../generated/site-orval/site-connections/site-connections.ts'
@@ -37,9 +38,9 @@ interface Access {
 }
 
 // Whose access the options are listed with: a saved Connection's, or an unsaved account's.
-export type OptionsSource = { workspaceId: string; channel: IntegrationChannel } & (
-  | { connectionId: string }
-  | { access: Access }
+export type OptionsSource = { workspaceId: string } & (
+  | { channel: IntegrationChannel; connectionId: string }
+  | { channel?: IntegrationChannel; access: Access }
 )
 
 const optionsContext = z.object({
@@ -109,7 +110,7 @@ function Options({
   const [term] = useDebouncedValue(search, 250)
   // Each mounted list starts on page one, including when returning to a dependency value.
   const listId = useId()
-  const enabled = channel !== undefined && (connectionId !== '' || access !== undefined) && ready
+  const enabled = (access !== undefined || (channel !== undefined && connectionId !== '')) && ready
   const searching = term !== search
   const selected = typeof value === 'string' ? value : ''
   // Access and dependencies change the component key. The resulting listId partitions
@@ -120,18 +121,34 @@ function Options({
     queryKey: ['provider-sender-options', listId, term],
     initialPageParam: '',
     queryFn: async ({ pageParam, signal }): Promise<ConnectionOptionsPage> => {
-      if (!channel) {
-        throw new Error('Sender options require a Channel')
-      }
-      const lookup = { channel, field, dependencies, search: term, pageToken: pageParam }
-      if (access) {
-        return siteConnectionsPreviewSenderOptions(
+      const lookup = { field, dependencies, search: term, pageToken: pageParam }
+      if (access && !channel) {
+        return siteConnectionsPreviewAccountOptions(
           workspaceId,
           { providerId: access.providerId, authorization: access.authorization, lookup },
           { signal },
         )
       }
-      return siteConnectionsSenderOptions(workspaceId, connectionId, lookup, { signal })
+      if (!channel) {
+        throw new Error('Sender options require a Channel')
+      }
+      if (access) {
+        return siteConnectionsPreviewSenderOptions(
+          workspaceId,
+          {
+            providerId: access.providerId,
+            authorization: access.authorization,
+            lookup: { ...lookup, channel },
+          },
+          { signal },
+        )
+      }
+      return siteConnectionsSenderOptions(
+        workspaceId,
+        connectionId,
+        { ...lookup, channel },
+        { signal },
+      )
     },
     retry: false,
     getNextPageParam: (page) => page.nextPageToken || undefined,

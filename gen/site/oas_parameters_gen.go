@@ -11168,6 +11168,8 @@ type SiteConnectionsCreateCustomerImportPreviewParams struct {
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackSiteConnectionsCreateCustomerImportPreviewParams(packed middleware.Parameters) (params SiteConnectionsCreateCustomerImportPreviewParams) {
@@ -11185,10 +11187,18 @@ func unpackSiteConnectionsCreateCustomerImportPreviewParams(packed middleware.Pa
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeSiteConnectionsCreateCustomerImportPreviewParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsCreateCustomerImportPreviewParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -11306,6 +11316,42 @@ func decodeSiteConnectionsCreateCustomerImportPreviewParams(args [2]string, args
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -11649,156 +11695,6 @@ func unpackSiteConnectionsDeleteAuthorizationParams(packed middleware.Parameters
 }
 
 func decodeSiteConnectionsDeleteAuthorizationParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsDeleteAuthorizationParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIDVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceID.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: connectionId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "connectionId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotConnectionIDVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotConnectionIDVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.ConnectionID.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "connectionId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteConnectionsDeleteOrderSubscriptionParams is parameters of SiteConnections_deleteOrderSubscription operation.
-type SiteConnectionsDeleteOrderSubscriptionParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceID  EntityID
-	ConnectionID EntityID
-}
-
-func unpackSiteConnectionsDeleteOrderSubscriptionParams(packed middleware.Parameters) (params SiteConnectionsDeleteOrderSubscriptionParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceID = packed[key].(EntityID)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "connectionId",
-			In:   "path",
-		}
-		params.ConnectionID = packed[key].(EntityID)
-	}
-	return params
-}
-
-func decodeSiteConnectionsDeleteOrderSubscriptionParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsDeleteOrderSubscriptionParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -12376,6 +12272,8 @@ type SiteConnectionsGetCustomerImportParams struct {
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackSiteConnectionsGetCustomerImportParams(packed middleware.Parameters) (params SiteConnectionsGetCustomerImportParams) {
@@ -12393,10 +12291,18 @@ func unpackSiteConnectionsGetCustomerImportParams(packed middleware.Parameters) 
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeSiteConnectionsGetCustomerImportParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsGetCustomerImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -12517,6 +12423,238 @@ func decodeSiteConnectionsGetCustomerImportParams(args [2]string, argsEscaped bo
 			Err:  err,
 		}
 	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteConnectionsGetEventImportParams is parameters of SiteConnections_getEventImport operation.
+type SiteConnectionsGetEventImportParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID  EntityID
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+func unpackSiteConnectionsGetEventImportParams(packed middleware.Parameters) (params SiteConnectionsGetEventImportParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSiteConnectionsGetEventImportParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsGetEventImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -12526,6 +12664,8 @@ type SiteConnectionsGetOrderImportParams struct {
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackSiteConnectionsGetOrderImportParams(packed middleware.Parameters) (params SiteConnectionsGetOrderImportParams) {
@@ -12543,10 +12683,18 @@ func unpackSiteConnectionsGetOrderImportParams(packed middleware.Parameters) (pa
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeSiteConnectionsGetOrderImportParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsGetOrderImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -12667,18 +12815,54 @@ func decodeSiteConnectionsGetOrderImportParams(args [2]string, argsEscaped bool,
 			Err:  err,
 		}
 	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
-// SiteConnectionsGetOrderSubscriptionParams is parameters of SiteConnections_getOrderSubscription operation.
-type SiteConnectionsGetOrderSubscriptionParams struct {
+// SiteConnectionsGetReceptionParams is parameters of SiteConnections_getReception operation.
+type SiteConnectionsGetReceptionParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	ConnectionID EntityID
 }
 
-func unpackSiteConnectionsGetOrderSubscriptionParams(packed middleware.Parameters) (params SiteConnectionsGetOrderSubscriptionParams) {
+func unpackSiteConnectionsGetReceptionParams(packed middleware.Parameters) (params SiteConnectionsGetReceptionParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -12696,7 +12880,7 @@ func unpackSiteConnectionsGetOrderSubscriptionParams(packed middleware.Parameter
 	return params
 }
 
-func decodeSiteConnectionsGetOrderSubscriptionParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsGetOrderSubscriptionParams, _ error) {
+func decodeSiteConnectionsGetReceptionParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsGetReceptionParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -13187,6 +13371,156 @@ func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped
 	return params, nil
 }
 
+// SiteConnectionsListTopicSubscriptionsParams is parameters of SiteConnections_listTopicSubscriptions operation.
+type SiteConnectionsListTopicSubscriptionsParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID  EntityID
+	ConnectionID EntityID
+}
+
+func unpackSiteConnectionsListTopicSubscriptionsParams(packed middleware.Parameters) (params SiteConnectionsListTopicSubscriptionsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteConnectionsListTopicSubscriptionsParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsListTopicSubscriptionsParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteConnectionsLogoParams is parameters of SiteConnections_logo operation.
 type SiteConnectionsLogoParams struct {
 	WorkspaceID EntityID
@@ -13520,6 +13854,86 @@ func decodeSiteConnectionsPauseParams(args [2]string, argsEscaped bool, r *http.
 	return params, nil
 }
 
+// SiteConnectionsPreviewAccountOptionsParams is parameters of SiteConnections_previewAccountOptions operation.
+type SiteConnectionsPreviewAccountOptionsParams struct {
+	WorkspaceID EntityID
+}
+
+func unpackSiteConnectionsPreviewAccountOptionsParams(packed middleware.Parameters) (params SiteConnectionsPreviewAccountOptionsParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteConnectionsPreviewAccountOptionsParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteConnectionsPreviewAccountOptionsParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteConnectionsPreviewSenderOptionsParams is parameters of SiteConnections_previewSenderOptions operation.
 type SiteConnectionsPreviewSenderOptionsParams struct {
 	WorkspaceID EntityID
@@ -13600,15 +14014,15 @@ func decodeSiteConnectionsPreviewSenderOptionsParams(args [1]string, argsEscaped
 	return params, nil
 }
 
-// SiteConnectionsPutOrderSubscriptionParams is parameters of SiteConnections_putOrderSubscription operation.
-type SiteConnectionsPutOrderSubscriptionParams struct {
+// SiteConnectionsPutReceptionParams is parameters of SiteConnections_putReception operation.
+type SiteConnectionsPutReceptionParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	ConnectionID EntityID
 }
 
-func unpackSiteConnectionsPutOrderSubscriptionParams(packed middleware.Parameters) (params SiteConnectionsPutOrderSubscriptionParams) {
+func unpackSiteConnectionsPutReceptionParams(packed middleware.Parameters) (params SiteConnectionsPutReceptionParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -13626,7 +14040,7 @@ func unpackSiteConnectionsPutOrderSubscriptionParams(packed middleware.Parameter
 	return params
 }
 
-func decodeSiteConnectionsPutOrderSubscriptionParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsPutOrderSubscriptionParams, _ error) {
+func decodeSiteConnectionsPutReceptionParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsPutReceptionParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -13743,6 +14157,209 @@ func decodeSiteConnectionsPutOrderSubscriptionParams(args [2]string, argsEscaped
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteConnectionsPutTopicSubscriptionParams is parameters of SiteConnections_putTopicSubscription operation.
+type SiteConnectionsPutTopicSubscriptionParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID  EntityID
+	ConnectionID EntityID
+	TopicID      string
+}
+
+func unpackSiteConnectionsPutTopicSubscriptionParams(packed middleware.Parameters) (params SiteConnectionsPutTopicSubscriptionParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "topicId",
+			In:   "path",
+		}
+		params.TopicID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSiteConnectionsPutTopicSubscriptionParams(args [3]string, argsEscaped bool, r *http.Request) (params SiteConnectionsPutTopicSubscriptionParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: topicId.
+	if err := func() error {
+		param := args[2]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[2])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "topicId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.TopicID = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "topicId",
 			In:   "path",
 			Err:  err,
 		}
@@ -14054,6 +14671,8 @@ type SiteConnectionsRunCustomerImportParams struct {
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackSiteConnectionsRunCustomerImportParams(packed middleware.Parameters) (params SiteConnectionsRunCustomerImportParams) {
@@ -14071,10 +14690,18 @@ func unpackSiteConnectionsRunCustomerImportParams(packed middleware.Parameters) 
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeSiteConnectionsRunCustomerImportParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsRunCustomerImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -14195,6 +14822,238 @@ func decodeSiteConnectionsRunCustomerImportParams(args [2]string, argsEscaped bo
 			Err:  err,
 		}
 	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteConnectionsRunEventImportParams is parameters of SiteConnections_runEventImport operation.
+type SiteConnectionsRunEventImportParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID  EntityID
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+func unpackSiteConnectionsRunEventImportParams(packed middleware.Parameters) (params SiteConnectionsRunEventImportParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSiteConnectionsRunEventImportParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsRunEventImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -14204,6 +15063,8 @@ type SiteConnectionsRunOrderImportParams struct {
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackSiteConnectionsRunOrderImportParams(packed middleware.Parameters) (params SiteConnectionsRunOrderImportParams) {
@@ -14221,10 +15082,18 @@ func unpackSiteConnectionsRunOrderImportParams(packed middleware.Parameters) (pa
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeSiteConnectionsRunOrderImportParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsRunOrderImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -14342,6 +15211,42 @@ func decodeSiteConnectionsRunOrderImportParams(args [2]string, argsEscaped bool,
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
 			Err:  err,
 		}
 	}
@@ -14654,6 +15559,8 @@ type SiteConnectionsUpdateCustomerImportParams struct {
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 func unpackSiteConnectionsUpdateCustomerImportParams(packed middleware.Parameters) (params SiteConnectionsUpdateCustomerImportParams) {
@@ -14671,10 +15578,18 @@ func unpackSiteConnectionsUpdateCustomerImportParams(packed middleware.Parameter
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
 	return params
 }
 
 func decodeSiteConnectionsUpdateCustomerImportParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsUpdateCustomerImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -14792,6 +15707,238 @@ func decodeSiteConnectionsUpdateCustomerImportParams(args [2]string, argsEscaped
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteConnectionsUpdateEventImportParams is parameters of SiteConnections_updateEventImport operation.
+type SiteConnectionsUpdateEventImportParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID  EntityID
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+func unpackSiteConnectionsUpdateEventImportParams(packed middleware.Parameters) (params SiteConnectionsUpdateEventImportParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "connectionId",
+			In:   "path",
+		}
+		params.ConnectionID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "streamId",
+			In:   "query",
+		}
+		params.StreamID = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSiteConnectionsUpdateEventImportParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsUpdateEventImportParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: connectionId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "connectionId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotConnectionIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotConnectionIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ConnectionID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "connectionId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: streamId.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "streamId",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.StreamID = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "streamId",
+			In:   "query",
 			Err:  err,
 		}
 	}

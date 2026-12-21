@@ -83,7 +83,7 @@ const account: ConnectionResource = {
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
-  orderSubscriptionState: 'inactive',
+
   ...noProviderLimit(),
   standing: standing(),
 }

@@ -92,20 +92,44 @@ type Module struct {
 	consents *consentrecords.Module
 }
 
-// New builds the module over the raw client and the access across Workspaces (the reasons of the
-// list read the recorded Broadcasts and Events of every Workspace), the Audit log and the Usage it shows, the Workspaces
-// it finds by their id; owners names the Owners of the feed's Workspaces and consents the feed's
-// Users' consent to the operator's mailings. hs is the Edition's Holds, the one the send path
-// reads: it honours Staff holds under the `staff` license, which every call here checks first, so
-// the console lists the holds a send is Held by. limits reads a Workspace's 24-hour sends.
-func New(client *ent.Client, unscoped *ent.Unscoped, bus *events.Bus, lic *licensekey.License, auditLog *auditentries.Log, usage *usages.Module, suspender *suspension.Suspender, ws *workspaces.Module, rates *reputation.Module, owners *memberships.Module, consents *consentrecords.Module, hs *holds.Holds, limits *providerlimit.Module, cfg Config) *Module {
+// OversightServices supply the Workspace records and actions of the Staff console and service feeds.
+type OversightServices struct {
+	AuditLog       *auditentries.Log
+	Usage          *usages.Module
+	Suspender      *suspension.Suspender
+	Workspaces     *workspaces.Module
+	Reputation     *reputation.Module
+	Memberships    *memberships.Module
+	ConsentRecords *consentrecords.Module
+	Holds          *holds.Holds
+	ProviderLimits *providerlimit.Module
+}
+
+// New builds the module over the raw client and the access across Workspaces. The console
+// shares the Edition's Holds with the send path and uses the abuse detector's limits for its rates.
+func New(client *ent.Client, unscoped *ent.Unscoped, bus *events.Bus, lic *licensekey.License, services OversightServices, cfg Config) *Module {
 	now := cfg.Clock
 	if now == nil {
 		panic("workspaceoversight: Config.Clock is required: the module reads the Instance clock")
 	}
 	return &Module{
-		ent: client, unscoped: unscoped, bus: bus, suspend: suspender, ws: ws, rates: rates, lic: lic, audit: auditLog, usage: usage, now: now, watch: abusedetector.NewWatch(lic, cfg.Abuse, rates, now), holds: hs, limits: limits, survey: signupsurveyresponses.NewReader(client),
-		sendCaps: cfg.SendCaps, owners: owners, consents: consents,
+		ent:      client,
+		unscoped: unscoped,
+		bus:      bus,
+		lic:      lic,
+		suspend:  services.Suspender,
+		ws:       services.Workspaces,
+		rates:    services.Reputation,
+		audit:    services.AuditLog,
+		usage:    services.Usage,
+		holds:    services.Holds,
+		limits:   services.ProviderLimits,
+		owners:   services.Memberships,
+		consents: services.ConsentRecords,
+		now:      now,
+		watch:    abusedetector.NewWatch(lic, cfg.Abuse, services.Reputation, now),
+		survey:   signupsurveyresponses.NewReader(client),
+		sendCaps: cfg.SendCaps,
 	}
 }
 

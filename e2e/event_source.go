@@ -14,6 +14,7 @@ import (
 type eventSourceSender struct {
 	w        *Workspace
 	url, key string
+	inputID  siteapi.EntityID
 }
 
 func (w *Workspace) eventSourceCatalog(platform string) siteapi.SiteProviderCatalogEntry {
@@ -29,20 +30,20 @@ func (w *Workspace) eventSourceCatalog(platform string) siteapi.SiteProviderCata
 	return siteapi.SiteProviderCatalogEntry{}
 }
 
-func (w *Workspace) connectEventSource(platform string) eventSourceSender {
+func (w *Workspace) connectEventSource(platform string, name siteapi.EventSourceInputLabel) eventSourceSender {
 	w.t.Helper()
-	issued, err := w.site.SiteEventSourcesAddInput(w.t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"}, siteapi.SiteEventSourcesAddInputParams{
+	issued, err := w.site.SiteEventSourcesAddInput(w.t.Context(), &siteapi.SiteCreateEventSourceInput{Name: name}, siteapi.SiteEventSourcesAddInputParams{
 		WorkspaceID: w.workspaceID, Platform: platform,
 	})
 	require.NoError(w.t, err)
 	require.NotEmpty(w.t, issued.Key)
-	require.Equal(w.t, "Website", issued.Resource.InputName)
-	return eventSourceSender{w: w, url: w.env.BaseURL + "/sources/" + issued.Resource.Platform, key: issued.Key}
+	require.Equal(w.t, string(name), issued.Resource.InputName)
+	return eventSourceSender{w: w, url: w.env.BaseURL + "/sources/" + issued.Resource.Platform, key: issued.Key, inputID: issued.Resource.InputID}
 }
 
-func (w *Workspace) declareServerOnly(platform string, sender eventSourceSender) eventSourceSender {
+func (w *Workspace) declareServerOnly(sender eventSourceSender) eventSourceSender {
 	w.t.Helper()
-	input := w.readEventSource(platform)
+	input := w.readEventSource(sender.inputID)
 	updated, err := w.site.SiteEventSourcesUpdate(w.t.Context(),
 		&siteapi.SiteUpdateEventSourceInput{Name: siteapi.EventSourceInputLabel(input.InputName), ServerOnly: true},
 		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: w.workspaceID, InputID: input.InputID})
@@ -53,23 +54,23 @@ func (w *Workspace) declareServerOnly(platform string, sender eventSourceSender)
 	return sender
 }
 
-func (w *Workspace) readEventSource(platform string) siteapi.SiteEventSourceResource {
+func (w *Workspace) readEventSource(id siteapi.EntityID) siteapi.SiteEventSourceResource {
 	w.t.Helper()
 	sources, err := w.site.SiteEventSourcesList(w.t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
 	for i := range sources {
-		if sources[i].Platform == platform {
+		if sources[i].InputID == id {
 			return sources[i]
 		}
 	}
-	w.t.Fatalf("Event sources do not include %q", platform)
+	w.t.Fatalf("Event sources do not include input %q", id)
 	return siteapi.SiteEventSourceResource{}
 }
 
-func (w *Workspace) disconnectEventSource(platform string) {
+func (w *Workspace) disconnectEventSource(sender eventSourceSender) {
 	w.t.Helper()
 	err := w.site.SiteEventSourcesRevokeKeys(w.t.Context(), siteapi.SiteEventSourcesRevokeKeysParams{
-		WorkspaceID: w.workspaceID, InputID: w.readEventSource(platform).InputID,
+		WorkspaceID: w.workspaceID, InputID: sender.inputID,
 	})
 	require.NoError(w.t, err)
 }

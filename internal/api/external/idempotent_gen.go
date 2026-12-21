@@ -25,6 +25,7 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.ConnectionsResumeOperation:                {},
 	externalapi.ConnectionsRetryStoreOrderEventOperation:  {},
 	externalapi.ConnectionsRunCustomerImportOperation:     {},
+	externalapi.ConnectionsRunEventImportOperation:        {},
 	externalapi.ConnectionsRunOrderImportOperation:        {},
 	externalapi.ContactsBatchUpsertOperation:              {},
 	externalapi.ContactsCreateOperation:                   {},

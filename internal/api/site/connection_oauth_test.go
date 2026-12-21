@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
@@ -17,6 +18,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -33,6 +35,32 @@ const (
 	shopifyFixtureSecret = "fixture-app-secret"
 )
 
+type settingsStore struct{ remoteStore }
+
+func (store settingsStore) Manifest() *v1.ProviderManifest {
+	manifest := store.remoteStore.Manifest()
+	manifest.AccountSchemaJson = `{"type":"object","additionalProperties":false,"required":["shop","zone","accessKey"],"x-identity":["shop"],"properties":{"shop":{"type":"string","minLength":1},"zone":{"type":"string","minLength":1},"accessKey":{"type":"string","writeOnly":true,"minLength":1}}}`
+	return manifest
+}
+
+func (store settingsStore) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
+	if !hasOAuthFixtureSettings(req.GetSettings()) {
+		return &v1.OAuthResponse{Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}, nil
+	}
+	return store.remoteStore.OAuth(ctx, req)
+}
+
+func (store settingsStore) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	if !hasOAuthFixtureSettings(req.GetOauth().GetSettings()) {
+		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}, nil
+	}
+	return store.remoteStore.CheckConnection(ctx, req)
+}
+
+func hasOAuthFixtureSettings(settings map[string]string) bool {
+	return settings["zone"] == "example-zone" && settings["accessKey"] == "example-access-key"
+}
+
 func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 	for _, mode := range []string{"embedded", "grpc"} {
 		t.Run(mode, func(t *testing.T) {
@@ -40,9 +68,9 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			clock := testhelper.NewClock(time.Now())
 			fixture := &storeOAuthFixture{}
 			registry := providerexec.NewRegistry()
-			require.NoError(t, registry.Register(remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+			require.NoError(t, registry.Register(settingsStore{remoteStore{id: provider, Adapter: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 				return fixture.reply(t, req)
-			})})}))
+			})})}}))
 			env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now),
 				testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)),
 				testhelper.WithConfig(func(cfg *config.Config) {
@@ -54,8 +82,9 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 			ctx := t.Context()
 
+			settings := siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"zone": "example-zone", "accessKey": "example-access-key"})
 			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, Name: "Store account", Account: shopifyFixtureShop,
+				ProviderID: provider, Name: "Store account", Account: shopifyFixtureShop, Settings: settings,
 			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			authorization, err := url.Parse(start.AuthorizationURL)
@@ -65,6 +94,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			assert.NotEmpty(t, authorization.Query().Get("state"))
 			assert.True(t, strings.HasSuffix(authorization.Query().Get("redirect_uri"), "/oauth/provider"))
 			assert.NotContains(t, start.AuthorizationURL, shopifyFixtureSecret)
+			assert.NotContains(t, start.AuthorizationURL, "example-access-key")
 
 			input := &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
@@ -158,7 +188,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			assert.Empty(t, metadata.GrantedScopes)
 
 			start, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, ConnectionID: siteapi.NewOptEntityID(row.ID),
+				ProviderID: provider, ConnectionID: siteapi.NewOptEntityID(row.ID), Settings: settings,
 			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			authorization, err = url.Parse(start.AuthorizationURL)

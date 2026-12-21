@@ -153,6 +153,8 @@ func declaresByUse(src contactsource.Source, in UpsertInput) bool {
 		return true
 	case contactsource.EventSource:
 		return in.ServerOnly
+	case contactsource.DataSource:
+		return !in.Claimed
 	case contactsource.Tracker, contactsource.OnsiteForm:
 		return false
 	}

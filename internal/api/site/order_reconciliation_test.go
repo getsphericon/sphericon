@@ -1,0 +1,141 @@
+package site_test
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"net/http"
+	"testing"
+	"time"
+
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
+
+	"github.com/getsphericon/sphericon/config"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+)
+
+type reconciliationStore struct {
+	remoteStore
+	occurredAt time.Time
+}
+
+func (s reconciliationStore) Manifest() *v1.ProviderManifest {
+	manifest := s.remoteStore.Manifest()
+	for _, stream := range manifest.GetDataSource().GetImportStreams() {
+		if stream.GetReader() != v1.ImportReader_IMPORT_READER_ORDERS {
+			continue
+		}
+		stream.SyncModes = []string{"window"}
+		stream.ParametersSchemaJson = `{"type":"object","additionalProperties":false,"required":["region"],"properties":{"region":{"type":"string","title":"Region"}}}`
+		second := proto.CloneOf(stream)
+		second.Id, second.DisplayName = "other-orders", "Other orders"
+		manifest.DataSource.ImportStreams = append(manifest.DataSource.ImportStreams, second)
+	}
+	return manifest
+}
+
+func (s reconciliationStore) ReadImportPage(_ context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	if req.GetSyncMode() != "window" || req.GetParameters()["region"] != "west" {
+		return &v1.ReadImportPageResponse{Issue: v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+	}
+	if req.GetWindow().GetUpdatedFrom() == "" {
+		return &v1.ReadImportPageResponse{Complete: true}, nil
+	}
+	streamID := req.GetStreamId()
+	if streamID == "" {
+		return nil, errors.New("fixture: empty stream ID")
+	}
+	checkpoint := append([]byte{0, 255}, streamID...)
+	page := &v1.ReadImportPageResponse{Checkpoint: checkpoint}
+	suffix := "-first"
+	if len(req.GetCheckpoint()) != 0 {
+		if !bytes.Equal(req.GetCheckpoint(), checkpoint) {
+			return &v1.ReadImportPageResponse{Issue: v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+		}
+		page.Checkpoint, page.Complete, suffix = nil, true, "-second"
+	}
+	fact := &v1.Order{
+		ExternalId: req.GetStreamId() + suffix, Email: fixtures.ContactCappedDanEmail,
+		OccurredAt: s.occurredAt.UTC().Format(time.RFC3339), Currency: "USD", Total: "9.00",
+	}
+	page.Operations = []*v1.ImportOperation{{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{
+		Operation: &v1.EventSourceResult_Order{Order: fact},
+	}}}}
+	return page, nil
+}
+
+func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			const provider = "fixture-reconciliation"
+			clock := testhelper.NewClock(time.Now())
+			upstream := &orderImportFixture{}
+			adapter := reconciliationStore{
+				remoteStore: remoteStore{id: provider, Adapter: shopify.New(&http.Client{
+					Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+						return upstream.reply(t, req)
+					}),
+				})},
+				occurredAt: clock.Now().Add(time.Minute),
+			}
+			env := testhelper.Setup(t, reconciliationExecutor(t, adapter, mode), testhelper.WithClock(clock.Now), testhelper.WithConfig(func(cfg *config.Config) {
+				cfg.AppURL = origin.HTTPS("app.example.com")
+				cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {
+					ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret,
+				}}
+			}))
+			ctx := t.Context()
+			owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
+			workspace := testhelper.EID[siteapi.EntityID](fixtures.CappedID)
+			account := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.OptEntityID{})
+			// test writes: activate the topic these two streams reconcile and configure each reader.
+			_, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{
+				Active: true, Parameters: siteapi.ConnectionSettings{},
+			}, siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
+			require.NoError(t, err)
+			for _, stream := range []string{"orders", "other-orders"} {
+				run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: stream}
+				// test writes: the stream declares a required parameter for its custom sync mode.
+				_, err = owner.SiteConnectionsRunOrderImport(ctx, &siteapi.RunOrderImportInput{
+					SyncMode: "window", Parameters: siteapi.ImportStreamParameters{},
+				}, run)
+				testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+				// test writes: finish the empty historical run with the configuration used to reconcile.
+				saved, err := owner.SiteConnectionsRunOrderImport(ctx, &siteapi.RunOrderImportInput{
+					SyncMode: "window", Parameters: siteapi.ImportStreamParameters{"region": "west"},
+				}, run)
+				require.NoError(t, err)
+				assert.True(t, saved.Complete)
+				assert.Equal(t, "window", saved.SyncMode)
+				assert.Equal(t, siteapi.ImportStreamParameters{"region": "west"}, saved.Parameters)
+			}
+			clock.Advance(4 * time.Minute)
+			query := siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)
+			initial := revenueOf(t, owner, workspace, query)
+			for _, want := range []int64{2, 4} {
+				env.EnqueueJob(t, jobs.SweepStoreOrdersArgs{})
+				env.PerformEnqueuedJobs(t, jobs.SweepStoreOrdersArgs{}, jobs.ReconcileStoreOrdersArgs{}, jobs.OrderEventArgs{})
+				revenue := revenueOf(t, owner, workspace, query)
+				require.EqualValues(t, want, revenue.Current.Orders-initial.Current.Orders)
+				assert.Equal(t, want*900, revenue.Current.Total-initial.Current.Total)
+			}
+		})
+	}
+}
+
+func reconciliationExecutor(t *testing.T, adapter reconciliationStore, mode string) testhelper.Option {
+	t.Helper()
+	if mode == "grpc" {
+		return configuredProviderExecution(t, adapter)
+	}
+	return testhelper.WithEmbeddedProvider(adapter)
+}

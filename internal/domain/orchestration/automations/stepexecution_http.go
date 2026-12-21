@@ -4,14 +4,25 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
+
+// HTTPStepExecution delivers HTTP calls for Enrollments and advances their Steps.
+type HTTPStepExecution struct {
+	steps  *StepExecution
+	cipher *secrets.Cipher
+	client webhook.Doer
+}
+
+func NewHTTPStepExecution(steps *StepExecution, cipher *secrets.Cipher, client webhook.Doer) *HTTPStepExecution {
+	return &HTTPStepExecution{steps: steps, cipher: cipher, client: client}
+}
 
 // ExecuteHTTPInput is one attempt at the call of an HTTP step: the Enrollment, the id of the Step
 // it is expected to stand on, and the queue's attempt data.
@@ -26,9 +37,9 @@ type ExecuteHTTPInput struct {
 // Enrollment before it returns a Cancel or the Err of the last attempt. The call runs under the
 // Enrollment's exit fence; an accepted request whose advancement fails can be repeated, so external
 // delivery is not exactly-once.
-func (m *StepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
+func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
 	step, attempt := in.StepID, in.Attempt
-	ctx, run, version, err := m.standing(ctx, s, in.RunID, step)
+	ctx, run, version, err := m.steps.standing(ctx, s, in.RunID, step)
 	if err != nil || run == nil {
 		return jobrun.Outcome{}, err
 	}
@@ -62,10 +73,10 @@ func (m *StepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	// An exit committed before this fence prevents the call; an exit during it waits until
 	// the call returns. Release it before the lifecycle move, which takes the row's write lock.
 	var answer webhook.Answer
-	sendErr := m.fence(ctx, s, run.ID, func(ctx context.Context) error {
+	sendErr := m.steps.fence(ctx, s, run.ID, func(ctx context.Context) error {
 		var err error
 		answer, err = webhook.Exchange(ctx, m.client, webhook.Call{
-			URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.now(),
+			URL: opened.URL, Secret: opened.Secret, Headers: opened.Headers, Body: []byte(body), At: m.steps.now(),
 			// The run and the id of the Step the Enrollment stands on, which every version keeps
 			// (ADR 0122).
 			ID: fmt.Sprintf("automation_%d_%s", run.ID, step),
@@ -77,17 +88,17 @@ func (m *StepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 	}
 	if sendErr == nil {
 		// The response is kept on the Step's record for the Steps after it (ADR 0161).
-		return jobrun.Outcome{}, m.advance(ctx, s, run.ID, place{index: version.index, step: step}, stepMove{response: keptAnswer(answer)})
+		return jobrun.Outcome{}, m.steps.advance(ctx, s, run.ID, place{index: version.index, step: step}, stepMove{response: keptAnswer(answer)})
 	}
-	decision := httpcall.OneOff.Decide(sendErr, attempt, m.now())
+	decision := httpcall.OneOff.Decide(sendErr, attempt, m.steps.now())
 	if decision.Outcome != httpcall.GiveUp {
 		return decision.JobOutcome(sendErr), nil
 	}
 	return m.failHTTP(ctx, s, run.ID, failureOfDelivery(sendErr), decision.JobOutcome(sendErr))
 }
 
-func (m *StepExecution) failHTTP(ctx context.Context, s *ent.Scoped, runID int64, f failure, decision jobrun.Outcome) (jobrun.Outcome, error) {
-	if err := quiet(m.failIn(ctx, s, runID, f)); err != nil {
+func (m *HTTPStepExecution) failHTTP(ctx context.Context, s *ent.Scoped, runID int64, f failure, decision jobrun.Outcome) (jobrun.Outcome, error) {
+	if err := quiet(m.steps.failIn(ctx, s, runID, f)); err != nil {
 		return jobrun.Outcome{}, err
 	}
 	return decision, nil

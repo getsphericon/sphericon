@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/instancestate"
@@ -22,11 +23,23 @@ var _ = db.Declare(db.Fault("instance_state_workspaces_activity_workspace", "the
 
 var errActivityWorkspaceNotFound = validation.NotFound("instance: activity destination is not a live workspace", i18n.ErrorsWorkspaceNotFound)
 
+// Activity owns the Instance activity destination.
+type Activity struct {
+	ent   *ent.Unscoped
+	now   func() time.Time
+	audit *instanceauditentries.Log
+}
+
+// NewActivity builds the Instance activity destination operations.
+func NewActivity(unscoped *ent.Unscoped, now func() time.Time, audit *instanceauditentries.Log) *Activity {
+	return &Activity{ent: unscoped, now: now, audit: audit}
+}
+
 // ClearActivityDestinationOfIn clears the selection when it is the Workspace id, which a deletion
 // of it holds against a concurrent selection of the same Workspace, and records the change in the
 // Instance audit log with no Staff member: the Instance made it (ADR 0231). Collection stops;
 // Events already recorded stay in the Workspace.
-func (m *Module) ClearActivityDestinationOfIn(ctx context.Context, tx *ent.Client, id int64) error {
+func (m *Activity) ClearActivityDestinationOfIn(ctx context.Context, tx *ent.Client, id int64) error {
 	before, err := tx.InstanceState.Query().Where(instancestate.ID(stateID)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -49,7 +62,7 @@ func (m *Module) ClearActivityDestinationOfIn(ctx context.Context, tx *ent.Clien
 
 // HoldActivityDestinationIn holds the selection stable through the handling of a fact, which a
 // change of the selection waits for.
-func (*Module) HoldActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error) {
+func (*Activity) HoldActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error) {
 	return activityWorkspaceID(tx.InstanceState.Query().Where(instancestate.ID(stateID)).ForShare().Only(ctx))
 }
 
@@ -64,7 +77,7 @@ func activityWorkspaceID(row *ent.InstanceState, err error) (*int64, error) {
 }
 
 // ActivityDestination reads the Workspace selected to receive new Instance activity.
-func (m *Module) ActivityDestination(ctx context.Context) (*ent.Workspace, error) {
+func (m *Activity) ActivityDestination(ctx context.Context) (*ent.Workspace, error) {
 	row, err := m.ent.InstanceState.Query().Where(instancestate.ID(stateID)).
 		QueryActivityWorkspace().Where(workspaces.Live()).Only(ctx)
 	if ent.IsNotFound(err) {
@@ -74,7 +87,7 @@ func (m *Module) ActivityDestination(ctx context.Context) (*ent.Workspace, error
 }
 
 // ActivityWorkspaces finds up to 25 live Workspaces by name or exact id for the Staff picker.
-func (m *Module) ActivityWorkspaces(ctx context.Context, search string) ([]*ent.Workspace, error) {
+func (m *Activity) ActivityWorkspaces(ctx context.Context, search string) ([]*ent.Workspace, error) {
 	q := m.ent.Workspace.Query().Where(workspaces.Live()).Order(ent.Asc(workspace.FieldName), ent.Asc(workspace.FieldID))
 	search = strings.TrimSpace(search)
 	if search != "" {
@@ -85,7 +98,7 @@ func (m *Module) ActivityWorkspaces(ctx context.Context, search string) ([]*ent.
 
 // SetActivityDestination selects or clears the Workspace that receives new Instance activity.
 // The setting and its Staff audit entry commit together, and repeat choices change nothing.
-func (m *Module) SetActivityDestination(ctx context.Context, session *staffmembers.AuthenticatedSession, id *int64) error {
+func (m *Activity) SetActivityDestination(ctx context.Context, session *staffmembers.AuthenticatedSession, id *int64) error {
 	if err := session.RequireRecentTOTP(m.now()); err != nil {
 		return err
 	}
@@ -99,7 +112,7 @@ func (m *Module) SetActivityDestination(ctx context.Context, session *staffmembe
 	return tx.Commit()
 }
 
-func (m *Module) setActivityDestinationIn(ctx context.Context, tx *ent.Client, session *staffmembers.AuthenticatedSession, id *int64) error {
+func (m *Activity) setActivityDestinationIn(ctx context.Context, tx *ent.Client, session *staffmembers.AuthenticatedSession, id *int64) error {
 	if id != nil {
 		// Keep the candidate live through commit. The Workspace lock comes first so its
 		// deletion and a source transaction already writing the row can finish.

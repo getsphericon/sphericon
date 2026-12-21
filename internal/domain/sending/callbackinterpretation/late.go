@@ -67,5 +67,5 @@ func (m *Module) InterpretLate(ctx context.Context, s *ent.Scoped, args LateNoti
 	if err != nil {
 		return err
 	}
-	return m.interpret(ctx, s, row, source{adapter: args.Adapter, provider: args.Provider}, inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{args.Notice}}, m.now(), args.Attempt)
+	return m.interpret(ctx, s, InterpretInput{Integration: row, Adapter: args.Adapter, Provider: args.Provider, Result: inboundfacts.Result{Notices: []inboundfacts.DeliveryNotice{args.Notice}}}, m.now(), args.Attempt)
 }

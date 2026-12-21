@@ -52,7 +52,7 @@ func TestContactWritesFromTheConsoleAreCountedUnderTheManualOrigin(t *testing.T)
 func TestAnImportCountsItsContactWritesUnderTheImportOrigin(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
-	m := testhelper.Module[*contacts.Module](env)
+	m := testhelper.Module[*contacts.Intake](env)
 
 	out, err := m.Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
 		Cause: events.Import(7),

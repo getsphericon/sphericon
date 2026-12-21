@@ -67,7 +67,7 @@ const account: ConnectionDetails = {
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
-  orderSubscriptionState: 'inactive',
+
   ...noProviderLimit(),
   standing: standing(),
   needsAttention: false,

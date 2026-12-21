@@ -135,7 +135,7 @@ func (c *ResultCounts) plus(o ResultCounts) {
 }
 
 // resultsOf reads the Results of the Automation id over cur, the current period of p (periodOf).
-func (m *Module) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod, cur reportday.Window) (Results, error) {
+func (m *Reports) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod, cur reportday.Window) (Results, error) {
 	prev := cur.Previous()
 	// Twice the period ending today is both periods: the previous one and the current one.
 	byDay, err := countsByDay(ctx, s, id, reportday.Trailing(m.now(), cur.Loc, 2*int(p)))
@@ -157,7 +157,7 @@ func (m *Module) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p Repor
 }
 
 // periodOf is the current period of p: its Report days ending today, in the Workspace time zone.
-func (m *Module) periodOf(ctx context.Context, s *ent.Scoped, p ReportPeriod) (reportday.Window, error) {
+func (m *Reports) periodOf(ctx context.Context, s *ent.Scoped, p ReportPeriod) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return reportday.Window{}, err
@@ -213,7 +213,7 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 
 // periodResultsOf sums the days of w and reads its average duration, its revenue and its send
 // cohort's Revenue per recipient.
-func (m *Module) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts) (PeriodResults, error) {
+func (m *Reports) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts) (PeriodResults, error) {
 	out := PeriodResults{From: w.First(), To: w.Last()}
 	for _, day := range w.Dates {
 		out.plus(byDay[day])

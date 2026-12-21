@@ -216,7 +216,7 @@ func TestAnInvitedUserIsNeverAsked(t *testing.T) {
 func TestTheFirstOwnerMadeByTheOperatorIsNeverAsked(t *testing.T) {
 	env := surveyOn(t)
 	// test writes: CreateOwner is the operation under test: the survey is never asked of the Owner it makes
-	_, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), surveyEmail, "Ada Lovelace")
+	_, err := testhelper.Module[*signup.OwnerCreation](env).CreateOwner(t.Context(), surveyEmail, "Ada Lovelace")
 	require.NoError(t, err)
 
 	due := surveyDue(t, env.SiteActor(t, surveyEmail))

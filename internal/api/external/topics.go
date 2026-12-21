@@ -10,12 +10,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) TopicsList(ctx context.Context, params externalapi.TopicsListParams) (*externalapi.TopicList, error) {
-	page, err := h.Topics.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), inputs.TopicsListFilter(params))
+func (h *Handlers) TopicsList(ctx context.Context, params externalapi.TopicsListParams) (*externalapi.TopicPage, error) {
+	page, err := h.Topics.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.TopicsListFilter(params))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TopicList(page), nil
+	return mapper.TopicPage(page), nil
 }
 
 func (h *Handlers) TopicsCreate(ctx context.Context, req *externalapi.CreateTopicInput, _ externalapi.TopicsCreateParams) (*externalapi.TopicResourceHeaders, error) {

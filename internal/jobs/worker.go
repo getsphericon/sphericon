@@ -113,15 +113,16 @@ type Deps struct {
 	Notices *noticedelivery.Module
 	Staff   *staffmembers.Module
 	// Callbacks reads again a Delivery notice that came before its message (the late notice job).
-	Callbacks *callbackinterpretation.Module
-	Rules     *rules.Module
+	Callbacks         *callbackinterpretation.Module
+	Rules             *rules.Module
+	RuleHTTPExecution *rules.HTTPExecution
 	// Unsubscribes records the opt-out of a Rule's Record opt-out Action (ADR 0277).
-	Unsubscribes *unsubscriberecording.UseCase
+	Unsubscribes *unsubscriberecording.Hand
 	Users        *users.Module
 	// UnverifiedPrune deletes the Unverified Users past their retention (ADR 0030).
 	UnverifiedPrune *unverifieduserprune.UseCase
 	// SecondFactor reminds the Users whose Two-factor grace ends soon (ADR 0020).
-	SecondFactor *secondfactors.Module
+	SecondFactor *secondfactors.WorkspaceFactors
 	// Idempotency prunes the Idempotency-Keys of the external API past their lifetime (ADR 0222).
 	Idempotency *idempotencykeys.Module
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
@@ -129,7 +130,8 @@ type Deps struct {
 	Orders     *orderrecording.UseCase
 	OrderHooks *callbackinterpretation.OrderHooks
 	// Connections lists the store Connections whose orders the periodic sweep reconciles.
-	Connections *connections.Module
+	Connections    *connections.Module
+	StoreOrderSync *connections.OrderSync
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
@@ -158,9 +160,11 @@ type Deps struct {
 	TrackingWithdrawal *trackingwithdrawal.UseCase
 	// SendingDomains, JoinDomains and TrackingDomains re-check the published DNS of the domains
 	// (ADR 0010, ADR 0071); verified is a live property.
-	SendingDomains *sendingdomains.Module
-	// StepExecution executes the steps of the Enrollments (the run_step and http_step jobs).
-	StepExecution *automations.StepExecution
+	SendingDomains        *sendingdomains.Module
+	SendingDomainRechecks *sendingdomains.RecheckSchedule
+	// StepExecution executes the steps of the Enrollments (the run_step jobs).
+	StepExecution     *automations.StepExecution
+	HTTPStepExecution *automations.HTTPStepExecution
 	// Automations lists the Automations the date scheduler ticks (ADR 0126).
 	Automations *automations.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
@@ -168,7 +172,8 @@ type Deps struct {
 	JoinDomains   *joindomains.Module
 	// Integrations reads an Integration's provider send quota (ADR 0023) and releases a deleted
 	// Telegram bot's webhook (ADR 0145).
-	Integrations *integrations.Module
+	Integrations  *integrations.Module
+	EmailProvider *integrations.EmailProvider
 	// Chats prunes the lapsed and used Start tokens (ADR 0076).
 	Chats           *bindings.Chats
 	TrackingDomains *trackingdomains.Module
@@ -210,8 +215,8 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewLateNoticeWorker(unscoped, deps.Callbacks))
 	river.AddWorker(workers, NewEvaluateRulesWorker(unscoped, deps.Rules))
 	river.AddWorker(workers, NewRunRuleActionsWorker(unscoped, deps.Rules, stepper, deps.Unsubscribes))
-	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.Rules, rand.Float64))
-	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, stepper, rand.Float64))
+	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.RuleHTTPExecution, rand.Float64))
+	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender, deps.Bus.Registry()))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
@@ -225,7 +230,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewVerifyJoinDomainWorker(unscoped, deps.JoinDomains))
 	river.AddWorker(workers, NewVerifyTrackingDomainWorker(unscoped, deps.TrackingDomains))
 	// An Integration's send quota, refreshed on its save by the API handlers (ADR 0023).
-	river.AddWorker(workers, NewRefreshConnectionQuotaWorker(unscoped, deps.Integrations))
+	river.AddWorker(workers, NewRefreshConnectionQuotaWorker(unscoped, deps.EmailProvider))
 	river.AddWorker(workers, NewReleaseWebhookWorker(unscoped, deps.Integrations))
 	river.AddWorker(workers, NewDecideOccurrencesWorker(unscoped, stepper))
 	river.AddWorker(workers, NewObserveAttentionWorker(entClient, deps.Attention))
@@ -238,7 +243,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
 	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.OrderHooks))
-	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.Connections))
+	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.StoreOrderSync))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
 	dispatcher := NewWebhookDispatcher()
@@ -418,7 +423,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
-		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomains)),
+		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomainRechecks)),
 		scheduled[RecheckJoinDomainsArgs](every(15*time.Minute), NewRecheckJoinDomainsWorker(deps.JoinDomains)),
 		// Tracking domains are re-checked on their own cadence (ADR 0038, ADR 0071).
 		scheduled[RecheckTrackingDomainsArgs](every(15*time.Minute), NewRecheckTrackingDomainsWorker(deps.TrackingDomains)),

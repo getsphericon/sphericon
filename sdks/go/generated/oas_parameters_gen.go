@@ -246,10 +246,10 @@ type CapturedMessagesGetParams struct {
 
 // CapturedMessagesListParams is parameters of CapturedMessages_list operation.
 type CapturedMessagesListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // ConfirmationRequestsCreateParams is parameters of ConfirmationRequests_create operation.
@@ -296,6 +296,8 @@ type ConnectionsCreateParams struct {
 type ConnectionsCreateCustomerImportPreviewParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsDeleteParams is parameters of Connections_delete operation.
@@ -306,12 +308,6 @@ type ConnectionsDeleteParams struct {
 
 // ConnectionsDeleteAuthorizationParams is parameters of Connections_deleteAuthorization operation.
 type ConnectionsDeleteAuthorizationParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-}
-
-// ConnectionsDeleteOrderSubscriptionParams is parameters of Connections_deleteOrderSubscription operation.
-type ConnectionsDeleteOrderSubscriptionParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
 }
@@ -332,18 +328,24 @@ type ConnectionsGetParams struct {
 type ConnectionsGetCustomerImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsGetEventImportParams is parameters of Connections_getEventImport operation.
+type ConnectionsGetEventImportParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsGetOrderImportParams is parameters of Connections_getOrderImport operation.
 type ConnectionsGetOrderImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-}
-
-// ConnectionsGetOrderSubscriptionParams is parameters of Connections_getOrderSubscription operation.
-type ConnectionsGetOrderSubscriptionParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsListParams is parameters of Connections_list operation.
@@ -364,16 +366,16 @@ type ConnectionsListStoreOrderEventsParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
-// ConnectionsPauseParams is parameters of Connections_pause operation.
-type ConnectionsPauseParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
+// ConnectionsListTopicSubscriptionsParams is parameters of Connections_listTopicSubscriptions operation.
+type ConnectionsListTopicSubscriptionsParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
 }
 
-// ConnectionsPutOrderSubscriptionParams is parameters of Connections_putOrderSubscription operation.
-type ConnectionsPutOrderSubscriptionParams struct {
+// ConnectionsPauseParams is parameters of Connections_pause operation.
+type ConnectionsPauseParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
 }
@@ -400,6 +402,18 @@ type ConnectionsRunCustomerImportParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsRunEventImportParams is parameters of Connections_runEventImport operation.
+type ConnectionsRunEventImportParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsRunOrderImportParams is parameters of Connections_runOrderImport operation.
@@ -408,6 +422,8 @@ type ConnectionsRunOrderImportParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsSenderOptionsParams is parameters of Connections_senderOptions operation.
@@ -426,6 +442,24 @@ type ConnectionsUpdateParams struct {
 type ConnectionsUpdateCustomerImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsUpdateEventImportParams is parameters of Connections_updateEventImport operation.
+type ConnectionsUpdateEventImportParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsUpdateTopicSubscriptionParams is parameters of Connections_updateTopicSubscription operation.
+type ConnectionsUpdateTopicSubscriptionParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// The topic identifier declared by the Provider.
+	TopicID string
 }
 
 // ContactConsentsGetParams is parameters of ContactConsents_get operation.
@@ -806,10 +840,10 @@ type SegmentVersionsGetParams struct {
 type SegmentVersionsListParams struct {
 	// Unique identifier.
 	SegmentID EntityID
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // SegmentsArchiveParams is parameters of Segments_archive operation.
@@ -834,10 +868,10 @@ type SegmentsGetParams struct {
 
 // SegmentsListParams is parameters of Segments_list operation.
 type SegmentsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived resources instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 }
@@ -1028,10 +1062,10 @@ type TemplatesGetParams struct {
 
 // TemplatesListParams is parameters of Templates_list operation.
 type TemplatesListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Keeps the templates made for any of these purposes; every purpose when absent.
 	Purpose []TemplatePurpose `json:",omitempty"`
 }
@@ -1094,10 +1128,10 @@ type TopicsGetParams struct {
 
 // TopicsListParams is parameters of Topics_list operation.
 type TopicsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// True lists the archived resources instead of the kept ones; the default hides them.
 	Archived OptBool `json:",omitempty,omitzero"`
 }

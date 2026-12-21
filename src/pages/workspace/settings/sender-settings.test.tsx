@@ -133,7 +133,7 @@ function senderConnection(id: string, providerId: string, name: string): Connect
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
-    orderSubscriptionState: 'inactive',
+
     ...noProviderLimit(),
     standing: standing(),
   }

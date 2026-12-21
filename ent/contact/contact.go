@@ -199,7 +199,7 @@ var (
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s contactsource.Source) error {
 	switch s {
-	case "manual", "api", "tracker", "import", "instance", "event_source", "onsite_form":
+	case "manual", "api", "tracker", "import", "instance", "event_source", "onsite_form", "data_source":
 		return nil
 	default:
 		return fmt.Errorf("contact: invalid enum value for source field: %q", s)

@@ -65,25 +65,23 @@ var selectorPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	// client reads the Sending domains of every Workspace, before any scope exists (Due).
-	client *ent.Unscoped
 	bus    *events.Bus
 	cipher *secrets.Cipher
 	// dns resolves the DNS records a check reads.
 	dns      *DNS
 	lookupMX domainname.MXLookup
 	// integrations are the Workspace's email Integrations, whose envelopes a check reads.
-	integrations *integrations.Module
+	integrations *integrations.EmailProvider
 	// now is the Instance clock a check and a lost verification are stamped by.
 	now func() time.Time
 }
 
-// New builds the module over the raw client, which reads across Workspaces: bus opens the transactions its writes run in (a check's DKIM outcome is
+// New builds the module over the bus, which opens the transactions its writes run in (a check's DKIM outcome is
 // stored and its loss published in one, which tells the Owners, ADR 0105), lookup resolves the
 // DNS records a check reads, integs are the Workspace's email Integrations whose envelopes
 // a check reads (ADR 0184), and now is the Instance clock.
-func New(client *ent.Unscoped, bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, lookupMX domainname.MXLookup, integs *integrations.Module, now func() time.Time) *Module {
-	return &Module{client: client, bus: bus, cipher: cipher, dns: NewDNS(lookup), lookupMX: lookupMX, integrations: integs, now: now}
+func New(bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, lookupMX domainname.MXLookup, integs *integrations.EmailProvider, now func() time.Time) *Module {
+	return &Module{bus: bus, cipher: cipher, dns: NewDNS(lookup), lookupMX: lookupMX, integrations: integs, now: now}
 }
 
 // CreateInput is a new Sending domain. An empty Selector means DefaultSelector.

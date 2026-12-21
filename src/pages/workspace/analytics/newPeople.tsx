@@ -47,7 +47,7 @@ function NewPeopleReport() {
         <StatCard label={t(($) => $.analytics.newPeople.total)} value={report.total} />
       </SimpleGrid>
       {report.timeseries.every(
-        (p) => p.manual + p.api + p.tracker + p.eventSource + p.import === 0,
+        (p) => p.manual + p.api + p.tracker + p.eventSource + p.dataSource + p.import === 0,
       ) ? (
         <CenteredEmptyState
           height={300}

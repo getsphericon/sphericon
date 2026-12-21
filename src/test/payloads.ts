@@ -963,11 +963,37 @@ export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHo
   }
 }
 
+export const FORWARDED_DATA_SOURCE = {
+  receiveEvents: { mode: 'forwarded' as const, settingsSchema: '' },
+  subscriptionTopics: [],
+  importStreams: [],
+}
+
+export const SHOPIFY_DATA_SOURCE = {
+  receiveEvents: { mode: 'direct', settingsSchema: '' },
+  subscriptionTopics: [{ id: 'orders', displayName: 'Orders', parametersSchema: '' }],
+  importStreams: [
+    {
+      id: 'customers',
+      displayName: 'Customers',
+      parametersSchema: '',
+      reader: 'customers',
+      syncModes: ['all', 'manual'],
+    },
+    {
+      id: 'orders',
+      displayName: 'Orders',
+      parametersSchema: '',
+      reader: 'orders',
+      syncModes: ['backfill'],
+    },
+  ],
+} satisfies NonNullable<SiteProviderCatalogEntry['dataSource']>
+
 export const SHOPIFY_SETUP_PROVIDER = siteProvider({
   providerId: 'shopify',
   displayName: 'Shopify',
-  capabilities: ['commerceSync', 'businessEvents'],
-  storeProvider: true,
+  dataSource: SHOPIFY_DATA_SOURCE,
   categories: ['commerce'],
   setup: 'oauth',
   description: '',

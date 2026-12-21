@@ -355,7 +355,7 @@ func (UnimplementedHandler) CapturedMessagesGet(ctx context.Context, params Capt
 // List the Captured messages, newest first, without their content (read one for it).
 //
 // GET /captured-messages
-func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessageList, _ error) {
+func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessagePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -472,16 +472,6 @@ func (UnimplementedHandler) ConnectionsDeleteAuthorization(ctx context.Context, 
 	return ht.ErrNotImplemented
 }
 
-// ConnectionsDeleteOrderSubscription implements Connections_deleteOrderSubscription operation.
-//
-// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
-// nothing.
-//
-// DELETE /connections/{connectionId}/order-subscription
-func (UnimplementedHandler) ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error {
-	return ht.ErrNotImplemented
-}
-
 // ConnectionsDependencies implements Connections_dependencies operation.
 //
 // List uses that must be moved or removed before deleting the Connection.
@@ -509,21 +499,21 @@ func (UnimplementedHandler) ConnectionsGetCustomerImport(ctx context.Context, pa
 	return r, ht.ErrNotImplemented
 }
 
+// ConnectionsGetEventImport implements Connections_getEventImport operation.
+//
+// Read the saved configuration and progress of a historical Event stream.
+//
+// GET /connections/{connectionId}/event-import
+func (UnimplementedHandler) ConnectionsGetEventImport(ctx context.Context, params ConnectionsGetEventImportParams) (r *EventImportSettings, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ConnectionsGetOrderImport implements Connections_getOrderImport operation.
 //
 // Read the saved progress of this store's historical order import.
 //
 // GET /connections/{connectionId}/order-import
 func (UnimplementedHandler) ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsGetOrderSubscription implements Connections_getOrderSubscription operation.
-//
-// Read where this Connection's paid order subscription stands.
-//
-// GET /connections/{connectionId}/order-subscription
-func (UnimplementedHandler) ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (r *OrderSubscription, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -545,22 +535,21 @@ func (UnimplementedHandler) ConnectionsListStoreOrderEvents(ctx context.Context,
 	return r, ht.ErrNotImplemented
 }
 
+// ConnectionsListTopicSubscriptions implements Connections_listTopicSubscriptions operation.
+//
+// List the account's declared topics and their delivery status.
+//
+// GET /connections/{connectionId}/topic-subscriptions
+func (UnimplementedHandler) ConnectionsListTopicSubscriptions(ctx context.Context, params ConnectionsListTopicSubscriptionsParams) (r *TopicSubscriptionList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ConnectionsPause implements Connections_pause operation.
 //
 // Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 //
 // POST /connections/{connectionId}/pause
 func (UnimplementedHandler) ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsPutOrderSubscription implements Connections_putOrderSubscription operation.
-//
-// Register this Connection's live paid order subscription with the Provider. Registering an active
-// subscription changes nothing.
-//
-// PUT /connections/{connectionId}/order-subscription
-func (UnimplementedHandler) ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (r *OrderSubscription, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -588,7 +577,16 @@ func (UnimplementedHandler) ConnectionsRetryStoreOrderEvent(ctx context.Context,
 // Import one page of customers using the saved configuration.
 //
 // POST /connections/{connectionId}/customer-import/run
-func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
+func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params ConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsRunEventImport implements Connections_runEventImport operation.
+//
+// Import one page of historical Events using the saved configuration.
+//
+// POST /connections/{connectionId}/event-import/run
+func (UnimplementedHandler) ConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params ConnectionsRunEventImportParams) (r *EventImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -597,7 +595,7 @@ func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, re
 // Import the next page of historical orders, resuming at the saved checkpoint.
 //
 // POST /connections/{connectionId}/order-import/run
-func (UnimplementedHandler) ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
+func (UnimplementedHandler) ConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params ConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -627,6 +625,24 @@ func (UnimplementedHandler) ConnectionsUpdate(ctx context.Context, req *UpdateCo
 //
 // PATCH /connections/{connectionId}/customer-import
 func (UnimplementedHandler) ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (r *CustomerImportSettings, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsUpdateEventImport implements Connections_updateEventImport operation.
+//
+// Save the configuration of a historical Event stream.
+//
+// PATCH /connections/{connectionId}/event-import
+func (UnimplementedHandler) ConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params ConnectionsUpdateEventImportParams) (r *EventImportSettings, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ConnectionsUpdateTopicSubscription implements Connections_updateTopicSubscription operation.
+//
+// Reconcile a declared topic subscription with the Provider.
+//
+// PATCH /connections/{connectionId}/topic-subscriptions/{topicId}
+func (UnimplementedHandler) ConnectionsUpdateTopicSubscription(ctx context.Context, req *TopicSubscriptionChange, params ConnectionsUpdateTopicSubscriptionParams) (r *TopicSubscription, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1270,7 +1286,7 @@ func (UnimplementedHandler) SegmentVersionsGet(ctx context.Context, params Segme
 // 0316). Needs the segments:read scope.
 //
 // GET /segments/{segmentId}/versions
-func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (r *SegmentVersionList, _ error) {
+func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (r *SegmentVersionPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1307,7 +1323,7 @@ func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetP
 // List resources, a page at a time.
 //
 // GET /segments
-func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentList, _ error) {
+func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1568,7 +1584,7 @@ func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGe
 // List resources, a page at a time.
 //
 // GET /templates
-func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplateList, _ error) {
+func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplatePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1652,7 +1668,7 @@ func (UnimplementedHandler) TopicsGet(ctx context.Context, params TopicsGetParam
 // List resources, a page at a time.
 //
 // GET /topics
-func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicList, _ error) {
+func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

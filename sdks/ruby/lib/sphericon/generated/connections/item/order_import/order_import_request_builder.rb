@@ -21,7 +21,7 @@ module Sphericon
             # @param request_adapter The request adapter to use to execute the requests.
             # @return a void
             def initialize(path_parameters, request_adapter)
-              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/order-import")
+              super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/order-import?streamId={streamId}")
             end
 
             # Read the saved progress of this store's historical order import.
@@ -41,6 +41,7 @@ module Sphericon
               request_info = MicrosoftKiotaAbstractions::RequestInformation.new
               unless request_configuration.nil?
                 request_info.add_headers_from_raw_object(request_configuration.headers)
+                request_info.set_query_string_parameters_from_raw_object(request_configuration.query_parameters)
                 request_info.add_request_options(request_configuration.options)
               end
               request_info.url_template = @url_template
@@ -57,6 +58,26 @@ module Sphericon
               raise StandardError, "raw_url cannot be null" if raw_url.nil?
 
               OrderImportRequestBuilder.new(raw_url, @request_adapter)
+            end
+
+            # Read the saved progress of this store's historical order import.
+            class OrderImportRequestBuilderGetQueryParameters
+              # Stable Import stream identifier declared by the Data source.
+              attr_accessor :stream_id
+
+              # Maps the query parameters names to their encoded names for the URI template parsing.
+              # @param original_name The original query parameter name in the class.
+              # @return a string
+              def get_query_parameter(original_name)
+                raise StandardError, "original_name cannot be null" if original_name.nil?
+
+                case original_name
+                when "stream_id"
+                  "streamId"
+                else
+                  original_name
+                end
+              end
             end
           end
         end

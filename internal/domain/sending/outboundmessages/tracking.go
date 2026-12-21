@@ -19,8 +19,9 @@ import (
 // once: a retry reads it and records nothing, and one that renders untracked over a tracked
 // decision does so because a refusal or the default withdrew the Destination's consent, whose
 // withdrawal reaches this message too. A claim taken over meanwhile is ErrInProgress.
-func (m *Module) decideTracking(ctx context.Context, s *ent.Scoped, req Request, ch channel, msg *ent.OutboundMessage, targets []target) (bool, error) {
-	tracked := ch.tracks(req) && msg.TrackingWithdrawnAt == nil && (msg.TrackingDecidedAt == nil || msg.Tracked)
+func (call *send) decideTracking(ctx context.Context, s *ent.Scoped, c claimed) (bool, error) {
+	msg, targets := c.msg, c.targets
+	tracked := call.ch.tracks(call.req) && msg.TrackingWithdrawnAt == nil && (msg.TrackingDecidedAt == nil || msg.Tracked)
 	if tracked && msg.Destination == "" && len(targets) > 0 {
 		// A Channel of Bindings claims with no Destination: its first target is on the row before
 		// the consent is read, so a refusal recorded meanwhile, whose withdrawal finds the messages
@@ -39,11 +40,11 @@ func (m *Module) decideTracking(ctx context.Context, s *ent.Scoped, req Request,
 			return false, ErrInProgress // the claim was taken over while we worked
 		}
 	}
-	return m.trackingAllowed(ctx, s, req, tracked, targets)
+	return call.m.trackingAllowed(ctx, s, call.req, tracked, targets)
 }
 
 // trackingAllowed reads the effective consent of each Destination without changing any rows.
-func (m *Module) trackingAllowed(ctx context.Context, s *ent.Scoped, req Request, tracked bool, targets []target) (bool, error) {
+func (m *Recipients) trackingAllowed(ctx context.Context, s *ent.Scoped, req Request, tracked bool, targets []target) (bool, error) {
 	if !tracked {
 		return false, nil
 	}
@@ -85,10 +86,10 @@ func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, msg *ent.Out
 
 // renderDecided renders msg for dest as decided (tracked) and records the decision once the render
 // succeeds: a message whose render failed decides nothing. A content error is the content's own.
-func (m *Module) renderDecided(ctx context.Context, s *ent.Scoped, req Request, ch channel, msg *ent.OutboundMessage, dest string, ws *ent.Workspace, tracked bool) (any, error) {
-	rendered, err := ch.render(ctx, s, req, msg.ID, dest, ws, tracked)
+func (call *send) renderDecided(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dest string, tracked bool) (any, error) {
+	rendered, err := call.ch.render(ctx, s, rendering{req: call.req, messageID: msg.ID, dest: dest, ws: call.ws}, tracked)
 	if err != nil {
 		return nil, err
 	}
-	return rendered, m.recordTracking(ctx, s, msg, tracked)
+	return rendered, call.m.recordTracking(ctx, s, msg, tracked)
 }

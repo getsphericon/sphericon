@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -116,11 +117,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -917,6 +918,9 @@ type Converter interface {
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
 	ConnectionCheckReport(source connections.CheckReport) *siteapi.ConnectionCheck
+	// goverter:map ID ID
+	// goverter:map Issue | optCheckIssue
+	ConnectionResourceAccessToResource(source connections.ResourceCheck) siteapi.ConnectionResourceAccess
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
@@ -952,7 +956,21 @@ type Converter interface {
 	// goverter:enum:transform value
 	CustomerImportModeToResource(source customerimportmode.Mode) siteapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) siteapi.CustomerImportPreview
-	CustomerImportPageToResource(source customerimport.Page) siteapi.CustomerImportPage
+	// goverter:map Phase Started | importStarted
+	// goverter:map Phase Complete | importComplete
+	// goverter:map Phase Failed | importFailed
+	CustomerImportPageToResource(source importstream.Progress) siteapi.CustomerImportPage
+	EventImportSettingsToResource(source connections.EventImportSettings) siteapi.EventImportSettings
+	// goverter:map Created Recorded
+	// goverter:map Phase Started | importStarted
+	// goverter:map Phase Complete | importComplete
+	// goverter:map Phase Failed | importFailed
+	EventImportProgressToResource(source importstream.Progress) siteapi.EventImportProgress
+	// goverter:map Progress.Phase Started | importStarted
+	// goverter:map Progress.Phase Complete | importComplete
+	// goverter:map Progress.Phase Failed | importFailed
+	// goverter:map Progress.Processed Processed
+	// goverter:useEmptyOnNil:map
 	OrderImportProgressToResource(source connections.OrderImportProgress) siteapi.OrderImportProgress
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
@@ -960,6 +978,12 @@ type Converter interface {
 	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
 	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
 	StoreOrderEventToResource(source *ent.StoreOrderEvent) siteapi.StoreOrderEvent
+	// goverter:map PropertiesAsOf PropertiesAsOf | optTimestamp
+	BusinessOperationToResource(source storeorderprocessing.Operation) siteapi.BusinessOperation
+	// goverter:enum:transform value
+	BusinessOperationKindToResource(source storeorderprocessing.OperationKind) siteapi.BusinessOperationKind
+	// goverter:enum:transform value
+	BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) siteapi.BusinessOperationOutcome
 	// goverter:enum:transform value
 	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) siteapi.StoreOrderEventOutcome
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []siteapi.StoreOrderEvent
@@ -970,11 +994,6 @@ type Converter interface {
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
 	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.SiteConnectionDependencies
-	// goverter:enum:transform value
-	OrderSubscriptionStateToResource(source ordersubscription.State) siteapi.OrderSubscriptionState
-	// goverter:map OrderSubscriptionState State
-	OrderSubscriptionToResource(source *ent.Connection) *siteapi.OrderSubscription
-	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
 	// goverter:map . EventSourcePaths | eventSourcePaths
@@ -983,7 +1002,8 @@ type Converter interface {
 	// goverter:map EventSourceSetup | optEventSourceSetup
 	// goverter:map CanAddEventSourceInput CanAddEventSourceInput | optTrue
 	// goverter:map CanAuthorizeAccount CanAuthorizeAccount | optTrue
-	// goverter:map StoreProvider StoreProvider | optTrue
+	// goverter:map CanCreateConnection CanCreateConnection | optTrue
+	// goverter:map DataSource | dataSourceOut
 	// goverter:map UseSchemas | useSchemasOut
 	// goverter:map . SetupKind | setupKindOut
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
@@ -997,7 +1017,7 @@ type Converter interface {
 	// goverter:map Totals.LastActivityAt LastActivityAt
 	DataSourceToResource(source datasources.Summary) siteapi.SiteDataSourceSummary
 	// goverter:map ConnectionID ConnectionID | EntityID
-	StoreActivityToResource(source connections.StoreActivity) siteapi.SiteStoreActivity
+	ConnectionActivityToResource(source connections.ConnectionActivity) siteapi.SiteConnectionActivity
 	DataSourcesToResources(source []datasources.Summary) []siteapi.SiteDataSourceSummary
 
 	// The Integration's View: the row by name, and beside it what the integrations module built
@@ -1589,6 +1609,11 @@ type Converter interface {
 	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *siteapi.ControlGroupReport
 	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
 	AuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteAuditListOK
+	ReceptionToResource(source connections.Reception) siteapi.SiteReception
+	// goverter:map Issue | optCheckIssue
+	TopicSubscriptionToResource(source connections.TopicSubscription) siteapi.SiteTopicSubscription
+	TopicSubscriptionsToResource(source []connections.TopicSubscription) []siteapi.SiteTopicSubscription
+
 	// A page of a Connection's order event history: its cursor is absent on the last page.
 	// goverter:map Next NextCursor | omitEmpty
 	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) siteapi.StoreOrderEventHistory
@@ -1881,6 +1906,58 @@ func useSchemasOut(schemas map[providercatalog.Capability]string) siteapi.SitePr
 		out[string(capability)] = schema
 	}
 	return out
+}
+
+func dataSourceOut(definition *v1.DataSourceDefinition) siteapi.OptSiteDataSourceDefinition {
+	if definition == nil {
+		return siteapi.OptSiteDataSourceDefinition{}
+	}
+	out := siteapi.SiteDataSourceDefinition{
+		SubscriptionTopics: make([]siteapi.SiteSubscriptionTopic, 0, len(definition.GetSubscriptionTopics())),
+		ImportStreams:      make([]siteapi.SiteImportStream, 0, len(definition.GetImportStreams())),
+	}
+	if receive := definition.GetReceiveEvents(); receive != nil {
+		var mode siteapi.SiteEventReceptionMode
+		switch receive.GetMode() {
+		case v1.EventReceptionMode_EVENT_RECEPTION_MODE_UNSPECIFIED:
+			// A missing mode offers no receiving controls.
+		case v1.EventReceptionMode_EVENT_RECEPTION_MODE_FORWARDED:
+			mode = siteapi.SiteEventReceptionModeForwarded
+		case v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT:
+			mode = siteapi.SiteEventReceptionModeDirect
+		}
+		if mode != "" {
+			out.ReceiveEvents = siteapi.NewOptSiteEventReception(siteapi.SiteEventReception{
+				Mode: mode, SettingsSchema: receive.GetSettingsSchemaJson(), ConsentForms: toConsentForms(receive.GetConsentForms()),
+			})
+		}
+	}
+	for _, topic := range definition.GetSubscriptionTopics() {
+		out.SubscriptionTopics = append(out.SubscriptionTopics, siteapi.SiteSubscriptionTopic{
+			ID: topic.GetId(), DisplayName: topic.GetDisplayName(), ParametersSchema: topic.GetParametersSchemaJson(),
+		})
+	}
+	for _, stream := range definition.GetImportStreams() {
+		var reader siteapi.SiteImportStreamReader
+		switch stream.GetReader() {
+		case v1.ImportReader_IMPORT_READER_CUSTOMERS:
+			reader = siteapi.SiteImportStreamReaderCustomers
+		case v1.ImportReader_IMPORT_READER_ORDERS:
+			reader = siteapi.SiteImportStreamReaderOrders
+		case v1.ImportReader_IMPORT_READER_EVENTS:
+			reader = siteapi.SiteImportStreamReaderEvents
+		case v1.ImportReader_IMPORT_READER_UNSPECIFIED:
+			// Skip streams this version cannot read.
+		}
+		if reader == "" {
+			continue
+		}
+		out.ImportStreams = append(out.ImportStreams, siteapi.SiteImportStream{
+			ID: stream.GetId(), DisplayName: stream.GetDisplayName(), ParametersSchema: stream.GetParametersSchemaJson(),
+			SyncModes: stream.GetSyncModes(), Reader: reader,
+		})
+	}
+	return siteapi.NewOptSiteDataSourceDefinition(out)
 }
 
 func setupKindOut(c Converter, entry providercatalog.Entry) siteapi.ProviderSetupKind {
@@ -3751,7 +3828,9 @@ func connectionAccountBalance(balance *connections.AccountBalance) siteapi.OptCo
 	})
 }
 
-func storeOrderEventKind(_ *ent.StoreOrderEvent) string { return "order.paid" }
+func storeOrderEventKind(event *ent.StoreOrderEvent) string {
+	return callbackinterpretation.DeliveryKind(event)
+}
 
 func optConnectionOAuthMetadata(c Converter, metadata *connections.OAuthMetadata) siteapi.OptConnectionOAuthMetadata {
 	if metadata == nil {
@@ -3837,3 +3916,21 @@ func optCallbackSetup(c Converter, v messaging.CallbackSetup) siteapi.OptCallbac
 	}
 	return siteapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
 }
+
+func toConsentForms(forms []*v1.ConsentForm) []siteapi.SiteConsentForm {
+	var result []siteapi.SiteConsentForm
+	for _, form := range forms {
+		questions := make([]siteapi.SiteConsentQuestion, 0, len(form.GetQuestions()))
+		for _, question := range form.GetQuestions() {
+			questions = append(questions, siteapi.SiteConsentQuestion{
+				ID: question.GetId(), Wording: question.GetWording(), Required: question.GetRequired(),
+			})
+		}
+		result = append(result, siteapi.SiteConsentForm{ID: form.GetId(), DisplayName: form.GetDisplayName(), Questions: questions})
+	}
+	return result
+}
+
+func importStarted(phase importstream.Phase) bool  { return phase != importstream.Idle }
+func importComplete(phase importstream.Phase) bool { return phase == importstream.Complete }
+func importFailed(phase importstream.Phase) bool   { return phase == importstream.Failed }

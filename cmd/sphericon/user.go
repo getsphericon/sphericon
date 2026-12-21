@@ -25,7 +25,7 @@ func userCommand(env string) *cli.Command {
 				&cli.StringArg{Name: flagEmail, Required: true},
 				&cli.StringArgs{Name: flagName, Max: -1},
 			},
-			Action: withModule(env, core.SignUp, func(ctx context.Context, cmd *cli.Command, signUp *signup.Module) error {
+			Action: withModule(env, core.SignUp, func(ctx context.Context, cmd *cli.Command, signUp *signup.OwnerCreation) error {
 				email := cmd.StringArg(flagEmail)
 				name := rest(cmd, flagName)
 				password, err := signUp.CreateOwner(ctx, email, name)

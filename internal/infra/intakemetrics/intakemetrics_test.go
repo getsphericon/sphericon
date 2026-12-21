@@ -33,10 +33,6 @@ func TestEverySeriesStartsAtZero(t *testing.T) {
 	}
 }
 
-func TestThirdPartyPlatformMetricsShareABoundedLabel(t *testing.T) {
-	assert.Equal(t, intakemetrics.PlatformOther, intakemetrics.SourceEntry("example-cdp").Platform)
-}
-
 func TestContactOriginLabelsFollowTheSchema(t *testing.T) {
 	assert.ElementsMatch(t, contactsource.Source("").Values(), intakemetrics.Origins.Values())
 }

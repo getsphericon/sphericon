@@ -74,10 +74,10 @@ type ReconcileStoreOrdersWorker struct {
 	river.WorkerDefaults[ReconcileStoreOrdersArgs]
 
 	ent    *ent.Unscoped
-	orders *connections.Module
+	orders *connections.OrderSync
 }
 
-func NewReconcileStoreOrdersWorker(client *ent.Unscoped, orders *connections.Module) *ReconcileStoreOrdersWorker {
+func NewReconcileStoreOrdersWorker(client *ent.Unscoped, orders *connections.OrderSync) *ReconcileStoreOrdersWorker {
 	return &ReconcileStoreOrdersWorker{ent: client, orders: orders}
 }
 

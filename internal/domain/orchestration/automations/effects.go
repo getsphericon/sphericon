@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -62,7 +63,7 @@ func validateOptOut(st *automationstep.Step, s automationstep.OptOut) error {
 
 // checkOptOutSources refuses a Record opt-out whose Sending source is an Automation or a Topic the
 // Workspace does not have, by the one check a Rule's Action has (rules.Module.UnknownOptOutSource).
-func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+func (m *DefinitionChecks) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	var sources []sendingsource.Source
 	var places []*automationstep.Step
 	for _, st := range automationstep.All(steps) {
@@ -80,7 +81,7 @@ func (m *Module) checkOptOutSources(ctx context.Context, s *ent.Scoped, steps au
 // checkEffects refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,
 // the one check of it), and a Notify whose Members or text the Notify module refuses, which at
 // Publish (publish true) is also one on an Instance with no System sender.
-func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automationstep.Path, publish bool) error {
+func (m *DefinitionChecks) checkEffects(ctx context.Context, s *ent.Scoped, steps automationstep.Path, publish bool) error {
 	if err := m.checkOptOutSources(ctx, s, steps); err != nil {
 		return err
 	}
@@ -119,4 +120,10 @@ func (m *Module) checkEffects(ctx context.Context, s *ent.Scoped, steps automati
 		}
 	}
 	return nil
+}
+
+func (m *DefinitionChecks) previewNotify(ctx context.Context, s *ent.Scoped, walk *previewWalk, p automationstep.Notify) (notifies.Outcome, error) {
+	return m.notify.PreviewStep(ctx, s, walk.contact, notifies.StepNotify{
+		MembershipIDs: p.MembershipIDs, Text: p.Text, Variables: enrollmentVariables(walk.run, walk.kept),
+	})
 }

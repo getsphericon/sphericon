@@ -23,9 +23,11 @@ const (
 	EventSource Source = "event_source"
 	// OnsiteForm is an On-site form's submission.
 	OnsiteForm Source = "onsite_form"
+	// DataSource is a connected service providing a Business event or a customer record.
+	DataSource Source = "data_source"
 )
 
-var order = closedset.Order[Source]{Manual: 0, API: 1, Tracker: 2, Import: 3, Instance: 4, EventSource: 5, OnsiteForm: 6}
+var order = closedset.Order[Source]{Manual: 0, API: 1, Tracker: 2, Import: 3, Instance: 4, EventSource: 5, OnsiteForm: 6, DataSource: 7}
 
 // Values is every Source as a string, for the ent enum column typed with it.
 func (Source) Values() []string { return order.Values() }

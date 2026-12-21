@@ -58,15 +58,6 @@ func NewClient(timeout time.Duration) Doer {
 	return client
 }
 
-// Send signs the body with the endpoint secret (Standard Webhooks scheme: the webhook-id,
-// webhook-timestamp and webhook-signature headers) and POSTs it via client. A receiver routes it by
-// the payload's `type`; no header of our own names it (ADR 0222). It errors on transport failure or
-// a non-2xx response so the caller can retry. Use a client from NewClient so the SSRF guard applies.
-// at dates the signature.
-func Send(ctx context.Context, client Doer, url, secret, deliveryID string, body []byte, at time.Time) error {
-	return Post(ctx, client, Call{URL: url, Secret: secret, ID: deliveryID, Body: body, At: at})
-}
-
 // Call is one outbound POST of a JSON body. A Secret signs it (Standard Webhooks, with ID
 // as the message id); an empty Secret sends it unsigned. Headers are extra request
 // headers, set after the standard ones. At is the moment the signature is dated, by the Instance

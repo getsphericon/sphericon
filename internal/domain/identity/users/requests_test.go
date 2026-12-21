@@ -22,7 +22,7 @@ func requests(env *testhelper.TestEnv) *users.Requests {
 	attempts := throttle.NewAttempts(env.DB, time.Now,
 		throttle.WithRule(throttle.KindPasswordReset, throttle.ResetRule(1)),
 		throttle.WithRule(throttle.KindEmailChange, throttle.ResetRule(1)))
-	return users.NewRequests(testhelper.Module[*users.Module](env), attempts, true, true, nil)
+	return users.NewRequests(testhelper.Module[*users.Module](env), testhelper.Module[*users.Profile](env), attempts, true, true, nil)
 }
 
 // published are the account's events the test's requests published, oldest first.

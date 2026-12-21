@@ -37,9 +37,6 @@ model ConnectionResource {
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
 
-  /** Registration or release may require a retry if the provider call was interrupted. */
-  orderSubscriptionState: OrderSubscriptionState;
-
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: int32 | null;
 
@@ -151,13 +148,6 @@ model ConnectionStanding {
   warnings: ConnectionStandingWarning[];
 }
 
-enum OrderSubscriptionState {
-  inactive,
-  registering,
-  active,
-  releasing,
-}
-
 /** Write-only account settings. Field names come from the installed Provider manifest. */
 @openMap
 model ConnectionSettings is Record<string>;
@@ -182,10 +172,47 @@ model UpdateConnectionInput {
   maxPerDay?: MaxPerDay | null;
 }
 
-/** Where a Connection's live paid order subscription stands. */
-@example(#{ state: OrderSubscriptionState.active })
-model OrderSubscription {
-  state: OrderSubscriptionState;
+enum TopicSubscriptionState {
+  inactive,
+  active,
+  pending,
+  failed,
+}
+
+/** The desired settings and last confirmed state of a topic. */
+@example(#{
+  id: "purchase",
+  displayName: "Purchase",
+  parametersSchema: "",
+  parameters: #{},
+  state: TopicSubscriptionState.active,
+  active: true,
+  desiredActive: true,
+  canActivate: true,
+  canRemove: true,
+})
+model TopicSubscription {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+  parameters: ConnectionSettings;
+  state: TopicSubscriptionState;
+  active: boolean;
+  desiredActive: boolean;
+  issue?: ConnectionCheckIssue;
+  canActivate: boolean;
+  canRemove: boolean;
+}
+
+@example(#{ active: true, parameters: #{} })
+model TopicSubscriptionChange {
+  active: boolean;
+  parameters: ConnectionSettings;
+}
+
+@example(#{ items: #[] })
+model TopicSubscriptionList {
+  items: TopicSubscription[];
 }
 
 /** Search the available sender resources on this account. */
@@ -230,13 +257,13 @@ model ConnectionSender {
 /** Dependencies that prevent removal of the Connection. */
 @example(#{
   senders: #[#{ id: "int_01HZXC1D2E3F4G5H6J7K8M9N0P", name: "Support" }],
-  orderSubscription: false,
+  topicSubscriptions: false,
 })
 model ConnectionDependencies {
   senders: ConnectionSender[];
 
-  /** An order subscription must be released before the Connection can be removed. */
-  orderSubscription: boolean;
+  /** Topic subscriptions must be released before the Connection can be removed. */
+  topicSubscriptions: boolean;
 }
 
 /** Whether an account check found the account, a permission or a feature available. */
@@ -296,15 +323,11 @@ enum ProviderCategory {
 
 /** A capability an installed adapter offers. */
 enum ProviderCapability {
-  eventSource,
-  commerceSync,
-  businessEvents,
   smsSend,
   deliveryCallbacks,
   hookSetup,
   telegramBot,
   emailSend,
-  httpApiGuide,
 }
 
 /** How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back. */
@@ -414,9 +437,6 @@ model ProviderCatalogEntry {
   @untrusted
   setupInstructions?: string;
 
-  /** The selected adapter is available and supports Event source intake. */
-  eventSourceAvailable?: boolean;
-
   providerId: string;
   displayName: string;
   description: string;
@@ -441,22 +461,57 @@ enum CustomerImportMode {
   manual,
 }
 
-/** The saved customer import configuration for a store Connection. */
-@example(#{ mode: CustomerImportMode.manual, fields: #["country"] })
+/** Named string values declared by the Import stream. */
+@openMap
+model ImportStreamParameters is Record<string>;
+
+/** Selection and saved progress of a Connection's customer Import stream. */
+@example(#{
+  mode: CustomerImportMode.all,
+  fields: #[],
+  syncMode: "all",
+  parameters: #{},
+  progress: #{
+    started: false,
+    complete: false,
+    failed: false,
+    created: 0,
+    updated: 0,
+    skipped: 0,
+  },
+})
 model CustomerImportSettings {
   mode: CustomerImportMode;
   fields: string[];
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  progress: CustomerImportPage;
 }
 
-@example(#{ mode: CustomerImportMode.manual, fields: #["country"] })
+@example(#{
+  mode: CustomerImportMode.all,
+  fields: #[],
+  syncMode: "all",
+  parameters: #{},
+})
 model SetCustomerImportInput {
   mode: CustomerImportMode;
   fields: string[];
+  syncMode: string;
+  parameters: ImportStreamParameters;
+}
+
+@example(#{ syncMode: "all", parameters: #{} })
+model CustomerImportPageInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  pageToken?: string;
 }
 
 @example(#{})
-model CustomerImportPageInput {
-  pageToken?: string;
+model RunCustomerImportInput {
+  /** Start another run when the preceding run completed. */
+  restart?: boolean;
 }
 
 model CustomerImportField {
@@ -468,8 +523,21 @@ model CustomerImportField {
 }
 
 @example(#{
-  settings: #{ mode: CustomerImportMode.manual, fields: #["country"] },
-  fields: #[#{ key: "country", example: "US" }],
+  settings: #{
+    mode: CustomerImportMode.all,
+    fields: #[],
+    syncMode: "all",
+    parameters: #{},
+    progress: #{
+      started: false,
+      complete: false,
+      failed: false,
+      created: 0,
+      updated: 0,
+      skipped: 0,
+    },
+  },
+  fields: #[#{ key: "email", example: "customer@example.com" }],
   nextPageToken: "",
 })
 model CustomerImportPreview {
@@ -478,25 +546,56 @@ model CustomerImportPreview {
   nextPageToken: string;
 }
 
-/** Counts returned for one page of imported contacts. */
-@example(#{ created: 10, updated: 2, skipped: 1, nextPageToken: "" })
+/** Counts and status of the saved run. */
+@example(#{
+  started: true,
+  complete: true,
+  failed: false,
+  created: 10,
+  updated: 2,
+  skipped: 1,
+})
 model CustomerImportPage {
-  created: int32;
-  updated: int32;
-  skipped: int32;
-  nextPageToken: string;
+  started: boolean;
+  complete: boolean;
+  failed: boolean;
+  created: int64;
+  updated: int64;
+  skipped: int64;
+}
+
+@example(#{ syncMode: "backfill", parameters: #{} })
+model RunOrderImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+
+  /** Start another run when the preceding run completed. */
+  restart?: boolean;
 }
 
 /** Saved progress for a Connection's historical order import. */
-@example(#{ started: true, complete: false, processed: 100 })
+@example(#{
+  started: true,
+  complete: false,
+  failed: false,
+  processed: 100,
+  syncMode: "backfill",
+  parameters: #{},
+})
 model OrderImportProgress {
+  /** The saved sync mode. Empty before a run is started. */
+  syncMode: string;
+
+  parameters: ImportStreamParameters;
   started: boolean;
   complete: boolean;
+  failed: boolean;
   processed: int64;
 }
 
 /** Outcome of one verified store order delivery. */
 enum StoreOrderEventOutcome {
+  ignored,
   pending,
   applied,
   conflict,
@@ -507,11 +606,41 @@ enum StoreOrderEventOutcome {
   discarded,
 }
 
-/** Safe processing details for a verified store order delivery. */
+enum BusinessOperationKind {
+  identify,
+  track,
+  order,
+  other,
+}
+
+enum BusinessOperationOutcome {
+  pending,
+  accepted,
+  ignored,
+  refused,
+  conflict,
+  failed,
+  discarded,
+}
+
+/** Safe diagnostic for one operation, in the order received. */
+model BusinessOperation {
+  kind: BusinessOperationKind;
+  outcome: BusinessOperationOutcome;
+
+  /** A safe reason code for an ignored operation. */
+  reason?: string;
+
+  /** When the current object properties were read. Absent for stored occurrence facts. */
+  propertiesAsOf?: Timestamp;
+}
+
+/** Safe processing details for a verified Business event delivery. */
 model StoreOrderEvent {
   id: EntityId;
   kind: string;
   outcome: StoreOrderEventOutcome;
+  operations?: BusinessOperation[];
   receivedAt: Timestamp;
 
   /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
@@ -544,7 +673,6 @@ const exampleConnection: ConnectionResource = #{
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
-  orderSubscriptionState: OrderSubscriptionState.inactive,
   maxPerSecond: 10,
   maxPerDay: null,
   providerLimit: #{
@@ -565,3 +693,51 @@ const exampleConnection: ConnectionResource = #{
     warnings: #[],
   },
 };
+
+/** Saved configuration and progress of a historical Event stream. */
+@example(#{
+  syncMode: "backfill",
+  parameters: #{},
+  progress: #{
+    started: true,
+    complete: false,
+    failed: false,
+    recorded: 25,
+    skipped: 2,
+  },
+})
+model EventImportSettings {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  progress: EventImportProgress;
+}
+
+/** A source-declared historical Event stream configuration. */
+@example(#{ syncMode: "backfill", parameters: #{} })
+model SetEventImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+}
+
+/** Run one page from the saved position. */
+@example(#{ restart: false })
+model RunEventImportInput {
+  @doc("Start a new run if the previous run completed.")
+  restart?: boolean;
+}
+
+/** Progress committed for a single historical Event stream. */
+@example(#{
+  started: true,
+  complete: true,
+  failed: false,
+  recorded: 29,
+  skipped: 2,
+})
+model EventImportProgress {
+  started: boolean;
+  complete: boolean;
+  failed: boolean;
+  recorded: int64;
+  skipped: int64;
+}

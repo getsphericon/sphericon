@@ -12,7 +12,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -118,7 +117,7 @@ func TestSendInfrastructureErrorsAreReturnedNotDecided(t *testing.T) {
 
 	t.Run("sender cannot be resolved", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{err: errors.New("vault down")}, nil, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+		m := emailModule(env, senders{err: errors.New("vault down")}, nil, outboundmessages.Config{}, time.Now)
 		_, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), transactional("tx:nosender", "a@example.com"))
 		require.ErrorContains(t, err, "resolve sender")
 		assert.ErrorContains(t, err, "vault down")
@@ -128,7 +127,7 @@ func TestSendInfrastructureErrorsAreReturnedNotDecided(t *testing.T) {
 		env := testhelper.Setup(t)
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
-		m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), cancelingSenders{cancel: cancel, sender: env.CustomerMail}, nil, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+		m := emailModule(env, cancelingSenders{cancel: cancel, sender: env.CustomerMail}, nil, outboundmessages.Config{}, time.Now)
 		_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:domaindb", "a@example.com"))
 		assert.ErrorContains(t, err, "check sending domain")
 	})
@@ -190,15 +189,7 @@ func TestACoreOnlyInstanceIgnoresStaffHoldsButHonorsDeletionAndSuspension(t *tes
 	env, _ := testhelper.SetupInStaffHoldWindow(t, testhelper.WithoutLicense())
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	m := outboundmessages.New(
-		env.Bus,
-		testhelper.Module[*holds.Holds](env),
-		senders{sender: env.CustomerMail},
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{},
-		outboundmessages.Config{},
-		time.Now,
-	)
+	m := emailModule(env, senders{sender: env.CustomerMail}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 
 	res, err := m.Send(ctx, s, transactional("tx:core", "a@example.com"))
 	require.NoError(t, err)
@@ -229,7 +220,7 @@ func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
 		_, retryErr = newModule(env).Send(ctx, s, req)
 		failErr = newModule(env).MarkFailed(ctx, s, key, errors.New("gave up"))
 	}
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{Lease: time.Hour}, time.Now)
+	m := emailModule(env, senders{sender: sender}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), outboundmessages.Config{Lease: time.Hour}, time.Now)
 
 	res, err := m.Send(ctx, s, req)
 
@@ -630,7 +621,7 @@ func TestAStaleClaimTokenCannotWriteSent(t *testing.T) {
 		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey(req.Key)).
 			AddAttempt(1).ExecX(ctx)
 	}}
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: slow}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := emailModule(env, senders{sender: slow}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
 

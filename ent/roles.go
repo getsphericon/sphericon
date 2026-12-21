@@ -6756,6 +6756,9 @@ const (
 	RoleOf_StoreOrderEventClient_QueryConnection           = RoleRead
 	RoleOf_StoreOrderEvent_QueryConnection                 = RoleRead
 	RoleOf_StoreOrderEventQuery_QueryConnection            = RoleRead
+	RoleOf_StoreOrderEventClient_QueryIdentifiedPerson     = RoleRead
+	RoleOf_StoreOrderEvent_QueryIdentifiedPerson           = RoleRead
+	RoleOf_StoreOrderEventQuery_QueryIdentifiedPerson      = RoleRead
 	RoleOf_StoreOrderEventClient_QueryConflictAcknowledger = RoleRead
 	RoleOf_StoreOrderEvent_QueryConflictAcknowledger       = RoleRead
 	RoleOf_StoreOrderEventQuery_QueryConflictAcknowledger  = RoleRead

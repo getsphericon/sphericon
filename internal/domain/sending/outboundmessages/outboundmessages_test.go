@@ -16,8 +16,11 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -25,6 +28,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -71,26 +76,19 @@ func newModule(env *testhelper.TestEnv) *outboundmessages.Module {
 // moduleOn is newModule on a clock of its own, for a test of two workers whose clocks differ: the
 // modules a send reads the clock through (Chats, Limits, Standing, Caps) read now too.
 func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.Module {
-	mods := testhelper.Module[outboundmessages.Modules](env)
-	mods.Chats = bindings.NewChats(env.Bus, now)
-	mods.Limits = providerlimit.New(env.Unscoped, now)
-	mods.Standing = integrations.NewStanding(testhelper.Module[*connections.Module](env), now)
-	mods.Caps = frequencycap.New(env.Bus, now)
-	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, now)
+	return outboundmessages.New(
+		outboundmessages.NewRouting(senders{sender: env.CustomerMail}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), integrations.NewStanding(testhelper.Module[*connections.Module](env), now)),
+		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
+		outboundmessages.NewClaims(env.Bus, frequencycap.New(env.Bus, now), providerlimit.New(env.Unscoped, now), outboundmessages.Config{}, now),
+		outboundmessages.NewRecipients(testhelper.Module[*contacts.Module](env), bindings.NewChats(env.Bus, now), testhelper.Module[*engagementtracking.Module](env)),
+		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), now),
+		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
+	)
 }
 
 // configured is newModule with the settings cfg.
 func configured(env *testhelper.TestEnv, cfg outboundmessages.Config) *outboundmessages.Module {
-	return outboundmessages.New(
-		env.Bus,
-		testhelper.Module[*holds.Holds](env),
-		senders{sender: env.CustomerMail},
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{},
-		cfg,
-		testhelper.Module[app.Clock](env),
-	)
+	return emailModule(env, senders{sender: env.CustomerMail}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), cfg, testhelper.Module[app.Clock](env))
 }
 
 func transactional(key, to string) outboundmessages.Request {
@@ -301,7 +299,7 @@ func TestMarketingCarriesFooterAndOneClickHeader(t *testing.T) {
 
 func TestMarketingWithoutTrackerFailsClosed(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, nil, testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := emailModule(env, senders{sender: env.CustomerMail}, nil, outboundmessages.Config{}, time.Now)
 
 	_, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:notracker", fixtures.ContactAliceID))
 	require.ErrorIs(t, err, outboundmessages.ErrNoTracker)
@@ -410,7 +408,7 @@ func TestDomainLosingVerificationAtSignTimeIsHeldAndFreesTheClaim(t *testing.T) 
 
 func TestNoIntegrationIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{err: messaging.ErrNoProvider}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := emailModule(env, senders{err: messaging.ErrNoProvider}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 
 	res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), transactional("tx:noint", "a@example.com"))
 	require.NoError(t, err)
@@ -628,7 +626,7 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 			SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
 		second, secondErr = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))
 	}
-	m = outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m = emailModule(env, senders{sender: s}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:fence", "a@example.com"))
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress, "the slow attempt lost its claim and must not record")
@@ -663,7 +661,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 		// test writes: the Erasure during the provider call is the operation under test: the accepted send must stay anonymous
 		require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactAliceID)}))
 	}}
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	m := emailModule(env, senders{sender: sender}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 	req := transactional("tx:erased", fixtures.ContactAliceEmail)
 	req.ContactID = fixtures.ContactAliceID
 
@@ -749,4 +747,16 @@ func TestMarkFailedReadsTheLeaseEnd(t *testing.T) {
 	require.NoError(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")))
 	lapsed := byKey(t, env, "tx:lapse-live")
 	assert.Equal(t, deliverystate.Failed, lapsed.DeliveryState)
+}
+
+func emailModule(env *testhelper.TestEnv, sender outboundmessages.Senders, tracker *messagetoken.Tracker, cfg outboundmessages.Config, now func() time.Time) *outboundmessages.Module {
+	return outboundmessages.New(
+		outboundmessages.NewRouting(sender, nil, nil, testhelper.Module[*integrations.Module](env),
+			testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
+		outboundmessages.NewLinks(tracker, testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
+		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), cfg, now),
+		testhelper.Module[*outboundmessages.Recipients](env),
+		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), now),
+		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
+	)
 }

@@ -1,7 +1,7 @@
 // Package callshape checks the call contract of an operation (review rule 5): the use case tier's
 // (ADR 0104) and the domain tier's (ADR 0167), which share their rules. The use case tier adds its
-// own: it exports New and the methods of its UseCase. That neither tier reads the wall clock is
-// forbidigo's (.golangci.yml), and that neither writes to an io.Writer is nowriter's.
+// own: it exports role constructors and the methods of those roles (ADR 0338).
+// The forbidigo linter (.golangci.yml) checks wall-clock reads, and nowriter checks writes to an io.Writer.
 package callshape
 
 import (
@@ -87,23 +87,27 @@ func (c *checker) checkFunc(fn *ast.FuncDecl) {
 		return
 	}
 	c.checkResults(fn, sig)
-	if recv != "UseCase" {
+	if !c.hasRoleConstructor(recv) {
 		if analysisx.TakesContext(sig) {
-			c.report(fn, name+" is a method of "+recv+", an exported type other than UseCase",
-				"make the operation a method of UseCase")
+			c.report(fn, name+" is a method of "+recv+", an exported type with no role constructor",
+				"build the role with New"+recv+" or move the operation to a role with a constructor")
 		}
 		return
 	}
-	if sig.Results().Len() > 0 && c.isUseCasePtr(sig.Results().At(0).Type()) {
-		c.report(fn, name+" returns *UseCase, a builder",
-			"make what it sets a parameter of New")
-		return
+	if sig.Results().Len() > 0 {
+		result := sig.Results().At(0).Type()
+		role := receiverName(result)
+		if c.returnsRolePointer(result, role) && c.hasRoleConstructor(role) {
+			c.report(fn, name+" returns *"+role+", a builder",
+				"make what it sets a parameter of the role constructor")
+			return
+		}
 	}
 	c.checkParams(fn, sig)
 }
 
 // checkPackageFunc refuses an exported function that takes a context; a use case package exports
-// no function but New, which returns *UseCase.
+// only role constructors.
 func (c *checker) checkPackageFunc(fn *ast.FuncDecl, sig *types.Signature) {
 	name := fn.Name.Name
 	if isConstructor(name) && takesOptions(sig) {
@@ -117,14 +121,18 @@ func (c *checker) checkPackageFunc(fn *ast.FuncDecl, sig *types.Signature) {
 		}
 		return
 	}
-	if name != "New" {
+	if !isConstructor(name) {
 		c.report(fn, name+" is an exported function of a use case package",
-			"make the operation a method of UseCase, a dependency a parameter of New, and move a helper to the domain module or the driver that needs it")
+			"make the operation a method of a role, a dependency a constructor parameter, and move a helper to the domain module or the driver that needs it")
 		return
 	}
-	if sig.Results().Len() != 1 || !c.isUseCasePtr(sig.Results().At(0).Type()) {
-		c.report(fn, "New returns something other than *UseCase",
-			"return the use case alone; the wiring builds and checks a dependency that can fail and hands it in")
+	role := strings.TrimPrefix(name, "New")
+	if name == "New" {
+		role = "UseCase"
+	}
+	if !c.returnsRole(sig, role) {
+		c.report(fn, name+" returns something other than *"+role+" alone",
+			"return the role alone; the wiring builds and checks a dependency that can fail and hands it in")
 	}
 }
 
@@ -163,8 +171,8 @@ func (c *checker) checkParams(fn *ast.FuncDecl, sig *types.Signature) {
 
 // checkConstructors refuses an exported type with operations (exported methods that take a context)
 // that no New or New<Type> builds as *Type alone: the constructor takes every dependency and the
-// clock, and the wiring builds and checks what can fail before it hands it in. The use case tier
-// needs no such check: only UseCase may have operations there, and New must return *UseCase.
+// clock, and the wiring builds and checks what can fail before it hands it in. This check is for
+// the domain tier; use case constructors are checked by name in checkPackageFunc.
 func (c *checker) checkConstructors() {
 	scope := c.pass.Pkg.Scope()
 	for _, name := range scope.Names() {
@@ -309,9 +317,24 @@ func (c *checker) add(pos token.Pos, what, fix string) {
 	rule.Report(c.pass, pos, 5, what, fix+" ("+c.adr+")")
 }
 
-// isUseCasePtr holds for *UseCase of the package under analysis.
-func (c *checker) isUseCasePtr(t types.Type) bool {
-	tn, ok := c.pass.Pkg.Scope().Lookup("UseCase").(*types.TypeName)
+// hasRoleConstructor holds when a use case role has a constructor that returns its pointer alone.
+func (c *checker) hasRoleConstructor(role string) bool {
+	return c.roleConstructorReturns("New"+role, role) ||
+		(role == "UseCase" && c.roleConstructorReturns("New", role))
+}
+
+func (c *checker) roleConstructorReturns(name, role string) bool {
+	fn, ok := c.pass.Pkg.Scope().Lookup(name).(*types.Func)
+	return ok && !analysisx.InTestFile(c.pass, fn.Pos()) && c.returnsRole(fn.Signature(), role)
+}
+
+func (c *checker) returnsRole(sig *types.Signature, role string) bool {
+	res := sig.Results()
+	return res.Len() == 1 && c.returnsRolePointer(res.At(0).Type(), role)
+}
+
+func (c *checker) returnsRolePointer(t types.Type, role string) bool {
+	tn, ok := c.pass.Pkg.Scope().Lookup(role).(*types.TypeName)
 	return ok && isPtrTo(t, tn)
 }
 

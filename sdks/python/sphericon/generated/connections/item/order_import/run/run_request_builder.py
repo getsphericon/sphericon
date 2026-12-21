@@ -16,6 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from .....models.order_import_progress import OrderImportProgress
     from .....models.problem_details import ProblemDetails
+    from .....models.run_order_import_input import RunOrderImportInput
 
 class RunRequestBuilder(BaseRequestBuilder):
     """
@@ -28,16 +29,19 @@ class RunRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/order-import/run", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/order-import/run?streamId={streamId}", path_parameters)
     
-    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[OrderImportProgress]:
+    async def post(self,body: RunOrderImportInput, request_configuration: Optional[RequestConfiguration[RunRequestBuilderPostQueryParameters]] = None) -> Optional[OrderImportProgress]:
         """
         Import the next page of historical orders, resuming at the saved checkpoint.
+        param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[OrderImportProgress]
         """
+        if body is None:
+            raise TypeError("body cannot be null.")
         request_info = self.to_post_request_information(
-            request_configuration
+            body, request_configuration
         )
         from .....models.problem_details import ProblemDetails
 
@@ -50,15 +54,19 @@ class RunRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, OrderImportProgress, error_mapping)
     
-    def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_post_request_information(self,body: RunOrderImportInput, request_configuration: Optional[RequestConfiguration[RunRequestBuilderPostQueryParameters]] = None) -> RequestInformation:
         """
         Import the next page of historical orders, resuming at the saved checkpoint.
+        param body: The request body
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
+        if body is None:
+            raise TypeError("body cannot be null.")
         request_info = RequestInformation(Method.POST, self.url_template, self.path_parameters)
         request_info.configure(request_configuration)
         request_info.headers.try_add("Accept", "application/json")
+        request_info.set_content_from_parsable(self.request_adapter, "application/json", body)
         return request_info
     
     def with_url(self,raw_url: str) -> RunRequestBuilder:
@@ -72,7 +80,28 @@ class RunRequestBuilder(BaseRequestBuilder):
         return RunRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class RunRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class RunRequestBuilderPostQueryParameters():
+        """
+        Import the next page of historical orders, resuming at the saved checkpoint.
+        """
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "stream_id":
+                return "streamId"
+            return original_name
+        
+        # Stable Import stream identifier declared by the Data source.
+        stream_id: Optional[str] = None
+
+    
+    @dataclass
+    class RunRequestBuilderPostRequestConfiguration(RequestConfiguration[RunRequestBuilderPostQueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

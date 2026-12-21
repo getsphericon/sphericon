@@ -46,9 +46,11 @@ public class SetCustomerImportInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("fields", (n) -> { this.setFields(n.getCollectionOfPrimitiveValues(String.class)); });
         deserializerMap.put("mode", (n) -> { this.setMode(n.getEnumValue(CustomerImportMode::forValue)); });
+        deserializerMap.put("parameters", (n) -> { this.setParameters(n.getObjectValue(ImportStreamParameters::createFromDiscriminatorValue)); });
+        deserializerMap.put("syncMode", (n) -> { this.setSyncMode(n.getStringValue()); });
         return deserializerMap;
     }
     /**
@@ -68,6 +70,22 @@ public class SetCustomerImportInput implements BackedModel, Parsable {
         return this.backingStore.get("mode");
     }
     /**
+     * Gets the parameters property value. Named string values declared by the Import stream.
+     * @return a {@link ImportStreamParameters}
+     */
+    @jakarta.annotation.Nullable
+    public ImportStreamParameters getParameters() {
+        return this.backingStore.get("parameters");
+    }
+    /**
+     * Gets the syncMode property value. The syncMode property
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getSyncMode() {
+        return this.backingStore.get("syncMode");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -75,6 +93,8 @@ public class SetCustomerImportInput implements BackedModel, Parsable {
         Objects.requireNonNull(writer);
         writer.writeCollectionOfPrimitiveValues("fields", this.getFields());
         writer.writeEnumValue("mode", this.getMode());
+        writer.writeObjectValue("parameters", this.getParameters());
+        writer.writeStringValue("syncMode", this.getSyncMode());
     }
     /**
      * Sets the backingStore property value. Stores model information.
@@ -97,5 +117,19 @@ public class SetCustomerImportInput implements BackedModel, Parsable {
      */
     public void setMode(@jakarta.annotation.Nullable final CustomerImportMode value) {
         this.backingStore.set("mode", value);
+    }
+    /**
+     * Sets the parameters property value. Named string values declared by the Import stream.
+     * @param value Value to set for the parameters property.
+     */
+    public void setParameters(@jakarta.annotation.Nullable final ImportStreamParameters value) {
+        this.backingStore.set("parameters", value);
+    }
+    /**
+     * Sets the syncMode property value. The syncMode property
+     * @param value Value to set for the syncMode property.
+     */
+    public void setSyncMode(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("syncMode", value);
     }
 }

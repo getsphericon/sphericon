@@ -64,13 +64,14 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 		return nil, err
 	}
 	own := []ownCount{{alias: "opened", matching: outboundmessage.OpenedAtNotNil(), ofCohort: true}}
-	current, previous, series, err := channelReport(ctx, s, channels.Email, days, own,
-		func(w reportday.Window, rows []emailRow, at side) (EmailPeriod, error) {
-			return emailPeriod(w, rows, hygiene.at(at), machine.at(at)), nil
-		}, emailPoint)
+	rows, err := channelCounts[emailRow](ctx, s, []channels.Channel{channels.Email}, both(days), own...)
 	if err != nil {
 		return nil, err
 	}
+	current, previous, series := channelReport(days, rows,
+		func(w reportday.Window, rows []emailRow, at side) EmailPeriod {
+			return emailPeriod(w, rows, hygiene.at(at), machine.at(at))
+		}, emailPoint)
 	return &EmailReport{Current: current, Previous: previous, Series: series}, nil
 }
 

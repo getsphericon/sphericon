@@ -16,10 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -65,10 +62,9 @@ func (l *versionLoads) all() []int64 {
 
 // pendingHTTPStep is the fixture Enrollment waiting on its HTTP step, the call answered with a 429
 // so that every execution leaves it where it is.
-func pendingHTTPStep(t *testing.T, env *testhelper.TestEnv, cipher *secrets.Cipher) (*automations.StepExecution, automations.ExecuteHTTPInput) {
+func pendingHTTPStep(t *testing.T, env *testhelper.TestEnv, cipher *secrets.Cipher) (*automations.HTTPStepExecution, automations.ExecuteHTTPInput) {
 	t.Helper()
-	steps := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil, noFence, cipher,
-		httpResponse{status: http.StatusTooManyRequests, retryAfter: "120"}, executionNow)
+	steps := httpExecution(env, cipher, executionNow, httpResponse{status: http.StatusTooManyRequests, retryAfter: "120"})
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
 	return steps, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()}
 }

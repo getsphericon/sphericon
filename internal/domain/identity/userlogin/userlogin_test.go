@@ -33,7 +33,7 @@ func newRig(t *testing.T) rig {
 	acc := testhelper.Module[*users.Module](env)
 	party, err := passkeys.NewRelyingParty("https://app.example", "secret")
 	require.NoError(t, err)
-	keys := passkeys.New(env.DB, env.Bus, acc, party, time.Now)
+	keys := passkeys.New(env.DB, env.Bus, acc, testhelper.Module[*users.Profile](env), party, time.Now)
 	module := userlogin.New(userlogin.Config{
 		Users:               acc,
 		SecondFactors:       testhelper.Module[*secondfactors.Module](env),

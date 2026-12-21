@@ -52,7 +52,8 @@ type observed struct {
 
 // moveCursor moves the cursor id from where it was read to to, keeping what the move observed. A
 // cursor that moved since it was read is lifecycle.ErrInvalidTransition.
-func moveCursor(ctx context.Context, s *ent.Scoped, id int64, move string, from, to cursorAt, seen observed) error {
+func moveCursor(ctx context.Context, s *ent.Scoped, cursor *ent.AutomationOccurrenceCursor, move string, to cursorAt, seen observed) error {
+	from := positionOf(cursor)
 	if from == to {
 		return nil
 	}
@@ -61,7 +62,7 @@ func moveCursor(ctx context.Context, s *ent.Scoped, id int64, move string, from,
 		Write: func(ctx context.Context, from, to cursorAt) (bool, error) {
 			upd := s.AutomationOccurrenceCursor().Update().
 				Where(
-					automationoccurrencecursor.ID(id),
+					automationoccurrencecursor.ID(cursor.ID),
 					automationoccurrencecursor.SpanStartedAt(time.UnixMicro(from.spanStart)),
 					automationoccurrencecursor.DecidedThroughAt(time.UnixMicro(from.decidedThrough)),
 				).
@@ -122,7 +123,7 @@ func resetCursor(ctx context.Context, s *ent.Scoped, automationID int64, now tim
 		if err != nil {
 			return err
 		}
-		err = moveCursor(ctx, s, cur.ID, cursorReset, positionOf(cur), to, observed{})
+		err = moveCursor(ctx, s, cur, cursorReset, to, observed{})
 		if !errors.Is(err, lifecycle.ErrInvalidTransition) {
 			return err
 		}

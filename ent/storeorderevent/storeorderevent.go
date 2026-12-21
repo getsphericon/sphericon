@@ -26,10 +26,14 @@ const (
 	FieldConnectionID = "connection_id"
 	// FieldDeliveryKey holds the string denoting the delivery_key field in the database.
 	FieldDeliveryKey = "delivery_key"
-	// FieldNormalizedOrder holds the string denoting the normalized_order field in the database.
-	FieldNormalizedOrder = "normalized_order"
-	// FieldCustomerEmailHash holds the string denoting the customer_email_hash field in the database.
-	FieldCustomerEmailHash = "customer_email_hash"
+	// FieldNormalizedDelivery holds the string denoting the normalized_delivery field in the database.
+	FieldNormalizedDelivery = "normalized_delivery"
+	// FieldCustomerEmailHashes holds the string denoting the customer_email_hashes field in the database.
+	FieldCustomerEmailHashes = "customer_email_hashes"
+	// FieldOperations holds the string denoting the operations field in the database.
+	FieldOperations = "operations"
+	// FieldIdentifiedContact holds the string denoting the identified_contact field in the database.
+	FieldIdentifiedContact = "identified_contact"
 	// FieldProcessingState holds the string denoting the processing_state field in the database.
 	FieldProcessingState = "processing_state"
 	// FieldConflictAcknowledgedAt holds the string denoting the conflict_acknowledged_at field in the database.
@@ -42,6 +46,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
 	EdgeConnection = "connection"
+	// EdgeIdentifiedPerson holds the string denoting the identified_person edge name in mutations.
+	EdgeIdentifiedPerson = "identified_person"
 	// EdgeConflictAcknowledger holds the string denoting the conflict_acknowledger edge name in mutations.
 	EdgeConflictAcknowledger = "conflict_acknowledger"
 	// Table holds the table name of the storeorderevent in the database.
@@ -60,6 +66,13 @@ const (
 	ConnectionInverseTable = "connections"
 	// ConnectionColumn is the table column denoting the connection relation/edge.
 	ConnectionColumn = "connection_id"
+	// IdentifiedPersonTable is the table that holds the identified_person relation/edge.
+	IdentifiedPersonTable = "store_order_events"
+	// IdentifiedPersonInverseTable is the table name for the Contact entity.
+	// It exists in this package in order to avoid circular dependency with the "contact" package.
+	IdentifiedPersonInverseTable = "contacts"
+	// IdentifiedPersonColumn is the table column denoting the identified_person relation/edge.
+	IdentifiedPersonColumn = "identified_contact"
 	// ConflictAcknowledgerTable is the table that holds the conflict_acknowledger relation/edge.
 	ConflictAcknowledgerTable = "store_order_events"
 	// ConflictAcknowledgerInverseTable is the table name for the User entity.
@@ -77,8 +90,10 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldConnectionID,
 	FieldDeliveryKey,
-	FieldNormalizedOrder,
-	FieldCustomerEmailHash,
+	FieldNormalizedDelivery,
+	FieldCustomerEmailHashes,
+	FieldOperations,
+	FieldIdentifiedContact,
 	FieldProcessingState,
 	FieldConflictAcknowledgedAt,
 	FieldConflictAcknowledgedBy,
@@ -107,7 +122,7 @@ var (
 // ProcessingStateValidator is a validator for the "processing_state" field enum values. It is called by the builders before save.
 func ProcessingStateValidator(ps storeorderprocessing.State) error {
 	switch ps {
-	case "pending", "applied", "conflict", "invalid", "failed", "discarded":
+	case "pending", "applied", "conflict", "invalid", "failed", "discarded", "ignored":
 		return nil
 	default:
 		return fmt.Errorf("storeorderevent: invalid enum value for processing_state field: %q", ps)
@@ -147,9 +162,9 @@ func ByDeliveryKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeliveryKey, opts...).ToFunc()
 }
 
-// ByCustomerEmailHash orders the results by the customer_email_hash field.
-func ByCustomerEmailHash(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCustomerEmailHash, opts...).ToFunc()
+// ByIdentifiedContact orders the results by the identified_contact field.
+func ByIdentifiedContact(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIdentifiedContact, opts...).ToFunc()
 }
 
 // ByProcessingState orders the results by the processing_state field.
@@ -186,6 +201,13 @@ func ByConnectionField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByIdentifiedPersonField orders the results by identified_person field.
+func ByIdentifiedPersonField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIdentifiedPersonStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByConflictAcknowledgerField orders the results by conflict_acknowledger field.
 func ByConflictAcknowledgerField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -206,6 +228,13 @@ func newConnectionStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, ConnectionTable, ConnectionColumn),
 	)
 }
+func newIdentifiedPersonStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IdentifiedPersonInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, IdentifiedPersonTable, IdentifiedPersonColumn),
+	)
+}
 func newConflictAcknowledgerStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -223,6 +252,9 @@ const (
 	ReadsOf_HasConnection               = ""
 	ReadsOf_HasConnectionWith           = "Connection"
 	ReadsOf_ByConnectionField           = "Connection"
+	ReadsOf_HasIdentifiedPerson         = ""
+	ReadsOf_HasIdentifiedPersonWith     = "Contact"
+	ReadsOf_ByIdentifiedPersonField     = "Contact"
 	ReadsOf_HasConflictAcknowledger     = ""
 	ReadsOf_HasConflictAcknowledgerWith = "User"
 	ReadsOf_ByConflictAcknowledgerField = "User"

@@ -23,7 +23,6 @@ type Item struct {
 
 // delivery is one authenticated Event source request.
 type delivery struct {
-	Source  *ent.EventSource
 	Input   *ent.EventSourceInput
 	KeyID   int64
 	Attempt events.TrackingRequest
@@ -32,11 +31,11 @@ type delivery struct {
 
 // receiveDelivery settles each item in input order. A temporary failure stops
 // the delivery, leaving prior effects committed and available for replay.
-func (u *Module) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery) (Answer, error) {
+func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery) (Answer, error) {
 	var firstRefusal error
 	accepted := false
 	for item, decodeErr := range d.Items {
-		in := Input{Platform: d.Source.Platform, SourceInput: d.Input, KeyID: d.KeyID, Message: item.Message}
+		in := Input{SourceInput: d.Input, KeyID: d.KeyID, Message: item.Message}
 		if decodeErr != nil || item.Message.Kind == Ignore || item.Message.Kind == Refusal {
 			if err := u.checkAdmission(ctx, s, in); err != nil {
 				return Answer{}, err
@@ -64,7 +63,7 @@ func (u *Module) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery)
 	return Answer{Refusal: firstRefusal}, nil
 }
 
-func (u *Module) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *events.TrackingRequest, payload map[string]any, decodeErr error) error {
+func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *events.TrackingRequest, payload map[string]any, decodeErr error) error {
 	rows, err := attempt.BeginAttempts(ctx, s, []map[string]any{payload}, events.AttemptResult{Outcome: events.TrackingPending})
 	if err != nil {
 		slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)

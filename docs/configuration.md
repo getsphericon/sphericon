@@ -55,7 +55,7 @@ catalog entry as withdrawn. The Connection and delivery history remain available
 
 Before changing an executor or a Provider's settings version, pause traffic and stop the app's
 other replicas. Start one app replica with the selected executor and check the catalog before
-resuming traffic. Sphericon discovers the executor through the `ExecutorV2Service` RPC service and checks the
+resuming traffic. Sphericon discovers the executor through the `ExecutorV3Service` RPC service and checks the
 stored settings version separately. It checks the Connections and sending uses for each affected
 Provider before admitting calls. It saves any translated settings together only after all of them
 pass validation. Update all app and executor replicas to the same route and settings version

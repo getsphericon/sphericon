@@ -37,7 +37,7 @@ func (m *Module) startLinkBinding(ctx context.Context, s *ent.Scoped, req Reques
 	case req.contactID() == 0:
 		return map[string]any{StartLinkTag: ""}, nil
 	}
-	link, err := m.integrations.IssueStartLink(ctx, s, req.contactID(), nil)
+	link, err := m.startLinks.IssueStartLink(ctx, s, req.contactID(), nil)
 	switch {
 	case errors.Is(err, integrations.ErrNoIntegration), errors.Is(err, integrations.ErrBotOff):
 		return map[string]any{StartLinkTag: ""}, nil

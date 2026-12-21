@@ -4,6 +4,9 @@ status: accepted
 
 # Every error is the default Problem response
 
+> **Amended by [[0344-the-external-api-finishes-resource-routing]]:** on `/api`, every operation also
+> declares `429`, and `412` and `428` where it takes `If-Match`, each with the one problem body.
+
 > **Amended by [[0332-the-site-contract-follows-the-task]].**
 > The site keeps one default error response and gives it a form-ready JSON body.
 

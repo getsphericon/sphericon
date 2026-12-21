@@ -1,18 +1,22 @@
 package sources_test
 
 import (
+	"net/http"
 	"strings"
 	"testing"
 
-	"github.com/samber/lo"
+	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/examples/examplecdp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
 
-// A message an Event source stores is counted received and written under its platform, whichever
+// A message an Event source stores is counted received and written under the shared Event source label, whichever
 // call it is: a track, a late track that is stored as a Backfill, and an identify.
 func TestAnEventSourceMessageIsCountedReceivedAndWritten(t *testing.T) {
 	for name, tc := range map[string]struct{ platform, path, key, message string }{
@@ -29,13 +33,9 @@ func TestAnEventSourceMessageIsCountedReceivedAndWritten(t *testing.T) {
 			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, tc.platform, tc.message)})
 
 			value := metricstest.ScrapeMetrics(t).Reader(t)
-			door := map[string]string{"channel": "source", "platform": tc.platform}
+			door := map[string]string{"channel": "source", "platform": "other"}
 			assert.InDelta(t, 1, value("ingest_events_received_total", door), 0)
 			assert.InDelta(t, 1, value("ingest_events_written_total", door), 0)
-			for _, name := range lo.Without(intakemetrics.Platforms.Values(), tc.platform, string(intakemetrics.PlatformNone)) {
-				other := map[string]string{"channel": "source", "platform": name}
-				assert.Zero(t, value("ingest_events_received_total", other), "no other platform counts it")
-			}
 		})
 	}
 }
@@ -68,10 +68,10 @@ func TestARefusedEventSourceMessageIsCountedWithItsReason(t *testing.T) {
 			require.Equal(t, 400, rec.Code)
 
 			value := metricstest.ScrapeMetrics(t).Reader(t)
-			door := map[string]string{"channel": "source", "platform": "segment"}
+			door := map[string]string{"channel": "source", "platform": "other"}
 			assert.InDelta(t, 1, value("ingest_events_received_total", door), 0)
 			assert.Zero(t, value("ingest_events_written_total", door))
-			refused := map[string]string{"channel": "source", "platform": "segment", "reason": tc.reason}
+			refused := map[string]string{"channel": "source", "platform": "other", "reason": tc.reason}
 			assert.InDelta(t, 1, value("ingest_refusals_total", refused), 0)
 		})
 	}
@@ -88,25 +88,10 @@ func TestAnUnreadableBodyIsRefusedAndAnUnrecordedCallIsNot(t *testing.T) {
 	deliverSegmentOK(t, env, "group")
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
-	door := map[string]string{"channel": "source", "platform": "segment"}
+	door := map[string]string{"channel": "source", "platform": "other"}
 	assert.InDelta(t, 2, value("ingest_events_received_total", door), 0)
 	assert.Zero(t, value("ingest_events_written_total", door))
-	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "segment", "reason": "invalid"}), 0)
-}
-
-// The platform of the Event source is the label of its messages, whichever it is: a refused
-// message of a RudderStack source is refused under rudderstack and none under segment.
-func TestARefusedRudderStackMessageIsCountedUnderItsPlatform(t *testing.T) {
-	env := setup(t)
-	metricstest.StartMetrics(t)
-
-	rec := deliver(t, env, delivery{path: rudderPath, key: rudderKey, body: recorded(t, "segment", "track_reserved")})
-	require.Equal(t, 400, rec.Code)
-
-	value := metricstest.ScrapeMetrics(t).Reader(t)
-	assert.InDelta(t, 1, value("ingest_events_received_total", map[string]string{"channel": "source", "platform": "rudderstack"}), 0)
-	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "rudderstack", "reason": "reserved_action"}), 0)
-	assert.Zero(t, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "segment", "reason": "reserved_action"}))
+	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "other", "reason": "invalid"}), 0)
 }
 
 // A body over the cap that the server enforces is refused before the Event source's door reads it,
@@ -119,6 +104,29 @@ func TestAnOversizedEventSourceBodyIsCountedAsInvalid(t *testing.T) {
 	require.Equal(t, 413, rec.Code)
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
-	assert.InDelta(t, 1, value("ingest_events_received_total", map[string]string{"channel": "source", "platform": "segment"}), 0)
-	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "segment", "reason": "invalid"}), 0)
+	assert.InDelta(t, 1, value("ingest_events_received_total", map[string]string{"channel": "source", "platform": "other"}), 0)
+	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "other", "reason": "invalid"}), 0)
+}
+
+func TestAnUnfamiliarEventSourceUsesTheSharedMetricSeries(t *testing.T) {
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(examplecdp.Provider{}))
+	env := setup(t, testhelper.WithProviderExecutor(registry))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	// test writes: issue a Key for the unfamiliar Event source before forwarding a delivery.
+	issued, err := owner.SiteEventSourcesAddInput(t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"},
+		siteapi.SiteEventSourcesAddInputParams{
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Platform: examplecdp.ID,
+		})
+	require.NoError(t, err)
+	metricstest.StartMetrics(t)
+	path := "/sources/" + examplecdp.ID
+
+	deliverOK(t, env, delivery{path: path, key: issued.Key, body: `{"id":"fixture","operation":"track","visitor":"shared","name":"Visited"}`})
+	rec := deliver(t, env, delivery{path: path, key: issued.Key, body: `{"events":[1,2,3],"extra":"\u0000"}`})
+	require.Equal(t, http.StatusBadRequest, rec.Code)
+
+	value := metricstest.ScrapeMetrics(t).Reader(t)
+	assert.InDelta(t, 1, value("ingest_events_written_total", map[string]string{"channel": "source", "platform": "other"}), 0)
+	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "source", "platform": "other", "reason": "invalid"}), 0)
 }

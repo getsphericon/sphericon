@@ -31,6 +31,38 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("pageToken", value); }
         }
 #endif
+        /// <summary>Named string values declared by the Import stream.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ImportStreamParameters? Parameters
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ImportStreamParameters?>("parameters"); }
+            set { BackingStore?.Set("parameters", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ImportStreamParameters Parameters
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ImportStreamParameters>("parameters"); }
+            set { BackingStore?.Set("parameters", value); }
+        }
+#endif
+        /// <summary>The syncMode property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? SyncMode
+        {
+            get { return BackingStore?.Get<string?>("syncMode"); }
+            set { BackingStore?.Set("syncMode", value); }
+        }
+#nullable restore
+#else
+        public string SyncMode
+        {
+            get { return BackingStore?.Get<string>("syncMode"); }
+            set { BackingStore?.Set("syncMode", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.CustomerImportPageInput"/> and sets the default values.
         /// </summary>
@@ -57,6 +89,8 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "pageToken", n => { PageToken = n.GetStringValue(); } },
+                { "parameters", n => { Parameters = n.GetObjectValue<global::Sphericon.Generated.Models.ImportStreamParameters>(global::Sphericon.Generated.Models.ImportStreamParameters.CreateFromDiscriminatorValue); } },
+                { "syncMode", n => { SyncMode = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -67,6 +101,8 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("pageToken", PageToken);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ImportStreamParameters>("parameters", Parameters);
+            writer.WriteStringValue("syncMode", SyncMode);
         }
     }
 }

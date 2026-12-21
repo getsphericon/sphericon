@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 )
@@ -20,7 +21,7 @@ var ErrLinkInvalid = errors.New("unsubscriberecording: invalid link")
 // messagetoken.ErrLinkExpired for an expired link of this host's Workspace (its page asks for a new
 // one), ErrLinkNotFound for a link of another Workspace, and ErrLinkInvalid for a token that is not a
 // link of ours.
-func (u *UseCase) OpenPreference(token string, host int64) error {
+func (u *Link) OpenPreference(token string, host int64) error {
 	link, err := u.tracker.ReadPreference(token)
 	if errors.Is(err, messagetoken.ErrLinkExpired) {
 		if !linktarget.OnHost(host, link.WorkspaceID) {
@@ -41,7 +42,7 @@ func (u *UseCase) OpenPreference(token string, host int64) error {
 // names its Workspace and Contact, and opens: its page reads that it expired and offers a new one
 // (ADR 0013). ErrLinkNotFound is a link of another Workspace, ErrLinkInvalid a token that is not a
 // link of ours.
-func (u *UseCase) OpenConfirmation(token string, host int64) error {
+func (u *Link) OpenConfirmation(token string, host int64) error {
 	target, _, err := u.tracker.DecodeConfirmLink(token)
 	if err != nil {
 		return ErrLinkInvalid
@@ -52,19 +53,25 @@ func (u *UseCase) OpenConfirmation(token string, host int64) error {
 	return nil
 }
 
+// HostedLink is a signed link as received on a Tracking host or the Instance host.
+type HostedLink struct {
+	Token           string
+	HostWorkspaceID int64
+}
+
 // UnsubscribeOneClick performs the opt-out of the unsubscribe link token, the target of the mailbox
 // provider's one-click POST (RFC 8058), recorded `one_click`, when the link may act on host
 // (ErrLinkNotFound, ErrLinkInvalid). A test link, a Test send's or a Preview's (ADR 0256), is
 // answered as a live one and records nothing.
-func (u *UseCase) UnsubscribeOneClick(ctx context.Context, token string, host int64) error {
-	link, err := u.tracker.ReadUnsub(token)
+func (u *Link) UnsubscribeOneClick(ctx context.Context, in HostedLink, scopeFor func(int64) *ent.Scoped) error {
+	link, err := u.tracker.ReadUnsub(in.Token)
 	if err != nil {
 		return ErrLinkInvalid
 	}
-	if !linktarget.OnHost(host, link.WorkspaceID) {
+	if !linktarget.OnHost(in.HostWorkspaceID, link.WorkspaceID) {
 		return ErrLinkNotFound
 	}
-	if err := u.RecordUnsubOneClick(ctx, u.workspaces.LinkScope(link.WorkspaceID), link); err != nil {
+	if err := u.RecordUnsubOneClick(ctx, scopeFor(link.WorkspaceID), link); err != nil {
 		return fmt.Errorf("one-click unsubscribe, workspace %d, contact %d, source %s: %w", link.WorkspaceID, link.Target().ContactID, link.Target().Source.String(), err)
 	}
 	return nil

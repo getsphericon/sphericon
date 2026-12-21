@@ -34,13 +34,17 @@ type ValidateSelectionsInput struct {
 // ValidateSelections rechecks each selected resource against the account and the current values
 // of its declared dependencies. Exact checks never include search or a page token.
 func (m *Module) ValidateSelections(ctx context.Context, account SMSAccount, in ValidateSelectionsInput) error {
+	return m.validateSelections(ctx, account, in, fieldname.Config, fieldname.Values)
+}
+
+func (m *Module) validateSelections(ctx context.Context, account SMSAccount, in ValidateSelectionsInput, path ...string) error {
 	schema, values := in.Schema, in.Values
 	for _, name := range schema.SelectedOptions(values) {
 		source := schema.Properties[name].Options
 		dependencies := make(map[string]string, len(source.DependsOn))
 		for _, dependency := range source.DependsOn {
 			if values[dependency] == "" {
-				return schema.Refuse(dependency, i18n.ErrorsIntegrationFieldRequired).Under(fieldname.Values).Under(fieldname.Config)
+				return underSettingPath(schema.Refuse(dependency, i18n.ErrorsIntegrationFieldRequired), path)
 			}
 			dependencies[dependency] = values[dependency]
 		}
@@ -52,7 +56,7 @@ func (m *Module) ValidateSelections(ctx context.Context, account SMSAccount, in 
 		if err != nil || page.NextPageToken != "" || !slices.ContainsFunc(page.Options, func(option providercatalog.ResourceOption) bool {
 			return option.Value == values[name]
 		}) {
-			return schema.Refuse(name, i18n.ErrorsProviderSettingNotOffered).Under(fieldname.Values).Under(fieldname.Config)
+			return underSettingPath(schema.Refuse(name, i18n.ErrorsProviderSettingNotOffered), path)
 		}
 	}
 	return nil
@@ -108,4 +112,39 @@ func (m *Module) lookupSenderOptions(ctx context.Context, account SMSAccount, in
 	}
 	in.Dependencies = dependencies
 	return m.senderOptions(ctx, account, source.Source, in, "")
+}
+
+func underSettingPath(refusal *validation.FieldsError, path []string) *validation.FieldsError {
+	for i := len(path) - 1; i >= 0; i-- {
+		refusal = refusal.Under(path[i])
+	}
+	return refusal
+}
+
+// PreviewAccountOptions lists a declared setting using only the current form's account access.
+func (m *Module) PreviewAccountOptions(ctx context.Context, in PreviewSenderOptionsInput) (providercatalog.OptionsPage, error) {
+	setup, err := m.catalog.AccountSetup(ctx, in.Provider)
+	if err != nil {
+		return providercatalog.OptionsPage{}, err
+	}
+	if setup.DataSource == nil || setup.Account == nil {
+		return providercatalog.OptionsPage{}, providercatalog.ErrSetupUnsupported
+	}
+	source := setup.Account.Properties[in.Lookup.Field].Options
+	if source == nil || source.Source == "" {
+		return providercatalog.OptionsPage{}, errSenderOption
+	}
+	dependencies, refusal := setup.Account.ValidateDependencies(in.Lookup.Dependencies, in.Lookup.Field)
+	if refusal != nil {
+		return providercatalog.OptionsPage{}, refusal.Under(fieldname.Dependencies)
+	}
+	in.Lookup.Dependencies = dependencies
+	authorization := make(map[string]string, len(in.Authorization))
+	for name, value := range in.Authorization {
+		if property, ok := setup.Account.Properties[name]; ok && property.Options == nil && !property.ReadOnly {
+			authorization[name] = value
+		}
+	}
+	account := SMSAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: authorization}
+	return m.senderOptions(ctx, account, source.Source, in.Lookup, "")
 }

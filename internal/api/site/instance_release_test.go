@@ -68,7 +68,7 @@ func TestReleaseCheckStoresANewerReleaseAndTheBannerShowsItToAnOwner(t *testing.
 	env, now := releaseEnv(t, "0.1.0", url)
 
 	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+	require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 	row, err := env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
@@ -88,7 +88,7 @@ func TestReleaseCheckNeverStoresAnEqualOlderOrPrerelease(t *testing.T) {
 			env, _ := releaseEnv(t, "0.1.0", url)
 
 			// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
-			require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+			require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 			row, err := env.DB.InstanceState.Get(t.Context(), 1)
 			require.NoError(t, err)
@@ -104,13 +104,13 @@ func TestReleaseCheckKeepsThePreviousResultWhenTheSourceIsDown(t *testing.T) {
 	src, url := newReleases(t, "v0.2.0")
 	env, now := releaseEnv(t, "0.1.0", url)
 	// test writes: the first check stores the result the failed check must keep: its checked-at is asserted unchanged
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+	require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 	first := *now
 
 	*now = now.Add(24 * time.Hour)
 	src.status.Store(http.StatusBadGateway)
 	// test writes: the check while the source is down keeps the stored result and its checked-at
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+	require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 	row, err := env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
@@ -136,7 +136,7 @@ func TestReleaseCheckSwitchedOffAsksNobodyAndShowsNothing(t *testing.T) {
 			env, _ := releaseEnv(t, "0.1.0", srv.URL, configure)
 
 			// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
-			require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+			require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 			release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 			assert.False(t, release.Set)
@@ -153,10 +153,10 @@ func TestReleaseCheckRunsWithTelemetryOff(t *testing.T) {
 	})
 
 	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+	require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 	// test writes: the read of the release setting is the operation under test, which ensures its row
-	setting, err := testhelper.Module[*instancestates.Module](env).Setting(t.Context())
+	setting, err := testhelper.Module[*instancestates.Settings](env).Setting(t.Context())
 	require.NoError(t, err)
 	release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.Equal(t, "0.2.0", release.Value)
@@ -168,7 +168,7 @@ func TestAReleaseThatIsNoLongerNewerIsNotShownAfterAnUpgrade(t *testing.T) {
 	// the stored release 0.2.0 is what the check left before the upgrade
 	env, _ := releaseEnvWith(t, "0.2.0", url, []testhelper.Option{testhelper.WithStoredRelease("0.2.0")})
 	// test writes: the check on an Instance already running the stored release is the operation under test: it keeps the stored release, and the banner read hides it
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+	require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 	row, err := env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
@@ -188,7 +188,7 @@ func TestABuildThatIsNotAReleaseNeitherAsksNorShowsABanner(t *testing.T) {
 	env, _ := releaseEnv(t, "dev", srv.URL)
 
 	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+	require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 	row, err := env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)
@@ -208,7 +208,7 @@ func TestADevelopmentEnvironmentNeverAsksForANewerRelease(t *testing.T) {
 	env, _ := releaseEnv(t, "0.1.0", srv.URL, func(c *config.Config) { c.IsDev = true })
 
 	// test writes: the release check is the operation under test: it stores or keeps the result the banner reads
-	require.NoError(t, testhelper.Module[*instancestates.Module](env).CheckRelease(t.Context()))
+	require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 	row, err := env.DB.InstanceState.Get(t.Context(), 1)
 	require.NoError(t, err)

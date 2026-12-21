@@ -75,8 +75,8 @@ import (
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	importstream "github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
-	ordersubscription "github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -1250,6 +1250,52 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	externalapiBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return externalapiBroadcastSummary
 }
+func (c *ConverterImpl) BusinessOperationKindToResource(source storeorderprocessing.OperationKind) external.BusinessOperationKind {
+	var externalapiBusinessOperationKind external.BusinessOperationKind
+	switch source {
+	case storeorderprocessing.Identify:
+		externalapiBusinessOperationKind = external.BusinessOperationKindIdentify
+	case storeorderprocessing.Order:
+		externalapiBusinessOperationKind = external.BusinessOperationKindOrder
+	case storeorderprocessing.Other:
+		externalapiBusinessOperationKind = external.BusinessOperationKindOther
+	case storeorderprocessing.Track:
+		externalapiBusinessOperationKind = external.BusinessOperationKindTrack
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiBusinessOperationKind
+}
+func (c *ConverterImpl) BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) external.BusinessOperationOutcome {
+	var externalapiBusinessOperationOutcome external.BusinessOperationOutcome
+	switch source {
+	case storeorderprocessing.OperationAccepted:
+		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeAccepted
+	case storeorderprocessing.OperationConflict:
+		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeConflict
+	case storeorderprocessing.OperationDiscarded:
+		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeDiscarded
+	case storeorderprocessing.OperationFailed:
+		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeFailed
+	case storeorderprocessing.OperationIgnored:
+		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeIgnored
+	case storeorderprocessing.OperationPending:
+		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomePending
+	case storeorderprocessing.OperationRefused:
+		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeRefused
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiBusinessOperationOutcome
+}
+func (c *ConverterImpl) BusinessOperationToResource(source storeorderprocessing.Operation) external.BusinessOperation {
+	var externalapiBusinessOperation external.BusinessOperation
+	externalapiBusinessOperation.Kind = c.BusinessOperationKindToResource(source.Kind)
+	externalapiBusinessOperation.Outcome = c.BusinessOperationOutcomeToResource(source.Outcome)
+	externalapiBusinessOperation.Reason = external.NewOptStringFromPtr(source.Reason)
+	externalapiBusinessOperation.PropertiesAsOf = optTimestamp(source.PropertiesAsOf)
+	return externalapiBusinessOperation
+}
 func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) external.CallbackSetup {
 	var externalapiCallbackSetup external.CallbackSetup
 	switch source {
@@ -1264,11 +1310,12 @@ func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) 
 	}
 	return externalapiCallbackSetup
 }
-func (c *ConverterImpl) CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *external.CapturedMessageList {
-	var externalapiCapturedMessageList external.CapturedMessageList
-	externalapiCapturedMessageList.Items = c.CapturedMessagesToSummaries(source.Items)
-	externalapiCapturedMessageList.NextCursor = omitEmpty(source.Next)
-	return &externalapiCapturedMessageList
+func (c *ConverterImpl) CapturedMessagePage(source pagination.Page[*ent.CapturedMessage]) *external.CapturedMessagePage {
+	var externalapiCapturedMessagePage external.CapturedMessagePage
+	externalapiCapturedMessagePage.Items = c.CapturedMessagesToSummaries(source.Items)
+	externalapiCapturedMessagePage.TotalItems = count(source.TotalItems)
+	externalapiCapturedMessagePage.TotalPages = count(source.TotalPages)
+	return &externalapiCapturedMessagePage
 }
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedsurface.Surface) external.CapturedMessageSurface {
 	var externalapiCapturedMessageSurface external.CapturedMessageSurface
@@ -1608,7 +1655,7 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	for i := 0; i < len(source.Senders); i++ {
 		externalapiConnectionDependencies.Senders[i] = c.ConnectionSenderToResource(source.Senders[i])
 	}
-	externalapiConnectionDependencies.OrderSubscription = source.OrderSubscription
+	externalapiConnectionDependencies.TopicSubscriptions = source.TopicSubscriptions
 	return &externalapiConnectionDependencies
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) external.ConnectionFeatureCheck {
@@ -1675,7 +1722,6 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection, context map
 		externalapiConnectionResource.CanChangeAuthorization = (*source).CanChangeAuthorization
 		externalapiConnectionResource.CanSetPause = (*source).CanSetPause
 		externalapiConnectionResource.CanDelete = (*source).CanDelete
-		externalapiConnectionResource.OrderSubscriptionState = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
 		externalapiConnectionResource.MaxPerSecond = nilInt32((*source).MaxPerSecond)
 		externalapiConnectionResource.MaxPerDay = nilInt32((*source).MaxPerDay)
 		externalapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source, context)
@@ -1838,6 +1884,8 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Sourc
 	switch source {
 	case contactsource.API:
 		externalapiContactExportSource = external.ContactExportSourceAPI
+	case contactsource.DataSource:
+		externalapiContactExportSource = external.ContactExportSourceDataSource
 	case contactsource.EventSource:
 		externalapiContactExportSource = external.ContactExportSourceEventSource
 	case contactsource.Import:
@@ -2009,12 +2057,14 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 	}
 	return externalapiCustomerImportMode
 }
-func (c *ConverterImpl) CustomerImportPageToResource(source customerimport.Page) external.CustomerImportPage {
+func (c *ConverterImpl) CustomerImportPageToResource(source importstream.Progress) external.CustomerImportPage {
 	var externalapiCustomerImportPage external.CustomerImportPage
+	externalapiCustomerImportPage.Started = importStarted(source.Phase)
+	externalapiCustomerImportPage.Complete = importComplete(source.Phase)
+	externalapiCustomerImportPage.Failed = importFailed(source.Phase)
 	externalapiCustomerImportPage.Created = source.Created
 	externalapiCustomerImportPage.Updated = source.Updated
 	externalapiCustomerImportPage.Skipped = source.Skipped
-	externalapiCustomerImportPage.NextPageToken = source.NextPageToken
 	return externalapiCustomerImportPage
 }
 func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) external.CustomerImportPreview {
@@ -2034,6 +2084,9 @@ func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.Cust
 	for i := 0; i < len(source.Fields); i++ {
 		externalapiCustomerImportSettings.Fields[i] = source.Fields[i]
 	}
+	externalapiCustomerImportSettings.SyncMode = source.SyncMode
+	externalapiCustomerImportSettings.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
+	externalapiCustomerImportSettings.Progress = c.CustomerImportPageToResource(source.Progress)
 	return externalapiCustomerImportSettings
 }
 func (c *ConverterImpl) DateRecurrenceToResource(source localcalendar.Recurrence) external.DateRecurrence {
@@ -2560,6 +2613,22 @@ func (c *ConverterImpl) EventActionList(source pagination.Page[string]) *externa
 		externalapiEventActionList.Items[i] = eventAction(source.Items[i])
 	}
 	return &externalapiEventActionList
+}
+func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) external.EventImportProgress {
+	var externalapiEventImportProgress external.EventImportProgress
+	externalapiEventImportProgress.Started = importStarted(source.Phase)
+	externalapiEventImportProgress.Complete = importComplete(source.Phase)
+	externalapiEventImportProgress.Failed = importFailed(source.Phase)
+	externalapiEventImportProgress.Recorded = source.Created
+	externalapiEventImportProgress.Skipped = source.Skipped
+	return externalapiEventImportProgress
+}
+func (c *ConverterImpl) EventImportSettingsToResource(source connections.EventImportSettings) external.EventImportSettings {
+	var externalapiEventImportSettings external.EventImportSettings
+	externalapiEventImportSettings.SyncMode = source.SyncMode
+	externalapiEventImportSettings.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
+	externalapiEventImportSettings.Progress = c.EventImportProgressToResource(source.Progress)
+	return externalapiEventImportSettings
 }
 func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportEvent {
 	var externalapiContactExportEvent external.ContactExportEvent
@@ -3100,35 +3169,13 @@ func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) 
 }
 func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) external.OrderImportProgress {
 	var externalapiOrderImportProgress external.OrderImportProgress
-	externalapiOrderImportProgress.Started = source.Started
-	externalapiOrderImportProgress.Complete = source.Complete
-	externalapiOrderImportProgress.Processed = source.Processed
+	externalapiOrderImportProgress.SyncMode = source.SyncMode
+	externalapiOrderImportProgress.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
+	externalapiOrderImportProgress.Started = importStarted(source.Progress.Phase)
+	externalapiOrderImportProgress.Complete = importComplete(source.Progress.Phase)
+	externalapiOrderImportProgress.Failed = importFailed(source.Progress.Phase)
+	externalapiOrderImportProgress.Processed = source.Progress.Processed
 	return externalapiOrderImportProgress
-}
-func (c *ConverterImpl) OrderSubscriptionStateToResource(source ordersubscription.State) external.OrderSubscriptionState {
-	var externalapiOrderSubscriptionState external.OrderSubscriptionState
-	switch source {
-	case ordersubscription.Active:
-		externalapiOrderSubscriptionState = external.OrderSubscriptionStateActive
-	case ordersubscription.Inactive:
-		externalapiOrderSubscriptionState = external.OrderSubscriptionStateInactive
-	case ordersubscription.Registering:
-		externalapiOrderSubscriptionState = external.OrderSubscriptionStateRegistering
-	case ordersubscription.Releasing:
-		externalapiOrderSubscriptionState = external.OrderSubscriptionStateReleasing
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiOrderSubscriptionState
-}
-func (c *ConverterImpl) OrderSubscriptionToResource(source *ent.Connection) *external.OrderSubscription {
-	var pExternalapiOrderSubscription *external.OrderSubscription
-	if source != nil {
-		var externalapiOrderSubscription external.OrderSubscription
-		externalapiOrderSubscription.State = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
-		pExternalapiOrderSubscription = &externalapiOrderSubscription
-	}
-	return pExternalapiOrderSubscription
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) external.ContactExportOutboundMessage {
 	var externalapiContactExportOutboundMessage external.ContactExportOutboundMessage
@@ -3347,18 +3394,10 @@ func (c *ConverterImpl) PreviewVerdictToResource(source outboundmessages.Preview
 func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capability) external.ProviderCapability {
 	var externalapiProviderCapability external.ProviderCapability
 	switch source {
-	case providercatalog.CapabilityBusinessEvents:
-		externalapiProviderCapability = external.ProviderCapabilityBusinessEvents
-	case providercatalog.CapabilityCommerceSync:
-		externalapiProviderCapability = external.ProviderCapabilityCommerceSync
 	case providercatalog.CapabilityDeliveryCallbacks:
 		externalapiProviderCapability = external.ProviderCapabilityDeliveryCallbacks
 	case providercatalog.CapabilityEmailSend:
 		externalapiProviderCapability = external.ProviderCapabilityEmailSend
-	case providercatalog.CapabilityEventSource:
-		externalapiProviderCapability = external.ProviderCapabilityEventSource
-	case providercatalog.CapabilityHTTPAPIGuide:
-		externalapiProviderCapability = external.ProviderCapabilityHTTPAPIGuide
 	case providercatalog.CapabilityHookSetup:
 		externalapiProviderCapability = external.ProviderCapabilityHookSetup
 	case providercatalog.CapabilitySMSSend:
@@ -3374,7 +3413,6 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	var externalapiProviderCatalogEntry external.ProviderCatalogEntry
 	externalapiProviderCatalogEntry.IconURL = optNonEmpty(source.IconURL)
 	externalapiProviderCatalogEntry.SetupInstructions = optNonEmpty(source.SetupInstructions)
-	externalapiProviderCatalogEntry.EventSourceAvailable = optTrue(source.EventSourceAvailable)
 	externalapiProviderCatalogEntry.ProviderID = providerIDOut(source.ProviderID)
 	externalapiProviderCatalogEntry.DisplayName = source.DisplayName
 	externalapiProviderCatalogEntry.Description = source.Description
@@ -3845,15 +3883,16 @@ func (c *ConverterImpl) SegmentETagged(source *ent.Segment) (external.SegmentsGe
 	}
 	return externalapiSegmentsGetOKHeaders, nil
 }
-func (c *ConverterImpl) SegmentList(source pagination.NewestPage[*ent.Segment]) (*external.SegmentList, error) {
-	var externalapiSegmentList external.SegmentList
+func (c *ConverterImpl) SegmentPage(source pagination.Page[*ent.Segment]) (*external.SegmentPage, error) {
+	var externalapiSegmentPage external.SegmentPage
 	externalapiSegmentResourceList, err := c.SegmentsToResources(source.Items)
 	if err != nil {
 		return nil, err
 	}
-	externalapiSegmentList.Items = externalapiSegmentResourceList
-	externalapiSegmentList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSegmentList, nil
+	externalapiSegmentPage.Items = externalapiSegmentResourceList
+	externalapiSegmentPage.TotalItems = count(source.TotalItems)
+	externalapiSegmentPage.TotalPages = count(source.TotalPages)
+	return &externalapiSegmentPage, nil
 }
 func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) external.PreviewSegmentResult {
 	var externalapiPreviewSegmentResult external.PreviewSegmentResult
@@ -3911,18 +3950,19 @@ func (c *ConverterImpl) SegmentUsesToResources(source []segmentuses.Use) []exter
 	}
 	return externalapiSegmentUseList
 }
-func (c *ConverterImpl) SegmentVersionList(source pagination.NewestPage[*ent.SegmentVersion]) (*external.SegmentVersionList, error) {
-	var externalapiSegmentVersionList external.SegmentVersionList
-	externalapiSegmentVersionList.Items = make([]external.SegmentVersionResource, len(source.Items))
+func (c *ConverterImpl) SegmentVersionPage(source pagination.Page[*ent.SegmentVersion]) (*external.SegmentVersionPage, error) {
+	var externalapiSegmentVersionPage external.SegmentVersionPage
+	externalapiSegmentVersionPage.Items = make([]external.SegmentVersionResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
 		externalapiSegmentVersionResource, err := c.SegmentVersionToResource(source.Items[i])
 		if err != nil {
 			return nil, err
 		}
-		externalapiSegmentVersionList.Items[i] = externalapiSegmentVersionResource
+		externalapiSegmentVersionPage.Items[i] = externalapiSegmentVersionResource
 	}
-	externalapiSegmentVersionList.NextCursor = omitEmpty(source.Next)
-	return &externalapiSegmentVersionList, nil
+	externalapiSegmentVersionPage.TotalItems = count(source.TotalItems)
+	externalapiSegmentVersionPage.TotalPages = count(source.TotalPages)
+	return &externalapiSegmentVersionPage, nil
 }
 func (c *ConverterImpl) SegmentVersionToResource(source *ent.SegmentVersion) (external.SegmentVersionResource, error) {
 	var externalapiSegmentVersionResource external.SegmentVersionResource
@@ -4574,6 +4614,8 @@ func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderproces
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeDiscarded
 	case storeorderprocessing.Failed:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeFailed
+	case storeorderprocessing.Ignored:
+		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeIgnored
 	case storeorderprocessing.Invalid:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeInvalid
 	case storeorderprocessing.Pending:
@@ -4589,6 +4631,10 @@ func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) e
 		externalapiStoreOrderEvent.ID = EntityID((*source).ID)
 		externalapiStoreOrderEvent.Kind = storeOrderEventKind(source)
 		externalapiStoreOrderEvent.Outcome = c.StoreOrderEventOutcomeToResource((*source).ProcessingState)
+		externalapiStoreOrderEvent.Operations = make([]external.BusinessOperation, len((*source).Operations))
+		for i := 0; i < len((*source).Operations); i++ {
+			externalapiStoreOrderEvent.Operations[i] = c.BusinessOperationToResource((*source).Operations[i])
+		}
 		externalapiStoreOrderEvent.ReceivedAt = timestamp((*source).CreatedAt)
 		externalapiStoreOrderEvent.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
 		externalapiStoreOrderEvent.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
@@ -4805,11 +4851,12 @@ func (c *ConverterImpl) TemplateETagged(source *ent.EmailTemplate) external.Temp
 	}
 	return externalapiTemplatesGetOKHeaders
 }
-func (c *ConverterImpl) TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *external.TemplateList {
-	var externalapiTemplateList external.TemplateList
-	externalapiTemplateList.Items = c.EmailTemplatesToResources(source.Items)
-	externalapiTemplateList.NextCursor = omitEmpty(source.Next)
-	return &externalapiTemplateList
+func (c *ConverterImpl) TemplatePage(source pagination.Page[*ent.EmailTemplate]) *external.TemplatePage {
+	var externalapiTemplatePage external.TemplatePage
+	externalapiTemplatePage.Items = c.EmailTemplatesToResources(source.Items)
+	externalapiTemplatePage.TotalItems = count(source.TotalItems)
+	externalapiTemplatePage.TotalPages = count(source.TotalPages)
+	return &externalapiTemplatePage
 }
 func (c *ConverterImpl) TemplatePurposeToResource(source templatepurpose.Purpose) external.TemplatePurpose {
 	var externalapiTemplatePurpose external.TemplatePurpose
@@ -4912,14 +4959,37 @@ func (c *ConverterImpl) TopicETagged(source *ent.Topic) (external.TopicsGetOKHea
 	}
 	return externalapiTopicsGetOKHeaders, nil
 }
-func (c *ConverterImpl) TopicList(source pagination.NewestPage[*ent.Topic]) *external.TopicList {
-	var externalapiTopicList external.TopicList
-	externalapiTopicList.Items = make([]external.TopicResource, len(source.Items))
+func (c *ConverterImpl) TopicPage(source pagination.Page[*ent.Topic]) *external.TopicPage {
+	var externalapiTopicPage external.TopicPage
+	externalapiTopicPage.Items = make([]external.TopicResource, len(source.Items))
 	for i := 0; i < len(source.Items); i++ {
-		externalapiTopicList.Items[i] = c.TopicToResource(source.Items[i])
+		externalapiTopicPage.Items[i] = c.TopicToResource(source.Items[i])
 	}
-	externalapiTopicList.NextCursor = omitEmpty(source.Next)
-	return &externalapiTopicList
+	externalapiTopicPage.TotalItems = count(source.TotalItems)
+	externalapiTopicPage.TotalPages = count(source.TotalPages)
+	return &externalapiTopicPage
+}
+func (c *ConverterImpl) TopicSubscriptionListPage(source pagination.Page[connections.TopicSubscription]) *external.TopicSubscriptionList {
+	var externalapiTopicSubscriptionList external.TopicSubscriptionList
+	externalapiTopicSubscriptionList.Items = make([]external.TopicSubscription, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiTopicSubscriptionList.Items[i] = c.TopicSubscriptionToResource(source.Items[i])
+	}
+	return &externalapiTopicSubscriptionList
+}
+func (c *ConverterImpl) TopicSubscriptionToResource(source connections.TopicSubscription) external.TopicSubscription {
+	var externalapiTopicSubscription external.TopicSubscription
+	externalapiTopicSubscription.ID = source.ID
+	externalapiTopicSubscription.DisplayName = source.DisplayName
+	externalapiTopicSubscription.ParametersSchema = source.ParametersSchema
+	externalapiTopicSubscription.Parameters = c.mapStringStringToExternalapiConnectionSettings(source.Parameters)
+	externalapiTopicSubscription.State = external.TopicSubscriptionState(source.State)
+	externalapiTopicSubscription.Active = source.Active
+	externalapiTopicSubscription.DesiredActive = source.DesiredActive
+	externalapiTopicSubscription.Issue = optCheckIssue(c, source.Issue)
+	externalapiTopicSubscription.CanActivate = source.CanActivate
+	externalapiTopicSubscription.CanRemove = source.CanRemove
+	return externalapiTopicSubscription
 }
 func (c *ConverterImpl) TopicToResource(source *ent.Topic) external.TopicResource {
 	var externalapiTopicResource external.TopicResource
@@ -5640,6 +5710,26 @@ func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.
 	externalapiLinkClicks.URL = source.URL
 	externalapiLinkClicks.Clicks = count(source.Clicks)
 	return externalapiLinkClicks
+}
+func (c *ConverterImpl) mapStringStringToExternalapiConnectionSettings(source map[string]string) external.ConnectionSettings {
+	var externalapiConnectionSettings external.ConnectionSettings
+	if source != nil {
+		externalapiConnectionSettings = make(external.ConnectionSettings, len(source))
+		for key, value := range source {
+			externalapiConnectionSettings[key] = value
+		}
+	}
+	return externalapiConnectionSettings
+}
+func (c *ConverterImpl) mapStringStringToExternalapiImportStreamParameters(source map[string]string) external.ImportStreamParameters {
+	var externalapiImportStreamParameters external.ImportStreamParameters
+	if source != nil {
+		externalapiImportStreamParameters = make(external.ImportStreamParameters, len(source))
+		for key, value := range source {
+			externalapiImportStreamParameters[key] = value
+		}
+	}
+	return externalapiImportStreamParameters
 }
 func (c *ConverterImpl) mapStringStringToExternalapiSenderValues(source map[string]string) external.SenderValues {
 	var externalapiSenderValues external.SenderValues

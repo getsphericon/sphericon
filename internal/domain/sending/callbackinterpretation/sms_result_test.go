@@ -28,7 +28,7 @@ func (v verifiedAs) VerifyCallback(context.Context, *integrationv1.VerifyCallbac
 func TestAnSmsHookRefusesAResultOfAKindItDoesNotAccept(t *testing.T) {
 	challenge := &integrationv1.CallbackChallenge{Body: []byte("ok"), ContentType: "text/plain"}
 	for name, response := range map[string]*integrationv1.VerifyCallbackResponse{
-		"orders":            {Result: &integrationv1.VerifyCallbackResponse_Orders{Orders: &integrationv1.Orders{Orders: []*integrationv1.Order{{}}}}},
+		"orders":            {Result: &integrationv1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &integrationv1.BusinessEvents{}}},
 		"Telegram updates":  {Result: &integrationv1.VerifyCallbackResponse_TelegramUpdates{TelegramUpdates: &integrationv1.TelegramUpdates{Updates: []*integrationv1.TelegramUpdate{{}}}}},
 		"WhatsApp events":   {Result: &integrationv1.VerifyCallbackResponse_Whatsapp{Whatsapp: &integrationv1.WhatsAppEvents{Updates: []*integrationv1.WhatsAppUpdate{{}}}}},
 		"confirmation URL":  {Result: &integrationv1.VerifyCallbackResponse_ConfirmationUrl{ConfirmationUrl: "https://example.com"}},

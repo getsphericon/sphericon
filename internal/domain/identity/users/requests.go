@@ -29,6 +29,7 @@ import (
 // never answered (it would differ from the answer the other addresses get), and a lost request is
 // asked for again.
 type Requests struct {
+	profile             *Profile
 	users               *Module
 	attempts            *throttle.Attempts
 	requireVerification bool
@@ -39,8 +40,8 @@ type Requests struct {
 // NewRequests builds the requests over the Users and the mail budgets of the addresses.
 // systemSender is whether the Instance has a System sender to mail the links with. botCheck checks
 // the token of the password reset and the verification resend (ADR 0237); nil, or off, checks nothing.
-func NewRequests(a *Module, attempts *throttle.Attempts, requireVerification, systemSender bool, botCheck *botcheck.Guard) *Requests {
-	return &Requests{users: a, attempts: attempts, requireVerification: requireVerification, systemSender: systemSender, botCheck: botCheck}
+func NewRequests(a *Module, profile *Profile, attempts *throttle.Attempts, requireVerification, systemSender bool, botCheck *botcheck.Guard) *Requests {
+	return &Requests{profile: profile, users: a, attempts: attempts, requireVerification: requireVerification, systemSender: systemSender, botCheck: botCheck}
 }
 
 // PasswordReset asks for a reset link to the address typed. What no account can be mailed at
@@ -146,7 +147,7 @@ func (r *Requests) EmailChange(ctx context.Context, u *ent.User, in EmailChangeI
 	if err != nil {
 		return err
 	}
-	if err := r.users.provePassword(ctx, u, in.CurrentPassword); err != nil {
+	if err := r.profile.provePassword(ctx, u, in.CurrentPassword); err != nil {
 		return err
 	}
 	granted, err := r.attempts.Take(ctx, throttle.KindEmailChange, newEmail.String())

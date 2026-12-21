@@ -81,34 +81,31 @@ namespace Connections {
     ...ResourceParameters<ConnectionResource>,
   ): RateLimited<ConnectionResource> | ApiProblem;
 
-  /** Read where this Connection's paid order subscription stands. */
+  /** List the account's declared topics and their delivery status. */
   @get
-  @action("order-subscription")
+  @action("topic-subscriptions")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  op getOrderSubscription(...ResourceParameters<ConnectionResource>):
-    | RateLimited<OrderSubscription>
+  @effect(Effect.read)
+  op listTopicSubscriptions(...ResourceParameters<ConnectionResource>):
+    | RateLimited<TopicSubscriptionList>
     | ApiProblem;
 
-  /** Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing. */
-  @put
-  @action("order-subscription")
+  /** Reconcile a declared topic subscription with the Provider. */
+  @patch
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.change)
-  op putOrderSubscription(...ResourceParameters<ConnectionResource>):
-    | RateLimited<OrderSubscription>
-    | ApiProblem;
+  op updateTopicSubscription(
+    ...ResourceParameters<ConnectionResource>,
 
-  /** Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing. */
-  @delete
-  @action("order-subscription")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  @effect(Effect.remove)
-  op deleteOrderSubscription(...ResourceParameters<ConnectionResource>):
-    | NoContentRateLimited
-    | ApiProblem;
+    /** The topic identifier declared by the Provider. */
+    @segment("topic-subscriptions")
+    @path
+    topicId: string,
+
+    ...MergePatchBody<TopicSubscriptionChange>,
+  ): RateLimited<TopicSubscription> | ApiProblem;
 
   /** Test saved account access without sending a message or changing settings. */
   @post
@@ -170,6 +167,11 @@ namespace Connections {
   @effect(Effect.read)
   op createCustomerImportPreview(
     ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
     @body body: CustomerImportPageInput,
   ): RateLimited<CustomerImportPreview> | ApiProblem;
 
@@ -181,9 +183,13 @@ namespace Connections {
     ApiTokenScope.integrationsWrite,
     ApiTokenScope.contactsImport
   ])
-  op getCustomerImport(...ResourceParameters<ConnectionResource>):
-    | RateLimited<CustomerImportSettings>
-    | ApiProblem;
+  op getCustomerImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+  ): RateLimited<CustomerImportSettings> | ApiProblem;
 
   /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
   @patch
@@ -196,6 +202,11 @@ namespace Connections {
   @effect(Effect.change)
   op updateCustomerImport(
     ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
     ...MergePatchBody<SetCustomerImportInput>,
   ): RateLimited<CustomerImportSettings> | ApiProblem;
 
@@ -211,17 +222,72 @@ namespace Connections {
   op runCustomerImport(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<ConnectionResource>,
-    @body body: CustomerImportPageInput,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
+    @body body: RunCustomerImportInput,
   ): RateLimited<CustomerImportPage> | ApiProblem;
+
+  /** Read the saved configuration and progress of a historical Event stream. */
+  @get
+  @action("event-import")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite, ApiTokenScope.eventsWrite])
+  op getEventImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+  ): RateLimited<EventImportSettings> | ApiProblem;
+
+  /** Save the configuration of a historical Event stream. */
+  @patch
+  @action("event-import")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite, ApiTokenScope.eventsWrite])
+  @effect(Effect.change)
+  op updateEventImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
+    ...MergePatchBody<SetEventImportInput>,
+  ): RateLimited<EventImportSettings> | ApiProblem;
+
+  /** Import one page of historical Events using the saved configuration. */
+  @post
+  @action("event-import/run")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite, ApiTokenScope.eventsWrite])
+  @effect(Effect.change)
+  op runEventImport(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
+    @body body: RunEventImportInput,
+  ): RateLimited<EventImportProgress> | ApiProblem;
 
   /** Read the saved progress of this store's historical order import. */
   @get
   @action("order-import")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  op getOrderImport(...ResourceParameters<ConnectionResource>):
-    | RateLimited<OrderImportProgress>
-    | ApiProblem;
+  op getOrderImport(
+    ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+  ): RateLimited<OrderImportProgress> | ApiProblem;
 
   /** Import the next page of historical orders, resuming at the saved checkpoint. */
   @post
@@ -232,6 +298,12 @@ namespace Connections {
   op runOrderImport(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<ConnectionResource>,
+
+    @doc("Stable Import stream identifier declared by the Data source.")
+    @query
+    streamId: string,
+
+    @body body: RunOrderImportInput,
   ): RateLimited<OrderImportProgress> | ApiProblem;
 
   /** Read a page of verified order deliveries for this Connection, newest first. */

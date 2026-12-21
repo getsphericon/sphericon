@@ -33,7 +33,7 @@ func (e *UnverifiedFromError) Error() string {
 // sender that keeps its mail inside (a Test inbox) has no such hold, and a send that started from
 // a verified domain that then lost it is still held at send time.
 func (m *Module) RequireVerifiedFrom(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64) error {
-	ws, err := m.workspace(ctx, s)
+	ws, err := workspace(ctx, s)
 	if err != nil {
 		return err
 	}

@@ -1802,9 +1802,10 @@ key and Event source key are secret and belong only to the hook or input they au
 _Avoid_: Token (for these), API key
 
 **Key rotation**:
-Replacing an **Event source input**'s Key with a new one while the previous Key keeps working for a
-stated overlap, so the source can switch over without a gap. The previous Key is then retired. A
-rotation has its own record: when it started, and until when the previous Key still works.
+Replacing a credential the app checks or signs with, an **Event source input**'s Key, an
+Integration's hook key or a **Webhook endpoint**'s signing secret, with a new one while the previous one
+keeps working for a stated overlap, so the other side can switch over without a gap. A rotation has its
+own record: when it started, and until when the previous credential still works.
 _Avoid_: Regenerate, reset
 
 **Staff member**:
@@ -1890,6 +1891,22 @@ an explicit subscription. The endpoint remembers its own failures and
 **disables itself** on a 410 or after persistent failure (a 429 is not a failure), and its owners
 are told by email. Outbound only; the opposite of an Ingest hook.
 _Avoid_: Webhook (unqualified), callback
+
+**Webhook delivery**:
+One event sent to one **Webhook endpoint**, with the body it carries, whatever the number of tries. It is
+kept for a limited time, and goes with the Contact at an Erasure.
+_Avoid_: Webhook message, notification
+
+**Webhook attempt**:
+One request the app made to a **Webhook endpoint**: a try of a **Webhook delivery**, a **Redelivery** or a
+test, with the answer it got. Attempts are the endpoint's delivery log and are kept for a limited time.
+_Avoid_: Delivery log entry, webhook call
+
+**Redelivery**:
+Sending a kept **Webhook delivery** to its **Webhook endpoint** again, with the same body and id, so the
+receiver can drop it if it already has it. One try, asked for by a person or a client, never by the
+retry schedule.
+_Avoid_: Replay, resend, retry
 
 **Reply handling**:
 An option of a Sending domain under which its emails carry a `Reply-To` on `reply.<domain>` with the

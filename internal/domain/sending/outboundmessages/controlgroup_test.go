@@ -9,7 +9,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -33,9 +32,7 @@ var _ messaging.DefaultFromer = (*controlledSender)(nil)
 
 // controlledModule is the module over the inbox sending as Controlled.
 func controlledModule(env *testhelper.TestEnv) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: controlledSender{env.CustomerMail}},
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{}, outboundmessages.Config{}, testhelper.Module[app.Clock](env))
+	return emailModule(env, senders{sender: controlledSender{env.CustomerMail}}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, testhelper.Module[app.Clock](env))
 }
 
 func TestATransactionalSendReachesTheControlGroup(t *testing.T) {

@@ -96,7 +96,7 @@ func (h *Handlers) StaffInstanceAcknowledgeNotice(ctx context.Context) error {
 // StaffInstancePreviewTelemetryReport is the Telemetry report exactly as the Instance would send
 // it now, whether or not sending is on: the body of the same builder the daily send uses.
 func (h *Handlers) StaffInstancePreviewTelemetryReport(ctx context.Context) (staffapi.JSONObject, error) {
-	report, err := h.instance.TelemetryReport(ctx)
+	report, err := h.telemetry.TelemetryReport(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -114,7 +114,7 @@ func (h *Handlers) StaffInstancePreviewTelemetryReport(ctx context.Context) (sta
 // StaffInstanceGetEmailFigures is the exact count of email messages of the last 30 days that a
 // provider accepted, and of those that ended Unconfirmed.
 func (h *Handlers) StaffInstanceGetEmailFigures(ctx context.Context) (*staffapi.StaffInstanceEmailFigures, error) {
-	got, err := h.instance.EmailFigures(ctx)
+	got, err := h.telemetry.EmailFigures(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func (h *Handlers) StaffInstanceGetEmailFigures(ctx context.Context) (*staffapi.
 
 // StaffInstanceGetActivityDestination reads the Workspace receiving new Instance activity.
 func (h *Handlers) StaffInstanceGetActivityDestination(ctx context.Context) (*staffapi.StaffActivityDestination, error) {
-	row, err := h.instance.ActivityDestination(ctx)
+	row, err := h.activity.ActivityDestination(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -133,17 +133,17 @@ func (h *Handlers) StaffInstanceGetActivityDestination(ctx context.Context) (*st
 // StaffInstanceSetActivityDestination selects the Workspace receiving new Instance activity.
 func (h *Handlers) StaffInstanceSetActivityDestination(ctx context.Context, req *staffapi.StaffActivityDestinationInput) error {
 	id := resources.EntityKey(req.WorkspaceID)
-	return h.instance.SetActivityDestination(ctx, auth.StaffSession(ctx), &id)
+	return h.activity.SetActivityDestination(ctx, auth.StaffSession(ctx), &id)
 }
 
 // StaffInstanceClearActivityDestination stops collecting Instance activity.
 func (h *Handlers) StaffInstanceClearActivityDestination(ctx context.Context) error {
-	return h.instance.SetActivityDestination(ctx, auth.StaffSession(ctx), nil)
+	return h.activity.SetActivityDestination(ctx, auth.StaffSession(ctx), nil)
 }
 
 // StaffInstanceListActivityWorkspaces finds live Workspaces for the destination picker.
 func (h *Handlers) StaffInstanceListActivityWorkspaces(ctx context.Context, params staffapi.StaffInstanceListActivityWorkspacesParams) (*staffapi.StaffActivityWorkspaceList, error) {
-	rows, err := h.instance.ActivityWorkspaces(ctx, params.Search.Or(""))
+	rows, err := h.activity.ActivityWorkspaces(ctx, params.Search.Or(""))
 	if err != nil {
 		return nil, err
 	}

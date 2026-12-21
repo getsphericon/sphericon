@@ -72,10 +72,12 @@ func periodFrom(start time.Time) Period { return Period{Start: start, End: start
 // row already stored for it, or nil.
 type measurer func(ctx context.Context, s *ent.Scoped, p Period, open bool, prior *ent.Usage) (int64, error)
 
-var metrics = []struct {
+type metricDefinition struct {
 	metric  Metric
 	measure measurer
-}{
+}
+
+var metrics = []metricDefinition{
 	{EmailsSent, measureEmailsSent},
 	{InFlightSends, measureInFlightSends},
 	{Contacts, measureContacts},
@@ -196,7 +198,7 @@ func refreshWorkspace(ctx context.Context, s *ent.Scoped, first, current, now ti
 			if prior != nil && prior.FinalizedAt != nil {
 				continue
 			}
-			if err := materialize(ctx, s, periodFrom(start), m.metric, m.measure, open, prior, now); err != nil {
+			if err := m.materialize(ctx, s, periodFrom(start), open, prior, now); err != nil {
 				return fmt.Errorf("%s of %s: %w", m.metric, start.Format("2006-01"), err)
 			}
 		}
@@ -211,8 +213,8 @@ var _ = db.Declare(
 
 // materialize measures one metric and stores it: Live usage while the period is open,
 // the Usage snapshot (final) once it has closed.
-func materialize(ctx context.Context, s *ent.Scoped, p Period, metric Metric, measure measurer, open bool, prior *ent.Usage, now time.Time) error {
-	value, err := measure(ctx, s, p, open, prior)
+func (m metricDefinition) materialize(ctx context.Context, s *ent.Scoped, p Period, open bool, prior *ent.Usage, now time.Time) error {
+	value, err := m.measure(ctx, s, p, open, prior)
 	if err != nil {
 		return err
 	}
@@ -223,11 +225,11 @@ func materialize(ctx context.Context, s *ent.Scoped, p Period, metric Metric, me
 	// The contacts peak is a high-water mark: a Contact write may have raised it since the refresh
 	// read it, so it only ever rises (ADR 0248). Raised first, in a statement of its own, the close
 	// then leaves its value alone.
-	peak := metric == Contacts
+	peak := m.metric == Contacts
 	if prior == nil {
 		// The contacts peak (raise) may have inserted the row since it was read.
 		err = s.Usage().Create().
-			SetPeriodStart(p.Start).SetMetric(string(metric)).
+			SetPeriodStart(p.Start).SetMetric(string(m.metric)).
 			SetValue(value).SetNillableFinalizedAt(closed).SetComputedAt(now).
 			OnConflictColumns(entusage.FieldWorkspaceID, entusage.FieldPeriodStart, entusage.FieldMetric).
 			DoNothing().
@@ -238,7 +240,7 @@ func materialize(ctx context.Context, s *ent.Scoped, p Period, metric Metric, me
 		}
 	}
 	row := func() *ent.UsageScopedUpdate {
-		return s.Usage().Update().Where(entusage.PeriodStart(p.Start), entusage.Metric(string(metric)), entusage.FinalizedAtIsNil())
+		return s.Usage().Update().Where(entusage.PeriodStart(p.Start), entusage.Metric(string(m.metric)), entusage.FinalizedAtIsNil())
 	}
 	if peak {
 		if _, err := row().Where(entusage.ValueLT(value)).SetValue(value).Save(ctx); err != nil {

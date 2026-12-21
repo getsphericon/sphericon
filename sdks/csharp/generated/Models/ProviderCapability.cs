@@ -7,18 +7,6 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ProviderCapability
     {
-        [EnumMember(Value = "eventSource")]
-        #pragma warning disable CS1591
-        EventSource,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "commerceSync")]
-        #pragma warning disable CS1591
-        CommerceSync,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "businessEvents")]
-        #pragma warning disable CS1591
-        BusinessEvents,
-        #pragma warning restore CS1591
         [EnumMember(Value = "smsSend")]
         #pragma warning disable CS1591
         SmsSend,
@@ -38,10 +26,6 @@ namespace Sphericon.Generated.Models
         [EnumMember(Value = "emailSend")]
         #pragma warning disable CS1591
         EmailSend,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "httpApiGuide")]
-        #pragma warning disable CS1591
-        HttpApiGuide,
         #pragma warning restore CS1591
     }
 }

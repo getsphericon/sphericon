@@ -100,7 +100,7 @@ func (h *Handlers) VisitorsDelete(ctx context.Context, params externalapi.Visito
 // ContactsBatchUpsert upserts each Contact independently and reports a per-item result.
 func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.UpsertContactsInput, _ externalapi.ContactsBatchUpsertParams) (*externalapi.UpsertContactsResult, error) {
 	rows := inputs.ContactIntakes(req.Contacts)
-	upserted, err := h.Contacts.UpsertBatch(ctx, auth.TokenScoped(ctx), contactsource.API, rows)
+	upserted, err := h.ContactIntake.UpsertBatch(ctx, auth.TokenScoped(ctx), contactsource.API, rows)
 	if err != nil {
 		return nil, err
 	}

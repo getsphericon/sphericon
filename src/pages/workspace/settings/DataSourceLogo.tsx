@@ -3,16 +3,17 @@ import {
   IconApi,
   IconDatabase,
   IconDeviceMobile,
+  IconFileTypeCsv,
+  IconForms,
   IconServer,
   IconRoute,
-  IconShoppingBag,
   IconWorldWww,
 } from '@tabler/icons-react'
 
 import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 
-const providerIcons = { platform: IconDatabase, store: IconShoppingBag, guide: IconRoute }
+const providerIcons = { adapter: IconDatabase, guide: IconRoute }
 
 // The mark of a source a Provider supplies.
 export function DataSourceLogo({
@@ -41,6 +42,8 @@ const ownIcons = {
   httpApi: IconApi,
   mobile: IconDeviceMobile,
   backend: IconServer,
+  forms: IconForms,
+  csv: IconFileTypeCsv,
 }
 
 // The mark of a source the app supplies itself.

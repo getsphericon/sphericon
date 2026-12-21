@@ -20,7 +20,7 @@ import (
 
 func TestAnEnrollActionNeedsAnAutomationOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	create := func(a ruleaction.Action) error {
 		// test writes: the Create under test: an Enroll Action needs an Automation of the Workspace
@@ -36,7 +36,7 @@ func TestAnEnrollActionNeedsAnAutomationOfTheWorkspace(t *testing.T) {
 
 func TestATagActionNeedsATag(t *testing.T) {
 	env := testhelper.Setup(t)
-	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now)
+	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 
 	// test writes: the Create under test: a tag Action with a blank tag is refused under its tag
 	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{Name: "Tagger", TriggerEvents: testhelper.RuleMatchers("x"), Actions: []ruleaction.Action{

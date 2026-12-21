@@ -7,12 +7,13 @@ using Sphericon.Generated.Connections.Item.Authorization;
 using Sphericon.Generated.Connections.Item.Check;
 using Sphericon.Generated.Connections.Item.CustomerImport;
 using Sphericon.Generated.Connections.Item.Dependencies;
+using Sphericon.Generated.Connections.Item.EventImport;
 using Sphericon.Generated.Connections.Item.OrderEvents;
 using Sphericon.Generated.Connections.Item.OrderImport;
-using Sphericon.Generated.Connections.Item.OrderSubscription;
 using Sphericon.Generated.Connections.Item.Pause;
 using Sphericon.Generated.Connections.Item.Resume;
 using Sphericon.Generated.Connections.Item.SenderOptions;
+using Sphericon.Generated.Connections.Item.TopicSubscriptions;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -47,6 +48,11 @@ namespace Sphericon.Generated.Connections.Item
         {
             get => new global::Sphericon.Generated.Connections.Item.Dependencies.DependenciesRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The eventImport property</summary>
+        public global::Sphericon.Generated.Connections.Item.EventImport.EventImportRequestBuilder EventImport
+        {
+            get => new global::Sphericon.Generated.Connections.Item.EventImport.EventImportRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The orderEvents property</summary>
         public global::Sphericon.Generated.Connections.Item.OrderEvents.OrderEventsRequestBuilder OrderEvents
         {
@@ -56,11 +62,6 @@ namespace Sphericon.Generated.Connections.Item
         public global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder OrderImport
         {
             get => new global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The orderSubscription property</summary>
-        public global::Sphericon.Generated.Connections.Item.OrderSubscription.OrderSubscriptionRequestBuilder OrderSubscription
-        {
-            get => new global::Sphericon.Generated.Connections.Item.OrderSubscription.OrderSubscriptionRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The pause property</summary>
         public global::Sphericon.Generated.Connections.Item.Pause.PauseRequestBuilder Pause
@@ -76,6 +77,11 @@ namespace Sphericon.Generated.Connections.Item
         public global::Sphericon.Generated.Connections.Item.SenderOptions.SenderOptionsRequestBuilder SenderOptions
         {
             get => new global::Sphericon.Generated.Connections.Item.SenderOptions.SenderOptionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The topicSubscriptions property</summary>
+        public global::Sphericon.Generated.Connections.Item.TopicSubscriptions.TopicSubscriptionsRequestBuilder TopicSubscriptions
+        {
+            get => new global::Sphericon.Generated.Connections.Item.TopicSubscriptions.TopicSubscriptionsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Connections.Item.WithConnectionItemRequestBuilder"/> and sets the default values.

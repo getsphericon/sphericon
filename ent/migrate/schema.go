@@ -1356,19 +1356,14 @@ var (
 		{Name: "max_per_second", Type: field.TypeInt, Nullable: true},
 		{Name: "max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "external_account", Type: field.TypeString, Nullable: true},
-		{Name: "order_subscription_url", Type: field.TypeString, Nullable: true},
-		{Name: "order_subscription_state", Type: field.TypeEnum, Enums: []string{"inactive", "registering", "active", "releasing"}},
-		{Name: "order_subscription_since", Type: field.TypeTime, Nullable: true},
+		{Name: "provider_account_id", Type: field.TypeString, Nullable: true},
+		{Name: "topic_subscriptions_encrypted", Type: field.TypeString, Nullable: true},
+		{Name: "reception_key", Type: field.TypeString, Nullable: true},
+		{Name: "reception_verification_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
 		{Name: "authorization_encrypted", Type: field.TypeString},
-		{Name: "customer_import_mode", Type: field.TypeEnum, Enums: []string{"disabled", "all", "manual"}},
-		{Name: "customer_import_fields", Type: field.TypeJSON, Nullable: true},
-		{Name: "order_import_before", Type: field.TypeTime, Nullable: true},
-		{Name: "order_import_cursor", Type: field.TypeString, Nullable: true},
-		{Name: "order_import_processed", Type: field.TypeInt64, Default: 0},
-		{Name: "order_reconcile_from", Type: field.TypeTime, Nullable: true},
-		{Name: "order_reconcile_until", Type: field.TypeTime, Nullable: true},
-		{Name: "order_reconcile_cursor", Type: field.TypeString, Nullable: true},
+		{Name: "import_streams", Type: field.TypeJSON, Nullable: true},
+		{Name: "order_reconciliation", Type: field.TypeJSON, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// ConnectionsTable holds the schema information for the "connections" table.
@@ -1379,7 +1374,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[28]},
+				Columns:    []*schema.Column{ConnectionsColumns[23]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1388,7 +1383,7 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[28], ConnectionsColumns[4], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[23], ConnectionsColumns[4], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",
@@ -1604,7 +1599,7 @@ var (
 		{Name: "birthday", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
 		{Name: "city", Type: field.TypeString, Nullable: true},
 		{Name: "avatar", Type: field.TypeString, Nullable: true},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import", "instance", "event_source", "onsite_form"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import", "instance", "event_source", "onsite_form", "data_source"}},
 		{Name: "custom_fields", Type: field.TypeJSON, Nullable: true},
 		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -5454,12 +5449,14 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "delivery_key", Type: field.TypeString},
-		{Name: "normalized_order", Type: field.TypeBytes, Nullable: true},
-		{Name: "customer_email_hash", Type: field.TypeString, Nullable: true},
-		{Name: "processing_state", Type: field.TypeEnum, Enums: []string{"pending", "applied", "conflict", "invalid", "failed", "discarded"}},
+		{Name: "normalized_delivery", Type: field.TypeBytes, Nullable: true},
+		{Name: "customer_email_hashes", Type: field.TypeJSON, Nullable: true},
+		{Name: "operations", Type: field.TypeJSON, Nullable: true},
+		{Name: "processing_state", Type: field.TypeEnum, Enums: []string{"pending", "applied", "conflict", "invalid", "failed", "discarded", "ignored"}},
 		{Name: "conflict_acknowledged_at", Type: field.TypeTime, Nullable: true},
 		{Name: "settled_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "identified_contact", Type: field.TypeInt64, Nullable: true},
 		{Name: "conflict_acknowledged_by", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -5471,19 +5468,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "store_order_events_connections_store_order_events",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[9]},
+				Columns:    []*schema.Column{StoreOrderEventsColumns[10]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
+				Symbol:     "store_order_events_contacts_identified_person",
+				Columns:    []*schema.Column{StoreOrderEventsColumns[11]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
 				Symbol:     "store_order_events_users_conflict_acknowledger",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[10]},
+				Columns:    []*schema.Column{StoreOrderEventsColumns[12]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "store_order_events_workspaces_store_order_events",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[11]},
+				Columns:    []*schema.Column{StoreOrderEventsColumns[13]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -5492,30 +5495,36 @@ var (
 			{
 				Name:    "storeorderevent_workspace_id_connection_id_delivery_key",
 				Unique:  true,
-				Columns: []*schema.Column{StoreOrderEventsColumns[11], StoreOrderEventsColumns[9], StoreOrderEventsColumns[3]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[13], StoreOrderEventsColumns[10], StoreOrderEventsColumns[3]},
 			},
 			{
 				Name:    "storeorderevent_workspace_id_connection_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[11], StoreOrderEventsColumns[9], StoreOrderEventsColumns[0]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[13], StoreOrderEventsColumns[10], StoreOrderEventsColumns[0]},
 			},
 			{
-				Name:    "storeorderevent_workspace_id_customer_email_hash",
+				Name:    "storeorderevent_workspace_id_identified_contact",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[11], StoreOrderEventsColumns[5]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[13], StoreOrderEventsColumns[11]},
+			},
+			{
+				Name:    "storeorderevent_customer_email_hashes",
+				Unique:  false,
+				Columns: []*schema.Column{StoreOrderEventsColumns[5]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "customer_email_hash IS NOT NULL",
+					Type:  "GIN",
+					Where: "customer_email_hashes IS NOT NULL",
 				},
 			},
 			{
 				Name:    "storeorderevent_conflict_acknowledged_by",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[10]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[12]},
 			},
 			{
 				Name:    "storeorderevent_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[11], StoreOrderEventsColumns[9]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[13], StoreOrderEventsColumns[10]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "processing_state = 'failed' OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NULL)",
 				},
@@ -5523,7 +5532,7 @@ var (
 			{
 				Name:    "storeorderevent_settled_at",
 				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[8]},
+				Columns: []*schema.Column{StoreOrderEventsColumns[9]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "settled_at IS NOT NULL",
 				},
@@ -7043,8 +7052,9 @@ func init() {
 		Table: "start_tokens",
 	}
 	StoreOrderEventsTable.ForeignKeys[0].RefTable = ConnectionsTable
-	StoreOrderEventsTable.ForeignKeys[1].RefTable = UsersTable
-	StoreOrderEventsTable.ForeignKeys[2].RefTable = WorkspacesTable
+	StoreOrderEventsTable.ForeignKeys[1].RefTable = ContactsTable
+	StoreOrderEventsTable.ForeignKeys[2].RefTable = UsersTable
+	StoreOrderEventsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	StoreOrderEventsTable.Annotation = &entsql.Annotation{
 		Table: "store_order_events",
 	}

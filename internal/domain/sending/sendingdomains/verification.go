@@ -147,13 +147,22 @@ func recordDMARC(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, fou
 	return nil
 }
 
+// RecheckSchedule finds Sending domains to recheck across Workspaces.
+type RecheckSchedule struct {
+	client *ent.Unscoped
+}
+
+func NewRecheckSchedule(client *ent.Unscoped) *RecheckSchedule {
+	return &RecheckSchedule{client: client}
+}
+
 // Due returns up to limit of the Sending domains of every Workspace whose DKIM is to be
 // re-checked, each with only its id and its Workspace (the check job names both),
 // least-recently-checked first with NULLS FIRST: a freshly added, never-checked domain
 // is verified soonest rather than starved behind already-checked ones (plain ASC sorts NULLs last
 // in Postgres). A deleted (discarded) domain is skipped (ADR 0099). It reads across Workspaces,
-// before any scope exists, through the module's raw client.
-func (m *Module) Due(ctx context.Context, limit int) ([]*ent.SendingDomain, error) {
+// before any scope exists, through the raw client.
+func (m *RecheckSchedule) Due(ctx context.Context, limit int) ([]*ent.SendingDomain, error) {
 	return m.client.SendingDomain.Query().
 		Where(sendingdomain.DiscardedAtIsNil()).
 		Order(sendingdomain.ByLastCheckedAt(sql.OrderAsc(), sql.OrderNullsFirst())).

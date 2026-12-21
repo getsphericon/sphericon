@@ -2627,6 +2627,10 @@ const (
 	AutomationTcWaitFirstName = "Tc wait first"
 	// AutomationTcWaitFirstVersionID is from fixtures/automation_versions.
 	AutomationTcWaitFirstVersionID = 1020002
+	// AutomationTicketClosedID is from fixtures/automations.
+	AutomationTicketClosedID = 86290
+	// AutomationTicketClosedName is from fixtures/automations.
+	AutomationTicketClosedName = "On ticket closure"
 	// AutomationTimedConsentWelcomeID is from fixtures/automations.
 	AutomationTimedConsentWelcomeID = 995070
 	// AutomationTimedConsentWelcomeName is from fixtures/automations.
@@ -5493,8 +5497,6 @@ const (
 	ConnectionAcmeSubscribedShopifyID = 985007
 	// ConnectionAcmeSubscribedShopifyName is from fixtures/connections.
 	ConnectionAcmeSubscribedShopifyName = "Acme subscribed Shopify store"
-	// ConnectionAcmeSubscribedShopifyOrderSubscriptionURL is from fixtures/connections.
-	ConnectionAcmeSubscribedShopifyOrderSubscriptionURL = "https://app.example.com/hooks/orders/985007/fixture-order-key"
 	// ConnectionAcmeTwilioSetupID is from fixtures/connections.
 	ConnectionAcmeTwilioSetupID = 985102
 	// ConnectionAcmeTwilioSetupName is from fixtures/connections.
@@ -5519,8 +5521,6 @@ const (
 	ConnectionInitechStoreID = 985009
 	// ConnectionInitechStoreName is from fixtures/connections.
 	ConnectionInitechStoreName = "Initech store"
-	// ConnectionInitechStoreOrderSubscriptionURL is from fixtures/connections.
-	ConnectionInitechStoreOrderSubscriptionURL = "https://app.example.com/hooks/orders/985009/fixture-initech-order-key"
 	// ConnectionJcSmsTwilioKeyID is from fixtures/connections.
 	ConnectionJcSmsTwilioKeyID = 928022
 	// ConnectionJcSmsTwilioKeyName is from fixtures/connections.

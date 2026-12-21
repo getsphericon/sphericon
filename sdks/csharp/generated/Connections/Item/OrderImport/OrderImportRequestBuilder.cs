@@ -28,7 +28,7 @@ namespace Sphericon.Generated.Connections.Item.OrderImport
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrderImportRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-import", pathParameters)
+        public OrderImportRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-import?streamId={streamId}", pathParameters)
         {
         }
         /// <summary>
@@ -36,7 +36,7 @@ namespace Sphericon.Generated.Connections.Item.OrderImport
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrderImportRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-import", rawUrl)
+        public OrderImportRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-import?streamId={streamId}", rawUrl)
         {
         }
         /// <summary>
@@ -48,11 +48,11 @@ namespace Sphericon.Generated.Connections.Item.OrderImport
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.OrderImportProgress?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.OrderImportProgress?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder.OrderImportRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.OrderImportProgress> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.OrderImportProgress> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder.OrderImportRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -69,11 +69,11 @@ namespace Sphericon.Generated.Connections.Item.OrderImport
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder.OrderImportRequestBuilderGetQueryParameters>>? requestConfiguration = default)
         {
 #nullable restore
 #else
-        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default)
+        public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder.OrderImportRequestBuilderGetQueryParameters>> requestConfiguration = default)
         {
 #endif
             var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
@@ -91,11 +91,28 @@ namespace Sphericon.Generated.Connections.Item.OrderImport
             return new global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
+        /// Read the saved progress of this store&apos;s historical order import.
+        /// </summary>
+        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
+        public partial class OrderImportRequestBuilderGetQueryParameters 
+        {
+            /// <summary>Stable Import stream identifier declared by the Data source.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+            [QueryParameter("streamId")]
+            public string? StreamId { get; set; }
+#nullable restore
+#else
+            [QueryParameter("streamId")]
+            public string StreamId { get; set; }
+#endif
+        }
+        /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class OrderImportRequestBuilderGetRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class OrderImportRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder.OrderImportRequestBuilderGetQueryParameters>
         {
         }
     }

@@ -12,9 +12,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -43,21 +46,26 @@ func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module,
 	return msgs[len(msgs)-1]
 }
 
-func tracked(env *testhelper.TestEnv, mods outboundmessages.Modules) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+func tracked(env *testhelper.TestEnv, domains *trackingdomains.Module) *outboundmessages.Module {
+	return outboundmessages.New(
+		outboundmessages.NewRouting(senders{sender: env.CustomerMail}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
+		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), domains, testhelper.Module[*integrations.StartLinks](env)),
+		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
+		testhelper.Module[*outboundmessages.Recipients](env),
+		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), time.Now),
+		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
+	)
 }
 
-// trackingDomains is the send's modules over the Instance's Tracking domains, which the test
+// trackingDomains is the Instance's Tracking domains, which the test
 // profile offers.
-func trackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
-	return testhelper.Module[outboundmessages.Modules](env)
+func trackingDomains(env *testhelper.TestEnv) *trackingdomains.Module {
+	return testhelper.Module[*trackingdomains.Module](env)
 }
 
-// noTrackingDomains is the send's modules over Tracking domains of an Instance that offers none.
-func noTrackingDomains(env *testhelper.TestEnv) outboundmessages.Modules {
-	mods := testhelper.Module[outboundmessages.Modules](env)
-	mods.TrackingDomains = trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{Now: time.Now})
-	return mods
+// noTrackingDomains is the Tracking domains of an Instance that offers none.
+func noTrackingDomains(env *testhelper.TestEnv) *trackingdomains.Module {
+	return trackingdomains.New(env.Unscoped, env.Bus, trackingdomains.Config{Now: time.Now})
 }
 
 // Every link of a Workspace whose current Tracking domain serves is on it, whatever the
@@ -77,9 +85,9 @@ func TestServingTrackingDomainCarriesEveryLink(t *testing.T) {
 func TestNonServingOrDisabledTrackingUsesInstanceHost(t *testing.T) {
 	env := testhelper.Setup(t)
 	cases := []struct {
-		name string
-		ws   int64
-		mods outboundmessages.Modules
+		name    string
+		ws      int64
+		domains *trackingdomains.Module
 	}{
 		{"dns verified", fixtures.BrightpathID, trackingDomains(env)},
 		{"feature off", fixtures.UmbrellaID, noTrackingDomains(env)},
@@ -87,7 +95,7 @@ func TestNonServingOrDisabledTrackingUsesInstanceHost(t *testing.T) {
 	for _, c := range cases {
 		domain, err := env.Unscoped.SendingDomain.Query().Where(sendingdomain.WorkspaceID(c.ws), sendingdomains.Verified()).First(t.Context())
 		require.NoError(t, err, c.name)
-		msg := sendFrom(t, env, tracked(env, c.mods), c.ws, "th:"+c.name, domain.Domain)
+		msg := sendFrom(t, env, tracked(env, c.domains), c.ws, "th:"+c.name, domain.Domain)
 		assert.Contains(t, msg.HTML, "http://local/e/c/", c.name)
 		assert.Contains(t, msg.HTML, "http://local/e/o/", c.name)
 		assert.Contains(t, msg.HTML, "http://local/e/u/", c.name)

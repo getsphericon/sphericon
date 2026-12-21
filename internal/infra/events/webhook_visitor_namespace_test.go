@@ -32,7 +32,7 @@ func TestACustomerEventWebhookNamesTheNamespaceOfItsVisitor(t *testing.T) {
 	}
 
 	tracker := read(&events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "tracked", VisitorID: "same-id"})
-	platform := read(&events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "forwarded", VisitorID: "same-id", VisitorNamespace: visitornamespace.Segment})
+	platform := read(&events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "forwarded", VisitorID: "same-id", VisitorNamespace: visitornamespace.OfPlatform("segment")})
 	nobody := read(&events.CollectedEvent{WorkspaceID: fixtures.InitechID, Action: "sent", Email: "a@initech.test"})
 
 	assert.Equal(t, "tracker", *tracker.Data.VisitorNamespace)
@@ -48,7 +48,7 @@ func TestAContactErasedWebhookNamesTheNamespaceOfEachErasedVisitor(t *testing.T)
 		WorkspaceID: fixtures.InitechID, SubjectID: "s-1", IdentifierKind: contactevents.IdentifiedByVisitorID, RequesterKind: contactevents.RequestedByAPIToken, RequesterID: 1,
 		Visitors: []visitornamespace.Visitor{
 			{VisitorID: "same-id", Namespace: visitornamespace.Tracker},
-			{VisitorID: "same-id", Namespace: visitornamespace.Rudderstack},
+			{VisitorID: "same-id", Namespace: visitornamespace.OfPlatform("rudderstack")},
 		},
 	})
 

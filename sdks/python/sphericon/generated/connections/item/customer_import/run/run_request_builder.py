@@ -15,8 +15,8 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from .....models.customer_import_page import CustomerImportPage
-    from .....models.customer_import_page_input import CustomerImportPageInput
     from .....models.problem_details import ProblemDetails
+    from .....models.run_customer_import_input import RunCustomerImportInput
 
 class RunRequestBuilder(BaseRequestBuilder):
     """
@@ -29,9 +29,9 @@ class RunRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/customer-import/run", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/connections/{connectionId}/customer-import/run?streamId={streamId}", path_parameters)
     
-    async def post(self,body: CustomerImportPageInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[CustomerImportPage]:
+    async def post(self,body: RunCustomerImportInput, request_configuration: Optional[RequestConfiguration[RunRequestBuilderPostQueryParameters]] = None) -> Optional[CustomerImportPage]:
         """
         Import one page of customers using the saved configuration.
         param body: The request body
@@ -54,7 +54,7 @@ class RunRequestBuilder(BaseRequestBuilder):
 
         return await self.request_adapter.send_async(request_info, CustomerImportPage, error_mapping)
     
-    def to_post_request_information(self,body: CustomerImportPageInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_post_request_information(self,body: RunCustomerImportInput, request_configuration: Optional[RequestConfiguration[RunRequestBuilderPostQueryParameters]] = None) -> RequestInformation:
         """
         Import one page of customers using the saved configuration.
         param body: The request body
@@ -80,7 +80,28 @@ class RunRequestBuilder(BaseRequestBuilder):
         return RunRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class RunRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class RunRequestBuilderPostQueryParameters():
+        """
+        Import one page of customers using the saved configuration.
+        """
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "stream_id":
+                return "streamId"
+            return original_name
+        
+        # Stable Import stream identifier declared by the Data source.
+        stream_id: Optional[str] = None
+
+    
+    @dataclass
+    class RunRequestBuilderPostRequestConfiguration(RequestConfiguration[RunRequestBuilderPostQueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """
