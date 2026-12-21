@@ -30,7 +30,7 @@ func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHead
 	return &res, nil
 }
 
-func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (externalapi.BroadcastsListRes, error) {
+func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastPage, error) {
 	page, err := h.BroadcastViews.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.BroadcastsListFilter(params))
 	if err != nil {
 		return nil, err
@@ -40,12 +40,12 @@ func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.Broadc
 
 // BroadcastsGet reads a Broadcast of any Channel as its summary, without its content: the Channel's
 // own address, /<channel>-broadcasts/{broadcastId}, answers that.
-func (h *Handlers) BroadcastsGet(ctx context.Context, params externalapi.BroadcastsGetParams) (externalapi.BroadcastsGetRes, error) {
+func (h *Handlers) BroadcastsGet(ctx context.Context, params externalapi.BroadcastsGetParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.BroadcastViews.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
 }
 
 // EmailBroadcastsCreate makes a draft email Broadcast.
-func (h *Handlers) EmailBroadcastsCreate(ctx context.Context, req *externalapi.CreateEmailBroadcastInput, _ externalapi.EmailBroadcastsCreateParams) (externalapi.EmailBroadcastsCreateRes, error) {
+func (h *Handlers) EmailBroadcastsCreate(ctx context.Context, req *externalapi.CreateEmailBroadcastInput, _ externalapi.EmailBroadcastsCreateParams) (*externalapi.EmailBroadcastResourceHeaders, error) {
 	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), inputs.EmailBroadcastCreate(*req))
 	if err != nil {
 		return nil, err
@@ -55,7 +55,7 @@ func (h *Handlers) EmailBroadcastsCreate(ctx context.Context, req *externalapi.C
 
 // EmailBroadcastsGet reads an email Broadcast with its content. A Broadcast of another Channel is
 // not found through it (ADR 0210).
-func (h *Handlers) EmailBroadcastsGet(ctx context.Context, params externalapi.EmailBroadcastsGetParams) (externalapi.EmailBroadcastsGetRes, error) {
+func (h *Handlers) EmailBroadcastsGet(ctx context.Context, params externalapi.EmailBroadcastsGetParams) (*externalapi.EmailBroadcastsGetOKHeaders, error) {
 	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(channels.Email, params.BroadcastID))
 	if err != nil {
 		return nil, err
@@ -64,7 +64,7 @@ func (h *Handlers) EmailBroadcastsGet(ctx context.Context, params externalapi.Em
 }
 
 // EmailBroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
-func (h *Handlers) EmailBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateEmailBroadcastInput, params externalapi.EmailBroadcastsUpdateParams) (externalapi.EmailBroadcastsUpdateRes, error) {
+func (h *Handlers) EmailBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateEmailBroadcastInput, params externalapi.EmailBroadcastsUpdateParams) (*externalapi.EmailBroadcastsGetOKHeaders, error) {
 	in, err := inputs.EmailBroadcastUpdate(*req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -82,7 +82,7 @@ func (h *Handlers) EmailBroadcastsUpdate(ctx context.Context, req *externalapi.U
 // mcp:send sends it only to its User's address (ADR 0132): the test is for the author to see the
 // message, not a way past the send lock. It answers the address the preview went out from and
 // whether a Test inbox captured it.
-func (h *Handlers) EmailBroadcastsTestSend(ctx context.Context, req *externalapi.TestSendEmailBroadcastInput, params externalapi.EmailBroadcastsTestSendParams) (externalapi.EmailBroadcastsTestSendRes, error) {
+func (h *Handlers) EmailBroadcastsTestSend(ctx context.Context, req *externalapi.TestSendEmailBroadcastInput, params externalapi.EmailBroadcastsTestSendParams) (*externalapi.TestSendEmailBroadcastResult, error) {
 	to := inputs.EmailTestAddress(req)
 	to.OnlyTo = auth.SendLockedTo(auth.GetTokenAuth(ctx))
 	res, err := h.Broadcasts.SendEmailTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), to)
@@ -93,7 +93,7 @@ func (h *Handlers) EmailBroadcastsTestSend(ctx context.Context, req *externalapi
 }
 
 // SMSBroadcastsCreate makes a draft SMS Broadcast.
-func (h *Handlers) SMSBroadcastsCreate(ctx context.Context, req *externalapi.CreateSMSBroadcastInput, _ externalapi.SMSBroadcastsCreateParams) (externalapi.SMSBroadcastsCreateRes, error) {
+func (h *Handlers) SMSBroadcastsCreate(ctx context.Context, req *externalapi.CreateSMSBroadcastInput, _ externalapi.SMSBroadcastsCreateParams) (*externalapi.SMSBroadcastResourceHeaders, error) {
 	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), inputs.SmsBroadcastCreate(*req))
 	if err != nil {
 		return nil, err
@@ -102,7 +102,7 @@ func (h *Handlers) SMSBroadcastsCreate(ctx context.Context, req *externalapi.Cre
 }
 
 // SMSBroadcastsGet reads an SMS Broadcast with its content.
-func (h *Handlers) SMSBroadcastsGet(ctx context.Context, params externalapi.SMSBroadcastsGetParams) (externalapi.SMSBroadcastsGetRes, error) {
+func (h *Handlers) SMSBroadcastsGet(ctx context.Context, params externalapi.SMSBroadcastsGetParams) (*externalapi.SMSBroadcastsGetOKHeaders, error) {
 	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(channels.SMS, params.BroadcastID))
 	if err != nil {
 		return nil, err
@@ -111,7 +111,7 @@ func (h *Handlers) SMSBroadcastsGet(ctx context.Context, params externalapi.SMSB
 }
 
 // SMSBroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
-func (h *Handlers) SMSBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateSMSBroadcastInput, params externalapi.SMSBroadcastsUpdateParams) (externalapi.SMSBroadcastsUpdateRes, error) {
+func (h *Handlers) SMSBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateSMSBroadcastInput, params externalapi.SMSBroadcastsUpdateParams) (*externalapi.SMSBroadcastsGetOKHeaders, error) {
 	in, err := inputs.SmsBroadcastUpdate(*req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -125,17 +125,14 @@ func (h *Handlers) SMSBroadcastsUpdate(ctx context.Context, req *externalapi.Upd
 
 // SMSBroadcastsTestSend texts an SMS Broadcast's rendered text to one number and answers nothing. An
 // Agent connection without mcp:send texts none (ADR 0132).
-func (h *Handlers) SMSBroadcastsTestSend(ctx context.Context, req *externalapi.TestSendSMSBroadcastInput, params externalapi.SMSBroadcastsTestSendParams) (externalapi.SMSBroadcastsTestSendRes, error) {
+func (h *Handlers) SMSBroadcastsTestSend(ctx context.Context, req *externalapi.TestSendSMSBroadcastInput, params externalapi.SMSBroadcastsTestSendParams) error {
 	to := inputs.SMSTestAddress(req)
 	to.EmailOnly = auth.SendLocked(auth.GetTokenAuth(ctx))
-	if err := h.Broadcasts.SendSMSTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), to); err != nil {
-		return nil, err
-	}
-	return &externalapi.SMSBroadcastsTestSendNoContent{}, nil
+	return h.Broadcasts.SendSMSTest(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), to)
 }
 
 // TelegramBroadcastsCreate makes a draft Telegram Broadcast.
-func (h *Handlers) TelegramBroadcastsCreate(ctx context.Context, req *externalapi.CreateTelegramBroadcastInput, _ externalapi.TelegramBroadcastsCreateParams) (externalapi.TelegramBroadcastsCreateRes, error) {
+func (h *Handlers) TelegramBroadcastsCreate(ctx context.Context, req *externalapi.CreateTelegramBroadcastInput, _ externalapi.TelegramBroadcastsCreateParams) (*externalapi.TelegramBroadcastResourceHeaders, error) {
 	b, err := h.Broadcasts.Create(ctx, auth.TokenScoped(ctx), inputs.TelegramBroadcastCreate(*req))
 	if err != nil {
 		return nil, err
@@ -144,7 +141,7 @@ func (h *Handlers) TelegramBroadcastsCreate(ctx context.Context, req *externalap
 }
 
 // TelegramBroadcastsGet reads a Telegram Broadcast with its content.
-func (h *Handlers) TelegramBroadcastsGet(ctx context.Context, params externalapi.TelegramBroadcastsGetParams) (externalapi.TelegramBroadcastsGetRes, error) {
+func (h *Handlers) TelegramBroadcastsGet(ctx context.Context, params externalapi.TelegramBroadcastsGetParams) (*externalapi.TelegramBroadcastsGetOKHeaders, error) {
 	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(channels.Telegram, params.BroadcastID))
 	if err != nil {
 		return nil, err
@@ -153,7 +150,7 @@ func (h *Handlers) TelegramBroadcastsGet(ctx context.Context, params externalapi
 }
 
 // TelegramBroadcastsUpdate applies a merge patch to the draft the request's If-Match names (ADR 0222).
-func (h *Handlers) TelegramBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateTelegramBroadcastInput, params externalapi.TelegramBroadcastsUpdateParams) (externalapi.TelegramBroadcastsUpdateRes, error) {
+func (h *Handlers) TelegramBroadcastsUpdate(ctx context.Context, req *externalapi.UpdateTelegramBroadcastInput, params externalapi.TelegramBroadcastsUpdateParams) (*externalapi.TelegramBroadcastsGetOKHeaders, error) {
 	in, err := inputs.TelegramBroadcastUpdate(*req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -166,35 +163,32 @@ func (h *Handlers) TelegramBroadcastsUpdate(ctx context.Context, req *externalap
 }
 
 // BroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100).
-func (h *Handlers) BroadcastsArchive(ctx context.Context, params externalapi.BroadcastsArchiveParams) (externalapi.BroadcastsArchiveRes, error) {
+func (h *Handlers) BroadcastsArchive(ctx context.Context, params externalapi.BroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.BroadcastViews.Archive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
 }
 
 // BroadcastsUnarchive brings an archived broadcast back to the list.
-func (h *Handlers) BroadcastsUnarchive(ctx context.Context, params externalapi.BroadcastsUnarchiveParams) (externalapi.BroadcastsUnarchiveRes, error) {
+func (h *Handlers) BroadcastsUnarchive(ctx context.Context, params externalapi.BroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.BroadcastViews.Unarchive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
 }
 
 // BroadcastsGetSegment reads the Segment a Broadcast goes to, as its summary.
-func (h *Handlers) BroadcastsGetSegment(ctx context.Context, params externalapi.BroadcastsGetSegmentParams) (externalapi.BroadcastsGetSegmentRes, error) {
+func (h *Handlers) BroadcastsGetSegment(ctx context.Context, params externalapi.BroadcastsGetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.BroadcastViews.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
 }
 
 // BroadcastsDeleteSegment clears the Segment of a draft, on the Revision the request's If-Match names.
-func (h *Handlers) BroadcastsDeleteSegment(ctx context.Context, params externalapi.BroadcastsDeleteSegmentParams) (externalapi.BroadcastsDeleteSegmentRes, error) {
+func (h *Handlers) BroadcastsDeleteSegment(ctx context.Context, params externalapi.BroadcastsDeleteSegmentParams) error {
 	revision, err := response.RevisionOf(params.IfMatch)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	_, err = h.Broadcasts.ClearSegment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), revision)
-	if err != nil {
-		return nil, err
-	}
-	return &externalapi.BroadcastsDeleteSegmentNoContent{}, nil
+	return err
 }
 
 // BroadcastsSetSegment points a draft at a Segment, on the Revision the request's If-Match names.
-func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.BroadcastsSetSegmentParams) (externalapi.BroadcastsSetSegmentRes, error) {
+func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.BroadcastsSetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	in, err := inputs.BroadcastSetSegment(req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -205,7 +199,7 @@ func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.Se
 // BroadcastsSchedule and BroadcastsUnschedule are send-class (ADR 0016, "Send is a
 // second lock"): they need broadcasts:send, which authoring scopes never imply. Over
 // MCP they additionally need mcp:send (the send effect).
-func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.BroadcastsScheduleParams) (externalapi.BroadcastsScheduleRes, error) {
+func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.BroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	in, err := inputs.BroadcastSchedule(req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -213,14 +207,14 @@ func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.Sche
 	return summarized(h.BroadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), in))
 }
 
-func (h *Handlers) BroadcastsUnschedule(ctx context.Context, params externalapi.BroadcastsUnscheduleParams) (externalapi.BroadcastsUnscheduleRes, error) {
+func (h *Handlers) BroadcastsUnschedule(ctx context.Context, params externalapi.BroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.BroadcastViews.Unschedule(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
 }
 
 // BroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it left
 // unsent. It only narrows reach, so it is authoring (broadcasts:write), not send-class: a token, or
 // an Agent connection without mcp:send, that cannot send can still stop a send.
-func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.BroadcastsCancelParams) (externalapi.BroadcastsCancelRes, error) {
+func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.BroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.BroadcastViews.Cancel(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
 }
 
@@ -282,79 +276,79 @@ func (h *Handlers) cancelOn(ctx context.Context, ch channels.Channel, id externa
 	return summarized(h.BroadcastViews.Cancel(ctx, auth.TokenScoped(ctx), key))
 }
 
-func (h *Handlers) EmailBroadcastsArchive(ctx context.Context, params externalapi.EmailBroadcastsArchiveParams) (externalapi.EmailBroadcastsArchiveRes, error) {
+func (h *Handlers) EmailBroadcastsArchive(ctx context.Context, params externalapi.EmailBroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.archiveOn(ctx, channels.Email, params.BroadcastID)
 }
 
-func (h *Handlers) EmailBroadcastsUnarchive(ctx context.Context, params externalapi.EmailBroadcastsUnarchiveParams) (externalapi.EmailBroadcastsUnarchiveRes, error) {
+func (h *Handlers) EmailBroadcastsUnarchive(ctx context.Context, params externalapi.EmailBroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unarchiveOn(ctx, channels.Email, params.BroadcastID)
 }
 
 // EmailBroadcastsSchedule is send-class, as BroadcastsSchedule is.
-func (h *Handlers) EmailBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.EmailBroadcastsScheduleParams) (externalapi.EmailBroadcastsScheduleRes, error) {
+func (h *Handlers) EmailBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.EmailBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.Email, params.BroadcastID, req, params.IfMatch)
 }
 
 // EmailBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
-func (h *Handlers) EmailBroadcastsUnschedule(ctx context.Context, params externalapi.EmailBroadcastsUnscheduleParams) (externalapi.EmailBroadcastsUnscheduleRes, error) {
+func (h *Handlers) EmailBroadcastsUnschedule(ctx context.Context, params externalapi.EmailBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.Email, params.BroadcastID)
 }
 
 // EmailBroadcastsCancel is authoring, as BroadcastsCancel is.
-func (h *Handlers) EmailBroadcastsCancel(ctx context.Context, params externalapi.EmailBroadcastsCancelParams) (externalapi.EmailBroadcastsCancelRes, error) {
+func (h *Handlers) EmailBroadcastsCancel(ctx context.Context, params externalapi.EmailBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.Email, params.BroadcastID)
 }
 
-func (h *Handlers) SMSBroadcastsArchive(ctx context.Context, params externalapi.SMSBroadcastsArchiveParams) (externalapi.SMSBroadcastsArchiveRes, error) {
+func (h *Handlers) SMSBroadcastsArchive(ctx context.Context, params externalapi.SMSBroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.archiveOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-func (h *Handlers) SMSBroadcastsUnarchive(ctx context.Context, params externalapi.SMSBroadcastsUnarchiveParams) (externalapi.SMSBroadcastsUnarchiveRes, error) {
+func (h *Handlers) SMSBroadcastsUnarchive(ctx context.Context, params externalapi.SMSBroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unarchiveOn(ctx, channels.SMS, params.BroadcastID)
 }
 
 // SMSBroadcastsSchedule is send-class, as BroadcastsSchedule is.
-func (h *Handlers) SMSBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.SMSBroadcastsScheduleParams) (externalapi.SMSBroadcastsScheduleRes, error) {
+func (h *Handlers) SMSBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.SMSBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.SMS, params.BroadcastID, req, params.IfMatch)
 }
 
 // SMSBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
-func (h *Handlers) SMSBroadcastsUnschedule(ctx context.Context, params externalapi.SMSBroadcastsUnscheduleParams) (externalapi.SMSBroadcastsUnscheduleRes, error) {
+func (h *Handlers) SMSBroadcastsUnschedule(ctx context.Context, params externalapi.SMSBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.SMS, params.BroadcastID)
 }
 
 // SMSBroadcastsCancel is authoring, as BroadcastsCancel is.
-func (h *Handlers) SMSBroadcastsCancel(ctx context.Context, params externalapi.SMSBroadcastsCancelParams) (externalapi.SMSBroadcastsCancelRes, error) {
+func (h *Handlers) SMSBroadcastsCancel(ctx context.Context, params externalapi.SMSBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-func (h *Handlers) TelegramBroadcastsArchive(ctx context.Context, params externalapi.TelegramBroadcastsArchiveParams) (externalapi.TelegramBroadcastsArchiveRes, error) {
+func (h *Handlers) TelegramBroadcastsArchive(ctx context.Context, params externalapi.TelegramBroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.archiveOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
-func (h *Handlers) TelegramBroadcastsUnarchive(ctx context.Context, params externalapi.TelegramBroadcastsUnarchiveParams) (externalapi.TelegramBroadcastsUnarchiveRes, error) {
+func (h *Handlers) TelegramBroadcastsUnarchive(ctx context.Context, params externalapi.TelegramBroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unarchiveOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
 // TelegramBroadcastsSchedule is send-class, as BroadcastsSchedule is.
-func (h *Handlers) TelegramBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.TelegramBroadcastsScheduleParams) (externalapi.TelegramBroadcastsScheduleRes, error) {
+func (h *Handlers) TelegramBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.TelegramBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.Telegram, params.BroadcastID, req, params.IfMatch)
 }
 
 // TelegramBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
-func (h *Handlers) TelegramBroadcastsUnschedule(ctx context.Context, params externalapi.TelegramBroadcastsUnscheduleParams) (externalapi.TelegramBroadcastsUnscheduleRes, error) {
+func (h *Handlers) TelegramBroadcastsUnschedule(ctx context.Context, params externalapi.TelegramBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
 // TelegramBroadcastsCancel is authoring, as BroadcastsCancel is.
-func (h *Handlers) TelegramBroadcastsCancel(ctx context.Context, params externalapi.TelegramBroadcastsCancelParams) (externalapi.TelegramBroadcastsCancelRes, error) {
+func (h *Handlers) TelegramBroadcastsCancel(ctx context.Context, params externalapi.TelegramBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
 // BroadcastsReview reads what scheduling or sending the Broadcast would approve (ADR 0132): its
 // authors since it was last scheduled or sent, its Segment's last author and the hosts its message
 // reaches. An authoring read, never send-class.
-func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (externalapi.BroadcastsReviewRes, error) {
+func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
 	r, err := h.Broadcasts.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID))
 	if err != nil {
 		return nil, err
@@ -363,7 +357,7 @@ func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.Broa
 	return &res, nil
 }
 
-func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (externalapi.BroadcastsReportRes, error) {
+func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (*externalapi.BroadcastReport, error) {
 	id := resources.EntityKey(params.BroadcastID)
 	r, err := h.BroadcastViews.Report(ctx, auth.TokenScoped(ctx), id)
 	if err != nil {

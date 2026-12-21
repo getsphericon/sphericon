@@ -14,7 +14,7 @@ import (
 // the module /site shares. Reading needs captured_messages:read, deleting captured_messages:write.
 
 // CapturedMessagesList returns the Workspace's Captured messages, newest first, without content.
-func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (externalapi.CapturedMessagesListRes, error) {
+func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.CapturedMessagesListParams) (*externalapi.CapturedMessagePage, error) {
 	page, err := h.CapturedMessages.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
 	if err != nil {
 		return nil, err
@@ -23,7 +23,7 @@ func (h *Handlers) CapturedMessagesList(ctx context.Context, params externalapi.
 }
 
 // CapturedMessagesGet returns one Captured message in full.
-func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.CapturedMessagesGetParams) (externalapi.CapturedMessagesGetRes, error) {
+func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.CapturedMessagesGetParams) (*externalapi.CapturedMessageResource, error) {
 	row, err := h.CapturedMessages.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CapturedMessageID))
 	if err != nil {
 		return nil, err
@@ -33,19 +33,16 @@ func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.C
 }
 
 // CapturedMessagesDelete deletes one Captured message.
-func (h *Handlers) CapturedMessagesDelete(ctx context.Context, params externalapi.CapturedMessagesDeleteParams) (externalapi.CapturedMessagesDeleteRes, error) {
+func (h *Handlers) CapturedMessagesDelete(ctx context.Context, params externalapi.CapturedMessagesDeleteParams) error {
 	err := h.CapturedMessages.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CapturedMessageID))
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return &externalapi.CapturedMessagesDeleteNoContent{}, nil
+	return nil
 }
 
 // CapturedMessagesDeleteAll deletes every Captured message of the Workspace: a DELETE of the
 // collection.
-func (h *Handlers) CapturedMessagesDeleteAll(ctx context.Context) (externalapi.CapturedMessagesDeleteAllRes, error) {
-	if err := h.CapturedMessages.DeleteAll(ctx, auth.TokenScoped(ctx)); err != nil {
-		return nil, err
-	}
-	return &externalapi.CapturedMessagesDeleteAllNoContent{}, nil
+func (h *Handlers) CapturedMessagesDeleteAll(ctx context.Context) error {
+	return h.CapturedMessages.DeleteAll(ctx, auth.TokenScoped(ctx))
 }

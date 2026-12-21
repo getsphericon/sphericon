@@ -10,7 +10,7 @@ import (
 
 // WorkspaceGet is the Workspace the token acts in, with the Send cap the send path enforces on it
 // (ADR 0067) and its sends over the last 24 hours; the Send cap is null when none applies.
-func (h *Handlers) WorkspaceGet(ctx context.Context) (externalapi.WorkspaceGetRes, error) {
+func (h *Handlers) WorkspaceGet(ctx context.Context) (*externalapi.WorkspaceResourceHeaders, error) {
 	sum, err := h.WorkspaceView.Of(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
@@ -21,7 +21,7 @@ func (h *Handlers) WorkspaceGet(ctx context.Context) (externalapi.WorkspaceGetRe
 
 // WorkspaceSendingRules reads the sending rules of the Workspace the token acts in (ADR 0134, ADR 0137)
 // through the module that owns them; no operation of the surface changes them.
-func (h *Handlers) WorkspaceSendingRules(ctx context.Context) (externalapi.WorkspaceSendingRulesRes, error) {
+func (h *Handlers) WorkspaceSendingRules(ctx context.Context) (*externalapi.SendingRules, error) {
 	rules, err := h.SendingRules.Rules(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err
@@ -32,7 +32,7 @@ func (h *Handlers) WorkspaceSendingRules(ctx context.Context) (externalapi.Works
 
 // WorkspaceControlGroupReport reads the Control group report of the Workspace the token acts in
 // (ADR 0163).
-func (h *Handlers) WorkspaceControlGroupReport(ctx context.Context) (externalapi.WorkspaceControlGroupReportRes, error) {
+func (h *Handlers) WorkspaceControlGroupReport(ctx context.Context) (*externalapi.ControlGroupReport, error) {
 	periods, err := h.Revenues.ControlGroupReport(ctx, auth.TokenScoped(ctx))
 	if err != nil {
 		return nil, err

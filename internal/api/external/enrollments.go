@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) EnrollmentsList(ctx context.Context, params externalapi.EnrollmentsListParams) (externalapi.EnrollmentsListRes, error) {
+func (h *Handlers) EnrollmentsList(ctx context.Context, params externalapi.EnrollmentsListParams) (*externalapi.EnrollmentPage, error) {
 	page, err := h.Automations.Enrollments(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.EnrollmentsFilter(params))
 	if err != nil {
 		return nil, err
@@ -18,7 +18,7 @@ func (h *Handlers) EnrollmentsList(ctx context.Context, params externalapi.Enrol
 	return mapper.EnrollmentPage(page), nil
 }
 
-func (h *Handlers) EnrollmentsGet(ctx context.Context, params externalapi.EnrollmentsGetParams) (externalapi.EnrollmentsGetRes, error) {
+func (h *Handlers) EnrollmentsGet(ctx context.Context, params externalapi.EnrollmentsGetParams) (*externalapi.EnrollmentResource, error) {
 	r, err := h.Automations.Enrollment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EnrollmentID))
 	if err != nil {
 		return nil, err
@@ -27,7 +27,7 @@ func (h *Handlers) EnrollmentsGet(ctx context.Context, params externalapi.Enroll
 	return &res, nil
 }
 
-func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.SkippedEntriesListParams) (externalapi.SkippedEntriesListRes, error) {
+func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.SkippedEntriesListParams) (*externalapi.SkippedEntryPage, error) {
 	page, err := h.Automations.SkippedEntries(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.SkippedEntriesFilter(params))
 	if err != nil {
 		return nil, err
@@ -35,7 +35,7 @@ func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.Sk
 	return mapper.SkippedEntryPage(page), nil
 }
 
-func (h *Handlers) AutomationPathPreviewsPreview(ctx context.Context, req *externalapi.PathPreviewInput, params externalapi.AutomationPathPreviewsPreviewParams) (externalapi.AutomationPathPreviewsPreviewRes, error) {
+func (h *Handlers) AutomationPathPreviewsPreview(ctx context.Context, req *externalapi.PathPreviewInput, params externalapi.AutomationPathPreviewsPreviewParams) (*externalapi.PathPreviewResult, error) {
 	result, err := h.Automations.PathPreview(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationID), resources.PreviewAutomation(inputs, req))
 	if err != nil {
 		return nil, err
@@ -43,7 +43,7 @@ func (h *Handlers) AutomationPathPreviewsPreview(ctx context.Context, req *exter
 	return new(mapper.PathPreviewToResource(result)), nil
 }
 
-func (h *Handlers) EnrollmentsTimeline(ctx context.Context, params externalapi.EnrollmentsTimelineParams) (externalapi.EnrollmentsTimelineRes, error) {
+func (h *Handlers) EnrollmentsTimeline(ctx context.Context, params externalapi.EnrollmentsTimelineParams) (*externalapi.EnrollmentTimeline, error) {
 	r, err := h.Automations.Enrollment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.EnrollmentID))
 	if err != nil {
 		return nil, err

@@ -12,7 +12,7 @@ import (
 // module's (SendTransactional); this handler only unpacks the request, calls it and renders its
 // result as the HTTP contract; a request the module refuses is its error. The optional
 // Idempotency-Key is kept before the handler runs (Idempotency, ADR 0222): a repeat never reaches it.
-func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (externalapi.EmailsSendRes, error) {
+func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransactionalEmailInput, _ externalapi.EmailsSendParams) (*externalapi.MessageResource, error) {
 	in := inputs.TransactionalRequest(req)
 	msg, err := h.Outbound.SendTransactional(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
@@ -24,7 +24,7 @@ func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransact
 
 // MessagesGet reads a Message with the status its delivery has reached; a Message of another
 // Workspace is not found.
-func (h *Handlers) MessagesGet(ctx context.Context, params externalapi.MessagesGetParams) (externalapi.MessagesGetRes, error) {
+func (h *Handlers) MessagesGet(ctx context.Context, params externalapi.MessagesGetParams) (*externalapi.MessageResource, error) {
 	msg, err := h.Outbound.Message(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.MessageID))
 	if err != nil {
 		return nil, err

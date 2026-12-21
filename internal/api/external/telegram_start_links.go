@@ -11,7 +11,7 @@ import (
 )
 
 // TelegramStartLinksIssue issues the Contact's start link on the named bot or the default one.
-func (h *Handlers) TelegramStartLinksIssue(ctx context.Context, req *externalapi.IssueTelegramStartLinkInput, params externalapi.TelegramStartLinksIssueParams) (externalapi.TelegramStartLinksIssueRes, error) {
+func (h *Handlers) TelegramStartLinksIssue(ctx context.Context, req *externalapi.IssueTelegramStartLinkInput, params externalapi.TelegramStartLinksIssueParams) (*externalapi.TelegramStartLinkResource, error) {
 	link, err := h.StartLinks.IssueStartLink(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactID), convert.KeyPtr[externalapi.EntityID](req.IntegrationID))
 	if err != nil {
 		return nil, err

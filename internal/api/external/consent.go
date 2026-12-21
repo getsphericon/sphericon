@@ -18,7 +18,7 @@ import (
 // are deliberately absent: a human (or the contact via link or START) does them. The one exception
 // is UnsubscribeLiftsCreate: the customer's server lifts an email opt-out an API token recorded (ADR 0270).
 
-func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.CreateSuppressionInput, _ externalapi.SuppressionsCreateParams) (externalapi.SuppressionsCreateRes, error) {
+func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.CreateSuppressionInput, _ externalapi.SuppressionsCreateParams) (*externalapi.SuppressionResourceHeaders, error) {
 	s := auth.TokenScoped(ctx)
 
 	row, err := h.Suppressions.AddManual(ctx, s, inputs.SuppressionChannel(req.Channel.Value), req.Destination)
@@ -30,7 +30,7 @@ func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.Crea
 }
 
 // SuppressionsList lists the Suppressions that stand, a page at a time.
-func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.SuppressionsListParams) (externalapi.SuppressionsListRes, error) {
+func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.SuppressionsListParams) (*externalapi.SuppressionPage, error) {
 	// The module's one list of Suppressions, newest first, the one /site reads; the standing ones, no search.
 	page, err := h.Suppressions.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), suppressions.ListFilter{})
 	if err != nil {
@@ -40,7 +40,7 @@ func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.Supp
 }
 
 // SuppressionsGet reads a Suppression that stands by its id.
-func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.SuppressionsGetParams) (externalapi.SuppressionsGetRes, error) {
+func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.SuppressionsGetParams) (*externalapi.SuppressionResource, error) {
 	row, err := h.Suppressions.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SuppressionID))
 	if err != nil {
 		return nil, err
@@ -49,7 +49,7 @@ func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.Suppr
 	return &res, nil
 }
 
-func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribesCreateParams) (externalapi.UnsubscribesCreateRes, error) {
+func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribesCreateParams) (*externalapi.UnsubscribeResourceHeaders, error) {
 	in, err := inputs.OptOut(req)
 	if err != nil {
 		return nil, err
@@ -75,7 +75,7 @@ func optOutVia(token *auth.TokenAuth) string {
 }
 
 // UnsubscribesList lists the Unsubscribes of the Workspace, a page at a time.
-func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.UnsubscribesListParams) (externalapi.UnsubscribesListRes, error) {
+func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.UnsubscribesListParams) (*externalapi.UnsubscribePage, error) {
 	page, err := h.Unsubscribes.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
@@ -84,7 +84,7 @@ func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.Unsu
 }
 
 // UnsubscribesGet reads an Unsubscribe by its id.
-func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.UnsubscribesGetParams) (externalapi.UnsubscribesGetRes, error) {
+func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.UnsubscribesGetParams) (*externalapi.UnsubscribeResource, error) {
 	row, err := h.Unsubscribes.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.UnsubscribeID))
 	if err != nil {
 		return nil, err
@@ -93,7 +93,7 @@ func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.Unsub
 	return &res, nil
 }
 
-func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.CreateConfirmationInput, _ externalapi.ConfirmationsCreateParams) (externalapi.ConfirmationsCreateRes, error) {
+func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.CreateConfirmationInput, _ externalapi.ConfirmationsCreateParams) (*externalapi.ConfirmationResourceHeaders, error) {
 	c, err := h.Confirmations.Confirm(ctx, auth.TokenScoped(ctx), inputs.Confirmation(req))
 	if err != nil {
 		return nil, err
@@ -103,7 +103,7 @@ func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.Cre
 }
 
 // ConfirmationsList lists the Confirmations of the Workspace, a page at a time.
-func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.ConfirmationsListParams) (externalapi.ConfirmationsListRes, error) {
+func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.ConfirmationsListParams) (*externalapi.ConfirmationPage, error) {
 	page, err := h.Confirmations.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
@@ -112,7 +112,7 @@ func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.Con
 }
 
 // ConfirmationsGet reads a Confirmation by its id.
-func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.ConfirmationsGetParams) (externalapi.ConfirmationsGetRes, error) {
+func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.ConfirmationsGetParams) (*externalapi.ConfirmationResource, error) {
 	row, err := h.Confirmations.Read(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConfirmationID))
 	if err != nil {
 		return nil, err
@@ -123,7 +123,7 @@ func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.Conf
 
 // DestinationLookupsCreate answers the state of a Destination by its address, which travels in the body:
 // the rows Send eligibility reads for it, whether or not a Contact holds it. It only reads.
-func (h *Handlers) DestinationLookupsCreate(ctx context.Context, req *externalapi.LookupDestinationInput) (externalapi.DestinationLookupsCreateRes, error) {
+func (h *Handlers) DestinationLookupsCreate(ctx context.Context, req *externalapi.LookupDestinationInput) (*externalapi.DestinationState, error) {
 	read, err := h.Destinations.ReadDestination(ctx, auth.TokenScoped(ctx), inputs.ConsentChannel(req.Channel.Value), req.Destination)
 	if err != nil {
 		return nil, err
@@ -133,7 +133,7 @@ func (h *Handlers) DestinationLookupsCreate(ctx context.Context, req *externalap
 }
 
 // UnsubscribeLiftsCreate lifts the email opt-out an API token recorded (ADR 0270). It is no MCP tool.
-func (h *Handlers) UnsubscribeLiftsCreate(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribeLiftsCreateParams) (externalapi.UnsubscribeLiftsCreateRes, error) {
+func (h *Handlers) UnsubscribeLiftsCreate(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribeLiftsCreateParams) (*externalapi.LiftUnsubscribeResult, error) {
 	in, err := inputs.OptOut(req)
 	if err != nil {
 		return nil, err
@@ -147,7 +147,7 @@ func (h *Handlers) UnsubscribeLiftsCreate(ctx context.Context, req *externalapi.
 
 // PreferenceLinksCreate makes the link to the Preference page of an email address, which only
 // narrows (ADR 0278). It is no MCP tool and records nothing.
-func (h *Handlers) PreferenceLinksCreate(ctx context.Context, req *externalapi.CreatePreferenceLinkInput, _ externalapi.PreferenceLinksCreateParams) (externalapi.PreferenceLinksCreateRes, error) {
+func (h *Handlers) PreferenceLinksCreate(ctx context.Context, req *externalapi.CreatePreferenceLinkInput, _ externalapi.PreferenceLinksCreateParams) (*externalapi.PreferenceLinkResource, error) {
 	link, err := h.Outbound.NarrowingLink(ctx, auth.TokenScoped(ctx), req.Email)
 	if err != nil {
 		return nil, err

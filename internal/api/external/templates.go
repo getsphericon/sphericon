@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.TemplatesListParams) (externalapi.TemplatesListRes, error) {
+func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.TemplatesListParams) (*externalapi.TemplatePage, error) {
 	page, err := h.Templates.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), inputs.TemplatesListFilter(params))
 	if err != nil {
 		return nil, err
@@ -18,7 +18,7 @@ func (h *Handlers) TemplatesList(ctx context.Context, params externalapi.Templat
 	return mapper.TemplatePage(page), nil
 }
 
-func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateTemplateInput, _ externalapi.TemplatesCreateParams) (externalapi.TemplatesCreateRes, error) {
+func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateTemplateInput, _ externalapi.TemplatesCreateParams) (*externalapi.TemplateResourceHeaders, error) {
 	scoped := auth.TokenScoped(ctx)
 	tpl, err := h.Templates.Create(ctx, scoped, inputs.TemplateCreate(req))
 	if err != nil {
@@ -28,7 +28,7 @@ func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateT
 	return &created, nil
 }
 
-func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.TemplatesGetParams) (externalapi.TemplatesGetRes, error) {
+func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.TemplatesGetParams) (*externalapi.TemplatesGetOKHeaders, error) {
 	id := resources.EntityKey(params.TemplateID)
 
 	scoped := auth.TokenScoped(ctx)
@@ -40,7 +40,7 @@ func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.Template
 	return &etagged, nil
 }
 
-func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateTemplateInput, params externalapi.TemplatesUpdateParams) (externalapi.TemplatesUpdateRes, error) {
+func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateTemplateInput, params externalapi.TemplatesUpdateParams) (*externalapi.TemplatesGetOKHeaders, error) {
 	id := resources.EntityKey(params.TemplateID)
 
 	scoped := auth.TokenScoped(ctx)
@@ -56,13 +56,13 @@ func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateT
 	return &etagged, nil
 }
 
-func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) (externalapi.TemplatesDeleteRes, error) {
+func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) error {
 	id := resources.EntityKey(params.TemplateID)
 
 	scoped := auth.TokenScoped(ctx)
 	err := h.Templates.Delete(ctx, scoped, id)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return &externalapi.TemplatesDeleteNoContent{}, nil
+	return nil
 }
