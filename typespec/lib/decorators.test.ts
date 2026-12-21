@@ -145,7 +145,9 @@ await test('@derivedErrors derives 429 from the rate-limit headers and 412 and 4
   ])
   // Not limited, no If-Match: nothing derived.
   assert.deepEqual(statuses('/ping', 'post'), ['204', 'default'])
-  const limited = record.document.paths['/contacts']?.get?.responses?.['429']
+  const limited = Object.entries(record.document.paths['/contacts']?.get?.responses ?? {}).find(
+    ([status]) => status === '429',
+  )?.[1]
   assert.ok(limited && !('$ref' in limited))
   assert.deepEqual(
     ['Retry-After', 'RateLimit', 'RateLimit-Policy'].filter(
