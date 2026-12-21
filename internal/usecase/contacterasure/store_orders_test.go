@@ -3,7 +3,6 @@ package contacterasure_test
 import (
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
@@ -75,7 +74,7 @@ func TestAnErasureRemovesTheCustomerFromTheContactsUnsettledStoreOrders(t *testi
 func TestAPrivacyRequestOfAnAddressNoContactHoldsRemovesItFromItsUnsettledStoreOrders(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Email: lo.ToPtr(addressOnlyCustomer)})
+	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Email: new(addressOnlyCustomer)})
 
 	require.NoError(t, err)
 	delivery, kept := storeDelivery(t, env, fixtures.StoreOrderEventAddressOnlyWaitingID)

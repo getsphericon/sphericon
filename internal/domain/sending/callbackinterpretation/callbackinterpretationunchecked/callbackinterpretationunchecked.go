@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ordercustomer"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -43,7 +42,7 @@ func (m *Module) EraseCustomer(ctx context.Context, s *ent.Scoped, address email
 		update := s.StoreOrderEvent().Update().
 			Where(storeorderevent.ID(delivery.ID), unsettled).
 			ClearCustomerEmailHash()
-		if body, ok := ordercustomer.Forget(delivery.NormalizedOrder); ok {
+		if body, ok := callbackinterpretation.ForgetCustomer(delivery.NormalizedOrder); ok {
 			update.SetNormalizedOrder(body)
 		} else {
 			// Processed, an empty order is refused as invalid: it has no time it occurred at.
