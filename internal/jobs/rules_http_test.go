@@ -47,7 +47,7 @@ func ruleEnroller(env *testhelper.TestEnv) rules.Enroller {
 }
 
 func ruleOptOuter(env *testhelper.TestEnv) rules.OptOuter {
-	return jobs.RuleOptOuter(testhelper.Module[*unsubscriberecording.UseCase](env))
+	return jobs.RuleOptOuter(testhelper.Module[*unsubscriberecording.Hand](env))
 }
 
 // httpRuleHarness works the pending call of a fixture Firing of RuleQuahogHook, whose Actions

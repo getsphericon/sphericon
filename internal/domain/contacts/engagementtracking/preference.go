@@ -2,7 +2,6 @@ package engagementtracking
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -29,16 +28,12 @@ func (m *Module) GrantFromPreference(ctx context.Context, s *ent.Scoped, target 
 }
 
 func (m *Module) withPreferenceWorkspace(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, record func(*ent.Scoped) error) error {
-	if target.WorkspaceID != s.WorkspaceID() {
-		return destinationproof.ErrPreferenceLinkInvalid
+	if err := target.RequireWorkspace(s.WorkspaceID()); err != nil {
+		return err
 	}
 	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
-		erased, err := workspaces.NewErasures().Erased(ctx, sc)
-		if ent.IsNotFound(err) || erased {
-			return destinationproof.ErrPreferenceLinkInvalid
-		}
-		if err != nil {
-			return fmt.Errorf("read the preference link's workspace: %w", err)
+		if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, sc); err != nil {
+			return err
 		}
 		return record(sc)
 	})

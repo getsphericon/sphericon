@@ -12,10 +12,10 @@ import (
 
 // verifyPreference reads the authenticated Destination of a link and proves possession if its
 // message was sent there recently (outboundmessages.PreferenceProof).
-func (u *UseCase) verifyPreference(ctx context.Context, scope *ent.Scoped, link messagetoken.UnsubLink) (linktarget.Unsubscribe, destinationproof.Proof, error) {
+func (u *PreferencePage) verifyPreference(ctx context.Context, scope *ent.Scoped, link messagetoken.UnsubLink) (linktarget.Unsubscribe, destinationproof.Proof, error) {
 	target := link.Target()
-	if target.WorkspaceID != scope.WorkspaceID() {
-		return linktarget.Unsubscribe{}, destinationproof.Proof{}, destinationproof.ErrPreferenceLinkInvalid
+	if err := target.RequireWorkspace(scope.WorkspaceID()); err != nil {
+		return linktarget.Unsubscribe{}, destinationproof.Proof{}, err
 	}
 	destination, err := unsubscribes.Destination(target.Channel, target.Destination)
 	if err != nil {

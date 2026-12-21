@@ -38,7 +38,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 
 	errs := env.QueueBehind(t, release,
 		testhelper.Writer{Name: "second click", Run: func() error {
-			return testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, scope, linktarget.Unsubscribe{
+			return testhelper.Module[*unsubscriberecording.Link](env).RecordLink(ctx, scope, linktarget.Unsubscribe{
 				WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Channel: channels.Email,
 				Destination: dest, Source: sendingsource.Everything(),
 			})

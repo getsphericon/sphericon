@@ -20,6 +20,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -71,17 +72,18 @@ type Budget interface {
 
 // Module decides Confirmation requests and sends their emails.
 type Module struct {
-	bus         *events.Bus
-	budget      Budget
-	out         *outboundmessages.Module
-	eligibility *eligibility.Module
-	now         func() time.Time
+	bus           *events.Bus
+	budget        Budget
+	out           *outboundmessages.Module
+	eligibility   *eligibility.Module
+	confirmations *confirmations.Module
+	now           func() time.Time
 }
 
 // New builds the module over the bus its requests queue their jobs through, the budget that limits
-// them, the Outbound send their emails go through and the Instance clock.
-func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, budget: budget, out: out, eligibility: eligibility.New(), now: now}
+// them, Outbound send, Confirmation recording and the Instance clock.
+func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, records *confirmations.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, budget: budget, out: out, eligibility: eligibility.New(), confirmations: records, now: now}
 }
 
 // AskByWorkspace is a Confirmation request a Member, the API or MCP makes for the Contact

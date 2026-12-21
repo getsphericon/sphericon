@@ -116,7 +116,7 @@ type Deps struct {
 	Callbacks *callbackinterpretation.Module
 	Rules     *rules.Module
 	// Unsubscribes records the opt-out of a Rule's Record opt-out Action (ADR 0277).
-	Unsubscribes *unsubscriberecording.UseCase
+	Unsubscribes *unsubscriberecording.Hand
 	Users        *users.Module
 	// UnverifiedPrune deletes the Unverified Users past their retention (ADR 0030).
 	UnverifiedPrune *unverifieduserprune.UseCase

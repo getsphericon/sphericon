@@ -39,7 +39,7 @@ func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 		Channel: channels.Email, Source: sendingsource.Everything(), Destination: "erased-7001@acme.test",
 		WorkspaceID: fixtures.AcmeID, ContactID: erasedContactID,
 	}
-	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
+	require.NoError(t, testhelper.Module[*unsubscriberecording.Link](env).RecordLink(ctx, s, target))
 
 	optOut := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(target.Source)).OnlyX(ctx)
 	assert.Nil(t, optOut.ContactID)
@@ -59,7 +59,7 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 			at := time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC)
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 			s := env.DB.Scoped(fixtures.InitechID)
-			u := testhelper.Module[*unsubscriberecording.UseCase](env)
+			u := testhelper.Module[*unsubscriberecording.Link](env)
 			target := linktarget.Unsubscribe{
 				Channel: channels.Email, Source: sendingsource.Everything(),
 				Destination: fixtures.ContactErasableEmail, WorkspaceID: fixtures.InitechID,
@@ -104,7 +104,7 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 			return failure
 		},
 	})
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
 	scope := env.DB.Scoped(fixtures.AcmeID)
 	err := u.RecordLink(t.Context(), scope, linktarget.Unsubscribe{Channel: channels.SMS, Source: sendingsource.Everything(), WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactTexterPhone})
 	require.ErrorIs(t, err, failure)
@@ -143,7 +143,7 @@ func TestALinkOfABroadcastUnderATopicLeavesTheTopicAndTheBroadcastReportCountsIt
 
 	heldBefore, err := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(sendingsource.Broadcasts())).Exist(ctx)
 	require.NoError(t, err)
-	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
+	require.NoError(t, testhelper.Module[*unsubscriberecording.Link](env).RecordLink(ctx, s, target))
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 
 	left, err := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(sendingsource.Topic(topic.ID))).Exist(ctx)
@@ -168,7 +168,7 @@ func TestALinkOfAnAutomationMessageUnderATopicStillNamesTheAutomationOnTheEvent(
 		OutboundMessageID: fixtures.OutboundMessageAutomationTrackedID,
 	}
 
-	require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(ctx, s, target))
+	require.NoError(t, testhelper.Module[*unsubscriberecording.Link](env).RecordLink(ctx, s, target))
 
 	env.QueuedOne(t, systemevent.EmailUnsubscribed, map[string]any{
 		"sendingSource": string(sendingsource.KindTopic), "topicId": fixtures.TopicPromotionsID,
@@ -184,7 +184,7 @@ func TestLinkRefusesInvalidDestination(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			u := testhelper.Module[*unsubscriberecording.UseCase](env)
+			u := testhelper.Module[*unsubscriberecording.Link](env)
 			target.Source, target.WorkspaceID = sendingsource.Everything(), fixtures.AcmeID
 			err := u.RecordLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), target)
 			require.ErrorIs(t, err, unsubscribes.ErrDestinationInvalid)
@@ -194,7 +194,7 @@ func TestLinkRefusesInvalidDestination(t *testing.T) {
 
 func TestLinkAnswersInvalidEmailDestinationAsAFault(t *testing.T) {
 	env := testhelper.Setup(t)
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
 	err := u.RecordLink(t.Context(), env.DB.Scoped(fixtures.AcmeID), linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Everything(), WorkspaceID: fixtures.AcmeID, Destination: "not an address",
 	})

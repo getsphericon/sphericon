@@ -147,7 +147,21 @@ func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandSto
 	if !AcceptsHand(channels.Email, in.Source, in.Via) {
 		return nil, fmt.Errorf("channelstop: an email opt-out by another route is of everything, broadcasts or a topic, not %q", in.Source.String())
 	}
-	err = m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped, _ events.Publisher) error {
+	if err := m.recordEmailHand(ctx, s, in); err != nil {
+		return nil, err
+	}
+	return m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest.String(), Source: in.Source})
+}
+
+// RecordCheckedEmailByHand records an email stop after its caller validates the Destination
+// and source, including Automation sources. The Ingest transaction ignores an erasing Workspace.
+func (m *Module) RecordCheckedEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop) error {
+	in.At = m.now()
+	return m.recordEmailHand(ctx, s, in)
+}
+
+func (m *Module) recordEmailHand(ctx context.Context, s *ent.Scoped, in HandStop) error {
+	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped, _ events.Publisher) error {
 		erased, err := workspaces.NewErasures().Erased(ctx, ts)
 		if err != nil || erased {
 			return err
@@ -158,8 +172,4 @@ func (m *Module) EmailUnsubscribe(ctx context.Context, s *ent.Scoped, in HandSto
 		}
 		return m.PublishEmailStop(ctx, ts, stopped)
 	})
-	if err != nil {
-		return nil, err
-	}
-	return m.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest.String(), Source: in.Source})
 }
