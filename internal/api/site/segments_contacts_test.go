@@ -62,7 +62,7 @@ func TestSiteSegmentContactsListPagesByNumber(t *testing.T) {
 
 	assert.Equal(t, []siteapi.SiteContactResource{secondContact}, second.Items)
 	assert.Equal(t, all.TotalItems, second.TotalItems)
-	assert.EqualValues(t, all.TotalItems, second.TotalPages)
+	assert.Equal(t, all.TotalItems, second.TotalPages, "a page of one makes a page of each Contact")
 
 	params.Page = siteapi.NewOptInt32(1000)
 	past, err := c.SiteSegmentContactsList(t.Context(), params)
