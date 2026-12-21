@@ -234,8 +234,9 @@ a live Event older than the live window is refused as history.
 _Avoid_: Event submission, track call
 
 **Data source**:
-A website, application or service supplying customer data to a Workspace. An **Event source** is
-one kind of Data source. A store can supply both historical records and live Business events.
+A way for customer data to enter a Workspace, such as the HTTP API, website tracking, a form,
+a CSV import or a connected service. A store can report live **Business events** and supply
+historical records through **Data sync** using the same **Connection** for account access.
 
 **Event source**:
 The **Data source** for Events and Identify calls forwarded by one customer data platform,
@@ -1473,16 +1474,21 @@ _Avoid_: Integration (for an account)
 A Connection provisioned by the operator. The operator controls which changes a Workspace can make.
 
 **Capability**:
-A function a Provider offers, such as SMS sending or importing orders. For a Connection, the
-Workspace chooses which of the Capabilities available to the authorized account to activate.
+A function a Provider offers, such as SMS sending or managing event subscriptions. For a
+Connection, the Workspace chooses which of the Capabilities available to the authorized account
+to activate.
+
+**Import stream**:
+A set of records a **Data source** offers for **Data sync**. A store can offer customers and
+orders as separate streams.
 
 **Data sync**:
 An import of external records into a Workspace that can continue from saved progress and reconcile
 later changes. A historical import is a Backfill by default.
 
 **Business event**:
-An occurrence reported directly by a connected service, such as a store receiving an order.
-It can produce an Event independently of a Data sync.
+An occurrence reported directly by a service, such as a store receiving an order or a support
+desk closing a ticket. It can identify a Contact and record an Event independently of a **Data sync**.
 
 **Sending integration** (Integration in the sending context):
 One configured route through a Connection for exactly one Channel, or a built-in Test inbox.
