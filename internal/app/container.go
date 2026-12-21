@@ -1415,10 +1415,18 @@ var usecasePackage = do.Package(
 		return unverifieduserprune.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*contacterasure.UseCase](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {
-		return contacterasure.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*broadcasts.Module](i),
-			do.MustInvoke[*contacts.Module](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*bindings.Chats](i),
-			do.MustInvoke[*engagementtracking.Module](i), do.MustInvoke[*outboundmessages.Module](i),
-			do.MustInvoke[*orders.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
+		return contacterasure.New(do.MustInvoke[*events.Bus](i), contacterasure.ErasureOwners{
+			Broadcasts:         do.MustInvoke[*broadcasts.Module](i),
+			Contacts:           do.MustInvoke[*contacts.Module](i),
+			Unsubscribes:       do.MustInvoke[*unsubscribes.Module](i),
+			Chats:              do.MustInvoke[*bindings.Chats](i),
+			EngagementTracking: do.MustInvoke[*engagementtracking.Module](i),
+			OutboundMessages:   do.MustInvoke[*outboundmessages.Module](i),
+			Orders:             do.MustInvoke[*orders.Module](i),
+			Automations:        do.MustInvoke[*automations.Module](i),
+			Segments:           do.MustInvoke[*segments.Module](i),
+			Topics:             do.MustInvoke[*topics.Module](i),
+		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {
 		return senderattention.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*providerlimit.Module](i)), nil

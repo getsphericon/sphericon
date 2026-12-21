@@ -378,10 +378,6 @@ linters:
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/usecase/contacterasure/[^/]+\.go$ # Convert under #3483.
-        linters:
-          - revive
-        text: '^argument-limit:'
       - path: ^internal/usecase/needsattentionreport/[^/]+\.go$ # Convert under #3483.
         linters:
           - revive

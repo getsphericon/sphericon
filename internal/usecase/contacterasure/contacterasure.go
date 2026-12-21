@@ -237,6 +237,20 @@ type UseCase struct {
 	reachBack *reachbackunchecked.Module
 }
 
+// ErasureOwners are the modules whose records Contact erasure reads, preserves, or removes.
+type ErasureOwners struct {
+	Broadcasts         *broadcasts.Module
+	Contacts           *contacts.Module
+	Unsubscribes       *unsubscribes.Module
+	Chats              *bindings.Chats
+	EngagementTracking *engagementtracking.Module
+	OutboundMessages   *outboundmessages.Module
+	Orders             *orders.Module
+	Automations        *automations.Module
+	Segments           *segments.Module
+	Topics             *topics.Module
+}
+
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
 // the Broadcasts whose pending work it cancels, the contacts module whose unchecked removal of the
 // Contact row it builds, the opt-outs whose standing stops it keeps, the chats whose Bindings
@@ -244,15 +258,15 @@ type UseCase struct {
 // Outbound messages, Automations and Orders a refusal's reach-back deletes from, which it builds
 // (reachbackunchecked) on the clock its withdrawal records its moment by. The Automations and the
 // Topics name what an opt-out is of.
-func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module, unsubs *unsubscribes.Module, chats *bindings.Chats, tracking *engagementtracking.Module, messages *outboundmessages.Module, credits *orders.Module, automationsModule *automations.Module, segmentCatalogue *segments.Module, topicsModule *topics.Module, now func() time.Time) *UseCase {
+func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 	return &UseCase{
-		bus: bus, segments: segmentCatalogue, broadcasts: broadcastsunchecked.New(catalogue, bus), unsubs: unsubs,
-		automations: automationsunchecked.New(bus), automationsRead: automationsModule, topicsRead: topicsModule, rules: rulesunchecked.New(bus), notifies: notifiesunchecked.New(bus),
+		bus: bus, segments: owners.Segments, broadcasts: broadcastsunchecked.New(owners.Broadcasts, bus), unsubs: owners.Unsubscribes,
+		automations: automationsunchecked.New(bus), automationsRead: owners.Automations, topicsRead: owners.Topics, rules: rulesunchecked.New(bus), notifies: notifiesunchecked.New(bus),
 		locks:         contactlock.New(),
-		contacts:      contactsunchecked.New(people),
+		contacts:      contactsunchecked.New(owners.Contacts),
 		visitors:      visitorsunchecked.New(),
 		stamps:        consentstampsunchecked.New(),
-		outbound:      outboundmessagesunchecked.New(messages, now),
+		outbound:      outboundmessagesunchecked.New(owners.OutboundMessages, now),
 		counts:        frequencycapunchecked.New(),
 		captured:      capturedmessagesunchecked.New(),
 		optOuts:       unsubscribesunchecked.New(),
@@ -260,10 +274,10 @@ func New(bus *events.Bus, catalogue *broadcasts.Module, people *contacts.Module,
 		confirmations: confirmationsunchecked.New(),
 		deliveries:    callbackinterpretationunchecked.New(),
 		events:        eventsunchecked.New(bus.Registry()),
-		chats:         chats,
-		tracking:      tracking,
+		chats:         owners.Chats,
+		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),
-		reachBack:     reachbackunchecked.New(bus.Registry(), messages, automationsModule, credits, now),
+		reachBack:     reachbackunchecked.New(bus.Registry(), owners.OutboundMessages, owners.Automations, owners.Orders, now),
 	}
 }
 
