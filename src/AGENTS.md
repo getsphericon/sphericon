@@ -1,9 +1,8 @@
 # Working in src/
 
-- Use the generated fetch client and React Query operations. The Site Topics tag uses Orval in
-  `src/generated/site-orval/`. Other Site tags use Hey API in `src/generated/site/`. The tag list in
-  `orval-tags.ts` controls both generators during the migration. The
-  [Topics reference](../docs/agents/topics-reference.md) shows how to exercise both clients.
+- Use Orval's generated Fetch calls, query options, keys, mutation hooks, Zod schemas and MSW
+  handlers in `src/generated/{site,staff,staffee}-orval/`. The
+  [Topics reference](../docs/agents/topics-reference.md) maps each behavior to its tests.
 - The architecture of the console (routes and search params, layers, forms, data loading and the
   query cache, lists, the per-Channel Broadcast pages) is
   [docs/architecture/frontend.md](../docs/architecture/frontend.md): read it before you add a

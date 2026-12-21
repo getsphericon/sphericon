@@ -255,8 +255,8 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   refused as a whole changes only through its rows, and would otherwise never be sent again). The
   write is made by the form's async submit validator, never by `onSubmit` (ADR 0228):
   `onSubmitAsync: async ({ value, formApi }): Promise<Refused> => refusedBy(formApi, save(value))`,
-  where `save` is the mutation's `mutateAsync`. The page's `useResourceMutation` still gets the form
-  as its `form`, which only decides the toast.
+  where `save` is the mutation's `mutateAsync`. The form shows field and form-wide errors.
+  Actions outside forms use one error notification.
 - **The browser checks nothing.** `SaveForm` is `noValidate`: an input's `required` or
   `type="email"` stays for a screen reader and the keyboard a phone shows, and the form's schema
   decides. A blank value that would cost an attempt (a password, a second-factor code) is refused
@@ -264,7 +264,7 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   checks a value itself only when the server reads it after a step it cannot undo (a Passkey's
   name, read once the authenticator has made the key), with that reason next to the check.
 - **An email address's syntax is the server's.** The generated schema of an `EmailAddress` is zod's
-  loose `unicodeEmail` (`openapi-ts.config.ts`): it catches a typo such as a missing `@` and takes an
+  loose `unicodeEmail` (`orval.config.ts`): it catches a typo such as a missing `@` and takes an
   internationalized domain. The server's rule (ADR 0244) refuses the rest under the field.
 - **Every write of a form is its submit.** A form with more than one (a Broadcast's Save, the review
   of its Send and the Send itself) names the action in the submit's meta, `submit(form, { action })`

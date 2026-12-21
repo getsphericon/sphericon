@@ -87,6 +87,8 @@ export const AuditAction = {
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
   connectionorder_event_retry: 'connection.order_event_retry',
+  connectionorder_event_discard: 'connection.order_event_discard',
+  connectionorder_event_acknowledge: 'connection.order_event_acknowledge',
   connectionauthorization_update: 'connection.authorization_update',
   membershipupdate: 'membership.update',
   membershipdeactivate: 'membership.deactivate',
@@ -283,6 +285,7 @@ export type CountryCode = string;
 
 /**
  * @maxLength 320
+ * @pattern ^[^\s@"]{1,64}@[^\s@]{1,255}$
  */
 export type EmailAddress = string;
 

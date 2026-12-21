@@ -86,8 +86,7 @@ before the mutation's own `onSuccess` or `onError`, so a refusal needs no reread
 next attempt is made on what is stored), and a read stays fresh for 30 seconds otherwise, guards
 included. A mutation never lists keys to invalidate and sets no cache by hand; one that stores
 nothing (a dry run, a preview, an export, a read a click makes before a move, such as a review
-before its confirmation) sets `meta: { invalidates: false }` (`invalidate: false` in
-`useResourceMutation`).
+before its confirmation) sets `meta: { invalidates: false }`.
 
 ## Lists
 
@@ -98,7 +97,8 @@ fits neither (a list that needs another way to page, filter or order) changes th
 not the console.
 
 A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
-`preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`. The Topics route normalizes its search once through
+preloads the same generated query that the page hands to `PagedTable`. List parameter helpers in
+`src/utils/listParams.ts` omit defaults consistently. The Topics route normalizes its search through
 `topicListParams`. The loader and table use these parameters with the same generated query
 options. A
 new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty

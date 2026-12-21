@@ -28,6 +28,7 @@ export type CountryCode = string;
 
 /**
  * @maxLength 320
+ * @pattern ^[^\s@"]{1,64}@[^\s@]{1,255}$
  */
 export type EmailAddress = string;
 

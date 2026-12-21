@@ -36,15 +36,15 @@ import type {
 } from '../models.ts';
 
 
-export const getStaffActivationConfirmationCreateResponseMock = (overrideResponse: Partial<Extract<StaffResource, object>> = {}): StaffResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.internet.email(), ...overrideResponse})
+export const getStaffActivationConfirmationCreateResponseMock = (overrideResponse: Partial<Extract<StaffResource, object>> = {}): StaffResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), ...overrideResponse})
 
-export const getStaffActivationLookupCreateResponseMock = (overrideResponse: Partial<Extract<StaffInvitationRecipient, object>> = {}): StaffInvitationRecipient => ({email: faker.internet.email(), ...overrideResponse})
+export const getStaffActivationLookupCreateResponseMock = (overrideResponse: Partial<Extract<StaffInvitationRecipient, object>> = {}): StaffInvitationRecipient => ({email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), ...overrideResponse})
 
 export const getStaffActivationCreateResponseMock = (overrideResponse: Partial<Extract<StaffActivationStartResult, object>> = {}): StaffActivationStartResult => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), enrolment: {secret: faker.string.alpha({length: {min: 10, max: 20}}), uri: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse})
 
 export const getStaffSessionCreateResponseMock = (overrideResponse: Partial<Extract<StaffLoginResult, object>> = {}): StaffLoginResult => ({outcome: faker.helpers.arrayElement(Object.values(StaffLoginOutcome)), challenge: faker.string.alpha({length: {min: 10, max: 20}}), challengeLifetimeSeconds: faker.number.int(), ...(faker.datatype.boolean() ? {enrolment: {secret: faker.string.alpha({length: {min: 10, max: 20}}), uri: faker.string.alpha({length: {min: 10, max: 20}})}} : {}), ...overrideResponse})
 
-export const getStaffSessionSecondFactorCreateResponseMock = (overrideResponse: Partial<Extract<StaffResource, object>> = {}): StaffResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.internet.email(), ...overrideResponse})
+export const getStaffSessionSecondFactorCreateResponseMock = (overrideResponse: Partial<Extract<StaffResource, object>> = {}): StaffResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), ...overrideResponse})
 
 
 export const getStaffActivationConfirmationCreateMockHandler = (overrideResponse?: StaffResource | ((info: Parameters<HttpResponseResolver<PathParams, StaffActivationConfirmInput>>[0]) => Promise<StaffResource> | StaffResource), options?: RequestHandlerOptions) => {

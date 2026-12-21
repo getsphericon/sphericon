@@ -26,7 +26,7 @@ import type {
 } from '../models.ts';
 
 
-export const getStaffMembersListResponseMock = (overrideResponse: Partial<Extract<StaffMemberList, object>> = {}): StaffMemberList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({...{...{id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.internet.email()},}, permissions: faker.helpers.arrayElements(Object.values(StaffPermission)), ...(faker.datatype.boolean() ? {disabledAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})})), ...overrideResponse})
+export const getStaffMembersListResponseMock = (overrideResponse: Partial<Extract<StaffMemberList, object>> = {}): StaffMemberList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({...{...{id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")},}, permissions: faker.helpers.arrayElements(Object.values(StaffPermission)), ...(faker.datatype.boolean() ? {disabledAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})})), ...overrideResponse})
 
 
 export const getStaffMembersListMockHandler = (overrideResponse?: StaffMemberList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffMemberList> | StaffMemberList), options?: RequestHandlerOptions) => {

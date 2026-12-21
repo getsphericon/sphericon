@@ -5,7 +5,6 @@ import { test } from 'node:test'
 
 interface Operation {
   operationId?: string
-  tags?: string[]
 }
 
 function contractOperations(surface: string) {
@@ -39,24 +38,29 @@ function expectOperations(actual: string[], operations: Operation[]) {
 
 const sdkOperation = /^[ \t]*export const (\w+) =/gm
 
-await test('the generated Site client and handlers each cover every operation once', () => {
-  const operations = contractOperations('site')
+await Promise.all(
+  ['site', 'staff', 'staffee'].map(async (surface) =>
+    test(`the generated ${surface} client and handlers each cover every operation once`, () => {
+      const operations = contractOperations(surface)
 
-  const orvalRoot = 'src/generated/site-orval'
-  const orvalFiles = readdirSync(orvalRoot, { recursive: true, encoding: 'utf8' })
-    .filter((path) => path.endsWith('.ts'))
-    .map((path) => join(orvalRoot, path))
+      const orvalRoot = `src/generated/${surface}-orval`
+      const orvalFiles = readdirSync(orvalRoot, { recursive: true, encoding: 'utf8' })
+        .filter((path) => path.endsWith('.ts'))
+        .map((path) => join(orvalRoot, path))
 
-  expectOperations(exportedNames(orvalFiles, /^[ \t]*export const (\w+) = async /gm), operations)
-  expectOperations(
-    exportedNames(orvalFiles, /^[ \t]*export const get(\w+)MockHandler =/gm),
-    operations,
-  )
-})
+      expectOperations(
+        exportedNames(orvalFiles, /^[ \t]*export const (\w+) = async /gm),
+        operations,
+      )
+      expectOperations(
+        exportedNames(orvalFiles, /^[ \t]*export const get(\w+)MockHandler =/gm),
+        operations,
+      )
+    }),
+  ),
+)
 
 const sdkOutputs = [
-  ['staff', 'src/generated/staff'],
-  ['staffee', 'src/generated/staffee'],
   ['collect', 'packages/analytics/src/generated/collect'],
   ['external', 'packages/node/src/generated/external'],
 ] as const
