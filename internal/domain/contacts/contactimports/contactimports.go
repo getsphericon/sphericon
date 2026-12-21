@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
-	"github.com/getsphericon/sphericon/internal/domain/identity/downloadlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -46,9 +45,8 @@ var ErrNotFound = validation.NotFound("contactimports: import not found", i18n.E
 // Module is the CSV import.
 type Module struct {
 	bus          *events.Bus
-	contacts     *contacts.Module
+	contacts     *contacts.Intake
 	members      *memberships.Module
-	links        *downloadlinks.Module
 	stops        *channelstop.Module
 	topics       *topics.Module
 	suppressions *suppressions.Module
@@ -57,11 +55,10 @@ type Module struct {
 
 // New builds the module. The bus opens the transactions of an import's writes and queues its job;
 // people is the Contacts module whose readers read the cells and whose intake writes the rows;
-// members builds the scope of the Member a job acts as; links issues and claims the report's
-// download link; topics reads the Topics a column's refusals name; stops records the opt-outs its rows bring on every Channel, each with its effects
+// members builds the scope of the Member a job acts as; topics reads the Topics a column's refusals name; stops records the opt-outs its rows bring on every Channel, each with its effects
 // as any opt-out has them; now is the Instance clock, which also stamps its Suppressions' module.
-func New(bus *events.Bus, people *contacts.Module, members *memberships.Module, links *downloadlinks.Module, stops *channelstop.Module, tp *topics.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, contacts: people, members: members, links: links, stops: stops, topics: tp, suppressions: suppressions.New(bus, now), now: now}
+func New(bus *events.Bus, people *contacts.Intake, members *memberships.Module, stops *channelstop.Module, tp *topics.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, contacts: people, members: members, stops: stops, topics: tp, suppressions: suppressions.New(bus, now), now: now}
 }
 
 // View is an import as a Member sees it: its row, the mapping it reads its file by (the saved one,

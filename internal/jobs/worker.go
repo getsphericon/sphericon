@@ -121,7 +121,7 @@ type Deps struct {
 	// UnverifiedPrune deletes the Unverified Users past their retention (ADR 0030).
 	UnverifiedPrune *unverifieduserprune.UseCase
 	// SecondFactor reminds the Users whose Two-factor grace ends soon (ADR 0020).
-	SecondFactor *secondfactors.Module
+	SecondFactor *secondfactors.WorkspaceFactors
 	// Idempotency prunes the Idempotency-Keys of the external API past their lifetime (ADR 0222).
 	Idempotency *idempotencykeys.Module
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).

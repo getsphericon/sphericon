@@ -101,7 +101,7 @@ func (m *Enrollment) provedIn(ctx context.Context, tx *ent.Client, usr *ent.User
 	if err != nil {
 		return nil, nil, err
 	}
-	byDomain, err := m.users.ApplyDomainJoinIn(ctx, tx, usr)
+	byDomain, err := m.users.Joining.ApplyDomainJoinIn(ctx, tx, usr)
 	switch {
 	case err != nil:
 		return nil, nil, err
@@ -121,7 +121,7 @@ func (m *Enrollment) provedIn(ctx context.Context, tx *ent.Client, usr *ent.User
 // its transaction leaves the User Unverified, with no Membership, for the prune of stale Unverified
 // Users.
 func (m *Enrollment) applyPendingLink(ctx context.Context, tx *ent.Client, usr *ent.User) (*ent.Workspace, error) {
-	ws, err := m.users.ApplyPendingLinkIn(ctx, tx, usr)
+	ws, err := m.users.Joining.ApplyPendingLinkIn(ctx, tx, usr)
 	if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
 		return nil, m.requireOpen(ctx, tx)
 	}

@@ -82,6 +82,17 @@ type intakeMode struct {
 	onlyNew, rankKeys bool
 }
 
+// Intake validates, previews and writes batches of Contact rows and their consent.
+type Intake struct {
+	people   *Module
+	tracking *engagementtracking.Module
+}
+
+// NewIntake builds the batch intake over the Contacts and their Engagement tracking consent.
+func NewIntake(people *Module, tracking *engagementtracking.Module) *Intake {
+	return &Intake{people: people, tracking: tracking}
+}
+
 // UpsertBatch is the Contact intake of the API's batch upsert: it upserts each item in its own
 // transaction, in order, so a failing item neither rolls back nor blocks the others; each new
 // Contact publishes contact.created with its own commit, and a row's Tags and consent are written
@@ -96,7 +107,7 @@ type intakeMode struct {
 // logged and the committed outcomes are still returned, never a 500 for an import
 // that happened. A batch of fewer or more items than the contract's ContactBatch is refused whole,
 // before any row.
-func (m *Module) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
+func (m *Intake) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
 	out, err := m.rows(ctx, s, src, items, intakeMode{})
 	if err != nil {
 		return batch.Result[Result]{}, err
@@ -112,7 +123,7 @@ func (m *Module) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsour
 			sum.Updated++
 		}
 	}
-	if err := m.recordImport(ctx, s, sum); err != nil {
+	if err := m.people.recordImport(ctx, s, sum); err != nil {
 		slog.ErrorContext(ctx, "record contact.import audit entry", "workspace_id", s.WorkspaceID(), "error", err)
 	}
 	return out, nil
@@ -137,13 +148,13 @@ type ImportInput struct {
 // written to the one their rank picks, with WarningKeysNameTwoContacts. A phone that cannot be read,
 // such as one without a country code where no country is known, is left out of a row that has
 // another key.
-func (m *Module) Import(ctx context.Context, s *ent.Scoped, in ImportInput) (batch.Result[Result], error) {
+func (m *Intake) Import(ctx context.Context, s *ent.Scoped, in ImportInput) (batch.Result[Result], error) {
 	return m.rows(events.WithCause(ctx, in.Cause), s, contactsource.Import, in.Rows, intakeMode{onlyNew: in.OnlyAddNew, rankKeys: true})
 }
 
 // rows writes each item through an unaudited scope, in order, each in a transaction of its own
 // (intake), after reading the mail verdicts of their domains once.
-func (m *Module) rows(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput, mode intakeMode) (batch.Result[Result], error) {
+func (m *Intake) rows(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput, mode intakeMode) (batch.Result[Result], error) {
 	if err := validation.Items(fieldname.Contacts, len(items), contactbounds.BatchMinItems, contactbounds.BatchMaxItems); err != nil {
 		return batch.Result[Result]{}, err
 	}
@@ -154,12 +165,12 @@ func (m *Module) rows(ctx context.Context, s *ent.Scoped, src contactsource.Sour
 
 // mailVerdicts reads whether the domain of each address the batch asserts accepts mail, one
 // lookup per domain.
-func (m *Module) mailVerdicts(ctx context.Context, items []IntakeInput) map[string]addresscheck.Verdict {
+func (m *Intake) mailVerdicts(ctx context.Context, items []IntakeInput) map[string]addresscheck.Verdict {
 	domains := lo.Uniq(lo.FilterMap(items, func(in IntakeInput, _ int) (string, bool) {
 		d := addresscheck.Domain(lo.FromPtr(in.Email))
 		return d, d != ""
 	}))
-	return addresscheck.Domains(ctx, m.mail, domains)
+	return addresscheck.Domains(ctx, m.people.mail, domains)
 }
 
 // intake is one row in its own transaction: the address check, the type of each Custom field
@@ -170,16 +181,16 @@ func (m *Module) mailVerdicts(ctx context.Context, items []IntakeInput) map[stri
 // (ErrEmailDomainNoMail), and a stored row's Result carries the Warnings of its address. A consent
 // time after now is dropped and the row warned (WarningConsentTimeInFuture). With mode.onlyNew, a
 // row that resolves to a Contact the Workspace has records only the refusals it carries.
-func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contactsource.Source, in IntakeInput, mail map[string]addresscheck.Verdict, mode intakeMode) (Result, error) {
+func (m *Intake) intake(ctx context.Context, s *ent.Scoped, src contactsource.Source, in IntakeInput, mail map[string]addresscheck.Verdict, mode intakeMode) (Result, error) {
 	in, warnings := m.dated(in)
 	in.UpsertInput = in.normalized()
 	var res Result
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.people.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if err := admitAddress(ctx, ts, in.Email, mail); err != nil {
 			return err
 		}
 		var err error
-		res, err = m.importIn(ctx, ts, src, in.UpsertInput, mode)
+		res, err = m.people.importIn(ctx, ts, src, in.UpsertInput, mode)
 		if err != nil {
 			return err
 		}
@@ -187,7 +198,7 @@ func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 			in.EngagementTracking = engagementtracking.RefusalsOf(in.EngagementTracking)
 			return m.recordTracking(ctx, ts, res, in)
 		}
-		if err := m.addTagsIn(ctx, ts, res.Contact, in.Tags); err != nil {
+		if err := m.people.addTagsIn(ctx, ts, res.Contact, in.Tags); err != nil {
 			return err
 		}
 		row := in.withoutLeftOut(res.leftOut)
@@ -197,7 +208,7 @@ func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 		if err := m.recordTracking(ctx, ts, res, row); err != nil {
 			return err
 		}
-		return m.warnPhoneConsent(ctx, ts, &res)
+		return m.people.warnPhoneConsent(ctx, ts, &res)
 	})
 	if err != nil {
 		return Result{}, err
@@ -211,8 +222,8 @@ func (m *Module) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 
 // dated is in with each consent time after now dropped, so the consent is recorded as given now
 // (confirmations, ADR 0154), and the warning that says so.
-func (m *Module) dated(in IntakeInput) (IntakeInput, []Warning) {
-	now := m.now()
+func (m *Intake) dated(in IntakeInput) (IntakeInput, []Warning) {
+	now := m.people.now()
 	future := false
 	for _, ev := range []**confirmations.Evidence{&in.EmailConsent, &in.SMSConsent} {
 		if *ev == nil || !(*ev).OccurredAt.After(now) {
@@ -283,10 +294,10 @@ func (in IntakeInput) withoutLeftOut(left keysLeftOut) IntakeInput {
 // for the address and the phone the row names, or the Contact's own when it names none: the
 // evidence was collected for them. Consent for a Destination the Contact lacks is refused, so an
 // import row never drops it silently.
-func (m *Module) confirm(ctx context.Context, s *ent.Scoped, res Result, in IntakeInput) error {
+func (m *Intake) confirm(ctx context.Context, s *ent.Scoped, res Result, in IntakeInput) error {
 	email, phone := consentDestinations(res, in)
 	if ev := in.EmailConsent; ev != nil {
-		err := m.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
+		err := m.people.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
 			Channel:     channels.Email,
 			Destination: email,
 			Evidence:    *ev,
@@ -296,7 +307,7 @@ func (m *Module) confirm(ctx context.Context, s *ent.Scoped, res Result, in Inta
 		}
 	}
 	if ev := in.SMSConsent; ev != nil {
-		return m.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
+		return m.people.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
 			Channel:     channels.SMS,
 			Destination: phone,
 			Evidence:    *ev,
@@ -309,7 +320,7 @@ func (m *Module) confirm(ctx context.Context, s *ent.Scoped, res Result, in Inta
 // address and phone: the row's, else the ones the Contact has. Consent for a Destination the
 // Contact lacks is refused. The consent was collected for the address and the number the row
 // names, as SMS consent for its phone.
-func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, res Result, in IntakeInput) error {
+func (m *Intake) recordTracking(ctx context.Context, s *ent.Scoped, res Result, in IntakeInput) error {
 	email, phone := consentDestinations(res, in)
 	return m.tracking.ImportIn(ctx, s, engagementtracking.ImportInput{
 		Email:        email,
@@ -332,7 +343,7 @@ func consentDestinations(res Result, in IntakeInput) (email, phone string) {
 // phone that cannot be read, a Custom field value its field's type does not read), and the value
 // of a row it would write the Warnings of its address. A refusal of a key another Contact holds is
 // not judged: it needs the rows written before it. An error of a read ends the whole.
-func (m *Module) Verdicts(ctx context.Context, s *ent.Scoped, rows []IntakeInput) (batch.Result[[]Warning], error) {
+func (m *Intake) Verdicts(ctx context.Context, s *ent.Scoped, rows []IntakeInput) (batch.Result[[]Warning], error) {
 	mail := m.mailVerdicts(ctx, rows)
 	out := batch.Result[[]Warning]{Items: make([]batch.Item[[]Warning], len(rows))}
 	for i := range rows {

@@ -146,9 +146,9 @@ func TestTheUsersOwnStepsAreRefusedWithoutTheirPassword(t *testing.T) {
 	sam := env.DB.User.GetX(t.Context(), fixtures.SecondFactorSamID)
 	wrong := users.IdentityProof{Password: "wrong"}
 
-	_, start := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), john, wrong)
-	_, regenerate := testhelper.Module[*secondfactors.Module](env).RegenerateRecoveryCodes(t.Context(), sam, wrong)
-	_, disable := testhelper.Module[*secondfactors.Module](env).Disable(t.Context(), sam, secondfactors.DisableInput{Proof: wrong, Code: samCode(t, c)})
+	_, start := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), john, wrong)
+	_, regenerate := testhelper.Module[*secondfactors.SelfService](env).RegenerateRecoveryCodes(t.Context(), sam, wrong)
+	_, disable := testhelper.Module[*secondfactors.SelfService](env).Disable(t.Context(), sam, secondfactors.DisableInput{Proof: wrong, Code: samCode(t, c)})
 
 	require.ErrorIs(t, start, login.ErrPasswordIncorrect)
 	require.ErrorIs(t, regenerate, login.ErrPasswordIncorrect)
@@ -167,8 +167,8 @@ func TestAUserWithNoPasswordEnrollsOnlyWithAFreshSessionProof(t *testing.T) {
 	env, c := setup(t)
 	pia := env.DB.User.GetX(t.Context(), fixtures.ProviderOnlyPiaID)
 
-	_, stale := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), pia, users.IdentityProof{})
-	enrollment, err := testhelper.Module[*secondfactors.Module](env).StartEnrollment(t.Context(), pia, users.IdentityProof{ProviderLoginAt: c.Now()})
+	_, stale := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), pia, users.IdentityProof{})
+	enrollment, err := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), pia, users.IdentityProof{ProviderLoginAt: c.Now()})
 
 	require.ErrorIs(t, stale, users.ErrIdentityProofRequired)
 	require.NoError(t, err)

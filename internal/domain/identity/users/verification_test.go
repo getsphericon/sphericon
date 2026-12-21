@@ -26,7 +26,7 @@ import (
 // transaction: whatever the caller believed about the address, no session is refused.
 func TestAcceptInvitationOfAVerifiedUserNeedsTheirSession(t *testing.T) {
 	env := testhelper.Setup(t)
-	acc := testhelper.Module[*users.Module](env)
+	acc := testhelper.Module[*users.InvitedAccounts](env)
 	inv := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationInvitedOscarMemberID)
 
 	require.ErrorIs(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{}), users.ErrSignInRequired)
@@ -66,7 +66,7 @@ func firstInsertMember(next ent.Mutator) ent.Mutator {
 // and the explicit Invitation's admin Role still raises it.
 func TestAcceptInvitationToleratesAMembershipInsertedFirst(t *testing.T) {
 	env := testhelper.Setup(t)
-	acc := testhelper.Module[*users.Module](env)
+	acc := testhelper.Module[*users.InvitedAccounts](env)
 	inv := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationAcmeOscarID)
 	env.DB.Use(hook.On(firstInsertMember, ent.OpCreate))
 
@@ -83,7 +83,7 @@ func TestAcceptInvitationToleratesAMembershipInsertedFirst(t *testing.T) {
 // refused before anything sent is checked, and a password sent must pass its rule.
 func TestAnInvitationLinkIsAcceptedByItsToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	acc := testhelper.Module[*users.Module](env)
+	acc := testhelper.Module[*users.InvitedAccounts](env)
 
 	unknown := acc.AcceptInvitationLink(t.Context(), "inv_unknown", users.InvitationAcceptance{Password: "short"})
 	short := acc.AcceptInvitationLink(t.Context(), fixtures.InvitationAcmeOscarToken, users.InvitationAcceptance{Password: "short", SessionEmail: fixtures.OutsiderOscarEmail})
@@ -103,7 +103,7 @@ func TestAnInvitationLinkIsAcceptedByItsToken(t *testing.T) {
 // of the invitee is the name they gave (ADR 0050).
 func TestAnAcceptedInvitationKeepsNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	acc := testhelper.Module[*users.Module](env)
+	acc := testhelper.Module[*users.InvitedAccounts](env)
 	// test writes: the offer's own Audit entry is asserted to name no address, and its acceptance to keep none
 	issued, err := testhelper.Module[*invitations.Module](env).Invite(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser},
 		invitations.InviteInput{Emails: []string{fixtures.OutsiderOscarEmail}, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})

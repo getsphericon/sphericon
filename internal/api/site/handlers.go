@@ -92,8 +92,10 @@ type Deps struct {
 
 	// Links mints and reads the links the self-service account flows mail and the reference of a
 	// pending sign-up.
-	Links *users.Links
-	Users *users.Module
+	Links           *users.Links
+	Users           *users.Module
+	Profile         *users.Profile
+	InvitedAccounts *users.InvitedAccounts
 	// Invitations issues, revokes and looks up the Invitations of a Workspace (ADR 0102).
 	Invitations *invitations.Module
 	// JoinLinks keeps, creates and revokes the Join link of a Workspace and looks one up by token (ADR 0317).
@@ -134,7 +136,9 @@ type Deps struct {
 	// root (server.New) builds it from the instance secret and SPHERICON_SESSION_TTL.
 	Sessions *auth.Sessions
 	// SecondFactor enrolls, verifies, resets and reads a User's TOTP Second factor (ADR 0020).
-	SecondFactor *secondfactors.Module
+	SecondFactor      *secondfactors.Module
+	WorkspaceFactors  *secondfactors.WorkspaceFactors
+	FactorSelfService *secondfactors.SelfService
 	// Admission admits a request made on a session to the operation it addresses (ADR 0061).
 	Admission *admission.Module
 	// UserLogin is the User's Login: signing in by password, Second factor or Passkey (ADR 0020).
@@ -169,7 +173,8 @@ type Deps struct {
 	// (resources.ExportMapper).
 	Exports *dataexport.Exporter
 	// ContactImports is the CSV import of Contacts (ADR 0138).
-	ContactImports *contactimports.Module
+	ContactImports       *contactimports.Module
+	ContactImportReports *contactimports.Reports
 	// ImageUpload uploads a picture to a Workspace's image library (ADR 0078).
 	ImageUpload *imageupload.UseCase
 	// Images is a Workspace's image library, which a Member lists to reuse a picture.

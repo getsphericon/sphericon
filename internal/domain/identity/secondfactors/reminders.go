@@ -25,8 +25,8 @@ const ReminderLead = 24 * time.Hour
 // an earlier grace (the requirement switched off and on again) does not count. It lists the
 // Memberships of every Workspace, so it takes the access across Workspaces u; each claim is scoped to the
 // Workspace of the Membership it loaded.
-func (m *Module) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
-	now := m.now()
+func (m *WorkspaceFactors) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
+	now := m.factors.now()
 	members, err := u.Membership.Query().
 		Where(access.Active(), membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
 		WithWorkspace().
@@ -34,7 +34,7 @@ func (m *Module) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
 	if err != nil {
 		return err
 	}
-	ends, err := m.Deadlines(ctx, members)
+	ends, err := m.factors.Deadlines(ctx, members)
 	if err != nil {
 		return err
 	}
@@ -53,8 +53,8 @@ func (m *Module) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
 
 // remindOnce claims the Membership's reminder for the grace that ends at deadline and publishes
 // it, in one transaction.
-func (m *Module) remindOnce(ctx context.Context, s *ent.Scoped, ms *ent.Membership, deadline time.Time) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+func (m *WorkspaceFactors) remindOnce(ctx context.Context, s *ent.Scoped, ms *ent.Membership, deadline time.Time) error {
+	return m.factors.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		claimed, err := m.members.ClaimSecondFactorReminder(ctx, ts, ms, deadline.Add(-GracePeriod))
 		if err != nil || !claimed {
 			return err

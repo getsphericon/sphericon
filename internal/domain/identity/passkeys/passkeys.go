@@ -97,11 +97,12 @@ const (
 // relying party id is the host of the Instance's public URL. A Passkey belongs to the
 // User, so it works on the raw *ent.Client.
 type Module struct {
-	ent   *ent.Client
-	bus   *events.Bus
-	users *users.Module
-	party RelyingParty
-	now   func() time.Time
+	ent     *ent.Client
+	bus     *events.Bus
+	users   *users.Module
+	profile *users.Profile
+	party   RelyingParty
+	now     func() time.Time
 }
 
 // RelyingParty is who the Instance's Passkeys are bound to: the host of its public URL, the origin
@@ -116,8 +117,8 @@ type RelyingParty struct {
 // module: it proves who a User is who registers or removes a Passkey, and locks the User's row and
 // moves its session epoch in the change. now is the Instance clock the cookie's expiry is checked
 // against and a Passkey's use is dated by.
-func New(client *ent.Client, bus *events.Bus, identity *users.Module, party RelyingParty, now func() time.Time) *Module {
-	return &Module{ent: client, bus: bus, users: identity, party: party, now: now}
+func New(client *ent.Client, bus *events.Bus, identity *users.Module, profile *users.Profile, party RelyingParty, now func() time.Time) *Module {
+	return &Module{ent: client, bus: bus, users: identity, profile: profile, party: party, now: now}
 }
 
 // NewRelyingParty is the relying party of the Instance at appURL (SPHERICON_APP_URL): its host
@@ -240,7 +241,7 @@ type RemoveInput struct {
 // ErrPasskeyNotFound when the Passkey is not theirs; ErrLastSignIn when it is the last way the
 // User can sign in.
 func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Removal, error) {
-	if err := p.users.ProveIdentity(ctx, u, in.Proof); err != nil {
+	if err := p.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return Removal{}, err
 	}
 	userID, id := u.ID, in.ID
@@ -352,7 +353,7 @@ func (p *Module) FinishRegistration(ctx context.Context, u *ent.User, in Registr
 	if err != nil {
 		return nil, err
 	}
-	if err := p.users.ProveIdentity(ctx, u, in.Proof); err != nil {
+	if err := p.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return nil, err
 	}
 	row, err := p.finishRegistration(ctx, u.ID, in.Ceremony, in.Response, name)

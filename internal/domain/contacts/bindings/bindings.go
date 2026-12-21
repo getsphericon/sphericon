@@ -183,7 +183,7 @@ func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, no
 			return false, err
 		}
 		if existing != nil {
-			return c.rebind(ctx, s, integrationID, now, own, r, existing)
+			return c.rebind(ctx, s, now, own, r, existing)
 		}
 		created, err := createBinding(ctx, s, integrationID, now, own, r)
 		switch {
@@ -199,7 +199,7 @@ func (c *Chats) bind(ctx context.Context, s *ent.Scoped, integrationID int64, no
 
 // rebind moves the chat's existing Binding on bot to own, announces what changed hands and reports
 // whether it did: a chat that stays with its owner is not bound anew.
-func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time, own Owner, r Redemption, existing *ent.Binding) (bool, error) {
+func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, now time.Time, own Owner, r Redemption, existing *ent.Binding) (bool, error) {
 	if lo.FromPtr(existing.ContactID) == lo.FromPtr(own.ContactID) && lo.FromPtr(existing.VisitorID) == lo.FromPtr(own.VisitorID) {
 		// The chat stays with its owner: nobody gains or loses it, so nothing is announced.
 		if lo.FromPtr(existing.ChatID) == r.ChatID {
@@ -219,10 +219,10 @@ func (c *Chats) rebind(ctx context.Context, s *ent.Scoped, integrationID int64, 
 	if err := move.Exec(ctx); err != nil {
 		return false, fmt.Errorf("move binding: %w", err)
 	}
-	if err := c.unbind(ctx, s, integrationID, existing.ContactID, systemevent.TelegramUnboundMoved, r.DedupKey+"/unbound"); err != nil {
+	if err := c.unbind(ctx, s, existing.IntegrationID, existing.ContactID, systemevent.TelegramUnboundMoved, r.DedupKey+"/unbound"); err != nil {
 		return false, err
 	}
-	return true, c.bound(ctx, s, integrationID, own.ContactID, r.DedupKey+"/bound")
+	return true, c.bound(ctx, s, existing.IntegrationID, own.ContactID, r.DedupKey+"/bound")
 }
 
 // createBinding writes the Binding of the chat; false, with nothing written, when the chat already
@@ -305,7 +305,7 @@ func (c *Chats) bound(ctx context.Context, s *ent.Scoped, integrationID int64, c
 	if err != nil || person == nil {
 		return err
 	}
-	return publishChange(ctx, c.bus, s, systemevent.TelegramBound, person, integrationID, dedup)
+	return c.bus.PublishIn(ctx, s, bindingChange(s, systemevent.TelegramBound, person, integrationID, dedup))
 }
 
 // bindingOf is the Binding of destination on the bot integrationID, nil when it has none.
@@ -338,14 +338,12 @@ func (c *Chats) person(ctx context.Context, s *ent.Scoped, contactID *int64) (*e
 	return person, nil
 }
 
-// publishChange records on bus the System event action of person gaining a Binding on the
-// Integration integrationID, deduplicated by dedup: the one shape of a BindingChange, whichever
-// role moved the Binding.
-func publishChange(ctx context.Context, bus *events.Bus, s *ent.Scoped, action string, person *ent.Contact, integrationID int64, dedup string) error {
-	return bus.PublishIn(ctx, s, &contactevents.BindingChange{
+// bindingChange describes a Contact gaining a Binding, whichever role moved it.
+func bindingChange(s *ent.Scoped, action string, person *ent.Contact, integrationID int64, dedup string) *contactevents.BindingChange {
+	return &contactevents.BindingChange{
 		Action: action, WorkspaceID: s.WorkspaceID(), ContactID: person.ID, Email: lo.FromPtr(person.Email).String(),
 		IntegrationID: integrationID, DedupID: dedup,
-	})
+	}
 }
 
 // Message is a message read from a Destination, whatever it says.

@@ -6,6 +6,7 @@ import (
 	"io"
 	"iter"
 	"log/slog"
+	"time"
 
 	"github.com/oklog/ulid/v2"
 
@@ -51,6 +52,18 @@ type Answer struct {
 
 var errNormalization = validation.Unavailable("event source normalization unavailable", i18n.ErrorsEventSourceAdapterUnavailable)
 
+// Module receives and normalizes Event source requests.
+type Module struct {
+	messages  *Messages
+	normalize providerexec.EventSourceNormalizer
+	now       func() time.Time
+}
+
+// New builds request intake over the adapter and the normalized message intake.
+func New(messages *Messages, normalizer providerexec.EventSourceNormalizer, now func() time.Time) *Module {
+	return &Module{messages: messages, normalize: normalizer, now: now}
+}
+
 // Receive is the intake of one request: it refuses a disabled input, reads the body, has the adapter
 // normalize it and applies the messages in input order (live) or records their parse (sample),
 // leaving an attempt row for each. A request with at least one accepted or ignored message
@@ -82,7 +95,7 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 	}
 	countUnreadable := func() {
 		if req.Mode == Live {
-			u.CountUnreadable(ctx, platform)
+			u.messages.countUnreadable(ctx, platform)
 		}
 	}
 
@@ -129,7 +142,7 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 	})
 	d := delivery{Source: req.Source, Input: req.Input, KeyID: req.KeyID, Attempt: attempt, Items: items}
 	if req.Mode == Sample {
-		return Answer{}, u.sampleDelivery(ctx, s, d)
+		return Answer{}, u.messages.sampleDelivery(ctx, s, d)
 	}
-	return u.receiveDelivery(ctx, s, d)
+	return u.messages.receiveDelivery(ctx, s, d)
 }

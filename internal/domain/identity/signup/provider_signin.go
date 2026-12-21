@@ -40,6 +40,8 @@ func NewProviderSignIn(accounts *users.Module, enrollment *Enrollment, proof *Fi
 
 // SignInConfig is what a sign-in through a Sign-in provider needs besides the users module.
 type SignInConfig struct {
+	Profile         *users.Profile
+	InvitedAccounts *users.InvitedAccounts
 	// Providers completes a flow with the provider and judges its proof of the email.
 	Providers *signinprovider.Providers
 	// Invitations finds the pending Invitation a flow began from.
@@ -211,7 +213,7 @@ type LinkStarted struct {
 // not hold is the users module's refusal, before any flow; signinprovider.ErrProviderUnknown for a
 // provider the Instance does not offer. The callback lands on the account's settings.
 func (m *ProviderSignIn) StartLink(ctx context.Context, u *ent.User, in LinkStartInput) (*LinkStarted, error) {
-	if err := m.users.ProveIdentity(ctx, u, in.Proof); err != nil {
+	if err := m.providers.Profile.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return nil, err
 	}
 	authURL, flow, err := m.providers.Providers.Start(in.Provider, "")
@@ -289,7 +291,7 @@ func (m *ProviderSignIn) signInWithIdentity(ctx context.Context, in users.Provid
 	}
 	// The provider's proof of the address is the session proof AcceptInvitation asks of a
 	// Verified User.
-	if err := m.users.AcceptInvitation(ctx, in.Invitation, users.InvitationAcceptance{SessionEmail: signedIn.User.Email}); err != nil {
+	if err := m.providers.InvitedAccounts.AcceptInvitation(ctx, in.Invitation, users.InvitationAcceptance{SessionEmail: signedIn.User.Email}); err != nil {
 		return nil, err
 	}
 	return signedIn, nil
@@ -311,7 +313,7 @@ func (m *ProviderSignIn) signInByJoinLink(ctx context.Context, in users.Provider
 		// The pending sign-up keeps the Join link, which its completion joins by.
 		return signedIn, nil
 	}
-	_, err = m.users.JoinByLinkID(ctx, signedIn.User, in.JoinLink.ID)
+	_, err = m.users.Joining.JoinByLinkID(ctx, signedIn.User, in.JoinLink.ID)
 	switch {
 	case errors.Is(err, joinlinks.ErrJoinLinkNotFound):
 		return nil, &users.SigninRefusedError{Reason: signinreason.JoinLinkInvalid}
