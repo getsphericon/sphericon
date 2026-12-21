@@ -53,8 +53,9 @@ func pressed(updateID, from, messageID int64, callbackID, data string) string {
 		updateID, callbackID, from, messageID, from, data)
 }
 
+// memberStatus is a my_chat_member update as Telegram sends it, the old status beside the new one.
 func memberStatus(updateID, user int64, status string) string {
-	return fmt.Sprintf(`{"update_id":%d,"my_chat_member":{"chat":{"id":%d,"type":"private"},"from":{"id":%d,"is_bot":false},"date":1767225600,"new_chat_member":{"user":{"id":1,"is_bot":true},"status":%q}}}`,
+	return fmt.Sprintf(`{"update_id":%d,"my_chat_member":{"chat":{"id":%d,"type":"private"},"from":{"id":%d,"is_bot":false},"date":1767225600,"old_chat_member":{"user":{"id":1,"is_bot":true},"status":"member"},"new_chat_member":{"user":{"id":1,"is_bot":true},"status":%q}}}`,
 		updateID, user, user, status)
 }
 
