@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ogen-go/ogen/ogenerrors"
+	"github.com/ogen-go/ogen/validate"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ee/api/service/serviceerror"
@@ -92,6 +94,16 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 				assert.Equal(t, tc.want, of(t.Context(), tc.err), surface)
 			}
 		})
+	}
+}
+
+// A body ogen does not decode for its media type is answered with the status ogen gives it: a 415,
+// not the 400 of a body that does not decode.
+func TestEverySurfaceAnswersAWrongMediaTypeWith415(t *testing.T) {
+	err := &ogenerrors.DecodeRequestError{Err: validate.InvalidContentType("text/plain")}
+	want := answer{http.StatusUnsupportedMediaType, string(problem.StatusCode(http.StatusUnsupportedMediaType)), err.Error()}
+	for surface, of := range surfaces {
+		assert.Equal(t, want, of(t.Context(), err), surface)
 	}
 }
 

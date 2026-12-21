@@ -173,13 +173,15 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	}
 	code := http.StatusInternalServerError
 	mbe, tooBig := errors.AsType[*http.MaxBytesError](err)
-	oe, fromOgen := errors.AsType[ogenerrors.Error](err)
+	_, fromOgen := errors.AsType[ogenerrors.Error](err)
 	outsideWorkspace := errors.Is(err, ent.ErrNotInWorkspace)
 	switch {
 	case tooBig:
 		code = http.StatusRequestEntityTooLarge
 	case fromOgen:
-		code = oe.Code()
+		// ogen's own status for its error: a 415 for a body of a media type the operation does not
+		// take, which its Error's Code alone answers as a 400.
+		code = ogenerrors.ErrorCode(err)
 	case errors.Is(err, lifecycle.ErrInvalidTransition):
 		// A move the entity's lifecycle refuses, or lost to a concurrent writer (ADR 0046).
 		code = http.StatusConflict
