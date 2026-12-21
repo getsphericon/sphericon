@@ -9,7 +9,6 @@ import {
   useSiteTopicChoicesList,
   useSiteTopicsGet,
 } from '../generated/site-orval/site-topics/site-topics.ts'
-import type { SiteTopicChoicesListQueryResult } from '../generated/site-orval/site-topics/site-topics.ts'
 import { hasErrorStatus } from '../utils/apiErrors.ts'
 
 interface TopicSelectProps extends Omit<
@@ -100,11 +99,12 @@ interface ChoiceQuery {
   search: string | null
   page: number
   includeArchived: boolean
+  excludeTopic: string[]
 }
 
 function useChoices(
   workspaceId: string,
-  { search, page, includeArchived }: ChoiceQuery,
+  { search, page, includeArchived, excludeTopic }: ChoiceQuery,
   enabled: boolean,
 ) {
   const term = search?.trim()
@@ -114,22 +114,9 @@ function useChoices(
       ...(term ? { search: term } : {}),
       ...(includeArchived ? { includeArchived } : {}),
       ...(page > 1 ? { page } : {}),
+      ...(excludeTopic.length > 0 ? { excludeTopic } : {}),
     },
     { query: { enabled, retry: false } },
-  )
-}
-
-interface ChoiceFilter {
-  excludedIds: readonly string[]
-  unavailableId: string | null
-}
-
-function availableChoices(
-  data: SiteTopicChoicesListQueryResult | undefined,
-  { excludedIds, unavailableId }: ChoiceFilter,
-) {
-  return (
-    data?.items.filter((item) => item.id !== unavailableId && !excludedIds.includes(item.id)) ?? []
   )
 }
 
@@ -179,15 +166,15 @@ export function TopicSelect({
     },
   })
   const saved = useSavedTopic(workspaceId, value, includeArchived)
+  const excludeTopic = [
+    ...new Set(saved.unavailableId ? [...excludedIds, saved.unavailableId] : excludedIds),
+  ].toSorted()
   const choices = useChoices(
     workspaceId,
-    { search, page, includeArchived },
+    { search, page, includeArchived, excludeTopic },
     store.dropdownOpened && !disabled,
   )
-  const options = availableChoices(choices.data, {
-    excludedIds,
-    unavailableId: saved.unavailableId,
-  })
+  const options = choices.data?.items ?? []
   const canClear = Boolean(clearable && value && !disabled)
 
   function choose(id: string) {

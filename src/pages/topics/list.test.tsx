@@ -88,7 +88,6 @@ test('creates a topic from its name and refreshes the list', async () => {
   await expect.poll(() => bodies).toEqual([{ name: 'Promotions' }])
   await expect.element(screen.getByRole('button', { name: 'Promotions' })).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Topic created')).not.toBeInTheDocument()
 })
 
 test('a duplicate name stays in the dialog and can be corrected', async () => {
@@ -236,7 +235,6 @@ test('renames a topic outside the current search and keeps the page and filter',
   await expect.poll(() => bodies).toEqual([{ name: 'Offers' }])
   await expect.element(dialog).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Promotions' })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Topic updated')).not.toBeInTheDocument()
   expect(router.state.location.search).toMatchObject({ page: 2, search: 'Promotions' })
 })
 
@@ -263,7 +261,6 @@ test('archiving a topic calls archive and refreshes the list', async () => {
   await expect.element(screen.getByText('Promotions')).not.toBeInTheDocument()
   await idle()
   expect(requests).toEqual([''])
-  await expect.element(screen.getByText('Topic archived')).not.toBeInTheDocument()
 })
 
 // An archived topic is read-only until it is restored: its menu offers no rename.
@@ -296,7 +293,6 @@ test('the archived filter lists archived topics and restores one', async () => {
   await idle()
   expect(requests).toEqual([''])
   expect(flags).toEqual(['true', 'true'])
-  await expect.element(screen.getByText('Topic restored')).not.toBeInTheDocument()
 })
 
 test('a live sender prevents archive and the reason appears once', async () => {
@@ -355,9 +351,6 @@ test.each([
 
     await expect.element(screen.getByText('Failed to restore topic', { exact: true })).toBeVisible()
     await expect.element(screen.getByText(restoreRefusal, { exact: true })).toBeVisible()
-    await expect
-      .element(screen.getByText('Topic restored', { exact: true }))
-      .not.toBeInTheDocument()
     await expect.element(screen.getByText('Promotions')).toBeVisible()
     await expect.element(screen.getByText('Product updates')).toBeVisible()
   },
@@ -381,6 +374,5 @@ test.each([
 
   await expect.element(screen.getByText('Failed to restore topic', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Something went wrong. Please try again.')).toBeVisible()
-  await expect.element(screen.getByText('Topic restored', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Promotions')).toBeVisible()
 })

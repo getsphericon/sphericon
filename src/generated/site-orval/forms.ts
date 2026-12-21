@@ -176,7 +176,8 @@ export const SiteTopicChoicesListQueryParams = zod.object({
   "page": zod.int().min(siteTopicChoicesListQueryPageMin).default(siteTopicChoicesListQueryPageDefault).describe('Page number (1-based).'),
   "pageSize": zod.int().min(siteTopicChoicesListQueryPageSizeMin).max(siteTopicChoicesListQueryPageSizeMax).default(siteTopicChoicesListQueryPageSizeDefault).describe('Page size.'),
   "search": zod.string().exactOptional(),
-  "includeArchived": zod.boolean().exactOptional()
+  "includeArchived": zod.boolean().exactOptional(),
+  "excludeTopic": zod.array(EntityId).exactOptional()
 })
 
 export const SiteTopicChoicesListResponse = zod.object({

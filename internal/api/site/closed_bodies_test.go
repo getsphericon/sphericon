@@ -53,7 +53,7 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 	}
 }
 
-// A value of the wrong type gets the same answer, under its own path, with the decoder's reason.
+// A value of the wrong type gets the same answer, under its own path, with a user-facing reason.
 func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
@@ -67,7 +67,7 @@ func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "content.subject")
+	assert.Equal(t, "invalid value type", refused.Fields["content.subject"])
 }
 
 // A property nested in a Condition's leaf, an item of its entries, is refused by its path, and no

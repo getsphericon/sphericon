@@ -146,7 +146,6 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
     // alert.
     throwOnError: (_error, query) => query.state.data === undefined,
   })
-  const items = list.data?.items ?? []
   const sorting: SortingState = sort ? [{ id: sort.column, desc: sort.direction === 'desc' }] : []
   const navigate = useNavigate()
   // A change of the grid's search, which starts again from the first page.
@@ -154,10 +153,9 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
     void navigate({ to: '.', search: (prev) => ({ ...prev, ...patch, page: 1 }), replace: true })
   // The grid's text search is typed faster than a navigation lands: the field shows what is typed
   // and the route gets it 300 ms after the last keystroke (useTableSearch).
-  const text = useTableSearch(
-    typeof search?.search === 'string' ? search.search : undefined,
-    (next) => changeSearch({ search: next }),
-  )
+  const term = searchTerm(search)
+  const text = useTableSearch(term, (next) => changeSearch({ search: next }))
+  const rows = tableRows(list, text.value, term)
   // The route's params of the grid's search: the text search and each filtering column's id.
   const ids = filterIds(columns)
   const unfiltered = Object.fromEntries(ids.map((id) => [id, undefined]))
@@ -185,14 +183,14 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
         // The table is named by its collection, whether or not a page header shows the title.
         attributes={{ table: { 'aria-label': collection } }}
         rowClick={rowClick}
-        data={items}
+        data={rows.page?.items ?? []}
         columns={columns}
-        loading={list.isFetching}
-        loadingVariant="bar"
+        loading={rows.loading}
+        loadingVariant={rows.variant}
         options={{
           // The grid pages once the list has come: on the first load it shows its default count
           // of skeleton rows, where a page's would be none.
-          ...(list.data && serverPage(list.data, onPageChange)),
+          ...(rows.page && serverPage(rows.page, onPageChange)),
           ...(sort && {
             manualSorting: true,
             sorting,
@@ -233,10 +231,26 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
         switches={switches}
         tableActions={pageHeader?.tableActions}
       >
-        {list.data ? <DataGrid.Footer withPageSize={false} /> : null}
+        {rows.page ? <DataGrid.Footer withPageSize={false} /> : null}
       </DataTable>
     </>
   )
+}
+
+function searchTerm(search: Record<string, unknown> | undefined) {
+  return typeof search?.search === 'string' ? search.search : undefined
+}
+
+function tableRows<T extends Page>(
+  list: { data: T | undefined; isFetching: boolean },
+  draft: string,
+  term: string | undefined,
+): { loading: boolean; variant: 'skeleton' | 'bar'; page: T | undefined } {
+  // The draft search describes a different set of rows until its route loader settles.
+  if ((draft.trim() || undefined) !== term) {
+    return { loading: true, variant: 'skeleton', page: undefined }
+  }
+  return { loading: list.isFetching, variant: 'bar', page: list.data }
 }
 
 // The ids of the columns that filter (a `filterFn`), each the name of its filter in the route's

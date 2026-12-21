@@ -237,6 +237,7 @@ export type SiteTopicChoicesListParams = {
   pageSize?: SiteTopicPageQueryPageSizeParameter;
   search?: string;
   includeArchived?: boolean;
+  excludeTopic?: EntityId[];
 };
 
 /**

@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
-import { expect, test, vi } from 'vitest'
+import { useState } from 'react'
+import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import {
@@ -44,11 +45,21 @@ test('a saved topic survives search and reflects archive and workspace changes',
     ),
   )
   const queryClient = makeQueryClient()
-  const onChange = vi.fn<() => void>()
-  const select = (workspaceId: string) => (
-    <TopicSelect workspaceId={workspaceId} label="Topic" value={id} onChange={onChange} />
-  )
-  const screen = await renderWithProviders(select('101'), queryClient)
+  function Selection({ workspaceId }: { workspaceId: string }) {
+    const [selected, setSelected] = useState<string | null>(id)
+    return (
+      <>
+        <TopicSelect
+          workspaceId={workspaceId}
+          label="Topic"
+          value={selected}
+          onChange={(choice) => setSelected(choice?.id ?? null)}
+        />
+        <output aria-label="Saved topic">{selected}</output>
+      </>
+    )
+  }
+  const screen = await renderWithProviders(<Selection workspaceId="101" />, queryClient)
   const input = screen.getByRole('combobox', { name: 'Topic' })
 
   await expect.element(input).toHaveValue('Promotions')
@@ -64,10 +75,10 @@ test('a saved topic survives search and reflects archive and workspace changes',
   await input.click()
   await expect.element(screen.getByText('No matching topics')).toBeVisible()
 
-  await screen.rerender(select('102'))
+  await screen.rerender(<Selection workspaceId="102" />)
   await expect.element(input).toHaveAccessibleDescription(/selected topic is unavailable/)
   await expect.element(input).toHaveValue('')
   await expect.element(screen.getByRole('option', { name: 'News' })).toBeVisible()
   await expect.element(screen.getByRole('option', { name: /Promotions/ })).not.toBeInTheDocument()
-  expect(onChange).not.toHaveBeenCalled()
+  await expect.element(screen.getByRole('status', { name: 'Saved topic' })).toHaveTextContent(id)
 })

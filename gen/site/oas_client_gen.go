@@ -57614,6 +57614,35 @@ func (c *Client) sendSiteTopicChoicesList(ctx context.Context, params SiteTopicC
 			return res, errors.Wrap(err, "encode query")
 		}
 	}
+	{
+		// Encode "excludeTopic" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "excludeTopic",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if params.ExcludeTopic != nil {
+				return e.EncodeArray(func(e uri.Encoder) error {
+					for i, item := range params.ExcludeTopic {
+						if err := func() error {
+							if unwrapped := string(item); true {
+								return e.EncodeValue(conv.StringToString(unwrapped))
+							}
+							return nil
+						}(); err != nil {
+							return errors.Wrapf(err, "[%d]", i)
+						}
+					}
+					return nil
+				})
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
 	u.RawQuery = q.Values().Encode()
 
 	stage = "EncodeRequest"

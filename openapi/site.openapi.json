@@ -23143,6 +23143,17 @@
               "type": "boolean"
             },
             "explode": false
+          },
+          {
+            "name": "excludeTopic",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/EntityId"
+              }
+            }
           }
         ],
         "responses": {

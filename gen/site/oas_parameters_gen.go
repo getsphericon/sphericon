@@ -43306,9 +43306,10 @@ type SiteTopicChoicesListParams struct {
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
-	PageSize        OptInt32  `json:",omitempty,omitzero"`
-	Search          OptString `json:",omitempty,omitzero"`
-	IncludeArchived OptBool   `json:",omitempty,omitzero"`
+	PageSize        OptInt32   `json:",omitempty,omitzero"`
+	Search          OptString  `json:",omitempty,omitzero"`
+	IncludeArchived OptBool    `json:",omitempty,omitzero"`
+	ExcludeTopic    []EntityID `json:",omitempty"`
 }
 
 func unpackSiteTopicChoicesListParams(packed middleware.Parameters) (params SiteTopicChoicesListParams) {
@@ -43353,6 +43354,15 @@ func unpackSiteTopicChoicesListParams(packed middleware.Parameters) (params Site
 		}
 		if v, ok := packed[key]; ok {
 			params.IncludeArchived = v.(OptBool)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "excludeTopic",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ExcludeTopic = v.([]EntityID)
 		}
 	}
 	return params
@@ -43640,6 +43650,79 @@ func decodeSiteTopicChoicesListParams(args [1]string, argsEscaped bool, r *http.
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "includeArchived",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: excludeTopic.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "excludeTopic",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.ExcludeTopic = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotExcludeTopicVal EntityID
+					if err := func() error {
+						var paramsDotExcludeTopicValVal string
+						if err := func() error {
+							val, err := d.DecodeValue()
+							if err != nil {
+								return err
+							}
+
+							c, err := conv.ToString(val)
+							if err != nil {
+								return err
+							}
+
+							paramsDotExcludeTopicValVal = c
+							return nil
+						}(); err != nil {
+							return err
+						}
+						paramsDotExcludeTopicVal = EntityID(paramsDotExcludeTopicValVal)
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.ExcludeTopic = append(params.ExcludeTopic, paramsDotExcludeTopicVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.ExcludeTopic {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "excludeTopic",
 			In:   "query",
 			Err:  err,
 		}

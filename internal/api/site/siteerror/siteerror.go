@@ -30,6 +30,16 @@ func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, e
 func classify(ctx context.Context, err error) response.Failure {
 	failure := response.Of(ctx, err)
 	_, decoding := errors.AsType[*ogenerrors.DecodeRequestError](err)
+	if decoding {
+		for i := range failure.Fields {
+			switch failure.Fields[i].Code {
+			case validation.CodeInvalidType:
+				failure.Fields[i].Detail = "invalid value type"
+			case validation.CodeInvalidValue:
+				failure.Fields[i].Detail = "value does not match the allowed format"
+			}
+		}
+	}
 	_, security := errors.AsType[*ogenerrors.SecurityError](err)
 	// Ogen wraps early errors with operation and Go type names. The classified fields carry any
 	// field reason the user can act on, and response.Of already logged the original error.

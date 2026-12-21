@@ -96,11 +96,15 @@ export async function refusedBy(
     await write
     return undefined
   } catch (error) {
-    const refusal = placeRefusals(form, error)
-    return {
-      form: refusal.unplaced === undefined ? undefined : (refusal.form ?? 'refused'),
-      fields: refusal.fields,
-    }
+    return submitRefusal(placeRefusals(form, error))
+  }
+}
+
+// Give TanStack Form the placed errors and keep an unplaced write failure from marking it submitted.
+export function submitRefusal(refusal: ReturnType<typeof placeRefusals>): Refused {
+  return {
+    form: refusal.unplaced === undefined ? undefined : (refusal.form ?? 'refused'),
+    fields: refusal.fields,
   }
 }
 

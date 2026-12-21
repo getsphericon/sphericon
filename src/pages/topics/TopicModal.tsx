@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LeaveDialog, UnsavedChangesDialog } from '../../components/LeaveDialog.tsx'
-import { placeRefusals } from '../../forms/refusals.ts'
+import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -62,10 +62,7 @@ export function TopicModal({
                 ),
             })
           }
-          return {
-            form: refusal.unplaced === undefined ? undefined : (refusal.form ?? 'refused'),
-            fields: refusal.fields,
-          }
+          return submitRefusal(refusal)
         }
       },
     },
@@ -74,6 +71,7 @@ export function TopicModal({
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
+  // The Topic task explicitly protects dirty edits on dialog dismissal as well as navigation.
   const requestClose = () => {
     if (pending || confirmClose) {
       return
@@ -117,6 +115,7 @@ export function TopicModal({
             </Button>
           </Stack>
         </SaveForm>
+        <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
       </Modal>
       <UnsavedChangesDialog
         opened={confirmClose}
@@ -124,7 +123,6 @@ export function TopicModal({
         onStay={() => setConfirmClose(false)}
         onDiscard={onClose}
       />
-      <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
     </>
   )
 }

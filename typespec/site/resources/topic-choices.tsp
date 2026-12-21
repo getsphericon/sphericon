@@ -10,6 +10,7 @@ model SiteTopicChoice {
   archived: boolean;
 }
 
+// A computed list for selectors projects labels without the related senders in the Topic table.
 @route("/workspaces/{workspaceId}/topic-options")
 @tag("Site Topics")
 namespace SiteTopicChoices {
@@ -21,5 +22,6 @@ namespace SiteTopicChoices {
     ...SiteTopicPageQuery,
     @query search?: string,
     @query includeArchived?: boolean,
+    @query(#{ explode: true }) excludeTopic?: EntityId[],
   ): SiteTopicPage<SiteTopicChoice> | SiteErrorResponse;
 }

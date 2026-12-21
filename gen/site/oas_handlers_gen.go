@@ -64441,6 +64441,10 @@ func (s *Server) handleSiteTopicChoicesListRequest(args [1]string, argsEscaped b
 					Name: "includeArchived",
 					In:   "query",
 				}: params.IncludeArchived,
+				{
+					Name: "excludeTopic",
+					In:   "query",
+				}: params.ExcludeTopic,
 			},
 			ParamsStruct: params,
 			Raw:          r,

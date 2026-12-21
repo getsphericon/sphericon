@@ -28,6 +28,14 @@ func TestSiteTopicChoicesApplySearchAndEligibilityBeforePaging(t *testing.T) {
 		ID: testhelper.EID[siteapi.EntityID](fixtures.TopicProductUpdatesID), Name: "Product updates",
 	}}, found.Items)
 
+	// Promotions is the first kept Topic. Excluding it must leave a full first page.
+	params.Search = siteapi.OptString{}
+	params.ExcludeTopic = []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.TopicPromotionsID)}
+	eligible, err := c.SiteTopicChoicesList(ctx, params)
+	require.NoError(t, err)
+	assert.Equal(t, found.Items, eligible.Items)
+	params.ExcludeTopic = nil
+
 	params.Search = siteapi.NewOptString(fixtures.TopicArchivedName)
 	kept, err := c.SiteTopicChoicesList(ctx, params)
 	require.NoError(t, err)
