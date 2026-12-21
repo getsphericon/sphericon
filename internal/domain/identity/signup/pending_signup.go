@@ -17,14 +17,15 @@ import (
 // PendingSignup completes a provider Sign-up after the person answers the Sign-up items.
 type PendingSignup struct {
 	users      *users.Module
+	invited    *users.InvitedAccounts
 	links      *users.Links
 	consents   *consentrecords.Module
 	enrollment *Enrollment
 }
 
 // NewPendingSignup builds completion of a pending provider Sign-up.
-func NewPendingSignup(accounts *users.Module, links *users.Links, consents *consentrecords.Module, enrollment *Enrollment) *PendingSignup {
-	return &PendingSignup{users: accounts, links: links, consents: consents, enrollment: enrollment}
+func NewPendingSignup(accounts *users.Module, invited *users.InvitedAccounts, links *users.Links, consents *consentrecords.Module, enrollment *Enrollment) *PendingSignup {
+	return &PendingSignup{users: accounts, invited: invited, links: links, consents: consents, enrollment: enrollment}
 }
 
 // CompletePendingSignup is the person's answers to the Sign-up items completing the pending
@@ -35,7 +36,7 @@ func NewPendingSignup(accounts *users.Module, links *users.Links, consents *cons
 // pending sign-up (open at now), creates the Verified User with the provider's address and name, or
 // takes over the Unverified User that holds the address, as a provider sign-in without items does,
 // its Linked identity, the Consent records of the answers, the Membership of the Invitation the
-// flow began from (users.Module.CompletePendingSignupIn), and the first Workspace, as a provider
+// flow began from (users.InvitedAccounts.CompletePendingSignupIn), and the first Workspace, as a provider
 // sign-up without items does. The User owes the Sign-up survey when the Instance asks for it
 // (ADR 0055), unless the sign-up accepts an Invitation. The sign-in it ends is
 // recorded as `user.login` by the provider, as SignInWithProvider records one; an entry that fails
@@ -57,7 +58,7 @@ func (m *PendingSignup) CompletePendingSignup(ctx context.Context, reference str
 	completed, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
 		// The decision, the switch included, is taken again in the transaction that creates the
 		// User: a sign-up closed while the person answered the items is respected (ADR 0237).
-		done, err := m.users.CompletePendingSignupIn(ctx, tx, in)
+		done, err := m.invited.CompletePendingSignupIn(ctx, tx, in)
 		taken = done.Pending
 		return m.enrollment.provedIn(ctx, tx, done.User, err)
 	})

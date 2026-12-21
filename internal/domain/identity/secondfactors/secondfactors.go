@@ -33,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -85,17 +84,13 @@ type Module struct {
 	cipher   *secrets.Cipher
 	users    *users.Module
 	passkeys *passkeys.Module
-	members  *memberships.Module
 	now      func() time.Time
 }
 
-// New builds the module. u is the Users module: it proves the identity of the User's own steps,
-// locks the User's row and moves its session epoch in a change, and records the change's Audit
-// entries in its transaction; keys are the Passkeys a Second factor reset removes; members decides
-// whom a reset may reach and records a reminder on the Membership; now is the Instance clock TOTP
-// codes, the Two-factor grace and its reminders are checked against.
-func New(client *ent.Client, bus *events.Bus, cipher *secrets.Cipher, u *users.Module, keys *passkeys.Module, members *memberships.Module, now func() time.Time) *Module {
-	return &Module{ent: client, bus: bus, cipher: cipher, users: u, passkeys: keys, members: members, now: now}
+// New builds the module. u is the Users module: it locks the User's row and moves its session epoch in a change, and records the change's Audit
+// entries in its transaction; keys are the Passkeys a Second factor reset removes; now is the Instance clock TOTP codes and the Two-factor grace are checked against.
+func New(client *ent.Client, bus *events.Bus, cipher *secrets.Cipher, u *users.Module, keys *passkeys.Module, now func() time.Time) *Module {
+	return &Module{ent: client, bus: bus, cipher: cipher, users: u, passkeys: keys, now: now}
 }
 
 // factorOf reads the User's factor row on client, nil when the User never enrolled.
@@ -170,17 +165,28 @@ type Enrollment struct {
 	URI    string // otpauth:// URI
 }
 
+// SelfService enrolls, updates, and disables the Second factor of a User who proves their identity.
+type SelfService struct {
+	factors *Module
+	profile *users.Profile
+}
+
+// NewSelfService builds the User's enrollment and recovery code operations.
+func NewSelfService(factors *Module, profile *users.Profile) *SelfService {
+	return &SelfService{factors: factors, profile: profile}
+}
+
 // StartEnrollment creates a pending secret for the User u once they prove their identity
-// (users.Module.ProveIdentity: a hijacked session alone cannot enroll a factor of its own),
+// (users.Profile.ProveIdentity: a hijacked session alone cannot enroll a factor of its own),
 // replacing an earlier pending one. ErrAlreadyActive when a Second factor is active: replacing it
 // takes disabling it first (password and a current code).
-func (m *Module) StartEnrollment(ctx context.Context, u *ent.User, proof users.IdentityProof) (*Enrollment, error) {
-	if err := m.users.ProveIdentity(ctx, u, proof); err != nil {
+func (m *SelfService) StartEnrollment(ctx context.Context, u *ent.User, proof users.IdentityProof) (*Enrollment, error) {
+	if err := m.profile.ProveIdentity(ctx, u, proof); err != nil {
 		return nil, err
 	}
 	userID := u.ID
 	var enrollment *Enrollment
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		before, err := snapshotIn(ctx, tx, userID)
 		if err != nil {
 			return err
@@ -189,11 +195,11 @@ func (m *Module) StartEnrollment(ctx context.Context, u *ent.User, proof users.I
 		if err != nil {
 			return err
 		}
-		sealed, err := m.cipher.Encrypt([]byte(key.Secret))
+		sealed, err := m.factors.cipher.Encrypt([]byte(key.Secret))
 		if err != nil {
 			return err
 		}
-		moved, err := m.move(ctx, tx, before, change{trigger: factorStart, sealedSecret: sealed, at: m.now()})
+		moved, err := m.factors.move(ctx, tx, before, change{trigger: factorStart, sealedSecret: sealed, at: m.factors.now()})
 		if err != nil {
 			return err
 		}
@@ -212,31 +218,31 @@ type ConfirmInput struct {
 }
 
 // ConfirmEnrollment activates the pending secret of the User u, once they prove their identity
-// with in.Proof (users.Module.ProveIdentity), when in.Code is a current code for it. It issues the Recovery codes (returned once), bumps the session epoch and
+// with in.Proof (users.Profile.ProveIdentity), when in.Code is a current code for it. It issues the Recovery codes (returned once), bumps the session epoch and
 // records `user.second_factor_enroll`, all in one transaction, and returns the
 // stored User for reissuing the acting session with the codes. ErrNoPending without a pending
 // enrollment, ErrAlreadyActive with an active factor, ErrEnrollmentChanged when in.EnrollmentID is
 // not the pending one, ErrInvalidCode on a wrong code.
-func (m *Module) ConfirmEnrollment(ctx context.Context, u *ent.User, in ConfirmInput) (*CodesIssued, error) {
-	if err := m.users.ProveIdentity(ctx, u, in.Proof); err != nil {
+func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in ConfirmInput) (*CodesIssued, error) {
+	if err := m.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return nil, err
 	}
 	userID := u.ID
 	var issued *CodesIssued
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		before, err := snapshotIn(ctx, tx, userID)
 		if err != nil {
 			return err
 		}
-		c := change{trigger: factorConfirm, stale: before.Factor != nil && before.Factor.Generation != in.EnrollmentID, at: m.now()}
+		c := change{trigger: factorConfirm, stale: before.Factor != nil && before.Factor.Generation != in.EnrollmentID, at: m.factors.now()}
 		if err := decide(ctx, before.Factor, c); err != nil {
 			return err
 		}
-		c.step, err = m.totpStep(before.Factor, in.Code)
+		c.step, err = m.factors.totpStep(before.Factor, in.Code)
 		if err != nil {
 			return err
 		}
-		moved, err := m.move(ctx, tx, before, c)
+		moved, err := m.factors.move(ctx, tx, before, c)
 		if err != nil {
 			return err
 		}
@@ -245,26 +251,26 @@ func (m *Module) ConfirmEnrollment(ctx context.Context, u *ent.User, in ConfirmI
 			return err
 		}
 		issued = &CodesIssued{User: moved.User, RecoveryCodes: codes}
-		return m.users.RecordUserAction(ctx, tx, users.UserAction{User: moved.User, Action: events.ActionUserSecondFactorEnroll})
+		return m.factors.users.RecordUserAction(ctx, tx, users.UserAction{User: moved.User, Action: events.ActionUserSecondFactorEnroll})
 	})
 	return issued, err
 }
 
 // RegenerateRecoveryCodes replaces the Recovery codes of the User u, once they prove their identity
-// (users.Module.ProveIdentity), with a fresh set (returned once; the previous set stops working), bumps the session epoch and
+// (users.Profile.ProveIdentity), with a fresh set (returned once; the previous set stops working), bumps the session epoch and
 // records `user.recovery_codes_regenerate`. ErrNotActive without a Second factor.
-func (m *Module) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, proof users.IdentityProof) (*CodesIssued, error) {
-	if err := m.users.ProveIdentity(ctx, u, proof); err != nil {
+func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, proof users.IdentityProof) (*CodesIssued, error) {
+	if err := m.profile.ProveIdentity(ctx, u, proof); err != nil {
 		return nil, err
 	}
 	userID := u.ID
 	var issued *CodesIssued
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		before, err := snapshotIn(ctx, tx, userID)
 		if err != nil {
 			return err
 		}
-		moved, err := m.move(ctx, tx, before, change{trigger: factorRegenerate, at: m.now()})
+		moved, err := m.factors.move(ctx, tx, before, change{trigger: factorRegenerate, at: m.factors.now()})
 		if err != nil {
 			return err
 		}
@@ -273,7 +279,7 @@ func (m *Module) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, proof
 			return err
 		}
 		issued = &CodesIssued{User: moved.User, RecoveryCodes: codes}
-		return m.users.RecordUserAction(ctx, tx, users.UserAction{User: moved.User, Action: events.ActionUserRecoveryCodesRegenerate})
+		return m.factors.users.RecordUserAction(ctx, tx, users.UserAction{User: moved.User, Action: events.ActionUserRecoveryCodesRegenerate})
 	})
 	return issued, err
 }
@@ -286,35 +292,35 @@ type DisableInput struct {
 }
 
 // Disable removes the Second factor of the User u, once they prove their identity with in.Proof
-// (users.Module.ProveIdentity), when in.Code is a current TOTP code or an unused Recovery code. It
+// (users.Profile.ProveIdentity), when in.Code is a current TOTP code or an unused Recovery code. It
 // clears the factor
 // and its Recovery codes, bumps the session epoch and records
 // `user.second_factor_disable`. ErrNotActive without a Second factor,
 // ErrInvalidCode on a wrong code.
-func (m *Module) Disable(ctx context.Context, u *ent.User, in DisableInput) (*ent.User, error) {
-	if err := m.users.ProveIdentity(ctx, u, in.Proof); err != nil {
+func (m *SelfService) Disable(ctx context.Context, u *ent.User, in DisableInput) (*ent.User, error) {
+	if err := m.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return nil, err
 	}
 	userID := u.ID
 	var saved *ent.User
-	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		before, err := m.lockedIn(ctx, tx, userID)
+	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		before, err := m.factors.lockedIn(ctx, tx, userID)
 		if err != nil {
 			return err
 		}
 		if err := decide(ctx, before.Factor, change{trigger: factorDisable}); err != nil {
 			return err
 		}
-		_, verified, err := m.verify(ctx, tx, before, in.Code)
+		_, verified, err := m.factors.verify(ctx, tx, before, in.Code)
 		if err != nil {
 			return err
 		}
-		removed, err := m.remove(ctx, tx, verified, change{trigger: factorDisable})
+		removed, err := m.factors.remove(ctx, tx, verified, change{trigger: factorDisable})
 		if err != nil {
 			return err
 		}
 		saved = removed.User
-		return m.users.RecordUserAction(ctx, tx, users.UserAction{User: saved, Action: events.ActionUserSecondFactorDisable})
+		return m.factors.users.RecordUserAction(ctx, tx, users.UserAction{User: saved, Action: events.ActionUserSecondFactorDisable})
 	})
 	return saved, err
 }

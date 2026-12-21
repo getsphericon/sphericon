@@ -137,7 +137,7 @@ func TestANewRenamedOrReaddressedUserIsANewEntry(t *testing.T) {
 
 	name := "Nora Renamed"
 	// test writes: the profile change is the operation under test: the feed must show the User as a new entry
-	_, err = acc.ChangeProfile(t.Context(), created, users.ProfileChange{Name: patch.Set(name)})
+	_, err = testhelper.Module[*users.Profile](h.env).ChangeProfile(t.Context(), created, users.ProfileChange{Name: patch.Set(name)})
 	require.NoError(t, err)
 	got, saved = usersFrom(t, c, saved)
 	require.Equal(t, []int64{created.ID}, userIDs(got))

@@ -34,7 +34,7 @@ import (
 
 func TestUpsertBatchRunsEachItemIndependentlyAndInOrder(t *testing.T) {
 	env := testhelper.Setup(t)
-	intake := testhelper.Module[*contacts.Module](env)
+	intake := testhelper.Module[*contacts.Intake](env)
 
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.Manual, []contacts.IntakeInput{
 		{Email: new("batch.new@example.com"), CustomFields: map[string]any{"source": "import"}},
@@ -82,7 +82,7 @@ func mailZones(t *testing.T) *countingResolver {
 
 func TestUpsertBatchRefusesANewAddressAtADomainWithoutMail(t *testing.T) {
 	env := testhelper.Setup(t)
-	intake := contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now)
+	intake := contacts.NewIntake(contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now), testhelper.Module[*engagementtracking.Module](env))
 
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API, []contacts.IntakeInput{
 		{Email: new("ann@nullmx.test")},
@@ -106,7 +106,7 @@ func TestUpsertBatchRefusesANewAddressAtADomainWithoutMail(t *testing.T) {
 
 func TestUpsertBatchUpdatesAnAddressTheWorkspaceHoldsWhateverItsDomain(t *testing.T) {
 	env := testhelper.Setup(t)
-	intake := contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now)
+	intake := contacts.NewIntake(contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now), testhelper.Module[*engagementtracking.Module](env))
 
 	// example.com is outside the zones, so it is NXDOMAIN here; Alice holds the address already.
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API, []contacts.IntakeInput{
@@ -121,7 +121,7 @@ func TestUpsertBatchUpdatesAnAddressTheWorkspaceHoldsWhateverItsDomain(t *testin
 
 func TestUpsertBatchAcceptsAnAddressWhoseDomainDNSDoesNotAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
-	intake := contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now)
+	intake := contacts.NewIntake(contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now), testhelper.Module[*engagementtracking.Module](env))
 
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API, []contacts.IntakeInput{
 		{Email: new("dan@broken.test")},
@@ -134,7 +134,7 @@ func TestUpsertBatchAcceptsAnAddressWhoseDomainDNSDoesNotAnswer(t *testing.T) {
 
 func TestUpsertBatchFlagsDisposableAndRoleAddresses(t *testing.T) {
 	env := testhelper.Setup(t)
-	intake := contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now)
+	intake := contacts.NewIntake(contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*unsubscribes.Module](env), mailZones(t), time.Now), testhelper.Module[*engagementtracking.Module](env))
 
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API, []contacts.IntakeInput{
 		{Email: new("eve@mailinator.com")},
@@ -154,7 +154,7 @@ func TestUpsertBatchFlagsDisposableAndRoleAddresses(t *testing.T) {
 func TestUpsertBatchLooksUpEachDomainOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	zones := mailZones(t)
-	intake := contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*engagementtracking.Module](env), testhelper.Module[*unsubscribes.Module](env), zones, time.Now)
+	intake := contacts.NewIntake(contacts.New(env.Bus, tags.New(), testhelper.Module[*confirmations.Module](env), testhelper.Module[*unsubscribes.Module](env), zones, time.Now), testhelper.Module[*engagementtracking.Module](env))
 
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API, []contacts.IntakeInput{
 		{Email: new("gus@mx.test")},
@@ -197,7 +197,7 @@ func (r *countingResolver) mxLookups() map[string]int {
 // row: none of it is stored.
 func TestUpsertBatchRefusesABatchOverTheContractsBound(t *testing.T) {
 	env := testhelper.Setup(t)
-	intake := testhelper.Module[*contacts.Module](env)
+	intake := testhelper.Module[*contacts.Intake](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	tooMany := make([]contacts.IntakeInput, 1001)
 	for i := range tooMany {

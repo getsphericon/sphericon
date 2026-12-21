@@ -66,5 +66,5 @@ func (h *Handlers) SiteMembershipsDelete(ctx context.Context, params siteapi.Sit
 // their Workspaces and mails them; the acting session is someone else's, so nothing is reissued.
 // A member resets nobody, and nobody resets their own here (disabling takes a password and a code).
 func (h *Handlers) SiteMembershipsResetSecondFactor(ctx context.Context, params siteapi.SiteMembershipsResetSecondFactorParams) error {
-	return h.SecondFactor.Reset(ctx, workspaceScope(ctx), resources.EntityKey(params.MembershipID), callerOf(ctx))
+	return h.WorkspaceFactors.Reset(ctx, workspaceScope(ctx), resources.EntityKey(params.MembershipID), callerOf(ctx))
 }

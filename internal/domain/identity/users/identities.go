@@ -119,7 +119,7 @@ func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogi
 	case !ent.IsNotFound(err):
 		return nil, nil, facts, err
 	}
-	facts.SignupOpen, facts.JoinDomainAdmits, err = a.admitsNewUser(ctx, c, in)
+	facts.SignupOpen, facts.JoinDomainAdmits, err = a.Joining.admitsNewUser(ctx, c, in)
 	return nil, nil, facts, err
 }
 
@@ -128,11 +128,11 @@ func (a *Module) signinFacts(ctx context.Context, c *ent.Client, in ProviderLogi
 // it admits its User whatever the switch says, which is the one place that states the rule.
 // Otherwise the switch decides, and the Join domain is read only while sign-up is closed, the one
 // case it weighs in.
-func (a *Module) admitsNewUser(ctx context.Context, c *ent.Client, in ProviderLogin) (open, joinDomainAdmits bool, err error) {
+func (a *Joining) admitsNewUser(ctx context.Context, c *ent.Client, in ProviderLogin) (open, joinDomainAdmits bool, err error) {
 	if in.Invitation != nil || in.JoinLink != nil {
 		return true, false, nil
 	}
-	open, err = a.mods.SignUp.OpenIn(ctx, c)
+	open, err = a.signup.OpenIn(ctx, c)
 	if err != nil || open {
 		return open, false, err
 	}
@@ -144,7 +144,7 @@ func (a *Module) admitsNewUser(ctx context.Context, c *ent.Client, in ProviderLo
 // Workspace by Domain join the moment its address is proven (ApplyDomainJoinIn): the domain is a
 // verified Join domain and the Workspace's switch is on and it is neither suspended nor in its
 // deletion window (DecideJoin). It reads the stored verification only, never DNS.
-func (a *Module) joinDomainAdmits(ctx context.Context, c *ent.Client, email emailaddress.Address) (bool, error) {
+func (a *Joining) joinDomainAdmits(ctx context.Context, c *ent.Client, email emailaddress.Address) (bool, error) {
 	domain := email.Domain()
 	if domain == "" {
 		return false, nil
@@ -155,9 +155,9 @@ func (a *Module) joinDomainAdmits(ctx context.Context, c *ent.Client, email emai
 	u, err := a.bus.UnscopedIn(c)
 	switch {
 	case err == nil:
-		holder, err = a.mods.JoinDomains.HolderIn(ctx, u, domain)
+		holder, err = a.domains.HolderIn(ctx, u, domain)
 	case errors.Is(err, events.ErrNotInBusTx):
-		holder, err = a.mods.JoinDomains.Holder(ctx, domain)
+		holder, err = a.domains.Holder(ctx, domain)
 	}
 	if err != nil || holder == nil {
 		return false, err
@@ -189,7 +189,7 @@ func providerName(in ProviderLogin) string {
 // sign-up closed since the decision is refused with a *SigninRefusedError of
 // signinreason.SignupClosed (ADR 0237).
 func (a *Module) CreateProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin) (*ent.User, error) {
-	open, joins, err := a.admitsNewUser(ctx, tx, in)
+	open, joins, err := a.Joining.admitsNewUser(ctx, tx, in)
 	if err != nil {
 		return nil, err
 	}
@@ -392,7 +392,7 @@ func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 		return HolderLink{}, err
 	}
 	if stamped {
-		if _, err := a.ApplyDomainJoinIn(ctx, tx, linked); err != nil {
+		if _, err := a.Joining.ApplyDomainJoinIn(ctx, tx, linked); err != nil {
 			return HolderLink{}, err
 		}
 	}

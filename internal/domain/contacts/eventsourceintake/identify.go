@@ -31,7 +31,7 @@ import (
 // A message with both a userId and an anonymousId also binds the Event source's Visitor of that id
 // to the Contact and stitches its anonymous Events onto it, in the transaction of the upsert: a
 // claim leaves a Visitor of another Contact with that Contact, and a proven identify moves it.
-func (u *Module) identify(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	m := in.Message
 	seen, err := u.sources.Identified(ctx, s, in.SourceInput.ID, m.MessageID)
 	if err != nil {

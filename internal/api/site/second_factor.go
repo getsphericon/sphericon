@@ -27,7 +27,7 @@ func (h *Handlers) SiteSecondFactorGetStatus(ctx context.Context) (*siteapi.Site
 // their identity (the module's step): a hijacked session alone cannot enroll a factor of its own.
 func (h *Handlers) SiteSecondFactorStartEnrollment(ctx context.Context, req *siteapi.SiteSecondFactorStartInput) (*siteapi.SiteSecondFactorEnrollment, error) {
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
-	e, err := h.SecondFactor.StartEnrollment(ctx, u, proof)
+	e, err := h.FactorSelfService.StartEnrollment(ctx, u, proof)
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (h *Handlers) SiteSecondFactorConfirmEnrollment(ctx context.Context, req *s
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.SecondFactorConfirm(req)
 	in.Proof = proof
-	issued, err := h.SecondFactor.ConfirmEnrollment(ctx, u, in)
+	issued, err := h.FactorSelfService.ConfirmEnrollment(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ func (h *Handlers) SiteSecondFactorConfirmEnrollment(ctx context.Context, req *s
 // password is proven, and reissues the acting session.
 func (h *Handlers) SiteSecondFactorRegenerateRecoveryCodes(ctx context.Context, req *siteapi.SiteRecoveryCodesInput) (*siteapi.SiteRecoveryCodesHeaders, error) {
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
-	issued, err := h.SecondFactor.RegenerateRecoveryCodes(ctx, u, proof)
+	issued, err := h.FactorSelfService.RegenerateRecoveryCodes(ctx, u, proof)
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +73,7 @@ func (h *Handlers) SiteSecondFactorDisable(ctx context.Context, req *siteapi.Sit
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
 	in := inputs.SecondFactorDisable(req)
 	in.Proof = proof
-	saved, err := h.SecondFactor.Disable(ctx, u, in)
+	saved, err := h.FactorSelfService.Disable(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (h *Handlers) SiteSecondFactorDisable(ctx context.Context, req *siteapi.Sit
 }
 
 // identityProof is the User of the session and the proof of identity they offer for a step that
-// asks for the password (users.Module.ProveIdentity, ADR 0020, ADR 0048): the password typed, and
+// asks for the password (users.Profile.ProveIdentity, ADR 0020, ADR 0048): the password typed, and
 // the times of the session's Sign-in provider login and Passkey check. The step's module proves it.
 func (h *Handlers) identityProof(ctx context.Context, password siteapi.OptString) (*ent.User, users.IdentityProof) {
 	return auth.GetSiteAuth(ctx).User, sessionProof(ctx, password.Value)

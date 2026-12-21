@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -132,7 +134,7 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	t.Helper()
 	client, bus := env.DB, env.Bus
 	consents := testhelper.ConsentRecords(client, bus)
-	acc := users.New(client, bus, testhelper.Passwords(), consents, nil, testhelper.UsersModules(env), time.Now)
+	acc := users.New(client, bus, testhelper.Passwords(), consents, testhelper.Module[*users.Joining](env), time.Now)
 	clock := testhelper.NewClock(time.Now())
 	attempts := throttle.NewAttempts(client, clock.Now, throttle.WithRule(throttle.KindSignUp, throttle.ResetRule(budget)))
 	q := requests{env: env}
@@ -147,7 +149,7 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	members := memberships.New(testhelper.UnscopedOf(client), bus, workspaces.New(client, bus, time.Now), time.Now)
 	enrollment := signup.NewEnrollment(bus, acc, members, suspension.NewDefaultSendCap(client, false), cfg.signUpSwitch, nil)
 	module := signup.NewRegistration(bus, acc, consents, testhelper.Passwords(), enrollment, cfg.signUp)
-	pending := signup.NewPendingSignup(acc, links, consents, enrollment)
+	pending := signup.NewPendingSignup(acc, users.NewInvitedAccounts(acc, testhelper.Module[*invitations.Module](env), members), links, consents, enrollment)
 	return rig{clock: clock, env: env, db: client, queue: q, module: module, pending: pending, users: acc, consents: consents, links: links}
 }
 

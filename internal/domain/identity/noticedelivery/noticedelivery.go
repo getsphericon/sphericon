@@ -93,23 +93,33 @@ type Config struct {
 	TrackingTarget string
 }
 
+// AccountNotices issues Notices about an account's links, address and linked identities.
+type AccountNotices struct {
+	client    *ent.Client
+	links     *users.Links
+	providers *signinprovider.Providers
+	appURL    origin.Origin
+}
+
+// NewAccountNotices builds the account Notice issuer with the links it can mint.
+func NewAccountNotices(client *ent.Client, links *users.Links, providers *signinprovider.Providers, appURL origin.Origin) *AccountNotices {
+	return &AccountNotices{client: client, links: links, providers: providers, appURL: appURL}
+}
+
 // Module issues the Notices of the domain events.
 type Module struct {
 	client     *ent.Client
-	links      *users.Links
+	accounts   *AccountNotices
 	factors    *secondfactors.Module
 	workspaces *workspaces.Module
-	providers  *signinprovider.Providers
 	owners     *memberships.Module
 	cfg        Config
 }
 
-// New builds Notice delivery over the raw client, the links of the account mails, the Second
-// factors (whose deadlines the Two-factor notices name), the Workspaces (which record a suspension's
-// notice, on its clock), the Sign-in providers (which name a linked one), the Memberships (which
-// name a Workspace's Owners) and the Instance's configuration.
-func New(client *ent.Client, links *users.Links, factors *secondfactors.Module, ws *workspaces.Module, providers *signinprovider.Providers, owners *memberships.Module, cfg Config) *Module {
-	return &Module{client: client, links: links, factors: factors, workspaces: ws, providers: providers, owners: owners, cfg: cfg}
+// New builds Notice delivery over the account Notice issuer and the modules whose Workspace
+// changes it reports.
+func New(client *ent.Client, accounts *AccountNotices, factors *secondfactors.Module, ws *workspaces.Module, owners *memberships.Module, cfg Config) *Module {
+	return &Module{client: client, accounts: accounts, factors: factors, workspaces: ws, owners: owners, cfg: cfg}
 }
 
 // Issue answers the Notices ev calls for (CallsForNotices), none when it calls for none: an event
@@ -141,17 +151,17 @@ type issuer func(ctx context.Context, u *Module) ([]Notice, error)
 func issuerOf(ev events.DomainEvent) issuer {
 	switch e := ev.(type) {
 	case *identityevents.LinkRequested:
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.link(ctx, e) }
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.accounts.link(ctx, e) }
 	case *identityevents.AddressClaimed:
-		return func(_ context.Context, u *Module) ([]Notice, error) { return u.addressClaimed(e), nil }
+		return func(_ context.Context, u *Module) ([]Notice, error) { return u.accounts.addressClaimed(e), nil }
 	case *identityevents.UserSignedUp:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{welcome(e)}, nil }
 	case *identityevents.EmailChanged:
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.emailChanged(ctx, e) }
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.accounts.emailChanged(ctx, e) }
 	case *identityevents.PasswordChanged:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{passwordChanged(e)}, nil }
 	case *identityevents.IdentityLinked:
-		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.identityLinked(ctx, e) }
+		return func(ctx context.Context, u *Module) ([]Notice, error) { return u.accounts.identityLinked(ctx, e) }
 	case *identityevents.UserDeleted:
 		return func(context.Context, *Module) ([]Notice, error) { return []Notice{userDeleted(e)}, nil }
 	case *identityevents.PasskeyChange:
@@ -371,7 +381,7 @@ var linkCopies = map[string]linkCopy{
 
 // link is the mail of a link request that is delivered: the link is minted now, bound to the User
 // as they are (a password changed since the request ends it).
-func (u *Module) link(ctx context.Context, e *identityevents.LinkRequested) ([]Notice, error) {
+func (u *AccountNotices) link(ctx context.Context, e *identityevents.LinkRequested) ([]Notice, error) {
 	c, ok := linkCopies[e.Action]
 	if !ok {
 		return nil, fmt.Errorf("notice: unknown link request %q", e.Action)
@@ -379,7 +389,7 @@ func (u *Module) link(ctx context.Context, e *identityevents.LinkRequested) ([]N
 	if !e.Deliver || e.UserID == 0 {
 		return nil, nil
 	}
-	usr, found, err := u.user(ctx, e.UserID)
+	usr, found, err := noticeUser(ctx, u.client, e.UserID)
 	if err != nil || !found {
 		return nil, err
 	}
@@ -390,7 +400,7 @@ func (u *Module) link(ctx context.Context, e *identityevents.LinkRequested) ([]N
 	if err != nil {
 		return nil, err
 	}
-	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.cfg.AppURL), accountFooter())
+	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.appURL), accountFooter())
 	notice := Notice{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}
 	if e.Action == identityevents.NameUserVerificationRequested {
 		notice.Verification = true
@@ -408,8 +418,8 @@ func (u *Module) workspace(ctx context.Context, id int64) (*ent.Workspace, error
 }
 
 // user is the User id, found false when it is gone.
-func (u *Module) user(ctx context.Context, id int64) (*ent.User, bool, error) {
-	usr, err := u.client.User.Get(ctx, id)
+func noticeUser(ctx context.Context, client *ent.Client, id int64) (*ent.User, bool, error) {
+	usr, err := client.User.Get(ctx, id)
 	if ent.IsNotFound(err) {
 		return nil, false, nil
 	}
@@ -421,14 +431,14 @@ func (u *Module) user(ctx context.Context, id int64) (*ent.User, bool, error) {
 
 // addressClaimed is the notice a Sign-up or an email change to a Taken address sends its owner. It
 // carries no token, so it can never be a way in.
-func (u *Module) addressClaimed(e *identityevents.AddressClaimed) []Notice {
+func (u *AccountNotices) addressClaimed(e *identityevents.AddressClaimed) []Notice {
 	if !e.Deliver {
 		return nil
 	}
 	body := fmt.Sprintf("%s\n\n%s %s\n%s %s\n\n%s\n",
 		i18n.T(i18n.EmailAddressTakenIntro, nil),
-		i18n.T(i18n.EmailAddressTakenSignIn, nil), pagelinks.SignIn().On(u.cfg.AppURL),
-		i18n.T(i18n.EmailAddressTakenReset, nil), pagelinks.ForgotPassword().On(u.cfg.AppURL),
+		i18n.T(i18n.EmailAddressTakenSignIn, nil), pagelinks.SignIn().On(u.appURL),
+		i18n.T(i18n.EmailAddressTakenReset, nil), pagelinks.ForgotPassword().On(u.appURL),
 		accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailAddressTakenSubject, nil), Text: body}}
 }
@@ -448,8 +458,8 @@ func welcome(e *identityevents.UserSignedUp) Notice {
 
 // identityLinked tells the owner of the account that a Sign-in provider was linked, at a sign-in or
 // by the User, with the link that undoes it.
-func (u *Module) identityLinked(ctx context.Context, e *identityevents.IdentityLinked) ([]Notice, error) {
-	usr, found, err := u.user(ctx, e.UserID)
+func (u *AccountNotices) identityLinked(ctx context.Context, e *identityevents.IdentityLinked) ([]Notice, error) {
+	usr, found, err := noticeUser(ctx, u.client, e.UserID)
 	if err != nil || !found {
 		return nil, err
 	}
@@ -459,7 +469,7 @@ func (u *Module) identityLinked(ctx context.Context, e *identityevents.IdentityL
 	}
 	body := fmt.Sprintf("%s\n\n%s\n%s\n\n%s\n",
 		i18n.T(i18n.EmailIdentityLinkedIntro, map[string]any{"Provider": u.providers.DisplayName(e.Provider)}),
-		i18n.T(i18n.EmailIdentityLinkedNotMe, nil), pagelinks.SignInNotMe().With(url.Values{"token": {token}}).On(u.cfg.AppURL),
+		i18n.T(i18n.EmailIdentityLinkedNotMe, nil), pagelinks.SignInNotMe().With(url.Values{"token": {token}}).On(u.appURL),
 		accountFooter())
 	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailIdentityLinkedSubject, nil), Text: body}}, nil
 }
@@ -505,7 +515,7 @@ func (u *Module) invitation(ctx context.Context, e *identityevents.InvitationCre
 	}
 	who := "Someone"
 	if e.InvitedBy != 0 {
-		inviter, found, err := u.user(ctx, e.InvitedBy)
+		inviter, found, err := noticeUser(ctx, u.client, e.InvitedBy)
 		if err != nil {
 			return nil, err
 		}
@@ -721,7 +731,7 @@ func maskedEmail(email emailaddress.Address) string {
 	}
 	return masked
 }
-func (u *Module) emailChanged(ctx context.Context, e *identityevents.EmailChanged) ([]Notice, error) {
+func (u *AccountNotices) emailChanged(ctx context.Context, e *identityevents.EmailChanged) ([]Notice, error) {
 	// The event carries the address a User holds, already in its Email case.
 	newEmail, err := emailaddress.Parse(e.NewEmail)
 	if err != nil {
@@ -735,7 +745,7 @@ func (u *Module) emailChanged(ctx context.Context, e *identityevents.EmailChange
 			return nil, err
 		}
 		if token != "" {
-			action = i18n.T(i18n.EmailEmailChangedUndo, nil) + "\n" + pagelinks.UndoEmailChange().With(url.Values{"token": {token}}).On(u.cfg.AppURL)
+			action = i18n.T(i18n.EmailEmailChangedUndo, nil) + "\n" + pagelinks.UndoEmailChange().With(url.Values{"token": {token}}).On(u.appURL)
 		}
 	}
 	return []Notice{{To: e.Email, Subject: i18n.T(i18n.EmailEmailChangedSubject, nil), Text: body + "\n\n" + action + "\n"}}, nil

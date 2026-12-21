@@ -32,7 +32,7 @@ type delivery struct {
 
 // receiveDelivery settles each item in input order. A temporary failure stops
 // the delivery, leaving prior effects committed and available for replay.
-func (u *Module) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery) (Answer, error) {
+func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery) (Answer, error) {
 	var firstRefusal error
 	accepted := false
 	for item, decodeErr := range d.Items {
@@ -64,7 +64,7 @@ func (u *Module) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery)
 	return Answer{Refusal: firstRefusal}, nil
 }
 
-func (u *Module) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *events.TrackingRequest, payload map[string]any, decodeErr error) error {
+func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, attempt *events.TrackingRequest, payload map[string]any, decodeErr error) error {
 	rows, err := attempt.BeginAttempts(ctx, s, []map[string]any{payload}, events.AttemptResult{Outcome: events.TrackingPending})
 	if err != nil {
 		slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)

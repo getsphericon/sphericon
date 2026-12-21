@@ -31,11 +31,11 @@ var (
 
 type UseCase struct {
 	connections *connections.Module
-	contacts    *contacts.Module
+	contacts    *contacts.Intake
 	executor    providerexec.Executor
 }
 
-func New(accounts *connections.Module, people *contacts.Module, executor providerexec.Executor) *UseCase {
+func New(accounts *connections.Module, people *contacts.Intake, executor providerexec.Executor) *UseCase {
 	return &UseCase{connections: accounts, contacts: people, executor: executor}
 }
 

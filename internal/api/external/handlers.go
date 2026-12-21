@@ -5,6 +5,8 @@ package external
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
@@ -37,6 +39,7 @@ type Handlers struct {
 // (surface.Shared), which the composition root provides once so the surfaces cannot diverge on how a
 // module is constructed, and the ones only /api calls.
 type Deps struct {
+	ContactIntake *contacts.Intake
 	surface.Shared
 
 	EventRecording *eventrecording.Module

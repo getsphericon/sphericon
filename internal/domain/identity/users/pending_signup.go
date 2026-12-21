@@ -106,8 +106,8 @@ type CompletedSignup struct {
 // Sign-up survey, unless the sign-up accepts an Invitation. ErrPendingSignupGone when the pending
 // sign-up is no longer open, its Invitation no longer pending, or its address or provider
 // account was taken meanwhile.
-func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in CompletePendingSignupInput) (CompletedSignup, error) {
-	id, consents, surveyDue, now := in.ID, in.Consents, in.SurveyDue, a.now()
+func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in CompletePendingSignupInput) (CompletedSignup, error) {
+	id, consents, surveyDue, now := in.ID, in.Consents, in.SurveyDue, a.users.now()
 	p, err := tx.PendingSignup.Query().
 		Where(pendingsignup.ID(id), openAt(now)).
 		ForUpdate().
@@ -120,7 +120,7 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 	}
 	var inv *ent.Invitation
 	if p.InvitationID != nil {
-		u, err := a.bus.UnscopedIn(tx)
+		u, err := a.users.bus.UnscopedIn(tx)
 		if err != nil {
 			return CompletedSignup{}, err
 		}
@@ -134,11 +134,11 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 	var link *ent.JoinLink
 	if p.JoinLinkID != nil {
 		// A link revoked, replaced or ended while the person answered admits nobody.
-		unscoped, err := a.bus.UnscopedIn(tx)
+		unscoped, err := a.users.bus.UnscopedIn(tx)
 		if err != nil {
 			return CompletedSignup{}, err
 		}
-		link, err = a.mods.JoinLinks.StandingByID(ctx, unscoped, *p.JoinLinkID)
+		link, err = a.users.Joining.links.StandingByID(ctx, unscoped, *p.JoinLinkID)
 		if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
 			return CompletedSignup{}, ErrPendingSignupGone
 		}
@@ -146,7 +146,7 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 			return CompletedSignup{}, err
 		}
 	}
-	u, err := a.completeProviderSignup(ctx, tx, ProviderLogin{
+	u, err := a.users.completeProviderSignup(ctx, tx, ProviderLogin{
 		Provider: p.Provider, Subject: p.Subject, Email: p.Email, Name: p.Name,
 		SurveyDue:  surveyDue && inv == nil && link == nil,
 		Invitation: inv,
@@ -159,7 +159,7 @@ func (a *Module) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in
 	if err != nil {
 		return CompletedSignup{}, err
 	}
-	if err := a.consents.Write(ctx, tx, u.ID, consents); err != nil {
+	if err := a.users.consents.Write(ctx, tx, u.ID, consents); err != nil {
 		return CompletedSignup{}, err
 	}
 	if inv != nil {

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -69,11 +70,24 @@ type InvitationAcceptance struct {
 	SessionEmail emailaddress.Address
 }
 
+// InvitedAccounts accepts Invitations and completes provider Sign-ups, including those
+// begun from an Invitation.
+type InvitedAccounts struct {
+	users       *Module
+	invitations *invitations.Module
+	members     *memberships.Module
+}
+
+// NewInvitedAccounts builds the transactions that create and admit invited accounts.
+func NewInvitedAccounts(users *Module, invitations *invitations.Module, members *memberships.Module) *InvitedAccounts {
+	return &InvitedAccounts{users: users, invitations: invitations, members: members}
+}
+
 // AcceptInvitationLink accepts the pending Invitation whose link carries token (AcceptInvitation):
 // invitations.ErrInvitationLinkNotFound, before anything else is checked, when it names none. The
 // token is the authorization, so no Workspace is known up front.
-func (a *Module) AcceptInvitationLink(ctx context.Context, token string, in InvitationAcceptance) error {
-	inv, err := a.mods.Invitations.PendingInvitation(ctx, token)
+func (a *InvitedAccounts) AcceptInvitationLink(ctx context.Context, token string, in InvitationAcceptance) error {
+	inv, err := a.invitations.PendingInvitation(ctx, token)
 	if err != nil {
 		return err
 	}
@@ -98,7 +112,7 @@ func (a *Module) AcceptInvitationLink(ctx context.Context, token string, in Invi
 // Membership is created (a duplicate is not an error), the Invitation marked accepted and
 // the acceptance audited, all in one transaction. A password sent is checked against the password
 // rule first, whether or not it is asked.
-func (a *Module) AcceptInvitation(ctx context.Context, inv *ent.Invitation, in InvitationAcceptance) error {
+func (a *InvitedAccounts) AcceptInvitation(ctx context.Context, inv *ent.Invitation, in InvitationAcceptance) error {
 	// A password that is sent must pass its rule, whether or not the transaction asks for one.
 	if in.Password != "" {
 		if err := checkPassword(in.Password); err != nil {
@@ -107,13 +121,13 @@ func (a *Module) AcceptInvitation(ctx context.Context, inv *ent.Invitation, in I
 	}
 	// The answers are checked before the transaction, which says on the row it reads whether
 	// they are asked at all.
-	consents, err := a.consents.Check(ctx, in.SignupItems, consentdecision.Invitation)
+	consents, err := a.users.consents.Check(ctx, in.SignupItems, consentdecision.Invitation)
 	refused, itemsRefused := errors.AsType[*validation.FieldsError](err)
 	if err != nil && !itemsRefused {
 		return err
 	}
 	account := newAccount{name: in.Name, password: in.Password, consents: consents, refused: refused}
-	err = a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+	err = a.users.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		return a.acceptInvitationIn(ctx, tx, inv, account, in.SessionEmail)
 	})
 	if errors.Is(err, ErrAlreadyVerified) {
@@ -125,8 +139,8 @@ func (a *Module) AcceptInvitation(ctx context.Context, inv *ent.Invitation, in I
 // acceptInvitationIn is AcceptInvitation in the caller's bus transaction tx, publishing there. account
 // sets up the account of an address no Verified User holds; a caller that accepts for a Verified
 // User by its proof of the address (sessionEmail) passes none.
-func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address) error {
-	at := a.now()
+func (a *InvitedAccounts) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address) error {
+	at := a.users.now()
 	role := memberships.InvitedRole(inv.Role)
 	u, byInvitation, err := a.invitee(ctx, tx, inv, account, sessionEmail, at)
 	if err != nil {
@@ -139,7 +153,7 @@ func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *en
 	if err != nil {
 		return err
 	}
-	if err := a.mods.Invitations.AcceptableOver(existing); err != nil {
+	if err := a.invitations.AcceptableOver(existing); err != nil {
 		return err
 	}
 	if existing != nil && memberships.IsMember(existing.Role) && memberships.IsAdmin(role) {
@@ -149,15 +163,15 @@ func (a *Module) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *en
 		}
 	}
 
-	if err := a.mods.Invitations.MarkAcceptedIn(ctx, ts, inv.ID); err != nil {
+	if err := a.invitations.MarkAcceptedIn(ctx, ts, inv.ID); err != nil {
 		return err
 	}
 	if byInvitation {
-		if err := a.recordActionOnUserIn(ctx, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionUserEmailVerify}, inv.WorkspaceID); err != nil {
+		if err := recordActionOnUserIn(ctx, a.users.bus, tx, ActionOnUser{Actor: actor, User: u, Action: events.ActionUserEmailVerify}, inv.WorkspaceID); err != nil {
 			return err
 		}
 	}
-	return a.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
+	return a.users.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: inv.WorkspaceID,
 		Actor:       actor,
 		Action:      events.ActionInvitationAccept,
@@ -181,7 +195,7 @@ type newAccount struct {
 // any other address by the account the link's holder sets up (ADR 0030), with the Consent
 // records of its answers (ADR 0062). byInvitation is true when the User was created or completed
 // from the link, which Verifies the address but proves it not (ADR 0158).
-func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address, at time.Time) (u *ent.User, byInvitation bool, err error) {
+func (a *InvitedAccounts) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address, at time.Time) (u *ent.User, byInvitation bool, err error) {
 	// Only a pending Invitation has an address: an accepted one is past accepting.
 	if inv.Email == nil {
 		return nil, false, lifecycle.ErrInvalidTransition
@@ -205,7 +219,7 @@ func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitatio
 	if nerr != nil {
 		return nil, false, nerr
 	}
-	hash, herr := a.passwords.Hash(account.password)
+	hash, herr := a.users.passwords.Hash(account.password)
 	if herr != nil {
 		return nil, false, herr
 	}
@@ -230,7 +244,7 @@ func (a *Module) invitee(ctx context.Context, tx *ent.Client, inv *ent.Invitatio
 	if err != nil {
 		return nil, false, err
 	}
-	if err := a.consents.Write(ctx, tx, u.ID, account.consents); err != nil {
+	if err := a.users.consents.Write(ctx, tx, u.ID, account.consents); err != nil {
 		return nil, false, err
 	}
 	return u, true, nil
@@ -251,7 +265,7 @@ func ownSession(invitedEmail, sessionEmail emailaddress.Address) error {
 
 // ensureMembership returns the User's Membership in the scoped Workspace, creating it with role
 // when there is none.
-func (a *Module) ensureMembership(ctx context.Context, ts *ent.Scoped, u *ent.User, role memberrole.Role) (*ent.Membership, error) {
+func (a *InvitedAccounts) ensureMembership(ctx context.Context, ts *ent.Scoped, u *ent.User, role memberrole.Role) (*ent.Membership, error) {
 	existing, err := ts.Membership().Query().Where(membership.UserID(u.ID)).Only(ctx)
 	if !ent.IsNotFound(err) {
 		return existing, err
@@ -259,7 +273,7 @@ func (a *Module) ensureMembership(ctx context.Context, ts *ent.Scoped, u *ent.Us
 	// DO NOTHING rather than catching a unique violation, which would abort the
 	// transaction. A concurrent accept that inserted first leaves nothing to write
 	// (db.Inserted); its Membership is read back, so the rules below still apply.
-	err = a.mods.Memberships.AddInvitedIn(ctx, ts, u.ID, role)
+	err = a.members.AddInvitedIn(ctx, ts, u.ID, role)
 	inserted, err := db.Inserted(err)
 	switch {
 	case err != nil:
@@ -272,11 +286,11 @@ func (a *Module) ensureMembership(ctx context.Context, ts *ent.Scoped, u *ent.Us
 }
 
 // raiseToAdmin makes a member an admin and audits the change.
-func (a *Module) raiseToAdmin(ctx context.Context, ts *ent.Scoped, inv *ent.Invitation, actor events.Actor, u *ent.User, existing *ent.Membership) error {
-	if err := a.mods.Memberships.SetRoleIn(ctx, ts, existing.ID, memberrole.Admin); err != nil {
+func (a *InvitedAccounts) raiseToAdmin(ctx context.Context, ts *ent.Scoped, inv *ent.Invitation, actor events.Actor, u *ent.User, existing *ent.Membership) error {
+	if err := a.members.SetRoleIn(ctx, ts, existing.ID, memberrole.Admin); err != nil {
 		return err
 	}
-	return a.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
+	return a.users.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: inv.WorkspaceID,
 		Actor:       actor,
 		Action:      events.ActionMembershipUpdate,
