@@ -23,7 +23,6 @@ type Item struct {
 
 // delivery is one authenticated Event source request.
 type delivery struct {
-	Source  *ent.EventSource
 	Input   *ent.EventSourceInput
 	KeyID   int64
 	Attempt events.TrackingRequest
@@ -36,7 +35,7 @@ func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d deliver
 	var firstRefusal error
 	accepted := false
 	for item, decodeErr := range d.Items {
-		in := Input{Platform: d.Source.Platform, SourceInput: d.Input, KeyID: d.KeyID, Message: item.Message}
+		in := Input{SourceInput: d.Input, KeyID: d.KeyID, Message: item.Message}
 		if decodeErr != nil || item.Message.Kind == Ignore || item.Message.Kind == Refusal {
 			if err := u.checkAdmission(ctx, s, in); err != nil {
 				return Answer{}, err

@@ -1,4 +1,4 @@
-import { Button, EmptyState, Group, Menu } from '@mantine/core'
+import { Button, EmptyState, Group, List, Menu, Stack, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
@@ -57,7 +57,7 @@ export function StoreOrderEvents({
     },
   })
   const confirmDiscard = useConfirmation()
-  // A discarded delivery is never applied and its order data is deleted: the person is asked first.
+  // Discard removes the normalized data and ends processing for the unfinished operations.
   const discardEvent = (eventId: string) =>
     confirmDiscard({
       title: t(($) => $.settings.orderEvents.discardTitle),
@@ -94,8 +94,38 @@ export function StoreOrderEvents({
           {
             accessorKey: 'outcome',
             header: t(($) => $.settings.orderEvents.outcome),
-            cell: ({ row: { original: event } }) =>
-              t(($) => $.settings.orderEvents.outcomes[event.outcome]),
+            cell: ({ row: { original: event } }) => (
+              <Stack gap="xs">
+                <Text size="sm">{t(($) => $.settings.orderEvents.outcomes[event.outcome])}</Text>
+                {event.operations !== undefined && event.operations.length > 0 && (
+                  <List type="ordered" size="sm">
+                    {event.operations.map(({ kind, outcome, reason, propertiesAsOf }, position) => (
+                      // oxlint-disable-next-line react/no-array-index-key -- the original delivery position identifies the operation across retries
+                      <List.Item key={position}>
+                        {t(($) => $.settings.orderEvents.operation, {
+                          kind: t(($) => $.settings.orderEvents.operationKinds[kind]),
+                          outcome: t(($) => $.settings.orderEvents.operationOutcomes[outcome]),
+                        })}
+                        {reason === 'not_found' && (
+                          <Text size="xs">{t(($) => $.settings.orderEvents.objectNotFound)}</Text>
+                        )}
+                        {reason === 'access_denied' && (
+                          <Text size="xs">
+                            {t(($) => $.settings.orderEvents.objectAccessDenied)}
+                          </Text>
+                        )}
+                        {propertiesAsOf && (
+                          <Text size="xs">
+                            {t(($) => $.settings.orderEvents.propertiesAsOf)}{' '}
+                            <RelativeTime value={propertiesAsOf} />
+                          </Text>
+                        )}
+                      </List.Item>
+                    ))}
+                  </List>
+                )}
+              </Stack>
+            ),
           },
           {
             id: 'actions',

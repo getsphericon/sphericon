@@ -31,9 +31,15 @@ func storeDelivery(t *testing.T, env *testhelper.TestEnv, id int64) (*ent.StoreO
 	t.Helper()
 	row, err := env.DB.Scoped(fixtures.InitechID).StoreOrderEvent().Get(t.Context(), id)
 	require.NoError(t, err)
-	var kept integrationv1.Order
-	require.NoError(t, proto.Unmarshal(row.NormalizedOrder, &kept))
-	return row, &kept
+	var kept integrationv1.BusinessEvents
+	require.NoError(t, proto.Unmarshal(row.NormalizedDelivery, &kept))
+	for _, op := range kept.GetOperations() {
+		if op.GetOrder() != nil {
+			return row, op.GetOrder()
+		}
+	}
+	t.Fatal("delivery has no order")
+	return nil, nil
 }
 
 // customerless is the order of an Initech store delivery as an Erasure leaves it: its id, amount and
@@ -59,13 +65,13 @@ func TestAnErasureRemovesTheCustomerFromTheContactsUnsettledStoreOrders(t *testi
 	waitingKept := proto.Equal(customerless("fixture-initech-order-waiting", "19.00"), waitingOrder)
 	failedKept := proto.Equal(customerless("fixture-initech-order-failed", "7.00"), failedOrder)
 	assert.Equal(t, storeorderprocessing.Pending, waiting.ProcessingState)
-	assert.Nil(t, waiting.CustomerEmailHash)
+	assert.Nil(t, waiting.CustomerEmailHashes)
 	assert.True(t, waitingKept, "the waiting order keeps all but its customer: %v", waitingOrder)
 	assert.Equal(t, storeorderprocessing.Failed, failed.ProcessingState)
-	assert.Nil(t, failed.CustomerEmailHash)
+	assert.Nil(t, failed.CustomerEmailHashes)
 	assert.True(t, failedKept, "the failed order keeps all but its customer: %v", failedOrder)
 	assert.Equal(t, storeorderprocessing.Pending, bystander.ProcessingState)
-	assert.NotNil(t, bystander.CustomerEmailHash)
+	assert.NotNil(t, bystander.CustomerEmailHashes)
 	assert.Equal(t, fixtures.ContactBystanderEmail, bystanderOrder.GetEmail())
 }
 
@@ -80,7 +86,7 @@ func TestAPrivacyRequestOfAnAddressNoContactHoldsRemovesItFromItsUnsettledStoreO
 	delivery, kept := storeDelivery(t, env, fixtures.StoreOrderEventAddressOnlyWaitingID)
 	customerGone := proto.Equal(customerless("fixture-initech-order-address", "12.00"), kept)
 	assert.Equal(t, storeorderprocessing.Pending, delivery.ProcessingState)
-	assert.Nil(t, delivery.CustomerEmailHash)
+	assert.Nil(t, delivery.CustomerEmailHashes)
 	assert.True(t, customerGone, "the order keeps all but its customer: %v", kept)
 }
 
@@ -103,8 +109,8 @@ func TestAStoreOrderAppliedAfterAnErasureHasNoKnownContact(t *testing.T) {
 	applied, err := scope.StoreOrderEvent().Get(t.Context(), fixtures.StoreOrderEventErasableWaitingID)
 	require.NoError(t, err)
 	assert.Equal(t, storeorderprocessing.Applied, applied.ProcessingState)
-	assert.Nil(t, applied.CustomerEmailHash)
-	assert.Nil(t, applied.NormalizedOrder)
+	assert.Nil(t, applied.CustomerEmailHashes)
+	assert.Nil(t, applied.NormalizedDelivery)
 	recorded, err := scope.Order().Query().Where(order.OrderID("fixture-initech-order-waiting")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Nil(t, recorded.ContactID)

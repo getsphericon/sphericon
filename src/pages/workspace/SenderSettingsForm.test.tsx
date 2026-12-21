@@ -46,7 +46,7 @@ function connection(id: string, providerId: string, name: string): ConnectionDet
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
-    orderSubscriptionState: 'inactive',
+
     ...noProviderLimit(),
     standing: standing(),
     needsAttention: false,

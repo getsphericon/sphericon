@@ -128,6 +128,15 @@ func (h *Handlers) SiteConnectionsPreviewSenderOptions(ctx context.Context, req 
 	return &resource, nil
 }
 
+func (h *Handlers) SiteConnectionsPreviewAccountOptions(ctx context.Context, req *siteapi.PreviewAccountOptionsInput, _ siteapi.SiteConnectionsPreviewAccountOptionsParams) (*siteapi.ConnectionOptionsPage, error) {
+	page, err := h.Connections.PreviewAccountOptions(ctx, inputs.PreviewAccountOptions(req))
+	if err != nil {
+		return nil, err
+	}
+	resource := mapper.OptionPageToResource(page)
+	return &resource, nil
+}
+
 func (h *Handlers) SiteConnectionsCheck(ctx context.Context, params siteapi.SiteConnectionsCheckParams) (*siteapi.ConnectionCheck, error) {
 	report, err := h.Connections.Check(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
@@ -155,25 +164,4 @@ func (h *Handlers) SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Conte
 
 func (h *Handlers) SiteConnectionsDeleteAuthorization(ctx context.Context, params siteapi.SiteConnectionsDeleteAuthorizationParams) error {
 	return h.Connections.RevokeOAuth(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
-}
-
-func (h *Handlers) SiteConnectionsGetOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsGetOrderSubscriptionParams) (*siteapi.OrderSubscription, error) {
-	row, err := h.Connections.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
-	if err != nil {
-		return nil, err
-	}
-	return mapper.OrderSubscriptionToResource(row), nil
-}
-
-func (h *Handlers) SiteConnectionsPutOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsPutOrderSubscriptionParams) (*siteapi.OrderSubscription, error) {
-	row, err := h.Connections.SubscribeOrders(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), h.AppURL)
-	if err != nil {
-		return nil, err
-	}
-	return mapper.OrderSubscriptionToResource(row), nil
-}
-
-func (h *Handlers) SiteConnectionsDeleteOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsDeleteOrderSubscriptionParams) error {
-	_, err := h.Connections.UnsubscribeOrders(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), h.AppURL)
-	return err
 }

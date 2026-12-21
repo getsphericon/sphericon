@@ -3,6 +3,7 @@ package com.sphericon.generated.connections.item.customerimport;
 import com.microsoft.kiota.BaseRequestBuilder;
 import com.microsoft.kiota.BaseRequestConfiguration;
 import com.microsoft.kiota.HttpMethod;
+import com.microsoft.kiota.QueryParameters;
 import com.microsoft.kiota.RequestAdapter;
 import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
@@ -44,7 +45,7 @@ public class CustomerImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public CustomerImportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import?streamId={streamId}", pathParameters);
     }
     /**
      * Instantiates a new {@link CustomerImportRequestBuilder} and sets the default values.
@@ -52,7 +53,7 @@ public class CustomerImportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public CustomerImportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import?streamId={streamId}", rawUrl);
     }
     /**
      * Read the saved import mode and the fields selected for manual import.
@@ -117,7 +118,7 @@ public class CustomerImportRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public RequestInformation toGetRequestInformation(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.GET, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, GetRequestConfiguration::new);
+        requestInfo.configure(requestConfiguration, GetRequestConfiguration::new, x -> x.queryParameters);
         requestInfo.headers.tryAdd("Accept", "application/json");
         return requestInfo;
     }
@@ -140,7 +141,7 @@ public class CustomerImportRequestBuilder extends BaseRequestBuilder {
     public RequestInformation toPatchRequestInformation(@jakarta.annotation.Nonnull final SetCustomerImportInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PatchRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.PATCH, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PatchRequestConfiguration::new);
+        requestInfo.configure(requestConfiguration, PatchRequestConfiguration::new, x -> x.queryParameters);
         requestInfo.headers.tryAdd("Accept", "application/json");
         requestInfo.setContentFromParsable(requestAdapter, "application/merge-patch+json", body);
         return requestInfo;
@@ -156,15 +157,67 @@ public class CustomerImportRequestBuilder extends BaseRequestBuilder {
         return new CustomerImportRequestBuilder(rawUrl, requestAdapter);
     }
     /**
+     * Read the saved import mode and the fields selected for manual import.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class GetQueryParameters implements QueryParameters {
+        /**
+         * Stable Import stream identifier declared by the Data source.
+         */
+        @jakarta.annotation.Nullable
+        public String streamId;
+        /**
+         * Extracts the query parameters into a map for the URI template parsing.
+         * @return a {@link Map<String, Object>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, Object> toQueryParameters() {
+            final Map<String, Object> allQueryParams = new HashMap();
+            allQueryParams.put("streamId", streamId);
+            return allQueryParams;
+        }
+    }
+    /**
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetRequestConfiguration extends BaseRequestConfiguration {
+        /**
+         * Request query parameters
+         */
+        @jakarta.annotation.Nullable
+        public GetQueryParameters queryParameters = new GetQueryParameters();
+    }
+    /**
+     * Save the import mode and the fields selected for manual import. The answer reads back what was saved.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class PatchQueryParameters implements QueryParameters {
+        /**
+         * Stable Import stream identifier declared by the Data source.
+         */
+        @jakarta.annotation.Nullable
+        public String streamId;
+        /**
+         * Extracts the query parameters into a map for the URI template parsing.
+         * @return a {@link Map<String, Object>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, Object> toQueryParameters() {
+            final Map<String, Object> allQueryParams = new HashMap();
+            allQueryParams.put("streamId", streamId);
+            return allQueryParams;
+        }
     }
     /**
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class PatchRequestConfiguration extends BaseRequestConfiguration {
+        /**
+         * Request query parameters
+         */
+        @jakarta.annotation.Nullable
+        public PatchQueryParameters queryParameters = new PatchQueryParameters();
     }
 }

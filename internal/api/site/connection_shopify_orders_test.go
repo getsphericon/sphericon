@@ -2,10 +2,7 @@ package site_test
 
 import (
 	"context"
-	"crypto/hmac"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,7 +14,9 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/go-faster/jx"
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
@@ -27,7 +26,9 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -46,7 +47,63 @@ func (q failStoreOrderEffects) InsertManyTx(ctx context.Context, tx *sql.Tx, par
 }
 
 func TestShopifyOrderSubscriptionAcceptsOnePurchaseAndReportsConflict(t *testing.T) {
-	exerciseStoreOrderRecovery(t)
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) { exerciseStoreOrderRecoveryMode(t, mode) })
+	}
+}
+
+func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {
+	fixture := &orderImportFixture{}
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+		return fixture.reply(t, req)
+	})})))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry),
+		testhelper.WithConfig(func(cfg *config.Config) {
+			cfg.AppURL = origin.HTTPS("app.example.com")
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+		}))
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspace := acme()
+	account := authorizeOrderSubscription(t, owner, workspace)
+	// test writes: subscribe to the delivery that will introduce the new purchaser.
+	subscription, err := owner.SiteConnectionsPutTopicSubscription(ctx,
+		&siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}},
+		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
+	require.NoError(t, err)
+	require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
+	callback, err := url.Parse(fixture.target)
+	require.NoError(t, err)
+	require.NotEmpty(t, callback.Path)
+
+	const email = "new-purchaser@example.com"
+	occurredAt := time.Now().UTC().Format(time.RFC3339)
+	// test writes: replay the live purchase for a new Contact through the signed callback.
+	for range 2 {
+		status := postShopifyPurchaseFor(t, env, callback.Path, "48", shopifyFixtureShop, "19.00", occurredAt, email, true)
+		require.Equal(t, http.StatusOK, status)
+		env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{})
+	}
+	preview, err := owner.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
+		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
+			`{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"new-purchaser@example.com"}}]}`)),
+		Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelEmail),
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	assert.EqualValues(t, 1, preview.Count)
+	require.True(t, preview.Recipients.Set)
+	assert.Zero(t, preview.Recipients.Value)
+	assert.Empty(t, env.CustomerMail.Messages())
+
+	// test writes: a receipt to the purchaser is eligible in Transactional mode.
+	_, err = env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
+		TemplateID:  testhelper.EID[externalapi.EntityID](fixtures.TemplateReviewHostsID),
+		Destination: email,
+		Variables:   externalapi.NewOptJSONObject(externalapi.JSONObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
+	}, externalapi.EmailsSendParams{})
+	require.NoError(t, err)
+	assert.Equal(t, []string{email}, testhelper.MailRecipients(env.CustomerMail.Messages()))
 }
 
 func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) *siteapi.ConnectionResource {
@@ -68,6 +125,10 @@ func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace s
 }
 
 func exerciseStoreOrderRecovery(t *testing.T) []string {
+	return exerciseStoreOrderRecoveryMode(t, "embedded")
+}
+
+func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	t.Helper()
 	var target string
 	interruptRegistration := true
@@ -116,7 +177,11 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 		}
 		return response.Result(), nil
 	})})))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now),
+	var executor providerexec.Executor = registry
+	if mode == "grpc" {
+		executor = integrationstest.Remote(t, registry)
+	}
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithClock(clock.Now),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.AppURL = origin.HTTPS("app.example.com")
 			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
@@ -126,23 +191,27 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	ctx := t.Context()
 
 	row := authorizeOrderSubscription(t, owner, workspace)
-	params := siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: workspace, ConnectionID: row.ID}
+	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: row.ID, TopicID: "orders"}
+	activate := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	// test writes: a Connection in another Workspace cannot subscribe to order deliveries.
-	_, err := jane.SiteConnectionsPutOrderSubscription(ctx,
-		siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID})
+	_, err := jane.SiteConnectionsPutTopicSubscription(ctx, activate,
+		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID, TopicID: "orders"})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	// test writes: Shopify creates the subscription but the response is lost before the Connection can confirm it.
-	_, err = owner.SiteConnectionsPutOrderSubscription(ctx, params)
-	require.Error(t, err)
+	failed, err := owner.SiteConnectionsPutTopicSubscription(ctx, activate, params)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.TopicSubscriptionStateFailed, failed.State)
+	assert.True(t, failed.DesiredActive)
+	assert.False(t, failed.Active)
 	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: row.ID}
 	require.NotEmpty(t, target)
 	assertPendingSubscription(t, owner, dependencyParams)
 	// test writes: retry the activation and all test requests below drive its financial acceptance.
-	subscription, err := owner.SiteConnectionsPutOrderSubscription(ctx, params)
+	subscription, err := owner.SiteConnectionsPutTopicSubscription(ctx, activate, params)
 	require.NoError(t, err)
-	require.Equal(t, siteapi.OrderSubscriptionStateActive, subscription.State)
+	require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
 	callback, err := url.Parse(target)
 	require.NoError(t, err)
 	require.NotEmpty(t, callback.Path)
@@ -212,14 +281,13 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	assert.Equal(t, int64(3700), got.Current.Total)
 
 	// test writes: releasing removes the provider subscription and closes its callback.
-	require.NoError(t, owner.SiteConnectionsDeleteOrderSubscription(ctx, siteapi.SiteConnectionsDeleteOrderSubscriptionParams(params)))
-	subscription, err = owner.SiteConnectionsGetOrderSubscription(ctx, siteapi.SiteConnectionsGetOrderSubscriptionParams(params))
+	subscription, err = owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}, params)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.OrderSubscriptionStateInactive, subscription.State)
+	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, subscription.State)
 	assert.Empty(t, target)
 	dependencies, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
 	require.NoError(t, err)
-	assert.False(t, dependencies.OrderSubscription)
+	assert.False(t, dependencies.TopicSubscriptions)
 	assert.Equal(t, http.StatusNotFound, post("42", shopifyFixtureShop, "19.00", true))
 	return assertStoreOrderRetryAudit(t, env)
 }
@@ -415,30 +483,26 @@ func assertPendingSubscription(t *testing.T, owner *siteapi.Client, dependencyPa
 	ctx := t.Context()
 	dependencies, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
 	require.NoError(t, err)
-	assert.True(t, dependencies.OrderSubscription)
-	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerOrderSubscription), dependencies.DeleteBlockedBy)
+	assert.True(t, dependencies.TopicSubscriptions)
+	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerTopicSubscriptions), dependencies.DeleteBlockedBy)
 	assert.Empty(t, dependencies.Senders)
 	deleteParams := siteapi.SiteConnectionsDeleteParams(dependencyParams)
 	// test writes: an incomplete registration must block deletion until released.
 	testhelper.SiteRefusal(t, owner.SiteConnectionsDelete(ctx, deleteParams), http.StatusConflict)
-	pending, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams(dependencyParams))
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.OrderSubscriptionStateRegistering, pending.OrderSubscriptionState)
 }
 
 func postShopifyPurchase(t *testing.T, env *testhelper.TestEnv, path, orderID, shop, total, at string, authentic bool) int {
 	t.Helper()
-	body := fmt.Sprintf(`{"admin_graphql_api_id":%q,"processed_at":%q,"currency":"USD","total_price":%q,"email":%q,"financial_status":"paid","line_items":[]}`,
-		"gid://shopify/Order/"+orderID, at, total, fixtures.ContactCappedDanEmail)
-	mac := hmac.New(sha256.New, []byte(shopifyFixtureSecret))
-	if authentic {
-		_, _ = mac.Write([]byte(body))
+	return postShopifyPurchaseFor(t, env, path, orderID, shop, total, at, fixtures.ContactCappedDanEmail, authentic)
+}
+
+func postShopifyPurchaseFor(t *testing.T, env *testhelper.TestEnv, path, orderID, shop, total, at, customer string, authentic bool) int {
+	t.Helper()
+	secret := shopifyFixtureSecret
+	if !authentic {
+		secret = "fixture-invalid-signing-secret"
 	}
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(body))
-	req.Header.Set("X-Shopify-Topic", "orders/paid")
-	req.Header.Set("X-Shopify-Event-Id", orderID+"-"+total)
-	req.Header.Set("X-Shopify-Shop-Domain", shop)
-	req.Header.Set("X-Shopify-Hmac-Sha256", base64.StdEncoding.EncodeToString(mac.Sum(nil)))
+	req := integrationstest.ShopifyPaidOrder(t.Context(), path, secret, shop, orderID, total, at, customer)
 	// test writes: deliveries attempt to record the claimed purchase.
 	return env.Serve(req).Code
 }

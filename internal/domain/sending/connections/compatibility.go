@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 const migrationTimeout = 30 * time.Second
@@ -69,7 +68,8 @@ func (c *Compatibility) check(ctx context.Context, executor providerexec.Executo
 	rows, err := client.Connection.Query().Where(connection.ProviderID(providercatalog.ManifestID(candidate)), connection.DiscardedAtIsNil()).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion,
-			connection.FieldAuthorizationEncrypted, connection.FieldCustomerImportMode, connection.FieldOrderSubscriptionState).
+			connection.FieldAuthorizationEncrypted, connection.FieldImportStreams,
+			connection.FieldTopicSubscriptionsEncrypted).
 		WithIntegrations(func(q *ent.IntegrationQuery) {
 			q.Where(integration.DiscardedAtIsNil()).Select(integration.FieldID, integration.FieldConnectionID,
 				integration.FieldChannel, integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted)
@@ -98,10 +98,17 @@ type candidateSettings struct {
 }
 
 func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, check candidateSettings, row *ent.Connection) providerexecutor.Status {
-	if (row.CustomerImportMode != customerimportmode.Disabled &&
-		!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_COMMERCE_SYNC)) ||
-		(row.OrderSubscriptionState != ordersubscription.Inactive &&
-			!slices.Contains(check.manifest.GetCapabilities(), v1.Capability_CAPABILITY_BUSINESS_EVENTS)) {
+	for id, stream := range row.ImportStreams {
+		if stream.Settings.Mode == customerimportmode.Disabled {
+			continue
+		}
+		if !slices.ContainsFunc(check.manifest.GetDataSource().GetImportStreams(), func(declaration *v1.ImportStream) bool {
+			return declaration.GetId() == id && slices.Contains(declaration.GetSyncModes(), stream.Settings.SyncMode)
+		}) {
+			return providerexecutor.SettingsIncompatible
+		}
+	}
+	if !topicSubscriptionsCompatible(c.cipher, row, check.manifest) {
 		return providerexecutor.SettingsIncompatible
 	}
 	if check.kind == providercatalog.SetupOAuth {
@@ -234,4 +241,22 @@ func (c candidateSettings) translate(ctx context.Context, from uint32, capabilit
 	default:
 		return result.GetSettings(), ""
 	}
+}
+
+func topicSubscriptionsCompatible(cipher *secrets.Cipher, row *ent.Connection, candidate *v1.ProviderManifest) bool {
+	saved, err := openTopicSubscriptions(cipher, row)
+	if err != nil {
+		return false
+	}
+	for id, state := range saved {
+		definitions := candidate.GetDataSource().GetSubscriptionTopics()
+		i := slices.IndexFunc(definitions, func(topic *v1.SubscriptionTopic) bool { return topic.GetId() == id })
+		if i < 0 {
+			return false
+		}
+		if state.DesiredActive && providercatalog.ValidateTopicParameters(definitions[i].GetParametersSchemaJson(), state.Parameters) != nil {
+			return false
+		}
+	}
+	return true
 }

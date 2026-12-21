@@ -10,6 +10,9 @@ import (
 
 	"github.com/samber/lo"
 
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -33,9 +36,6 @@ const (
 
 // Input is one message, and the Event source it came through.
 type Input struct {
-	// Platform is the platform of the Event source, the label its messages are counted under
-	// (ADR 0260).
-	Platform    eventsources.Platform
 	SourceInput *ent.EventSourceInput
 	KeyID       int64
 	Message     Message
@@ -70,6 +70,23 @@ type Result struct {
 	Reason  string
 }
 
+// ForwardedExecutor discovers and normalizes input with the selected adapter's declared settings version.
+type ForwardedExecutor interface {
+	ListProviders(context.Context) ([]*v1.ProviderManifest, error)
+	providerexec.EventSourceNormalizer
+}
+
+// Module receives and normalizes Event source requests.
+type Module struct {
+	messages *Messages
+	executor ForwardedExecutor
+	now      func() time.Time
+}
+
+func New(messages *Messages, executor ForwardedExecutor, now func() time.Time) *Module {
+	return &Module{messages: messages, executor: executor, now: now}
+}
+
 // Messages applies normalized Event source messages.
 type Messages struct {
 	contacts  *contacts.Module
@@ -86,11 +103,11 @@ func NewMessages(bus *events.Bus, people *contacts.Module, recording *eventrecor
 }
 
 // receive applies the normalized operation and validates it against app rules.
-// Every message is counted as it is read, and as stored or refused where that happens (ADR 0260), under
-// the platform of the Event source; an ignored one is received and neither.
+// Every message is counted under the Event source entry as it is read and stored or refused
+// (ADR 0260). An ignored message is only counted as received.
 func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
 	var res Result
-	err := eventintake.Intake(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(in.Platform)), 1, func(ctx context.Context) error {
+	err := eventintake.Intake(ctx, intakemetrics.SourceEntry, 1, func(ctx context.Context) error {
 		if in.Message.Kind == Ignore {
 			res = Result{Outcome: Ignored, Reason: in.Message.Reason}
 			return nil
@@ -115,10 +132,10 @@ func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result
 	return res, err
 }
 
-// countUnreadable counts a request of an Event source whose body could not be read as a message:
+// countUnreadableRequest counts a request of an Event source whose body could not be read as a message:
 // received, and refused as invalid. The request has no message to receive.
-func (*Messages) countUnreadable(ctx context.Context, platform eventsources.Platform) {
-	eventintake.Unread(ctx, intakemetrics.SourceEntry(intakemetrics.Platform(platform)), 1)
+func countUnreadableRequest(ctx context.Context) {
+	eventintake.Unread(ctx, intakemetrics.SourceEntry, 1)
 }
 
 // track records the Event on the Contact the userId names or on the Event source's

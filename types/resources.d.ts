@@ -215,6 +215,7 @@ export default interface Resources {
       },
       "sources": {
         "api": "API",
+        "dataSource": "Data source",
         "eventSource": "Event source",
         "import": "CSV import",
         "manual": "Manual",
@@ -2594,6 +2595,7 @@ export default interface Resources {
       "contactCreated": "Created via {{source}}",
       "contactSources": {
         "api": "API",
+        "data_source": "Data source",
         "event_source": "Event source",
         "import": "Import",
         "instance": "Instance",
@@ -3805,8 +3807,6 @@ export default interface Resources {
       },
       "connectionOAuth": {
         "authorize": "Continue to authorization",
-        "businessEvents": "Business events",
-        "commerceSync": "Commerce import",
         "error": "Store authorization failed.",
         "finish": "Save authorization",
         "fixedScopes": "The {{provider}} app requests a fixed set of permissions. If a required scope is missing, ask the Instance operator to review the app settings before reauthorizing.",
@@ -3814,7 +3814,7 @@ export default interface Resources {
         "revoke": "Revoke authorization",
         "revokeDescription": "This uninstalls the app from the store and stops its {{provider}} uses until you authorize it again.",
         "revoked": "Store authorization revoked.",
-        "stopOrdersBeforeRevoke": "Stop live orders before revoking this authorization.",
+        "stopOrdersBeforeRevoke": "Remove the event subscriptions before revoking this authorization.",
         "title": "Store authorization"
       },
       "connections": {
@@ -3823,7 +3823,7 @@ export default interface Resources {
         "checking": "Checking connection",
         "createError": "Failed to add the connection",
         "deleteBlockedManaged": "An operator manages whether this connection can be deleted.",
-        "deleteBlockedOrders": "Stop live orders before deleting this connection.",
+        "deleteBlockedOrders": "Remove the event subscriptions before deleting this connection.",
         "deleteBlockedSenders": "Move or remove dependent senders before deleting this connection.",
         "deleteDescription": "The connection and its saved credentials will be removed.",
         "deleteError": "Failed to delete the connection",
@@ -3850,7 +3850,6 @@ export default interface Resources {
           "title": "Provider limit",
           "unlimited": "Unlimited"
         },
-        "liveOrdersError": "Could not update live order delivery",
         "loadError": "Failed to load connections",
         "managed": "Operator-managed",
         "name": "Name",
@@ -3871,14 +3870,12 @@ export default interface Resources {
         "save": "Save changes",
         "saved": "Connection saved",
         "setupGuide": "How to connect {{provider}}",
-        "startLiveOrders": "Start live orders",
-        "stopLiveOrders": "Stop live orders",
         "test": "Test connection",
         "testAgain": "Test again",
         "unused": "No senders use this connection.",
         "updateError": "Failed to update the connection",
         "useDataSync": "Order and customer imports",
-        "useLiveOrders": "Live order delivery",
+        "useLiveOrders": "Event subscriptions",
         "usesError": "Failed to load connection uses"
       },
       "consentStatement": {
@@ -3937,18 +3934,20 @@ export default interface Resources {
       "copyValue": "Copy {{value}}",
       "customerImport": {
         "all": "Include all supported fields, including newly available fields",
+        "complete": "Import complete",
         "disabled": "Disabled",
         "error": "Customer import failed",
-        "load": "Preview store fields",
+        "load": "Preview fields",
         "manual": "Include selected fields",
-        "mode": "Import mode",
+        "mode": "Field selection",
         "more": "Preview next page",
         "notice": "Customers are imported as contacts. Importing customers does not grant marketing consent.",
+        "retry": "Retry customer import",
         "run": "Run customer import",
         "save": "Save import settings",
         "saved": "Customer import settings saved",
         "summary": "Created {{created}}, updated {{updated}}, skipped {{skipped}}.",
-        "title": "Customer import"
+        "syncMode": "Sync mode"
       },
       "danger": {
         "confirmButton": "Delete workspace",
@@ -3989,10 +3988,13 @@ export default interface Resources {
         "copySampleCode": "Copy sample code",
         "copySampleRequest": "Copy sample request",
         "copySnippet": "Copy installation snippet",
+        "csvImport": "CSV import",
+        "csvImportDescription": "Upload a CSV file, map its columns and import Contacts",
+        "csvImportPermission": "Requires permission to import Contacts",
         "custom": "Custom sources",
-        "customerDataPlatforms": "Customer data platforms",
-        "ecommerce": "Ecommerce",
         "enabledCount": "{{enabled, number}} of {{total, number}} enabled",
+        "externalServices": "External services",
+        "formsDescription": "Create an on-site form to collect sign-ups. Publishing requires permission to publish forms.",
         "httpApi": "HTTP API",
         "httpApiDescription": "Send customer events from your server with the HTTP API.",
         "httpApiGuide": "Read the API guide",
@@ -4026,7 +4028,9 @@ export default interface Resources {
         "websiteDescription": "Install tracking on your website",
         "websiteQuiet": "No recent events",
         "websiteReceiving": "Receiving events",
+        "workflowMapping": "From another application or workflow tool, send an authenticated POST request to the URL below. Map each customer's identifier to subjectId, the action name to action, and any extra data to properties. Use a unique Idempotency-Key for each batch and reuse it when retrying the same batch.",
         "workflowSampleInstructions": "Set the method, URL and headers on your HTTP action. Use your saved token in place of WORKSPACE_API_TOKEN and map your workflow fields into the JSON body.",
+        "workflowSetup": "Send events from an external workflow",
         "workflows": "Workflow tools"
       },
       "editName": "Edit workspace name",
@@ -4048,6 +4052,14 @@ export default interface Resources {
         "track": "Track: every recipient is tracked unless they refused"
       },
       "errorTitle": "Failed to update workspace",
+      "eventImport": {
+        "error": "Event import failed",
+        "notice": "Import past events for existing contacts to use in segments. History does not start automations or send webhooks.",
+        "retry": "Retry event import",
+        "run": "Run event import",
+        "summary": "Recorded {{recorded}}, skipped {{skipped}}.",
+        "unavailable": "This account cannot run this import now."
+      },
       "eventSources": {
         "actions": "Source actions",
         "addConnection": "Add connection",
@@ -4346,26 +4358,45 @@ export default interface Resources {
         "acknowledge": "Acknowledge",
         "acknowledgeError": "Could not acknowledge the conflict",
         "discard": "Discard",
-        "discardDescription": "The delivery is dropped without being applied and the order data it carries is deleted. This cannot be undone.",
-        "discardError": "Could not discard the order event",
+        "discardDescription": "Unfinished operations will be discarded and the remaining event data will be deleted. Completed operations will be kept.",
+        "discardError": "Could not discard the delivery",
         "discardTitle": "Discard this delivery?",
-        "empty": "No verified order events yet.",
+        "empty": "No verified deliveries yet.",
         "kind": "Event",
+        "objectAccessDenied": "The account can no longer read the referenced object",
+        "objectNotFound": "The referenced object no longer exists",
         "older": "Older events",
+        "operation": "{{kind}} · {{outcome}}",
+        "operationKinds": {
+          "identify": "Identify",
+          "order": "Order",
+          "other": "Other operation",
+          "track": "Track"
+        },
+        "operationOutcomes": {
+          "accepted": "Accepted",
+          "conflict": "Conflict",
+          "discarded": "Discarded",
+          "failed": "Failed",
+          "ignored": "Ignored",
+          "pending": "Waiting",
+          "refused": "Refused"
+        },
         "outcome": "Outcome",
         "outcomes": {
           "applied": "Accepted",
           "conflict": "Conflicts with an accepted order",
           "discarded": "Discarded",
           "failed": "Processing retries exhausted",
-          "invalid": "Order data could not be accepted",
+          "ignored": "Ignored",
+          "invalid": "Delivery data could not be accepted",
           "pending": "Waiting for processing"
         },
+        "propertiesAsOf": "Current properties read",
         "receivedAt": "Received",
         "retry": "Retry",
-        "retryError": "Could not retry the order event",
-        "retryHistory": "Reload order events",
-        "title": "Order event history"
+        "retryError": "Could not retry the delivery",
+        "retryHistory": "Reload deliveries"
       },
       "orderImport": {
         "complete": "Import complete",
@@ -4375,8 +4406,7 @@ export default interface Resources {
         "processed": "{{count, number}} order processed" | "{{count, number}} orders processed",
         "resume": "Resume import",
         "retryStatus": "Retry loading import progress",
-        "start": "Start import",
-        "title": "Import order history"
+        "start": "Start import"
       },
       "personalTokens": {
         "add": "Add personal token",
@@ -4479,6 +4509,15 @@ export default interface Resources {
         "unsupportedBecause": "This provider cannot be set up from the console: {{reason}}. Pick another provider, or ask your administrator to fix the provider's adapter or update Sphericon.",
         "unsupportedShort": "Cannot be set up here: {{reason}}.",
         "upgradeRequired": "This provider requires a newer version of Sphericon."
+      },
+      "reception": {
+        "address": "Receiving address",
+        "consentQuestion": "Marketing consent question for {{form}}",
+        "edit": "Edit callback verification settings",
+        "requiredQuestionWarning": "This question is required. Its answers cannot record consent.",
+        "saveError": "Could not save callback verification settings",
+        "saved": "Callback verification settings saved",
+        "title": "Direct callbacks"
       },
       "revenue": {
         "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",
@@ -4761,15 +4800,11 @@ export default interface Resources {
         "oauthRequired": "Authorize the account to grant access.",
         "oauthSaved": "The Connection has a saved authorization.",
         "open": "Open store connections",
-        "orderCallbackVerification": "For {{provider}} order callbacks, Sphericon verifies the signature and matches the event to the Connection for the authorized store.",
-        "ordersInactive": "Live orders are off",
-        "receivingOrders": "Live orders are on",
-        "registrationPending": "Live order registration needs to be retried",
-        "releasePending": "Stopping live orders needs to be retried",
         "return": "Back to Data sources",
         "saved": "Store authorization saved.",
-        "settings": "Store settings",
+        "settings": "Connection settings",
         "setupUnavailable": "Store authorization is unavailable.",
+        "topicCallbackVerification": "Sphericon verifies callbacks from {{provider}} and matches each event to the authorized account.",
         "waitingOrders": "{{count, number}} order delivery is waiting for the connection to resume." | "{{count, number}} order deliveries are waiting for the connection to resume."
       },
       "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
@@ -4797,6 +4832,20 @@ export default interface Resources {
         "secretNotice": "Copy this token now — it won't be shown again",
         "title": "API tokens",
         "whose": "The workspace's tokens, for its systems. Each outlives the member who made it and works until it expires or is revoked."
+      },
+      "topicSubscriptions": {
+        "active": "Subscribed",
+        "failed": "Subscription change failed",
+        "inactive": "Not subscribed",
+        "pending": "Subscription change pending",
+        "remove": "Remove subscription",
+        "removeDescription": "Stop receiving notifications for {{topic}}?",
+        "retry": "Retry subscription change",
+        "saveError": "Subscription change could not be saved",
+        "saved": "Subscription settings saved",
+        "subscribe": "Subscribe",
+        "title": "Subscriptions",
+        "unavailable": "Subscription setup is unavailable for this connection."
       },
       "trackerConsent": {
         "description": "When enabled, the tracker waits until your site grants consent through the browser SDK. Non-personalized forms remain available.",

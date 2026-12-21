@@ -217,6 +217,7 @@ type Result struct {
 
 // Answer is the body the hook answers a provider's callback with.
 type Answer struct {
+	StatusCode  int
 	Body        []byte
 	ContentType string
 }

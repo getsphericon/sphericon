@@ -2,6 +2,7 @@ package callbackinterpretation_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -20,19 +21,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The order hook takes a verified result only as the orders case with exactly one order: any other
-// case, and an orders case of zero or two orders, is unreadable, and the store records nothing.
-func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testing.T) {
-	hook, err := url.Parse(fixtures.ConnectionAcmeSubscribedShopifyOrderSubscriptionURL)
+// The direct hook accepts verified Business events and rejects unrelated receipt types.
+func TestDirectBusinessHookRejectsUnrelatedVerifiedResults(t *testing.T) {
+	hook, err := url.Parse(fmt.Sprintf("https://app.example.com/hooks/events/%d/fixture-order-key", fixtures.ConnectionAcmeSubscribedShopifyID))
 	require.NoError(t, err)
-	challenge := &integrationv1.CallbackChallenge{Body: []byte("ok"), ContentType: "text/plain"}
 	for name, response := range map[string]*integrationv1.VerifyCallbackResponse{
-		"no result":         {},
-		"no orders":         {Result: &integrationv1.VerifyCallbackResponse_Orders{Orders: &integrationv1.Orders{}}},
-		"two orders":        {Result: &integrationv1.VerifyCallbackResponse_Orders{Orders: &integrationv1.Orders{Orders: []*integrationv1.Order{{}, {}}}}},
-		"delivery notices":  {Result: &integrationv1.VerifyCallbackResponse_Notices{Notices: &integrationv1.DeliveryNotices{Notices: []*integrationv1.DeliveryNotice{{}}}}},
-		"SMS updates":       {Result: &integrationv1.VerifyCallbackResponse_SmsUpdates{SmsUpdates: &integrationv1.SMSUpdates{Updates: []*integrationv1.SMSUpdate{{}}}}},
-		"acknowledged ping": {Result: &integrationv1.VerifyCallbackResponse_Challenge{Challenge: challenge}, Acknowledgement: challenge},
+		"no result":        {},
+		"no operations":    {Result: &integrationv1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &integrationv1.BusinessEvents{}}},
+		"delivery notices": {Result: &integrationv1.VerifyCallbackResponse_Notices{Notices: &integrationv1.DeliveryNotices{Notices: []*integrationv1.DeliveryNotice{{}}}}},
+		"SMS updates":      {Result: &integrationv1.VerifyCallbackResponse_SmsUpdates{SmsUpdates: &integrationv1.SMSUpdates{Updates: []*integrationv1.SMSUpdate{{}}}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			response.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED

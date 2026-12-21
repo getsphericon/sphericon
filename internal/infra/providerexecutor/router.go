@@ -23,9 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// EventSourceSettingsVersion is the Event source adapter settings version this app supports.
-const EventSourceSettingsVersion = 1
-
 // Embedded names the executor built into the app.
 const Embedded = "embedded"
 
@@ -544,34 +541,64 @@ func (r *Router) ConfigureHook(ctx context.Context, req *integrationv1.Configure
 	return nil, errUnavailable
 }
 
-func (r *Router) SetOrderSubscription(ctx context.Context, req *integrationv1.OrderSubscriptionRequest) (*integrationv1.OrderSubscriptionResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OrderSubscriber); ok {
-		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccount(), executor.SetOrderSubscription, req)
+func (r *Router) SetTopicSubscription(ctx context.Context, req *integrationv1.TopicSubscriptionRequest) (*integrationv1.TopicSubscriptionResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.TopicSubscriber); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccountId(), executor.SetTopicSubscription, req)
 	}
 	return nil, errUnavailable
 }
 
-// ListCustomers reads through the executor selected for the Provider account.
-func (r *Router) ListCustomers(ctx context.Context, request *integrationv1.ListCustomersRequest) (*integrationv1.ListCustomersResponse, error) {
-	if executor, ok := r.executor(ctx, request.GetProviderId()).(providerexec.CustomerReader); ok {
-		return execute(ctx, &r.admission, request.GetProviderId(), request.GetAccount(), executor.ListCustomers, request)
+// ResolveNotification reads a verified reference through the Provider's selected executor.
+func (r *Router) ResolveNotification(ctx context.Context, req *integrationv1.ResolveNotificationRequest) (*integrationv1.ResolveNotificationResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.NotificationResolver); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccountId(), executor.ResolveNotification, req)
 	}
 	return nil, errUnavailable
 }
 
-// ListOrders reads through the executor selected for the Provider account.
-func (r *Router) ListOrders(ctx context.Context, req *integrationv1.ListOrdersRequest) (*integrationv1.ListOrdersResponse, error) {
-	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OrderReader); ok {
-		return execute(ctx, &r.admission, req.GetProviderId(), req.GetAccount(), executor.ListOrders, req)
+// ReadImportPage reads through the executor selected for the Provider account.
+func (r *Router) ReadImportPage(ctx context.Context, request *integrationv1.ReadImportPageRequest) (*integrationv1.ReadImportPageResponse, error) {
+	if executor, ok := r.executor(ctx, request.GetProviderId()).(providerexec.ImportStreamReader); ok {
+		return execute(ctx, &r.admission, request.GetProviderId(), request.GetAccountId(), executor.ReadImportPage, request)
 	}
 	return nil, errUnavailable
+}
+
+// ForwardedSettingsVersion returns the declared settings version of an available forwarded source.
+func ForwardedSettingsVersion(ctx context.Context, executor interface {
+	ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error)
+}, id string) uint32 {
+	if router, ok := executor.(*Router); ok {
+		selected := router.snapshot(ctx)[id]
+		if selected.status != "" {
+			return 0
+		}
+		return forwardedSettingsVersion(selected.manifest)
+	}
+	manifests, err := executor.ListProviders(ctx)
+	if err != nil {
+		return 0
+	}
+	for _, manifest := range manifests {
+		if manifest.GetProviderId() == id {
+			return forwardedSettingsVersion(manifest)
+		}
+	}
+	return 0
+}
+
+func forwardedSettingsVersion(manifest *integrationv1.ProviderManifest) uint32 {
+	if manifest.GetDataSource().GetReceiveEvents().GetMode() != integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_FORWARDED {
+		return 0
+	}
+	return manifest.GetSettingsVersion()
 }
 
 // NormalizeEventSource sends an authenticated body through the selected executor.
 func (r *Router) NormalizeEventSource(ctx context.Context, req *integrationv1.NormalizeEventSourceRequest) (*integrationv1.NormalizeEventSourceResponse, error) {
 	selected := r.snapshot(ctx)[req.GetProviderId()]
-	if selected.status != "" || selected.manifest.GetSettingsVersion() != req.GetSettingsVersion() ||
-		!slices.Contains(selected.manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
+	if selected.status != "" || req.GetSettingsVersion() == 0 ||
+		forwardedSettingsVersion(selected.manifest) != req.GetSettingsVersion() {
 		return nil, errUnavailable
 	}
 	if executor, ok := r.sources[selected.source].(providerexec.EventSourceNormalizer); ok {

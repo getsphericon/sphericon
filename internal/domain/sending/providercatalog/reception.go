@@ -1,0 +1,111 @@
+package providercatalog
+
+import (
+	"context"
+	"errors"
+
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+)
+
+// DirectReception returns the selected executor's reception definition.
+func (m *Module) DirectReception(ctx context.Context, provider providers.ID) (*v1.EventReception, error) {
+	entries, err := m.entries(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	for _, entry := range entries {
+		if entry.ProviderID != provider {
+			continue
+		}
+		reception := entry.DataSource.GetReceiveEvents()
+		if reception.GetMode() == v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT {
+			return reception, nil
+		}
+	}
+	return nil, ErrSetupUnsupported
+}
+
+// ValidateReceptionSettings uses the same closed, string-valued schema as the setup form.
+func ValidateReceptionSettings(definition *v1.EventReception, values map[string]string) error {
+	return validateReceptionFields(definition.GetSettingsSchemaJson(), values, fieldname.Settings)
+}
+
+func ValidateTopicParameters(raw string, values map[string]string) error {
+	return validateReceptionFields(raw, values, fieldname.Parameters)
+}
+
+func validateReceptionFields(raw string, values map[string]string, parent string) error {
+	schema, err := parseUseSchema(raw)
+	if err != nil {
+		return invalidSetup()
+	}
+	if schema == nil {
+		if len(values) != 0 {
+			return invalidSetup()
+		}
+		return nil
+	}
+	err = schema.Validate(values)
+	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return fields.Under(parent)
+	}
+	return err
+}
+
+func TopicParameters(raw string, values map[string]string) map[string]string {
+	result := make(map[string]string)
+	schema, err := parseUseSchema(raw)
+	if err != nil || schema == nil {
+		return result
+	}
+	for name, value := range values {
+		if _, known := schema.Properties[name]; known && !schema.IsSecret(name) {
+			result[name] = value
+		}
+	}
+	return result
+}
+
+func (m *Module) SubscriptionTopics(ctx context.Context, provider providers.ID) ([]*v1.SubscriptionTopic, error) {
+	entries, err := m.entries(ctx, false)
+	if err != nil {
+		return nil, err
+	}
+	for _, entry := range entries {
+		if entry.ProviderID == provider {
+			return entry.DataSource.GetSubscriptionTopics(), nil
+		}
+	}
+	return nil, ErrSetupUnsupported
+}
+
+// ValidateConsentQuestions accepts only questions the native reception declares.
+func ValidateConsentQuestions(reception *v1.EventReception, selections map[string]string) error {
+	for formID, questionID := range selections {
+		if _, question := ConsentQuestion(reception, formID, questionID); question == nil {
+			return validation.RefuseField(validation.Nested(fieldname.ConsentQuestions, formID),
+				"unknown consent question", i18n.ErrorsProviderSettingsInvalid)
+		}
+	}
+	return nil
+}
+
+func ConsentQuestion(reception *v1.EventReception, formID, questionID string) (*v1.ConsentForm, *v1.ConsentQuestion) {
+	for _, form := range reception.GetConsentForms() {
+		if form.GetId() != formID {
+			continue
+		}
+		for _, question := range form.GetQuestions() {
+			if question.GetId() == questionID {
+				return form, question
+			}
+		}
+		break
+	}
+	return nil, nil
+}

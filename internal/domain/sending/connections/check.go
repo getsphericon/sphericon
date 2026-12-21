@@ -52,15 +52,23 @@ type CheckWarning struct {
 }
 
 type CheckReport struct {
-	Warnings       []CheckWarning
-	Access         CheckState
-	Issue          CheckIssue
-	Permissions    []PermissionCheck
-	Features       []FeatureCheck
-	AccountBalance *AccountBalance
+	Warnings           []CheckWarning
+	Access             CheckState
+	Issue              CheckIssue
+	Permissions        []PermissionCheck
+	Features           []FeatureCheck
+	AccountBalance     *AccountBalance
+	ImportStreams      []ResourceCheck
+	SubscriptionTopics []ResourceCheck
 }
 
 type FeatureCheck = accountcheck.Feature[providercatalog.Capability]
+
+type ResourceCheck struct {
+	ID           string
+	Availability CheckState
+	Issue        CheckIssue
+}
 
 type PermissionCheck struct {
 	Permission   string
@@ -74,7 +82,7 @@ type AccountBalance struct {
 
 // Check inspects authorization without sending or changing activation state.
 func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckReport, error) {
-	metadata, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldExternalAccount})
+	metadata, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID})
 	if err != nil {
 		return CheckReport{}, err
 	}
@@ -92,6 +100,18 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 	auth, err := m.authorize(ctx, s, id, false, m.catalog.AccountSetup)
 	if err != nil {
 		return CheckReport{}, err
+	}
+	if auth.Setup.AccountFree {
+		return CheckReport{}, providercatalog.ErrSetupUnsupported
+	}
+	if auth.Setup.DataSource != nil {
+		report := m.checkBinding(ctx, AccountBinding{
+			ProviderID: auth.Provider, Version: auth.Version, AccountID: metadata.ProviderAccountID,
+			Credentials: auth.SendCredentials(),
+		})
+		result := checkReport(report, auth.Setup.Capabilities, false)
+		result.addResourceChecks(report, auth.Setup.DataSource)
+		return result, nil
 	}
 	hook, err := m.expectedHookURL(ctx, s, id)
 	if err != nil {
@@ -245,11 +265,16 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 
 func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connection, auth oauthAuthorization, config providercatalog.OAuthSettings) CheckReport {
 	manifest := config.Manifest
-	report := m.catalog.CheckOAuth(ctx, &integrationv1.CheckConnectionRequest{
+	report := m.catalog.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
-		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken},
+		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
 	})
-	result := checkReport(report, manifest.GetCapabilities(), false)
+	capabilities := slices.Clone(manifest.GetCapabilities())
+	if len(manifest.GetDataSource().GetSubscriptionTopics()) > 0 {
+		capabilities = append(capabilities, integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS)
+	}
+	result := checkReport(report, capabilities, false)
+	result.addResourceChecks(report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {
 		return result
 	}
@@ -269,4 +294,24 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 		}
 	}
 	return result
+}
+
+func (r *CheckReport) addResourceChecks(report *integrationv1.CheckConnectionResponse, definition *integrationv1.DataSourceDefinition) {
+	for _, stream := range definition.GetImportStreams() {
+		r.ImportStreams = append(r.ImportStreams, resourceCheck(stream.GetId(), report, report.GetImportStreams()))
+	}
+	for _, topic := range definition.GetSubscriptionTopics() {
+		r.SubscriptionTopics = append(r.SubscriptionTopics, resourceCheck(topic.GetId(), report, report.GetSubscriptionTopics()))
+	}
+}
+
+func resourceCheck(id string, report *integrationv1.CheckConnectionResponse, resources []*integrationv1.ResourceAccess) ResourceCheck {
+	if report.GetAccess() == integrationv1.CheckState_CHECK_STATE_AVAILABLE {
+		for _, resource := range resources {
+			if resource.GetId() == id {
+				return ResourceCheck{ID: id, Availability: checkState(resource.GetAvailability()), Issue: checkIssue(resource.GetIssue())}
+			}
+		}
+	}
+	return ResourceCheck{ID: id, Availability: checkState(report.GetAccess()), Issue: checkIssue(report.GetIssue())}
 }

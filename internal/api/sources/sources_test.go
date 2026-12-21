@@ -4,12 +4,11 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -44,7 +43,7 @@ func setup(t *testing.T, opts ...testhelper.Option) *testhelper.TestEnv {
 // recorded reads a recorded message of the platform from testdata.
 func recorded(t *testing.T, platform, name string) string {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("testdata", platform, name+".json"))
+	raw, err := integrationstest.ForwardedFixture(platform, name)
 	require.NoError(t, err)
 	return string(raw)
 }

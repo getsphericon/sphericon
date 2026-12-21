@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Counts returned for one page of imported contacts.
+ * Counts and status of the saved run.
 */
 class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -59,6 +59,18 @@ class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the complete property value. The complete property
+     * @return bool|null
+    */
+    public function getComplete(): ?bool {
+        $val = $this->getBackingStore()->get('complete');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'complete'");
+    }
+
+    /**
      * Gets the created property value. The created property
      * @return int|null
     */
@@ -71,29 +83,31 @@ class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the failed property value. The failed property
+     * @return bool|null
+    */
+    public function getFailed(): ?bool {
+        $val = $this->getBackingStore()->get('failed');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'failed'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'complete' => fn(ParseNode $n) => $o->setComplete($n->getBooleanValue()),
             'created' => fn(ParseNode $n) => $o->setCreated($n->getIntegerValue()),
-            'nextPageToken' => fn(ParseNode $n) => $o->setNextPageToken($n->getStringValue()),
+            'failed' => fn(ParseNode $n) => $o->setFailed($n->getBooleanValue()),
             'skipped' => fn(ParseNode $n) => $o->setSkipped($n->getIntegerValue()),
+            'started' => fn(ParseNode $n) => $o->setStarted($n->getBooleanValue()),
             'updated' => fn(ParseNode $n) => $o->setUpdated($n->getIntegerValue()),
         ];
-    }
-
-    /**
-     * Gets the nextPageToken property value. The nextPageToken property
-     * @return string|null
-    */
-    public function getNextPageToken(): ?string {
-        $val = $this->getBackingStore()->get('nextPageToken');
-        if (is_null($val) || is_string($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'nextPageToken'");
     }
 
     /**
@@ -106,6 +120,18 @@ class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'skipped'");
+    }
+
+    /**
+     * Gets the started property value. The started property
+     * @return bool|null
+    */
+    public function getStarted(): ?bool {
+        $val = $this->getBackingStore()->get('started');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'started'");
     }
 
     /**
@@ -125,9 +151,11 @@ class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeBooleanValue('complete', $this->getComplete());
         $writer->writeIntegerValue('created', $this->getCreated());
-        $writer->writeStringValue('nextPageToken', $this->getNextPageToken());
+        $writer->writeBooleanValue('failed', $this->getFailed());
         $writer->writeIntegerValue('skipped', $this->getSkipped());
+        $writer->writeBooleanValue('started', $this->getStarted());
         $writer->writeIntegerValue('updated', $this->getUpdated());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -149,6 +177,14 @@ class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the complete property value. The complete property
+     * @param bool|null $value Value to set for the complete property.
+    */
+    public function setComplete(?bool $value): void {
+        $this->getBackingStore()->set('complete', $value);
+    }
+
+    /**
      * Sets the created property value. The created property
      * @param int|null $value Value to set for the created property.
     */
@@ -157,11 +193,11 @@ class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the nextPageToken property value. The nextPageToken property
-     * @param string|null $value Value to set for the nextPageToken property.
+     * Sets the failed property value. The failed property
+     * @param bool|null $value Value to set for the failed property.
     */
-    public function setNextPageToken(?string $value): void {
-        $this->getBackingStore()->set('nextPageToken', $value);
+    public function setFailed(?bool $value): void {
+        $this->getBackingStore()->set('failed', $value);
     }
 
     /**
@@ -170,6 +206,14 @@ class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSkipped(?int $value): void {
         $this->getBackingStore()->set('skipped', $value);
+    }
+
+    /**
+     * Sets the started property value. The started property
+     * @param bool|null $value Value to set for the started property.
+    */
+    public function setStarted(?bool $value): void {
+        $this->getBackingStore()->set('started', $value);
     }
 
     /**

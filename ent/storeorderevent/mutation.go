@@ -20,8 +20,11 @@ type Mutation struct {
 	created_at                   *time.Time
 	updated_at                   *time.Time
 	delivery_key                 *string
-	normalized_order             *[]byte
-	customer_email_hash          *string
+	normalized_delivery          *[]byte
+	customer_email_hashes        *[]string
+	appendcustomer_email_hashes  []string
+	operations                   *[]storeorderprocessing.Operation
+	appendoperations             []storeorderprocessing.Operation
 	processing_state             *storeorderprocessing.State
 	conflict_acknowledged_at     *time.Time
 	settled_at                   *time.Time
@@ -30,6 +33,8 @@ type Mutation struct {
 	clearedworkspace             bool
 	connection                   *int64
 	clearedconnection            bool
+	identified_person            *int64
+	clearedidentified_person     bool
 	conflict_acknowledger        *int64
 	clearedconflict_acknowledger bool
 	predicates                   []predicate.StoreOrderEvent
@@ -144,68 +149,164 @@ func (m *Mutation) ResetDeliveryKey() {
 	m.delivery_key = nil
 }
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (m *Mutation) SetNormalizedOrder(b []byte) {
-	m.normalized_order = &b
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (m *Mutation) SetNormalizedDelivery(b []byte) {
+	m.normalized_delivery = &b
 }
 
-// NormalizedOrder returns the value of the "normalized_order" field in the mutation.
-func (m *Mutation) NormalizedOrder() (r []byte, exists bool) {
-	v := m.normalized_order
+// NormalizedDelivery returns the value of the "normalized_delivery" field in the mutation.
+func (m *Mutation) NormalizedDelivery() (r []byte, exists bool) {
+	v := m.normalized_delivery
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (m *Mutation) ClearNormalizedOrder() {
-	m.normalized_order = nil
-	m.clearedFields[FieldNormalizedOrder] = struct{}{}
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (m *Mutation) ClearNormalizedDelivery() {
+	m.normalized_delivery = nil
+	m.clearedFields[FieldNormalizedDelivery] = struct{}{}
 }
 
-// NormalizedOrderCleared returns if the "normalized_order" field was cleared in this mutation.
-func (m *Mutation) NormalizedOrderCleared() bool {
-	_, ok := m.clearedFields[FieldNormalizedOrder]
+// NormalizedDeliveryCleared returns if the "normalized_delivery" field was cleared in this mutation.
+func (m *Mutation) NormalizedDeliveryCleared() bool {
+	_, ok := m.clearedFields[FieldNormalizedDelivery]
 	return ok
 }
 
-// ResetNormalizedOrder resets all changes to the "normalized_order" field.
-func (m *Mutation) ResetNormalizedOrder() {
-	m.normalized_order = nil
-	delete(m.clearedFields, FieldNormalizedOrder)
+// ResetNormalizedDelivery resets all changes to the "normalized_delivery" field.
+func (m *Mutation) ResetNormalizedDelivery() {
+	m.normalized_delivery = nil
+	delete(m.clearedFields, FieldNormalizedDelivery)
 }
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (m *Mutation) SetCustomerEmailHash(s string) {
-	m.customer_email_hash = &s
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (m *Mutation) SetCustomerEmailHashes(s []string) {
+	m.customer_email_hashes = &s
+	m.appendcustomer_email_hashes = nil
 }
 
-// CustomerEmailHash returns the value of the "customer_email_hash" field in the mutation.
-func (m *Mutation) CustomerEmailHash() (r string, exists bool) {
-	v := m.customer_email_hash
+// CustomerEmailHashes returns the value of the "customer_email_hashes" field in the mutation.
+func (m *Mutation) CustomerEmailHashes() (r []string, exists bool) {
+	v := m.customer_email_hashes
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (m *Mutation) ClearCustomerEmailHash() {
-	m.customer_email_hash = nil
-	m.clearedFields[FieldCustomerEmailHash] = struct{}{}
+// AppendCustomerEmailHashes adds s to the "customer_email_hashes" field.
+func (m *Mutation) AppendCustomerEmailHashes(s []string) {
+	m.appendcustomer_email_hashes = append(m.appendcustomer_email_hashes, s...)
 }
 
-// CustomerEmailHashCleared returns if the "customer_email_hash" field was cleared in this mutation.
-func (m *Mutation) CustomerEmailHashCleared() bool {
-	_, ok := m.clearedFields[FieldCustomerEmailHash]
+// AppendedCustomerEmailHashes returns the list of values that were appended to the "customer_email_hashes" field in this mutation.
+func (m *Mutation) AppendedCustomerEmailHashes() ([]string, bool) {
+	if len(m.appendcustomer_email_hashes) == 0 {
+		return nil, false
+	}
+	return m.appendcustomer_email_hashes, true
+}
+
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (m *Mutation) ClearCustomerEmailHashes() {
+	m.customer_email_hashes = nil
+	m.appendcustomer_email_hashes = nil
+	m.clearedFields[FieldCustomerEmailHashes] = struct{}{}
+}
+
+// CustomerEmailHashesCleared returns if the "customer_email_hashes" field was cleared in this mutation.
+func (m *Mutation) CustomerEmailHashesCleared() bool {
+	_, ok := m.clearedFields[FieldCustomerEmailHashes]
 	return ok
 }
 
-// ResetCustomerEmailHash resets all changes to the "customer_email_hash" field.
-func (m *Mutation) ResetCustomerEmailHash() {
-	m.customer_email_hash = nil
-	delete(m.clearedFields, FieldCustomerEmailHash)
+// ResetCustomerEmailHashes resets all changes to the "customer_email_hashes" field.
+func (m *Mutation) ResetCustomerEmailHashes() {
+	m.customer_email_hashes = nil
+	m.appendcustomer_email_hashes = nil
+	delete(m.clearedFields, FieldCustomerEmailHashes)
+}
+
+// SetOperations sets the "operations" field.
+func (m *Mutation) SetOperations(s []storeorderprocessing.Operation) {
+	m.operations = &s
+	m.appendoperations = nil
+}
+
+// Operations returns the value of the "operations" field in the mutation.
+func (m *Mutation) Operations() (r []storeorderprocessing.Operation, exists bool) {
+	v := m.operations
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AppendOperations adds s to the "operations" field.
+func (m *Mutation) AppendOperations(s []storeorderprocessing.Operation) {
+	m.appendoperations = append(m.appendoperations, s...)
+}
+
+// AppendedOperations returns the list of values that were appended to the "operations" field in this mutation.
+func (m *Mutation) AppendedOperations() ([]storeorderprocessing.Operation, bool) {
+	if len(m.appendoperations) == 0 {
+		return nil, false
+	}
+	return m.appendoperations, true
+}
+
+// ClearOperations clears the value of the "operations" field.
+func (m *Mutation) ClearOperations() {
+	m.operations = nil
+	m.appendoperations = nil
+	m.clearedFields[FieldOperations] = struct{}{}
+}
+
+// OperationsCleared returns if the "operations" field was cleared in this mutation.
+func (m *Mutation) OperationsCleared() bool {
+	_, ok := m.clearedFields[FieldOperations]
+	return ok
+}
+
+// ResetOperations resets all changes to the "operations" field.
+func (m *Mutation) ResetOperations() {
+	m.operations = nil
+	m.appendoperations = nil
+	delete(m.clearedFields, FieldOperations)
+}
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (m *Mutation) SetIdentifiedContact(i int64) {
+	m.identified_person = &i
+}
+
+// IdentifiedContact returns the value of the "identified_contact" field in the mutation.
+func (m *Mutation) IdentifiedContact() (r int64, exists bool) {
+	v := m.identified_person
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (m *Mutation) ClearIdentifiedContact() {
+	m.identified_person = nil
+	m.clearedFields[FieldIdentifiedContact] = struct{}{}
+}
+
+// IdentifiedContactCleared returns if the "identified_contact" field was cleared in this mutation.
+func (m *Mutation) IdentifiedContactCleared() bool {
+	_, ok := m.clearedFields[FieldIdentifiedContact]
+	return ok
+}
+
+// ResetIdentifiedContact resets all changes to the "identified_contact" field.
+func (m *Mutation) ResetIdentifiedContact() {
+	m.identified_person = nil
+	delete(m.clearedFields, FieldIdentifiedContact)
 }
 
 // SetProcessingState sets the "processing_state" field.
@@ -377,6 +478,46 @@ func (m *Mutation) ResetConnection() {
 	m.clearedconnection = false
 }
 
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by id.
+func (m *Mutation) SetIdentifiedPersonID(id int64) {
+	m.identified_person = &id
+}
+
+// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
+func (m *Mutation) ClearIdentifiedPerson() {
+	m.clearedidentified_person = true
+	m.clearedFields[FieldIdentifiedContact] = struct{}{}
+}
+
+// IdentifiedPersonCleared reports if the "identified_person" edge to the Contact entity was cleared.
+func (m *Mutation) IdentifiedPersonCleared() bool {
+	return m.IdentifiedContactCleared() || m.clearedidentified_person
+}
+
+// IdentifiedPersonID returns the "identified_person" edge ID in the mutation.
+func (m *Mutation) IdentifiedPersonID() (id int64, exists bool) {
+	if m.identified_person != nil {
+		return *m.identified_person, true
+	}
+	return
+}
+
+// IdentifiedPersonIDs returns the "identified_person" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// IdentifiedPersonID instead. It exists only for internal usage by the builders.
+func (m *Mutation) IdentifiedPersonIDs() (ids []int64) {
+	if id := m.identified_person; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetIdentifiedPerson resets all changes to the "identified_person" edge.
+func (m *Mutation) ResetIdentifiedPerson() {
+	m.identified_person = nil
+	m.clearedidentified_person = false
+}
+
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by id.
 func (m *Mutation) SetConflictAcknowledgerID(id int64) {
 	m.conflict_acknowledger = &id
@@ -451,7 +592,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -467,11 +608,17 @@ func (m *Mutation) Fields() []string {
 	if m.delivery_key != nil {
 		fields = append(fields, FieldDeliveryKey)
 	}
-	if m.normalized_order != nil {
-		fields = append(fields, FieldNormalizedOrder)
+	if m.normalized_delivery != nil {
+		fields = append(fields, FieldNormalizedDelivery)
 	}
-	if m.customer_email_hash != nil {
-		fields = append(fields, FieldCustomerEmailHash)
+	if m.customer_email_hashes != nil {
+		fields = append(fields, FieldCustomerEmailHashes)
+	}
+	if m.operations != nil {
+		fields = append(fields, FieldOperations)
+	}
+	if m.identified_person != nil {
+		fields = append(fields, FieldIdentifiedContact)
 	}
 	if m.processing_state != nil {
 		fields = append(fields, FieldProcessingState)
@@ -503,10 +650,14 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectionID()
 	case FieldDeliveryKey:
 		return m.DeliveryKey()
-	case FieldNormalizedOrder:
-		return m.NormalizedOrder()
-	case FieldCustomerEmailHash:
-		return m.CustomerEmailHash()
+	case FieldNormalizedDelivery:
+		return m.NormalizedDelivery()
+	case FieldCustomerEmailHashes:
+		return m.CustomerEmailHashes()
+	case FieldOperations:
+		return m.Operations()
+	case FieldIdentifiedContact:
+		return m.IdentifiedContact()
 	case FieldProcessingState:
 		return m.ProcessingState()
 	case FieldConflictAcknowledgedAt:
@@ -566,19 +717,33 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDeliveryKey(v)
 		return nil
-	case FieldNormalizedOrder:
+	case FieldNormalizedDelivery:
 		v, ok := value.([]byte)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetNormalizedOrder(v)
+		m.SetNormalizedDelivery(v)
 		return nil
-	case FieldCustomerEmailHash:
-		v, ok := value.(string)
+	case FieldCustomerEmailHashes:
+		v, ok := value.([]string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCustomerEmailHash(v)
+		m.SetCustomerEmailHashes(v)
+		return nil
+	case FieldOperations:
+		v, ok := value.([]storeorderprocessing.Operation)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOperations(v)
+		return nil
+	case FieldIdentifiedContact:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIdentifiedContact(v)
 		return nil
 	case FieldProcessingState:
 		v, ok := value.(storeorderprocessing.State)
@@ -641,11 +806,17 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(FieldNormalizedOrder) {
-		fields = append(fields, FieldNormalizedOrder)
+	if m.FieldCleared(FieldNormalizedDelivery) {
+		fields = append(fields, FieldNormalizedDelivery)
 	}
-	if m.FieldCleared(FieldCustomerEmailHash) {
-		fields = append(fields, FieldCustomerEmailHash)
+	if m.FieldCleared(FieldCustomerEmailHashes) {
+		fields = append(fields, FieldCustomerEmailHashes)
+	}
+	if m.FieldCleared(FieldOperations) {
+		fields = append(fields, FieldOperations)
+	}
+	if m.FieldCleared(FieldIdentifiedContact) {
+		fields = append(fields, FieldIdentifiedContact)
 	}
 	if m.FieldCleared(FieldConflictAcknowledgedAt) {
 		fields = append(fields, FieldConflictAcknowledgedAt)
@@ -670,11 +841,17 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
-	case FieldNormalizedOrder:
-		m.ClearNormalizedOrder()
+	case FieldNormalizedDelivery:
+		m.ClearNormalizedDelivery()
 		return nil
-	case FieldCustomerEmailHash:
-		m.ClearCustomerEmailHash()
+	case FieldCustomerEmailHashes:
+		m.ClearCustomerEmailHashes()
+		return nil
+	case FieldOperations:
+		m.ClearOperations()
+		return nil
+	case FieldIdentifiedContact:
+		m.ClearIdentifiedContact()
 		return nil
 	case FieldConflictAcknowledgedAt:
 		m.ClearConflictAcknowledgedAt()
@@ -708,11 +885,17 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldDeliveryKey:
 		m.ResetDeliveryKey()
 		return nil
-	case FieldNormalizedOrder:
-		m.ResetNormalizedOrder()
+	case FieldNormalizedDelivery:
+		m.ResetNormalizedDelivery()
 		return nil
-	case FieldCustomerEmailHash:
-		m.ResetCustomerEmailHash()
+	case FieldCustomerEmailHashes:
+		m.ResetCustomerEmailHashes()
+		return nil
+	case FieldOperations:
+		m.ResetOperations()
+		return nil
+	case FieldIdentifiedContact:
+		m.ResetIdentifiedContact()
 		return nil
 	case FieldProcessingState:
 		m.ResetProcessingState()
@@ -732,12 +915,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.connection != nil {
 		edges = append(edges, EdgeConnection)
+	}
+	if m.identified_person != nil {
+		edges = append(edges, EdgeIdentifiedPerson)
 	}
 	if m.conflict_acknowledger != nil {
 		edges = append(edges, EdgeConflictAcknowledger)
@@ -757,6 +943,10 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.connection; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeIdentifiedPerson:
+		if id := m.identified_person; id != nil {
+			return []ent.Value{*id}
+		}
 	case EdgeConflictAcknowledger:
 		if id := m.conflict_acknowledger; id != nil {
 			return []ent.Value{*id}
@@ -767,7 +957,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	return edges
 }
 
@@ -779,12 +969,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedconnection {
 		edges = append(edges, EdgeConnection)
+	}
+	if m.clearedidentified_person {
+		edges = append(edges, EdgeIdentifiedPerson)
 	}
 	if m.clearedconflict_acknowledger {
 		edges = append(edges, EdgeConflictAcknowledger)
@@ -800,6 +993,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeConnection:
 		return m.clearedconnection
+	case EdgeIdentifiedPerson:
+		return m.clearedidentified_person
 	case EdgeConflictAcknowledger:
 		return m.clearedconflict_acknowledger
 	}
@@ -815,6 +1010,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeConnection:
 		m.ClearConnection()
+		return nil
+	case EdgeIdentifiedPerson:
+		m.ClearIdentifiedPerson()
 		return nil
 	case EdgeConflictAcknowledger:
 		m.ClearConflictAcknowledger()
@@ -832,6 +1030,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeConnection:
 		m.ResetConnection()
+		return nil
+	case EdgeIdentifiedPerson:
+		m.ResetIdentifiedPerson()
 		return nil
 	case EdgeConflictAcknowledger:
 		m.ResetConflictAcknowledger()

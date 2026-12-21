@@ -37,8 +37,9 @@ func New(ingest *callbackinterpretation.Receiver, ordersHook *callbackinterpreta
 			Method: r.Method, Header: r.Header, Body: body,
 		}
 		var answer callbackinterpretation.Answer
-		if connection := r.PathValue("connection"); connection != "" {
-			answer, err = ordersHook.Receive(r.Context(), connection, callback)
+		if id := r.PathValue("eventConnection"); id != "" {
+			w.Header().Set("Cache-Control", "no-store")
+			answer, err = ordersHook.ReceiveDirect(r.Context(), id, callback)
 		} else {
 			answer, err = ingest.Receive(r.Context(), callback)
 		}
@@ -48,7 +49,11 @@ func New(ingest *callbackinterpretation.Receiver, ordersHook *callbackinterpreta
 				w.Header().Set("Content-Type", answer.ContentType)
 				w.Header().Set("X-Content-Type-Options", "nosniff")
 			}
-			w.WriteHeader(http.StatusOK)
+			status := answer.StatusCode
+			if status == 0 {
+				status = http.StatusOK
+			}
+			w.WriteHeader(status)
 			if len(answer.Body) != 0 {
 				_, _ = w.Write(answer.Body)
 			}
@@ -72,6 +77,6 @@ func New(ingest *callbackinterpretation.Receiver, ordersHook *callbackinterpreta
 		}
 	}
 	mux.HandleFunc(paths.HookEndpoint.Pattern(""), serve)
-	mux.HandleFunc(paths.OrderHookEndpoint.Pattern(""), serve)
+	mux.HandleFunc(paths.BusinessEventHookEndpoint.Pattern(""), serve)
 	return mux
 }

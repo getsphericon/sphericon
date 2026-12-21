@@ -44,7 +44,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	})
 	require.True(t, found)
 	assert.Equal(t, "Example CDP", entry.DisplayName)
-	assert.Contains(t, entry.Capabilities, siteapi.ProviderCapabilityEventSource)
+	assert.True(t, entry.DataSource.Value.ReceiveEvents.IsSet())
 	assert.NotEmpty(t, entry.IconURL.Value)
 	assert.NotEmpty(t, entry.SetupInstructions.Value)
 	assert.Equal(t, siteapi.ProviderSetupEventSource, entry.Setup)

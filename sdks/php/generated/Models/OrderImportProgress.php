@@ -71,6 +71,18 @@ class OrderImportProgress implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the failed property value. The failed property
+     * @return bool|null
+    */
+    public function getFailed(): ?bool {
+        $val = $this->getBackingStore()->get('failed');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'failed'");
+    }
+
+    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -78,9 +90,24 @@ class OrderImportProgress implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'complete' => fn(ParseNode $n) => $o->setComplete($n->getBooleanValue()),
+            'failed' => fn(ParseNode $n) => $o->setFailed($n->getBooleanValue()),
+            'parameters' => fn(ParseNode $n) => $o->setParameters($n->getObjectValue([ImportStreamParameters::class, 'createFromDiscriminatorValue'])),
             'processed' => fn(ParseNode $n) => $o->setProcessed($n->getIntegerValue()),
             'started' => fn(ParseNode $n) => $o->setStarted($n->getBooleanValue()),
+            'syncMode' => fn(ParseNode $n) => $o->setSyncMode($n->getStringValue()),
         ];
+    }
+
+    /**
+     * Gets the parameters property value. Named string values declared by the Import stream.
+     * @return ImportStreamParameters|null
+    */
+    public function getParameters(): ?ImportStreamParameters {
+        $val = $this->getBackingStore()->get('parameters');
+        if (is_null($val) || $val instanceof ImportStreamParameters) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'parameters'");
     }
 
     /**
@@ -108,13 +135,28 @@ class OrderImportProgress implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the syncMode property value. The saved sync mode. Empty before a run is started.
+     * @return string|null
+    */
+    public function getSyncMode(): ?string {
+        $val = $this->getBackingStore()->get('syncMode');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'syncMode'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeBooleanValue('complete', $this->getComplete());
+        $writer->writeBooleanValue('failed', $this->getFailed());
+        $writer->writeObjectValue('parameters', $this->getParameters());
         $writer->writeIntegerValue('processed', $this->getProcessed());
         $writer->writeBooleanValue('started', $this->getStarted());
+        $writer->writeStringValue('syncMode', $this->getSyncMode());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -143,6 +185,22 @@ class OrderImportProgress implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the failed property value. The failed property
+     * @param bool|null $value Value to set for the failed property.
+    */
+    public function setFailed(?bool $value): void {
+        $this->getBackingStore()->set('failed', $value);
+    }
+
+    /**
+     * Sets the parameters property value. Named string values declared by the Import stream.
+     * @param ImportStreamParameters|null $value Value to set for the parameters property.
+    */
+    public function setParameters(?ImportStreamParameters $value): void {
+        $this->getBackingStore()->set('parameters', $value);
+    }
+
+    /**
      * Sets the processed property value. The processed property
      * @param int|null $value Value to set for the processed property.
     */
@@ -156,6 +214,14 @@ class OrderImportProgress implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setStarted(?bool $value): void {
         $this->getBackingStore()->set('started', $value);
+    }
+
+    /**
+     * Sets the syncMode property value. The saved sync mode. Empty before a run is started.
+     * @param string|null $value Value to set for the syncMode property.
+    */
+    public function setSyncMode(?string $value): void {
+        $this->getBackingStore()->set('syncMode', $value);
     }
 
 }

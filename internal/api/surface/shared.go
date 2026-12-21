@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 
 	"time"
 
@@ -61,6 +62,7 @@ import (
 // and the container provides it once, so a module both surfaces call is added here, never to each.
 type Shared struct {
 	CustomerImport  *customerimport.UseCase
+	EventImport     *eventimport.UseCase
 	OrderHooks      *callbackinterpretation.OrderHooks
 	Connections     *connections.Module
 	StoreOrderSync  *connections.OrderSync

@@ -6,7 +6,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # Safe processing details for a verified store order delivery.
+      # Safe processing details for a verified Business event delivery.
       class StoreOrderEvent
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -60,6 +60,15 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
+        # The operations property
+        def operations
+          @backing_store.get("operations")
+        end
+
+        def operations=(value)
+          @backing_store.set("operations", value)
+        end
+
         # Outcome of one verified store order delivery.
         def outcome
           @backing_store.get("outcome")
@@ -102,6 +111,7 @@ module Sphericon
             "acknowledgedBy" => ->(n) { @backing_store.set("acknowledgedBy", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_string_value) },
+            "operations" => ->(n) { @backing_store.set("operations", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::BusinessOperation.create_from_discriminator_value(pn) })) },
             "outcome" => ->(n) { @backing_store.set("outcome", n.get_enum_value(Sphericon::Generated::Models::StoreOrderEventOutcome)) },
             "receivedAt" => ->(n) { @backing_store.set("receivedAt", n.get_date_time_value) }
           }
@@ -117,6 +127,7 @@ module Sphericon
           writer.write_string_value("acknowledgedBy", @backing_store.get("acknowledgedBy"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_string_value("kind", @backing_store.get("kind"))
+          writer.write_collection_of_object_values("operations", @backing_store.get("operations"))
           writer.write_enum_value("outcome", @backing_store.get("outcome"))
           writer.write_date_time_value("receivedAt", @backing_store.get("receivedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

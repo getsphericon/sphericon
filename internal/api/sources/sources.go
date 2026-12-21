@@ -1,6 +1,6 @@
 // Package sources is the intake of the Event sources (ADR 0236), a driver beside the API surfaces
-// like the Ingest hook (ADR 0111): `POST /sources/segment` and `POST /sources/rudderstack`, each the
-// webhook destination of a customer data platform. Send a single message or a batch with the Event
+// like the Ingest hook (ADR 0111): `POST /sources/{platform}`, the
+// webhook destination of an installed customer data platform. Send a single message or a batch with the Event
 // source's Key as `Authorization: Bearer`. Each adapter defines its platform's body format.
 //
 // A request is authenticated first (a failed-auth block, the Key, the Workspace's budget of the

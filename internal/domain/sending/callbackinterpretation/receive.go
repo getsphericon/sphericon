@@ -43,10 +43,7 @@ type Callback struct {
 }
 
 // Answer carries an optional HTTP challenge response.
-type Answer struct {
-	Body        []byte
-	ContentType string
-}
+type Answer = inboundfacts.Answer
 
 // Receiver authenticates and reads Ingest hooks before handing their facts to interpretation.
 type Receiver struct {

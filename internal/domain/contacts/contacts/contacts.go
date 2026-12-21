@@ -599,6 +599,8 @@ func intakeOrigin(s contactsource.Source) intakemetrics.Origin {
 		return intakemetrics.OriginInstance
 	case contactsource.EventSource:
 		return intakemetrics.OriginEventSource
+	case contactsource.DataSource:
+		return intakemetrics.OriginDataSource
 	case contactsource.OnsiteForm:
 		return intakemetrics.OriginOnsiteForm
 	}
@@ -1032,6 +1034,11 @@ func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (in
 		return c.ID, nil
 	}
 	return 0, nil
+}
+
+// ReferenceID returns a known Contact ID under the reference lock, or zero after erasure.
+func (m *Module) ReferenceID(ctx context.Context, s *ent.Scoped, id int64) (int64, error) {
+	return m.locks.Referenced(ctx, s, id)
 }
 
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {

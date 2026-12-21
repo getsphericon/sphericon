@@ -1,9 +1,0 @@
-{
-  "type": "identify",
-  "messageId": "segment-identify-custom-fields",
-  "userId": "user-declares",
-  "traits": {
-    "lifetime_value": 42,
-    "plan": "pro"
-  }
-}

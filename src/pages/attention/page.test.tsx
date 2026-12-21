@@ -12,6 +12,7 @@ import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/s
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  FORWARDED_DATA_SOURCE,
   genericEmailConfig,
   attentionItem,
   emailIntegration,
@@ -693,7 +694,7 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
           description: '',
           documentationUrl: '',
           categories: ['eventSources'],
-          capabilities: ['eventSource'],
+          dataSource: FORWARDED_DATA_SOURCE,
           accountSchema: '',
           maturity: 'stable',
           setup: 'eventSource',

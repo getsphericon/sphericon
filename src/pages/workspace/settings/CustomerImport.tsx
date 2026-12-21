@@ -1,199 +1,182 @@
-import { Button, Checkbox, Group, Radio, Stack, Text } from '@mantine/core'
+import { Alert, Button, Checkbox, Group, Radio, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { CustomerImportSettings as zCustomerImportSettings } from '../../../generated/site-orval/forms.ts'
+import { SetCustomerImportInput as zSetCustomerImportInput } from '../../../generated/site-orval/forms.ts'
 import type {
   CustomerImportField,
-  CustomerImportSettings,
+  CustomerImportPage,
+  SetCustomerImportInput,
+  SiteImportStream,
 } from '../../../generated/site-orval/models.ts'
 import {
+  getSiteConnectionsGetCustomerImportSuspenseQueryOptions,
   siteConnectionsRunCustomerImport,
   useSiteConnectionsCreateCustomerImportPreview,
   useSiteConnectionsUpdateCustomerImport,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { useImportRun } from './useImportRun.ts'
 
-export function CustomerImport({
-  workspaceId,
-  connectionId,
-}: {
+interface CustomerImportProps {
   workspaceId: string
   connectionId: string
-}) {
-  const actionFeedback = useMutationFeedback()
+  stream: SiteImportStream
+  unavailable: boolean
+}
 
+export function CustomerImport(props: CustomerImportProps) {
   const { t } = useTranslation()
-  const [settings, setSettings] = useState<CustomerImportSettings>()
-  const [fields, setFields] = useState<CustomerImportField[]>([])
-  const [nextPreview, setNextPreview] = useState('')
-  const path = { workspaceId, connectionId }
-  const errorTitle = t(($) => $.settings.customerImport.error)
-  const preview = useSiteConnectionsCreateCustomerImportPreview({
-    mutation: {
-      meta: { invalidates: false },
-      onSuccess: (data, request) => {
-        if (!request.data.pageToken) {
-          setSettings(data.settings)
-        }
-        setFields((previous) => {
-          const known = new Map(previous.map((field) => [field.key, field]))
-          for (const field of data.fields) {
-            if (!known.get(field.key)?.example) {
-              known.set(field.key, field)
-            }
-          }
-          for (const key of data.settings.fields) {
-            if (!known.has(key)) {
-              known.set(key, { key, example: '' })
-            }
-          }
-          return [...known.values()]
-        })
-        setNextPreview(data.nextPageToken)
-      },
-      onError: (error) => actionFeedback.error(error, errorTitle),
-    },
-  })
   return (
-    <Stack>
-      <Text variant="description">{t(($) => $.settings.customerImport.notice)}</Text>
-      {settings ? (
-        <CustomerImportSettingsForm
-          initial={settings}
-          onSaved={setSettings}
-          fields={fields}
-          path={path}
-          previewBusy={preview.isPending}
-          loadMore={
-            nextPreview
-              ? () =>
-                  preview.mutate({
-                    workspaceId: path.workspaceId,
-                    connectionId: path.connectionId,
-                    data: { pageToken: nextPreview },
-                  })
-              : undefined
-          }
-        />
-      ) : (
-        <Button
-          loading={preview.isPending}
-          onClick={() =>
-            preview.mutate({
-              workspaceId: path.workspaceId,
-              connectionId: path.connectionId,
-              data: {},
-            })
-          }
-        >
-          {t(($) => $.settings.customerImport.load)}
-        </Button>
-      )}
-    </Stack>
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.settings.customerImport.error)}
+    >
+      <CustomerImportForm {...props} />
+    </QueryBoundary>
   )
 }
 
-function CustomerImportSettingsForm({
-  initial,
-  onSaved,
-  fields,
-  path,
-  previewBusy,
-  loadMore,
-}: {
-  initial: CustomerImportSettings
-  onSaved: (settings: CustomerImportSettings) => void
-  fields: CustomerImportField[]
-  path: { workspaceId: string; connectionId: string }
-  previewBusy: boolean
-  loadMore: (() => void) | undefined
-}) {
-  const actionFeedback = useMutationFeedback()
-
+function CustomerImportForm({
+  workspaceId,
+  connectionId,
+  stream,
+  unavailable,
+}: CustomerImportProps) {
   const { t } = useTranslation()
-  const commonLabels = new Map([
+  const feedback = useMutationFeedback()
+  const params = { streamId: stream.id }
+  const path = { workspaceId, connectionId, params }
+  const query = getSiteConnectionsGetCustomerImportSuspenseQueryOptions(
+    workspaceId,
+    connectionId,
+    params,
+  )
+  const { data: settings } = useSuspenseQuery(query)
+  const schema = useSchemaParts()
+  const [examples, setExamples] = useState<CustomerImportField[]>([])
+  const [nextPreview, setNextPreview] = useState('')
+  const errorTitle = t(($) => $.settings.customerImport.error)
+  const labels = new Map([
     ['email', t(($) => $.contactCsvExport.columns.email)],
     ['phone', t(($) => $.contactCsvExport.columns.phone)],
     ['firstName', t(($) => $.contactCsvExport.columns.firstName)],
     ['lastName', t(($) => $.contactCsvExport.columns.lastName)],
     ['locale', t(($) => $.contactCsvExport.columns.locale)],
   ])
-  const errorTitle = t(($) => $.settings.customerImport.error)
+  const initial: SetCustomerImportInput = {
+    mode: settings.mode,
+    fields: settings.fields,
+    syncMode: settings.syncMode || stream.syncModes[0] || '',
+    parameters: settings.syncMode ? settings.parameters : schemaDefaults(stream.parametersSchema),
+  }
   const form = useAppForm({
     defaultValues: initial,
     validators: {
-      onDynamic: zCustomerImportSettings,
+      onDynamic: zSetCustomerImportInput,
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, submit(value)),
     },
   })
   const save = useSiteConnectionsUpdateCustomerImport({
     mutation: {
-      onSuccess: (_data, request) => {
-        actionFeedback.success(t(($) => $.settings.customerImport.saved))
-
-        onSaved(request.data)
-        form.reset(request.data)
+      onSuccess: (saved) => {
+        form.reset({
+          mode: saved.mode,
+          fields: saved.fields,
+          syncMode: saved.syncMode,
+          parameters: saved.parameters,
+        })
+        feedback.success(t(($) => $.settings.customerImport.saved))
       },
-      onError: (error) => actionFeedback.error(error, errorTitle, form),
+      onError: (error) => feedback.error(error, errorTitle, form),
     },
   })
-  async function submit(value: CustomerImportSettings) {
-    await save.mutateAsync({
-      workspaceId: path.workspaceId,
-      connectionId: path.connectionId,
+  async function submit(value: SetCustomerImportInput) {
+    return save.mutateAsync({
+      ...path,
       data: { ...value, fields: value.mode === 'manual' ? value.fields : [] },
     })
   }
-  // One run reads every page of the provider's customers: each request continues from the page
-  // token the one before handed out, so the run is a loop of generated calls, not one call.
-  const run = useMutation({
-    mutationFn: async () => {
-      let pageToken: string | undefined
-      let created = 0
-      let updated = 0
-      let skipped = 0
-      const seen = new Set<string>()
-      do {
-        // oxlint-disable-next-line eslint/no-await-in-loop -- Each page supplies the next page token.
-        const data = await siteConnectionsRunCustomerImport(
-          path.workspaceId,
-          path.connectionId,
-          pageToken ? { pageToken } : {},
-        )
-        created += data.created
-        updated += data.updated
-        skipped += data.skipped
-        pageToken = data.nextPageToken
-        if (seen.has(pageToken)) {
-          throw new Error('The provider returned a repeated customer page token')
-        }
-        seen.add(pageToken)
-      } while (pageToken)
-      return { created, updated, skipped }
+
+  const preview = useSiteConnectionsCreateCustomerImportPreview({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: (data, input) => {
+        setExamples((old) => {
+          const fields = new Map((input.data.pageToken ? old : []).map((item) => [item.key, item]))
+          for (const item of data.fields) {
+            if (!fields.get(item.key)?.example) {
+              fields.set(item.key, item)
+            }
+          }
+          return [...fields.values()]
+        })
+        setNextPreview(data.nextPageToken)
+      },
+      onError: (error) => feedback.error(error, errorTitle),
     },
-    onSuccess: ({ created, updated, skipped }) =>
-      actionFeedback.success(
-        t(($) => $.settings.customerImport.summary, { created, updated, skipped }),
-      ),
-    onError: (error) => actionFeedback.error(error, errorTitle),
   })
 
-  const busy = previewBusy || save.isPending || run.isPending
+  const run = useImportRun(
+    async (restart: boolean, first, signal) =>
+      siteConnectionsRunCustomerImport(
+        workspaceId,
+        connectionId,
+        { restart: first && restart },
+        params,
+        { signal },
+      ),
+    (error) => feedback.error(error, errorTitle),
+  )
+  const progress = run.progress ?? settings.progress
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const mode = useSelector(form.store, (state) => state.values.mode)
+  const busy = preview.isPending || save.isPending || run.isPending
+  const fields = new Map([
+    ...[...labels.keys(), ...settings.fields].map((key) => [key, ''] as const),
+    ...examples.map((item) => [item.key, item.example] as const),
+  ])
+
+  function previewFields(pageToken = '') {
+    if (schema.parts.valid()) {
+      const { syncMode, parameters } = form.state.values
+      preview.mutate({ ...path, data: { syncMode, parameters, pageToken } })
+    }
+  }
 
   return (
     <>
       <SaveForm form={form} pending={busy}>
         <Stack>
+          <Text variant="description">{t(($) => $.settings.customerImport.notice)}</Text>
+          <form.AppField name="syncMode">
+            {(field) => (
+              <field.RadioGroupField label={t(($) => $.settings.customerImport.syncMode)}>
+                <Stack gap="xs" mt="xs">
+                  {stream.syncModes.map((syncMode) => (
+                    <Radio key={syncMode} value={syncMode} label={syncMode} />
+                  ))}
+                </Stack>
+              </field.RadioGroupField>
+            )}
+          </form.AppField>
+          {stream.parametersSchema && (
+            <form.AppField name="parameters" validators={schema.validators}>
+              {(field) => (
+                <field.SchemaField schema={stream.parametersSchema} parts={schema.parts} />
+              )}
+            </form.AppField>
+          )}
           <form.AppField name="mode">
             {(field) => (
               <field.RadioGroupField label={t(($) => $.settings.customerImport.mode)}>
@@ -205,62 +188,113 @@ function CustomerImportSettingsForm({
               </field.RadioGroupField>
             )}
           </form.AppField>
-          <form.AppField name="fields">
-            {(field) => (
-              <>
-                {mode === 'manual' ? (
-                  <Checkbox.Group value={field.state.value} onChange={field.handleChange}>
-                    <Stack gap="xs">
-                      {fields.map(({ key, example }) => (
-                        <Checkbox
-                          key={key}
-                          value={key}
-                          label={commonLabels.get(key) ?? key}
-                          description={example}
-                        />
-                      ))}
-                    </Stack>
-                  </Checkbox.Group>
-                ) : (
+          {mode === 'manual' ? (
+            <form.AppField name="fields">
+              {(field) => (
+                <Checkbox.Group value={field.state.value} onChange={field.handleChange}>
                   <Stack gap="xs">
-                    {fields.map(({ key, example }) => (
-                      <Text key={key} size="sm">
-                        <Text component="span" fw={500}>
-                          {commonLabels.get(key) ?? key}
-                        </Text>{' '}
-                        <Text component="span">{example}</Text>
-                      </Text>
+                    {[...fields].map(([key, example]) => (
+                      <Checkbox
+                        key={key}
+                        value={key}
+                        label={labels.get(key) ?? key}
+                        description={example}
+                      />
                     ))}
                   </Stack>
-                )}
-                <field.ErrorText />
-              </>
-            )}
-          </form.AppField>
-          {loadMore && (
-            <Button type="button" variant="default" loading={previewBusy} onClick={loadMore}>
-              {t(($) => $.settings.customerImport.more)}
-            </Button>
+                  <field.ErrorText />
+                </Checkbox.Group>
+              )}
+            </form.AppField>
+          ) : (
+            examples.map(({ key, example }) => (
+              <Text key={key} size="sm">
+                <Text component="span" fw={500}>
+                  {labels.get(key) ?? key}
+                </Text>{' '}
+                <Text component="span">{example}</Text>
+              </Text>
+            ))
           )}
           <Group>
-            <Button type="submit" loading={save.isPending} disabled={!changed}>
-              {t(($) => $.settings.customerImport.save)}
-            </Button>
             <Button
               type="button"
               variant="default"
-              loading={run.isPending}
-              disabled={changed || mode === 'disabled'}
-              onClick={() => run.mutate()}
+              disabled={unavailable || busy}
+              onClick={() => previewFields()}
             >
-              {t(($) => $.settings.customerImport.run)}
+              {t(($) => $.settings.customerImport.load)}
             </Button>
+            {nextPreview && (
+              <Button
+                type="button"
+                variant="default"
+                disabled={unavailable || busy}
+                onClick={() => previewFields(nextPreview)}
+              >
+                {t(($) => $.settings.customerImport.more)}
+              </Button>
+            )}
+          </Group>
+          <CustomerImportProgress progress={progress} />
+          <Group>
+            <Button type="submit" loading={save.isPending} disabled={unavailable || busy}>
+              {t(($) => $.settings.customerImport.save)}
+            </Button>
+            {!run.isPending && (
+              <Button
+                type="button"
+                variant="default"
+                disabled={unavailable || busy || changed || mode === 'disabled'}
+                onClick={() => run.mutate(progress.complete)}
+              >
+                <CustomerImportRunLabel progress={progress} />
+              </Button>
+            )}
           </Group>
         </Stack>
       </SaveForm>
+      {run.isPending && (
+        <Group mt="sm">
+          <Button type="button" variant="default" onClick={run.pause}>
+            {t(($) => $.settings.orderImport.pause)}
+          </Button>
+        </Group>
+      )}
       <form.AppForm>
-        <form.LeaveGuard message={t(($) => $.leave.message)} pending={save.isPending} />
+        <form.LeaveGuard
+          message={t(($) => $.leave.message)}
+          pending={save.isPending || run.isPending}
+        />
       </form.AppForm>
     </>
   )
+}
+
+function CustomerImportProgress({ progress }: { progress: CustomerImportPage }) {
+  const { t } = useTranslation()
+  if (!progress.started) {
+    return null
+  }
+  const { created, updated, skipped } = progress
+  return (
+    <>
+      <Text size="sm" component="output">
+        {t(($) => $.settings.customerImport.summary, { created, updated, skipped })}
+      </Text>
+      {progress.failed && <Alert color="red">{t(($) => $.settings.customerImport.error)}</Alert>}
+      {progress.complete && <Text size="sm">{t(($) => $.settings.customerImport.complete)}</Text>}
+    </>
+  )
+}
+
+function CustomerImportRunLabel({ progress }: { progress: CustomerImportPage }) {
+  const { t } = useTranslation()
+  if (progress.failed) {
+    return t(($) => $.settings.customerImport.retry)
+  }
+  if (progress.started && !progress.complete) {
+    return t(($) => $.settings.orderImport.resume)
+  }
+  return t(($) => $.settings.customerImport.run)
 }

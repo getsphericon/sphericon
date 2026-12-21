@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .customer_import_mode import CustomerImportMode
+    from .import_stream_parameters import ImportStreamParameters
 
 @dataclass
 class SetCustomerImportInput(BackedModel, Parsable):
@@ -17,6 +18,10 @@ class SetCustomerImportInput(BackedModel, Parsable):
     fields: Optional[list[str]] = None
     # The mode property
     mode: Optional[CustomerImportMode] = None
+    # Named string values declared by the Import stream.
+    parameters: Optional[ImportStreamParameters] = None
+    # The syncMode property
+    sync_mode: Optional[str] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> SetCustomerImportInput:
@@ -35,12 +40,16 @@ class SetCustomerImportInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .customer_import_mode import CustomerImportMode
+        from .import_stream_parameters import ImportStreamParameters
 
         from .customer_import_mode import CustomerImportMode
+        from .import_stream_parameters import ImportStreamParameters
 
         fields: dict[str, Callable[[Any], None]] = {
             "fields": lambda n : setattr(self, 'fields', n.get_collection_of_primitive_values(str)),
             "mode": lambda n : setattr(self, 'mode', n.get_enum_value(CustomerImportMode)),
+            "parameters": lambda n : setattr(self, 'parameters', n.get_object_value(ImportStreamParameters)),
+            "syncMode": lambda n : setattr(self, 'sync_mode', n.get_str_value()),
         }
         return fields
     
@@ -54,5 +63,7 @@ class SetCustomerImportInput(BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_collection_of_primitive_values("fields", self.fields)
         writer.write_enum_value("mode", self.mode)
+        writer.write_object_value("parameters", self.parameters)
+        writer.write_str_value("syncMode", self.sync_mode)
     
 

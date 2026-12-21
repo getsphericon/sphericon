@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The saved customer import configuration for a store Connection.
+ * Selection and saved progress of a Connection&apos;s customer Import stream.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CustomerImportSettings implements AdditionalDataHolder, BackedModel, Parsable {
@@ -64,9 +64,12 @@ public class CustomerImportSettings implements AdditionalDataHolder, BackedModel
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("fields", (n) -> { this.setFields(n.getCollectionOfPrimitiveValues(String.class)); });
         deserializerMap.put("mode", (n) -> { this.setMode(n.getEnumValue(CustomerImportMode::forValue)); });
+        deserializerMap.put("parameters", (n) -> { this.setParameters(n.getObjectValue(ImportStreamParameters::createFromDiscriminatorValue)); });
+        deserializerMap.put("progress", (n) -> { this.setProgress(n.getObjectValue(CustomerImportPage::createFromDiscriminatorValue)); });
+        deserializerMap.put("syncMode", (n) -> { this.setSyncMode(n.getStringValue()); });
         return deserializerMap;
     }
     /**
@@ -86,6 +89,30 @@ public class CustomerImportSettings implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("mode");
     }
     /**
+     * Gets the parameters property value. Named string values declared by the Import stream.
+     * @return a {@link ImportStreamParameters}
+     */
+    @jakarta.annotation.Nullable
+    public ImportStreamParameters getParameters() {
+        return this.backingStore.get("parameters");
+    }
+    /**
+     * Gets the progress property value. Counts and status of the saved run.
+     * @return a {@link CustomerImportPage}
+     */
+    @jakarta.annotation.Nullable
+    public CustomerImportPage getProgress() {
+        return this.backingStore.get("progress");
+    }
+    /**
+     * Gets the syncMode property value. The syncMode property
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getSyncMode() {
+        return this.backingStore.get("syncMode");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -93,6 +120,9 @@ public class CustomerImportSettings implements AdditionalDataHolder, BackedModel
         Objects.requireNonNull(writer);
         writer.writeCollectionOfPrimitiveValues("fields", this.getFields());
         writer.writeEnumValue("mode", this.getMode());
+        writer.writeObjectValue("parameters", this.getParameters());
+        writer.writeObjectValue("progress", this.getProgress());
+        writer.writeStringValue("syncMode", this.getSyncMode());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -123,5 +153,26 @@ public class CustomerImportSettings implements AdditionalDataHolder, BackedModel
      */
     public void setMode(@jakarta.annotation.Nullable final CustomerImportMode value) {
         this.backingStore.set("mode", value);
+    }
+    /**
+     * Sets the parameters property value. Named string values declared by the Import stream.
+     * @param value Value to set for the parameters property.
+     */
+    public void setParameters(@jakarta.annotation.Nullable final ImportStreamParameters value) {
+        this.backingStore.set("parameters", value);
+    }
+    /**
+     * Sets the progress property value. Counts and status of the saved run.
+     * @param value Value to set for the progress property.
+     */
+    public void setProgress(@jakarta.annotation.Nullable final CustomerImportPage value) {
+        this.backingStore.set("progress", value);
+    }
+    /**
+     * Sets the syncMode property value. The syncMode property
+     * @param value Value to set for the syncMode property.
+     */
+    public void setSyncMode(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("syncMode", value);
     }
 }

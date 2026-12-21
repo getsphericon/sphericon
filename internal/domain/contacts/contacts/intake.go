@@ -186,29 +186,9 @@ func (m *Intake) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 	in.UpsertInput = in.normalized()
 	var res Result
 	err := m.people.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if err := admitAddress(ctx, ts, in.Email, mail); err != nil {
-			return err
-		}
 		var err error
-		res, err = m.people.importIn(ctx, ts, src, in.UpsertInput, mode)
-		if err != nil {
-			return err
-		}
-		if res.Kept {
-			in.EngagementTracking = engagementtracking.RefusalsOf(in.EngagementTracking)
-			return m.recordTracking(ctx, ts, res, in)
-		}
-		if err := m.people.addTagsIn(ctx, ts, res.Contact, in.Tags); err != nil {
-			return err
-		}
-		row := in.withoutLeftOut(res.leftOut)
-		if err := m.confirm(ctx, ts, res, row); err != nil {
-			return err
-		}
-		if err := m.recordTracking(ctx, ts, res, row); err != nil {
-			return err
-		}
-		return m.people.warnPhoneConsent(ctx, ts, &res)
+		res, err = m.intakeIn(ctx, ts, src, in, mail, mode)
+		return err
 	})
 	if err != nil {
 		return Result{}, err
@@ -218,6 +198,51 @@ func (m *Intake) intake(ctx context.Context, s *ent.Scoped, src contactsource.So
 	}
 	res.Warnings = append(res.Warnings, warnings...)
 	return res, nil
+}
+
+// PrepareBackfill checks addresses before the caller opens the transaction for a customer Import page.
+// Its result joins that transaction so contacts and the corresponding checkpoint commit together.
+func (m *Intake) PrepareBackfill(ctx context.Context, rows []IntakeInput) func(context.Context, *ent.Scoped) batch.Result[Result] {
+	mail := m.mailVerdicts(ctx, rows)
+	return func(ctx context.Context, s *ent.Scoped) batch.Result[Result] {
+		ctx = events.WithCause(ctx, events.Backfill())
+		s = events.Unaudited(s)
+		return batch.Each(rows, func(in IntakeInput) (Result, error) {
+			in.UpsertInput = in.normalized()
+			var result Result
+			err := s.Savepoint(ctx, func() error {
+				var err error
+				result, err = m.intakeIn(ctx, s, contactsource.DataSource, in, mail, intakeMode{rankKeys: true})
+				return err
+			})
+			return result, err
+		})
+	}
+}
+
+func (m *Intake) intakeIn(ctx context.Context, ts *ent.Scoped, src contactsource.Source, in IntakeInput, mail map[string]addresscheck.Verdict, mode intakeMode) (Result, error) {
+	if err := admitAddress(ctx, ts, in.Email, mail); err != nil {
+		return Result{}, err
+	}
+	res, err := m.people.importIn(ctx, ts, src, in.UpsertInput, mode)
+	if err != nil {
+		return Result{}, err
+	}
+	if res.Kept {
+		in.EngagementTracking = engagementtracking.RefusalsOf(in.EngagementTracking)
+		return res, m.recordTracking(ctx, ts, res, in)
+	}
+	if err := m.people.addTagsIn(ctx, ts, res.Contact, in.Tags); err != nil {
+		return Result{}, err
+	}
+	row := in.withoutLeftOut(res.leftOut)
+	if err := m.confirm(ctx, ts, res, row); err != nil {
+		return Result{}, err
+	}
+	if err := m.recordTracking(ctx, ts, res, row); err != nil {
+		return Result{}, err
+	}
+	return res, m.people.warnPhoneConsent(ctx, ts, &res)
 }
 
 // dated is in with each consent time after now dropped, so the consent is recorded as given now
@@ -377,4 +402,20 @@ func verdict(ctx context.Context, s *ent.Scoped, row *IntakeInput, mail map[stri
 		return nil, nil
 	}
 	return addressWarnings(*email), nil
+}
+
+// ImportSourceEmailConsentIn records a native form answer only when the address belongs to the Contact of the submission.
+func (m *Module) ImportSourceEmailConsentIn(ctx context.Context, s *ent.Scoped, contactID int64, address string, evidence confirmations.Evidence) error {
+	holder, err := m.ResolveID(ctx, s, AliasKeys{Email: &address})
+	if err != nil || holder != contactID {
+		return err
+	}
+	err = m.confirmations.ImportIn(ctx, s, confirmations.ConfirmInput{
+		Channel: channels.Email, Destination: address, Evidence: evidence,
+	})
+	if validation.IsRefusal(err) {
+		// Malformed optional evidence does not refuse the Business event.
+		return nil
+	}
+	return err
 }

@@ -467,6 +467,9 @@ func (c *InputsImpl) CustomerImportSettings(source *external.SetCustomerImportIn
 				connectionsCustomerImportSettings.Fields[i] = (*source).Fields[i]
 			}
 		}
+		connectionsCustomerImportSettings.SyncMode = (*source).SyncMode
+		connectionsCustomerImportSettings.Parameters = c.externalapiImportStreamParametersToMapStringString((*source).Parameters)
+		// connectionsCustomerImportSettings.Progress: ignore
 	}
 	return connectionsCustomerImportSettings
 }
@@ -1436,6 +1439,16 @@ func (c *InputsImpl) externalapiHTTPStepInputToHttpspecCall(source external.HTTP
 }
 func (c *InputsImpl) externalapiHexColorToString(source external.HexColor) string {
 	return string(source)
+}
+func (c *InputsImpl) externalapiImportStreamParametersToMapStringString(source external.ImportStreamParameters) map[string]string {
+	var mapStringString map[string]string
+	if source != nil {
+		mapStringString = make(map[string]string, len(source))
+		for key, value := range source {
+			mapStringString[key] = value
+		}
+	}
+	return mapStringString
 }
 func (c *InputsImpl) externalapiIntegrationOptionDependenciesToMapStringString(source external.IntegrationOptionDependencies) map[string]string {
 	var mapStringString map[string]string

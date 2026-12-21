@@ -3,10 +3,12 @@ package providercatalog
 import (
 	"context"
 	"errors"
+	"maps"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -53,15 +55,24 @@ func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSe
 	return OAuthSettings{}, ErrSetupUnsupported
 }
 
-// CallbackHeaders names the headers the adapter needs to verify a store delivery.
-func (s OAuthSettings) CallbackHeaders() []string { return s.account.CallbackHeaders }
-
-// ValidateAccount applies the manifest to the single account identifier the OAuth operation takes.
-func (s OAuthSettings) ValidateAccount(account string) error {
-	err := s.account.Validate(map[string]string{s.account.Required[0]: account})
+// ValidateAccount checks the identifier and the other settings under their request fields.
+func (s OAuthSettings) ValidateAccount(account string, settings map[string]string) error {
+	identity := oauthAccountField(s.account)
+	if _, provided := settings[identity]; provided {
+		return s.account.Refuse(identity, i18n.ErrorsProviderSettingNotOffered).Under("settings")
+	}
+	values := make(map[string]string, len(settings)+1)
+	maps.Copy(values, settings)
+	values[identity] = account
+	err := s.account.Validate(values)
 	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
 		for i := range fields.Fields {
-			fields.Fields[i].Name = "account"
+			field := &fields.Fields[i]
+			if field.Name == identity {
+				field.Name = "account"
+			} else {
+				field.Name = validation.Nested("settings", field.Name)
+			}
 		}
 	}
 	return err
@@ -79,7 +90,7 @@ func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuth
 	return result, nil
 }
 
-func (m *Module) CheckOAuth(ctx context.Context, request *v1.CheckConnectionRequest) *v1.CheckConnectionResponse {
+func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) *v1.CheckConnectionResponse {
 	checker, ok := m.executor.(providerexec.ConnectionChecker)
 	if ok {
 		report, err := checker.CheckConnection(ctx, request)

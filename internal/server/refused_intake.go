@@ -31,7 +31,7 @@ func entryOfRequest(r *http.Request) (_ intakemetrics.Entry, ok bool) {
 		return intakemetrics.APIEntry, true
 	}
 	if name, found := strings.CutPrefix(r.URL.Path, paths.Sources); found && visitornamespace.ValidPlatformID(name) {
-		return intakemetrics.SourceEntry(intakemetrics.Platform(name)), true
+		return intakemetrics.SourceEntry, true
 	}
 	return intakemetrics.Entry{}, false
 }
@@ -53,7 +53,7 @@ type eventsKey struct{}
 // withEventsOf is ctx marked with how many Events the body of the intake request r holds, which
 // ogen's decoder consumes when it refuses the body: noNUL, which reads every body, marks it.
 func withEventsOf(ctx context.Context, r *http.Request, raw []byte) context.Context {
-	if _, ok := entryOfRequest(r); !ok {
+	if entry, ok := entryOfRequest(r); !ok || entry == intakemetrics.SourceEntry {
 		return ctx
 	}
 	return context.WithValue(ctx, eventsKey{}, eventsIn(raw))
@@ -72,7 +72,11 @@ func eventsOfRequest(ctx context.Context, fallback int) int {
 // as refused as invalid. A body that is no batch holds one.
 func countRefusedRequest(ctx context.Context, r *http.Request, raw []byte) {
 	if entry, ok := entryOfRequest(r); ok {
-		eventintake.Unread(ctx, entry, eventsIn(raw))
+		count := 1
+		if entry != intakemetrics.SourceEntry {
+			count = eventsIn(raw)
+		}
+		eventintake.Unread(ctx, entry, count)
 	}
 }
 

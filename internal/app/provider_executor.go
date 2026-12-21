@@ -34,10 +34,10 @@ type remoteOperations interface {
 	providerexec.OptionLister
 	providerexec.ConnectionChecker
 	providerexec.OAuthExecutor
-	providerexec.CustomerReader
+	providerexec.ImportStreamReader
 	providerexec.SettingsMigrator
-	providerexec.OrderReader
-	providerexec.OrderSubscriber
+	providerexec.TopicSubscriber
+	providerexec.NotificationResolver
 	providerexec.HookConfigurer
 }
 

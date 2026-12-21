@@ -20,13 +20,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-var sourceRoots = []string{"cmd", "config", "ee", "ent/schema", "internal", "locales", "src", "typespec"}
+var sourceRoots = []string{"cmd", "config", "deploy", "ee", "ent/schema", "internal", "locales", "src", "typespec"}
+var deploymentFiles = []string{"Dockerfile", "Dockerfile.release", "compose.yaml", "compose.env.example"}
 var testDirs = []string{
 	"internal/fixtures", "internal/testhelper", "src/test",
 	"internal/infra/messaging/twilio/twiliotest",
 }
 var generatedOrTest = regexp.MustCompile(`(_test\.go|_gen\.go|\.gen\.ts|\.test\.tsx?|\.stories\.tsx|\.d\.ts)$`)
 var providerWord = regexp.MustCompile(`(?i)\b(?:provider\w*|adapter\w*)\b`)
+var sourceWord = regexp.MustCompile(`(?i)\b\w*(?:platform|namespace|datasource|eventsource)\w*\b`)
+var envName = regexp.MustCompile(`\bSPHERICON_[A-Z][A-Z0-9_]*\b`)
 var quotedText = regexp.MustCompile(`"([^"\\]*(?:\\.[^"\\]*)*)"|'([^'\\]*(?:\\.[^'\\]*)*)'|` + "`([^`]*)`")
 var switchHeading = regexp.MustCompile(`^switch\s*\((.*)\)\s*\{`)
 var enumHeading = regexp.MustCompile(`\benum\s+(\w+)`)
@@ -41,8 +44,9 @@ func ambiguousID(id string) bool {
 }
 
 type matcher struct {
-	ids    map[string]bool
-	brands *regexp.Regexp
+	ids     map[string]bool
+	sources map[string]bool
+	brands  *regexp.Regexp
 }
 
 // Scan reports handwritten app sources that hardcode external Provider behavior.
@@ -53,7 +57,8 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 		if err != nil {
 			return err
 		}
-		inScope := slices.ContainsFunc(sourceRoots, func(root string) bool {
+		deployment := slices.Contains(deploymentFiles, name) || strings.HasPrefix(name, "deploy/")
+		inScope := deployment || slices.ContainsFunc(sourceRoots, func(root string) bool {
 			return name == root || strings.HasPrefix(name, root+"/")
 		})
 		if entry.IsDir() {
@@ -75,9 +80,13 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 		switch ext {
 		case ".go", ".json", ".tsp", ".ts", ".tsx":
 		default:
-			return nil
+			if !deployment && !strings.HasPrefix(name, "config/") {
+				return nil
+			}
 		}
-		if ext == ".json" && !strings.HasPrefix(name, "locales/") && !strings.HasPrefix(name, "internal/kernel/i18n/locales/") {
+		if ext == ".json" && !deployment && !strings.HasPrefix(name, "config/") &&
+			!strings.HasPrefix(name, "locales/") && !strings.HasPrefix(name, "internal/kernel/i18n/locales/") &&
+			name != "internal/kernel/docslinks/links.json" {
 			return nil
 		}
 		data, err := fs.ReadFile(tree, name)
@@ -95,7 +104,7 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 			findings = append(findings, hits...)
 			return nil
 		}
-		findings = append(findings, m.scanText(name, data)...)
+		findings = append(findings, m.scanText(name, data, deployment || strings.HasPrefix(name, "config/"))...)
 		return nil
 	})
 	return findings, err
@@ -111,7 +120,7 @@ func skipDirectory(base string) bool {
 }
 
 func newMatcher(manifests []*v1.ProviderManifest) matcher {
-	m := matcher{ids: make(map[string]bool)}
+	m := matcher{ids: make(map[string]bool), sources: make(map[string]bool)}
 	var brands []string
 	for _, manifest := range manifests {
 		id := strings.ToLower(manifest.GetProviderId())
@@ -119,6 +128,7 @@ func newMatcher(manifests []*v1.ProviderManifest) matcher {
 			continue
 		}
 		m.ids[id] = true
+		m.sources[id] = manifest.GetDataSource() != nil
 		if !ambiguousID(id) {
 			brands = append(brands, regexp.QuoteMeta(id))
 		}
@@ -132,17 +142,20 @@ func newMatcher(manifests []*v1.ProviderManifest) matcher {
 	return m
 }
 
-func (m matcher) valueIsProvider(value string, inProviderContext bool) bool {
+func (m matcher) valueIsProvider(value string, inProviderContext, inSourceContext bool) bool {
 	lower := strings.ToLower(value)
-	if m.ids[lower] && (inProviderContext || !ambiguousID(lower)) {
+	if id, ok := strings.CutPrefix(lower, "/docs/integrations/"); ok && m.ids[strings.Trim(id, "/")] {
+		return true
+	}
+	if m.ids[lower] && (inProviderContext || (inSourceContext && m.sources[lower]) || !ambiguousID(lower)) {
 		return true
 	}
 	if m.brands != nil && m.brands.MatchString(value) {
 		return true
 	}
-	if strings.HasPrefix(value, "SPHERICON_") {
+	for _, env := range envName.FindAllString(value, -1) {
 		for id := range m.ids {
-			if strings.Contains("_"+lower+"_", "_"+strings.ReplaceAll(id, "-", "_")+"_") {
+			if strings.Contains("_"+strings.ToLower(env)+"_", "_"+strings.ReplaceAll(id, "-", "_")+"_") {
 				return true
 			}
 		}
@@ -188,17 +201,17 @@ func (m matcher) scanGo(name string, data []byte) ([]string, error) {
 			if err != nil {
 				return true
 			}
-			if vocabularyConstant(name, ancestors) {
-				return true
-			}
 			providerContext := providerWord.Match(lines[line-1])
+			sourceContext := sourceWord.Match(lines[line-1])
 			for _, ancestor := range ancestors {
 				if branch, ok := ancestor.(*ast.SwitchStmt); ok && branch.Tag != nil {
-					providerContext = providerContext || providerWord.Match(data[set.Position(branch.Tag.Pos()).Offset:set.Position(branch.Tag.End()).Offset])
+					tag := data[set.Position(branch.Tag.Pos()).Offset:set.Position(branch.Tag.End()).Offset]
+					providerContext = providerContext || providerWord.Match(tag)
+					sourceContext = sourceContext || sourceWord.Match(tag)
 				}
 			}
 			for _, item := range append([]string{value}, quotedValues(value)...) {
-				if m.valueIsProvider(item, providerContext) {
+				if m.valueIsProvider(item, providerContext, sourceContext) {
 					report(node.Value)
 					break
 				}
@@ -209,30 +222,13 @@ func (m matcher) scanGo(name string, data []byte) ([]string, error) {
 	return hits, nil
 }
 
-// Stored visitor namespaces and bounded metric labels retain the external
-// platform's name as a typed value. Their consumers still route by opaque ID.
-func vocabularyConstant(name string, ancestors []ast.Node) bool {
-	for _, ancestor := range ancestors {
-		spec, ok := ancestor.(*ast.ValueSpec)
-		if !ok || len(spec.Names) != 1 {
-			continue
-		}
-		switch name {
-		case "internal/vocabulary/visitornamespace/visitornamespace.go":
-			return slices.Contains([]string{"Segment", "Rudderstack"}, spec.Names[0].Name)
-		case "internal/infra/intakemetrics/intakemetrics.go":
-			return slices.Contains([]string{"PlatformSegment", "PlatformRudderstack"}, spec.Names[0].Name)
-		}
-	}
-	return false
-}
-
-func (m matcher) scanText(name string, data []byte) []string {
+func (m matcher) scanText(name string, data []byte, config bool) []string {
 	var hits []string
 	var enumName string
 	type switchScope struct {
 		depth           int
 		providerContext bool
+		sourceContext   bool
 	}
 	var switches []switchScope
 	depth := 0
@@ -248,14 +244,19 @@ func (m matcher) scanText(name string, data []byte) []string {
 			enumName = ""
 		}
 		context := providerWord.MatchString(text) || providerWord.MatchString(enumName)
+		sourceContext := sourceWord.MatchString(text) || sourceWord.MatchString(enumName)
 		values := quotedValues(text)
+		if config {
+			values = append(values, envName.FindAllString(text, -1)...)
+		}
 		if path.Ext(name) == ".ts" || path.Ext(name) == ".tsx" {
 			code := quotedText.ReplaceAllString(text, "")
 			if heading := switchHeading.FindStringSubmatch(code); heading != nil {
-				switches = append(switches, switchScope{depth: depth + 1, providerContext: providerWord.MatchString(heading[1])})
+				switches = append(switches, switchScope{depth: depth + 1, providerContext: providerWord.MatchString(heading[1]), sourceContext: sourceWord.MatchString(heading[1])})
 			}
 			if n := len(switches); n > 0 && depth == switches[n-1].depth && strings.HasPrefix(text, "case ") {
 				context = context || switches[n-1].providerContext
+				sourceContext = sourceContext || switches[n-1].sourceContext
 			}
 			depth += strings.Count(code, "{") - strings.Count(code, "}")
 			for len(switches) > 0 && depth < switches[len(switches)-1].depth {
@@ -268,7 +269,7 @@ func (m matcher) scanText(name string, data []byte) []string {
 			}
 		}
 		for _, value := range values {
-			if m.valueIsProvider(value, context) {
+			if m.valueIsProvider(value, context, sourceContext) {
 				hits = append(hits, fmt.Sprintf("%s:%d %q", name, i+1, value))
 			}
 		}

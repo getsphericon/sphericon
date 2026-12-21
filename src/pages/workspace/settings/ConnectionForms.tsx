@@ -62,7 +62,7 @@ export function ConnectionCheckModal({
             {t(($) => $.settings.connections.checkError)}
           </Alert>
         )}
-        {report && <ConnectionCheckReport report={report} />}
+        {report && <ConnectionCheckReport report={report} source={entry?.dataSource} />}
         {entry?.setup === ProviderSetup.oauth && permissionDenied && (
           <Text size="sm">
             {t(($) => $.settings.connectionOAuth.fixedScopes, { provider: entry.displayName })}

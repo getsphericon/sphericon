@@ -23,15 +23,6 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # An order subscription must be released before the Connection can be removed.
-        def order_subscription
-          @backing_store.get("orderSubscription")
-        end
-
-        def order_subscription=(value)
-          @backing_store.set("orderSubscription", value)
-        end
-
         # The senders property
         def senders
           @backing_store.get("senders")
@@ -39,6 +30,15 @@ module Sphericon
 
         def senders=(value)
           @backing_store.set("senders", value)
+        end
+
+        # Topic subscriptions must be released before the Connection can be removed.
+        def topic_subscriptions
+          @backing_store.get("topicSubscriptions")
+        end
+
+        def topic_subscriptions=(value)
+          @backing_store.set("topicSubscriptions", value)
         end
 
         # Instantiates a new ConnectionDependencies and sets the default values.
@@ -61,8 +61,8 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "orderSubscription" => ->(n) { @backing_store.set("orderSubscription", n.get_boolean_value) },
-            "senders" => ->(n) { @backing_store.set("senders", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ConnectionSender.create_from_discriminator_value(pn) })) }
+            "senders" => ->(n) { @backing_store.set("senders", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::ConnectionSender.create_from_discriminator_value(pn) })) },
+            "topicSubscriptions" => ->(n) { @backing_store.set("topicSubscriptions", n.get_boolean_value) }
           }
         end
 
@@ -72,8 +72,8 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
-          writer.write_boolean_value("orderSubscription", @backing_store.get("orderSubscription"))
           writer.write_collection_of_object_values("senders", @backing_store.get("senders"))
+          writer.write_boolean_value("topicSubscriptions", @backing_store.get("topicSubscriptions"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

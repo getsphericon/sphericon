@@ -5,6 +5,9 @@ from kiota_abstractions.serialization import Parsable, ParseNode, SerializationW
 from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFactorySingleton
 from typing import Any, Optional, TYPE_CHECKING, Union
 
+if TYPE_CHECKING:
+    from .import_stream_parameters import ImportStreamParameters
+
 @dataclass
 class CustomerImportPageInput(BackedModel, Parsable):
     # Stores model information.
@@ -12,6 +15,10 @@ class CustomerImportPageInput(BackedModel, Parsable):
 
     # The pageToken property
     page_token: Optional[str] = None
+    # Named string values declared by the Import stream.
+    parameters: Optional[ImportStreamParameters] = None
+    # The syncMode property
+    sync_mode: Optional[str] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> CustomerImportPageInput:
@@ -29,8 +36,14 @@ class CustomerImportPageInput(BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .import_stream_parameters import ImportStreamParameters
+
+        from .import_stream_parameters import ImportStreamParameters
+
         fields: dict[str, Callable[[Any], None]] = {
             "pageToken": lambda n : setattr(self, 'page_token', n.get_str_value()),
+            "parameters": lambda n : setattr(self, 'parameters', n.get_object_value(ImportStreamParameters)),
+            "syncMode": lambda n : setattr(self, 'sync_mode', n.get_str_value()),
         }
         return fields
     
@@ -43,5 +56,7 @@ class CustomerImportPageInput(BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_str_value("pageToken", self.page_token)
+        writer.write_object_value("parameters", self.parameters)
+        writer.write_str_value("syncMode", self.sync_mode)
     
 

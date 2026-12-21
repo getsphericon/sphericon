@@ -85,6 +85,15 @@ import (
 
 type InputsImpl struct{}
 
+func (c *InputsImpl) AccountOptionLookup(source site.AccountOptionsLookup) connections.SenderOptionsInput {
+	var connectionsSenderOptionsInput connections.SenderOptionsInput
+	// connectionsSenderOptionsInput.Channel: ignore
+	connectionsSenderOptionsInput.Field = source.Field
+	connectionsSenderOptionsInput.Dependencies = c.siteapiIntegrationOptionDependenciesToMapStringString(source.Dependencies.Value)
+	connectionsSenderOptionsInput.Search = stringIn(source.Search)
+	connectionsSenderOptionsInput.PageToken = stringIn(source.PageToken)
+	return connectionsSenderOptionsInput
+}
 func (c *InputsImpl) AnalyticsWindow(source site.SiteAnalyticsRange) analyticsreport.Window {
 	var analyticsreportWindow analyticsreport.Window
 	switch source {
@@ -464,6 +473,7 @@ func (c *InputsImpl) ConnectionOAuth(source *site.SiteStartConnectionOAuthInput)
 	if source != nil {
 		connectionsOAuthStartInput.ProviderID = providerIDIn((*source).ProviderID)
 		connectionsOAuthStartInput.Account = (*source).Account
+		connectionsOAuthStartInput.Settings = c.siteapiConnectionSettingsToMapStringString((*source).Settings.Value)
 		connectionsOAuthStartInput.Name = (*source).Name
 		connectionsOAuthStartInput.ConnectionID = oauthConnectionID((*source).ConnectionID)
 	}
@@ -848,6 +858,9 @@ func (c *InputsImpl) CustomerImportSettings(source *site.SetCustomerImportInput)
 				connectionsCustomerImportSettings.Fields[i] = (*source).Fields[i]
 			}
 		}
+		connectionsCustomerImportSettings.SyncMode = (*source).SyncMode
+		connectionsCustomerImportSettings.Parameters = c.siteapiImportStreamParametersToMapStringString((*source).Parameters)
+		// connectionsCustomerImportSettings.Progress: ignore
 	}
 	return connectionsCustomerImportSettings
 }
@@ -1659,6 +1672,15 @@ func (c *InputsImpl) PostalAddress(source site.PostalAddressInput) postaladdress
 	postaladdressAddress.Region = stringIn(source.Region)
 	postaladdressAddress.PostalCode = stringIn(source.PostalCode)
 	return postaladdressAddress
+}
+func (c *InputsImpl) PreviewAccountOptions(source *site.PreviewAccountOptionsInput) connections.PreviewSenderOptionsInput {
+	var connectionsPreviewSenderOptionsInput connections.PreviewSenderOptionsInput
+	if source != nil {
+		connectionsPreviewSenderOptionsInput.Provider = providerIDIn((*source).ProviderID)
+		connectionsPreviewSenderOptionsInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
+		connectionsPreviewSenderOptionsInput.Lookup = c.AccountOptionLookup((*source).Lookup)
+	}
+	return connectionsPreviewSenderOptionsInput
 }
 func (c *InputsImpl) PreviewSenderOptions(source *site.PreviewSenderOptionsInput) connections.PreviewSenderOptionsInput {
 	var connectionsPreviewSenderOptionsInput connections.PreviewSenderOptionsInput
@@ -2673,6 +2695,16 @@ func (c *InputsImpl) siteapiHTTPStepInputToHttpspecCall(source site.HTTPStepInpu
 }
 func (c *InputsImpl) siteapiHexColorToString(source site.HexColor) string {
 	return string(source)
+}
+func (c *InputsImpl) siteapiImportStreamParametersToMapStringString(source site.ImportStreamParameters) map[string]string {
+	var mapStringString map[string]string
+	if source != nil {
+		mapStringString = make(map[string]string, len(source))
+		for key, value := range source {
+			mapStringString[key] = value
+		}
+	}
+	return mapStringString
 }
 func (c *InputsImpl) siteapiIntegrationOptionDependenciesToMapStringString(source site.IntegrationOptionDependencies) map[string]string {
 	var mapStringString map[string]string

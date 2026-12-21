@@ -7,8 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -103,7 +101,6 @@ func (m *Module) InsertAccount(ctx context.Context, l *ent.WorkspaceLocked, p *P
 		}
 	}
 	row, err := scope.Connection().Create().
-		SetOrderSubscriptionState(ordersubscription.Inactive).SetCustomerImportMode(customerimportmode.Disabled).
 		SetName(p.name).SetProviderID(p.provider).
 		SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).
 		SetManaged(p.managed).SetCanChangeAuthorization(p.controls.ChangeAuthorization).
