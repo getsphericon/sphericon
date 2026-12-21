@@ -48,7 +48,7 @@ func emptyRow(p externalapi.MailboxProvider, complaintRate externalapi.NilRateTr
 
 func providerMixReport(t *testing.T, c *externalapi.Client) *externalapi.BroadcastReport {
 	t.Helper()
-	r, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: entityIDString(fixtures.BroadcastGothamProviderMixID)})
+	r, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastGothamProviderMixID)})
 	require.NoError(t, err)
 	return r
 }
@@ -122,9 +122,9 @@ func TestExternalBroadcastReportHasNoProviderRowsOffEmail(t *testing.T) {
 	sms := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeBroadcastsRead))
 	acme := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 
-	text, err := sms.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: entityIDString(fixtures.BroadcastLacunaSmsHelloID)})
+	text, err := sms.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastLacunaSmsHelloID)})
 	require.NoError(t, err)
-	nothing, err := acme.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: entityIDString(fixtures.BroadcastSentViaArchivedIntegrationID)})
+	nothing, err := acme.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastSentViaArchivedIntegrationID)})
 	require.NoError(t, err)
 
 	assert.Nil(t, text.MailboxProviders)

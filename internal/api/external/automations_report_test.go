@@ -73,7 +73,7 @@ func TestExternalAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 	loc := acmeLocation(t, env)
 
-	report := automationReport(t, c, externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID)})
+	report := automationReport(t, c, externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 
 	email, ok := lo.Find(report.Channels, func(block externalapi.AutomationChannelFigures) bool {
 		return block.OneOf.IsAutomationEmailFigures()
@@ -91,7 +91,7 @@ func TestExternalAutomationReportShowsTheSkippedEntriesByReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	report := automationReport(t, c, externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID)})
+	report := automationReport(t, c, externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 
 	assert.Equal(t, externalapi.AutomationSkippedCounts{ActiveEnrollment: 1, Once: 1}, report.Results.Current.Skipped)
 	assert.Equal(t, externalapi.AutomationSkippedCounts{}, report.Results.Previous.Skipped)
@@ -101,8 +101,8 @@ func TestExternalAutomationReportNeedsTheReadScopeAndTheTokensWorkspace(t *testi
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, foreign := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).AutomationsReport(ctx, externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationGlobexID)})
-	_, denied := env.ExternalScoped(t, apitokens.ScopeContactsRead).AutomationsReport(ctx, externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID)})
+	_, foreign := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).AutomationsReport(ctx, externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
+	_, denied := env.ExternalScoped(t, apitokens.ScopeContactsRead).AutomationsReport(ctx, externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 
 	testhelper.ExternalRefusal(t, foreign, http.StatusNotFound)
 	testhelper.ExternalRefusal(t, denied, http.StatusForbidden)
@@ -128,7 +128,7 @@ func TestExternalAutomationReportGivesEachForkPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ForkingID, apitokens.ScopeAutomationsRead))
 
-	report := automationReport(t, c, externalapi.AutomationsReportParams{AutomationId: entityIDString(fixtures.AutomationForkingID)})
+	report := automationReport(t, c, externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationForkingID)})
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{
 		{StepID: externalapi.StepID(forkBranchStep), PathID: externalapi.StepID(forkOtherwisePath), Enrollments: 1},

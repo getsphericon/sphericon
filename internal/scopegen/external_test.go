@@ -23,7 +23,7 @@ func TestGenerateExternalEmitsOneRowPerOperationWithItsScopes(t *testing.T) {
 	require.Contains(t, out, "Code generated")
 	require.Contains(t, out, "package auth")
 	require.Regexp(t, `ContactsListOperation:\s+\{apitokens.ScopeContactsRead\},`, out)
-	require.Regexp(t, `AutomationsPreviewHttpStepOperation:\s+\{apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead\},`, out)
+	require.Regexp(t, `AutomationsPreviewHTTPStepOperation:\s+\{apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead\},`, out)
 	require.Regexp(t, `AuthMeGetOperation:\s+nil,`, out)
 }
 

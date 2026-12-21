@@ -123,7 +123,7 @@ func phoneRecordedThenRecreated(t *testing.T, c *externalapi.Client, number stri
 	_, err = recordTracking(t.Context(), c, state, channelTracking(externalapi.EngagementTrackingChannelSMS, number))
 	require.NoError(t, err)
 	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: first.Response.ID}))
+	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: first.Response.ID}))
 	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
 	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)

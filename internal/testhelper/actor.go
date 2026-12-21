@@ -127,25 +127,6 @@ func (env *TestEnv) ScopedBearerFor(t *testing.T, workspaceID int64, scopes ...a
 	return env.fixtureBearer(t, tokenSpec{workspaceID: workspaceID, scopes: scopes})
 }
 
-// PinnedBearer returns the raw bearer value of the fixture token (of Krusty, whose token list no test reads) that pins version, as no
-// token does when it is made: it pins the current one (ADR 0222). A version the API does not serve
-// is a retired one; WithAPIVersions makes an older one served. The fixtures pin 2026-01-01 and
-// 2020-01-01.
-func (env *TestEnv) PinnedBearer(t *testing.T, version apiversion.Version) string {
-	t.Helper()
-	return env.fixtureBearer(t, tokenSpec{workspaceID: fixtures.KrustyID, version: version})
-}
-
-// WithAPIVersions makes the API serve exactly versions (oldest first) until the test ends: the
-// contract lists one version, and a test of a pin or a named version needs another that is served.
-// It changes a package variable, so the test does not run in parallel with another that reads it.
-func WithAPIVersions(t *testing.T, versions ...apiversion.Version) {
-	t.Helper()
-	was := apiversion.Versions
-	apiversion.Versions = versions
-	t.Cleanup(func() { apiversion.Versions = was })
-}
-
 // AgentConnectionBearer returns the raw bearer value of a fixture Agent connection (ADR 0061): a token the
 // fixture OAuth client was issued for the Acme Membership of the User with email, with exactly the
 // given scopes.

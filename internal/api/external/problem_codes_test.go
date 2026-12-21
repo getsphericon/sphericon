@@ -61,7 +61,7 @@ func TestExternalActionTheStateRefusesIs409WithItsOwnCode(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsRead)
 
-	_, err := c.AutomationsArchive(t.Context(), externalapi.AutomationsArchiveParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID)})
+	_, err := c.AutomationsArchive(t.Context(), externalapi.AutomationsArchiveParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodeInUse, refused.Code)
@@ -72,7 +72,7 @@ func TestExternalResourceOfAnotherWorkspaceIs404WithACode(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	_, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: entityIDString(fixtures.AutomationGlobexID)})
+	_, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	assert.Equal(t, externalapi.ProblemCodeNotFound, refused.Code)

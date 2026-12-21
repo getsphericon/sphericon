@@ -209,12 +209,12 @@ func TestExternalAuthTokensGetReadsATokenOfTheWorkspaceOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTokensRead)
 
-	read, err := c.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{TokenId: entityIDString(fixtures.AnchorTokenID)})
+	read, err := c.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{TokenID: entityIDString(fixtures.AnchorTokenID)})
 	require.NoError(t, err)
 	assert.Equal(t, entityIDString(fixtures.AnchorTokenID), read.ID)
 
 	foreign := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeTokensRead))
-	_, err = foreign.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{TokenId: entityIDString(fixtures.AnchorTokenID)})
+	_, err = foreign.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{TokenID: entityIDString(fixtures.AnchorTokenID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 

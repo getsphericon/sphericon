@@ -28,7 +28,7 @@ func TestExternalBroadcastIsCreatedOnTheChannelOfItsEndpoint(t *testing.T) {
 		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
-	read, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.EmailBroadcastsGetParams{BroadcastId: b.Response.ID})
+	read, err := testhelper.GetEmailBroadcast(ctx, c, externalapi.EmailBroadcastsGetParams{BroadcastID: b.Response.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Hello", b.Response.Content.Subject)

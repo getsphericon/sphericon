@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// outsideEntityID are strings the EntityId schema (`^[1-9][0-9]{0,17}$`) does not admit although
+// outsideEntityID are strings the EntityID schema (`^[1-9][0-9]{0,17}$`) does not admit although
 // they parse as an int64: zero, a negative, a sign or leading zeros, and a nineteenth digit.
 var outsideEntityID = []string{"0", "-1", "+7", "007", "1000000000000000000"}
 

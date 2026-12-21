@@ -67,13 +67,13 @@ func TestExternalContactsCRUD(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, externalapi.EmailAddress("new@example.com"), email)
 
-	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactId: entityIDString(fixtures.ContactAliceID)})
+	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactID: entityIDString(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 
-	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactId: entityIDString(999999)})
+	_, err = c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactID: entityIDString(999999)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: entityIDString(fixtures.ContactAliceID)})
+	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactAliceID)})
 	require.NoError(t, err)
 }
 

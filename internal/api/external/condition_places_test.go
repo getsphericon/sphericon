@@ -60,9 +60,9 @@ func TestExternalConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	created, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "Every leaf", Condition: segment}, externalapi.SegmentsCreateParams{})
 	require.NoError(t, err)
 	updated, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(segment)},
-		externalapi.SegmentsUpdateParams{SegmentId: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
+		externalapi.SegmentsUpdateParams{SegmentID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
 	require.NoError(t, err)
-	readSegment, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentId: created.Response.ID})
+	readSegment, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentID: created.Response.ID})
 	require.NoError(t, err)
 	ruled, err := c.RulesCreate(ctx, &externalapi.CreateRuleInput{
 		Name: "Every leaf", TriggerEvents: testhelper.RuleTriggerInputs[externalapi.RuleTriggerEventInput](t, "checkout"),
@@ -71,9 +71,9 @@ func TestExternalConditionOfEachPlaceIsReadBackAsSent(t *testing.T) {
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
 	updatedRule, err := c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Condition: externalapi.NewOptRuleConditionInput(rule)},
-		externalapi.RulesUpdateParams{RuleId: ruled.Response.ID, IfMatch: testhelper.ETag(int64(ruled.Response.Revision))})
+		externalapi.RulesUpdateParams{RuleID: ruled.Response.ID, IfMatch: testhelper.ETag(int64(ruled.Response.Revision))})
 	require.NoError(t, err)
-	readRule, err := c.RulesGet(ctx, externalapi.RulesGetParams{RuleId: ruled.Response.ID})
+	readRule, err := c.RulesGet(ctx, externalapi.RulesGetParams{RuleID: ruled.Response.ID})
 	require.NoError(t, err)
 	createdDraft, _ := ruled.Response.Draft.Get()
 	updatedDraft, _ := updatedRule.Response.Draft.Get()

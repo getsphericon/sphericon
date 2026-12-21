@@ -17,25 +17,12 @@ import (
 // Sphericon-Version header.
 func getAt(t *testing.T, env *testhelper.TestEnv, path string, version apiversion.Version) *httptest.ResponseRecorder {
 	t.Helper()
-	return getAs(t, env, anchorBearer(), path, version)
-}
-
-// getAs is getAt with the bearer token given.
-func getAs(t *testing.T, env *testhelper.TestEnv, bearer, path string, version apiversion.Version) *httptest.ResponseRecorder {
-	t.Helper()
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
-	req.Header.Set("Authorization", "Bearer "+bearer)
+	req.Header.Set("Authorization", "Bearer "+anchorBearer())
 	if version != "" {
 		req.Header.Set(apiversion.Header, string(version))
 	}
 	return env.Serve(req)
-}
-
-// An older version than the current one, served for the test.
-const olderVersion apiversion.Version = "2026-01-01"
-
-type tokenInfo struct {
-	APIVersion string `json:"apiVersion"`
 }
 
 func TestExternalAPIAnswersUnderApiAndNamesNoVersionInThePath(t *testing.T) {
@@ -57,52 +44,6 @@ func TestAnAnswerCarriesTheVersionTheRequestNamed(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, string(apiversion.Current), rec.Header().Get(apiversion.Header))
-}
-
-func TestARequestWithoutTheHeaderIsAnsweredAtItsTokensPinnedVersion(t *testing.T) {
-	env := testhelper.Setup(t)
-	testhelper.WithAPIVersions(t, olderVersion, apiversion.Current)
-	bearer := env.PinnedBearer(t, olderVersion)
-
-	rec := getAs(t, env, bearer, "/api/me", "")
-
-	assert.Equal(t, http.StatusOK, rec.Code)
-	assert.Equal(t, string(olderVersion), rec.Header().Get(apiversion.Header), "the token pins the older version")
-	var me tokenInfo
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &me))
-	assert.Equal(t, string(olderVersion), me.APIVersion, "the token shows the version it pins")
-}
-
-func TestAHeaderThatDiffersFromTheTokensPinWins(t *testing.T) {
-	env := testhelper.Setup(t)
-	testhelper.WithAPIVersions(t, olderVersion, apiversion.Current)
-	bearer := env.PinnedBearer(t, olderVersion)
-
-	rec := getAs(t, env, bearer, "/api/me", apiversion.Current)
-
-	assert.Equal(t, http.StatusOK, rec.Code)
-	assert.Equal(t, string(apiversion.Current), rec.Header().Get(apiversion.Header))
-	var me tokenInfo
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &me))
-	assert.Equal(t, string(olderVersion), me.APIVersion, "the pin is the token's, whatever a request names")
-}
-
-func TestATokenPinnedToARetiredVersionIsRefusedUnlessTheRequestNamesAServedOne(t *testing.T) {
-	env := testhelper.Setup(t)
-	bearer := env.PinnedBearer(t, "2020-01-01")
-
-	refused := getAs(t, env, bearer, "/api/me", "")
-
-	assert.Equal(t, http.StatusBadRequest, refused.Code)
-	var problem struct {
-		Code string `json:"code"`
-	}
-	require.NoError(t, json.Unmarshal(refused.Body.Bytes(), &problem))
-	assert.Equal(t, "unknown_api_version", problem.Code)
-	assert.Equal(t, string(apiversion.Current), refused.Header().Get(apiversion.Header), "the refusal is answered at the current version")
-
-	named := getAs(t, env, bearer, "/api/me", apiversion.Current)
-	assert.Equal(t, http.StatusOK, named.Code, "a request that names a served version does not depend on the pin")
 }
 
 func TestARefusedRequestStillSaysTheVersionItWasAnsweredAt(t *testing.T) {

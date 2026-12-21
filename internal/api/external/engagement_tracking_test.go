@@ -228,7 +228,7 @@ func recordedThenRecreated(t *testing.T, c *externalapi.Client, address string, 
 	_, err = recordTracking(t.Context(), c, state, trackingOf(address, trackingAt))
 	require.NoError(t, err)
 	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: first.Response.ID}))
+	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: first.Response.ID}))
 	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
 	again, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(address))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
@@ -263,7 +263,7 @@ func TestARefusalAfterErasureIsNotSupersededByTheErasedGrant(t *testing.T) {
 		Destination: address, SendingSource: testhelper.SendingSourceIn(sendingsource.Everything()),
 	}, externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
-	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: first.Response.ID}))
+	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: first.Response.ID}))
 
 	refusedAnswer, err := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, trackingOf(address, trackingAt.Add(-time.Hour)))
 

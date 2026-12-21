@@ -69,7 +69,7 @@ func editSteps(t *testing.T, c *externalapi.Client, a *externalapi.AutomationRes
 	// test writes: editing the saved Automation through /api is the operation under test: every caller asserts the name the edit keeps or the refusal of a name that is not its own
 	return testhelper.ResponseOf(c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
-	}, externalapi.AutomationsUpdateParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
+	}, externalapi.AutomationsUpdateParams{AutomationID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
 }
 
 // A Wait for event round-trips through /api as {type: "wait_for_event", name, timeoutSeconds,
@@ -92,7 +92,7 @@ func TestExternalAutomationKeepsAWaitForEvent(t *testing.T) {
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.Response.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 
 	require.NoError(t, err)
 	steps := got.Response.Draft.Value.Steps.Steps
@@ -121,7 +121,7 @@ func TestExternalAutomationRefusesAWaitForAnEventAnUnfilteredExitEndsOn(t *testi
 	require.NoError(t, err)
 	_, exitAdded := c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("call.booked")},
-	}, externalapi.AutomationsUpdateParams{AutomationId: filtered.ID, IfMatch: testhelper.ETag(int64(filtered.Revision))})
+	}, externalapi.AutomationsUpdateParams{AutomationID: filtered.ID, IfMatch: testhelper.ETag(int64(filtered.Revision))})
 
 	detail := refusedNaming(t, unfiltered, waitForEventID, "wait_for_event")
 	assert.Contains(t, detail, "order.created")
@@ -141,7 +141,7 @@ func TestExternalAutomationRefusesAWaitForEventNameThatIsNotItsOwn(t *testing.T)
 	a, err := saveWaitForEvent(t, c, nil, purchaseWait(waitForEventID, "purchase"))
 	require.NoError(t, err)
 	_, renamed := editSteps(t, c, a, purchaseWait(waitForEventID, "order"))
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
+	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
 	require.NoError(t, err)
 	_, reused := editSteps(t, c, &published.Response, purchaseWait(otherWaitID, "purchase"))
 
@@ -240,7 +240,7 @@ func TestExternalAutomationKeepsAWaitForAnOpenWithItsUnknownPath(t *testing.T) {
 	created, err := saveOpenWait(t, c, written)
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 
 	require.NoError(t, err)
 	steps := got.Response.Draft.Value.Steps.Steps
@@ -258,7 +258,7 @@ func TestExternalPublishRefusesAWaitForAnOpenWithoutItsUnknownPath(t *testing.T)
 	a, err := saveOpenWait(t, c, openWait(""))
 	require.NoError(t, err)
 
-	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
+	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
 
 	detail := refusedNaming(t, err, waitForEventID, "wait_for_event")
 	assert.Contains(t, detail, "unknown path")
@@ -305,7 +305,7 @@ func TestExternalAutomationKeepsAnAwaitedListTestAfterARefusedEdit(t *testing.T)
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/1/awaits/condition/entries/0/of/name")
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 	require.NoError(t, err)
 	want := review("purchase")
 	stored := testhelper.JSONOf(t, &got.Response.Draft.Value.Steps.Steps[1].OneOf.WaitForEventStep)

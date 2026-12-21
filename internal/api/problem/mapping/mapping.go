@@ -24,7 +24,6 @@ func SiteEntityID(key int64) siteapi.EntityID { return convert.ID[siteapi.Entity
 // lives in converter_gen.go.
 //
 // goverter:converter
-// goverter:useEmptyOnNil:slice
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
 // goverter:extend SiteEntityID
@@ -37,6 +36,7 @@ func SiteEntityID(key int64) siteapi.EntityID { return convert.ID[siteapi.Entity
 // goverter:useZeroValueOnPointerInconsistency
 type Converter interface {
 	SoleOwnedWorkspace(source *ent.Workspace) siteapi.SoleOwnedWorkspace
+	// goverter:useEmptyOnNil:slice
 	SoleOwnedWorkspaces(source []*ent.Workspace) []siteapi.SoleOwnedWorkspace
 	// goverter:enum:transform value
 	UsedByKind(source liveuse.Kind) siteapi.UsedByKind

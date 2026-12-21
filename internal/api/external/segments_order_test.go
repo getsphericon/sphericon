@@ -73,7 +73,7 @@ func TestARuleOnOrderCompletedWithTwoOrdersTagsTheContactOnTheSecond(t *testing.
 		Actions: []externalapi.RuleActionInput{applyTagAction("repeat-buyer")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
-	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{RuleId: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
+	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{RuleID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
 	require.NoError(t, err)
 	perform := func() {
 		env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
@@ -104,7 +104,7 @@ func TestARuleOnOrderCompletedFiresOnceForEachEventAndRecordsItsFiring(t *testin
 		Actions:       []externalapi.RuleActionInput{applyTagAction("ordered")},
 	}, externalapi.RulesCreateParams{})
 	require.NoError(t, err)
-	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{RuleId: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
+	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{RuleID: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
 	require.NoError(t, err)
 	// The Events a Rule fires on are the Order Completed Events the shop sent, each by its source id.
 	sentEvents := func() []string {

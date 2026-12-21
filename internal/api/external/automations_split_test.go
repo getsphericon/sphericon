@@ -51,7 +51,7 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 		]},
 		{"id":"`+holdoutID+`","weight":60,"steps":[]}]}`)
 	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: created.ID})
+	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 	require.NoError(t, err)
 
 	steps := got.Response.Draft.Value.Steps.Steps
@@ -178,7 +178,7 @@ func TestExternalAutomationDefaultsAndVersionsASplitsConversionWindow(t *testing
 			testhelper.ExternalSplit(t, `{"id":"`+splitID+`","type":"split","conversionWindowDays":14,"paths":[`+two+`]}`),
 			externalapi.WaitStepInput{Seconds: 60},
 		)),
-	}, externalapi.AutomationsUpdateParams{AutomationId: created.ID, IfMatch: testhelper.ETag(int64(created.Revision))})
+	}, externalapi.AutomationsUpdateParams{AutomationID: created.ID, IfMatch: testhelper.ETag(int64(created.Revision))})
 	require.NoError(t, err)
 
 	assert.EqualValues(t, 7, omitted)

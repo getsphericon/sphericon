@@ -349,12 +349,12 @@ func TestTheLiftNeedsTheWriteScopeAndAnAgentsOptOutIsManual(t *testing.T) {
 func moveAlice(t *testing.T, c *externalapi.Client) string {
 	t.Helper()
 	id := entityIDString(fixtures.ContactAliceID)
-	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ContactId: id})
+	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ContactID: id})
 	require.NoError(t, err)
 	const moved = "alice.moved@example.com"
 	// test writes: the change of address is what carries the opt-out to the new one
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{Email: externalapi.NewOptNilEmailAddress(moved)},
-		externalapi.ContactsUpdateParams{ContactId: id, IfMatch: read.ETag})
+		externalapi.ContactsUpdateParams{ContactID: id, IfMatch: read.ETag})
 	require.NoError(t, err)
 	return moved
 }

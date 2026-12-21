@@ -20,7 +20,7 @@ import (
 // reviewOfAcme reads the review of the Acme Broadcast id over /api and returns it.
 func reviewOfAcme(t *testing.T, env *testhelper.TestEnv, id int64) *externalapi.BroadcastReview {
 	t.Helper()
-	r, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastId: entityIDString(id)})
+	r, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastID: entityIDString(id)})
 	require.NoError(t, err)
 	return r
 }
@@ -33,7 +33,7 @@ func warned(r *externalapi.BroadcastReview, code externalapi.ReviewWarningCode) 
 func reviewOfSurge(t *testing.T, env *testhelper.TestEnv, id int64) *externalapi.BroadcastReview {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SurgeID, apitokens.ScopeBroadcastsRead))
-	r, err := c.BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastId: entityIDString(id)})
+	r, err := c.BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastID: entityIDString(id)})
 	require.NoError(t, err)
 	return r
 }
@@ -121,7 +121,7 @@ func TestABroadcastWithAVolumeWarningCanBeScheduledAndSent(t *testing.T) {
 
 	// test writes: the schedule is the operation under test: a warning does not refuse it
 	_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(r.Revision)), BroadcastId: entityIDString(id)})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(r.Revision)), BroadcastID: entityIDString(id)})
 	require.NoError(t, err)
 	s := env.DB.Scoped(fixtures.SurgeID)
 	// test writes: the send is the operation under test: a warning does not refuse it

@@ -33,7 +33,7 @@ func TestExternalTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Paid orders",
 		Trigger: testhelper.ExternalTrigger("order.completed", testhelper.ConditionInput[externalapi.EventFilterInput](t, paidOrderFilter))}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: created.Response.ID})
+	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 	require.NoError(t, err)
 
 	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)

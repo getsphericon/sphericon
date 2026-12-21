@@ -34,12 +34,12 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	require.NoError(t, err)
 	// test writes: the edited text is read back
 	updated, err := testhelper.UpdateTelegramBroadcast(ctx, c, &externalapi.UpdateTelegramBroadcastInput{Content: testhelper.ExternalTelegramContent("Edited")},
-		externalapi.TelegramBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(made.Response.Revision)), BroadcastId: made.Response.ID})
+		externalapi.TelegramBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(made.Response.Revision)), BroadcastID: made.Response.ID})
 	require.NoError(t, err)
-	read, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.TelegramBroadcastsGetParams{BroadcastId: made.Response.ID})
+	read, err := testhelper.GetTelegramBroadcast(ctx, c, externalapi.TelegramBroadcastsGetParams{BroadcastID: made.Response.ID})
 	require.NoError(t, err)
 	content := testhelper.JSONKeys(t, &read.Content)
-	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastId: made.Response.ID})
+	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastID: made.Response.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Hello <b>{{ first_name }}</b>", made.Response.Content.Text)
@@ -62,7 +62,7 @@ func TestExternalTelegramBroadcastScheduleIsRefusedWithoutADefaultBot(t *testing
 
 	_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
 		externalapi.BroadcastsScheduleParams{
-			IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastNobotTelegramDraftID)), BroadcastId: entityIDString(fixtures.BroadcastNobotTelegramDraftID),
+			IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastNobotTelegramDraftID)), BroadcastID: entityIDString(fixtures.BroadcastNobotTelegramDraftID),
 		})
 
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "the Channel has no default Integration to send through")
@@ -75,7 +75,7 @@ func TestExternalTelegramBroadcastScheduleIsRefusedForAnOverLongText(t *testing.
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsSend)
 	schedule := func(id int64) error {
 		_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-			externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, id)), BroadcastId: entityIDString(id)})
+			externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(ctx, t, id)), BroadcastID: entityIDString(id)})
 		return err
 	}
 

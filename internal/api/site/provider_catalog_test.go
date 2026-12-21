@@ -53,8 +53,9 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
 		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{},
 		AccountNoun: "account", AccountNounPlural: "accounts", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},
-		SetupKind:  siteapi.ProviderSetupKindUnsupported,
-		SetupSteps: []siteapi.ProviderSetupStep{},
+		SetupKind:     siteapi.ProviderSetupKindUnsupported,
+		SetupSteps:    []siteapi.ProviderSetupStep{},
+		SetupSections: []siteapi.SiteProviderSetupSection{},
 	}, catalog[0])
 	assert.Equal(t, "Remote Vonage", catalog[1].DisplayName)
 	assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, catalog[1].Setup)

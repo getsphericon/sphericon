@@ -29,23 +29,23 @@ func TestExternalIntegrationsDelete(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	ctx := t.Context()
 
-	err := c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: entityIDString(fixtures.IntegrationAcmeDefaultID)})
+	err := c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeDefaultID)})
 	busy := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.NotEmpty(t, busy.UsedBy)
 
 	id := entityIDString(fixtures.IntegrationAcmeSesID)
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: id})
+	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: id})
 	require.NoError(t, err)
 	listed := listedIntegrationIDs(t, c)
 	assert.NotContains(t, listed, id)
 	assert.NotContains(t, listed, entityIDString(fixtures.IntegrationAcmeArchivedID))
 
-	deleted, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: id})
+	deleted, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: id})
 	require.NoError(t, err)
 	assert.False(t, deleted.Response.DiscardedAt.IsNull())
 	assert.False(t, deleted.Response.IsDefault)
 
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: entityIDString(fixtures.IntegrationGlobexID)})
+	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -58,13 +58,13 @@ func TestExternalIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 	id := entityIDString(fixtures.IntegrationAcmeArchivedID)
 
 	_, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed")},
-		externalapi.IntegrationsUpdateParams{IntegrationId: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+		externalapi.IntegrationsUpdateParams{IntegrationID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.IntegrationsRegenerateKey(ctx, externalapi.IntegrationsRegenerateKeyParams{IntegrationId: id})
+	_, err = c.IntegrationsRegenerateKey(ctx, externalapi.IntegrationsRegenerateKeyParams{IntegrationID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	row, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: id})
+	row, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: id})
 	require.NoError(t, err)
 	assert.Equal(t, "Old relay (archived)", row.Response.Name, "the refused edit left it as it was")
 }
@@ -89,7 +89,7 @@ func TestExternalIntegrationDeleteIsRefusedWhileAnAutomationNamesIt(t *testing.T
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	ctx := t.Context()
 	del := func(id int64) error {
-		return c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: entityIDString(id)})
+		return c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(id)})
 	}
 
 	users := usersOfRefusal(t, del(fixtures.IntegrationAcmeMailgunID))
@@ -105,7 +105,7 @@ func TestExternalDefaultIntegrationIsNotUsedByAnAutomationThatNamesAnother(t *te
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MeridianID, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite))
 
-	err := c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{IntegrationId: entityIDString(fixtures.IntegrationMeridianDefaultID)})
+	err := c.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationMeridianDefaultID)})
 	users := usersOfRefusal(t, err)
 
 	welcome := lo.Map(automationUsers(users, fixtures.AutomationMeridianWelcomeID), func(u externalapi.UsedBy, _ int) string { return u.Name })
@@ -117,6 +117,6 @@ func TestExternalIntegrationsDeleteNeedsTheWriteScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	reader := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
 
-	err := reader.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{IntegrationId: entityIDString(fixtures.IntegrationAcmeSesID)})
+	err := reader.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeSesID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

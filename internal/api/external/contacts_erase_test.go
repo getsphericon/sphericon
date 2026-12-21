@@ -31,7 +31,7 @@ func eraseErasable(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	// test writes: the Contact erasure through /api is the operation under test: every caller asserts the state it leaves (its rows)
 	err := initechClient(t, env, "contacts:erase").ContactsDelete(t.Context(),
-		externalapi.ContactsDeleteParams{ContactId: entityIDString(fixtures.ContactErasableID)})
+		externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactErasableID)})
 	require.NoError(t, err)
 }
 
@@ -47,7 +47,7 @@ func TestExternalContactsEraseNeedsTheEraseScope(t *testing.T) {
 	ctx := t.Context()
 	id := entityIDString(fixtures.ContactErasableID)
 
-	err := initechClient(t, env, "contacts:read", "contacts:write").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: id})
+	err := initechClient(t, env, "contacts:read", "contacts:write").ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "contacts:write does not erase")
 	still, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
 	require.NoError(t, err)
@@ -90,7 +90,7 @@ func TestExternalContactsEraseDoesNotMoveRatesOrMetering(t *testing.T) {
 	ratesBefore, countsBefore := ratesOf(), countsOf()
 	assert.Equal(t, 2, countsBefore[systemevent.MessageSent])
 
-	err := c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: entityIDString(fixtures.ContactErasableID)})
+	err := c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactErasableID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, ratesBefore, ratesOf(), "complaint and bounce rates")
@@ -110,7 +110,7 @@ func TestExternalContactsEraseIsWorkspaceScoped(t *testing.T) {
 
 	// An Acme token cannot erase an Initech Contact: it does not exist for Acme.
 	err := env.ExternalScoped(t, apitokens.ScopeContactsErase).ContactsDelete(ctx,
-		externalapi.ContactsDeleteParams{ContactId: entityIDString(fixtures.ContactErasableID)})
+		externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactErasableID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	still, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)

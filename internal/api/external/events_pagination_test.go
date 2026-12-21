@@ -63,7 +63,7 @@ func TestExternalEventActionsListDropsAnActionWhoseLastEventWasErased(t *testing
 	require.Contains(t, list(), fixtures.EventExportCustomAction)
 
 	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
-	err := eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: entityIDString(fixtures.ContactExportSubjectID)})
+	err := eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactExportSubjectID)})
 	require.NoError(t, err)
 
 	assert.NotContains(t, list(), fixtures.EventExportCustomAction)

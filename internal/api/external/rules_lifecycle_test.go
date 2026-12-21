@@ -22,16 +22,16 @@ func TestExternalRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 
 	for _, rule := range []int64{fixtures.RuleTagClickedID, fixtures.RuleInactiveID} {
 		id := entityIDString(rule)
-		err := c.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleId: id})
+		err := c.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleID: id})
 		require.NoError(t, err)
 
-		kept, err := c.RulesGet(ctx, externalapi.RulesGetParams{RuleId: id})
+		kept, err := c.RulesGet(ctx, externalapi.RulesGetParams{RuleID: id})
 		require.NoError(t, err)
 		res := kept
 		_, discardedAt := res.Response.DiscardedAt.Get()
 		assert.True(t, discardedAt, "the Rule is kept, marked discarded")
 		_, err = c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("renamed")},
-			externalapi.RulesUpdateParams{RuleId: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
+			externalapi.RulesUpdateParams{RuleID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
 		testhelper.ExternalRefusal(t, err, http.StatusNotFound, "a deleted Rule changes no more")
 	}
 }
@@ -41,6 +41,6 @@ func TestExternalRulesDeleteNeedsTheAutomationsWriteScope(t *testing.T) {
 	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
-	err := reader.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleId: entityIDString(fixtures.RuleInactiveID)})
+	err := reader.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleID: entityIDString(fixtures.RuleInactiveID)})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
