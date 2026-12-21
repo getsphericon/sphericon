@@ -84,6 +84,7 @@ type Origins struct {
 // module is constructed, and the ones only /site calls.
 type Deps struct {
 	surface.Shared
+
 	PreferencePage *unsubscriberecording.PreferencePage
 
 	OnsiteForms     *onsiteforms.Module

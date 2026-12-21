@@ -72,7 +72,7 @@ type rig struct {
 }
 
 type registrationConfig struct {
-	signup.SignUpConfig
+	signUp       signup.SignUpConfig
 	signUpSwitch *signupswitch.Module
 }
 
@@ -80,7 +80,7 @@ type option func(*registrationConfig)
 
 // verificationOff runs the rig on an Instance that does not require email verification.
 func verificationOff(cfg *registrationConfig) {
-	cfg.RequireVerification = false
+	cfg.signUp.RequireVerification = false
 }
 
 // newRig builds the module over the fixtures, with a mail budget of budget per address.
@@ -137,7 +137,7 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	attempts := throttle.NewAttempts(client, clock.Now, throttle.WithRule(throttle.KindSignUp, throttle.ResetRule(budget)))
 	q := requests{env: env}
 	cfg := registrationConfig{
-		SignUpConfig: signup.SignUpConfig{Budget: attempts, RequireVerification: true},
+		signUp:       signup.SignUpConfig{Budget: attempts, RequireVerification: true},
 		signUpSwitch: testhelper.Module[*signupswitch.Module](env),
 	}
 	for _, o := range opts {
@@ -146,7 +146,7 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	links := users.NewLinks(acc, authtoken.New("secret", time.Now))
 	members := memberships.New(testhelper.UnscopedOf(client), bus, workspaces.New(client, bus, time.Now), time.Now)
 	enrollment := signup.NewEnrollment(bus, acc, members, suspension.NewDefaultSendCap(client, false), cfg.signUpSwitch, nil)
-	module := signup.NewRegistration(bus, acc, consents, testhelper.Passwords(), enrollment, cfg.SignUpConfig)
+	module := signup.NewRegistration(bus, acc, consents, testhelper.Passwords(), enrollment, cfg.signUp)
 	pending := signup.NewPendingSignup(acc, links, consents, enrollment)
 	return rig{clock: clock, env: env, db: client, queue: q, module: module, pending: pending, users: acc, consents: consents, links: links}
 }

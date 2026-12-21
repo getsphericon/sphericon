@@ -85,7 +85,7 @@ func (m *Module) route(ctx context.Context, s *ent.Scoped, ch channels.Channel, 
 	if err != nil {
 		return Route{}, err
 	}
-	return m.Routing.resolve(ctx, s, ch, integrationID, lock, part)
+	return m.resolve(ctx, s, ch, integrationID, lock, part)
 }
 
 func (m *Routing) resolve(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, lock bool, part channel) (Route, error) {

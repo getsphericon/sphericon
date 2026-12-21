@@ -604,6 +604,21 @@ func New(cipher *secrets.Cipher, bus *events.Bus, out *outboundmessages.Module, 
 	return m
 }
 
+// DefinitionChecks checks the Workspace resources named by Automation definitions and previews.
+type DefinitionChecks struct {
+	rules      *rules.Module
+	people     *contacts.Module
+	notify     *notifies.Module
+	tags       *tags.Module
+	conditions *condition.Module
+	senders    *messagesenders.Module
+}
+
+func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, now func() time.Time) *DefinitionChecks {
+	return &DefinitionChecks{rules: enrollers, people: people, notify: notify, tags: tags.New(),
+		conditions: condition.New(now), senders: messagesenders.New()}
+}
+
 // dateFieldProblem says why the Workspace's catalogue cannot hold the date d names: a Custom
 // field it lacks, or holds with another type than datetime, whose date would never come. Empty
 // when it can, and for the birthday, which every Contact has.
@@ -2065,19 +2080,4 @@ func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (Deact
 		return Deactivated{}, err
 	}
 	return Deactivated{Automation: a, Ended: ended}, nil
-}
-
-// DefinitionChecks checks the Workspace resources named by Automation definitions and previews.
-type DefinitionChecks struct {
-	rules      *rules.Module
-	people     *contacts.Module
-	notify     *notifies.Module
-	tags       *tags.Module
-	conditions *condition.Module
-	senders    *messagesenders.Module
-}
-
-func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notify *notifies.Module, now func() time.Time) *DefinitionChecks {
-	return &DefinitionChecks{rules: enrollers, people: people, notify: notify, tags: tags.New(),
-		conditions: condition.New(now), senders: messagesenders.New()}
 }

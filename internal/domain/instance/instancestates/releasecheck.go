@@ -31,6 +31,26 @@ type Release struct {
 	LatestRelease *string
 }
 
+// Releases checks for newer releases and exposes the cached answer.
+type Releases struct {
+	ent      *ent.Unscoped
+	env      Environment
+	now      func() time.Time
+	releases ReleaseSource
+	log      *slog.Logger
+}
+
+// NewReleases builds the Release check. A nil source skips external checks.
+func NewReleases(unscoped *ent.Unscoped, env Environment, now func() time.Time, source ReleaseSource, log *slog.Logger) *Releases {
+	if now == nil {
+		panic("instancestates: the module needs the Instance clock")
+	}
+	if log == nil {
+		panic("instancestates: the module needs a logger")
+	}
+	return &Releases{ent: unscoped, env: env, now: now, releases: source, log: log}
+}
+
 // ReleaseFor is the banner of a newer release for the User userID: a User who holds the
 // Permission release:read (an owner, ADR 0061) in a live Workspace is told, everyone else gets
 // that Permission's refusal (403 permission_required). The Instance's settings are not a
@@ -90,26 +110,6 @@ func (m *Releases) AnnounceRelease(ctx context.Context) error {
 func (m *Releases) announce(ctx context.Context, latest string) {
 	m.log.InfoContext(ctx, "a newer release is available; run `sphericon upgrade --check` for details",
 		"latest", latest, "running", buildinfo.Bare(m.env.Version))
-}
-
-// Releases checks for newer releases and exposes the cached answer.
-type Releases struct {
-	ent      *ent.Unscoped
-	env      Environment
-	now      func() time.Time
-	releases ReleaseSource
-	log      *slog.Logger
-}
-
-// NewReleases builds the Release check. A nil source skips external checks.
-func NewReleases(unscoped *ent.Unscoped, env Environment, now func() time.Time, source ReleaseSource, log *slog.Logger) *Releases {
-	if now == nil {
-		panic("instancestates: the module needs the Instance clock")
-	}
-	if log == nil {
-		panic("instancestates: the module needs a logger")
-	}
-	return &Releases{ent: unscoped, env: env, now: now, releases: source, log: log}
 }
 
 // holdsReleaseRead is whether the User userID holds the Permission release:read (an owner, ADR
