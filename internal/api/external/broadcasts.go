@@ -218,6 +218,133 @@ func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.Broa
 	return summarized(h.BroadcastViews.Cancel(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
 }
 
+// A Channel's address runs the lifecycle of its Broadcasts (ADR 0344): each action finds the
+// Broadcast on that Channel first, so one of another Channel is a 404 as one that does not exist
+// (ADR 0210), then does what the flat operation does.
+
+// onItsChannel is the id of the Broadcast the Channel's address names, ErrNotFound when it is on
+// another Channel.
+func (h *Handlers) onItsChannel(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (int64, error) {
+	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id))
+	if err != nil {
+		return 0, err
+	}
+	return b.ID, nil
+}
+
+func (h *Handlers) archiveOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+	key, err := h.onItsChannel(ctx, ch, id)
+	if err != nil {
+		return nil, err
+	}
+	return summarized(h.BroadcastViews.Archive(ctx, auth.TokenScoped(ctx), key))
+}
+
+func (h *Handlers) unarchiveOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+	key, err := h.onItsChannel(ctx, ch, id)
+	if err != nil {
+		return nil, err
+	}
+	return summarized(h.BroadcastViews.Unarchive(ctx, auth.TokenScoped(ctx), key))
+}
+
+func (h *Handlers) scheduleOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID, req *externalapi.ScheduleBroadcastInput, ifMatch string) (*externalapi.BroadcastSummaryHeaders, error) {
+	in, err := inputs.BroadcastSchedule(req, ifMatch)
+	if err != nil {
+		return nil, err
+	}
+	key, err := h.onItsChannel(ctx, ch, id)
+	if err != nil {
+		return nil, err
+	}
+	return summarized(h.BroadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), key, in))
+}
+
+func (h *Handlers) unscheduleOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+	key, err := h.onItsChannel(ctx, ch, id)
+	if err != nil {
+		return nil, err
+	}
+	return summarized(h.BroadcastViews.Unschedule(ctx, auth.TokenScoped(ctx), key))
+}
+
+func (h *Handlers) cancelOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
+	key, err := h.onItsChannel(ctx, ch, id)
+	if err != nil {
+		return nil, err
+	}
+	return summarized(h.BroadcastViews.Cancel(ctx, auth.TokenScoped(ctx), key))
+}
+
+func (h *Handlers) EmailBroadcastsArchive(ctx context.Context, params externalapi.EmailBroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.archiveOn(ctx, channels.Email, params.BroadcastID)
+}
+
+func (h *Handlers) EmailBroadcastsUnarchive(ctx context.Context, params externalapi.EmailBroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.unarchiveOn(ctx, channels.Email, params.BroadcastID)
+}
+
+// EmailBroadcastsSchedule is send-class, as BroadcastsSchedule is.
+func (h *Handlers) EmailBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.EmailBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.scheduleOn(ctx, channels.Email, params.BroadcastID, req, params.IfMatch)
+}
+
+// EmailBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
+func (h *Handlers) EmailBroadcastsUnschedule(ctx context.Context, params externalapi.EmailBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.unscheduleOn(ctx, channels.Email, params.BroadcastID)
+}
+
+// EmailBroadcastsCancel is authoring, as BroadcastsCancel is.
+func (h *Handlers) EmailBroadcastsCancel(ctx context.Context, params externalapi.EmailBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.cancelOn(ctx, channels.Email, params.BroadcastID)
+}
+
+func (h *Handlers) SMSBroadcastsArchive(ctx context.Context, params externalapi.SMSBroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.archiveOn(ctx, channels.SMS, params.BroadcastID)
+}
+
+func (h *Handlers) SMSBroadcastsUnarchive(ctx context.Context, params externalapi.SMSBroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.unarchiveOn(ctx, channels.SMS, params.BroadcastID)
+}
+
+// SMSBroadcastsSchedule is send-class, as BroadcastsSchedule is.
+func (h *Handlers) SMSBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.SMSBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.scheduleOn(ctx, channels.SMS, params.BroadcastID, req, params.IfMatch)
+}
+
+// SMSBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
+func (h *Handlers) SMSBroadcastsUnschedule(ctx context.Context, params externalapi.SMSBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.unscheduleOn(ctx, channels.SMS, params.BroadcastID)
+}
+
+// SMSBroadcastsCancel is authoring, as BroadcastsCancel is.
+func (h *Handlers) SMSBroadcastsCancel(ctx context.Context, params externalapi.SMSBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.cancelOn(ctx, channels.SMS, params.BroadcastID)
+}
+
+func (h *Handlers) TelegramBroadcastsArchive(ctx context.Context, params externalapi.TelegramBroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.archiveOn(ctx, channels.Telegram, params.BroadcastID)
+}
+
+func (h *Handlers) TelegramBroadcastsUnarchive(ctx context.Context, params externalapi.TelegramBroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.unarchiveOn(ctx, channels.Telegram, params.BroadcastID)
+}
+
+// TelegramBroadcastsSchedule is send-class, as BroadcastsSchedule is.
+func (h *Handlers) TelegramBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.TelegramBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.scheduleOn(ctx, channels.Telegram, params.BroadcastID, req, params.IfMatch)
+}
+
+// TelegramBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
+func (h *Handlers) TelegramBroadcastsUnschedule(ctx context.Context, params externalapi.TelegramBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.unscheduleOn(ctx, channels.Telegram, params.BroadcastID)
+}
+
+// TelegramBroadcastsCancel is authoring, as BroadcastsCancel is.
+func (h *Handlers) TelegramBroadcastsCancel(ctx context.Context, params externalapi.TelegramBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return h.cancelOn(ctx, channels.Telegram, params.BroadcastID)
+}
+
 // BroadcastsReview reads what scheduling or sending the Broadcast would approve (ADR 0132): its
 // authors since it was last scheduled or sent, its Segment's last author and the hosts its message
 // reaches. An authoring read, never send-class.
