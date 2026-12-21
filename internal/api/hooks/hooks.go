@@ -18,7 +18,7 @@ import (
 )
 
 // New serves callbacks and lets each adapter verify its request method.
-func New(ingest *callbackinterpretation.Module, ordersHook *callbackinterpretation.OrderHooks, publicOrigin origin.Origin) http.Handler {
+func New(ingest *callbackinterpretation.Receiver, ordersHook *callbackinterpretation.OrderHooks, publicOrigin origin.Origin) http.Handler {
 	mux := http.NewServeMux()
 	serve := func(w http.ResponseWriter, r *http.Request) {
 		// Bounded to what the engine parses, so an oversized body is never held in memory.

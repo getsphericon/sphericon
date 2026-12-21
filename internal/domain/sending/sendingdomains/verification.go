@@ -152,9 +152,9 @@ func recordDMARC(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, fou
 // least-recently-checked first with NULLS FIRST: a freshly added, never-checked domain
 // is verified soonest rather than starved behind already-checked ones (plain ASC sorts NULLs last
 // in Postgres). A deleted (discarded) domain is skipped (ADR 0099). It reads across Workspaces,
-// before any scope exists, through the module's raw client.
-func (m *Module) Due(ctx context.Context, limit int) ([]*ent.SendingDomain, error) {
-	return m.client.SendingDomain.Query().
+// before any scope exists, through the raw client.
+func Due(ctx context.Context, client *ent.Unscoped, limit int) ([]*ent.SendingDomain, error) {
+	return client.SendingDomain.Query().
 		Where(sendingdomain.DiscardedAtIsNil()).
 		Order(sendingdomain.ByLastCheckedAt(sql.OrderAsc(), sql.OrderNullsFirst())).
 		Limit(limit).

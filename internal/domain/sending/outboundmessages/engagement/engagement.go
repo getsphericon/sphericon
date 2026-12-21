@@ -56,21 +56,31 @@ type Hit struct {
 	MayRecord func() bool
 }
 
-// Recorder records the opens and clicks of Outbound messages.
+// Recorder resolves tracking links and records opens and clicks of Outbound messages.
 type Recorder struct {
+	client    *ent.Unscoped
+	tracker   *messagetoken.Tracker
+	recording *Recording
+}
+
+func New(client *ent.Unscoped, tracker *messagetoken.Tracker, recording *Recording) *Recorder {
+	return &Recorder{client: client, tracker: tracker, recording: recording}
+}
+
+// Recording checks tracking eligibility and publishes engagement events.
+type Recording struct {
 	client   *ent.Unscoped
 	bus      *events.Bus
 	contacts *contacts.Module
 	consents *engagementtracking.Module
-	tracker  *messagetoken.Tracker
 	detector *privaterelayranges.Detector
 	now      func() time.Time
 }
 
-// New builds the Recorder. people reads the Contact a message went to and consents whether its
+// NewRecording builds the engagement event recording. people reads the Contact a message went to and consents whether its
 // Destination is tracked; now is the Instance clock a hit is observed at.
-func New(client *ent.Unscoped, bus *events.Bus, people *contacts.Module, consents *engagementtracking.Module, tracker *messagetoken.Tracker, detector *privaterelayranges.Detector, now func() time.Time) *Recorder {
-	return &Recorder{client: client, bus: bus, contacts: people, consents: consents, tracker: tracker, detector: detector, now: now}
+func NewRecording(client *ent.Unscoped, bus *events.Bus, people *contacts.Module, consents *engagementtracking.Module, detector *privaterelayranges.Detector, now func() time.Time) *Recording {
+	return &Recording{client: client, bus: bus, contacts: people, consents: consents, detector: detector, now: now}
 }
 
 // Open records an open of the message the token names. Every open is an Event of its own: a
@@ -85,7 +95,7 @@ func (r *Recorder) Open(ctx context.Context, token string, hit Hit) error {
 		return r.inertHost(open.Message.WorkspaceID, hit)
 	}
 	m := open.Message
-	_, _, err = r.record(ctx, m, hit, privaterelayranges.AnOpen, func(e engaged, machine bool, at time.Time) events.DomainEvent {
+	_, _, err = r.recording.record(ctx, m, hit, privaterelayranges.AnOpen, func(e engaged, machine bool, at time.Time) events.DomainEvent {
 		return e.engagement(systemevent.EmailOpened, "", machine, at)
 	})
 	return err
@@ -136,7 +146,7 @@ func (r *Recorder) ShortLink(ctx context.Context, token string, hit Hit) (string
 // click records a click on dest in the message m names and returns dest, with the recipient's Link
 // identity token when the click was recorded (withLinkIdentity).
 func (r *Recorder) click(ctx context.Context, m messagetoken.Message, dest string, hit Hit) (string, error) {
-	e, recorded, err := r.record(ctx, m, hit, privaterelayranges.AClick, clickOn(dest))
+	e, recorded, err := r.recording.record(ctx, m, hit, privaterelayranges.AClick, clickOn(dest))
 	if err != nil || !recorded {
 		return dest, err
 	}
@@ -183,7 +193,7 @@ func (r *Recorder) withLinkIdentity(ctx context.Context, e engaged, dest string)
 // The check and the publish are one transaction that holds the message's row FOR SHARE: a
 // withdrawal of the message's tracking, which takes the row for its update, either waits for the
 // Event to commit (and then removes it) or commits first, and the check sees it.
-func (r *Recorder) record(ctx context.Context, m messagetoken.Message, hit Hit, kind privaterelayranges.Kind, eventOf func(e engaged, machine bool, at time.Time) events.DomainEvent) (e engaged, recorded bool, err error) {
+func (r *Recording) record(ctx context.Context, m messagetoken.Message, hit Hit, kind privaterelayranges.Kind, eventOf func(e engaged, machine bool, at time.Time) events.DomainEvent) (e engaged, recorded bool, err error) {
 	if !linktarget.OnHost(hit.Host, m.WorkspaceID) {
 		return engaged{}, false, ErrNotFound
 	}
@@ -224,7 +234,7 @@ type engaged struct {
 // its Contact, and says whether a hit on it may be recorded: the message is there and tracked, it
 // has a Destination whose effective consent is to track, and its Contact, when it has one, is
 // still there. Not found anywhere is no failure.
-func (r *Recorder) engagedOf(ctx context.Context, ts *ent.Scoped, id int64) (engaged, bool, error) {
+func (r *Recording) engagedOf(ctx context.Context, ts *ent.Scoped, id int64) (engaged, bool, error) {
 	msg, err := ts.OutboundMessage().Query().Where(outboundmessage.ID(id)).ForShare().Only(ctx)
 	if ent.IsNotFound(err) {
 		return engaged{}, false, nil

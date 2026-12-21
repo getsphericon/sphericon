@@ -589,7 +589,7 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 	gone := dnstest.Resolver(t, nil).LookupTXT
 
 	// Verified domain whose DNS vanished: flips, owner is emailed.
-	w := jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Unscoped, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now))
+	w := jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now))
 	require.NoError(t, w.Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: fixtures.SendingDomainVerifiedID})))
 	msgs := env.SystemMail.Messages()
 	alerted := testhelper.MailRecipients(msgs)
@@ -597,7 +597,7 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 
 	// A failing alert never fails the verification.
 	env.SystemMail.SetErr(errors.New("smtp down"))
-	require.NoError(t, jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Unscoped, env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)).
+	require.NoError(t, jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)).
 		Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: fixtures.SendingDomainVerifiedID})))
 
 	// Unknown domain id is an error.
@@ -610,7 +610,7 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	e := newRiverEnv(t)
 
-	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(sendingdomains.New(e.Unscoped, e.Bus, nil, nil, testhelper.Module[domainname.MXLookup](e.TestEnv), testhelper.Module[*integrations.EmailProvider](e.TestEnv), time.Now)).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
+	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(e.Unscoped).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
 
 	checks := queuedArgs[jobs.VerifySendingDomainArgs](t, e.TestEnv, jobs.VerifySendingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifySendingDomainArgs, _ int) int64 { return args.SendingDomainID })

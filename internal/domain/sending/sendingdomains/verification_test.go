@@ -26,7 +26,7 @@ import (
 
 // domains is the module over the test's database, its checks resolving through lookup.
 func domains(env *testhelper.TestEnv, lookup domainname.TXTLookup) *sendingdomains.Module {
-	return sendingdomains.New(env.Unscoped, env.Bus, nil, lookup, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)
+	return sendingdomains.New(env.Bus, nil, lookup, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)
 }
 
 // acme is the scope of the Workspace the checked fixture domains belong to.
@@ -44,7 +44,7 @@ func TestDue_neverCheckedFirstAndArchivedSkipped(t *testing.T) {
 	// fixtures hold, so the order alone decides where Acme's two land.
 	all, err := env.Unscoped.SendingDomain.Query().Count(t.Context())
 	require.NoError(t, err)
-	due, err := sendingdomains.New(env.Unscoped, env.Bus, nil, nil, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now).Due(t.Context(), all)
+	due, err := sendingdomains.Due(t.Context(), env.Unscoped, all)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.SendingDomain, _ int) int64 { return d.ID })
 	require.Contains(t, ids, int64(fixtures.SendingDomainUnverifiedID))
@@ -146,7 +146,7 @@ func TestVerify_aFailingNoticeNeverFailsTheCheck(t *testing.T) {
 func TestRecheck_withoutASystemSenderStillFlips(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
 	ctx := t.Context()
-	m := sendingdomains.New(env.Unscoped, env.Bus, nil, dnstest.Resolver(t, nil).LookupTXT, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)
+	m := sendingdomains.New(env.Bus, nil, dnstest.Resolver(t, nil).LookupTXT, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)
 
 	err := m.Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 

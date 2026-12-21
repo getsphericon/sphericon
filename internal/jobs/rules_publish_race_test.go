@@ -23,7 +23,7 @@ import (
 func TestAFiringThatWaitedForAPublishFiresNothingOnTheSupersededVersion(t *testing.T) {
 	e := newRealEnv(t)
 	ctx := t.Context()
-	m := rules.New(e.env.Cipher, e.env.Bus, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*knownhosts.Module](e.env), testhelper.Module[*notifies.Module](e.env), nil, time.Now)
+	m := rules.New(e.env.Cipher, e.env.Bus, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*knownhosts.Module](e.env), testhelper.Module[*notifies.Module](e.env), time.Now)
 	probe := e.env.SQLDB
 	waiters := func(n int, msg string) {
 		t.Helper()

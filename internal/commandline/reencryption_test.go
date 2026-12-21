@@ -212,7 +212,7 @@ func TestReencryptCoversEveryVersionOfADeletedRule(t *testing.T) {
 	require.NoError(t, err)
 	retiredKeyset, err := secrets.Retire(rotatedKeyset)
 	require.NoError(t, err)
-	opener := rules.New(keysetCipher(t, retiredKeyset), env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), nil, time.Now)
+	opener := rules.New(keysetCipher(t, retiredKeyset), env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 
 	versions, err := env.Unscoped.RuleVersion.Query().Where(ruleversion.RuleID(fixtures.RuleResealDeletedID)).Order(ruleversion.ByVersion()).All(ctx)
 	require.NoError(t, err)

@@ -399,34 +399,6 @@ linters:
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/domain/orchestration/onsiteforms/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/orchestration/rules/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/callbackinterpretation/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/connections/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/frequencycap/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/outboundmessages/engagement/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
-      - path: ^internal/domain/sending/sendingdomains/[^/]+\.go$
-        linters:
-          - revive
-        text: '^argument-limit:'
       - path: ^internal/infra/webhook/[^/]+\.go$
         linters:
           - revive

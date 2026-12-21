@@ -113,8 +113,9 @@ type Deps struct {
 	Notices *noticedelivery.Module
 	Staff   *staffmembers.Module
 	// Callbacks reads again a Delivery notice that came before its message (the late notice job).
-	Callbacks *callbackinterpretation.Module
-	Rules     *rules.Module
+	Callbacks         *callbackinterpretation.Module
+	Rules             *rules.Module
+	RuleHTTPExecution *rules.HTTPExecution
 	// Unsubscribes records the opt-out of a Rule's Record opt-out Action (ADR 0277).
 	Unsubscribes *unsubscriberecording.Hand
 	Users        *users.Module
@@ -129,7 +130,8 @@ type Deps struct {
 	Orders     *orderrecording.UseCase
 	OrderHooks *callbackinterpretation.OrderHooks
 	// Connections lists the store Connections whose orders the periodic sweep reconciles.
-	Connections *connections.Module
+	Connections    *connections.Module
+	StoreOrderSync *connections.OrderSync
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
@@ -212,7 +214,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewLateNoticeWorker(unscoped, deps.Callbacks))
 	river.AddWorker(workers, NewEvaluateRulesWorker(unscoped, deps.Rules))
 	river.AddWorker(workers, NewRunRuleActionsWorker(unscoped, deps.Rules, stepper, deps.Unsubscribes))
-	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.Rules, rand.Float64))
+	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.RuleHTTPExecution, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
 	river.AddWorker(workers, NewNoticeEventWorker(deps.Notices, systemSender, deps.Bus.Registry()))
@@ -240,7 +242,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
 	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.OrderHooks))
-	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.Connections))
+	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.StoreOrderSync))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
 	dispatcher := NewWebhookDispatcher()
@@ -420,7 +422,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
-		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomains)),
+		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(unscoped)),
 		scheduled[RecheckJoinDomainsArgs](every(15*time.Minute), NewRecheckJoinDomainsWorker(deps.JoinDomains)),
 		// Tracking domains are re-checked on their own cadence (ADR 0038, ADR 0071).
 		scheduled[RecheckTrackingDomainsArgs](every(15*time.Minute), NewRecheckTrackingDomainsWorker(deps.TrackingDomains)),

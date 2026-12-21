@@ -27,9 +27,11 @@ var receiveClock = time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 
 const secretGenericA = "secret-A0123456789"
 
-func receiver(env *testhelper.TestEnv) *callbackinterpretation.Module {
+func receiver(env *testhelper.TestEnv) *callbackinterpretation.Receiver {
 	clock := func() time.Time { return receiveClock }
-	return callbackinterpretation.New(env.Unscoped, env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), clock, nil)
+	ingest := testhelper.Module[*integrations.Ingest](env)
+	interpretation := callbackinterpretation.New(env.Bus, ingest, testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, clock), clock)
+	return callbackinterpretation.NewReceiver(env.Unscoped, ingest, interpretation, clock, nil)
 }
 
 func bounce(t *testing.T, key, secret, dest string) callbackinterpretation.Callback {
