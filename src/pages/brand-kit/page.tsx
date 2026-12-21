@@ -9,7 +9,6 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { EmailMessageEditor } from '../../components/EmailMessageEditor.tsx'
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { MessageStyleFields } from '../../components/MessageStyleFields.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -298,8 +297,9 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
         canChange={canChange}
         busy={changed || mutation.isPending}
       />
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </Stack>
   )
 }

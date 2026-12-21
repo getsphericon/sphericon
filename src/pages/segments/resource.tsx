@@ -5,7 +5,6 @@ import { Navigate, useNavigate } from '@tanstack/react-router'
 import { isEqual } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
@@ -69,8 +68,6 @@ export function SegmentCreatePage() {
   async function save(value: SegmentValues) {
     await mutation.mutateAsync({ workspaceId, data: segmentSchema.parse(value) })
   }
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <Stack>
@@ -81,8 +78,9 @@ export function SegmentCreatePage() {
           <SegmentButtons pending={mutation.isPending} />
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </Stack>
   )
 }
@@ -147,7 +145,6 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
   async function save(value: SegmentValues) {
     await mutation.mutateAsync({ workspaceId, segmentId, data: segmentSchema.parse(value) })
   }
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   // The Condition itself, not whether the form changed: a rename makes no version (ADR 0316).
   const conditionChanged = useSelector(
     form.store,
@@ -176,8 +173,9 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
           <SegmentButtons pending={mutation.isPending} />
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </Stack>
   )
 }

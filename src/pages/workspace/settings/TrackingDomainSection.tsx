@@ -1,12 +1,10 @@
 import { Badge, Box, Button, Card, DataList, Group, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DnsRecordFields } from '../../../components/DnsRecordFields.tsx'
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
@@ -123,8 +121,6 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
   async function save(body: SetTrackingDomainInput) {
     await setMutation.mutateAsync({ workspaceId, data: body })
   }
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <>
@@ -144,8 +140,9 @@ function HostForm({ workspaceId, onClose }: { workspaceId: string; onClose: () =
           <FormActions onCancel={onClose} loading={setMutation.isPending} />
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !setMutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={setMutation.isPending} />
+      </form.AppForm>
     </>
   )
 }

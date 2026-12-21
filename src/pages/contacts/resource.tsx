@@ -3,7 +3,6 @@ import { useSelector } from '@tanstack/react-form'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
@@ -143,8 +142,6 @@ function ContactEdit() {
   async function save(value: ContactValues) {
     await mutation.mutateAsync({ workspaceId, contactId, data: value })
   }
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const kind = useResourceKind('contact')
   // Consent to texts is for a number (ADR 0274): replacing one that has a Confirmation says so before
   // Save. Clearing it, or typing a number into an empty field, loses nothing the server warns of.
@@ -182,8 +179,9 @@ function ContactEdit() {
           </Group>
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </Stack>
   )
 }

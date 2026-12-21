@@ -16,7 +16,6 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
@@ -461,11 +460,12 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
     <Stack>
       <SaveForm form={form} pending={save.isPending}>
         <Stack>
-          {/* A pending Save carries the changes: leaving then loses nothing. */}
-          <LeaveDialog
-            dirty={changed && !save.isPending}
-            message={t(($) => $.contactImports.leaveMessage)}
-          />
+          <form.AppForm>
+            <form.LeaveGuard
+              message={t(($) => $.contactImports.leaveMessage)}
+              pending={save.isPending}
+            />
+          </form.AppForm>
           <Group justify="space-between">
             <Title order={3}>{t(($) => $.contactImports.mappingTitle)}</Title>
             <Button

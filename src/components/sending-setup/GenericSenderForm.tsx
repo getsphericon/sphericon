@@ -15,7 +15,6 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { useSiteIntegrationsCreate } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { LeaveDialog } from '../LeaveDialog.tsx'
 import { senderUseSchema } from './providerSetup.ts'
 import type { SenderValues } from './senderValues.ts'
 
@@ -82,7 +81,6 @@ export function GenericSenderForm({
     return await mutation.mutateAsync({ workspaceId, data: body })
   }
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <>
@@ -107,7 +105,9 @@ export function GenericSenderForm({
           </Group>
         </Stack>
       </SaveForm>
-      <LeaveDialog dirty={changed && !submitting} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={submitting} />
+      </form.AppForm>
     </>
   )
 }

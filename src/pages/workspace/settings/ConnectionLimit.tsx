@@ -1,10 +1,8 @@
 import { Button, DataList, Group, Stack, Text } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { ProviderLimitFields } from '../../../components/sending-setup/ProviderLimitFields.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -85,8 +83,6 @@ function ConnectionLimitForm({
   async function save(body: ConnectionValues) {
     await mutation.mutateAsync({ workspaceId, connectionId: id, data: body })
   }
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <>
@@ -109,8 +105,9 @@ function ConnectionLimitForm({
           </Group>
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </>
   )
 }

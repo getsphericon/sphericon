@@ -1,5 +1,4 @@
 import { Button, Group, Stack, Text } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { refusedBy } from '../../forms/refusals.ts'
@@ -14,7 +13,6 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { useSiteConnectionsUpdate } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { LeaveDialog } from '../LeaveDialog.tsx'
 import { ProviderHeader } from './ProviderHeader.tsx'
 
 // ConnectionForm changes an account's name and credentials. An account is made on its Provider's
@@ -72,7 +70,6 @@ function EditConnection({
     },
   })
   const pending = update.isPending
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   async function save(body: UpdateConnectionInput) {
     await update.mutateAsync({ workspaceId, connectionId: record.id, data: body })
   }
@@ -125,7 +122,9 @@ function EditConnection({
           </Group>
         </Stack>
       </SaveForm>
-      <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+      </form.AppForm>
     </>
   )
 }

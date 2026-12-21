@@ -1,8 +1,6 @@
 import { Button, Group, Stack } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { placeFieldErrors } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -81,7 +79,6 @@ export function OAuthConnectionForm({
   async function submit(name: string, account: string) {
     await start.mutateAsync({ workspaceId, data: { name, account, providerId } })
   }
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   return (
     <>
       <SaveForm form={form} pending={start.isPending}>
@@ -110,7 +107,9 @@ export function OAuthConnectionForm({
           </Group>
         </Stack>
       </SaveForm>
-      <LeaveDialog dirty={changed && !start.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={start.isPending} />
+      </form.AppForm>
     </>
   )
 }

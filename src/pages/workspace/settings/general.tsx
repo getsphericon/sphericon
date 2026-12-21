@@ -1,11 +1,9 @@
 import { DataList, Stack, Text } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { ConsentStatementSection } from '../../../components/workspace-settings/ConsentStatementSection.tsx'
@@ -81,7 +79,6 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
   async function save(value: TimezoneValues) {
     await mutation.mutateAsync({ workspaceId, data: value })
   }
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <>
@@ -101,7 +98,9 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
           <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </>
   )
 }
