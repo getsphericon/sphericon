@@ -13,15 +13,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-type silentSender struct{}
-
-func (silentSender) Send(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
-	return messaging.Receipt{}, nil
+// silentSender says nothing of where it delivers: the generated mock has no DeliversOutside.
+func silentSender() *EmailSenderMock {
+	return &EmailSenderMock{SendFunc: func(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
+		return messaging.Receipt{}, nil
+	}}
 }
 
-type keepingSender struct{ silentSender }
-
-func (keepingSender) DeliversOutside() bool { return false }
+// keepingSender is a sender whose provider keeps what it is sent inside.
+func keepingSender() *OutsideDeliveringSenderMock {
+	return &OutsideDeliveringSenderMock{
+		SendFunc: func(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
+			return messaging.Receipt{}, nil
+		},
+		DeliversOutsideFunc: func() bool { return false },
+	}
+}
 
 type recordingCapturer struct{ got []messaging.EmailMessage }
 
@@ -37,12 +44,12 @@ func TestDeliversOutsideIsReadThroughTheMetricsDecorator(t *testing.T) {
 		messaging.ProviderDescriptor{
 			Provider: providers.ID("smtp"),
 			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return silentSender{}, nil },
+			Build:    func([]byte, messaging.Deps) (any, error) { return silentSender(), nil },
 		},
 		messaging.ProviderDescriptor{
 			Provider: providers.ID("ses"),
 			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return keepingSender{}, nil },
+			Build:    func([]byte, messaging.Deps) (any, error) { return keepingSender(), nil },
 		},
 	)
 
@@ -64,7 +71,7 @@ func TestBuilderReceivesItsDependencies(t *testing.T) {
 		Channel:  channels.Email,
 		Build: func(_ []byte, deps messaging.Deps) (any, error) {
 			got = deps
-			return silentSender{}, nil
+			return silentSender(), nil
 		},
 	})
 

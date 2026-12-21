@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Authorize a Provider account without enabling a sender.
+ * Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CreateConnectionInput implements BackedModel, Parsable {
@@ -57,10 +57,11 @@ public class CreateConnectionInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
         deserializerMap.put("authorization", (n) -> { this.setAuthorization(n.getObjectValue(ConnectionSettings::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
+        deserializerMap.put("sender", (n) -> { this.setSender(n.getObjectValue(FirstSenderInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -80,6 +81,14 @@ public class CreateConnectionInput implements BackedModel, Parsable {
         return this.backingStore.get("providerId");
     }
     /**
+     * Gets the sender property value. The first sender of a new account: a sender whose Connection is the account the request creates.
+     * @return a {@link FirstSenderInput}
+     */
+    @jakarta.annotation.Nullable
+    public FirstSenderInput getSender() {
+        return this.backingStore.get("sender");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -88,6 +97,7 @@ public class CreateConnectionInput implements BackedModel, Parsable {
         writer.writeObjectValue("authorization", this.getAuthorization());
         writer.writeStringValue("name", this.getName());
         writer.writeStringValue("providerId", this.getProviderId());
+        writer.writeObjectValue("sender", this.getSender());
     }
     /**
      * Sets the authorization property value. Write-only account settings. Field names come from the installed Provider manifest.
@@ -117,5 +127,12 @@ public class CreateConnectionInput implements BackedModel, Parsable {
      */
     public void setProviderId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("providerId", value);
+    }
+    /**
+     * Sets the sender property value. The first sender of a new account: a sender whose Connection is the account the request creates.
+     * @param value Value to set for the sender property.
+     */
+    public void setSender(@jakarta.annotation.Nullable final FirstSenderInput value) {
+        this.backingStore.set("sender", value);
     }
 }

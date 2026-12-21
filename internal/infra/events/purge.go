@@ -22,7 +22,9 @@ import (
 // QueuePurger removes what the river job table still holds about a data subject. The Publisher
 // handed to Bus.WithinTx implements it over the same transaction, so a purge commits (or rolls
 // back) with the state change that asks for it. Erasure is its only caller (ADR 0021); it is a
-// separate interface so ordinary producers cannot reach it.
+// separate interface so ordinary producers cannot reach it. A job already running when the
+// Erasure runs is left to finish, with the sends it queues and its retries (ADR 0021, "work
+// already running finishes").
 //
 // The job deletes go through river's own delete (JobDeleteManyTx) on the same transaction;
 // a Where predicate matches the args.
@@ -33,6 +35,8 @@ type QueuePurger interface {
 	// (or locked) job is left to finish: a consumer that loads the Contact finds it gone, and one
 	// that only writes into the Workspace (the suppression, the Audit log, the Erasures stream)
 	// runs to its end. Financial jobs contain no personal envelope and survive in every state.
+	// A running consumer that sends the envelope's data outward (the webhooks consumer, the Notify
+	// Notices) may queue its sends after the Erasure commits, as QueuePurger says.
 	PurgeEventJobs(ctx context.Context, workspaceID, contactID int64, destinations []string) error
 	// PurgeJobs deletes the river jobs of kind of the Workspace whose args integer field key is
 	// one of ids.

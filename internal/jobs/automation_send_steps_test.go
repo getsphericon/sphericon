@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -123,11 +122,11 @@ func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 			env := testhelper.Setup(t)
 			runID, contactID := enrolled.runID, enrolled.contactID
 			queueStep(t, env, runID)
-			fs := &fakeSender{}
+			fs := newMailbox()
 
-			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
-			assert.Empty(t, fs.sent, "no email goes out")
+			assert.Empty(t, fs.sent(), "no email goes out")
 			assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState, "the skips do not end the Enrollment")
 			tags := tagNames(t, env, contactID)
 			assert.Contains(t, tags, "walked-past", "the step after the emails ran")
@@ -154,7 +153,7 @@ func TestASkippedEmailStepRecordsWhy(t *testing.T) {
 			env := testhelper.Setup(t)
 			queueStep(t, env, enrolled.runID)
 
-			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 			records := stepRecordsOf(t, env, enrolled.runID)
 			assert.Equal(t, []automationstep.Outcome{automationstep.OutcomeSkipped, automationstep.OutcomeDone, automationstep.OutcomeSkipped, automationstep.OutcomeDone},
@@ -165,14 +164,14 @@ func TestASkippedEmailStepRecordsWhy(t *testing.T) {
 	}
 }
 
-// controlledSender sends as Controlled's Sending domain, as fakeSender does as Acme's.
-type controlledSender struct{ fakeSender }
-
-func (*controlledSender) DefaultFrom() (address emailaddress.Address, name string) {
-	return "hello@" + fixtures.SendingDomainControlledDomain, "Controlled"
+// controlledSender sends as Controlled's Sending domain, as newMailbox does as Acme's.
+func controlledSender() *mailbox {
+	box := newMailbox()
+	box.sender.DefaultFromFunc = func() (emailaddress.Address, string) {
+		return "hello@" + fixtures.SendingDomainControlledDomain, "Controlled"
+	}
+	return box
 }
-
-var _ messaging.DefaultFromer = (*controlledSender)(nil)
 
 // An Enrollment of a Contact in the Control group (ADR 0163) skips its sends with control_group and
 // goes on to the Steps after them, as past any Skipped send. Controlled's open period draws its
@@ -181,11 +180,11 @@ func TestAnEnrollmentInTheControlGroupSkipsItsSendsAndGoesOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunControlledEmailsThenTagMemberID)
 	queueStep(t, env, runID)
-	fs := &controlledSender{}
+	fs := controlledSender()
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
-	assert.Empty(t, fs.sent, "no email goes out")
+	assert.Empty(t, fs.sent(), "no email goes out")
 	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	tags := tagNames(t, env, fixtures.ContactControlledMemberID)
 	assert.Contains(t, tags, "walked-past", "the step after the emails ran")
@@ -200,7 +199,7 @@ func TestEachEmailStepSendsThroughItsOwnIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunJobsEmailsThenTagAliceID)
 	queueStep(t, env, runID)
-	fs := &fakeSender{}
+	fs := newMailbox()
 	var through []int64
 
 	env.RunQueuedSteps(t, stepperOf(env, recordingSenders(fs, &through)))
@@ -227,7 +226,7 @@ func TestAHeldIntegrationStopsOnlyTheStepsThatSendThroughIt(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			queueStep(t, env, runID)
-			fs := &fakeSender{}
+			fs := newMailbox()
 			var through []int64
 			mod := stepperOf(env, recordingSenders(fs, &through))
 
@@ -265,7 +264,7 @@ func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	mod := testhelper.Module[*automations.Module](env)
-	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
+	stepper := stepperOf(env, resolvingTo(acceptingSender()))
 	early := int64(fixtures.AutomationRunPublishEditableBobID) // Bob's Enrollment, past its wait, stands on the email step
 	queueStep(t, env, early)
 	env.RunQueuedSteps(t, stepper)

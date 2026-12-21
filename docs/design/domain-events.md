@@ -182,7 +182,9 @@ failed work through River UI.
   deliveries that name it. Only the jobs of an event that names a Contact go: a Projected event, or
   one that says so (`namesContact`, the SMS and Telegram observations); an Invitation's or a User
   account's keeps its jobs whatever address it carries. Anonymous report jobs survive: their measurements were accepted before
-  Erasure and restore no personal fields. A running job finishes and re-checks what it refers to.
+  Erasure and restore no personal fields. A running job finishes (ADR 0021, "work already running
+  finishes"): one that loads the Contact finds it gone, but the webhooks consumer and the Notify
+  Notices may still queue their sends, and a running webhook delivery keeps its retries.
 
 ## Testing
 

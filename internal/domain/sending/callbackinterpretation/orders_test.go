@@ -38,7 +38,7 @@ func TestTheOrderHookRefusesAResultOfAnotherKindOrAnotherCountOfOrders(t *testin
 			response.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED
 			registry := providerexec.NewRegistry()
 			require.NoError(t, registry.Register(shopify.New(nil)))
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(verifiedAs{Executor: registry, response: response}),
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(verifiedAs{Registry: registry, response: response}),
 				testhelper.WithConfig(func(cfg *config.Config) {
 					cfg.AppURL = origin.HTTPS(hook.Host)
 					cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}}

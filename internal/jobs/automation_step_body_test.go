@@ -43,11 +43,11 @@ func TestAnAutomationEmailStepSendsItsRenderedBodyWithItsPreheader(t *testing.T)
 	// test writes: the signup Event enrolling Alice is the entry the test follows: the sent message must carry the body the save rendered
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, s, in))
 
-	fs := &fakeSender{}
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	fs := newMailbox()
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
 	require.Equal(t, []string{fixtures.ContactAliceEmail}, fs.recipients())
-	sent := fs.sent[0]
+	sent := fs.sent()[0]
 	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 	assert.Contains(t, sent.HTML, "Welcome, "+*alice.FirstName+"</h1>")
 	assert.Contains(t, sent.HTML, "Inside: a gift for "+*alice.FirstName, "the preview text is the preheader")

@@ -29,7 +29,7 @@ func TestAnEndInAForksPathCompletesTheEnrollmentBeforeTheStepsAfterTheFork(t *te
 	alice := standingOn(t, env, auto, fixtures.ContactJcFlowEndsTaggedID)
 	bob := standingOn(t, env, auto, fixtures.ContactJcFlowEndsUntaggedID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	aliceRun := env.Unscoped.AutomationRun.GetX(t.Context(), alice)
 	assert.Equal(t, runstate.ProgressStateCompleted, aliceRun.ProgressState)
@@ -84,7 +84,7 @@ func TestABranchDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	branch := definitionOf(t, env, auto).Steps[0]
 	otherwise := branchOf(t, branch).Otherwise.ID
 	alice := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
-	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
+	stepper := stepperOf(env, resolvingTo(acceptingSender()))
 	stepped := env.RunNextStep(t, stepper)
 	require.True(t, stepped, "the Branch's job")
 	before := placeOf(t, env, alice)
@@ -110,7 +110,7 @@ func TestASplitDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	split := definitionOf(t, env, auto).Steps[0]
 	variant := splitOf(t, split).Paths[0].ID
 	alice := standingOn(t, env, auto, fixtures.ContactAliceID)
-	stepper := stepperOf(env, resolvingTo(&fakeSender{}))
+	stepper := stepperOf(env, resolvingTo(acceptingSender()))
 	stepped := env.RunNextStep(t, stepper)
 	require.True(t, stepped, "the Split's job")
 	before := placeOf(t, env, alice)

@@ -16,17 +16,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-type outcomeSender struct{ err error }
-
-func (s outcomeSender) Send(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
-	return messaging.Receipt{MessageID: "m1"}, s.err
+// outcomeSender answers a From and a receipt, or err when it is set.
+func outcomeSender(err error) *DefaultFromSenderMock {
+	return &DefaultFromSenderMock{
+		SendFunc: func(context.Context, messaging.EmailMessage) (messaging.Receipt, error) {
+			return messaging.Receipt{MessageID: "m1"}, err
+		},
+		DefaultFromFunc: func() (emailaddress.Address, string) { return "from@example.com", "From" },
+	}
 }
-
-func (outcomeSender) DefaultFrom() (address emailaddress.Address, name string) {
-	return "from@example.com", "From"
-}
-
-var _ messaging.DefaultFromer = (*outcomeSender)(nil)
 
 // Senders built through the catalog count accepted and error per provider, with
 // no other label.
@@ -37,12 +35,12 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 		messaging.ProviderDescriptor{
 			Provider: providers.ID("smtp"),
 			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return outcomeSender{}, nil },
+			Build:    func([]byte, messaging.Deps) (any, error) { return outcomeSender(nil), nil },
 		},
 		messaging.ProviderDescriptor{
 			Provider: providers.ID("ses"),
 			Channel:  channels.Email,
-			Build:    func([]byte, messaging.Deps) (any, error) { return outcomeSender{err: failing}, nil },
+			Build:    func([]byte, messaging.Deps) (any, error) { return outcomeSender(failing), nil },
 		},
 	)
 	ctx := t.Context()
@@ -95,11 +93,11 @@ func TestCatalogSenderCountsDeferralsApartFromErrors(t *testing.T) {
 		Build: func(cfg []byte, _ messaging.Deps) (any, error) {
 			switch string(cfg) {
 			case "busy":
-				return outcomeSender{err: fmt.Errorf("throttled: %w", messaging.ErrBusy)}, nil
+				return outcomeSender(fmt.Errorf("throttled: %w", messaging.ErrBusy)), nil
 			case "quota":
-				return outcomeSender{err: fmt.Errorf("daily: %w", messaging.ErrQuotaExceeded)}, nil
+				return outcomeSender(fmt.Errorf("daily: %w", messaging.ErrQuotaExceeded)), nil
 			default:
-				return outcomeSender{err: errors.New("rejected")}, nil
+				return outcomeSender(errors.New("rejected")), nil
 			}
 		},
 	})

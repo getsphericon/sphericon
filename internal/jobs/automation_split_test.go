@@ -72,7 +72,7 @@ func TestASplitSendsNothingToItsHoldout(t *testing.T) {
 	alice := standingOn(t, env, auto, fixtures.ContactAliceID)
 	bob := standingOn(t, env, auto, fixtures.ContactBobID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	aliceSplit := recordOf(t, env, alice, pinnedSplitID)
 	bobSplit := recordOf(t, env, bob, pinnedSplitID)
@@ -101,7 +101,7 @@ func TestASplitDrawsOncePerEnrollmentAndAgainForANewOne(t *testing.T) {
 	auto, twin := int64(fixtures.AutomationJbSplitFiftyFiftyID), int64(fixtures.AutomationJbSplitTwinID)
 	// Its Steps hold no wait: they run on the wall clock, so the first Enrollment ends before the
 	// second begins.
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), time.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(acceptingSender())), time.Now)
 	// test writes: Alice's two entries are the operation under test: each Enrollment draws on its own ordinal, and the second draws again.
 	enterSplitAt(t, env, fixtures.ContactAliceID, time.Now().Add(-2*time.Hour), auto, twin)
 	env.RunQueuedSteps(t, stepper)
@@ -143,7 +143,7 @@ func newDatedSplit(t *testing.T, at time.Time) *datedSplit {
 	t.Helper()
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(acceptingSender())), clock.Now)
 	return &datedSplit{t: t, env: env, clock: clock, stepper: stepper}
 }
 

@@ -32,6 +32,10 @@ const (
 	stringType      = "string"
 )
 
+// BlockURLMaxLength is the most characters the url of an Image or a Url button holds. The tracker
+// reads it from the file tools/onsiteformgen writes, so its URL check keeps no count of its own.
+const BlockURLMaxLength = 2048
+
 // blockSchema describes the props supported by a Form block and the step it can appear on.
 type blockSchema struct {
 	single     bool
@@ -45,7 +49,7 @@ type blockSchema struct {
 func blocks() []blockSchema {
 	text := &spec.Schema{Type: stringType, MaxLength: new(2000), Pattern: `\S`}
 	label := &spec.Schema{Type: stringType, MaxLength: new(200), Pattern: `\S`}
-	url := &spec.Schema{Type: stringType, MaxLength: new(2048)}
+	url := &spec.Schema{Type: stringType, MaxLength: new(BlockURLMaxLength)}
 	return []blockSchema{
 		{name: headingBlock, properties: map[string]*spec.Schema{"text": label}, capture: true, success: true},
 		{name: textBlock, properties: map[string]*spec.Schema{"text": text}, capture: true, success: true},

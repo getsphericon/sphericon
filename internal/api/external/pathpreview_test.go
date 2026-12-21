@@ -140,6 +140,8 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 		AutomationId: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id))),
 	})
 	require.NoError(t, err)
+	// Unfenced on purpose: this test rides the rolled-back env, where the real fence's second
+	// connection would starve the send's own (see FenceOn); the fence is covered by the fence tests.
 	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
 		return effect(ctx)
 	}

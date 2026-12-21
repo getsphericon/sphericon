@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -28,7 +29,15 @@ func (h *Handlers) ConnectionsList(ctx context.Context, params externalapi.Conne
 }
 
 func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.CreateConnectionInput, _ externalapi.ConnectionsCreateParams) (*externalapi.ConnectionResourceHeaders, error) {
-	row, err := h.Connections.Create(ctx, auth.TokenScoped(ctx), inputs.ConnectionCreate(req))
+	var sender *integrations.CreateInput
+	if first, ok := req.Sender.Get(); ok {
+		in, err := inputs.FirstSenderCreate(first)
+		if err != nil {
+			return nil, err
+		}
+		sender = &in
+	}
+	row, err := h.Integrations.CreateAccount(ctx, auth.TokenScoped(ctx), inputs.ConnectionCreate(req), sender)
 	if err != nil {
 		return nil, err
 	}

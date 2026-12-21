@@ -488,7 +488,7 @@ model FirstSenderInput {
 
 /** Authorize a Provider account and save its first sender in one write. A refused authorization answers 400 with a field error under `/authorization`, a refused sender one under `/sender`, and nothing is saved. An account that sends nothing (a store, an event source) takes no sender. */
 model SiteCreateConnectionInput {
-  ...CreateConnectionInput;
+  ...AuthorizeConnectionInput;
   sender?: FirstSenderInput;
 }
 

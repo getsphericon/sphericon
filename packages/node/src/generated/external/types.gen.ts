@@ -1127,6 +1127,15 @@ export type AuthorUser = {
 };
 
 /**
+ * The account half of a new Connection: its name, Provider and authorization.
+ */
+export type AuthorizeConnectionInput = {
+  name: Name;
+  providerId: string;
+  authorization: ConnectionSettings;
+};
+
+/**
  * Whether an automation acts: active enrolls Contacts, inactive enrolls nobody. Which version is live is
  * the live and draft of the automation, not this state.
  */
@@ -6189,12 +6198,13 @@ export type CreateConfirmationInput = {
 };
 
 /**
- * Authorize a Provider account without enabling a sender.
+ * Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
  */
 export type CreateConnectionInput = {
   name: Name;
   providerId: string;
   authorization: ConnectionSettings;
+  sender?: FirstSenderInput;
 };
 
 /**
@@ -9647,6 +9657,54 @@ export type FilterPropertyLeafInput = {
    * What it asks of the property's value
    */
   test: EventPropertyTestInput;
+};
+
+/**
+ * A sender whose Connection is the one being created with it.
+ */
+export type FirstSenderConfigInput = FirstSenderGenericConfig;
+
+/**
+ * The template for omitting properties.
+ */
+export type FirstSenderGenericConfig = {
+  kind: 'generic';
+  /**
+   * The Provider's id, as the provider catalog names it.
+   */
+  providerId: string;
+  /**
+   * The Channel the sender sends on.
+   */
+  channel: IntegrationChannel;
+  /**
+   * The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+   */
+  values: SenderValues;
+};
+
+/**
+ * The first sender of a new account: a sender whose Connection is the account the request creates.
+ */
+export type FirstSenderInput = {
+  /**
+   * Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
+   */
+  name: Name;
+  enabled?: boolean;
+  /**
+   * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
+   */
+  isDefault?: boolean;
+  /**
+   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
+   */
+  maxPerDay?: MaxPerDay | null;
+  config: FirstSenderConfigInput;
 };
 
 /**
@@ -13257,6 +13315,35 @@ export type RemoveTagStepInput = {
    */
   tag: string;
 };
+
+/**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export const ReservedActionPrefix = {
+  EMAIL: 'email.',
+  MARKETING: 'marketing.',
+  CONTACT: 'contact.',
+  AUTOMATION: 'automation.',
+  TELEGRAM: 'telegram.',
+  SMS: 'sms.',
+  MESSAGE: 'message.',
+  ONSITE_FORM: 'onsite_form.',
+  AUDIT: 'audit.',
+  NEEDS_ATTENTION: 'needs_attention.',
+  SUPPRESSION: 'suppression.',
+  INSTANCE_ACTIVITY: 'instance_activity.'
+} as const;
+
+/**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export type ReservedActionPrefix = typeof ReservedActionPrefix[keyof typeof ReservedActionPrefix];
 
 /**
  * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked

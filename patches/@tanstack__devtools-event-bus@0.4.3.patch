@@ -1,0 +1,44 @@
+diff --git a/dist/cjs/utils/json.cjs b/dist/cjs/utils/json.cjs
+index 46f080776d1edd522419302f8478bff21e0294c7..7b04bfb6da3be2bd45faf30b6d2d3a9571241353 100644
+--- a/dist/cjs/utils/json.cjs
++++ b/dist/cjs/utils/json.cjs
+@@ -4,11 +4,16 @@
+ * BigInt values are converted to objects with a special marker
+ */
+ function stringifyWithBigInt(data) {
+-	return JSON.stringify(data, (_key, value) => {
++	const ancestors = [];
++	return JSON.stringify(data, function(_key, value) {
+ 		if (typeof value === "bigint") return {
+ 			__type: "bigint",
+ 			value: value.toString()
+ 		};
++		if (typeof value !== "object" || value === null) return value;
++		while (ancestors.length > 0 && ancestors.at(-1) !== this) ancestors.pop();
++		if (ancestors.includes(value)) return "[Circular]";
++		ancestors.push(value);
+ 		return value;
+ 	});
+ }
+diff --git a/dist/esm/utils/json.js b/dist/esm/utils/json.js
+index c299d7a231852014f81676020c7e9c2d8eb58c0c..f406e7d196dae7c34b0c6344881aad61484f4895 100644
+--- a/dist/esm/utils/json.js
++++ b/dist/esm/utils/json.js
+@@ -4,11 +4,16 @@
+ * BigInt values are converted to objects with a special marker
+ */
+ function stringifyWithBigInt(data) {
+-	return JSON.stringify(data, (_key, value) => {
++	const ancestors = [];
++	return JSON.stringify(data, function(_key, value) {
+ 		if (typeof value === "bigint") return {
+ 			__type: "bigint",
+ 			value: value.toString()
+ 		};
++		if (typeof value !== "object" || value === null) return value;
++		while (ancestors.length > 0 && ancestors.at(-1) !== this) ancestors.pop();
++		if (ancestors.includes(value)) return "[Circular]";
++		ancestors.push(value);
+ 		return value;
+ 	});
+ }

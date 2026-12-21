@@ -70,10 +70,10 @@ namespace Sphericon.Generated.Connections
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ConnectionList>(requestInfo, global::Sphericon.Generated.Models.ConnectionList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
+        /// Save an account&apos;s authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ConnectionResource"/></returns>
-        /// <param name="body">Authorize a Provider account without enabling a sender.</param>
+        /// <param name="body">Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
@@ -114,10 +114,10 @@ namespace Sphericon.Generated.Connections
             return requestInfo;
         }
         /// <summary>
-        /// Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
+        /// Save an account&apos;s authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
-        /// <param name="body">Authorize a Provider account without enabling a sender.</param>
+        /// <param name="body">Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

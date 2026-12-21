@@ -3194,6 +3194,15 @@ export const zApplyTagInput = z.strictObject({
 });
 
 /**
+ * The account half of a new Connection: its name, Provider and authorization.
+ */
+export const zAuthorizeConnectionInput = z.object({
+  name: zName,
+  providerId: z.string(),
+  authorization: zConnectionSettings
+});
+
+/**
  * A sending route that still depends on the Connection.
  */
 export const zConnectionSender = z.object({
@@ -3293,15 +3302,6 @@ export const zContactImportMappingInput = z.strictObject({
   tag: z.string(),
   onlyAddNew: z.boolean(),
   asNewSignUps: z.boolean()
-});
-
-/**
- * Authorize a Provider account without enabling a sender.
- */
-export const zCreateConnectionInput = z.object({
-  name: zName,
-  providerId: z.string(),
-  authorization: zConnectionSettings
 });
 
 /**
@@ -4084,6 +4084,27 @@ export const zRemoveTagActionInput = z.object({
   type: z.enum(['remove_tag']),
   tag: z.string()
 });
+
+/**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export const zReservedActionPrefix = z.enum([
+  'email.',
+  'marketing.',
+  'contact.',
+  'automation.',
+  'telegram.',
+  'sms.',
+  'message.',
+  'onsite_form.',
+  'audit.',
+  'needs_attention.',
+  'suppression.',
+  'instance_activity.'
+]);
 
 /**
  * A number of days an Audit log is kept: 1 to 3650

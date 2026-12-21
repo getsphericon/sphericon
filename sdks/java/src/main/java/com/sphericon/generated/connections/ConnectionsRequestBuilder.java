@@ -74,8 +74,8 @@ public class ConnectionsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionList::createFromDiscriminatorValue);
     }
     /**
-     * Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
-     * @param body Authorize a Provider account without enabling a sender.
+     * Save an account&apos;s authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
+     * @param body Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
      * @return a {@link ConnectionResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -84,8 +84,8 @@ public class ConnectionsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
-     * @param body Authorize a Provider account without enabling a sender.
+     * Save an account&apos;s authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
+     * @param body Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ConnectionResource}
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -119,8 +119,8 @@ public class ConnectionsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
-     * @param body Authorize a Provider account without enabling a sender.
+     * Save an account&apos;s authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
+     * @param body Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -128,8 +128,8 @@ public class ConnectionsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Save an account&apos;s authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
-     * @param body Authorize a Provider account without enabling a sender.
+     * Save an account&apos;s authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
+     * @param body Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

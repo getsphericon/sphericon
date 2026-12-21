@@ -3,6 +3,27 @@
 
 namespace Sphericon;
 
+/**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+enum ReservedActionPrefix {
+  email: "email.",
+  marketing: "marketing.",
+  contact: "contact.",
+  automation: "automation.",
+  telegram: "telegram.",
+  sms: "sms.",
+  message: "message.",
+  onsiteForm: "onsite_form.",
+  audit: "audit.",
+  needsAttention: "needs_attention.",
+  suppression: "suppression.",
+  instanceActivity: "instance_activity.",
+}
+
 /** The action of an Event that Sphericon records. */
 enum SystemEventAction {
   /** An On-site form showed to a visitor. */

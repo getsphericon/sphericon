@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -114,4 +115,21 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	assertAccount(2, migratedSources)
 	assert.Equal(t, providerexecutor.SettingsIncompatible, activate(adapter))
 	assertAccount(2, migratedSources)
+}
+
+// A Built-in provider has no account, so a manifest that sends email with no account schema holds
+// nothing back: the Test inbox activates.
+func TestProviderExecutorActivatesABuiltInProviderWithNoAccountSchema(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	// test writes: the startup check runs against the stored Connections, of which a Built-in provider has none.
+	check := connections.NewCompatibility(env.Unscoped, env.Cipher, integrations.SenderSettingsWriter())
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(inbox.Adapter()))
+	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: check})
+	require.NoError(t, err)
+
+	_, err = router.ListProviders(t.Context())
+	require.NoError(t, err)
+
+	assert.Empty(t, router.Availability(string(inbox.ID)))
 }

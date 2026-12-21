@@ -12,23 +12,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// InstanceActivityPrefix is reserved for the Events recorded by the Instance activity projection.
-const InstanceActivityPrefix = "instance_activity."
-
-// reservedPrefixes names the namespaces supplied by the system, including explicit Webhook
-// subscriptions and message outcomes. Intake reserves the entire namespace so a customer
-// action cannot impersonate a current or future System event.
-var reservedPrefixes = []string{
-	"email.", "marketing.", "contact.", "automation.", "telegram.", "sms.",
-	"message.", "onsite_form.", "audit.", "needs_attention.", "suppression.",
-	InstanceActivityPrefix,
-}
-
 // ReservedAction reports whether action belongs to the system and is refused from a
-// customer's Event.
+// customer's Event: it starts with a ReservedPrefixes namespace, the whole namespace being reserved so a
+// customer action cannot impersonate a current or future System event.
 func ReservedAction(action string) bool {
 	a := strings.ToLower(strings.TrimSpace(action))
-	return slices.ContainsFunc(reservedPrefixes, func(prefix string) bool { return strings.HasPrefix(a, prefix) })
+	return slices.ContainsFunc(ReservedPrefixes, func(prefix string) bool { return strings.HasPrefix(a, prefix) })
 }
 
 // IsInstanceActivity reports whether the Instance owns this declared activity action.

@@ -11,7 +11,7 @@ import (
 )
 
 // ProviderDescriptor is the extensibility seam: it teaches the catalog how to
-// validate and build one provider. Build returns a sender of the provider's Channel
+// build one provider. Build returns a sender of the provider's Channel
 // (providers.ID.Channel) as `any`; callers type-assert to the channel interface
 // (e.g. EmailSender).
 type ProviderDescriptor struct {
@@ -21,10 +21,6 @@ type ProviderDescriptor struct {
 	// of its own (providers.ID.Channel): a Built-in provider's sender, and a Generic
 	// provider's, which sends on its row's Channel (ADR 0319), so each Channel has a descriptor of it.
 	Channel channels.Channel
-
-	// Validate runs semantic checks on a decrypted, structurally-valid config
-	// blob (the typed API union already enforces shape and required fields).
-	Validate func(config []byte) error
 
 	// Build constructs the live sender from a decrypted config blob and the
 	// dependencies bound to the Workspace it sends for. A provider uses what it needs
@@ -111,18 +107,6 @@ func (c *Catalog) Descriptor(provider providers.ID) (ProviderDescriptor, bool) {
 func (c *Catalog) GenericDescriptor(channel channels.Channel) (ProviderDescriptor, bool) {
 	d, ok := c.generic[channel]
 	return d, ok
-}
-
-// Validate runs the provider's semantic validation, or reports an unknown provider.
-func (c *Catalog) Validate(provider providers.ID, config []byte) error {
-	d, ok := c.Descriptor(provider)
-	if !ok {
-		return fmt.Errorf("unknown provider %q", provider)
-	}
-	if d.Validate == nil {
-		return nil
-	}
-	return d.Validate(config)
 }
 
 // Build builds the sender of a provider from deps: a value of its Channel's own send

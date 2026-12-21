@@ -61,7 +61,7 @@ func sentAndWaiting(t *testing.T, e conditiontree.Engagement) waitingOnMessage {
 	email, wait := def.Steps[0], messageWaitOf(t, def.Steps[1])
 	runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 	clock := testhelper.NewClock(time.Now())
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(acceptingSender())), clock.Now)
 	ran := env.RunNextStep(t, stepper)
 	require.True(t, ran, "the email Step ran")
 	return waitingOnMessage{env: env, clock: clock, stepper: stepper, email: email, wait: wait, runID: runID}
@@ -127,7 +127,7 @@ func openedBeforeTheWait(t *testing.T) waitingOnMessage {
 	email, wait := def.Steps[0], messageWaitOf(t, def.Steps[2])
 	runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 	clock := testhelper.NewClock(time.Now())
-	stepper := stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now)
+	stepper := stepperAt(env, newMod(env, resolvingTo(acceptingSender())), clock.Now)
 	ran := env.RunNextStep(t, stepper)
 	require.True(t, ran, "the email Step ran")
 	w := waitingOnMessage{env: env, clock: clock, stepper: stepper, email: email, wait: wait, runID: runID}
@@ -258,7 +258,7 @@ func TestAWaitForAnOpenItCannotKnowOfTakesUnknownAtOnce(t *testing.T) {
 			runID := standingOn(t, env, tc.automation, tc.contact)
 			clock := testhelper.NewClock(time.Now())
 
-			env.RunQueuedSteps(t, stepperAt(env, newMod(env, resolvingTo(&fakeSender{})), clock.Now))
+			env.RunQueuedSteps(t, stepperAt(env, newMod(env, resolvingTo(acceptingSender())), clock.Now))
 
 			rec := recordOf(t, env, runID, wait.step.ID)
 			require.NotNil(t, rec.DueAt, "the record keeps the deadline")
@@ -297,7 +297,7 @@ func TestTheReportCountsTheUnknownPathOfAWaitForAnOpen(t *testing.T) {
 	standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
 	standingOn(t, env, auto, fixtures.ContactJcTrackDeniedID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 	paths := pathFigures(t, env, auto)
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{

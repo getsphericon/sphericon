@@ -90,7 +90,7 @@ func (f *FakeSES) providerCatalog(i do.Injector) (*messaging.Catalog, error) {
 	}
 	telegramExecutor, _ := executor.(providerexec.TelegramExecutor)
 	emailExecutor, _ := executor.(providerexec.EmailExecutor)
-	return registry.New(true, telegramExecutor, emailExecutor), nil
+	return registry.New(telegramExecutor, emailExecutor), nil
 }
 
 const fixtureService = "fixture"

@@ -72,7 +72,7 @@ type riverEnv struct {
 	queue  *river.Client[*sql.Tx]
 	cipher *secrets.Cipher
 	cfg    *config.Config
-	sender *fakeSender
+	sender *mailbox
 }
 
 func newRiverEnv(t *testing.T) *riverEnv {
@@ -117,8 +117,8 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	cipher := env.Cipher
-	fs := &fakeSender{}
-	mod := newMod(env, resolvingTo(fs))
+	fs := newMailbox()
+	mod := newMod(env, resolvingTo(fs.sender))
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
 		Ent: env.DB, Bus: env.Bus, Outbound: mod, SystemSender: env.SystemMail,
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
@@ -648,7 +648,7 @@ func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
 
 	// Step 1 sends and moves onto the wait, whose job is queued for its due moment; the wait,
 	// past it, queues the last step; the last step completes the run without queueing more.
-	w := jobs.NewRunStepWorker(e.Unscoped, stepperOf(e.TestEnv, resolvingTo(e.sender)))
+	w := jobs.NewRunStepWorker(e.Unscoped, stepperOf(e.TestEnv, resolvingTo(e.sender.sender)))
 	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: first})))
 	sent := e.sender.recipients()
 	assert.Equal(t, []string{lo.FromPtr(c.Email).String()}, sent)
@@ -717,7 +717,7 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 func TestBroadcastWorkers(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
-	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
+	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender.sender))))
 	assert.Equal(t, 10*time.Minute, w.Timeout(nil))
 
 	// Fan-out: one recipient job per eligible contact.
@@ -732,7 +732,7 @@ func TestBroadcastWorkers(t *testing.T) {
 	require.ElementsMatch(t, recipientIDs, queuedRecipients)
 
 	// Delivering every recipient finalizes the broadcast.
-	rw := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender))))
+	rw := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender.sender))))
 	for _, r := range recs {
 		require.NoError(t, rw.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: r.ID, BroadcastID: fixtures.BroadcastPacedPlainID})))
 	}
@@ -767,7 +767,7 @@ func TestSendRecipientWorkerRecordsTerminalFailure(t *testing.T) {
 	ctx := e.workCtx()
 	ids := []int64{e.RecipientOf(ctx, fixtures.BroadcastDispatchAID, fixtures.ContactDispatchAliceID)}
 
-	failing := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(erroringSender{}))))
+	failing := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(erroringSender()))))
 	// Not the last attempt: the error surfaces for retry, row stays pending.
 	err := failing.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastDispatchAID}))
 	require.Error(t, err)

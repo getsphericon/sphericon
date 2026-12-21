@@ -191,14 +191,14 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, alice.ID)
 	assert.Equal(t, []int64{runID}, runIDs)
 
-	fs := &fakeSender{}
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	fs := newMailbox()
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
 	// Two email steps fired (the wait step does not send).
 	recipients := fs.recipients()
 	require.Equal(t, []string{alice.Email.String(), alice.Email.String()}, recipients)
-	assert.Equal(t, "Hi "+*alice.FirstName, fs.sent[0].Subject)
-	assert.NotContains(t, fs.sent[0].HTML, "{{")
+	assert.Equal(t, "Hi "+*alice.FirstName, fs.sent()[0].Subject)
+	assert.NotContains(t, fs.sent()[0].HTML, "{{")
 
 	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
 
@@ -218,8 +218,8 @@ func TestAutomationUnaffectedByBroadcastUnsubscribe(t *testing.T) {
 	runID := int64(fixtures.AutomationRunJobsSingleEmailBobID)
 	queueStep(t, env, runID)
 
-	fs := &fakeSender{}
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	fs := newMailbox()
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
 	recipients := fs.recipients()
 	assert.Equal(t, []string{fixtures.ContactBobEmail}, recipients, "broadcasts opt-out must not block the automation")
@@ -232,15 +232,15 @@ func TestAutomationSendIncludesUnsubscribeFooter(t *testing.T) {
 	env := testhelper.Setup(t)
 	queueStep(t, env, fixtures.AutomationRunJobsSingleEmailLiamID)
 
-	fs := &fakeSender{}
-	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	fs := newMailbox()
+	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs.sender), messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	env.RunQueuedSteps(t, stepperWith(env, mod))
 
 	recipients := fs.recipients()
 	require.Equal(t, []string{fixtures.ContactLiamEmail}, recipients)
-	assert.Contains(t, fs.sent[0].HTML, "https://app.test/e/u/", "automation email carries an unsubscribe link")
+	assert.Contains(t, fs.sent()[0].HTML, "https://app.test/e/u/", "automation email carries an unsubscribe link")
 	// RFC 8058 one-click header (ADR 0012), scoped to this automation source.
-	assert.Contains(t, fs.sent[0].ListUnsubscribeURL, "https://app.test/e/u/",
+	assert.Contains(t, fs.sent()[0].ListUnsubscribeURL, "https://app.test/e/u/",
 		"automation sets a one-click unsubscribe URL")
 }
 
@@ -309,14 +309,14 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 	runID := int64(fixtures.AutomationRunTcWaitFirstTomID)
 	queueStep(t, env, runID)
 	due := env.Unscoped.AutomationRun.GetX(ctx, runID).ResumeAt
-	fs := &fakeSender{}
+	fs := newMailbox()
 
-	stepped := env.RunNextStep(t, stepperWith(env, newMod(env, resolvingTo(fs))))
+	stepped := env.RunNextStep(t, stepperWith(env, newMod(env, resolvingTo(fs.sender))))
 	require.True(t, stepped)
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	records := stepRecordsOf(t, env, runID)
-	assert.Empty(t, fs.sent, "the email after the wait is not sent before the due moment")
+	assert.Empty(t, fs.sent(), "the email after the wait is not sent before the due moment")
 	waitID := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, waitID, lo.FromPtr(run.CurrentStepID), "the Enrollment stays on the wait")
 	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
@@ -329,7 +329,7 @@ func TestAWaitRunBeforeItIsDueNeitherMovesEarlyNorWaitsTwice(t *testing.T) {
 	require.Equal(t, []automationstep.ID{waitID}, recordStepIDs(records))
 	assert.Equal(t, due, records[0].DueAt)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
 	recipients := fs.recipients()
 	assert.Equal(t, []string{fixtures.ContactTrackConsentTomEmail}, recipients, "past the due moment the Enrollment moves on and sends")
@@ -343,7 +343,7 @@ func TestEachStepAnEnrollmentPassesHasAStepRecordAndTheLastCompletesIt(t *testin
 	ctx := t.Context()
 	runID := int64(fixtures.AutomationRunJobsGreetingStepsAliceID)
 	queueStep(t, env, runID)
-	mod := stepperOf(env, resolvingTo(&fakeSender{}))
+	mod := stepperOf(env, resolvingTo(acceptingSender()))
 
 	stepped := env.RunNextStep(t, mod) // the first email
 	require.True(t, stepped)
@@ -395,7 +395,7 @@ func TestAStepJobExecutedTwiceMovesTheEnrollmentOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	runID := int64(fixtures.AutomationRunTcWaitFirstTomID)
-	mod := stepperOf(env, resolvingTo(&fakeSender{}))
+	mod := stepperOf(env, resolvingTo(acceptingSender()))
 	tc := env.DB.Scoped(fixtures.TrackConsentAutomationID)
 
 	waitID := env.StepIDAt(t, runID, 0)
@@ -423,7 +423,7 @@ func TestATagStepJobExecutedTwiceMovesOnce(t *testing.T) {
 	ctx := t.Context()
 	runID := int64(fixtures.AutomationRunJobsSystemTagAliceID)
 	queueStep(t, env, runID)
-	mod := stepperOf(env, resolvingTo(&fakeSender{}))
+	mod := stepperOf(env, resolvingTo(acceptingSender()))
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	tagID := env.StepIDAt(t, runID, 0)
@@ -448,13 +448,13 @@ func TestAStepOfAnEnrollmentErasedWithItsContactEndsQuietly(t *testing.T) {
 	ctx := t.Context()
 	runID := int64(424242)
 	stepID := env.CurrentStepID(t, fixtures.AutomationRunJobsSingleEmailLiamID)
-	fs := &fakeSender{}
+	fs := newMailbox()
 
 	// test writes: the step of the Enrollment erased with its Contact is the operation under test: it must end quietly and send nothing
-	require.NoError(t, stepperOf(env, resolvingTo(fs)).Step(ctx, env.DB.Scoped(fixtures.AcmeID), runID, stepID))
+	require.NoError(t, stepperOf(env, resolvingTo(fs.sender)).Step(ctx, env.DB.Scoped(fixtures.AcmeID), runID, stepID))
 
 	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(runID)).ExistX(ctx), "the Enrollment went with its Contact")
-	assert.Empty(t, fs.sent)
+	assert.Empty(t, fs.sent())
 	queued := queuedSteps(t, env)
 	assert.Empty(t, queued)
 }
@@ -466,8 +466,8 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 	ctx := t.Context()
 
 	runID := standingOn(t, env, fixtures.AutomationJeHeldHelloID, fixtures.ContactJeHeldHanaID)
-	fs := &fakeSender{}
-	mod := stepperOf(env, resolvingTo(fs))
+	fs := newMailbox()
+	mod := stepperOf(env, resolvingTo(fs.sender))
 
 	stepped := env.RunNextStep(t, mod)
 	require.True(t, stepped)
@@ -479,7 +479,7 @@ func TestAutomationHeldStepWaitsAndResumes(t *testing.T) {
 	heldJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
 	assert.Equal(t, []map[string]any{heldJob}, queued, "the worker reschedules the same step")
-	assert.Empty(t, fs.sent)
+	assert.Empty(t, fs.sent())
 
 	// test writes: lifting the suspension of JeHeld is the operation under test: the held step sends once it is lifted.
 	unsuspendWorkspace(t, env, fixtures.JeHeldID)
@@ -496,7 +496,7 @@ func TestAnAutomationWithoutAnIntegrationSendsThroughTheDefault(t *testing.T) {
 	var through []int64
 	resolver := &SendersMock{EmailSenderFunc: func(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 		through = append(through, integ.ID)
-		return &fakeSender{}, nil
+		return acceptingSender(), nil
 	}}
 	env.RunQueuedSteps(t, stepperOf(env, resolver))
 
@@ -518,7 +518,7 @@ func TestAutomationExitedMidStepStaysExitedAndTheLateStepFinishesQuietly(t *test
 		// test writes: the exit while the step is in flight is the operation under test: the late step must leave the Enrollment exited
 		_, err := env.ExitEnrollment(ctx, sc, run.AutomationID, run.ContactID)
 		require.NoError(t, err)
-		return &fakeSender{}, nil
+		return acceptingSender(), nil
 	}}
 
 	env.RunQueuedSteps(t, stepperOf(env, resolver))
@@ -531,13 +531,13 @@ func TestAutomationExitedMidStepStaysExitedAndTheLateStepFinishesQuietly(t *test
 func TestStepOnAnExitedRunSendsNothingAndStaysPut(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	fs := &fakeSender{}
+	fs := newMailbox()
 	runID := int64(fixtures.AutomationRunJobsExitedOnEmailID)
 	queueStep(t, env, runID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
-	assert.Empty(t, fs.sent, "nothing is sent after an exit")
+	assert.Empty(t, fs.sent(), "nothing is sent after an exit")
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
 	emailID := env.StepIDAt(t, runID, 0)
@@ -553,7 +553,7 @@ func TestTagStepOnAnExitedRunChangesNoTagAndDoesNotAdvance(t *testing.T) {
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	queueStep(t, env, runID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	assert.False(t, env.Unscoped.Contact.GetX(ctx, run.ContactID).QueryTags().Where(tag.Name("system-made")).ExistX(ctx), "the exited Contact was not tagged")
 	tagID := env.StepIDAt(t, runID, 0)
@@ -569,7 +569,7 @@ func TestWaitStepOnAnExitedRunDoesNotSetResumeAt(t *testing.T) {
 	runID := int64(fixtures.AutomationRunJobsExitedOnWaitID) // exited with the wait step next
 	queueStep(t, env, runID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
@@ -590,8 +590,8 @@ func TestAutomationEnrollmentFinishesOnItsOwnVersionAfterAnEdit(t *testing.T) {
 
 	early := int64(fixtures.AutomationRunPublishEditableBobID) // Bob's Enrollment, past its wait, stands on the email step
 	queueStep(t, env, early)
-	fs := &fakeSender{}
-	stepper := stepperOf(env, resolvingTo(fs))
+	fs := newMailbox()
+	stepper := stepperOf(env, resolvingTo(fs.sender))
 
 	// The owner edits the steps: a wait is inserted ahead and the email is reworded. Were the
 	// Enrollment to read the live steps, its index 1 would now be the new wait.
@@ -612,8 +612,8 @@ func TestAutomationEnrollmentFinishesOnItsOwnVersionAfterAnEdit(t *testing.T) {
 
 	recipients := fs.recipients()
 	require.Equal(t, []string{fixtures.ContactBobEmail, fixtures.ContactCarolEmail}, recipients)
-	assert.Equal(t, "Old steps", fs.sent[0].Subject, "the Enrollment begun before the edit finished on its own version")
-	assert.Equal(t, "New steps", fs.sent[1].Subject, "the Enrollment begun after the edit used the new steps")
+	assert.Equal(t, "Old steps", fs.sent()[0].Subject, "the Enrollment begun before the edit finished on its own version")
+	assert.Equal(t, "New steps", fs.sent()[1].Subject, "the Enrollment begun after the edit used the new steps")
 	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, early).ProgressState)
 	assert.NotEqual(t, env.Unscoped.AutomationRun.GetX(ctx, early).VersionID, env.Unscoped.AutomationRun.GetX(ctx, late).VersionID)
 }
@@ -629,8 +629,8 @@ func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) 
 	mod := testhelper.Module[*automations.Module](env)
 	runID := int64(fixtures.AutomationRunPublishEditableBobID)
 	queueStep(t, env, runID)
-	fs := &fakeSender{}
-	stepper := stepperOf(env, resolvingTo(fs))
+	fs := newMailbox()
+	stepper := stepperOf(env, resolvingTo(fs.sender))
 	live := testhelper.LatestSteps(ctx, t, env.Unscoped, fixtures.AutomationJobsEditableID)
 	wait, email := live.Steps[0], live.Steps[1]
 	require.Equal(t, email.ID, lo.FromPtr(env.Unscoped.AutomationRun.GetX(ctx, runID).CurrentStepID), "the Enrollment stands on the email")
@@ -664,7 +664,7 @@ func TestAnEndCompletesTheEnrollmentAndTheStepsAfterItDoNotRun(t *testing.T) {
 	runID := int64(fixtures.AutomationRunJobsEndsEarlyAliceID)
 	queueStep(t, env, runID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	before := env.Unscoped.Tag.Query().Where(tag.Name("before-end")).ExistX(ctx)
@@ -696,10 +696,10 @@ func TestAGoalEventEndsTheEnrollmentBeforeItsNextStep(t *testing.T) {
 	})
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, payGoal, occurrence))
-	fs := &fakeSender{}
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	fs := newMailbox()
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
-	assert.Empty(t, fs.sent, "no step runs after the goal")
+	assert.Empty(t, fs.sent(), "no step runs after the goal")
 	run, err := env.Unscoped.AutomationRun.Get(ctx, enrolled)
 	require.NoError(t, err)
 	assert.Equal(t, runstate.ProgressStateGoalReached, run.ProgressState)
@@ -729,10 +729,10 @@ func TestAGoalEventHandledBeforeTheTriggerEndsTheEnrollmentWhenItIsMade(t *testi
 	})
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, acme, startingOccurrence))
-	fs := &fakeSender{}
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	fs := newMailbox()
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
-	assert.Empty(t, fs.sent)
+	assert.Empty(t, fs.sent())
 	runID := enrollmentOf(t, env, fixtures.AutomationPaymentRecoveryID, contactID)
 	run, err := env.Unscoped.AutomationRun.Get(ctx, runID)
 	require.NoError(t, err)

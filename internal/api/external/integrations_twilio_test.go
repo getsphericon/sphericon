@@ -21,33 +21,30 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	key := env.Twilio.AddAPIKey(account)
 	number := env.Twilio.AddNumber(account, twilioNumber)
 	ctx := t.Context()
-	// test writes: the Connection authorizes an account whose sender is registered through the API.
+	// test writes: the Connection authorizes an account and saves its first sender, which is registered through the API.
+	first := firstSenderOf("twilio", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": twilioNumber, "senderKind": "number"})
+	sender := first.Value
+	sender.Name, sender.MaxPerSecond = "SMS", externalapi.NewOptNilMaxPerSecond(10)
 	connection, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
 		Name: "Twilio account", ProviderId: "twilio",
 		Authorization: externalapi.ConnectionSettings{
 			"accountSid": account.SID, "authToken": account.AuthToken,
 			"apiKeySid": key.SID, "apiKeySecret": key.Secret,
 		},
+		Sender: externalapi.NewOptFirstSenderInput(sender),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
 
-	// test writes: a sender uses the Connection and exposes its webhook without account credentials.
-	row, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-		Name: "SMS", Config: externalapi.CreateIntegrationConfigInput{
-			OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(externalapi.GenericConfigInput{
-				ProviderId: "twilio", ConnectionId: externalapi.NewOptEntityId(connection.Response.ID),
-				Channel: externalapi.IntegrationChannelSMS, Values: externalapi.SenderValues{"from": twilioNumber, "senderKind": "number"},
-			}),
-		},
-		MaxPerSecond: externalapi.NewOptNilMaxPerSecond(10),
-	}, externalapi.IntegrationsCreateParams{})
-	require.NoError(t, err)
-	assert.Equal(t, externalapi.IntegrationChannelSMS, row.Response.Channel)
-	assert.Equal(t, "twilio", row.Response.Provider)
-	assert.Equal(t, row.Response.HookUrl, env.Twilio.Webhooks(number).Inbound)
-	assert.Equal(t, externalapi.NewNilInt32(10), row.Response.ProviderLimit.PerSecond.Limit)
+	// A sender uses the Connection and exposes its webhook without account credentials.
+	senders := sendersOf(ctx, t, c, connection.Response.ID)
+	require.Equal(t, []string{"SMS"}, senderNames(senders))
+	row := senders[0]
+	assert.Equal(t, externalapi.IntegrationChannelSMS, row.Channel)
+	assert.Equal(t, "twilio", row.Provider)
+	assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(number).Inbound)
+	assert.Equal(t, externalapi.NewNilInt32(10), row.ProviderLimit.PerSecond.Limit)
 
-	read, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: row.Response.ID})
+	read, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: row.ID})
 	require.NoError(t, err)
 	cfg, ok := read.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
@@ -61,7 +58,7 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	deleteConnection := externalapi.ConnectionsDeleteParams{ConnectionId: connection.Response.ID}
 	testhelper.ExternalRefusal(t, c.ConnectionsDelete(ctx, deleteConnection), http.StatusConflict)
 	// test writes: deleting the sender releases that dependency.
-	require.NoError(t, c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: row.Response.ID}))
+	require.NoError(t, c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: row.ID}))
 	// test writes: the Connection is now unused and can be removed.
 	require.NoError(t, c.ConnectionsDelete(ctx, deleteConnection))
 }

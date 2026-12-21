@@ -106,7 +106,7 @@ func TestABranchOnTheEnrollmentsOwnEmailReadsItsOpen(t *testing.T) {
 			def := definitionOf(t, env, auto)
 			email, b := def.Steps[0], openedBranchOf(t, def.Steps[1])
 			runID := standingOn(t, env, auto, fixtures.ContactJcTrackAliceID)
-			stepper := stepperOf(env, resolvingTo(&fakeSender{}))
+			stepper := stepperOf(env, resolvingTo(acceptingSender()))
 			ran := env.RunNextStep(t, stepper)
 			require.True(t, ran, "the email Step ran")
 			messageID := sentMessageOf(t, env, runID, email.ID)
@@ -131,7 +131,7 @@ func TestABranchOnAMessageWhoseTrackingWasWithdrawnTakesUnknown(t *testing.T) {
 	b := openedBranchOf(t, definitionOf(t, env, auto).Steps[1])
 	runID := standingOn(t, env, auto, fixtures.ContactJcTrackWithdrawnID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	rec := recordOf(t, env, runID, b.step.ID)
 	took := tookPath(rec)
@@ -161,7 +161,7 @@ func TestABranchOnAMessageTheEnrollmentWasNotSentTrackedTakesUnknown(t *testing.
 			b := openedBranchOf(t, def.Steps[len(def.Steps)-1])
 			runID := standingOn(t, env, tc.automation, tc.contact)
 
-			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 			rec := recordOf(t, env, runID, b.step.ID)
 			took := tookPath(rec)

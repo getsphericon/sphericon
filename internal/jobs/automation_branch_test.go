@@ -70,7 +70,7 @@ func TestABranchTakesTheFirstPathWhoseConditionHolds(t *testing.T) {
 			a, b, otherwise := paths.Paths[0].ID, paths.Paths[1].ID, paths.Otherwise.ID
 			runID := standingOn(t, env, fixtures.AutomationJbBranchFirstPathID, tc.contact)
 
-			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 			rec := recordOf(t, env, runID, branch.ID)
 			run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
@@ -98,7 +98,7 @@ func TestABranchReadsAPurchaseRecordedDuringTheWaitBeforeIt(t *testing.T) {
 		{SubjectID: "alice-buys", Email: new(fixtures.ContactJcTrackAliceEmail), Action: "bought_during_wait"},
 	})
 	require.NoError(t, err)
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	rec := recordOf(t, env, runID, branch.ID)
 	assert.Equal(t, bought, tookPath(rec))
@@ -118,7 +118,7 @@ func TestAnEmptyPathGoesOnAndANestedBranchWorks(t *testing.T) {
 	alice := standingOn(t, env, auto, fixtures.ContactJcFlowNestedBothID)
 	bob := standingOn(t, env, auto, fixtures.ContactJcFlowNestedNoneID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 	aliceBranch := recordOf(t, env, alice, branch.ID)
 	assert.Equal(t, outer.Paths[0].ID, tookPath(aliceBranch))
@@ -156,7 +156,7 @@ func TestAnUnknownConditionTakesTheUnknownPathBeforeALaterTrueOne(t *testing.T) 
 			}
 			runID := standingOn(t, env, tc.automation, fixtures.ContactJcTrackVipDeniedID)
 
-			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 
 			rec := recordOf(t, env, runID, branch.ID)
 			assert.Equal(t, paths.Unknown.ID, tookPath(rec))

@@ -54,13 +54,8 @@ enum OrderSubscriptionState {
 @openMap
 model ConnectionSettings is Record<string>;
 
-/** Authorize a Provider account without enabling a sender. */
-@example(#{
-  name: "SMS account",
-  providerId: "example-sms",
-  authorization: #{ apiKey: "example-key", apiSecret: "example-secret" },
-})
-model CreateConnectionInput {
+/** The account half of a new Connection: its name, Provider and authorization. */
+model AuthorizeConnectionInput {
   name: Name;
   providerId: string;
   authorization: ConnectionSettings;

@@ -59,8 +59,8 @@ class ConnectionsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
-     * @param CreateConnectionInput $body Authorize a Provider account without enabling a sender.
+     * Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
+     * @param CreateConnectionInput $body Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
      * @param ConnectionsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ConnectionResource|null>
      * @throws Exception
@@ -95,8 +95,8 @@ class ConnectionsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.
-     * @param CreateConnectionInput $body Authorize a Provider account without enabling a sender.
+     * Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.
+     * @param CreateConnectionInput $body Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.
      * @param ConnectionsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

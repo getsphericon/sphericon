@@ -56,7 +56,7 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
-			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
 			s := env.DB.Scoped(fixtures.AcmeID)
 			id := int64(fixtures.AutomationScopedExitDelayedID)
 
@@ -111,7 +111,7 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
-			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
 			env.JcSmsServiceTwilio(t)
 			s := env.DB.Scoped(fixtures.JcSmsID)
 			// test writes: start the active Enrollment whose queued work is under test.
@@ -159,7 +159,7 @@ func TestAnEmailOptOutOnlySkipsTheSendingSourcesItCovers(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
-			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
 			s := env.DB.Scoped(fixtures.AcmeID)
 			m := testhelper.Module[*automations.Module](env)
 			covered := int64(fixtures.AutomationScopedExitCoveredID)
@@ -205,7 +205,7 @@ func recordRefusalAroundEnrollment(t *testing.T, env *testhelper.TestEnv, s *ent
 func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t *testing.T) {
 	ctx := t.Context()
 	now := time.Now()
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	topicID := int64(fixtures.TopicScopedEmailExitID)

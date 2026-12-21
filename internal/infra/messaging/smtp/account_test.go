@@ -22,7 +22,7 @@ func (e *recordingExecutor) SendEmail(_ context.Context, req *v1.SendEmailReques
 // A Provider such as Mailgun finds its relay by a setting of its own, which must reach its adapter.
 func TestASendHandsTheAdapterTheSettingsOfItsConnection(t *testing.T) {
 	executor := &recordingExecutor{}
-	built, err := smtp.RoutedDescriptor(false, executor).Build([]byte(`{"executorProvider":"mailgun","host":"smtp.eu.mailgun.org","port":587,
+	built, err := smtp.RoutedDescriptor(executor).Build([]byte(`{"executorProvider":"mailgun","host":"smtp.eu.mailgun.org","port":587,
 		"from":"news@acme.test","account":{"region":"eu","port":"587","username":"mailer","password":"p"}}`), messaging.Deps{})
 	require.NoError(t, err)
 	sender, ok := built.(messaging.EmailSender)

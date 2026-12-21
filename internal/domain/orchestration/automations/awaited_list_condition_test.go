@@ -85,7 +85,9 @@ func TestBranchAndWaitForEventRequireBothEventListsToMatch(t *testing.T) {
 // test writes: the trigger enters the Automation, and the purchase and review try to satisfy each wait.
 func tryEventLists(t *testing.T, triggerSKU, purchaseSKU string) (flow awaitedFlow, runID int64) {
 	t.Helper()
-	env, clock := awaitedEnv(t)
+	// Committed: the Steps run through the run fence, which holds a connection beside the step's own.
+	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.Committed())
 	ctx, s := t.Context(), env.DB.Scoped(fixtures.OrScenariosID)
 	const automationID = fixtures.AutomationChecksEventListsID
 	version := liveVersionOf(t, env, automationID)

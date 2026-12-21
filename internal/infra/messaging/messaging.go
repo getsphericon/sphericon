@@ -90,6 +90,15 @@ type DefaultFromer interface {
 	DefaultFrom() (addr emailaddress.Address, name string)
 }
 
+// DefaultFromSender is an EmailSender that is also a DefaultFromer: the shape of a provider that
+// has a configured From. Nothing in the app asks for the pair at once (the send path reads
+// DefaultFromer by assertion, since a decorator may hide it); it is here so that moq (`generate:mocks`)
+// can generate one mock with both methods, for the tests whose sender answers a From.
+type DefaultFromSender interface {
+	EmailSender
+	DefaultFromer
+}
+
 // EffectiveFrom is the From a message goes out with through sender: the given one, else the
 // sender's configured default (DefaultFromer). Outbound send stamps and gates by it, and the Live
 // use of a Sending domain (ADR 0099) finds the domain a send goes out from by it.
@@ -107,6 +116,13 @@ func EffectiveFrom(sender EmailSender, from emailaddress.Address, name string) (
 // Sending-domain gate and DKIM signing apply only to a sender that delivers outside.
 type OutsideDeliverer interface {
 	DeliversOutside() bool
+}
+
+// OutsideDeliveringSender is an EmailSender that is also an OutsideDeliverer: like DefaultFromSender,
+// it exists so that moq can generate a mock with both methods.
+type OutsideDeliveringSender interface {
+	EmailSender
+	OutsideDeliverer
 }
 
 // DeliversOutside reports whether sender's provider delivers outside, looking through the

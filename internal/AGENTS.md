@@ -321,6 +321,7 @@ code), security sources and the in-memory transport stay inside
 | external | Acme token with exactly `scopes` | `env.ExternalScoped(t, "contacts:read")`                    |
 | external | anonymous / raw bad credential   | `env.ExternalAnonymous(t)`, `env.ExternalWithToken(t, raw)` |
 | collect  | Acme collect key                 | `env.CollectAcme(t)`                                        |
+| collect  | Acme key, client at an address   | `env.CollectAcmeFrom(t, addr)`                              |
 | collect  | anonymous / raw bad key          | `env.CollectAnonymous(t)`, `env.CollectWithKey(t, raw)`     |
 
 Clients are the generated ogen clients (`siteapi.Client`, `externalapi.Client`,

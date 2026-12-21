@@ -597,10 +597,10 @@ func testConfig(base *config.Config) config.Config {
 	// fixture Images' files (fixtureStorage); a test of an Instance without storage clears it with
 	// WithConfig.
 	cfg.BlobURL = "mem://"
-	// The in-memory transport's requests come from httptest's address, 192.0.2.1: the harness
-	// stands where the Instance's reverse proxy stands, so a test's X-Forwarded-For is believed
-	// (ADR 0175).
-	cfg.TrustedProxyCIDRs = []netip.Prefix{netip.MustParsePrefix("192.0.2.1/32")}
+	// Every in-memory request comes from httptest's address, 192.0.2.1 (ProxyAddr: ServeHandler sets
+	// it on a request that has none, and the actors' transport does): the harness stands where the
+	// Instance's reverse proxy stands, so a test's X-Forwarded-For is believed (ADR 0175).
+	cfg.TrustedProxyCIDRs = []netip.Prefix{netip.MustParsePrefix(ProxyAddr + "/32")}
 	return cfg
 }
 
@@ -918,14 +918,19 @@ func (env *TestEnv) Transport(extraHeaders map[string]string) ht.Client {
 }
 
 // injectClient serves each request straight from handler with headers set, as an ogen client
-// (Do) and as an http.RoundTripper (the MCP client's).
+// (Do) and as an http.RoundTripper (the MCP client's). The request comes from addr, ProxyAddr when
+// it is empty.
 type injectClient struct {
 	handler http.Handler
 	headers map[string]string
+	addr    string
 }
 
 func (c injectClient) Do(r *http.Request) (*http.Response, error) {
 	r = r.Clone(r.Context())
+	if c.addr != "" {
+		r.RemoteAddr = net.JoinHostPort(c.addr, "1234")
+	}
 	for k, v := range c.headers {
 		r.Header.Set(k, v)
 	}

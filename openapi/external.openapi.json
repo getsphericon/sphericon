@@ -3951,7 +3951,7 @@
       },
       "post": {
         "operationId": "Connections_create",
-        "description": "Save an account's authorization. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save.",
+        "description": "Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -21325,6 +21325,22 @@
         },
         "description": "The User an author is or acts for"
       },
+      "AuthorizeConnectionInput": {
+        "type": "object",
+        "required": ["name", "providerId", "authorization"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "authorization": {
+            "$ref": "#/components/schemas/ConnectionSettings"
+          }
+        },
+        "description": "The account half of a new Connection: its name, Provider and authorization."
+      },
       "AutomationActivityState": {
         "type": "string",
         "enum": ["active", "inactive"],
@@ -30388,9 +30404,12 @@
           },
           "authorization": {
             "$ref": "#/components/schemas/ConnectionSettings"
+          },
+          "sender": {
+            "$ref": "#/components/schemas/FirstSenderInput"
           }
         },
-        "description": "Authorize a Provider account without enabling a sender.",
+        "description": "Authorize a Provider account and save its first sender in one write. Later senders of the account are added with `POST /integrations`.",
         "examples": [
           {
             "name": "SMS account",
@@ -30398,6 +30417,17 @@
             "authorization": {
               "apiKey": "example-key",
               "apiSecret": "example-secret"
+            },
+            "sender": {
+              "name": "Support",
+              "config": {
+                "kind": "generic",
+                "providerId": "example-sms",
+                "channel": "sms",
+                "values": {
+                  "from": "+12025550123"
+                }
+              }
             }
           }
         ],
@@ -36471,6 +36501,89 @@
           }
         },
         "description": "A test of one property of the Event or line a filter is about, its key in a field of its own,\nso a key holding a dot is one key. It names no subject: a filter tests the one object it is\nabout.",
+        "additionalProperties": false
+      },
+      "FirstSenderConfigInput": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FirstSenderGenericConfig"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "generic": "#/components/schemas/FirstSenderGenericConfig"
+          }
+        },
+        "description": "A sender whose Connection is the one being created with it."
+      },
+      "FirstSenderGenericConfig": {
+        "type": "object",
+        "required": ["kind", "providerId", "channel", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["generic"]
+          },
+          "providerId": {
+            "type": "string",
+            "description": "The Provider's id, as the provider catalog names it."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/IntegrationChannel",
+            "description": "The Channel the sender sends on."
+          },
+          "values": {
+            "$ref": "#/components/schemas/SenderValues",
+            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`."
+          }
+        },
+        "description": "The template for omitting properties.",
+        "additionalProperties": false
+      },
+      "FirstSenderInput": {
+        "type": "object",
+        "required": ["name", "config"],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name",
+            "description": "Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox"
+          },
+          "maxPerSecond": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerSecond"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per second (1 to 10 000); omit or null for no limit"
+          },
+          "maxPerDay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaxPerDay"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit"
+          },
+          "config": {
+            "$ref": "#/components/schemas/FirstSenderConfigInput"
+          }
+        },
+        "description": "The first sender of a new account: a sender whose Connection is the account the request creates.",
         "additionalProperties": false
       },
       "FontFamily": {
@@ -42598,6 +42711,24 @@
         },
         "description": "A Step that removes a Tag, as a request writes it",
         "additionalProperties": false
+      },
+      "ReservedActionPrefix": {
+        "type": "string",
+        "enum": [
+          "email.",
+          "marketing.",
+          "contact.",
+          "automation.",
+          "telegram.",
+          "sms.",
+          "message.",
+          "onsite_form.",
+          "audit.",
+          "needs_attention.",
+          "suppression.",
+          "instance_activity."
+        ],
+        "description": "The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer's action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`."
       },
       "RevenuePerRecipient": {
         "type": "object",

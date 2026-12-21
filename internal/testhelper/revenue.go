@@ -1,7 +1,6 @@
 package testhelper
 
 import (
-	"context"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -11,14 +10,9 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -100,7 +94,7 @@ func (env *TestEnv) ShopEmailEvents(t *testing.T, workspaceID int64, emails []st
 	shop := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeEventsWrite))
 	require.NoError(t, RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: events}))
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
-	env.RunQueuedSteps(t, env.unfencedSteps())
+	env.RunQueuedSteps(t, env.Steps())
 }
 
 // ShopEvent sends an Event of the person at phone to the Workspace through /api, as a shop does, and
@@ -109,17 +103,7 @@ func (env *TestEnv) ShopEvent(t *testing.T, workspaceID int64, phone, action str
 	t.Helper()
 	env.shopEvent(t, workspaceID, phone, action, nil)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
-	env.RunQueuedSteps(t, env.unfencedSteps())
-}
-
-// unfencedSteps is the step execution on the env's clock without the run fence: the fence takes the
-// run's row on a transaction of its own, which waits on the test's transaction for ever.
-func (env *TestEnv) unfencedSteps() *automations.StepExecution {
-	unfenced := func(ctx context.Context, _ *ent.Scoped, _ int64, effect func(context.Context) error) error {
-		return effect(ctx)
-	}
-	return automations.NewStepExecution(env.Bus, Module[*outboundmessages.Module](env), Module[*contacts.Module](env), Module[*notifies.Module](env), nil,
-		unfenced, env.Cipher, nil, Module[app.Clock](env))
+	env.RunQueuedSteps(t, env.Steps())
 }
 
 // shopEvent sends an Event of the person at phone to the Workspace through /api, with its properties

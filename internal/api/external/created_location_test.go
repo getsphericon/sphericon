@@ -94,10 +94,8 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		},
 		"POST /integrations": func(t *testing.T) created {
 			t.Helper()
-			token := env.Telegram.AddBot(7000000077, "located_bot")
-			id := externalTelegramAccount(t, c, token)
 			res, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-				Name: "Located", Config: externalTelegramConfig(id, "acme_loc_bot"),
+				Name: "Located", Config: smtpInput(smtpAccount(t, c, "smtp")),
 			}, externalapi.IntegrationsCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
@@ -227,6 +225,7 @@ func createLocatedConnection(t *testing.T, c *externalapi.Client) created {
 		Name:          "Located",
 		ProviderId:    "vonage",
 		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Sender:        firstSenderOf("vonage", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": "Acme"}),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
 	return created{res.Location, res.Response.ID}

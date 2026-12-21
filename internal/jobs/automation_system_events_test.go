@@ -44,7 +44,7 @@ func TestAnEnrollmentRecordsItsBeginningAndItsCompletion(t *testing.T) {
 	enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
 	began := enrollmentEvents(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
 
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
 	ended := enrollmentEvents(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
 
 	assert.Equal(t, map[string]int{systemevent.AutomationEnrolled: 1}, began)

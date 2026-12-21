@@ -32,7 +32,7 @@ const (
 // published is refused as not found.
 func TestTheAutomationReportComparesASplitsPathsOnTheGoalRate(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.Committed()) // the Steps send through the run fence, which holds a connection beside the send's own
 	clock.Set(env.FixturesNow())
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 	// test writes: the shop's integration authoring and publishing the Split and its goal is the Automation whose report is read
