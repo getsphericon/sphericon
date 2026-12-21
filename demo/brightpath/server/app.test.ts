@@ -96,17 +96,26 @@ test('the external SDK keeps conditional requests and refusal headers', async ()
 
   const result = await contactsUpdate('42', { firstName: 'Maya' }, { 'If-Match': '"5"' })
 
-  expect(fetcher).toHaveBeenCalledOnce()
-  const call = fetcher.mock.calls[0]
-  if (!call) {
-    throw new Error('Expected an external API request')
-  }
-  const request = new Request(...call)
-  expect(request.url).toBe('https://api.test/contacts/42')
-  expect(request.method).toBe('PATCH')
-  expect(request.headers.get('Authorization')).toBe('Bearer demo-token')
-  expect(request.headers.get('If-Match')).toBe('"5"')
-  expect(request.headers.get('Sphericon-Version')).toBe(version)
+  expect(
+    fetcher.mock.calls.map((call) => {
+      const request = new Request(...call)
+      return {
+        url: request.url,
+        method: request.method,
+        authorization: request.headers.get('Authorization'),
+        ifMatch: request.headers.get('If-Match'),
+        version: request.headers.get('Sphericon-Version'),
+      }
+    }),
+  ).toEqual([
+    {
+      url: 'https://api.test/contacts/42',
+      method: 'PATCH',
+      authorization: 'Bearer demo-token',
+      ifMatch: '"5"',
+      version,
+    },
+  ])
   expect(result.status).toBe(429)
   expect(result.data).toEqual(refusal)
   expect(result.headers.get('Retry-After')).toBe('30')
