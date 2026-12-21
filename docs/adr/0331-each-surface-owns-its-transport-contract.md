@@ -43,3 +43,9 @@ exceptions as each area moves. The final check allows none. Test each surface's 
 independently. A test can establish that two callers encounter the same business rule without
 requiring byte-for-byte equivalent answers. This trades some duplicate declarations for the
 ability to change one client without regenerating an unrelated contract.
+
+`mise run check:surface-boundaries` runs as part of `check:arch`. It checks resolved TypeSpec
+references and the Go imports and symbols used by driver and mapping packages. The baseline at
+`typespec/lib/surface-boundaries.baseline.txt` records existing dependencies by source and target.
+When a change removes one, delete the reported retired entry in the same change. The check reports
+new and retired entries independently, so removing one dependency cannot make room for another.

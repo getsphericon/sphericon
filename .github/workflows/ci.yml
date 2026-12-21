@@ -344,9 +344,8 @@ jobs:
             echo "cached=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # scip-typescript type-checks the frontend against its dependencies.
+      # The surface boundary check compiles TypeSpec even when the SCIP indexes are cached.
       - name: Install dependencies
-        if: steps.indexes.outputs.cached != 'true'
         run: pnpm install --frozen-lockfile
 
       - name: Cache Go

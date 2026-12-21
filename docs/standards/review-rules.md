@@ -41,7 +41,8 @@ or `AGENTS.md`.
 
 5. **Business logic is a layer of its own.** The drivers (handlers of every surface, MCP, jobs,
    event subscribers and the commands of the command line) only receive input, call one operation
-   of a domain module or a use case and return the result; they hold no logic (ADR 0111). A table's owner writes its rows (ADR 0102).
+   of a domain module or a use case and return the result; they hold no logic (ADR 0111). Each surface
+   owns its transport contract and mappings (ADR 0331). A table's owner writes its rows (ADR 0102).
    Direct reads follow the order of the owner's context (ADR 0194). A domain module may join tables
    in its own context and below it. Infrastructure reads its own tables. Every tier may read the
    Workspace's tenant-root row. Use cases may read across contexts, and the core reaches Edition
