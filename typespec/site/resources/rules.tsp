@@ -310,12 +310,12 @@ interface SiteRules
     | SiteErrorResponse;
 
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
-  @route("/workspaces/{workspaceId}/rules/{ruleId}/firing-previews")
+  @action("firing-previews")
+  @autoRoute
   @post
   @requiresPermissions(#[])
   previewFiring(
-    @path workspaceId: EntityId,
-    @path ruleId: EntityId,
+    ...ResourceParameters<SiteRuleResource>,
     @body body: DryRunRuleInput,
   ): RuleDryRunResource | SiteErrorResponse;
 
@@ -328,15 +328,15 @@ interface SiteRules
     | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/rules/{ruleId}/firings")
 @tag("Site Rules")
 namespace SiteRuleFirings {
   /** List a Rule's Firings, newest first */
   @get
   @requiresPermissions(#[])
+  @action("firings")
+  @autoRoute
   op list(
-    @path workspaceId: EntityId,
-    @path ruleId: EntityId,
+    ...ResourceParameters<SiteRuleResource>,
     ...PageQuery,
 
     /** Only Firings triggered by this Event action. */

@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -577,7 +579,6 @@ model DownloadLink {
   expiresAt: Timestamp;
 }
 
-@route("/workspaces/{workspaceId}/contact-imports")
 @tag("Site Contact Imports")
 namespace SiteContactImports {
   /**
@@ -588,15 +589,17 @@ namespace SiteContactImports {
    */
   @post
   @requiresPermissions(#[Permission.contactsImport])
+  @action("contact-imports")
+  @autoRoute
   op upload(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @header contentType: "text/csv",
     @body body: bytes,
   ): SiteContactImport | SiteErrorResponse;
 
   /** Read an import: its progress state, its mapping and how far its run is */
   @get
-  @route("/{importId}")
+  @route("/workspaces/{workspaceId}/contact-imports/{importId}")
   @requiresPermissions(#[Permission.contactsImport])
   op get(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
@@ -609,7 +612,7 @@ namespace SiteContactImports {
    * refusal column recording a Suppression needs `suppressions:manage` (403).
    */
   @put
-  @route("/{importId}/mapping")
+  @route("/workspaces/{workspaceId}/contact-imports/{importId}/mapping")
   @requiresPermissions(#[Permission.contactsImport])
   op saveMapping(
     @path workspaceId: EntityId,
@@ -619,7 +622,7 @@ namespace SiteContactImports {
 
   /** Preview the saved mapping over the file, writing nothing */
   @get
-  @route("/{importId}/preview")
+  @route("/workspaces/{workspaceId}/contact-imports/{importId}/preview")
   @requiresPermissions(#[Permission.contactsImport])
   op preview(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImportPreview
@@ -636,7 +639,7 @@ namespace SiteContactImports {
    * its last batch after a restart, and ends `failed` when its job's tries are spent.
    */
   @post
-  @route("/{importId}/run")
+  @route("/workspaces/{workspaceId}/contact-imports/{importId}/run")
   @requiresPermissions(#[Permission.contactsImport])
   op run(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
@@ -648,7 +651,7 @@ namespace SiteContactImports {
    * asked to stop already, is refused (409).
    */
   @post
-  @route("/{importId}/cancel")
+  @route("/workspaces/{workspaceId}/contact-imports/{importId}/cancel")
   @requiresPermissions(#[Permission.contactsImport])
   op cancel(@path workspaceId: EntityId, @path importId: EntityId):
     | SiteContactImport
@@ -656,7 +659,7 @@ namespace SiteContactImports {
 
   /** A link to the refused rows' report, good once, for this session, for a minute */
   @post
-  @route("/{importId}/report-links")
+  @route("/workspaces/{workspaceId}/contact-imports/{importId}/report-links")
   @requiresPermissions(#[Permission.contactsImport])
   op reportLink(@path workspaceId: EntityId, @path importId: EntityId):
     | DownloadLink
@@ -668,7 +671,7 @@ namespace SiteContactImports {
    * once, in the session that asked for it, within a minute (400 otherwise).
    */
   @get
-  @route("/{importId}/report/{token}")
+  @route("/workspaces/{workspaceId}/contact-imports/{importId}/report/{token}")
   @requiresPermissions(#[Permission.contactsImport])
   op report(
     @path workspaceId: EntityId,

@@ -1,6 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -663,12 +664,13 @@ model SiteSecondFactorRequirementResource {
 @takesTheRead(SiteSecondFactorRequirementResource)
 model SiteRequireSecondFactorInput {}
 
-@route("/workspaces")
 @tag("Site Workspaces")
 namespace SiteWorkspaces {
   /** List workspaces owned by the authenticated user */
   @get
-  op list():
+  @listsResource(SiteWorkspaceResource)
+  @autoRoute
+  op list(...ResourceCollectionParameters<SiteWorkspaceResource>):
     | {
         @statusCode statusCode: 200;
         @body body: SiteWorkspaceResource[];
@@ -679,7 +681,12 @@ namespace SiteWorkspaces {
    * and need not be unique. An Unverified User is refused with 403 and code
    * `email_verification_required`. The creation is recorded as an Audit entry. */
   @post
-  op create(@body body: SiteCreateWorkspaceInput):
+  @createsResource(SiteWorkspaceResource)
+  @autoRoute
+  op create(
+    ...ResourceCollectionParameters<SiteWorkspaceResource>,
+    @body body: SiteCreateWorkspaceInput,
+  ):
     | {
         @statusCode statusCode: 201;
         @body body: SiteWorkspaceResource;
@@ -690,9 +697,9 @@ namespace SiteWorkspaces {
    * its paths and leaves every Member's list; an Owner restores it within 30 days. The name an
    * Owner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry. */
   @delete
-  @route("/{workspaceId}")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceDelete])
-  op delete(@path workspaceId: EntityId):
+  op delete(...ResourceParameters<SiteWorkspaceResource>):
     | SiteDeletedWorkspaceResource
     | SiteErrorResponse;
 
@@ -701,18 +708,19 @@ namespace SiteWorkspaces {
    * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
    * entry with the caller as actor. */
   @delete
-  @route("/{workspaceId}/membership")
+  @action("membership")
+  @autoRoute
   @requiresPermissions(#[])
-  op deleteMembership(@path workspaceId: EntityId):
+  op deleteMembership(...ResourceParameters<SiteWorkspaceResource>):
     | NoContentResponse
     | SiteErrorResponse;
 
   /** Read one Workspace the caller is a member of, as the list shows it: what its settings pages
    * edit, with its revision (ADR 0119). */
   @get
-  @route("/{workspaceId}")
+  @autoRoute
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId):
+  op get(...ResourceParameters<SiteWorkspaceResource>):
     | SiteWorkspaceResource
     | SiteErrorResponse;
 
@@ -722,18 +730,20 @@ namespace SiteWorkspaces {
    * refused with 400. A change of the zone is recorded as an Audit entry and applies to all
    * history at once. */
   @put
-  @route("/{workspaceId}")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op update(@path workspaceId: EntityId, @body body: SiteUpdateWorkspaceInput):
-    | SiteWorkspaceUpdateResult
-    | SiteErrorResponse;
+  op update(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteUpdateWorkspaceInput,
+  ): SiteWorkspaceUpdateResult | SiteErrorResponse;
 
   /** Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
    * confirmation email. */
   @get
-  @route("/{workspaceId}/confirmed-opt-in")
+  @action("confirmed-opt-in")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op getConfirmedOptIn(@path workspaceId: EntityId):
+  op getConfirmedOptIn(...ResourceParameters<SiteWorkspaceResource>):
     | SiteConfirmedOptInResource
     | SiteErrorResponse;
 
@@ -748,10 +758,11 @@ namespace SiteWorkspaces {
    * Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit
    * entry carrying the number of Confirmations it recorded. */
   @put
-  @route("/{workspaceId}/confirmed-opt-in")
+  @action("confirmed-opt-in")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
   op setConfirmedOptIn(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteSetConfirmedOptInInput,
   ): SiteConfirmedOptInResource | SiteErrorResponse;
 
@@ -763,55 +774,61 @@ namespace SiteWorkspaces {
    * first record and answers it. The first statement is recorded as an Audit entry. It records no
    * Confirmation and changes no Contact. */
   @post
-  @route("/{workspaceId}/consent-statements")
+  @action("consent-statements")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op stateConsent(@path workspaceId: EntityId):
+  op stateConsent(...ResourceParameters<SiteWorkspaceResource>):
     | SiteConsentStatement
     | SiteErrorResponse;
 
   /** Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
    * tracking consent recorded is tracked. Open to every member. */
   @get
-  @route("/{workspaceId}/engagement-tracking-default")
+  @action("engagement-tracking-default")
+  @autoRoute
   @requiresPermissions(#[])
-  op getEngagementTrackingDefault(@path workspaceId: EntityId):
-    | SiteEngagementTrackingDefaultResource
-    | SiteErrorResponse;
+  op getEngagementTrackingDefault(
+    ...ResourceParameters<SiteWorkspaceResource>,
+  ): SiteEngagementTrackingDefaultResource | SiteErrorResponse;
 
   /** Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
    * Engagement tracking consent recorded is tracked. Only a person changes it, here: neither `/api`
    * nor MCP does. It decides every message rendered from then on and every open or click recorded
    * from then on. Setting the value it has changes nothing. A change is recorded as an Audit entry. */
   @put
-  @route("/{workspaceId}/engagement-tracking-default")
+  @action("engagement-tracking-default")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
   op setEngagementTrackingDefault(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteSetEngagementTrackingDefaultInput,
   ): SiteEngagementTrackingDefaultResource | SiteErrorResponse;
 
   /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
   @get
-  @route("/{workspaceId}/tracker-consent")
+  @action("tracker-consent")
+  @autoRoute
   @requiresPermissions(#[])
-  op getTrackerConsent(@path workspaceId: EntityId):
+  op getTrackerConsent(...ResourceParameters<SiteWorkspaceResource>):
     | SiteTrackerConsentResource
     | SiteErrorResponse;
 
   /** Set whether the browser tracker requires consent (Owner and Admin, ADR 0296). */
   @put
-  @route("/{workspaceId}/tracker-consent")
+  @action("tracker-consent")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
   op setTrackerConsent(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteSetTrackerConsentInput,
   ): SiteTrackerConsentResource | SiteErrorResponse;
 
   /** Read the Link identity token settings (ADR 0160). Open to every member. */
   @get
-  @route("/{workspaceId}/link-identity")
+  @action("link-identity")
+  @autoRoute
   @requiresPermissions(#[])
-  op getLinkIdentity(@path workspaceId: EntityId):
+  op getLinkIdentity(...ResourceParameters<SiteWorkspaceResource>):
     | SiteLinkIdentityResource
     | SiteErrorResponse;
 
@@ -819,19 +836,21 @@ namespace SiteWorkspaces {
    * hostnames of the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP
    * does. Turning it on with no host is refused with 400. A change is recorded as an Audit entry. */
   @put
-  @route("/{workspaceId}/link-identity")
+  @action("link-identity")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
   op setLinkIdentity(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteSetLinkIdentityInput,
   ): SiteLinkIdentityResource | SiteErrorResponse;
 
   /** Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
    * email locked it. Open to every member. */
   @get
-  @route("/{workspaceId}/second-factor-requirement")
+  @action("second-factor-requirement")
+  @autoRoute
   @requiresPermissions(#[])
-  op getSecondFactorRequirement(@path workspaceId: EntityId):
+  op getSecondFactorRequirement(...ResourceParameters<SiteWorkspaceResource>):
     | SiteSecondFactorRequirementResource
     | SiteErrorResponse;
 
@@ -839,10 +858,11 @@ namespace SiteWorkspaces {
    * Membership must then have a Second factor. Switching it on while it is already on keeps
    * the original start, so no one's grace restarts. A change is recorded as an Audit entry. */
   @put
-  @route("/{workspaceId}/second-factor-requirement")
+  @action("second-factor-requirement")
+  @autoRoute
   @requiresPermissions(#[Permission.secondFactorManage])
   op requireSecondFactor(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteRequireSecondFactorInput,
   ): SiteSecondFactorRequirementResource | SiteErrorResponse;
 
@@ -851,28 +871,31 @@ namespace SiteWorkspaces {
    * without a Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email
    * locked the requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry. */
   @delete
-  @route("/{workspaceId}/second-factor-requirement")
+  @action("second-factor-requirement")
+  @autoRoute
   @allowedWhileWithheld
   @requiresPermissions(#[Permission.secondFactorManage])
-  op liftSecondFactorRequirement(@path workspaceId: EntityId):
+  op liftSecondFactorRequirement(...ResourceParameters<SiteWorkspaceResource>):
     | SiteSecondFactorRequirementResource
     | SiteErrorResponse;
 
   /** Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
    * the installation has no Account link configured. */
   @post
-  @route("/{workspaceId}/account-link-tokens")
+  @action("account-link-tokens")
+  @autoRoute
   @requiresPermissions(#[Permission.accountLinkOpen])
-  op mintAccountLinkToken(@path workspaceId: EntityId):
+  op mintAccountLinkToken(...ResourceParameters<SiteWorkspaceResource>):
     | SiteAccountLinkResource
     | SiteErrorResponse;
 
   /** Read the Workspace's revenue settings: the Reporting currency (null until set) and the
    * Attribution window. Open to every member. */
   @get
-  @route("/{workspaceId}/revenue-settings")
+  @action("revenue-settings")
+  @autoRoute
   @requiresPermissions(#[])
-  op getRevenueSettings(@path workspaceId: EntityId):
+  op getRevenueSettings(...ResourceParameters<SiteWorkspaceResource>):
     | SiteRevenueSettingsResource
     | SiteErrorResponse;
 
@@ -880,19 +903,21 @@ namespace SiteWorkspaces {
    * `revenue:configure`, ADR 0061). 400 for a currency code that is not in ISO 4217 or a window
    * outside its bounds. Every change is recorded as an Audit entry naming who changed what. */
   @put
-  @route("/{workspaceId}/revenue-settings")
+  @action("revenue-settings")
+  @autoRoute
   @requiresPermissions(#[Permission.revenueConfigure])
   op updateRevenueSettings(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteUpdateRevenueSettingsInput,
   ): SiteRevenueSettingsResource | SiteErrorResponse;
 
   /** Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
    * period began. Open to every member. */
   @get
-  @route("/{workspaceId}/control-group")
+  @action("control-group")
+  @autoRoute
   @requiresPermissions(#[])
-  op getControlGroup(@path workspaceId: EntityId):
+  op getControlGroup(...ResourceParameters<SiteWorkspaceResource>):
     | SiteControlGroupResource
     | SiteErrorResponse;
 
@@ -903,10 +928,11 @@ namespace SiteWorkspaces {
    * 409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit
    * entry; one that changes nothing records none. */
   @put
-  @route("/{workspaceId}/control-group")
+  @action("control-group")
+  @autoRoute
   @requiresPermissions(#[Permission.revenueConfigure])
   op updateControlGroup(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteUpdateControlGroupInput,
   ): SiteControlGroupResource | SiteErrorResponse;
 
@@ -914,7 +940,8 @@ namespace SiteWorkspaces {
    * the rest, their revenue per Contact, the share of them that ordered and their Orders per
    * Contact, with each difference and its 95% confidence interval. Open to every member. */
   @get
-  @route("/{workspaceId}/control-group/report")
+  // The report is a computed noun under the Control group singleton, which has no resource model with a `@key` for `@autoRoute`.
+  @route("/workspaces/{workspaceId}/control-group/report")
   @requiresPermissions(#[])
   op getControlGroupReport(@path workspaceId: EntityId):
     | ControlGroupReport
@@ -923,9 +950,10 @@ namespace SiteWorkspaces {
   /** Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
    * windows. Open to every member. */
   @get
-  @route("/{workspaceId}/sending-rules")
+  @action("sending-rules")
+  @autoRoute
   @requiresPermissions(#[])
-  op getSendingRules(@path workspaceId: EntityId):
+  op getSendingRules(...ResourceParameters<SiteWorkspaceResource>):
     | SiteSendingRulesResource
     | SiteErrorResponse;
 
@@ -936,10 +964,11 @@ namespace SiteWorkspaces {
    * period or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
    * nothing records none. */
   @put
-  @route("/{workspaceId}/sending-rules")
+  @action("sending-rules")
+  @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
   op replaceSendingRules(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteReplaceSendingRulesInput,
   ): SiteSendingRulesResource | SiteErrorResponse;
 }

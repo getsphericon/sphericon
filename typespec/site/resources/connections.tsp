@@ -546,10 +546,11 @@ model SiteStoreActivity {
 @tag("Site Data sources")
 namespace SiteDataSources {
   /** Read the summaries of configured services in the Workspace. */
-  @route("/workspaces/{workspaceId}/data-sources")
+  @action("data-sources")
+  @autoRoute
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId):
+  op list(...ResourceParameters<SiteWorkspaceResource>):
     | {
         @statusCode statusCode: 200;
         @body body: SiteDataSourceSummary[];

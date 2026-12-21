@@ -286,7 +286,6 @@ model SitePrivacyLookupInput {
   address: string;
 }
 
-@route("/workspaces/{workspaceId}/privacy-lookups")
 @tag("Site Contacts")
 namespace SitePrivacyLookups {
   /**
@@ -297,12 +296,14 @@ namespace SitePrivacyLookups {
    */
   @post
   @requiresPermissions(#[Permission.contactsErase])
-  op create(@path workspaceId: EntityId, @body body: SitePrivacyLookupInput):
-    | SiteContactHoldings
-    | SiteErrorResponse;
+  @action("privacy-lookups")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SitePrivacyLookupInput,
+  ): SiteContactHoldings | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/privacy-erasures")
 @tag("Site Contacts")
 namespace SitePrivacyErasures {
   /**
@@ -314,12 +315,14 @@ namespace SitePrivacyErasures {
    */
   @post
   @requiresPermissions(#[Permission.contactsErase])
-  op create(@path workspaceId: EntityId, @body body: SitePrivacyRequestInput):
-    | NoContentResponse
-    | SiteErrorResponse;
+  @action("privacy-erasures")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SitePrivacyRequestInput,
+  ): NoContentResponse | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/privacy-data-exports")
 @tag("Site Contacts")
 namespace SitePrivacyDataExports {
   /**
@@ -328,12 +331,14 @@ namespace SitePrivacyDataExports {
    */
   @post
   @requiresPermissions(#[Permission.contactsExport])
-  op create(@path workspaceId: EntityId, @body body: SitePrivacyRequestInput):
-    | ContactExportDownload
-    | SiteErrorResponse;
+  @action("privacy-data-exports")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SitePrivacyRequestInput,
+  ): ContactExportDownload | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/contacts/{contactId}/data-exports")
 @tag("Site Contacts")
 namespace SiteContactDataExports {
   /**
@@ -341,10 +346,9 @@ namespace SiteContactDataExports {
    */
   @post
   @requiresPermissions(#[Permission.contactsExport])
-  op create(
-    @path workspaceId: EntityId,
-
-    /** The id of the contact */
-    @path contactId: EntityId,
-  ): ContactExportDownload | SiteErrorResponse;
+  @action("data-exports")
+  @autoRoute
+  op create(...ResourceParameters<SiteContactResource>):
+    | ContactExportDownload
+    | SiteErrorResponse;
 }

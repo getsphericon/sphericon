@@ -307,7 +307,6 @@ model ContactExportAttachment {
   ...ApiResponseHeaders;
 }
 
-@route("/contacts/{contactId}/data-exports")
 @tag("Contacts")
 namespace ContactDataExports {
   /**
@@ -320,10 +319,11 @@ namespace ContactDataExports {
   @post
   @requiresScopes(#[ApiTokenScope.contactsExport])
   @effect(Effect.read)
-  op create(
-    /** The id of the contact */
-    @path contactId: EntityId,
-  ): ContactExportAttachment | ApiProblem;
+  @action("data-exports")
+  @autoRoute
+  op create(...ResourceParameters<ContactResource>):
+    | ContactExportAttachment
+    | ApiProblem;
 }
 
 @route("/privacy-data-exports")

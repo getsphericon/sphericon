@@ -106,34 +106,30 @@ interface Rules
 @example(#{ items: #[ruleFiringExample], nextCursor: null })
 model RuleFiringList is CursorPage<RuleFiringResource>;
 
-@route("/rules/{ruleId}/firing-previews")
 @tag("Rules")
 namespace FiringPreviews {
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope. */
   @post
   @requiresScopes(#[ApiTokenScope.automationsRead])
   @effect(Effect.read)
-  op create(
-    /** The id of the Rule to dry-run */
-    @path ruleId: EntityId,
-
-    @body body: DryRunRuleInput,
-  ): RateLimited<RuleDryRunResource> | ApiProblem;
+  @action("firing-previews")
+  @autoRoute
+  op create(...ResourceParameters<RuleResource>, @body body: DryRunRuleInput):
+    | RateLimited<RuleDryRunResource>
+    | ApiProblem;
 }
 
-@route("/rules/{ruleId}/firings")
 @tag("Rules")
 namespace RuleFirings {
   /** List a Rule's Firings, newest first. Needs the automations:read scope. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.automationsRead])
-  op list(
-    /** The id of the Rule whose Firings are listed */
-    @path ruleId: EntityId,
-
-    ...CursorQuery,
-  ): RateLimited<RuleFiringList> | ApiProblem;
+  @action("firings")
+  @autoRoute
+  op list(...ResourceParameters<RuleResource>, ...CursorQuery):
+    | RateLimited<RuleFiringList>
+    | ApiProblem;
 }
 
 /** A Rule as the API shows it */

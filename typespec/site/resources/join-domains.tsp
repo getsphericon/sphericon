@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -31,13 +33,14 @@ model SiteAddJoinDomainInput {
   domain: string;
 }
 
-@route("/workspaces/{workspaceId}/join-domains")
 @tag("Site Join Domains")
 namespace SiteJoinDomains {
   /** List the Workspace's Join domains (owner and admin only), pending and verified. */
   @get
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op list(@path workspaceId: EntityId):
+  @action("join-domains")
+  @autoRoute
+  op list(...ResourceParameters<SiteWorkspaceResource>):
     | SiteJoinDomainResource[]
     | SiteErrorResponse;
 
@@ -46,7 +49,12 @@ namespace SiteJoinDomains {
    * hostname is 400, a domain the Workspace already has is 409. */
   @post
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op add(@path workspaceId: EntityId, @body body: SiteAddJoinDomainInput):
+  @action("join-domains")
+  @autoRoute
+  op add(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteAddJoinDomainInput,
+  ):
     | {
         @statusCode statusCode: 201;
         @body body: SiteJoinDomainResource;
@@ -58,7 +66,7 @@ namespace SiteJoinDomains {
    * its record is still published, otherwise the domain moves here. 400 when the record is
    * not found, 409 when a concurrent check changed the domain first. */
   @post
-  @route("/{joinDomainId}/verify")
+  @route("/workspaces/{workspaceId}/join-domains/{joinDomainId}/verify")
   @requiresPermissions(#[Permission.joinDomainsManage])
   op verify(@path workspaceId: EntityId, @path joinDomainId: EntityId):
     | SiteJoinDomainResource
@@ -66,7 +74,7 @@ namespace SiteJoinDomains {
 
   /** Remove a Join domain (owner and admin only): only the claim goes, no Membership is touched. */
   @delete
-  @route("/{joinDomainId}")
+  @route("/workspaces/{workspaceId}/join-domains/{joinDomainId}")
   @requiresPermissions(#[Permission.joinDomainsManage])
   op remove(@path workspaceId: EntityId, @path joinDomainId: EntityId):
     | NoContentResponse
@@ -98,13 +106,14 @@ model SiteSetDomainJoinInput {
   notifyMe: boolean;
 }
 
-@route("/workspaces/{workspaceId}/domain-join")
 @tag("Site Join Domains")
 namespace SiteDomainJoin {
   /** Read the domain join switch (owner and admin only). */
   @get
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op get(@path workspaceId: EntityId):
+  @action("domain-join")
+  @autoRoute
+  op get(...ResourceParameters<SiteWorkspaceResource>):
     | SiteDomainJoinResource
     | SiteErrorResponse;
 
@@ -112,7 +121,10 @@ namespace SiteDomainJoin {
    * a User: only an address proven afterwards joins. Recorded as an Audit entry. */
   @put
   @requiresPermissions(#[Permission.joinDomainsManage])
-  op set(@path workspaceId: EntityId, @body body: SiteSetDomainJoinInput):
-    | SiteDomainJoinResource
-    | SiteErrorResponse;
+  @action("domain-join")
+  @autoRoute
+  op set(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteSetDomainJoinInput,
+  ): SiteDomainJoinResource | SiteErrorResponse;
 }

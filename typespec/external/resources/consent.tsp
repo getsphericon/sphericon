@@ -1,6 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -328,7 +329,6 @@ namespace Confirmations {
   ): RateLimited<ConfirmationResource> | ApiProblem;
 }
 
-@route("/contacts/{contactId}/confirmation-requests")
 @tag("Consent")
 namespace ConfirmationRequests {
   /**
@@ -346,12 +346,9 @@ namespace ConfirmationRequests {
   @post
   @requiresScopes(#[ApiTokenScope.confirmationsSend])
   @effect(Effect.send)
-  op create(
-    ...IdempotencyKeyHeader,
-
-    /** The id of the contact to send the confirmation email to */
-    @path contactId: EntityId,
-  ):
+  @action("confirmation-requests")
+  @autoRoute
+  op create(...ResourceParameters<ContactResource>, ...IdempotencyKeyHeader):
     | {
         ...ApiResponseHeaders;
         ...IdempotentReplayHeader;
@@ -361,7 +358,6 @@ namespace ConfirmationRequests {
     | ApiProblem;
 }
 
-@route("/contacts/{contactId}/consent")
 @tag("Consent")
 namespace ContactConsents {
   /**
@@ -379,10 +375,11 @@ namespace ContactConsents {
    */
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op get(
-    /** The id of the contact whose consent is read */
-    @path contactId: EntityId,
-  ): RateLimited<ContactConsent> | ApiProblem;
+  @action("consent")
+  @autoRoute
+  op get(...ResourceParameters<ContactResource>):
+    | RateLimited<ContactConsent>
+    | ApiProblem;
 }
 
 /** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to */

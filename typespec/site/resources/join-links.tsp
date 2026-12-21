@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -24,19 +26,27 @@ model SiteCreateJoinLinkInput {
   notifyMe: boolean;
 }
 
-@route("/workspaces/{workspaceId}/join-link")
 @tag("Site Join Link")
 namespace SiteJoinLink {
   /** Read the Join link (Owner and Admin only). */
   @get
   @requiresPermissions(#[Permission.membersManage])
-  op get(@path workspaceId: EntityId): SiteJoinLinkResource | SiteErrorResponse;
+  @action("join-link")
+  @autoRoute
+  op get(...ResourceParameters<SiteWorkspaceResource>):
+    | SiteJoinLinkResource
+    | SiteErrorResponse;
 
   /** Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
    * `join_link.create`. */
   @post
   @requiresPermissions(#[Permission.membersManage])
-  op create(@path workspaceId: EntityId, @body body: SiteCreateJoinLinkInput):
+  @action("join-link")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteCreateJoinLinkInput,
+  ):
     | {
         @statusCode statusCode: 201;
         @body body: SiteJoinLinkResource;
@@ -47,7 +57,11 @@ namespace SiteJoinLink {
    * `join_link.revoke`. */
   @delete
   @requiresPermissions(#[Permission.membersManage])
-  op revoke(@path workspaceId: EntityId): NoContentResponse | SiteErrorResponse;
+  @action("join-link")
+  @autoRoute
+  op revoke(...ResourceParameters<SiteWorkspaceResource>):
+    | NoContentResponse
+    | SiteErrorResponse;
 }
 
 /** What a Join link reveals before it is followed, for rendering the join page */

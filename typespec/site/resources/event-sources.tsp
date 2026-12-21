@@ -147,9 +147,10 @@ namespace SiteEventSources {
   // created under its platform, the one parent an input does not yet have an id under (ADR 0330).
   /** List the Workspace's Event source inputs and safe Key metadata. */
   @get
-  @route("/workspaces/{workspaceId}/event-sources")
+  @action("event-sources")
+  @autoRoute
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId):
+  op list(...ResourceParameters<SiteWorkspaceResource>):
     | SiteEventSourceResource[]
     | SiteErrorResponse;
 

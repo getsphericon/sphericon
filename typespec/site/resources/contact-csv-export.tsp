@@ -3,6 +3,8 @@
 // streams.
 
 using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -58,7 +60,6 @@ model SiteContactCsvExportFile {
   @body body: bytes;
 }
 
-@route("/workspaces/{workspaceId}/csv-exports")
 @tag("Site Contacts")
 namespace SiteContactCsvExports {
   /**
@@ -70,8 +71,10 @@ namespace SiteContactCsvExports {
    */
   @post
   @requiresPermissions(#[Permission.contactsExport])
+  @action("csv-exports")
+  @autoRoute
   op create(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     ...SiteContactsListFilter,
     @body body: SiteContactCsvExportInput,
   ):
@@ -87,7 +90,7 @@ namespace SiteContactCsvExports {
    * Audit log as it starts. Owners and admins only.
    */
   @get
-  @route("/{token}")
+  @route("/workspaces/{workspaceId}/csv-exports/{token}")
   @requiresPermissions(#[Permission.contactsExport])
   op download(
     @path workspaceId: EntityId,

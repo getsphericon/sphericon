@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -10,20 +12,21 @@ model SiteIdentitySecretResource {
   secret?: string;
 }
 
-@route("/workspaces/{workspaceId}/identity-secret")
 @tag("Site Identity Secret")
 namespace SiteIdentitySecret {
   /** The workspace's identity secret. Owners and admins only */
   @get
   @requiresPermissions(#[Permission.tokensManage])
-  op get(@path workspaceId: EntityId):
+  @action("identity-secret")
+  @autoRoute
+  op get(...ResourceParameters<SiteWorkspaceResource>):
     | SiteIdentitySecretResource
     | SiteErrorResponse;
 
   /** Generate the identity secret, or replace it: the one before stops verifying at once, and the
    * new one is in the response. Owners and admins only */
   @post
-  @route("/regenerate")
+  @route("/workspaces/{workspaceId}/identity-secret/regenerate")
   @requiresPermissions(#[Permission.tokensManage])
   op regenerate(@path workspaceId: EntityId):
     | SiteIdentitySecretResource

@@ -237,25 +237,26 @@ interface SiteAutomations
    * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
    * asks it of the version being edited
    */
-  @route("/workspaces/{workspaceId}/unknown-path-checks")
+  @action("unknown-path-checks")
+  @autoRoute
   @post
   @requiresPermissions(#[])
   checkUnknownPath(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: BranchUnknownPathInput,
   ): BranchUnknownPathResult | SiteErrorResponse;
 
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
-  @route("/workspaces/{workspaceId}/http-step-previews")
+  @action("http-step-previews")
+  @autoRoute
   @post
   @requiresPermissions(#[])
   previewHttpStep(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: DryRunHttpStepInput,
   ): DryRunHttpStepResult | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/automations/{automationId}/report")
 @tag("Site Automations")
 namespace SiteAutomationReports {
   /**
@@ -267,9 +268,10 @@ namespace SiteAutomationReports {
    */
   @get
   @requiresPermissions(#[])
+  @action("report")
+  @autoRoute
   op get(
-    @path workspaceId: EntityId,
-    @path automationId: EntityId,
+    ...ResourceParameters<SiteAutomationResource>,
 
     /** The period the results are read over (defaults to 30d) */
     @query
@@ -300,15 +302,15 @@ namespace SiteAutomationReports {
   "Update an automation: its name, and its definition written to the draft. 409 when the automation is archived."
 );
 
-@route("/workspaces/{workspaceId}/automations/{automationId}/path-preview")
 @tag("Site Automations")
 namespace SiteAutomationPathPreviews {
   /** Preview one Contact's path through a draft or live Automation without running it. */
   @post
   @requiresPermissions(#[])
+  @action("path-preview")
+  @autoRoute
   op preview(
-    @path workspaceId: EntityId,
-    @path automationId: EntityId,
+    ...ResourceParameters<SiteAutomationResource>,
     @body input: PathPreviewInput,
   ): PathPreviewResult | SiteErrorResponse;
 }

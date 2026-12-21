@@ -1,18 +1,19 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-@route("/workspaces/{workspaceId}")
 @tag("Site Automations")
 namespace SiteEnrollments {
   /** List an Automation's Enrollments, newest first */
   @get
-  @route("/automations/{automationId}/enrollments")
+  @action("enrollments")
+  @autoRoute
   @requiresPermissions(#[])
   op list(
-    @path workspaceId: EntityId,
-    @path automationId: EntityId,
+    ...ResourceParameters<SiteAutomationResource>,
     ...PageQuery,
 
     /** Only Enrollments in this progress state */
@@ -27,23 +28,23 @@ namespace SiteEnrollments {
 
   /** Get one Enrollment */
   @get
-  @route("/enrollments/{enrollmentId}")
+  @route("/workspaces/{workspaceId}/enrollments/{enrollmentId}")
   @requiresPermissions(#[])
   op get(@path workspaceId: EntityId, @path enrollmentId: EntityId):
     | EnrollmentResource
     | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/automations/{automationId}/skipped-entries")
 @tag("Site Automations")
 namespace SiteSkippedEntries {
   /** List an automation's skipped entries, newest first: the entries its entry checks refused, each
    * with its reason */
   @get
   @requiresPermissions(#[])
+  @action("skipped-entries")
+  @autoRoute
   op list(
-    @path workspaceId: EntityId,
-    @path automationId: EntityId,
+    ...ResourceParameters<SiteAutomationResource>,
     ...PageQuery,
 
     /** Only the skipped entries of this contact */

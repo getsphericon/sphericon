@@ -1,6 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -38,28 +39,24 @@ namespace Tags {
   op list(...CursorQuery): RateLimited<TagList> | ApiProblem;
 
   /** List the tags a contact has */
-  @route("/contacts/{contactId}/tags")
+  @action("tags")
+  @autoRoute
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op listForContact(
-    /** The id of the contact */
-    @path contactId: EntityId,
-
-    ...CursorQuery,
-  ): RateLimited<TagList> | ApiProblem;
+  op listForContact(...ResourceParameters<ContactResource>, ...CursorQuery):
+    | RateLimited<TagList>
+    | ApiProblem;
 
   /** Apply a tag to a contact, creating the tag on first use. Idempotent. */
-  @route("/contacts/{contactId}/tags")
+  @action("tags")
+  @autoRoute
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
   op apply(
+    ...ResourceParameters<ContactResource>,
     ...IdempotencyKeyHeader,
-
-    /** The id of the contact */
-    @path contactId: EntityId,
-
     @body body: ApplyTagInput,
   ): RateLimited<TagResource> | ApiProblem;
 

@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -45,17 +47,20 @@ model SiteSetupProgress {
   completedAt: Timestamp | null;
 }
 
-@route("/workspaces/{workspaceId}/setup-checklist")
 @tag("Site Setup Checklist")
 namespace SiteSetupChecklist {
   /** The Workspace's Setup checklist for the calling Member */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId): SiteSetupProgress | SiteErrorResponse;
+  @action("setup-checklist")
+  @autoRoute
+  op get(...ResourceParameters<SiteWorkspaceResource>):
+    | SiteSetupProgress
+    | SiteErrorResponse;
 
   /** Dismiss the checklist for the calling Member */
   @post
-  @route("dismiss")
+  @route("/workspaces/{workspaceId}/setup-checklist/dismiss")
   @requiresPermissions(#[])
   op dismiss(@path workspaceId: EntityId):
     | NoContentResponse
