@@ -1,4 +1,5 @@
 import type { AnyFormApi } from '@tanstack/react-form'
+import { compact } from 'es-toolkit'
 import { core } from 'zod'
 
 import { getStaffFieldErrors, getSiteError } from '../utils/apiErrors.ts'
@@ -29,7 +30,7 @@ export function placeRefusals(form: AnyFormApi, error: unknown) {
     form: summary,
     unplaced: summary === undefined ? unplaced : (unplaced ?? {}),
     unplacedMessage:
-      unmatched.length === 0 ? undefined : [summary, ...unmatched].filter(Boolean).join('\n'),
+      unmatched.length === 0 ? undefined : compact([summary, ...unmatched]).join('\n'),
   }
 }
 

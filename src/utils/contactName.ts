@@ -1,3 +1,5 @@
+import { compact } from 'es-toolkit'
+
 import type { ContactImportKey, SiteContactResource } from '../generated/site-orval/models.ts'
 import { formatPhone } from './phone.ts'
 
@@ -7,7 +9,7 @@ type Identified = Pick<SiteContactResource, ContactImportKey>
 
 // A Contact's first and last name, or '' when it has neither.
 export function contactFullName(contact: Named): string {
-  return [contact.firstName, contact.lastName].filter(Boolean).join(' ')
+  return compact([contact.firstName, contact.lastName]).join(' ')
 }
 
 // The first identifier a Contact has (email, subject id, phone), the phone in its readable

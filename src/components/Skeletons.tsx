@@ -1,4 +1,5 @@
 import { Skeleton, Stack } from '@mantine/core'
+import { range } from 'es-toolkit'
 
 // The loading state of a whole page: a title bar over a few content blocks.
 export function PageSkeleton() {
@@ -26,7 +27,7 @@ export function BlockSkeleton() {
 export function TableSkeleton() {
   return (
     <Stack gap="xs">
-      {Array.from({ length: 5 }, (_, i) => (
+      {range(5).map((i) => (
         <Skeleton key={i} height={36} />
       ))}
     </Stack>

@@ -1,3 +1,5 @@
+import { compact } from 'es-toolkit'
+
 import { i18n } from '../i18n.ts'
 
 // What a route's `head` is given that the title reads: whether the route ended in not found.
@@ -15,7 +17,7 @@ export function pageHead(
   workspace?: string,
 ) {
   const page = notFound ? i18n.t(($) => $.notFound.title) : title
-  return { meta: [{ title: [page, workspace, 'sphericon'].filter(Boolean).join(' · ') }] }
+  return { meta: [{ title: compact([page, workspace, 'sphericon']).join(' · ') }] }
 }
 
 // pageHead for a page of a Workspace, named from the Workspaces its layout route put in the context.

@@ -1,4 +1,5 @@
 import { Box, Divider, Group, Paper, Stack, Text } from '@mantine/core'
+import { compact } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { Fragment, isValidElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -53,7 +54,7 @@ export function SecurityBlock({
 export function SecurityRows({ rows }: { rows: ReactNode[] }) {
   return (
     <Paper withBorder>
-      {rows.filter(Boolean).map((row, index) => (
+      {compact(rows).map((row, index) => (
         <Fragment key={isValidElement(row) && row.key !== null ? row.key : index}>
           {index > 0 ? <Divider /> : null}
           <Box px="md" py="sm">

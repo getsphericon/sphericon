@@ -2,6 +2,7 @@ import { Accordion, Button, Group, Modal, Select, Stack, Text } from '@mantine/c
 import { useDebouncedValue, useDisclosure } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
+import { compact } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -309,15 +310,13 @@ function PreviewResult({ result }: { result: PathPreviewResult }) {
             {step.send ? (
               <Stack gap={4}>
                 <Text size="sm">
-                  {[
+                  {compact([
                     step.send.verdict,
                     step.send.skippedReason,
                     step.send.holdReason,
                     step.send.deferralCause,
                     step.send.renderError,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+                  ]).join(' · ')}
                 </Text>
                 {step.send.deferredUntil ? (
                   <Text size="sm">
