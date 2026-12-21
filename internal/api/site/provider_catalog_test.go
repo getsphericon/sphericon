@@ -397,7 +397,7 @@ func (e catalogExecutor) CheckConnection(context.Context, *integrationv1.CheckCo
 
 func (e catalogExecutor) OAuth(_ context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
 	return &integrationv1.OAuthResponse{
-		AuthorizationURL: "https://example.com/authorize?account=" + url.QueryEscape(req.GetAccount()),
+		AuthorizationUrl: "https://example.com/authorize?account=" + url.QueryEscape(req.GetAccount()),
 	}, nil
 }
 
