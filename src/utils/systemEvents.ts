@@ -1,6 +1,7 @@
 import {
   CountSystemEventAction,
   InstanceActivityAction,
+  ReservedActionPrefix,
   SystemEventAction,
 } from '../generated/site/types.gen.ts'
 import type { ChannelStateChannel } from '../generated/site/types.gen.ts'
@@ -44,11 +45,11 @@ export function systemEventsForUse(use: EventUse): SystemEventAction[] {
 
 const countActions = new Set<string>(Object.values(CountSystemEventAction))
 const instanceActions = new Set<string>(Object.values(InstanceActivityAction))
-const reservedAction =
-  /^(email|marketing|contact|automation|telegram|sms|message|onsite_form|audit|needs_attention|suppression|instance_activity)\./i
+const reservedPrefixes = Object.values(ReservedActionPrefix)
 
 export function isCustomerEventAction(action: string): boolean {
-  return !reservedAction.test(action.trim())
+  const lowered = action.trim().toLowerCase()
+  return !reservedPrefixes.some((prefix) => lowered.startsWith(prefix))
 }
 
 export function countableEventActions(observed: readonly string[]): string[] {

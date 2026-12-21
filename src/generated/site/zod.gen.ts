@@ -4079,6 +4079,27 @@ export const zRemoveTagActionInput = z.object({
 });
 
 /**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export const zReservedActionPrefix = z.enum([
+  'email.',
+  'marketing.',
+  'contact.',
+  'automation.',
+  'telegram.',
+  'sms.',
+  'message.',
+  'onsite_form.',
+  'audit.',
+  'needs_attention.',
+  'suppression.',
+  'instance_activity.'
+]);
+
+/**
  * A number of days an Audit log is kept: 1 to 3650
  */
 export const zRetentionDays = z.int().gte(1).lte(3650);

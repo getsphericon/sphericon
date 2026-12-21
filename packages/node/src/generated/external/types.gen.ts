@@ -13381,6 +13381,35 @@ export type RemoveTagStepInput = {
 };
 
 /**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export const ReservedActionPrefix = {
+  EMAIL: 'email.',
+  MARKETING: 'marketing.',
+  CONTACT: 'contact.',
+  AUTOMATION: 'automation.',
+  TELEGRAM: 'telegram.',
+  SMS: 'sms.',
+  MESSAGE: 'message.',
+  ONSITE_FORM: 'onsite_form.',
+  AUDIT: 'audit.',
+  NEEDS_ATTENTION: 'needs_attention.',
+  SUPPRESSION: 'suppression.',
+  INSTANCE_ACTIVITY: 'instance_activity.'
+} as const;
+
+/**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export type ReservedActionPrefix = typeof ReservedActionPrefix[keyof typeof ReservedActionPrefix];
+
+/**
  * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
  * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
  * since, counts on neither side, and an Order in another currency in no sum. A credit of a message
