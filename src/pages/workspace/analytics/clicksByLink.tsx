@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
-import { siteAnalyticsClicksByLinkOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsClicksByLinkQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import type { SiteAnalyticsLinkOwner } from '../../../generated/site/types.gen.ts'
 import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
@@ -75,7 +75,7 @@ function ClicksByLinkReport() {
   const { workspaceId } = clicksByLinkRoute.useParams()
   const range = useAnalyticsRange()
 
-  const options = siteAnalyticsClicksByLinkOptions({ path: { workspaceId }, query: { range } })
+  const options = getSiteAnalyticsClicksByLinkQueryOptions(workspaceId, { range })
   const report = useSuspenseQuery(options).data
   return (
     <Stack flex={1}>

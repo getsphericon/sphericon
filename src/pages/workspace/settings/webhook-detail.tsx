@@ -9,7 +9,7 @@ import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
-import { siteWebhooksGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteWebhooksGetQueryOptions } from '../../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import type { SiteWebhookAttempt } from '../../../generated/site/types.gen.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
@@ -51,7 +51,7 @@ function WebhookDetail() {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const labelOf = useEventActionLabel()
-  const listOptions = siteWebhooksGetOptions({ path: { workspaceId, webhookId } })
+  const listOptions = getSiteWebhooksGetQueryOptions(workspaceId, webhookId)
   const { data } = useSuspenseQuery(listOptions)
 
   const navigate = Route.useNavigate()

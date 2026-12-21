@@ -1,6 +1,5 @@
 import { Button, Stack, Text } from '@mantine/core'
 import { IconFileTypeCsv } from '@tabler/icons-react'
-import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -12,7 +11,7 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteContactImportsUploadMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteContactImportsUpload } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { zSiteContactImportsUploadBody } from '../../generated/site/zod.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
@@ -57,13 +56,12 @@ export function ContactImportUpload({
         refusedBy(formApi, send(value.file)),
     },
   })
-  const upload = useMutation({
-    ...siteContactImportsUploadMutation(),
-    onSuccess: (imp) => onUploaded(imp.id),
+  const upload = useSiteContactImportsUpload({
+    mutation: { onSuccess: (imp) => onUploaded(imp.id) },
   })
   async function send(file: UploadValues['file']) {
     if (file !== null) {
-      await upload.mutateAsync({ path: { workspaceId }, body: file })
+      await upload.mutateAsync({ workspaceId, data: file })
     }
   }
 

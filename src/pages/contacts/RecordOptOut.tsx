@@ -7,10 +7,8 @@ import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
-import {
-  siteAutomationsListOptions,
-  siteContactOptOutsCreateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAutomationsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { useSiteContactOptOutsCreate } from '../../generated/site-orval/site-consent/site-consent.ts'
 import type {
   ChannelConsent,
   ChannelStateChannel,
@@ -19,7 +17,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 
 interface Props {
@@ -40,13 +38,20 @@ const banIcon = <IconBan size={14} aria-hidden />
 // Contact has no Destination on the Channel now (an entry of history only) or has opted out of
 // everything there.
 export function RecordOptOut({ workspaceId, contactId, entry }: Props) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const path = { workspaceId, contactId }
-  const optOut = useResourceMutation({
-    mutation: siteContactOptOutsCreateMutation(),
-    successMessage: t(($) => $.contacts.optOutRecorded),
-    errorTitle: t(($) => $.contacts.optOutError),
+
+  const optOut = useSiteContactOptOutsCreate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.contacts.optOutRecorded)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contacts.optOutError),
+        ),
+    },
   })
   if (!entry || entry.destination === null || stands(entry.optOuts, { kind: 'everything' })) {
     return null
@@ -58,7 +63,12 @@ export function RecordOptOut({ workspaceId, contactId, entry }: Props) {
       title: t(($) => $.contacts.optOutConfirmTitle),
       description,
       confirmLabel: t(($) => $.contacts.recordOptOut),
-      onConfirm: () => optOut.mutate({ path, body: { channel, sendingSource } }),
+      onConfirm: () =>
+        optOut.mutate({
+          workspaceId,
+          contactId,
+          data: { channel, sendingSource },
+        }),
     })
 
   const everything = (description: string) => (
@@ -104,9 +114,9 @@ function EmailScopes({
   const [opened, { open, close }] = useDisclosure(false)
   const [topicOpen, { open: openTopics, close: closeTopics }] = useDisclosure(false)
   const automations = useQuery({
-    ...siteAutomationsListOptions({
-      path: { workspaceId },
-      query: { sendsEmail: true, pageSize: maxPageSize(zSiteAutomationsListQuery) },
+    ...getSiteAutomationsListQueryOptions(workspaceId, {
+      sendsEmail: true,
+      pageSize: maxPageSize(zSiteAutomationsListQuery),
     }),
     enabled: opened,
   })

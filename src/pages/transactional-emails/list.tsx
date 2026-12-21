@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { getSiteTransactionalEmailsListQueryOptions } from '../../generated/site-orval/site-transactional-emails/site-transactional-emails.ts'
 import type { SiteTransactionalEmailDeliveryState } from '../../generated/site/types.gen.ts'
 import { zSiteTransactionalEmailDeliveryState } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as transactionalEmailsRoute } from '../../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
-import { transactionalEmailsListQuery } from '../../utils/listQueries.ts'
+import { transactionalEmailsListParams } from '../../utils/listParams.ts'
 
 const DELIVERY_STATE_COLORS: Record<SiteTransactionalEmailDeliveryState, string> = {
   pending: 'yellow',
@@ -46,7 +47,10 @@ export function TransactionalEmailsListPage() {
     <Stack flex={1}>
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-        options={transactionalEmailsListQuery(workspaceId, search)}
+        options={getSiteTransactionalEmailsListQueryOptions(
+          workspaceId,
+          transactionalEmailsListParams(search),
+        )}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.contactId) }}
         search={search}
         loadErrorTitle={t(($) => $.alerts.transactionalEmailsLoadErrorTitle)}

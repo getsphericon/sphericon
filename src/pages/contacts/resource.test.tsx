@@ -20,15 +20,13 @@ import { getSiteContactConsentsGetUrl } from '../../generated/site-orval/site-co
 import { getSiteContactsGetMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import {
   getSiteContactsCreateUrl,
+  getSiteContactsGetQueryOptions,
+  getSiteContactsGetUrl,
+  getSiteContactsListQueryOptions,
   getSiteContactsListUrl,
   getSiteContactsUpdateUrl,
-  getSiteContactsGetUrl,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
-import {
-  siteContactsGetOptions,
-  siteContactsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -59,7 +57,7 @@ const LIST_REQUEST = 'GET /site/workspaces/101/contacts'
 // Stands in for the contacts list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
 function ListProbe() {
-  useQuery(siteContactsListOptions({ path: { workspaceId: '101' } }))
+  useQuery(getSiteContactsListQueryOptions('101'))
   return null
 }
 
@@ -180,7 +178,7 @@ const LOADED_CONTACT: SiteContactResource = {
 
 // Active detail query next to the edit page, so its invalidation is observable.
 function DetailProbe() {
-  useQuery(siteContactsGetOptions({ path: { workspaceId: '101', contactId: testId(7) } }))
+  useQuery(getSiteContactsGetQueryOptions('101', testId(7)))
   return null
 }
 

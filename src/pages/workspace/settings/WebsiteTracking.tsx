@@ -20,11 +20,11 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  siteWorkspacesGetTrackerConsentOptions,
-  siteWorkspacesSetTrackerConsentMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteWorkspacesGetTrackerConsentQueryOptions,
+  useSiteWorkspacesSetTrackerConsent,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { useWebsiteActivity } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as domainsRoute } from '../../../routes/workspaces/$workspaceId/settings/domains.tsx'
@@ -141,13 +141,20 @@ export function TrackerConsentSetting({ workspace }: { workspace: SiteWorkspaceR
 }
 
 function TrackerConsent({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { data: consent } = useSuspenseQuery(
-    siteWorkspacesGetTrackerConsentOptions({ path: { workspaceId: workspace.id } }),
+    getSiteWorkspacesGetTrackerConsentQueryOptions(workspace.id),
   )
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesSetTrackerConsentMutation(),
-    errorTitle: t(($) => $.settings.trackerConsent.error),
+  const mutation = useSiteWorkspacesSetTrackerConsent({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.trackerConsent.error),
+        ),
+    },
   })
   return (
     <Stack gap="xs">
@@ -159,8 +166,8 @@ function TrackerConsent({ workspace }: { workspace: SiteWorkspaceResource }) {
           description={t(($) => $.settings.trackerConsent.description)}
           onChange={(event) =>
             mutation.mutate({
-              path: { workspaceId: workspace.id },
-              body: {
+              workspaceId: workspace.id,
+              data: {
                 requireTrackerConsent: event.currentTarget.checked,
                 revision: consent.revision,
               },

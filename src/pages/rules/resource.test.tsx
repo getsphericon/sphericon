@@ -29,14 +29,14 @@ import {
 } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
 import {
   getSiteRulesCreateUrl,
-  getSiteRulesUpdateUrl,
-  getSiteRulesPublishUrl,
-  getSiteRulesReviewUrl,
-  getSiteRulesPreviewFiringUrl,
+  getSiteRulesGetQueryOptions,
   getSiteRulesGetUrl,
+  getSiteRulesPreviewFiringUrl,
+  getSiteRulesPublishUrl,
   getSiteRulesRevertUrl,
+  getSiteRulesReviewUrl,
+  getSiteRulesUpdateUrl,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
-import { siteRulesGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { answerOf } from '../../test/answers.ts'
@@ -124,7 +124,7 @@ function serveCatalogue() {
 }
 
 function RefetchRule() {
-  const query = useQuery(siteRulesGetOptions({ path: { workspaceId: '101', ruleId: testId(7) } }))
+  const query = useQuery(getSiteRulesGetQueryOptions('101', testId(7)))
   return (
     <>
       <button

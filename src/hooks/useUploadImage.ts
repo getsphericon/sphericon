@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteImagesUploadMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteImagesUpload } from '../generated/site-orval/site-images/site-images.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import type { UploadImage } from '../utils/pictures.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
-import { useResourceMutation } from './useResourceMutation.ts'
+import { useMutationFeedback } from './useMutationFeedback.ts'
 import { useUploadMeta } from './useUploadRunning.ts'
 
 // useUploadImage is how a message editor puts a picture into the message: to the Workspace's image
@@ -14,18 +14,26 @@ import { useUploadMeta } from './useUploadRunning.ts'
 // own Save and Send wait while one runs (useUploadRunning). `upload` is null on an instance with no storage for
 // uploads, where a picture goes in by its address, and while the Workspace is still read (`ready`).
 export function useUploadImage(): { upload: UploadImage | null; ready: boolean } {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const workspace = useQuery(workspaceOptions(workspaceId))
   const meta = useUploadMeta()
-  const mutation = useResourceMutation({
-    mutation: { ...siteImagesUploadMutation(), meta },
-    errorTitle: t(($) => $.messageEditor.uploadFailedTitle),
+  const mutation = useSiteImagesUpload({
+    mutation: {
+      meta,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.messageEditor.uploadFailedTitle),
+        ),
+    },
   })
   const upload: UploadImage | null =
     workspace.data?.imageUploadAvailable === true
       ? async (file) => {
-          const image = await mutation.mutateAsync({ path: { workspaceId }, body: file })
+          const image = await mutation.mutateAsync({ workspaceId, data: file })
           return image.url
         }
       : null

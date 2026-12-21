@@ -30,13 +30,14 @@ import type {
 
 import { NO_REFUSALS } from '../../forms/refusals.ts'
 import type { Refusal } from '../../forms/refusals.ts'
+import { getSiteAutomationsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteBroadcastsListQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import {
-  siteAutomationsListOptions,
-  siteBroadcastsListOptions,
-  siteCustomFieldsListOptions,
-  siteEventsActionsOptions,
-  siteEventsPropertyKeysOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteEventsActionsQueryOptions,
+  getSiteEventsPropertyKeysQueryOptions,
+} from '../../generated/site-orval/site-events/site-events.ts'
+import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import {
   ChannelState,
   ChannelStateChannel,
@@ -60,7 +61,7 @@ import {
 } from '../../generated/site/zod.gen.ts'
 import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
-import { tagSuggestionsQuery } from '../../utils/listQueries.ts'
+import { tagSuggestionsParams } from '../../utils/listParams.ts'
 import { countableEventActions, systemEventFilterKinds } from '../../utils/systemEvents.ts'
 import {
   channelStateFieldId,
@@ -469,7 +470,7 @@ export function ConditionBuilder({
   // The workspace's distinct event actions become behavioral fields ("event:<action>"), each an
   // event leaf: a count of the action in the events log.
   const actionsQuery = useQuery({
-    ...siteEventsActionsOptions({ path: { workspaceId } }),
+    ...getSiteEventsActionsQueryOptions(workspaceId),
     enabled: testsContact(place),
   })
   // The typed Custom field catalogue (ADR 0006) becomes targetable fields alongside the core
@@ -477,7 +478,7 @@ export function ConditionBuilder({
   // per typed test; the operator picks the value input (inputTypeOf), a number field's own is a
   // number.
   const customFieldsQuery = useQuery({
-    ...siteCustomFieldsListOptions({ path: { workspaceId } }),
+    ...getSiteCustomFieldsListQueryOptions(workspaceId),
     enabled: testsContact(place),
   })
   const translations = useMemo(() => builderTranslations(t), [t])
@@ -622,6 +623,8 @@ function senderField(t: TFunction, sender: MessageSender, senders: Sender[]): Fi
 }
 
 // namesSender tells a filter that holds a sent-by test, at any depth.
+const suggestionsPage = (pageSize: number, archived: boolean) => ({ pageSize, archived })
+
 function namesSender(filter: AnyCondition | ConditionDraft): boolean {
   return filter.entries.some(
     (node: AnyCondition['entries'][number] | ConditionDraft['entries'][number]) =>
@@ -651,39 +654,44 @@ export function EventFilterBuilder({
   // Whether archived senders are offered is the editor's own choice, not the filter's: it starts on
   // when the filter names a sender, which may be archived, so that its name shows.
   const [archived, setArchived] = useState(() => namesSender(value))
-  const actions = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
+  const actions = useQuery(getSiteEventsActionsQueryOptions(workspaceId))
   const propertyKinds = systemEventFilterKinds(action, channels)
   const keys = useQuery({
-    ...siteEventsPropertyKeysOptions({ path: { workspaceId }, query: { action } }),
+    ...getSiteEventsPropertyKeysQueryOptions(workspaceId, { action }),
     enabled: propertyKinds === undefined,
   })
   const message = actions.data?.messageActions.includes(action) ?? false
   const tags = useQuery({
-    ...tagSuggestionsQuery(workspaceId),
+    ...getSiteTagsListQueryOptions(workspaceId, tagSuggestionsParams()),
     enabled: TAG_ACTIONS.has(action),
   })
   const fields = useQuery({
-    ...siteCustomFieldsListOptions({ path: { workspaceId } }),
+    ...getSiteCustomFieldsListQueryOptions(workspaceId),
     enabled: action === SystemEventAction.CONTACT_FIELD_CHANGED,
   })
-  const page = (pageSize: number, withArchived: boolean) => ({
-    path: { workspaceId },
-    query: { pageSize, archived: withArchived },
-  })
   const broadcasts = useQuery({
-    ...siteBroadcastsListOptions(page(BROADCAST_SUGGESTIONS, false)),
+    ...getSiteBroadcastsListQueryOptions(
+      workspaceId,
+      suggestionsPage(BROADCAST_SUGGESTIONS, false),
+    ),
     enabled: message,
   })
   const automations = useQuery({
-    ...siteAutomationsListOptions(page(AUTOMATION_SUGGESTIONS, false)),
+    ...getSiteAutomationsListQueryOptions(
+      workspaceId,
+      suggestionsPage(AUTOMATION_SUGGESTIONS, false),
+    ),
     enabled: message,
   })
   const oldBroadcasts = useQuery({
-    ...siteBroadcastsListOptions(page(BROADCAST_SUGGESTIONS, true)),
+    ...getSiteBroadcastsListQueryOptions(workspaceId, suggestionsPage(BROADCAST_SUGGESTIONS, true)),
     enabled: message && archived,
   })
   const oldAutomations = useQuery({
-    ...siteAutomationsListOptions(page(AUTOMATION_SUGGESTIONS, true)),
+    ...getSiteAutomationsListQueryOptions(
+      workspaceId,
+      suggestionsPage(AUTOMATION_SUGGESTIONS, true),
+    ),
     enabled: message && archived,
   })
   const offered = useMemo<PropertyValues>(() => {

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { expect, test } from 'vitest'
 
 import type { SiteUserResource } from '../generated/site-orval/models.ts'
-import { siteUserGetMeQueryKey } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteUserGetMeQueryKey } from '../generated/site-orval/site-user/site-user.ts'
 import { testId } from '../test/payloads.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { RegionalNumbers } from './RegionalNumbers.tsx'
@@ -31,7 +31,7 @@ function Harness({ count, instance = false }: { count: number; instance?: boolea
       <button
         type="button"
         onClick={() => {
-          queryClient.setQueryData(siteUserGetMeQueryKey(), me)
+          queryClient.setQueryData(getSiteUserGetMeQueryKey(), me)
         }}
       >
         {LOAD}

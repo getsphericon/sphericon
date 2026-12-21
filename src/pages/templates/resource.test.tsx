@@ -15,14 +15,12 @@ import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-b
 import { getSiteTemplatesListMockHandler } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
 import {
   getSiteTemplatesCreateUrl,
-  getSiteTemplatesListUrl,
+  getSiteTemplatesGetQueryOptions,
   getSiteTemplatesGetUrl,
+  getSiteTemplatesListQueryOptions,
+  getSiteTemplatesListUrl,
   getSiteTemplatesUpdateUrl,
 } from '../../generated/site-orval/site-templates/site-templates.ts'
-import {
-  siteTemplatesGetOptions,
-  siteTemplatesListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -61,12 +59,12 @@ const LIST_REQUEST = 'GET /site/workspaces/101/templates'
 const DETAIL_REQUEST = `GET /site/workspaces/101/templates/${testId(7)}`
 
 function ListProbe() {
-  useQuery(siteTemplatesListOptions({ path: { workspaceId: '101' } }))
+  useQuery(getSiteTemplatesListQueryOptions('101'))
   return null
 }
 
 function DetailProbe() {
-  useQuery(siteTemplatesGetOptions({ path: { workspaceId: '101', templateId: testId(7) } }))
+  useQuery(getSiteTemplatesGetQueryOptions('101', testId(7)))
   return null
 }
 

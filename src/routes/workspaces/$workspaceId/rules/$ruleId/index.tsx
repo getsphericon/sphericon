@@ -1,10 +1,13 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { siteRulesGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  getSiteRulesGetQueryOptions,
+  getSiteRuleFiringsListQueryOptions,
+} from '../../../../../generated/site-orval/site-rules/site-rules.ts'
 import { i18n } from '../../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
-import { ruleFiringsListQuery } from '../../../../../utils/listQueries.ts'
+import { ruleFiringsListParams } from '../../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
@@ -18,11 +21,15 @@ export const Route = createFileRoute('/workspaces/$workspaceId/rules/$ruleId/')(
   // which shows it inline.
   loader: async ({ context, params, deps }) => {
     await Promise.all([
+      preload(context.queryClient, getSiteRulesGetQueryOptions(params.workspaceId, params.ruleId)),
       preload(
         context.queryClient,
-        siteRulesGetOptions({ path: { workspaceId: params.workspaceId, ruleId: params.ruleId } }),
+        getSiteRuleFiringsListQueryOptions(
+          params.workspaceId,
+          params.ruleId,
+          ruleFiringsListParams(deps),
+        ),
       ),
-      preload(context.queryClient, ruleFiringsListQuery(params.workspaceId, params.ruleId, deps)),
     ])
   },
   head: (context) =>

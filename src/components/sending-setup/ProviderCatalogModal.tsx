@@ -3,10 +3,10 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import {
-  siteConnectionsCatalogOptions,
-  siteConnectionsListOptions,
-  siteIntegrationsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteConnectionsCatalogQueryOptions,
+  getSiteConnectionsListQueryOptions,
+} from '../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
 import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
@@ -63,12 +63,12 @@ function Catalog({
 }) {
   const { t } = useTranslation()
   const unsupportedMessage = useUnsupportedMessage()
-  const path = { workspaceId }
+
   const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
     queries: [
-      siteConnectionsCatalogOptions({ path }),
-      siteConnectionsListOptions({ path }),
-      siteIntegrationsListOptions({ path }),
+      getSiteConnectionsCatalogQueryOptions(workspaceId),
+      getSiteConnectionsListQueryOptions(workspaceId),
+      getSiteIntegrationsListQueryOptions(workspaceId),
     ],
   })
   const connected = new Set(

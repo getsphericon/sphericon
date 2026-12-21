@@ -14,10 +14,10 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
-  siteWorkspacesGetControlGroupOptions,
-  siteWorkspacesGetControlGroupReportOptions,
-  siteWorkspacesUpdateControlGroupMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteWorkspacesGetControlGroupQueryOptions,
+  getSiteWorkspacesGetControlGroupReportQueryOptions,
+  useSiteWorkspacesUpdateControlGroup,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import type {
   ControlGroupComparison,
   ControlGroupPeriodReport,
@@ -28,7 +28,7 @@ import type {
 import { zControlGroupShare } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { minutesUntil } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -54,10 +54,15 @@ function ShareForm({
   submitLabel: string
   onDone: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const error = t(($) => $.settings.controlGroup.shareInvalid, shareBounds)
+  const boundsError = t(($) => $.settings.controlGroup.shareInvalid, shareBounds)
   const schema = z.object({
-    share: z.int({ error }).gte(shareBounds.min, { error }).lte(shareBounds.max, { error }),
+    share: z
+      .int({ error: boundsError })
+      .gte(shareBounds.min, { error: boundsError })
+      .lte(shareBounds.max, { error: boundsError }),
   })
   const form = useAppForm({
     defaultValues: { share: group.share },
@@ -67,19 +72,26 @@ function ShareForm({
         refusedBy(formApi, save(value.share)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesUpdateControlGroupMutation(),
-    successMessage: t(($) => $.settings.controlGroup.saved),
-    errorTitle: t(($) => $.settings.controlGroup.errorTitle),
-    form,
-    onDone,
+  const mutation = useSiteWorkspacesUpdateControlGroup({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.controlGroup.saved))
+        return onDone()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.controlGroup.errorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   // It names no revision: the last write wins (ADR 0205).
   async function save(share: number) {
     await mutation.mutateAsync({
-      path: { workspaceId },
-      body: group.enabled ? { share } : { enabled: true, share },
+      workspaceId,
+      data: group.enabled ? { share } : { enabled: true, share },
     })
   }
 
@@ -137,16 +149,23 @@ function ControlGroupSettings({
   workspace: SiteWorkspaceResource
   group: SiteControlGroupResource
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const [opened, { open, close }] = useDisclosure(false)
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesUpdateControlGroupMutation(),
-    successMessage: t(($) => $.settings.controlGroup.saved),
-    errorTitle: t(($) => $.settings.controlGroup.errorTitle),
+  const mutation = useSiteWorkspacesUpdateControlGroup({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.controlGroup.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.controlGroup.errorTitle),
+        ),
+    },
   })
   const change = (body: SiteUpdateControlGroupInput) =>
-    mutation.mutate({ path: { workspaceId: workspace.id }, body })
+    mutation.mutate({ workspaceId: workspace.id, data: body })
   const short = group.startedAt !== null && -minutesUntil(group.startedAt) < advisedPeriodMinutes
   const newPeriod = short
     ? t(($) => $.settings.controlGroup.newPeriodShort)
@@ -317,15 +336,17 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
   // The report does not depend on the group's settings, so both are read at once.
   const [{ data: group }, { data: report }] = useSuspenseQueries({
     queries: [
-      siteWorkspacesGetControlGroupOptions({ path }),
-      siteWorkspacesGetControlGroupReportOptions({ path }),
+      getSiteWorkspacesGetControlGroupQueryOptions(path.workspaceId),
+      getSiteWorkspacesGetControlGroupReportQueryOptions(path.workspaceId),
     ],
   })
   const [startedAt, setStartedAt] = useState<string | null>(null)
   const { formatDate } = useFormat()
   const periods = report.periods.filter((period) => !startedAt || period.startedAt === startedAt)
   const refresh = (
-    <TableRefresh queryKey={siteWorkspacesGetControlGroupReportOptions({ path }).queryKey} />
+    <TableRefresh
+      queryKey={getSiteWorkspacesGetControlGroupReportQueryOptions(path.workspaceId).queryKey}
+    />
   )
   return (
     <Stack gap="lg">

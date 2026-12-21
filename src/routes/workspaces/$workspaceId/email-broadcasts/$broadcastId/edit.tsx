@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { siteEmailBroadcastsGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteEmailBroadcastsGetQueryOptions } from '../../../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { i18n } from '../../../../../i18n.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preloadFound } from '../../../../../utils/preload.ts'
@@ -11,9 +11,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/email-broadcasts/
     loader: async ({ context, params }) => {
       await preloadFound(
         context.queryClient,
-        siteEmailBroadcastsGetOptions({
-          path: { workspaceId: params.workspaceId, broadcastId: params.broadcastId },
-        }),
+        getSiteEmailBroadcastsGetQueryOptions(params.workspaceId, params.broadcastId),
       )
     },
     head: (context) =>

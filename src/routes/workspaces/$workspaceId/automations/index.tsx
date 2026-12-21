@@ -1,6 +1,7 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { getSiteAutomationsListQueryOptions } from '../../../../generated/site-orval/site-automations/site-automations.ts'
 import { SiteAutomationsSort } from '../../../../generated/site/types.gen.ts'
 import {
   zSiteAutomationState,
@@ -9,7 +10,7 @@ import {
 } from '../../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../../i18n.ts'
 import { archivableSearch, PAGED_DEFAULTS, listTextSearch } from '../../../../searchSchemas.ts'
-import { automationsListQuery } from '../../../../utils/listQueries.ts'
+import { automationsListParams } from '../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
@@ -30,7 +31,10 @@ export const Route = createFileRoute('/workspaces/$workspaceId/automations/')({
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in.
   loader: async ({ context, params, deps }) => {
-    await preload(context.queryClient, automationsListQuery(params.workspaceId, deps))
+    await preload(
+      context.queryClient,
+      getSiteAutomationsListQueryOptions(params.workspaceId, automationsListParams(deps)),
+    )
   },
   head: (context) =>
     workspacePageHead(

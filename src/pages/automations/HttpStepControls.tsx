@@ -9,15 +9,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteAutomationsPreviewHttpStepMutation,
-  siteContactsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAutomationsPreviewHttpStep } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import {
   zSiteAutomationsPreviewHttpStepBody,
   zSiteContactsListQuery,
 } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../../utils/bounds.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
@@ -35,6 +33,8 @@ type DryRunValues = z.input<typeof dryRunSchema>
 // field is the toast. It sits in the step's form, and a form cannot nest, so its button submits it
 // by hand.
 export function HttpDryRun({ body }: { body: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const start: DryRunValues = { contactId: null }
@@ -47,20 +47,25 @@ export function HttpDryRun({ body }: { body: string }) {
     },
   })
   const contacts = useQuery(
-    siteContactsListOptions({
-      path: { workspaceId },
-      query: { page: 1, pageSize: maxPageSize(zSiteContactsListQuery) },
+    getSiteContactsListQueryOptions(workspaceId, {
+      page: 1,
+      pageSize: maxPageSize(zSiteContactsListQuery),
     }),
   )
-  const dryRun = useResourceMutation({
-    mutation: siteAutomationsPreviewHttpStepMutation(),
-    invalidate: false,
-    errorTitle: t(($) => $.automations.httpDryRunError),
-    form,
+  const dryRun = useSiteAutomationsPreviewHttpStep({
+    mutation: {
+      meta: { invalidates: false },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.automations.httpDryRunError),
+          form,
+        ),
+    },
   })
   async function render(contactId: DryRunValues['contactId']) {
     if (contactId !== null) {
-      await dryRun.mutateAsync({ path: { workspaceId }, body: { body, contactId } })
+      await dryRun.mutateAsync({ workspaceId, data: { body, contactId } })
     }
   }
   const result = dryRun.data

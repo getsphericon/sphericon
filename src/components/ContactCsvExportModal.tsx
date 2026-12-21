@@ -7,13 +7,13 @@ import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import { useBoundField } from '../forms/useBoundField.ts'
-import { siteContactCsvExportsCreateMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteContactCsvExportsCreate } from '../generated/site-orval/site-contacts/site-contacts.ts'
 import type {
   ContactCsvColumn,
   SiteContactCsvExportsCreateData,
 } from '../generated/site/types.gen.ts'
 import { zSiteContactCsvExportInput } from '../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { csvExportGroups, everyCsvColumn } from '../utils/contactCsvExport.ts'
 
 type ExportValues = z.input<typeof zSiteContactCsvExportInput>
@@ -38,6 +38,8 @@ export function ContactCsvExportModal({
   opened: boolean
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const filtered = Object.keys(filter ?? {}).length > 0
   // What the file holds: a Segment's Contacts, the Contacts the list shows, or every one.
@@ -57,23 +59,32 @@ export function ContactCsvExportModal({
     },
   })
 
-  const exportMutation = useResourceMutation({
-    mutation: siteContactCsvExportsCreateMutation(),
-    invalidate: false,
-    errorTitle: t(($) => $.contactCsvExport.errorTitle),
-    form,
-    onDone: (link) => {
-      onClose()
-      // The browser follows the link: the file downloads as it is written.
-      window.location.assign(link.url)
+  const exportMutation = useSiteContactCsvExportsCreate({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: (link) => {
+        onClose()
+        // The browser follows the link: the file downloads as it is written.
+        window.location.assign(link.url)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contactCsvExport.errorTitle),
+          form,
+        ),
     },
   })
   async function exportFile(value: ExportValues) {
     await exportMutation.mutateAsync({
-      path: { workspaceId },
-      ...(filtered && filter && { query: filter }),
-      // The Segment is the modal's, read as the file is asked for.
-      body: { ...value, ...(segmentId ? { segmentId } : {}) },
+      workspaceId,
+      data: { ...value, ...(segmentId ? { segmentId } : {}) },
+      params: {
+        path: { workspaceId },
+        ...(filtered && filter && { query: filter }),
+        // The Segment is the modal's, read as the file is asked for.
+        body: { ...value, ...(segmentId ? { segmentId } : {}) },
+      }.query,
     })
   }
 

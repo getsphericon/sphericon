@@ -1,9 +1,9 @@
 import { Button, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { siteWorkspacesDeleteMutation } from '../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteWorkspacesDelete } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useActionModal } from '../hooks/useActionModal.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { TypedConfirmation } from './TypedConfirmation.tsx'
 
 // DeleteWorkspaceControl deletes a Workspace once its name is typed (ADR 0043): a button that
@@ -18,12 +18,21 @@ export function DeleteWorkspaceControl({
   label: string
   onDone: () => void | Promise<void>
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const deleteMutation = useResourceMutation({
-    mutation: siteWorkspacesDeleteMutation(),
-    successMessage: t(($) => $.settings.danger.deleted),
-    errorTitle: t(($) => $.settings.danger.errorTitle),
-    onDone,
+  const deleteMutation = useSiteWorkspacesDelete({
+    mutation: {
+      onSuccess: async () => {
+        actionFeedback.success(t(($) => $.settings.danger.deleted))
+        await onDone()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.danger.errorTitle),
+        ),
+    },
   })
 
   const { open, modal } = useActionModal(
@@ -36,7 +45,7 @@ export function DeleteWorkspaceControl({
         confirmLabel={t(($) => $.settings.danger.confirmButton)}
         loading={deleteMutation.isPending}
         onCancel={close}
-        onConfirm={() => deleteMutation.mutate({ path: { workspaceId: workspace.id } })}
+        onConfirm={() => deleteMutation.mutate({ workspaceId: workspace.id })}
       />
     ),
   )

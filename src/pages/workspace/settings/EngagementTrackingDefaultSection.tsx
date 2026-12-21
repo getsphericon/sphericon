@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
-  siteWorkspacesGetEngagementTrackingDefaultOptions,
-  siteWorkspacesSetEngagementTrackingDefaultMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteWorkspacesGetEngagementTrackingDefaultQueryOptions,
+  useSiteWorkspacesSetEngagementTrackingDefault,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 
 // EngagementTrackingDefaultSection holds the Workspace's Engagement tracking default (ADR 0120):
@@ -39,15 +39,22 @@ export function EngagementTrackingDefaultSection({
 }
 
 function EngagementTrackingDefault({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const { data } = useSuspenseQuery(
-    siteWorkspacesGetEngagementTrackingDefaultOptions({ path: { workspaceId: workspace.id } }),
+    getSiteWorkspacesGetEngagementTrackingDefaultQueryOptions(workspace.id),
   )
-  const mutation = useResourceMutation({
-    mutation: siteWorkspacesSetEngagementTrackingDefaultMutation(),
-    successMessage: t(($) => $.settings.engagementTrackingDefault.saved),
-    errorTitle: t(($) => $.settings.engagementTrackingDefault.errorTitle),
+  const mutation = useSiteWorkspacesSetEngagementTrackingDefault({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.engagementTrackingDefault.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.engagementTrackingDefault.errorTitle),
+        ),
+    },
   })
   const tracks = data.engagementTrackingDefault === 'track'
   const change = () =>
@@ -61,8 +68,8 @@ function EngagementTrackingDefault({ workspace }: { workspace: SiteWorkspaceReso
       confirmLabel: t(($) => $.settings.engagementTrackingDefault.confirm),
       onConfirm: () =>
         mutation.mutate({
-          path: { workspaceId: workspace.id },
-          body: { engagementTrackingDefault: tracks ? 'dont_track' : 'track' },
+          workspaceId: workspace.id,
+          data: { engagementTrackingDefault: tracks ? 'dont_track' : 'track' },
         }),
     })
 

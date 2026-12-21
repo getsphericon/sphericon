@@ -4,7 +4,7 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
-import { DraftControls } from '../../components/DraftControls.tsx'
+import { DraftActions } from '../../components/DraftControls.tsx'
 import { EventActionBadge } from '../../components/EventActionName.tsx'
 import { MarketingEmailNotices } from '../../components/MarketingEmailNotices.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -13,21 +13,24 @@ import { EditLink } from '../../components/ResourceLinks.tsx'
 import { SegmentName } from '../../components/segments/SegmentName.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteAutomationsGetOptions,
-  siteIntegrationsGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  useSiteAutomationsPublish,
+  useSiteAutomationsRevert,
+  getSiteAutomationsGetQueryOptions,
+  getSiteEnrollmentsListQueryOptions,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteIntegrationsGetQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import type { AutomationVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { enrollmentsListQuery } from '../../utils/listQueries.ts'
+import { enrollmentsListParams } from '../../utils/listParams.ts'
 import { AutomationActionsMenu } from './AutomationActionsMenu.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
 import { storedSteps } from './definition.ts'
-import { automationDraftActions } from './draftActions.ts'
 import { useStepLabel } from './stepLabel.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -36,7 +39,7 @@ import { usePublishReview } from './usePublishReview.tsx'
 // be deleted when it is: a deleted one stays readable by id for what names it.
 function IntegrationName({ workspaceId, id }: { workspaceId: string; id: string }) {
   const { t } = useTranslation()
-  const query = useQuery(siteIntegrationsGetOptions({ path: { workspaceId, integrationId: id } }))
+  const query = useQuery(getSiteIntegrationsGetQueryOptions(workspaceId, id))
   const integration = query.data
   if (!integration) {
     return id
@@ -152,7 +155,7 @@ function AutomationReportContent() {
   const { t } = useTranslation()
   const { workspaceId, automationId } = automationsReportRoute.useParams()
   const automation = useSuspenseQuery(
-    siteAutomationsGetOptions({ path: { workspaceId, automationId } }),
+    getSiteAutomationsGetQueryOptions(workspaceId, automationId),
   ).data
   // The version Publish arms: the draft, else the live version made active again (ADR 0156).
   const armed = automation.draft ?? automation.live
@@ -161,6 +164,31 @@ function AutomationReportContent() {
   // armed version's email steps (ADR 0188).
   const publishReview = usePublishReview()
   const publishRefusal = usePublishRefusal(workspaceId)
+  const actionFeedback = useMutationFeedback()
+  const publishDraft = useSiteAutomationsPublish({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationPublished)),
+      onError: (error) => {
+        if (publishRefusal(error)) {
+          return
+        }
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationStatusErrorTitle),
+        )
+      },
+    },
+  })
+  const revertDraft = useSiteAutomationsRevert({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationReverted)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationStatusErrorTitle),
+        ),
+    },
+  })
   const enrollments = (
     <PagedTable
       onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
@@ -173,7 +201,11 @@ function AutomationReportContent() {
           />
         ),
       }}
-      options={enrollmentsListQuery(workspaceId, automationId, search)}
+      options={getSiteEnrollmentsListQueryOptions(
+        workspaceId,
+        automationId,
+        enrollmentsListParams(search),
+      )}
       loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
       collection={t(($) => $.automations.enrollmentsTitle)}
       empty={{ title: t(($) => $.automations.noEnrollments) }}
@@ -224,19 +256,25 @@ function AutomationReportContent() {
         {automation.archivedAt ? (
           <AutomationActionsMenu workspaceId={workspaceId} automation={automation} />
         ) : (
-          <DraftControls
-            pathOf={(id) => ({ workspaceId, automationId: id })}
-            resource={automation}
-            {...automationDraftActions(t)}
-            handlePublishError={publishRefusal}
-            beforePublish={(publish) => publishReview.review({ automationId, publish })}
-            reviewing={publishReview.reading}
+          <DraftActions
+            pending={automation.live !== null && automation.draft !== null}
+            decision={automation.publicationDecision}
+            publishing={publishDraft.isPending || publishReview.reading}
+            reverting={revertDraft.isPending}
+            onPublish={() =>
+              publishReview.review({
+                automationId,
+                publish: (revision) =>
+                  publishDraft.mutate({ workspaceId, automationId, data: { revision } }),
+              })
+            }
+            onRevert={() => revertDraft.mutate({ workspaceId, automationId })}
           >
             <EditLink
               target={{ to: automationsEditRoute.to, params: { workspaceId, automationId } }}
             />
             <AutomationActionsMenu workspaceId={workspaceId} automation={automation} />
-          </DraftControls>
+          </DraftActions>
         )}
       </AutomationHeader>
 

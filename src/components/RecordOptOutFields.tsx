@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import { siteAutomationsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAutomationsListQueryOptions } from '../generated/site-orval/site-automations/site-automations.ts'
 import type { SiteRuleAction } from '../generated/site/types.gen.ts'
 import { ChannelStateChannel, SendingSourceKind } from '../generated/site/types.gen.ts'
 import { zSiteAutomationsListQuery } from '../generated/site/zod.gen.ts'
@@ -45,9 +45,9 @@ export const RecordOptOutFields = withFieldGroup({
     const channel = useSelector(group.store, (state) => state.values.optOutChannel)
     const kind = useSelector(group.store, (state) => state.values.optOutSourceKind)
     const automationQuery = (archived: boolean) => ({
-      ...siteAutomationsListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteAutomationsListQuery), archived },
+      ...getSiteAutomationsListQueryOptions(workspaceId, {
+        pageSize: maxPageSize(zSiteAutomationsListQuery),
+        archived,
       }),
       enabled: kind === SendingSourceKind.AUTOMATION,
     })

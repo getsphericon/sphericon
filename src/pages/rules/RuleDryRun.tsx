@@ -8,15 +8,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteEventsListOptions,
-  siteRulesPreviewFiringMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteEventsListQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
+import { useSiteRulesPreviewFiring } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { RuleDryRunOutcome } from '../../generated/site/types.gen.ts'
 import { zSiteEventsListQuery, zSiteRulesPreviewFiringBody } from '../../generated/site/zod.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { maxPageSize } from '../../utils/bounds.ts'
 
 // The try's own small form (ADR 0203): the Event, none picked until the person picks one.
@@ -42,6 +40,8 @@ export function RuleDryRun({
   ruleId: string
   disabled: boolean
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { formatDateTime } = useFormat()
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
@@ -55,20 +55,25 @@ export function RuleDryRun({
     },
   })
   const events = useQuery(
-    siteEventsListOptions({
-      path: { workspaceId },
-      query: { page: 1, pageSize: maxPageSize(zSiteEventsListQuery) },
+    getSiteEventsListQueryOptions(workspaceId, {
+      page: 1,
+      pageSize: maxPageSize(zSiteEventsListQuery),
     }),
   )
-  const dryRun = useResourceMutation({
-    mutation: siteRulesPreviewFiringMutation(),
-    invalidate: false,
-    errorTitle: t(($) => $.alerts.ruleDryRunErrorTitle),
-    form,
+  const dryRun = useSiteRulesPreviewFiring({
+    mutation: {
+      meta: { invalidates: false },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleDryRunErrorTitle),
+          form,
+        ),
+    },
   })
   async function tryOn(eventId: DryRunValues['eventId']) {
     if (eventId !== null) {
-      await dryRun.mutateAsync({ path: { workspaceId, ruleId }, body: { eventId } })
+      await dryRun.mutateAsync({ workspaceId, ruleId, data: { eventId } })
     }
   }
 

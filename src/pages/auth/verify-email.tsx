@@ -1,5 +1,5 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useErrorBoundary } from 'react-error-boundary'
@@ -14,10 +14,10 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteAuthEmailVerificationsCreateMutation,
-  siteAuthEmailVerificationsCreateMutationKey,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
-import { siteAuthEmailVerificationsCreate } from '../../generated/site/sdk.gen.ts'
+  getSiteAuthEmailVerificationsCreateMutationKey,
+  siteAuthEmailVerificationsCreate,
+  useSiteAuthEmailVerificationsCreate,
+} from '../../generated/site-orval/site-auth/site-auth.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -111,41 +111,42 @@ function PasswordForm({ token }: { token: string }) {
     },
   })
 
-  const mutation = useMutation({
-    ...siteAuthEmailVerificationsCreateMutation(),
-    // The session cookie is set by the answer, which also names the Workspace to open.
-    onSuccess: async (result) => {
-      setNotice(undefined)
-      await navigate({
-        to: overviewRoute.to,
-        params: { workspaceId: result.landingWorkspaceId },
-        replace: true,
-      })
-    },
-    onError: (error) => {
-      const refusal = placeRefusals(form, error)
-      if (!refusal.unplaced) {
-        return
-      }
-      if (isInvalidReferenceError(error) || isGoneError(error)) {
-        return
-      }
-      notify({
-        outcome: 'error',
-        title: t(($) => $.verifyEmail.errorTitle),
-        message:
-          refusal.unplacedMessage ??
-          getApiErrorMessage(
-            error,
-            t(($) => $.verifyEmail.errorMessage),
-          ),
-      })
+  const mutation = useSiteAuthEmailVerificationsCreate({
+    mutation: {
+      // The session cookie is set by the answer, which also names the Workspace to open.
+      onSuccess: async (result) => {
+        setNotice(undefined)
+        await navigate({
+          to: overviewRoute.to,
+          params: { workspaceId: result.landingWorkspaceId },
+          replace: true,
+        })
+      },
+      onError: (error) => {
+        const refusal = placeRefusals(form, error)
+        if (!refusal.unplaced) {
+          return
+        }
+        if (isInvalidReferenceError(error) || isGoneError(error)) {
+          return
+        }
+        notify({
+          outcome: 'error',
+          title: t(($) => $.verifyEmail.errorTitle),
+          message:
+            refusal.unplacedMessage ??
+            getApiErrorMessage(
+              error,
+              t(($) => $.verifyEmail.errorMessage),
+            ),
+        })
+      },
     },
   })
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(password: string) {
-    await mutation.mutateAsync({ body: { token, password } })
+    await mutation.mutateAsync({ data: { token, password } })
   }
 
   if (mutation.isError && isGoneError(mutation.error)) {
@@ -198,13 +199,10 @@ function Verification({ token }: { token: string }) {
   const [, setNotice] = useSignUpNotice()
   const { data } = useSuspenseQuery(
     oneShotTokenQuery(
-      siteAuthEmailVerificationsCreateMutationKey({ body: { token } }),
+      [...getSiteAuthEmailVerificationsCreateMutationKey(), token],
       async () => {
         try {
-          const { data: verified } = await siteAuthEmailVerificationsCreate({
-            body: { token },
-            throwOnError: true,
-          })
+          const verified = await siteAuthEmailVerificationsCreate({ token })
           setNotice(undefined)
           return { kind: 'verified', landingWorkspaceId: verified.landingWorkspaceId } as const
         } catch (error) {

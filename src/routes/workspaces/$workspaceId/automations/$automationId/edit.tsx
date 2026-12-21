@@ -1,12 +1,13 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
 import {
-  siteAutomationsGetOptions,
-  siteBrandKitGetOptions,
-} from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteAutomationsGetQueryOptions,
+  getSiteEnrollmentsListQueryOptions,
+} from '../../../../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteBrandKitGetQueryOptions } from '../../../../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import { i18n } from '../../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
-import { failedEnrollmentsListQuery } from '../../../../../utils/listQueries.ts'
+import { failedEnrollmentsListParams } from '../../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
@@ -20,19 +21,18 @@ export const Route = createFileRoute('/workspaces/$workspaceId/automations/$auto
     await Promise.all([
       preload(
         context.queryClient,
-        siteAutomationsGetOptions({
-          path: { workspaceId: params.workspaceId, automationId: params.automationId },
-        }),
+        getSiteAutomationsGetQueryOptions(params.workspaceId, params.automationId),
       ),
       // The Brand kit's style is what a new email step is written in (ADR 0218).
-      preload(
-        context.queryClient,
-        siteBrandKitGetOptions({ path: { workspaceId: params.workspaceId } }),
-      ),
+      preload(context.queryClient, getSiteBrandKitGetQueryOptions(params.workspaceId)),
       // The failed Enrollments of the drawer, which also give the count on its button.
       preload(
         context.queryClient,
-        failedEnrollmentsListQuery(params.workspaceId, params.automationId, deps),
+        getSiteEnrollmentsListQueryOptions(
+          params.workspaceId,
+          params.automationId,
+          failedEnrollmentsListParams(deps),
+        ),
       ),
     ])
   },

@@ -7,9 +7,9 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAutomationsUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAutomationsUpdate } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { zSiteUpdateAutomationInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 interface SettingsProps {
   workspaceId: string
@@ -41,6 +41,8 @@ function SettingsForm({
   publicName,
   onClose,
 }: SettingsProps & { onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { publicName },
@@ -49,19 +51,23 @@ function SettingsForm({
       onSubmitAsync: async ({ value, formApi }) => refusedBy(formApi, save(value.publicName)),
     },
   })
-  const update = useResourceMutation({
-    mutation: siteAutomationsUpdateMutation(),
-    successMessage: t(($) => $.notifications.automationUpdated),
-    errorTitle: t(($) => $.alerts.automationSaveErrorTitle),
-    form,
-    onDone: onClose,
+  const update = useSiteAutomationsUpdate({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.notifications.automationUpdated))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationSaveErrorTitle),
+          form,
+        ),
+    },
   })
   const dirty = useSelector(form.store, (state) => !state.isDefaultValue)
   async function save(value: string | null) {
-    await update.mutateAsync({
-      path: { workspaceId, automationId },
-      body: { publicName: value },
-    })
+    await update.mutateAsync({ workspaceId, automationId, data: { publicName: value } })
   }
 
   return (

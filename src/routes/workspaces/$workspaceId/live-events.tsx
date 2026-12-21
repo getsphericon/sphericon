@@ -1,6 +1,7 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { getSiteLiveEventsListQueryOptions } from '../../../generated/site-orval/live-events/live-events.ts'
 import {
   zEntityId,
   zSiteTrackingCall,
@@ -8,7 +9,7 @@ import {
 } from '../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../i18n.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
-import { liveEventsListQuery } from '../../../utils/listQueries.ts'
+import { liveEventsListParams } from '../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
 
@@ -26,7 +27,10 @@ export const Route = createFileRoute('/workspaces/$workspaceId/live-events')({
   loaderDeps: ({ search }) => search,
   // The page's list, loaded before the page shows it.
   loader: async ({ context, params, deps }) => {
-    await preload(context.queryClient, liveEventsListQuery(params.workspaceId, deps))
+    await preload(
+      context.queryClient,
+      getSiteLiveEventsListQueryOptions(params.workspaceId, liveEventsListParams(deps)),
+    )
   },
   head: (context) =>
     workspacePageHead(

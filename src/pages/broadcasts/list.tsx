@@ -19,20 +19,23 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import {
-  siteBroadcastsArchiveMutation,
-  siteBroadcastsUnarchiveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  useSiteBroadcastsArchive,
+  useSiteBroadcastsUnarchive,
+  getSiteBroadcastsListQueryOptions,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { zBroadcastChannel, zBroadcastSendState } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-import { broadcastsListQuery } from '../../utils/listQueries.ts'
+import { broadcastsListParams } from '../../utils/listParams.ts'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
 export function BroadcastsListPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = broadcastsRoute.useParams()
   const broadcastReport = (record: SiteBroadcastSummary) =>
@@ -41,15 +44,25 @@ export function BroadcastsListPage() {
       params: { workspaceId, broadcastId: record.id },
     })
 
-  const archiveBroadcast = useResourceMutation({
-    mutation: siteBroadcastsArchiveMutation(),
-    successMessage: t(($) => $.notifications.broadcastArchived),
-    errorTitle: t(($) => $.alerts.broadcastArchiveErrorTitle),
+  const archiveBroadcast = useSiteBroadcastsArchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastArchived)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastArchiveErrorTitle),
+        ),
+    },
   })
-  const restoreBroadcast = useResourceMutation({
-    mutation: siteBroadcastsUnarchiveMutation(),
-    successMessage: t(($) => $.notifications.broadcastRestored),
-    errorTitle: t(($) => $.alerts.broadcastRestoreErrorTitle),
+  const restoreBroadcast = useSiteBroadcastsUnarchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastRestored)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastRestoreErrorTitle),
+        ),
+    },
   })
   const cancelBroadcast = useCancelBroadcast(workspaceId)
   const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
@@ -69,7 +82,7 @@ export function BroadcastsListPage() {
       <CreateBroadcastModal opened={createOpened} onClose={closeCreate} />
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
-        options={broadcastsListQuery(workspaceId, search)}
+        options={getSiteBroadcastsListQueryOptions(workspaceId, broadcastsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
@@ -189,7 +202,7 @@ export function BroadcastsListPage() {
                     <Menu.Item
                       leftSection={<IconArchiveOff size={16} />}
                       onClick={() =>
-                        restoreBroadcast.mutate({ path: { workspaceId, broadcastId: record.id } })
+                        restoreBroadcast.mutate({ workspaceId, broadcastId: record.id })
                       }
                     >
                       {t(($) => $.actions.unarchive)}
@@ -198,7 +211,7 @@ export function BroadcastsListPage() {
                     <Menu.Item
                       leftSection={<IconArchive size={16} />}
                       onClick={() =>
-                        archiveBroadcast.mutate({ path: { workspaceId, broadcastId: record.id } })
+                        archiveBroadcast.mutate({ workspaceId, broadcastId: record.id })
                       }
                     >
                       {t(($) => $.actions.archive)}

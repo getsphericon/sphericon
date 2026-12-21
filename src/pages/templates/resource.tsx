@@ -16,15 +16,15 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { getSiteBrandKitGetQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import {
-  siteBrandKitGetOptions,
-  siteTemplatesCreateMutation,
-  siteTemplatesGetOptions,
-  siteTemplatesUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteTemplatesGetQueryOptions,
+  useSiteTemplatesCreate,
+  useSiteTemplatesUpdate,
+} from '../../generated/site-orval/site-templates/site-templates.ts'
 import type { TemplatePurpose } from '../../generated/site/types.gen.ts'
 import { zTemplatePurpose } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
@@ -55,10 +55,12 @@ export function TemplateCreatePage() {
 }
 
 function TemplateCreate() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
-  const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
+  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetQueryOptions(workspaceId))
   // Chosen here once, outside the form: a Template keeps its purpose (ADR 0255), so no edit form has it.
   const [purpose, setPurpose] = useState<TemplatePurpose>('marketing')
   const form = useAppForm({
@@ -69,18 +71,26 @@ function TemplateCreate() {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteTemplatesCreateMutation(),
-    successMessage: t(($) => $.notifications.templateCreated),
-    errorTitle: t(($) => $.alerts.templateSaveErrorTitle),
-    form,
-    // The Save stays pending until the edit page is open, so the leave warning lets it go.
-    onDone: async (created) =>
-      navigate({ to: templatesEditRoute.to, params: { workspaceId, templateId: created.id } }),
+  const mutation = useSiteTemplatesCreate({
+    mutation: {
+      onSuccess: async (created) => {
+        actionFeedback.success(t(($) => $.notifications.templateCreated))
+        return navigate({
+          to: templatesEditRoute.to,
+          params: { workspaceId, templateId: created.id },
+        })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.templateSaveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: TemplateValues) {
-    await mutation.mutateAsync({ path: { workspaceId }, body: { ...value, purpose } })
+    await mutation.mutateAsync({ workspaceId, data: { ...value, purpose } })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -135,10 +145,12 @@ export function TemplateEditPage() {
 // the Template the server answered is the form's new start, so the form is clean once it is saved.
 // The lint's warnings are those of what is stored, which the read gives.
 function TemplateEdit() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, templateId } = templatesEditRoute.useParams()
-  const path = { workspaceId, templateId }
-  const { data } = useSuspenseQuery(siteTemplatesGetOptions({ path }))
+
+  const { data } = useSuspenseQuery(getSiteTemplatesGetQueryOptions(workspaceId, templateId))
   // The read Template is the form's values as it is; it is typed as the values its fields edit.
   const template: TemplateValues = data
   const form = useAppForm({
@@ -149,15 +161,22 @@ function TemplateEdit() {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteTemplatesUpdateMutation(),
-    successMessage: t(($) => $.notifications.templateUpdated),
-    errorTitle: t(($) => $.alerts.templateSaveErrorTitle),
-    form,
-    onDone: (updated) => form.reset(updated),
+  const mutation = useSiteTemplatesUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.notifications.templateUpdated))
+        return form.reset(updated)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.templateSaveErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(value: TemplateValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({ workspaceId, templateId, data: value })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)

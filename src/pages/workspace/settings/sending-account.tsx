@@ -15,10 +15,10 @@ import { SenderSetupSections } from '../../../components/sending-setup/SenderSet
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
 import {
-  siteConnectionsCatalogOptions,
-  siteConnectionsGetOptions,
-  siteIntegrationsListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteConnectionsGetQueryOptions,
+  getSiteConnectionsCatalogQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
@@ -121,9 +121,12 @@ function SendingAccount() {
   const path = { workspaceId }
   const [{ data: connection }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
-      siteConnectionsGetOptions({ path: { ...path, connectionId: accountId } }),
-      siteConnectionsCatalogOptions({ path }),
-      siteIntegrationsListOptions({ path }),
+      getSiteConnectionsGetQueryOptions(
+        { ...path, connectionId: accountId }.workspaceId,
+        accountId,
+      ),
+      getSiteConnectionsCatalogQueryOptions(path.workspaceId),
+      getSiteIntegrationsListQueryOptions(path.workspaceId),
     ],
   })
   const provider = catalogEntry(catalog, connection.providerId)

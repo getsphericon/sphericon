@@ -6,13 +6,15 @@ import { page as browserPage } from 'vitest/browser'
 import type { SiteWorkspaceHold, SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 import { getSiteAttentionGetMockHandler } from '../generated/site-orval/site-attention/site-attention.msw.ts'
 import { getSiteInstanceGetReleaseUrl } from '../generated/site-orval/site-instance/site-instance.ts'
-import { getSiteTagsListUrl } from '../generated/site-orval/site-tags/site-tags.ts'
+import {
+  getSiteTagsListQueryOptions,
+  getSiteTagsListUrl,
+} from '../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
   getSiteWorkspacesListUrl,
   getSiteWorkspacesLiftSecondFactorRequirementUrl,
 } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { siteTagsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
 import { Route as securityRoute } from '../routes/account/security.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
@@ -258,7 +260,7 @@ test('the switcher navigates to the chosen workspace overview', async () => {
 
 // TagsProbe stands in for a workspace page whose query the server refuses.
 function TagsProbe() {
-  useQuery({ ...siteTagsListOptions({ path: { workspaceId: '1' } }), retry: false })
+  useQuery({ ...getSiteTagsListQueryOptions('1'), retry: false })
   return null
 }
 

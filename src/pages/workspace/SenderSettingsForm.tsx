@@ -15,14 +15,14 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteIntegrationsRegenerateKeyMutation,
-  siteIntegrationsSaveCredentialsMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  useSiteIntegrationsSaveCredentials,
+  useSiteIntegrationsRegenerateKey,
+} from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { zSiteSaveIntegrationCredentialsInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 type CredentialsValues = z.input<typeof zSiteSaveIntegrationCredentialsInput>
 
@@ -37,6 +37,8 @@ export function SenderSettingsForm({
   values: CredentialsValues
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const path = { workspaceId, integrationId: sender.id }
   // A generic sender's fields are the ones of its Provider's use schema for its Channel (ADR 0319).
@@ -53,33 +55,48 @@ export function SenderSettingsForm({
   })
   const gone = useIntegrationGone(onClose)
   const errorTitle = t(($) => $.settings.integrations.credentials.saveError)
-  const mutation = useResourceMutation({
-    mutation: siteIntegrationsSaveCredentialsMutation(),
-    successMessage: t(($) => $.settings.integrations.credentials.saved),
-    errorTitle,
-    // A stale sender closes the form.
-    handleError: (error) => gone(error, errorTitle),
-    form,
-    onDone: onClose,
+  const mutation = useSiteIntegrationsSaveCredentials({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.settings.integrations.credentials.saved))
+        return onClose()
+      },
+      onError: (error) => {
+        if (!gone(error, errorTitle)) {
+          actionFeedback.error(error, errorTitle, form)
+        }
+      },
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: CredentialsValues) {
-    await mutation.mutateAsync({ path, body })
+    await mutation.mutateAsync({
+      workspaceId: path.workspaceId,
+      integrationId: path.integrationId,
+      data: body,
+    })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const confirm = useConfirmation()
-  const regenerate = useResourceMutation({
-    mutation: siteIntegrationsRegenerateKeyMutation(),
-    successMessage: t(($) => $.settings.integrations.inbound.regenerated),
-    errorTitle: t(($) => $.settings.integrations.inbound.regenerateError),
+  const regenerate = useSiteIntegrationsRegenerateKey({
+    mutation: {
+      onSuccess: () =>
+        actionFeedback.success(t(($) => $.settings.integrations.inbound.regenerated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.integrations.inbound.regenerateError),
+        ),
+    },
   })
   function rotateHook() {
     confirm({
       title: t(($) => $.settings.integrations.inbound.regenerateConfirmTitle),
       description: t(($) => $.settings.integrations.inbound.regenerateConfirm),
       confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
-      onConfirm: () => regenerate.mutate({ path }),
+      onConfirm: () =>
+        regenerate.mutate({ workspaceId: path.workspaceId, integrationId: path.integrationId }),
     })
   }
 

@@ -1,9 +1,9 @@
 import { Button, Group, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { siteSegmentsPreviewMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteSegmentsPreview } from '../../generated/site-orval/site-segments/site-segments.ts'
 import type { SegmentConditionInput } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 export function ConditionPreview({
   workspaceId,
@@ -12,12 +12,19 @@ export function ConditionPreview({
   workspaceId: string
   condition: SegmentConditionInput | undefined
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   // A preview changes nothing: it refreshes no query.
-  const preview = useResourceMutation({
-    mutation: siteSegmentsPreviewMutation(),
-    invalidate: false,
-    errorTitle: t(($) => $.alerts.segmentPreviewErrorTitle),
+  const preview = useSiteSegmentsPreview({
+    mutation: {
+      meta: { invalidates: false },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.segmentPreviewErrorTitle),
+        ),
+    },
   })
 
   return (
@@ -29,7 +36,7 @@ export function ConditionPreview({
         disabled={condition === undefined}
         onClick={() => {
           if (condition) {
-            preview.mutate({ path: { workspaceId }, body: { condition } })
+            preview.mutate({ workspaceId, data: { condition } })
           }
         }}
       >

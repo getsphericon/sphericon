@@ -1,5 +1,4 @@
 import { Button, Group, Stack, Text } from '@mantine/core'
-import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +10,7 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthPasswordResetsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAuthPasswordResetsCreate } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { zSiteForgotPasswordInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useBotCheck } from '../../hooks/useBotCheck.tsx'
@@ -27,12 +26,12 @@ export function ForgotPasswordPage() {
   // hour, so a single confirmation state covers all of them — no account
   // enumeration. The one failure a visitor sees is the per-IP 429.
   const botCheck = useBotCheck('password_recovery')
-  const mutation = useMutation({
-    ...siteAuthPasswordResetsCreateMutation(),
-    onSuccess: async () => navigate({ to: checkEmailRoute.to, replace: true }),
-    // The token is spent by any answer that refuses the request: the widget makes a new one.
-    onError: () => {
-      botCheck.reset()
+  const mutation = useSiteAuthPasswordResetsCreate({
+    mutation: {
+      onSuccess: async () => navigate({ to: checkEmailRoute.to, replace: true }), // The token is spent by any answer that refuses the request: the widget makes a new one.
+      onError: () => {
+        botCheck.reset()
+      },
     },
   })
   const form = useAppForm({
@@ -40,7 +39,7 @@ export function ForgotPasswordPage() {
     validators: {
       onDynamic: zSiteForgotPasswordInput.pick({ email: true }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, mutation.mutateAsync({ body: { ...value, ...botCheck.body } })),
+        refusedBy(formApi, mutation.mutateAsync({ data: { ...value, ...botCheck.body } })),
     },
   })
 

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import { siteCustomFieldsListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import type { SiteRuleAction } from '../generated/site/types.gen.ts'
 import { SetFieldValueKind } from '../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
@@ -24,7 +24,7 @@ export const SetFieldFields = withFieldGroup({
   render: function Render({ group, fieldHint }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
-    const catalogue = useQuery(siteCustomFieldsListOptions({ path: { workspaceId } }))
+    const catalogue = useQuery(getSiteCustomFieldsListQueryOptions(workspaceId))
     const key = useSelector(group.store, (state) => state.values.field)
     const kind = useSelector(group.store, (state) => state.values.valueKind)
     const fields = catalogue.data?.items ?? []

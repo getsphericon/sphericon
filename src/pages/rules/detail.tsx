@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
-import { DraftControls } from '../../components/DraftControls.tsx'
+import { DraftActions } from '../../components/DraftControls.tsx'
 import { EventActionCell } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -15,24 +15,26 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { getSiteEventsActionsQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import {
-  siteEventsActionsOptions,
-  siteRulesDeactivateMutation,
-  siteRulesDeleteMutation,
-  siteRulesGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  useSiteRulesPublish,
+  useSiteRulesRevert,
+  getSiteRulesGetQueryOptions,
+  useSiteRulesDeactivate,
+  useSiteRulesDelete,
+  getSiteRuleFiringsListQueryOptions,
+} from '../../generated/site-orval/site-rules/site-rules.ts'
 import { RuleActionStatus } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useSortedEventActions } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
-import { ruleFiringsListQuery } from '../../utils/listQueries.ts'
-import { ruleDraftActions } from './draftActions.ts'
+import { ruleFiringsListParams } from '../../utils/listParams.ts'
 import { RuleStatusLine } from './RuleStatusLine.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
@@ -55,15 +57,17 @@ export function RuleDetailPage() {
 }
 
 function RuleDetail() {
+  const actionFeedback = useMutationFeedback()
+
   const { formatDateTime } = useFormat()
   const search = rulesDetailRoute.useSearch()
   const pageNavigate = rulesDetailRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesDetailRoute.useParams()
-  const { data: rule } = useSuspenseQuery(siteRulesGetOptions({ path: { workspaceId, ruleId } }))
+  const { data: rule } = useSuspenseQuery(getSiteRulesGetQueryOptions(workspaceId, ruleId))
   const kind = useResourceKind('rule')
   const sortedEvents = useSortedEventActions()
-  const events = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
+  const events = useQuery(getSiteEventsActionsQueryOptions(workspaceId))
   const eventNames = new Set([
     ...(rule.live?.triggerEvents.map(({ selection }) => selection.action) ?? []),
     ...(events.data?.actions ?? []),
@@ -72,23 +76,55 @@ function RuleDetail() {
   const eventOptions = sortedEvents(eventNames)
 
   const confirm = useConfirmation()
-  const deactivate = useResourceMutation({
-    mutation: siteRulesDeactivateMutation(),
-    successMessage: t(($) => $.notifications.ruleDeactivated),
-    errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
+  const deactivate = useSiteRulesDeactivate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.ruleDeactivated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleStatusErrorTitle),
+        ),
+    },
   })
   // A deleted Rule stays on this page, shown as deleted with its Firings (ADR 0098).
+  const deleteRuleMutation = useSiteRulesDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.ruleDeleted)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleDeleteErrorTitle),
+        ),
+    },
+  })
   const deleteRule = useDeleteResource({
-    mutation: siteRulesDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, ruleId: id }),
-    successMessage: t(($) => $.notifications.ruleDeleted),
-    errorTitle: t(($) => $.alerts.ruleDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteRule),
+    remove: (id) => deleteRuleMutation.mutate({ workspaceId, ruleId: id }),
   })
 
-  const path = { workspaceId, ruleId }
   // Publish asks first, with the review of the draft (ADR 0132).
   const publishReview = usePublishReview()
+  const publishDraft = useSiteRulesPublish({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.rulePublished)),
+      onError: (error) => {
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleStatusErrorTitle),
+        )
+      },
+    },
+  })
+  const revertDraft = useSiteRulesRevert({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.ruleReverted)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleStatusErrorTitle),
+        ),
+    },
+  })
 
   return (
     <Stack>
@@ -96,12 +132,19 @@ function RuleDetail() {
       <PageHeader title={rule.name} kind={kind}>
         {/* A deleted Rule is kept for its Firings and changes no more (ADR 0098). */}
         {rule.discardedAt ? null : (
-          <DraftControls
-            pathOf={(id) => ({ workspaceId, ruleId: id })}
-            resource={rule}
-            {...ruleDraftActions(t)}
-            beforePublish={(publish) => publishReview.review({ ruleId, publish })}
-            reviewing={publishReview.reading}
+          <DraftActions
+            pending={rule.live !== null && rule.draft !== null}
+            decision={rule.publicationDecision}
+            publishing={publishDraft.isPending || publishReview.reading}
+            reverting={revertDraft.isPending}
+            onPublish={() =>
+              publishReview.review({
+                ruleId,
+                publish: (revision) =>
+                  publishDraft.mutate({ workspaceId, ruleId, data: { revision } }),
+              })
+            }
+            onRevert={() => revertDraft.mutate({ workspaceId, ruleId })}
           >
             <EditLink target={{ to: rulesEditRoute.to, params: { workspaceId, ruleId } }} />
             {/* Deactivate asks first, as a stop that Publish does not undo (what arrives meanwhile
@@ -118,7 +161,7 @@ function RuleDetail() {
                         title: t(($) => $.rules.deactivateTitle),
                         description: t(($) => $.rules.deactivateDescription),
                         confirmLabel: t(($) => $.rules.deactivate),
-                        onConfirm: () => deactivate.mutate({ path }),
+                        onConfirm: () => deactivate.mutate({ workspaceId, ruleId }),
                       })
                     }
                   >
@@ -131,14 +174,18 @@ function RuleDetail() {
                 {t(($) => $.actions.delete)}
               </Menu.Item>
             </ResourceActionsChevron>
-          </DraftControls>
+          </DraftActions>
         )}
       </PageHeader>
       <RuleStatusLine rule={rule} />
 
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-        options={ruleFiringsListQuery(workspaceId, ruleId, search)}
+        options={getSiteRuleFiringsListQueryOptions(
+          workspaceId,
+          ruleId,
+          ruleFiringsListParams(search),
+        )}
         loadErrorTitle={t(($) => $.alerts.firingsLoadErrorTitle)}
         collection={t(($) => $.rules.firingsTitle)}
         search={search}

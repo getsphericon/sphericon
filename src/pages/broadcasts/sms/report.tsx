@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { SmsMessage } from '../../../components/sms/SmsMessage.tsx'
-import { siteSmsBroadcastsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteSmsBroadcastsGetQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as smsReportRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/report.tsx'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
@@ -28,7 +28,7 @@ export function SmsBroadcastReportPage() {
 function SmsBroadcastReport() {
   const { workspaceId, broadcastId } = smsReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    siteSmsBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
+    getSiteSmsBroadcastsGetQueryOptions(workspaceId, broadcastId),
   ).data
   return (
     <BroadcastReportView

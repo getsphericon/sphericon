@@ -1,7 +1,7 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import type { DefaultOptions } from '@tanstack/react-query'
 
-import { siteWorkspacesListQueryKey } from './generated/site/@tanstack/react-query.gen.ts'
+import { getSiteWorkspacesListQueryKey } from './generated/site-orval/site-workspaces/site-workspaces.ts'
 import { hasStaffErrorStatus, isSecondFactorRequiredError } from './utils/apiErrors.ts'
 
 declare module '@tanstack/react-query' {
@@ -117,7 +117,7 @@ export function createQueryClient(defaultOptions: DefaultOptions = {}) {
   }
   function onRefusal(error: Error, staff: boolean) {
     if (!staff && isSecondFactorRequiredError(error)) {
-      void queryClient.invalidateQueries({ queryKey: siteWorkspacesListQueryKey() })
+      void queryClient.invalidateQueries({ queryKey: getSiteWorkspacesListQueryKey() })
     }
     if (staff && hasStaffErrorStatus(error, [401])) {
       void endStaffSession()

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { PathComparisonFigure } from '../../components/PathComparisonFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAutomationReportsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import type {
   AbsentFigure,
   AutomationReport,
@@ -96,7 +96,7 @@ function EarlierSplits({
   version: number
 }) {
   const { data } = useSuspenseQuery(
-    siteAutomationReportsGetOptions({ path: { workspaceId, automationId }, query: { version } }),
+    getSiteAutomationReportsGetQueryOptions(workspaceId, automationId, { version }),
   )
   return <SplitList splits={data.splits} currency={data.revenuePerRecipient.reportingCurrency} />
 }

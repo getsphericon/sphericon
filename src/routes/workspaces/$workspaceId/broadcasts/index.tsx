@@ -1,11 +1,12 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { siteIntegrationsListOptions } from '../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteBroadcastsListQueryOptions } from '../../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { zBroadcastChannel, zBroadcastSendState } from '../../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../../i18n.ts'
 import { archivableSearch, PAGED_DEFAULTS, listTextSearch } from '../../../../searchSchemas.ts'
-import { broadcastsListQuery } from '../../../../utils/listQueries.ts'
+import { broadcastsListParams } from '../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
@@ -23,11 +24,11 @@ export const Route = createFileRoute('/workspaces/$workspaceId/broadcasts/')({
   // a modal that loads its fields after it opens loses the focus of its first one.
   loader: async ({ context, params, deps }) => {
     await Promise.all([
-      preload(context.queryClient, broadcastsListQuery(params.workspaceId, deps)),
       preload(
         context.queryClient,
-        siteIntegrationsListOptions({ path: { workspaceId: params.workspaceId } }),
+        getSiteBroadcastsListQueryOptions(params.workspaceId, broadcastsListParams(deps)),
       ),
+      preload(context.queryClient, getSiteIntegrationsListQueryOptions(params.workspaceId)),
     ])
   },
   head: (context) =>

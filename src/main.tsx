@@ -7,9 +7,6 @@ import { App } from './App.tsx'
 import { sentryDsn } from './instance.ts'
 import { createQueryClient } from './queryClient.ts'
 import { createAppRouter } from './router.ts'
-import { configureSiteClient } from './siteClient.ts'
-
-configureSiteClient()
 
 import '@mantine/core/styles.css'
 import '@mantine/code-highlight/styles.css'

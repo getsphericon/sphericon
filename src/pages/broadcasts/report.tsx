@@ -12,10 +12,10 @@ import { EditLink } from '../../components/ResourceLinks.tsx'
 import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
 import { StatusLine } from '../../components/StatusLine.tsx'
 import {
-  siteBroadcastLinksListOptions,
-  siteBroadcastsArchiveMutation,
-  siteBroadcastsUnarchiveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteBroadcastLinksListQueryOptions,
+  useSiteBroadcastsArchive,
+  useSiteBroadcastsUnarchive,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import type {
   BroadcastChannel,
   SiteBroadcastFields,
@@ -23,7 +23,7 @@ import type {
   SiteBroadcastState,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
@@ -44,7 +44,7 @@ function BroadcastLinks({
   broadcastId: string
 }) {
   const { t } = useTranslation()
-  const options = siteBroadcastLinksListOptions({ path: { workspaceId, broadcastId } })
+  const options = getSiteBroadcastLinksListQueryOptions(workspaceId, broadcastId)
   const links = useQuery(options).data?.items ?? []
   return (
     <LinkClickTable
@@ -93,6 +93,8 @@ export function BroadcastReportView({
   contentRefusals?: number | undefined
   contentHeldAt?: string | undefined
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const { scheduleText } = useScheduleText()
@@ -100,17 +102,27 @@ export function BroadcastReportView({
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
-  const archive = useResourceMutation({
-    mutation: siteBroadcastsArchiveMutation(),
-    successMessage: t(($) => $.notifications.broadcastArchived),
-    errorTitle: t(($) => $.alerts.broadcastArchiveErrorTitle),
+  const archive = useSiteBroadcastsArchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastArchived)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastArchiveErrorTitle),
+        ),
+    },
   })
-  const restore = useResourceMutation({
-    mutation: siteBroadcastsUnarchiveMutation(),
-    successMessage: t(($) => $.notifications.broadcastRestored),
-    errorTitle: t(($) => $.alerts.broadcastRestoreErrorTitle),
+  const restore = useSiteBroadcastsUnarchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastRestored)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastRestoreErrorTitle),
+        ),
+    },
   })
-  const path = { workspaceId, broadcastId }
+
   // A scheduled or sending Broadcast is not archived, as in its row's menu.
   const archivable = broadcast.sendState !== 'scheduled' && broadcast.sendState !== 'sending'
   const kind = useBroadcastKind(channel)
@@ -136,7 +148,7 @@ export function BroadcastReportView({
                 <Menu.Item
                   leftSection={<IconArchiveOff size={16} />}
                   disabled={restore.isPending}
-                  onClick={() => restore.mutate({ path })}
+                  onClick={() => restore.mutate({ workspaceId, broadcastId })}
                 >
                   {t(($) => $.actions.unarchive)}
                 </Menu.Item>
@@ -145,7 +157,7 @@ export function BroadcastReportView({
                 <Menu.Item
                   leftSection={<IconArchive size={16} />}
                   disabled={archive.isPending}
-                  onClick={() => archive.mutate({ path })}
+                  onClick={() => archive.mutate({ workspaceId, broadcastId })}
                 >
                   {t(($) => $.actions.archive)}
                 </Menu.Item>

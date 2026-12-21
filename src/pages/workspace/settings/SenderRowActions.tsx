@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { hasTestSend } from '../../../components/sending-setup/senderSetup.ts'
 import {
-  siteIntegrationsTestSendMutation,
-  siteIntegrationsUpdateMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  useSiteIntegrationsUpdate,
+  useSiteIntegrationsTestSend,
+} from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../../hooks/useNotify.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { AUDIT_TARGET_INTEGRATION } from '../../../utils/auditFilter.ts'
 import { HistoryMenuItem } from '../AuditLogSection.tsx'
 import { useSenderActions } from '../useSenderActions.ts'
@@ -30,26 +30,38 @@ export function SenderRowActions({
   canManage: boolean
   historyOffered: boolean
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const notify = useNotify()
   const { makeDefault, deleteIntegration } = useSenderActions(workspaceId)
-  const toggle = useResourceMutation({
-    mutation: siteIntegrationsUpdateMutation(),
-    errorTitle: t(($) => $.settings.integrations.senderStatus.updateError),
+  const toggle = useSiteIntegrationsUpdate({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.integrations.senderStatus.updateError),
+        ),
+    },
   })
-  const testSend = useResourceMutation({
-    mutation: siteIntegrationsTestSendMutation(),
-    errorTitle: t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
-    invalidate: false,
-    onDone: ({ from, sender: sentBy }) => {
-      notify({
-        outcome: sentBy === 'system' ? 'warning' : 'success',
-        title: t(($) => $.settings.sendingProviders.emailSetupDetails.testSender),
-        message:
-          sentBy === 'system'
-            ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, { from })
-            : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, { from }),
-      })
+  const testSend = useSiteIntegrationsTestSend({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: ({ from, sender: sentBy }) => {
+        notify({
+          outcome: sentBy === 'system' ? 'warning' : 'success',
+          title: t(($) => $.settings.sendingProviders.emailSetupDetails.testSender),
+          message:
+            sentBy === 'system'
+              ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, { from })
+              : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, { from }),
+        })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
+        ),
     },
   })
   if (!canManage && !historyOffered) {
@@ -72,7 +84,7 @@ export function SenderRowActions({
       {canManage && hasTestSend(sender) ? (
         <Menu.Item
           leftSection={<IconMailCheck size={16} />}
-          onClick={() => testSend.mutate({ path: { workspaceId, integrationId: sender.id } })}
+          onClick={() => testSend.mutate({ workspaceId, integrationId: sender.id })}
         >
           {t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)}
         </Menu.Item>
@@ -83,8 +95,9 @@ export function SenderRowActions({
             leftSection={<IconPower size={16} />}
             onClick={() =>
               toggle.mutate({
-                path: { workspaceId, integrationId: sender.id },
-                body: { enabled: !sender.enabled },
+                workspaceId,
+                integrationId: sender.id,
+                data: { enabled: !sender.enabled },
               })
             }
           >

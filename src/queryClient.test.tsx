@@ -1,19 +1,19 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQuery } from '@tanstack/react-query'
 import { expect, test } from 'vitest'
 
 import {
-  siteSegmentsListQueryKey,
-  siteSegmentsUpdateMutationKey,
-  siteTagsListQueryKey,
-} from '../generated/site/@tanstack/react-query.gen.ts'
-import { makeQueryClient, renderWithProviders } from '../test/renderWithProviders.tsx'
-import { useResourceMutation } from './useResourceMutation.ts'
+  getSiteSegmentsUpdateMutationKey,
+  getSiteSegmentsListQueryKey,
+} from './generated/site-orval/site-segments/site-segments.ts'
+import { getSiteTagsListQueryKey } from './generated/site-orval/site-tags/site-tags.ts'
+import { useMutationFeedback } from './hooks/useMutationFeedback.ts'
+import { makeQueryClient, renderWithProviders } from './test/renderWithProviders.tsx'
 
 const SAVE = 'Save'
 
 const path = { workspaceId: 'w1' }
-const segmentsKey = siteSegmentsListQueryKey({ path })
-const tagsKey = siteTagsListQueryKey({ path })
+const segmentsKey = getSiteSegmentsListQueryKey(path.workspaceId)
+const tagsKey = getSiteTagsListQueryKey(path.workspaceId)
 
 interface Fetches {
   segments: () => Promise<string>
@@ -33,15 +33,14 @@ function Harness({
 }) {
   const segments = useQuery(queryOptions({ queryKey: segmentsKey, queryFn: fetches.segments }))
   const tags = useQuery(queryOptions({ queryKey: tagsKey, queryFn: fetches.tags }))
-  const save = useResourceMutation({
-    mutation: {
-      mutationKey: siteSegmentsUpdateMutationKey(),
-      mutationFn: async () =>
-        refused ? Promise.reject(new Error('refused')) : Promise.resolve('saved'),
-    },
-    ...(invalidate === undefined ? {} : { invalidate }),
-    errorTitle: 'Error',
-    ...(onDone ? { onDone } : {}),
+  const feedback = useMutationFeedback()
+  const save = useMutation({
+    mutationKey: getSiteSegmentsUpdateMutationKey(),
+    mutationFn: async () =>
+      refused ? Promise.reject(new Error('refused')) : Promise.resolve('saved'),
+    ...(invalidate === undefined ? {} : { meta: { invalidates: invalidate } }),
+    onError: (error) => feedback.error(error, 'Error'),
+    ...(onDone ? { onSuccess: onDone } : {}),
   })
   return (
     <>

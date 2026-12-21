@@ -7,10 +7,10 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteConnectionsUpdateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteConnectionsUpdate } from '../../generated/site-orval/site-connections/site-connections.ts'
 import type { ConnectionResource, UpdateConnectionInput } from '../../generated/site/types.gen.ts'
 import { zUpdateConnectionInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { ProviderHeader } from './ProviderHeader.tsx'
 
@@ -38,6 +38,8 @@ function EditConnection({
   onCancel,
   credentialsOnly = false,
 }: ConnectionFormProps) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const setup = useSchemaParts()
   const defaultValues: UpdateConnectionInput = {
@@ -52,17 +54,24 @@ function EditConnection({
         refusedBy(formApi, save(value)),
     },
   })
-  const update = useResourceMutation({
-    mutation: siteConnectionsUpdateMutation(),
-    errorTitle: t(($) => $.settings.connections.updateError),
-    successMessage: t(($) => $.settings.connections.saved),
-    form,
-    onDone,
+  const update = useSiteConnectionsUpdate({
+    mutation: {
+      onSuccess: (data) => {
+        actionFeedback.success(t(($) => $.settings.connections.saved))
+        return onDone(data)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connections.updateError),
+          form,
+        ),
+    },
   })
   const pending = update.isPending
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   async function save(body: UpdateConnectionInput) {
-    await update.mutateAsync({ path: { workspaceId, connectionId: record.id }, body })
+    await update.mutateAsync({ workspaceId, connectionId: record.id, data: body })
   }
 
   return (

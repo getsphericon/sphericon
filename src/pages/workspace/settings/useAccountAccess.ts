@@ -1,8 +1,10 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteConnectionsCheckQueryKey } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { siteConnectionsCheck } from '../../../generated/site/sdk.gen.ts'
+import {
+  getSiteConnectionsCheckQueryKey,
+  getSiteConnectionsCheckQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import type {
   ConnectionCheck,
   ConnectionResource,
@@ -36,25 +38,26 @@ export function useAccountAccess({
 }) {
   const { t } = useTranslation()
   const notify = useNotify()
-  const request = { path: { workspaceId, connectionId } }
   const check = useQuery(
-    queryOptions({
-      // The generated key names the check, followed by what its answer depends on beyond the
-      // request: the settings version describes the schema and can stay the same across a
-      // credential change (the access form rechecks after a save), and a bot can acquire a new
-      // webhook on an edit, so the check is keyed by its revision without storing the webhook URL in
-      // the cache key. The generated options read their request back from a key of one element, so
-      // the query calls the SDK itself, as oneShotTokenQuery does.
-      queryKey: [...siteConnectionsCheckQueryKey(request), settingsVersion, bot?.id, bot?.revision],
-      queryFn: async ({ signal }) => {
-        const { data } = await siteConnectionsCheck({ ...request, signal, throwOnError: true })
-        return data
+    getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
+      query: {
+        // The generated key names the check, followed by what its answer depends on beyond the
+        // request: the settings version describes the schema and can stay the same across a
+        // credential change (the access form rechecks after a save), and a bot can acquire a new
+        // webhook on an edit, so the check is keyed by its revision without storing the webhook URL in
+        // the cache key.
+        queryKey: [
+          ...getSiteConnectionsCheckQueryKey(workspaceId, connectionId),
+          settingsVersion,
+          bot?.id,
+          bot?.revision,
+        ],
+        gcTime: 0,
+        enabled: canCheck,
+        staleTime: 'static',
+        retry: false,
+        refetchOnWindowFocus: false,
       },
-      gcTime: 0,
-      enabled: canCheck,
-      staleTime: 'static',
-      retry: false,
-      refetchOnWindowFocus: false,
     }),
   )
   const report: ConnectionCheck | undefined = canCheck && !check.isError ? check.data : undefined

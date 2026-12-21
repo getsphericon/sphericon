@@ -1,10 +1,11 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { getSiteTransactionalEmailsListQueryOptions } from '../../../../generated/site-orval/site-transactional-emails/site-transactional-emails.ts'
 import { zSiteTransactionalEmailDeliveryState } from '../../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
-import { transactionalEmailsListQuery } from '../../../../utils/listQueries.ts'
+import { transactionalEmailsListParams } from '../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
@@ -18,7 +19,13 @@ export const Route = createFileRoute('/workspaces/$workspaceId/transactional-ema
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in.
   loader: async ({ context, params, deps }) => {
-    await preload(context.queryClient, transactionalEmailsListQuery(params.workspaceId, deps))
+    await preload(
+      context.queryClient,
+      getSiteTransactionalEmailsListQueryOptions(
+        params.workspaceId,
+        transactionalEmailsListParams(deps),
+      ),
+    )
   },
   head: (context) =>
     workspacePageHead(

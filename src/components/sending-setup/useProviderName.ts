@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 
-import { siteConnectionsCatalogOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { catalogEntry } from '../../utils/catalogEntry.ts'
 
 // The display name the Provider catalog gives a Provider, which the texts of the sender setup name
@@ -13,8 +13,6 @@ export function useProviderName(workspaceId: string, providerId: string): string
 // The catalog's entry for a Provider, read under the caller's QueryBoundary; undefined for a
 // catalog with none.
 export function useProviderCatalogEntry(workspaceId: string, providerId: string) {
-  const { data: catalog } = useSuspenseQuery(
-    siteConnectionsCatalogOptions({ path: { workspaceId } }),
-  )
+  const { data: catalog } = useSuspenseQuery(getSiteConnectionsCatalogQueryOptions(workspaceId))
   return catalogEntry(catalog, providerId)
 }

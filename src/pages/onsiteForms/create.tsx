@@ -10,12 +10,10 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteBrandKitGetOptions,
-  siteOnsiteFormsCreateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteBrandKitGetQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
+import { useSiteOnsiteFormsCreate } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { zSiteOnsiteFormCreateInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
 import { starterDocument } from './document.ts'
 
@@ -44,9 +42,11 @@ export function OnsiteFormCreateModal({
 }
 
 function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; workspaceId: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { data: kit } = useSuspenseQuery(siteBrandKitGetOptions({ path: { workspaceId } }))
+  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetQueryOptions(workspaceId))
   const blank: CreatePopupValues = { name: '' }
   const form = useAppForm({
     defaultValues: blank,
@@ -56,19 +56,25 @@ function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; worksp
         refusedBy(formApi, create(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteOnsiteFormsCreateMutation(),
-    successMessage: t(($) => $.onsiteForms.created),
-    errorTitle: t(($) => $.onsiteForms.saveError),
-    form,
-    onDone: async (created) => {
-      await navigate({ to: editRoute.to, params: { workspaceId, onsiteFormId: created.id } })
+  const mutation = useSiteOnsiteFormsCreate({
+    mutation: {
+      onSuccess: async (created) => {
+        actionFeedback.success(t(($) => $.onsiteForms.created))
+
+        await navigate({ to: editRoute.to, params: { workspaceId, onsiteFormId: created.id } })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.onsiteForms.saveError),
+          form,
+        ),
     },
   })
   async function create(value: CreatePopupValues) {
     await mutation.mutateAsync({
-      path: { workspaceId },
-      body: {
+      workspaceId,
+      data: {
         ...value,
         format: 'popup',
         definition: {

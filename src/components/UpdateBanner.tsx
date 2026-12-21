@@ -2,7 +2,7 @@ import { Alert, Box, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { siteInstanceGetReleaseOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteInstanceGetReleaseQueryOptions } from '../generated/site-orval/site-instance/site-instance.ts'
 
 // ReleaseAlert says that a newer release exists (the Release check, ADR 0032): the one alert the
 // app's banner and the Staff console's Instance page both show.
@@ -22,7 +22,7 @@ export function ReleaseAlert({ version }: { version: string }) {
 // only when it is newer than the running version, and refuses it to a User who owns no live
 // Workspace, so nothing renders for them.
 export function UpdateBanner() {
-  const release = useQuery({ ...siteInstanceGetReleaseOptions(), retry: false })
+  const release = useQuery({ ...getSiteInstanceGetReleaseQueryOptions(), retry: false })
   const latest = release.data?.latestRelease
 
   if (!latest) {

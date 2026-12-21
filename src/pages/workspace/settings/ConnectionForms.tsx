@@ -6,7 +6,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { siteConnectionsCatalogOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { ProviderSetup } from '../../../generated/site/types.gen.ts'
 import type { ConnectionCheck, ConnectionResource } from '../../../generated/site/types.gen.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
@@ -108,9 +108,7 @@ export function EditConnectionForm(props: EditConnectionFormProps) {
 }
 
 function EditAuthorizedConnectionForm({ workspaceId, record, onDone }: EditConnectionFormProps) {
-  const { data: catalog } = useSuspenseQuery(
-    siteConnectionsCatalogOptions({ path: { workspaceId } }),
-  )
+  const { data: catalog } = useSuspenseQuery(getSiteConnectionsCatalogQueryOptions(workspaceId))
   const entry = catalogEntry(catalog, record.providerId)
   return (
     <ConnectionForm

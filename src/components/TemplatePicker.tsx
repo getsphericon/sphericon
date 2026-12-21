@@ -1,15 +1,15 @@
 import { Button, Menu } from '@mantine/core'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import {
-  siteTemplatesGetOptions,
-  siteTemplatesListOptions,
-} from '../generated/site/@tanstack/react-query.gen.ts'
+  getSiteTemplatesListQueryOptions,
+  getSiteTemplatesGetQueryOptions,
+} from '../generated/site-orval/site-templates/site-templates.ts'
 import type { SiteEmailTemplateResource } from '../generated/site/types.gen.ts'
 import { zSiteTemplatesListQuery } from '../generated/site/zod.gen.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { maxPageSize } from '../utils/bounds.ts'
 
@@ -27,6 +27,8 @@ interface TemplatePickerProps {
 // `onCopied`: a copy, never a reference (ADR 0003), so editing the Template afterwards changes
 // nothing in the message. It replaces what is written, so a message that has content asks first.
 export function TemplatePicker({ written, onCopied }: TemplatePickerProps) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const queryClient = useQueryClient()
@@ -34,23 +36,25 @@ export function TemplatePicker({ written, onCopied }: TemplatePickerProps) {
 
   const templates =
     useQuery(
-      siteTemplatesListOptions({
-        path: { workspaceId },
-        query: { pageSize: maxPageSize(zSiteTemplatesListQuery), purpose: ['marketing'] },
+      getSiteTemplatesListQueryOptions(workspaceId, {
+        pageSize: maxPageSize(zSiteTemplatesListQuery),
+        purpose: ['marketing'],
       }),
     ).data?.items ?? []
 
-  const copy = useResourceMutation({
-    mutation: {
-      mutationFn: async (id: string) =>
-        queryClient.query({
-          ...siteTemplatesGetOptions({ path: { workspaceId, templateId: id } }),
-          staleTime: 0,
-        }),
-    },
-    invalidate: false,
-    errorTitle: t(($) => $.alerts.templateLoadErrorTitle),
-    onDone: onCopied,
+  const copy = useMutation({
+    mutationFn: async (id: string) =>
+      queryClient.query({
+        ...getSiteTemplatesGetQueryOptions(workspaceId, id),
+        staleTime: 0,
+      }),
+    meta: { invalidates: false },
+    onSuccess: onCopied,
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.alerts.templateLoadErrorTitle),
+      ),
   })
 
   const pick = (id: string, name: string) => {

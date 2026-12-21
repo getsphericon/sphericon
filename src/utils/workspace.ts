@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 
-import { siteWorkspacesListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteWorkspacesListQueryOptions } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 
 // workspaceOptions reads one Workspace of the signed-in User from the Workspace list the console
@@ -8,7 +8,7 @@ import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 // list refreshes every reader of the Workspace. undefined when the list does not hold it.
 export function workspaceOptions(workspaceId: string) {
   return queryOptions({
-    ...siteWorkspacesListOptions(),
+    ...getSiteWorkspacesListQueryOptions(),
     select: (workspaces: SiteWorkspaceResource[]) => workspaces.find((w) => w.id === workspaceId),
   })
 }

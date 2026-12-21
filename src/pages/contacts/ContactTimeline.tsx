@@ -7,7 +7,7 @@ import { EventActionName } from '../../components/EventActionName.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
-import { siteContactTimelinesGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteContactTimelinesGetQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
@@ -29,10 +29,7 @@ export function ContactTimeline(props: Props) {
 function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
   const { t } = useTranslation()
   const { formatDay, formatNumber } = useFormat()
-  const options = siteContactTimelinesGetOptions({
-    path: { workspaceId, contactId },
-    query: { includeMachine },
-  })
+  const options = getSiteContactTimelinesGetQueryOptions(workspaceId, contactId, { includeMachine })
   const { days, points } = useSuspenseQuery(options).data
   const lanes = Map.groupBy(points, (point) => point.action)
   const [actionFilter, setActionFilter] = useState<string | null>(null)

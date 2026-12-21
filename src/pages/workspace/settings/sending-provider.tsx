@@ -26,18 +26,20 @@ import { SetupGuideLink } from '../../../components/sending-setup/SetupGuideLink
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { schemaDefaults } from '../../../forms/schemaForm.ts'
 import {
-  siteConnectionsCatalogOptions,
-  siteConnectionsListOptions,
-  siteIntegrationsCreateMutation,
-  siteIntegrationsListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteConnectionsCatalogQueryOptions,
+  getSiteConnectionsListQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import {
+  getSiteIntegrationsListQueryOptions,
+  useSiteIntegrationsCreate,
+} from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import type {
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
 } from '../../../generated/site/types.gen.ts'
 import { zIntegrationChannel } from '../../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
@@ -66,12 +68,12 @@ export function SendingProviderPage() {
 function ProviderPage() {
   const { workspaceId, providerId } = Route.useParams()
   const kind = useResourceKind('sendingProvider')
-  const path = { workspaceId }
+
   const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
     queries: [
-      siteConnectionsCatalogOptions({ path }),
-      siteConnectionsListOptions({ path }),
-      siteIntegrationsListOptions({ path }),
+      getSiteConnectionsCatalogQueryOptions(workspaceId),
+      getSiteConnectionsListQueryOptions(workspaceId),
+      getSiteIntegrationsListQueryOptions(workspaceId),
     ],
   })
   const provider = catalogEntry(catalog, providerId)
@@ -162,11 +164,18 @@ function AddSender({
 }
 
 function useAddBuiltInSender(workspaceId: string, provider: SiteProviderCatalogEntry) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const mutation = useResourceMutation({
-    mutation: siteIntegrationsCreateMutation(),
-    successMessage: t(($) => $.settings.integrations.saved),
-    errorTitle: t(($) => $.settings.integrations.createError),
+  const mutation = useSiteIntegrationsCreate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.integrations.saved)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.integrations.createError),
+        ),
+    },
   })
   const channel = zIntegrationChannel.options.find(
     (candidate) => senderUseSchema(provider, candidate) !== '',
@@ -178,8 +187,8 @@ function useAddBuiltInSender(workspaceId: string, provider: SiteProviderCatalogE
         return
       }
       mutation.mutate({
-        path: { workspaceId },
-        body: {
+        workspaceId,
+        data: {
           config: {
             kind: 'generic',
             providerId: provider.providerId,
@@ -205,7 +214,7 @@ function AccountsTable({
 }) {
   const { t } = useTranslation()
   const channelLabels = useChannelLabels()
-  const path = { workspaceId }
+
   const single = provider.sendersPerAccount === 'one'
   const link = ({ connection }: ProviderAccount) =>
     linkOptions({
@@ -218,8 +227,8 @@ function AccountsTable({
       data={group.accounts}
       getRowId={({ connection }) => connection.id}
       rowClick={{ link }}
-      refreshQueryKey={siteConnectionsListOptions({ path }).queryKey}
-      refreshAlsoQueryKeys={[siteIntegrationsListOptions({ path }).queryKey]}
+      refreshQueryKey={getSiteConnectionsListQueryOptions(workspaceId).queryKey}
+      refreshAlsoQueryKeys={[getSiteIntegrationsListQueryOptions(workspaceId).queryKey]}
       emptyState={
         <EmptyState
           title={t(($) => $.settings.sendingProviders.noNouns, {
@@ -354,7 +363,7 @@ function BuiltInSenders({
   const { t } = useTranslation()
   const channelLabels = useChannelLabels()
   const create = useAddBuiltInSender(workspaceId, provider)
-  const path = { workspaceId }
+
   const historyOffered = useAuditLogOffered(workspaceId, senders.length > 0)
   return (
     <Stack gap="xs">
@@ -373,7 +382,7 @@ function BuiltInSenders({
         data={senders}
         getRowId={(sender) => sender.id}
         rowClick="none"
-        refreshQueryKey={siteIntegrationsListOptions({ path }).queryKey}
+        refreshQueryKey={getSiteIntegrationsListQueryOptions(workspaceId).queryKey}
         emptyState={
           <EmptyState title={t(($) => $.settings.sendingProviders.noSenders)}>
             {canManage && (

@@ -7,7 +7,7 @@ import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { siteIntegrationsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteIntegrationsGetQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
@@ -57,7 +57,7 @@ function SenderDetails({
 }) {
   const [{ data: sender }, { data: workspace }] = useSuspenseQueries({
     queries: [
-      siteIntegrationsGetOptions({ path: { workspaceId, integrationId: senderId } }),
+      getSiteIntegrationsGetQueryOptions(workspaceId, senderId),
       workspaceOptions(workspaceId),
     ],
   })

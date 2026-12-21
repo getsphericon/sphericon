@@ -7,26 +7,33 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CopyField } from '../../components/CopyField.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import {
-  siteJoinLinkCreateMutation,
-  siteJoinLinkGetOptions,
-  siteJoinLinkRevokeMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteJoinLinkGetQueryOptions,
+  useSiteJoinLinkCreate,
+  useSiteJoinLinkRevoke,
+} from '../../generated/site-orval/site-join-link/site-join-link.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 // useJoinLinkCreate makes (or replaces) the Join link with the creator's answer to "Tell me when
 // someone joins", asked wherever a link is made (ADR 0317).
 function useJoinLinkCreate(workspaceId: string) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const mutation = useResourceMutation({
-    mutation: siteJoinLinkCreateMutation(),
-    successMessage: t(($) => $.joinLink.created),
-    errorTitle: t(($) => $.joinLink.createError),
+  const mutation = useSiteJoinLinkCreate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.joinLink.created)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.joinLink.createError),
+        ),
+    },
   })
   return {
     pending: mutation.isPending,
-    create: (notifyMe: boolean) => mutation.mutate({ path: { workspaceId }, body: { notifyMe } }),
+    create: (notifyMe: boolean) => mutation.mutate({ workspaceId, data: { notifyMe } }),
   }
 }
 
@@ -34,7 +41,7 @@ function useJoinLinkCreate(workspaceId: string) {
 // invite dialog shows below the addresses (ADR 0317). It needs members:manage, as the dialog does.
 export function JoinLinkField({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const link = useQuery(siteJoinLinkGetOptions({ path: { workspaceId } }))
+  const link = useQuery(getSiteJoinLinkGetQueryOptions(workspaceId))
   const { create, pending } = useJoinLinkCreate(workspaceId)
   const [notifyMe, setNotifyMe] = useState(true)
 
@@ -75,16 +82,23 @@ export function JoinLinkField({ workspaceId }: { workspaceId: string }) {
 // link. It needs members:manage: the page does not render it for anyone else, and the API refuses
 // them.
 export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { formatDate } = useFormat()
   const confirm = useConfirmation()
-  const link = useQuery(siteJoinLinkGetOptions({ path: { workspaceId } }))
+  const link = useQuery(getSiteJoinLinkGetQueryOptions(workspaceId))
   const { create, pending } = useJoinLinkCreate(workspaceId)
   const [notifyMe, setNotifyMe] = useState(true)
-  const revoke = useResourceMutation({
-    mutation: siteJoinLinkRevokeMutation(),
-    successMessage: t(($) => $.joinLink.revoked),
-    errorTitle: t(($) => $.joinLink.revokeError),
+  const revoke = useSiteJoinLinkRevoke({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.joinLink.revoked)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.joinLink.revokeError),
+        ),
+    },
   })
 
   return (
@@ -138,7 +152,7 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
                     title: t(($) => $.joinLink.revokeConfirmTitle),
                     description: t(($) => $.joinLink.revokeConfirmDescription),
                     confirmLabel: t(($) => $.joinLink.revoke),
-                    onConfirm: () => revoke.mutate({ path: { workspaceId } }),
+                    onConfirm: () => revoke.mutate({ workspaceId }),
                   })
                 }
               >

@@ -9,10 +9,10 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import {
-  siteSegmentsGetOptions,
-  siteSegmentsListOptions,
-  siteSegmentVersionsGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteSegmentsListQueryOptions,
+  getSiteSegmentsGetQueryOptions,
+  getSiteSegmentVersionsGetQueryOptions,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -56,14 +56,12 @@ function LoadedSegmentTriggerControl({
   const errorOf = useControlError()
   const panel = useContext(PanelNode)
   const segments = useSuspenseQuery(
-    siteSegmentsListOptions({
-      path: { workspaceId },
-      query: { pageSize: maxPageSize(zSiteSegmentsListQuery), ...(query && { search: query }) },
+    getSiteSegmentsListQueryOptions(workspaceId, {
+      pageSize: maxPageSize(zSiteSegmentsListQuery),
+      ...(query && { search: query }),
     }),
   )
-  const sourceOptions = siteSegmentsGetOptions({
-    path: { workspaceId, segmentId: segment?.id ?? '' },
-  })
+  const sourceOptions = getSiteSegmentsGetQueryOptions(workspaceId, segment?.id ?? '')
   // Nothing is chosen yet: the placeholder id only keys the query, which skipToken never runs.
   const source = useQuery({ ...sourceOptions, ...(!segment && { queryFn: skipToken }) })
   const options = segmentOptions(segments.data.items, segment, source.data)
@@ -135,9 +133,7 @@ function PinnedSegment({
 }) {
   const { t } = useTranslation()
   const pinned = segment.trigger?.segmentVersion ?? null
-  const versionOptions = siteSegmentVersionsGetOptions({
-    path: { workspaceId, segmentId: segment.id, number: pinned ?? 0 },
-  })
+  const versionOptions = getSiteSegmentVersionsGetQueryOptions(workspaceId, segment.id, pinned ?? 0)
   // A draft pins no version: the placeholder number only keys the query, which skipToken never runs.
   const version = useQuery({
     ...versionOptions,

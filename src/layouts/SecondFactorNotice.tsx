@@ -78,7 +78,7 @@ function TurnRequirementOff({ workspaceId }: { workspaceId: string }) {
               title: t(($) => $.secondFactorRequirement.turnOffTitle),
               description: t(($) => $.secondFactorRequirement.turnOffDescription),
               confirmLabel: t(($) => $.secondFactorRequirement.turnOff),
-              onConfirm: () => mutation.mutate({ path: { workspaceId } }),
+              onConfirm: () => mutation.mutate({ workspaceId }),
             })
           }
         >

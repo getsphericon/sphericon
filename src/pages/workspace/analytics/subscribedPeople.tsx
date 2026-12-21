@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
-import { siteAnalyticsSubscribedPeopleOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsSubscribedPeopleQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site/types.gen.ts'
 import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
@@ -40,7 +40,7 @@ function SubscribedPeopleReport() {
   const channelNames = useAnalyticsChannelNames()
 
   const report = useSuspenseQuery(
-    siteAnalyticsSubscribedPeopleOptions({ path: { workspaceId }, query: { range } }),
+    getSiteAnalyticsSubscribedPeopleQueryOptions(workspaceId, { range }),
   ).data
 
   return (

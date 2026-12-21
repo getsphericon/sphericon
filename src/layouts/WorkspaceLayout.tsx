@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
 import { UserMenu } from '../components/UserMenu.tsx'
-import { siteWorkspacesListOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteWorkspacesListQueryOptions } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
 import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 import { useAttentionCount } from '../hooks/useAttentionRows.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
@@ -159,7 +159,7 @@ export function WorkspaceLayout() {
   const inSettings = useMatches({
     select: (matches) => matches.some(({ staticData }) => staticData.settingsSidebar),
   })
-  const { data: workspaces = [] } = useQuery(siteWorkspacesListOptions())
+  const { data: workspaces = [] } = useQuery(getSiteWorkspacesListQueryOptions())
   const current = workspaces.find((w) => w.id === workspaceId)
   const standing = secondFactorStanding(current)
   const attentionCount = useAttentionCount(workspaceId)

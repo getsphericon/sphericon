@@ -7,9 +7,9 @@ import type * as z from 'zod'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import {
-  sitePostalAddressFormatsGetOptions,
-  sitePostalAddressFormatsListCountriesOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSitePostalAddressFormatsGetQueryOptions,
+  getSitePostalAddressFormatsListCountriesQueryOptions,
+} from '../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
 import type {
   SitePostalAddress,
   SiteWorkspaceUpdateResult,
@@ -64,7 +64,7 @@ const CountryFields = withForm({
   render: function Render({ form, country, saved }) {
     const { t } = useTranslation()
     const { data } = useSuspenseQuery({
-      ...sitePostalAddressFormatsGetOptions({ path: { country } }),
+      ...getSitePostalAddressFormatsGetQueryOptions(country),
       staleTime: 'static',
     })
 
@@ -124,7 +124,7 @@ const CountrySelect = withForm({
   render: function Render({ form }) {
     const { t } = useTranslation()
     const { data } = useSuspenseQuery({
-      ...sitePostalAddressFormatsListCountriesOptions(),
+      ...getSitePostalAddressFormatsListCountriesQueryOptions(),
       // Reference data of the server's build, not of the Workspace: no write refetches it.
       staleTime: 'static',
     })

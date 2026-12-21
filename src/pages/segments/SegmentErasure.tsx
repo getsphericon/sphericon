@@ -1,19 +1,19 @@
 import { Alert, Button, Group, Menu, Modal, Stack, Text } from '@mantine/core'
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { TypedConfirmation } from '../../components/TypedConfirmation.tsx'
 import {
-  siteSegmentContactsListInfiniteQueryKey,
-  siteSegmentErasurePreviewsGetOptions,
-  siteSegmentErasuresStartMutation,
-  siteSegmentErasureJobsStopMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteSegmentErasurePreviewsGetQueryOptions,
+  getSiteSegmentContactsListInfiniteQueryKey,
+  useSiteSegmentErasureJobsStop,
+  useSiteSegmentErasuresStart,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import type { SiteSegmentErasureJob } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 function ErasureProgress({ job }: { job: SiteSegmentErasureJob }) {
   const { t } = useTranslation()
@@ -38,7 +38,10 @@ export function SegmentErasureMenuItem({
   onClick: () => void
 }) {
   const { t } = useTranslation()
-  const { data } = useQuery({ ...siteSegmentErasurePreviewsGetOptions({ path }), enabled: false })
+  const { data } = useQuery({
+    ...getSiteSegmentErasurePreviewsGetQueryOptions(path.workspaceId, path.segmentId),
+    enabled: false,
+  })
   return (
     <Menu.Item disabled={!data?.count || data.active} onClick={onClick}>
       {t(($) => $.segments.eraseMatchingContacts)}
@@ -55,18 +58,25 @@ export function SegmentErasure({
   opened: boolean
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const client = useQueryClient()
   const confirm = useConfirmation()
   const {
     data: { active, count, job },
   } = useSuspenseQuery({
-    ...siteSegmentErasurePreviewsGetOptions({ path }),
+    ...getSiteSegmentErasurePreviewsGetQueryOptions(path.workspaceId, path.segmentId),
     refetchInterval: ({ state: { data } }) => (data?.active ? 2_000 : false),
   })
-  const stop = useResourceMutation({
-    mutation: siteSegmentErasureJobsStopMutation(),
-    errorTitle: t(($) => $.segments.erasureStopError),
+  const stop = useSiteSegmentErasureJobsStop({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.segments.erasureStopError),
+        ),
+    },
   })
   const ownJobActive = job?.progressState === 'running' || job?.progressState === 'stopping'
   const erased = job?.erased ?? 0
@@ -74,7 +84,7 @@ export function SegmentErasure({
   useEffect(() => {
     if (erased > 0) {
       void client.invalidateQueries({
-        queryKey: siteSegmentContactsListInfiniteQueryKey({ path: { workspaceId, segmentId } }),
+        queryKey: getSiteSegmentContactsListInfiniteQueryKey(workspaceId, segmentId),
       })
     }
   }, [client, erased, workspaceId, segmentId])
@@ -99,7 +109,7 @@ export function SegmentErasure({
                   description: t(($) => $.segments.erasureStopDescription),
                   confirmLabel: t(($) => $.segments.erasureStop),
                   onConfirm: () =>
-                    stop.mutate({ path: { workspaceId: path.workspaceId, erasureId: job.id } }),
+                    stop.mutate({ workspaceId: path.workspaceId, erasureId: job.id }),
                 })
               }
             >
@@ -129,14 +139,15 @@ function ErasureConfirmation({
 }) {
   const { t } = useTranslation()
   const [confirmation, setConfirmation] = useState(count)
-  const start = useMutation({
-    ...siteSegmentErasuresStartMutation(),
-    onSuccess: (result) => {
-      if (result.job) {
-        onClose()
-      } else if (result.count !== undefined) {
-        setConfirmation(result.count)
-      }
+  const start = useSiteSegmentErasuresStart({
+    mutation: {
+      onSuccess: (result) => {
+        if (result.job) {
+          onClose()
+        } else if (result.count !== undefined) {
+          setConfirmation(result.count)
+        }
+      },
     },
   })
   return (
@@ -155,7 +166,13 @@ function ErasureConfirmation({
           confirmLabel={t(($) => $.segments.erasureStart)}
           loading={start.isPending}
           onCancel={onClose}
-          onConfirm={(typed) => start.mutate({ path, body: { confirmedCount: Number(typed) } })}
+          onConfirm={(typed) =>
+            start.mutate({
+              workspaceId: path.workspaceId,
+              segmentId: path.segmentId,
+              data: { confirmedCount: Number(typed) },
+            })
+          }
         />
       )}
     </Stack>

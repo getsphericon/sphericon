@@ -9,14 +9,14 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteConnectionsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteConnectionsCreate } from '../../generated/site-orval/site-connections/site-connections.ts'
 import type {
   IntegrationChannel,
   SiteCreateConnectionInput,
   SiteProviderCatalogEntry,
 } from '../../generated/site/types.gen.ts'
 import { zSiteCreateConnectionInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
 import { accountFieldSections, genericSenderChannels, senderUseSchema } from './providerSetup.ts'
@@ -72,6 +72,8 @@ export function NewAccountForm({
   accountNames: readonly string[]
   onSaved: (connectionId: string) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const accountSchema = provider.accountSchema
   const access = useSchemaParts()
@@ -123,17 +125,22 @@ export function NewAccountForm({
       },
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteConnectionsCreateMutation(),
-    errorTitle: t(($) => $.settings.connections.createError),
-    form,
-    onDone: (connection) => onSaved(connection.id),
+  const mutation = useSiteConnectionsCreate({
+    mutation: {
+      onSuccess: (connection) => onSaved(connection.id),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connections.createError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function create(value: NewAccountValues) {
     return await mutation.mutateAsync({
-      path: { workspaceId },
-      body: {
+      workspaceId,
+      data: {
         name: value.name,
         providerId: provider.providerId,
         authorization: value.authorization,

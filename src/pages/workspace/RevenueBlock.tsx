@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
-import { siteAnalyticsRevenueOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsRevenueQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import type {
   SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
@@ -31,9 +31,7 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
   const { comparisonOf } = usePeriodComparison(range)
   // formatShare is a credited share as a percentage, or a dash for a period with no revenue.
   const formatShare = (share: number | null) => (share === null ? '–' : formatPercent(share))
-  const revenue = useSuspenseQuery(
-    siteAnalyticsRevenueOptions({ path: { workspaceId }, query: { range } }),
-  ).data
+  const revenue = useSuspenseQuery(getSiteAnalyticsRevenueQueryOptions(workspaceId, { range })).data
   const currency = revenue.reportingCurrency
   if (revenue.firstOrderAt === null || currency === null) {
     return null

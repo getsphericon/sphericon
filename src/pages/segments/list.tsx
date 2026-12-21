@@ -12,35 +12,48 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { conditionSubjects } from '../../components/segments/conditionSubjects.ts'
 import {
-  siteSegmentsArchiveMutation,
-  siteSegmentsUnarchiveMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  useSiteSegmentsArchive,
+  useSiteSegmentsUnarchive,
+  getSiteSegmentsListQueryOptions,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { segmentsListQuery } from '../../utils/listQueries.ts'
+import { segmentsListParams } from '../../utils/listParams.ts'
 
 export function SegmentsListPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = segmentsRoute.useParams()
   const labelOf = useEventActionLabel()
   const segmentDetail = (record: SiteSegmentResource) =>
     linkOptions({ to: segmentsDetailRoute.to, params: { workspaceId, segmentId: record.id } })
 
-  const archiveSegment = useResourceMutation({
-    mutation: siteSegmentsArchiveMutation(),
-    successMessage: t(($) => $.notifications.segmentArchived),
-    errorTitle: t(($) => $.alerts.segmentArchiveErrorTitle),
+  const archiveSegment = useSiteSegmentsArchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.segmentArchived)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.segmentArchiveErrorTitle),
+        ),
+    },
   })
-  const restoreSegment = useResourceMutation({
-    mutation: siteSegmentsUnarchiveMutation(),
-    successMessage: t(($) => $.notifications.segmentRestored),
-    errorTitle: t(($) => $.alerts.segmentRestoreErrorTitle),
+  const restoreSegment = useSiteSegmentsUnarchive({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.segmentRestored)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.segmentRestoreErrorTitle),
+        ),
+    },
   })
   const listSearch = segmentsRoute.useSearch()
   const routeNavigate = segmentsRoute.useNavigate()
@@ -58,7 +71,7 @@ export function SegmentsListPage() {
     <Stack flex={1}>
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
-        options={segmentsListQuery(workspaceId, listSearch)}
+        options={getSiteSegmentsListQueryOptions(workspaceId, segmentsListParams(listSearch))}
         search={listSearch}
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
         collection={t(($) => $.nav.segments)}
@@ -133,9 +146,7 @@ export function SegmentsListPage() {
                 {record.archivedAt ? (
                   <Menu.Item
                     leftSection={<IconArchiveOff size={16} />}
-                    onClick={() =>
-                      restoreSegment.mutate({ path: { workspaceId, segmentId: record.id } })
-                    }
+                    onClick={() => restoreSegment.mutate({ workspaceId, segmentId: record.id })}
                   >
                     {t(($) => $.actions.unarchive)}
                   </Menu.Item>
@@ -150,9 +161,7 @@ export function SegmentsListPage() {
                     </MenuItemLink>
                     <Menu.Item
                       leftSection={<IconArchive size={16} />}
-                      onClick={() =>
-                        archiveSegment.mutate({ path: { workspaceId, segmentId: record.id } })
-                      }
+                      onClick={() => archiveSegment.mutate({ workspaceId, segmentId: record.id })}
                     >
                       {t(($) => $.actions.archive)}
                     </Menu.Item>

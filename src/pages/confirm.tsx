@@ -1,5 +1,5 @@
 import { Alert, Card, Loader, Stack, Text } from '@mantine/core'
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
@@ -7,10 +7,10 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { PublicBrand, PublicBrandButton } from '../components/PublicBrand.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import {
-  sitePublicConfirmationsPerformMutation,
-  sitePublicConfirmationsReadOptions,
-  sitePublicConfirmationsRenewMutation,
-} from '../generated/site/@tanstack/react-query.gen.ts'
+  getSitePublicConfirmationsReadQueryOptions,
+  useSitePublicConfirmationsPerform,
+  useSitePublicConfirmationsRenew,
+} from '../generated/site-orval/site-consent/site-consent.ts'
 import type { SitePublicBrand } from '../generated/site/types.gen.ts'
 import { Route as confirmRoute } from '../routes/confirm.tsx'
 import { hasErrorStatus, isInvalidReferenceError, isRateLimitedError } from '../utils/apiErrors.ts'
@@ -70,8 +70,8 @@ function InvalidLink() {
 
 function ConfirmLink({ token }: { token: string }) {
   const { t } = useTranslation()
-  const page = useSuspenseQuery(sitePublicConfirmationsReadOptions({ path: { token } }))
-  const perform = useMutation(sitePublicConfirmationsPerformMutation())
+  const page = useSuspenseQuery(getSitePublicConfirmationsReadQueryOptions(token))
+  const perform = useSitePublicConfirmationsPerform()
 
   const { brand, workspaceName } = page.data
   // Expired before the page was opened, or while it sat open (410).
@@ -102,7 +102,7 @@ function ConfirmLink({ token }: { token: string }) {
       <PublicBrandButton
         brand={brand}
         loading={perform.isPending}
-        onClick={() => perform.mutate({ path: { token } })}
+        onClick={() => perform.mutate({ token })}
       >
         {t(($) => $.confirmSubscription.confirm)}
       </PublicBrandButton>
@@ -120,7 +120,7 @@ function ExpiredLink({
   workspaceName: string
 }) {
   const { t } = useTranslation()
-  const renew = useMutation(sitePublicConfirmationsRenewMutation())
+  const renew = useSitePublicConfirmationsRenew()
 
   if (renew.isSuccess) {
     return (
@@ -156,7 +156,7 @@ function ExpiredLink({
       <PublicBrandButton
         brand={brand}
         loading={renew.isPending}
-        onClick={() => renew.mutate({ path: { token } })}
+        onClick={() => renew.mutate({ token })}
       >
         {t(($) => $.confirmSubscription.renew)}
       </PublicBrandButton>

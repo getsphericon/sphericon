@@ -48,15 +48,14 @@ export function SecondFactorRequirementSection({
             Boolean(armedAt) || !canChange || requireMutation.isPending || liftMutation.isPending
           }
           onChange={(event) => {
-            const path = { workspaceId: workspace.id }
             if (event.currentTarget.checked) {
-              requireMutation.mutate({ path, body: {} })
+              requireMutation.mutate({ workspaceId, data: {} })
             } else {
               confirm({
                 title: t(($) => $.secondFactorRequirement.turnOffTitle),
                 description: t(($) => $.secondFactorRequirement.turnOffDescription),
                 confirmLabel: t(($) => $.secondFactorRequirement.turnOff),
-                onConfirm: () => liftMutation.mutate({ path }),
+                onConfirm: () => liftMutation.mutate({ workspaceId }),
               })
             }
           }}

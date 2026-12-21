@@ -16,10 +16,8 @@ import { MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
-import {
-  siteConnectionsCatalogOptions,
-  siteDataSourcesListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import type { SiteDataSourceSummary } from '../../../generated/site/types.gen.ts'
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
@@ -74,8 +72,8 @@ const ROW_LOGO = 20
 function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const path = { workspaceId }
-  const summariesOptions = siteDataSourcesListOptions({ path })
-  const catalogOptions = siteConnectionsCatalogOptions({ path })
+  const summariesOptions = getSiteDataSourcesListQueryOptions(path.workspaceId)
+  const catalogOptions = getSiteConnectionsCatalogQueryOptions(path.workspaceId)
   const [{ data: summaries }, { data: catalog }] = useSuspenseQueries({
     queries: [summariesOptions, catalogOptions],
   })

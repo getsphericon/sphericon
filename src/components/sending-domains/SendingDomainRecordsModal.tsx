@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { siteSendingDomainsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteSendingDomainsGetQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import type {
   MailFromStatus,
   MxFailureBehavior,
@@ -327,8 +327,8 @@ function SendingDomainDetail({
   canVerify: boolean
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId, sendingDomainId: id }
-  const { data: record } = useSuspenseQuery(siteSendingDomainsGetOptions({ path }))
+
+  const { data: record } = useSuspenseQuery(getSiteSendingDomainsGetQueryOptions(workspaceId, id))
   const verifyMutation = useVerifySendingDomain()
 
   return (
@@ -368,7 +368,7 @@ function SendingDomainDetail({
         <Group justify="flex-end">
           <Button
             loading={verifyMutation.isPending}
-            onClick={() => verifyMutation.mutate({ path })}
+            onClick={() => verifyMutation.mutate({ workspaceId, sendingDomainId: id })}
           >
             {t(($) => $.settings.sendingDomains.verifyNow)}
           </Button>

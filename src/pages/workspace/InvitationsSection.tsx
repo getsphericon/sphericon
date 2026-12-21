@@ -15,11 +15,11 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteInvitationsCreateMutation,
-  siteInvitationsDeleteMutation,
-  siteInvitationsListOptions,
-  siteInvitationsResendMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteInvitationsListQueryOptions,
+  useSiteInvitationsCreate,
+  useSiteInvitationsDelete,
+  useSiteInvitationsResend,
+} from '../../generated/site-orval/site-invitations/site-invitations.ts'
 import type {
   SiteCreateInvitationsResponse,
   SiteIssuedInvitation,
@@ -28,7 +28,7 @@ import type {
 import { zSiteCreateInvitationInput, zSiteInvitableRole } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
 import { can } from '../../utils/permissions.ts'
 import { JoinLinkField } from './JoinLinkSection.tsx'
@@ -154,6 +154,8 @@ function InviteForm({
   workspaceId: string
   onInvited: (result: SiteCreateInvitationsResponse) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankInvitation,
@@ -163,17 +165,22 @@ function InviteForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteInvitationsCreateMutation(),
-    errorTitle: t(($) => $.settings.members.inviteError),
-    form,
-    onDone: onInvited,
+  const mutation = useSiteInvitationsCreate({
+    mutation: {
+      onSuccess: onInvited,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.inviteError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: InviteFormValues) {
     await mutation.mutateAsync({
-      path: { workspaceId },
-      body: { emails: addressesOf(value.emails), role: value.role },
+      workspaceId,
+      data: { emails: addressesOf(value.emails), role: value.role },
     })
   }
 
@@ -212,17 +219,26 @@ function InviteForm({
 }
 
 export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const workspaceId = workspace.id
   const { t } = useTranslation()
   const canManage = can(workspace, 'members:manage')
 
+  const onRevokeMutation = useSiteInvitationsDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.members.revoked)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.revokeError),
+        ),
+    },
+  })
   const onRevoke = useDeleteResource({
-    mutation: siteInvitationsDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, invitationId: id }),
-    successMessage: t(($) => $.settings.members.revoked),
-    errorTitle: t(($) => $.settings.members.revokeError),
     title: t(($) => $.settings.members.revokeConfirmTitle),
     consequence: t(($) => $.settings.members.revokeConfirmDescription),
+    remove: (id) => onRevokeMutation.mutate({ workspaceId, invitationId: id }),
   })
 
   return (
@@ -241,15 +257,22 @@ function InvitationsTable({
   canManage: boolean
   onRevoke: (id: string) => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { formatDate } = useFormat()
-  const listOptions = siteInvitationsListOptions({ path: { workspaceId } })
+  const listOptions = getSiteInvitationsListQueryOptions(workspaceId)
   const { data: invites } = useSuspenseQuery(listOptions)
   const [resent, setResent] = useState<SiteIssuedInvitation | null>(null)
-  const resend = useResourceMutation({
-    mutation: siteInvitationsResendMutation(),
-    errorTitle: t(($) => $.settings.members.resendError),
-    onDone: setResent,
+  const resend = useSiteInvitationsResend({
+    mutation: {
+      onSuccess: setResent,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.resendError),
+        ),
+    },
   })
   return (
     <>
@@ -296,9 +319,7 @@ function InvitationsTable({
                 <RowActionsMenu>
                   <Menu.Item
                     leftSection={<IconSend size={16} />}
-                    onClick={() =>
-                      resend.mutate({ path: { workspaceId, invitationId: record.id } })
-                    }
+                    onClick={() => resend.mutate({ workspaceId, invitationId: record.id })}
                   >
                     {t(($) => $.settings.members.resend)}
                   </Menu.Item>

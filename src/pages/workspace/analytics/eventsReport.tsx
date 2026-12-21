@@ -8,7 +8,7 @@ import { EventActionCell, EventActionTitle } from '../../../components/EventActi
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
-import { siteAnalyticsEventsOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsEventsQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
@@ -35,7 +35,7 @@ function EventsReport() {
   const labelOf = useEventActionLabel()
   const range = useAnalyticsRange()
 
-  const options = siteAnalyticsEventsOptions({ path: { workspaceId }, query: { range } })
+  const options = getSiteAnalyticsEventsQueryOptions(workspaceId, { range })
   const actions = useSuspenseQuery(options).data.actions
   const actionActivity = (record: (typeof actions)[number]) =>
     linkOptions({

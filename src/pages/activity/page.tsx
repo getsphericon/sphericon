@@ -11,17 +11,18 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
+import { getSiteAutomationsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteBroadcastsGetQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import {
-  siteAutomationsGetOptions,
-  siteBroadcastsGetOptions,
-  siteEventsActionsOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteEventsActionsQueryOptions,
+  getSiteEventsListQueryOptions,
+} from '../../generated/site-orval/site-events/site-events.ts'
 import { useSortedEventActions } from '../../hooks/useEventActionLabel.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { eventsListQuery } from '../../utils/listQueries.ts'
+import { eventsListParams } from '../../utils/listParams.ts'
 import { isSystemEvent, systemEventsForUse } from '../../utils/systemEvents.ts'
 
 const LIVE_REFETCH_MS = 5000
@@ -35,11 +36,11 @@ function useFeedFilters() {
   const { action = '', broadcastId = '', automationId = '' } = activityRoute.useSearch()
   const navigate = activityRoute.useNavigate()
   const broadcastName = useQuery({
-    ...siteBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
+    ...getSiteBroadcastsGetQueryOptions(workspaceId, broadcastId),
     enabled: broadcastId !== '',
   }).data?.name
   const automationName = useQuery({
-    ...siteAutomationsGetOptions({ path: { workspaceId, automationId } }),
+    ...getSiteAutomationsGetQueryOptions(workspaceId, automationId),
     enabled: automationId !== '',
   }).data?.name
   const values = { broadcastId, automationId }
@@ -83,7 +84,7 @@ export function ActivityPage() {
   const navigate = activityRoute.useNavigate()
   // System events are available in an empty Workspace. Recorded actions add customer and
   // Instance activity suggestions. Keep a URL's selection visible while suggestions load.
-  const actionsQuery = useQuery(siteEventsActionsOptions({ path: { workspaceId } }))
+  const actionsQuery = useQuery(getSiteEventsActionsQueryOptions(workspaceId))
   const suggestions = (actionsQuery.data?.actions ?? []).filter((name) => !isSystemEvent(name))
   const actionNames = [...systemEventsForUse('history'), ...suggestions]
   const actionOptions = sortedEvents(action ? [action, ...actionNames] : actionNames)
@@ -92,7 +93,7 @@ export function ActivityPage() {
     <PagedTable
       // Live mode is the query's refetch interval.
       options={{
-        ...eventsListQuery(workspaceId, search),
+        ...getSiteEventsListQueryOptions(workspaceId, eventsListParams(search)),
         refetchInterval: live ? LIVE_REFETCH_MS : false,
       }}
       onPageChange={(next) => void navigate({ search: withPage(next) })}

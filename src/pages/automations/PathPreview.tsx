@@ -13,10 +13,8 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteAutomationPathPreviewsPreviewMutation,
-  siteContactsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAutomationPathPreviewsPreview } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import type {
   JsonObject,
   PathPreviewResult,
@@ -28,7 +26,7 @@ import {
   zSiteAutomationPathPreviewsPreviewBody,
 } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { jsonText } from '../../utils/jsonText.ts'
@@ -96,6 +94,8 @@ export function PathPreview(props: Props) {
 }
 
 function PathPreviewForm({ workspaceId, automation }: Props) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [contactLabel, setContactLabel] = useState('')
   const [search, setSearch] = useState('')
@@ -135,7 +135,7 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
   const waitSteps = steps.filter((step) => step.kind === 'wait_for_event')
   const httpSteps = steps.filter((step) => step.kind === 'http')
   const contacts = useQuery(
-    siteContactsListOptions({ path: { workspaceId }, query: { search: debouncedSearch } }),
+    getSiteContactsListQueryOptions(workspaceId, { search: debouncedSearch }),
   )
   const options = (contacts.data?.items ?? []).map((contact) => ({
     value: contact.id,
@@ -144,16 +144,22 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
   if (contactId && !options.some(({ value }) => value === contactId)) {
     options.push({ value: contactId, label: contactLabel })
   }
-  const preview = useResourceMutation({
-    mutation: siteAutomationPathPreviewsPreviewMutation(),
-    invalidate: false,
-    form,
-    errorTitle: t(($) => $.automations.pathPreviewError),
+  const preview = useSiteAutomationPathPreviewsPreview({
+    mutation: {
+      meta: { invalidates: false },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.automations.pathPreviewError),
+          form,
+        ),
+    },
   })
   async function run({ eventProperties, ...values }: z.output<typeof previewSchema>) {
     await preview.mutateAsync({
-      path: { workspaceId, automationId: automation.id },
-      body: eventProperties === undefined ? values : { ...values, eventProperties },
+      workspaceId,
+      automationId: automation.id,
+      data: eventProperties === undefined ? values : { ...values, eventProperties },
     })
   }
   const result = preview.data

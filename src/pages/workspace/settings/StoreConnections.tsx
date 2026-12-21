@@ -11,10 +11,8 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import {
-  siteConnectionsListOptions,
-  siteDataSourcesListOptions,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteConnectionsListQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { ProviderCapability, ProviderSetup } from '../../../generated/site/types.gen.ts'
 import type {
   ConnectionResource,
@@ -89,8 +87,8 @@ function StoreConnectionTable({
 }: StoreConnectionsProps) {
   const { t } = useTranslation()
   const path = { workspaceId: workspace.id }
-  const options = siteConnectionsListOptions({ path })
-  const activityOptions = siteDataSourcesListOptions({ path })
+  const options = getSiteConnectionsListQueryOptions(path.workspaceId)
+  const activityOptions = getSiteDataSourcesListQueryOptions(path.workspaceId)
   const [{ data }, { data: summaries }] = useSuspenseQueries({
     queries: [options, activityOptions],
   })

@@ -9,12 +9,12 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
 import {
-  siteSmsBroadcastsGetOptions,
-  siteSmsBroadcastsUpdateMutation,
-} from '../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteSmsBroadcastsGetQueryOptions,
+  useSiteSmsBroadcastsUpdate,
+} from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import type { SiteSmsBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { zSiteUpdateSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { BroadcastEditor } from '../BroadcastEditor.tsx'
@@ -42,9 +42,7 @@ export function SmsBroadcastEditPage() {
 // Only a draft is edited: one past it, or archived (ADR 0100), opens its report by its edit URL.
 function SmsBroadcastEdit() {
   const { workspaceId, broadcastId } = smsEditRoute.useParams()
-  const { data } = useSuspenseQuery(
-    siteSmsBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
-  )
+  const { data } = useSuspenseQuery(getSiteSmsBroadcastsGetQueryOptions(workspaceId, broadcastId))
   if (data.sendState !== 'draft' || data.archivedAt) {
     return (
       <Navigate to={broadcastRoutes.sms.report} params={{ workspaceId, broadcastId }} replace />
@@ -56,6 +54,8 @@ function SmsBroadcastEdit() {
 // The form holds the read Broadcast; the Broadcast the Save answers is its new start. A test goes
 // to a phone number the author types (ADR 0080).
 function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = smsEditRoute.useParams()
   const path = { workspaceId, broadcastId }
@@ -73,16 +73,27 @@ function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResour
         ),
     },
   })
-  const update = useResourceMutation({
-    mutation: siteSmsBroadcastsUpdateMutation(),
-    successMessage: t(($) => $.notifications.broadcastUpdated),
-    errorTitle: t(($) => $.alerts.broadcastSaveErrorTitle),
-    form,
-    onDone: (updated) => form.reset(updated),
+  const update = useSiteSmsBroadcastsUpdate({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.notifications.broadcastUpdated))
+        return form.reset(updated)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastSaveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: SmsBroadcastValues) {
-    await update.mutateAsync({ path, body: value })
+    await update.mutateAsync({
+      workspaceId: path.workspaceId,
+      broadcastId: path.broadcastId,
+      data: value,
+    })
   }
 
   return (

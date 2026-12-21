@@ -2,7 +2,7 @@ import { Button, Divider, Group, Modal, Radio, SegmentedControl, Stack } from '@
 import { IconSend } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -20,10 +20,10 @@ import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
 import {
-  siteBroadcastsReviewOptions,
-  siteBroadcastsScheduleMutation,
-  siteBroadcastsSendMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteBroadcastsReviewQueryOptions,
+  useSiteBroadcastsSend,
+  useSiteBroadcastsSchedule,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import type {
   BroadcastChannel,
   SiteReviewRefusal,
@@ -34,7 +34,7 @@ import type {
   SiteScheduleBroadcastInput,
 } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -158,13 +158,15 @@ export function BroadcastEditor({
   testSend: ReactNode
   children: (checklist: ChecklistProps) => ReactNode
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { formatLocalDateTime } = useFormat()
   const { localTimeText } = useScheduleText()
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
-  const path = { workspaceId, broadcastId }
+
   const queryClient = useQueryClient()
   const kind = useBroadcastKind(channel)
   const { report } = broadcastRoutes[channel]
@@ -200,47 +202,61 @@ export function BroadcastEditor({
   const toReport = async () => navigate({ to: report, params: { workspaceId, broadcastId } })
   // The Broadcast's Send and the review of each delivery are writes of its form, the form's submits
   // (ADR 0228): a refusal of either shows at the field it names, as a refused Save does.
-  const review = useResourceMutation({
-    mutation: {
-      // A read made afresh: a read stays fresh for a while (src/queryClient.ts), and someone may
-      // have written since. It stores nothing.
-      mutationFn: async () => {
-        const reviewed = await queryClient.query({
-          ...siteBroadcastsReviewOptions({ path }),
-          staleTime: 0,
-        })
-        return reviewed
-      },
+  const review = useMutation({
+    // A read made afresh: a read stays fresh for a while (src/queryClient.ts), and someone may
+    // have written since. It stores nothing.
+    mutationFn: async () => {
+      const reviewed = await queryClient.query({
+        ...getSiteBroadcastsReviewQueryOptions(workspaceId, broadcastId),
+        staleTime: 0,
+      })
+      return reviewed
     },
-    invalidate: false,
-    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form,
+    meta: { invalidates: false },
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.alerts.broadcastSendErrorTitle),
+        form,
+      ),
   })
-  const send = useResourceMutation({
-    mutation: siteBroadcastsSendMutation(),
-    successMessage: t(($) => $.notifications.broadcastSent),
-    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form,
-    onDone: toReport,
+  const send = useSiteBroadcastsSend({
+    mutation: {
+      onSuccess: async () => {
+        actionFeedback.success(t(($) => $.notifications.broadcastSent))
+        return toReport()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastSendErrorTitle),
+          form,
+        ),
+    },
   })
   // The confirmation stays open while Schedule is written: a local time that has passed is refused
   // with a detail, shown in it, where the person can read it and change the time (ADR 0157). Any
   // other refusal closes it, for it shows at a field of the form or as a toast.
   const [passed, setPassed] = useState<string | null>(null)
-  const schedule = useResourceMutation({
-    mutation: siteBroadcastsScheduleMutation(),
-    successMessage: t(($) => $.notifications.broadcastScheduled),
-    errorTitle: t(($) => $.alerts.broadcastSendErrorTitle),
-    form: scheduleForm,
-    handleError: (error) => {
-      if (isLocalTimePassedError(error)) {
-        setPassed(getProblemMessage(error) ?? null)
-        return true
-      }
-      setConfirming(null)
-      return false
+  const schedule = useSiteBroadcastsSchedule({
+    mutation: {
+      onSuccess: async () => {
+        actionFeedback.success(t(($) => $.notifications.broadcastScheduled))
+        return toReport()
+      },
+      onError: (error) => {
+        if (isLocalTimePassedError(error)) {
+          setPassed(getProblemMessage(error) ?? null)
+          return
+        }
+        setConfirming(null)
+        return actionFeedback.error(
+          error,
+          t(($) => $.alerts.broadcastSendErrorTitle),
+          scheduleForm,
+        )
+      },
     },
-    onDone: toReport,
   })
   // What each action of the Broadcast's submit does, besides its Save (the page's).
   submits.handle(async (meta) => {
@@ -260,12 +276,17 @@ export function BroadcastEditor({
       }
       return
     }
-    await send.mutateAsync({ path, body: { revision: meta.revision } })
+    await send.mutateAsync({
+      workspaceId,
+      broadcastId,
+      data: { revision: meta.revision },
+    })
   })
   scheduleSubmits.handle(async (meta) => {
     await schedule.mutateAsync({
-      path,
-      body: { schedule: meta.schedule, revision: meta.revision },
+      workspaceId,
+      broadcastId,
+      data: { schedule: meta.schedule, revision: meta.revision },
     })
   })
   const confirmation = (

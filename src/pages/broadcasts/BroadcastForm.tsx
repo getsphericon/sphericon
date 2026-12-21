@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { InlineHint } from '../../components/InlineHint.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
-import { siteSegmentsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteSegmentsGetQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as newSegmentRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
@@ -72,7 +72,7 @@ export const BroadcastShell = withFieldGroup({
     const segmentId = useSelector(group.store, (state) => state.values.segmentId)
 
     const selectedSegment = useQuery({
-      ...siteSegmentsGetOptions({ path: { workspaceId, segmentId: segmentId ?? '' } }),
+      ...getSiteSegmentsGetQueryOptions(workspaceId, segmentId ?? ''),
       enabled: segmentId !== null,
       retry: false,
     })

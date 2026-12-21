@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { siteTrackingDomainsListOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteTrackingDomainsListQueryOptions } from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.ts'
 import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 
 // Run the sample through the same /collect endpoint as the installed tracker.
@@ -18,7 +18,7 @@ export function collectEventCommand(trackerUrl: string, collectKey: string, acti
 // events otherwise, including while the domain list loads or fails.
 export function useTrackerUrl(workspace: SiteWorkspaceResource) {
   const domainsQuery = useQuery({
-    ...siteTrackingDomainsListOptions({ path: { workspaceId: workspace.id } }),
+    ...getSiteTrackingDomainsListQueryOptions(workspace.id),
     enabled: Boolean(workspace.trackingTarget),
   })
   const current = domainsQuery.data?.find((domain) => domain.rotationState === 'current')

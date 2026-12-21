@@ -4,7 +4,7 @@ import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import type { SiteUserResource } from '../generated/site-orval/models.ts'
-import { siteUserGetMeQueryKey } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteUserGetMeQueryKey } from '../generated/site-orval/site-user/site-user.ts'
 import { testId } from '../test/payloads.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { RegionalDates } from './RegionalDates.tsx'
@@ -30,7 +30,7 @@ function Harness({ onChange }: { onChange: (value: string | null) => void }) {
       <button
         type="button"
         onClick={() => {
-          queryClient.setQueryData(siteUserGetMeQueryKey(), me)
+          queryClient.setQueryData(getSiteUserGetMeQueryKey(), me)
         }}
       >
         {LOAD}

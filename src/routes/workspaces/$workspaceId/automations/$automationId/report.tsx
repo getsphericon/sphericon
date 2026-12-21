@@ -1,12 +1,13 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 
 import {
-  siteAutomationReportsGetOptions,
-  siteAutomationsGetOptions,
-} from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteAutomationsGetQueryOptions,
+  getSiteAutomationReportsGetQueryOptions,
+  getSiteEnrollmentsListQueryOptions,
+} from '../../../../../generated/site-orval/site-automations/site-automations.ts'
 import { i18n } from '../../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
-import { enrollmentsListQuery } from '../../../../../utils/listQueries.ts'
+import { enrollmentsListParams } from '../../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
@@ -20,20 +21,20 @@ export const Route = createFileRoute('/workspaces/$workspaceId/automations/$auto
     await Promise.all([
       preload(
         context.queryClient,
-        siteAutomationsGetOptions({
-          path: { workspaceId: params.workspaceId, automationId: params.automationId },
-        }),
+        getSiteAutomationsGetQueryOptions(params.workspaceId, params.automationId),
       ),
       // The report's figures for its default period, which the page reads first.
       preload(
         context.queryClient,
-        siteAutomationReportsGetOptions({
-          path: { workspaceId: params.workspaceId, automationId: params.automationId },
-        }),
+        getSiteAutomationReportsGetQueryOptions(params.workspaceId, params.automationId),
       ),
       preload(
         context.queryClient,
-        enrollmentsListQuery(params.workspaceId, params.automationId, deps),
+        getSiteEnrollmentsListQueryOptions(
+          params.workspaceId,
+          params.automationId,
+          enrollmentsListParams(deps),
+        ),
       ),
     ])
   },

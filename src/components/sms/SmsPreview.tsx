@@ -3,9 +3,9 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconEye } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
-import { siteSmsPreviewRenderMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteSmsPreviewRender } from '../../generated/site-orval/site-sms-preview/site-sms-preview.ts'
 import type { SitePreviewSmsInput } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../../utils/messageWidth.ts'
@@ -17,15 +17,24 @@ import { SmsMessage } from './SmsMessage.tsx'
 // for a sample Contact as a send renders it, with the parts it takes. `content` reads what the editor
 // holds when the Preview opens.
 export function SmsPreview({ content }: { content: () => SitePreviewSmsInput }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const [opened, { open, close }] = useDisclosure(false)
   // A text the server cannot render shows its reasons in the modal; any other failure is the toast.
-  const render = useResourceMutation({
-    mutation: siteSmsPreviewRenderMutation(),
-    invalidate: false,
-    errorTitle: t(($) => $.smsEditor.previewFailedTitle),
-    handleError: (error) => getSiteFieldErrors(error) !== undefined,
+  const render = useSiteSmsPreviewRender({
+    mutation: {
+      meta: { invalidates: false },
+      onError: (error) => {
+        if (!(getSiteFieldErrors(error) !== undefined)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.smsEditor.previewFailedTitle),
+          )
+        }
+      },
+    },
   })
   const reasons = Object.values(getSiteFieldErrors(render.error) ?? {})
 
@@ -37,7 +46,7 @@ export function SmsPreview({ content }: { content: () => SitePreviewSmsInput }) 
         leftSection={<IconEye size={14} />}
         onClick={() => {
           render.reset()
-          render.mutate({ path: { workspaceId }, body: content() })
+          render.mutate({ workspaceId, data: content() })
           open()
         }}
       >

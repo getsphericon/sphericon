@@ -1,5 +1,4 @@
 import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
-import { useMutation } from '@tanstack/react-query'
 import { useLocation, useRouter } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -9,7 +8,7 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAuthSessionSecondFactorCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAuthSessionSecondFactorCreate } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { zSiteLoginSecondFactorInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
@@ -53,9 +52,8 @@ export function SecondFactorPage() {
   // back only to the step it was typed on, through the callbacks of that mutate call, which TanStack
   // drops once the mutation is reset. Its challenge cannot tell the steps apart: a login within the
   // same second is handed the same string. A late success still signs in (the session is real).
-  const secondStepMutation = useMutation({
-    ...siteAuthSessionSecondFactorCreateMutation(),
-    onSuccess: signedIn,
+  const secondStepMutation = useSiteAuthSessionSecondFactorCreate({
+    mutation: { onSuccess: signedIn },
   })
   async function submitCode(code: string) {
     if (!challenge) {
@@ -63,7 +61,7 @@ export function SecondFactorPage() {
     }
 
     await secondStepMutation.mutateAsync(
-      { body: { challenge, code } },
+      { data: { challenge, code } },
       {
         onError: (error) => {
           codeForm.setFieldValue('code', '', { dontValidate: true })

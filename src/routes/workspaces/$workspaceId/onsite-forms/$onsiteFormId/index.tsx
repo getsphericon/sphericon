@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { siteOnsiteFormsGetOptions } from '../../../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteOnsiteFormsGetQueryOptions } from '../../../../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { i18n } from '../../../../../i18n.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
@@ -9,9 +9,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/onsite-forms/$ons
   loader: async ({ context, params }) => {
     await preload(
       context.queryClient,
-      siteOnsiteFormsGetOptions({
-        path: { workspaceId: params.workspaceId, onsiteFormId: params.onsiteFormId },
-      }),
+      getSiteOnsiteFormsGetQueryOptions(params.workspaceId, params.onsiteFormId),
     )
   },
   head: (context) =>

@@ -9,9 +9,9 @@ import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
 import {
-  siteSendingWindowForecastsCreateOptions,
-  siteBroadcastsReviewOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteBroadcastsReviewQueryOptions,
+  getSiteSendingWindowForecastsCreateQueryOptions,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { SiteErrorCode } from '../../generated/site/types.gen.ts'
 import type {
   BroadcastChannel,
@@ -144,9 +144,7 @@ export function DeliveryConfirmation({
 // The review of the stored Broadcast, read afresh just before the confirmation opens.
 function Review({ broadcastId }: { broadcastId: string }) {
   const { workspaceId } = workspaceRoute.useParams()
-  const { data } = useSuspenseQuery(
-    siteBroadcastsReviewOptions({ path: { workspaceId, broadcastId } }),
-  )
+  const { data } = useSuspenseQuery(getSiteBroadcastsReviewQueryOptions(workspaceId, broadcastId))
   return (
     <ReviewBlock authors={data.authors} segmentAuthor={data.segmentAuthor} hosts={data.hosts} />
   )
@@ -230,9 +228,9 @@ function OutsideWindow({
   const { formatDateTime, formatPercent } = useFormat()
   const { workspaceId } = workspaceRoute.useParams()
   const { data } = useSuspenseQuery(
-    siteSendingWindowForecastsCreateOptions({
-      path: { workspaceId },
-      body: { ...audience, ...(schedule !== null && { schedule }) },
+    getSiteSendingWindowForecastsCreateQueryOptions(workspaceId, {
+      ...audience,
+      ...(schedule !== null && { schedule }),
     }),
   )
   const answered = data.schedule

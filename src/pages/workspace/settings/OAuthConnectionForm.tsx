@@ -8,12 +8,12 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { parseSchema, schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { siteConnectionsCreateOAuthAttemptMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteConnectionsCreateOAuthAttempt } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
   zConnectionSettings,
   zSiteStartConnectionOAuthInput,
 } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { getSiteError } from '../../../utils/apiErrors.ts'
 
 export function OAuthConnectionForm({
@@ -31,6 +31,8 @@ export function OAuthConnectionForm({
   providerId: string
   accountSchema: string
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const schema = parseSchema(accountSchema)
   const [accountName = ''] = schema.required ?? []
@@ -62,17 +64,22 @@ export function OAuthConnectionForm({
       },
     },
   })
-  const start = useResourceMutation({
-    mutation: siteConnectionsCreateOAuthAttemptMutation(),
-    errorTitle: t(($) => $.settings.connectionOAuth.error),
-    form,
-    onDone: ({ authorizationUrl }, { body }) => {
-      onRedirect?.(authorizationUrl, { name: body.name, account: body.account })
-      window.location.assign(authorizationUrl)
+  const start = useSiteConnectionsCreateOAuthAttempt({
+    mutation: {
+      onSuccess: ({ authorizationUrl }, { data }) => {
+        onRedirect?.(authorizationUrl, { name: data.name, account: data.account })
+        window.location.assign(authorizationUrl)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.connectionOAuth.error),
+          form,
+        ),
     },
   })
   async function submit(name: string, account: string) {
-    await start.mutateAsync({ path: { workspaceId }, body: { name, account, providerId } })
+    await start.mutateAsync({ workspaceId, data: { name, account, providerId } })
   }
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   return (

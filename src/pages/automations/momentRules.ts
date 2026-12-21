@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
-import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
 import {
   zCustomFieldType,
@@ -98,7 +98,7 @@ export function namesDate(flow: Flow): boolean {
 export function useDatetimeFields(enabled = true): SiteCustomFieldResource[] | undefined {
   const { workspaceId } = workspaceRoute.useParams()
   const catalogue = useQuery({
-    ...siteCustomFieldsListOptions({ path: { workspaceId } }),
+    ...getSiteCustomFieldsListQueryOptions(workspaceId),
     enabled,
   })
   return useMemo(

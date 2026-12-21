@@ -9,15 +9,14 @@ import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
-import {
-  siteAuthSignUpsCreateMutation,
-  siteLegalDocumentsSignUpItemsListOptions,
-} from '../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAuthSignUpsCreate } from '../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteLegalDocumentsSignUpItemsListQueryOptions } from '../generated/site-orval/site-legal-documents/site-legal-documents.ts'
 import { zSiteSignUpInput } from '../generated/site/zod.gen.ts'
 import { useBotCheck } from '../hooks/useBotCheck.tsx'
-import { useResourceMutation } from '../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useVerificationMailWait } from '../hooks/useVerificationMailWait.ts'
 import { Route as loginRoute } from '../routes/sign-in.tsx'
+import { getSiteError } from '../utils/apiErrors.ts'
 import { blankAnswers } from '../utils/signupItems.ts'
 import { AnchorLink } from './RouterLink.tsx'
 import { SignupItemFields } from './SignupItemFields.tsx'
@@ -41,8 +40,10 @@ export interface SignUpFormProps {
 }
 
 export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }: SignUpFormProps) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const { items } = useSuspenseQuery(siteLegalDocumentsSignUpItemsListOptions()).data
+  const { items } = useSuspenseQuery(getSiteLegalDocumentsSignUpItemsListQueryOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
   // password checks it again and leaves the password's own error; while another field is invalid
   // too.
@@ -69,24 +70,29 @@ export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }
   const address = useSelector(form.store, (state) => state.values.email)
   const wait = useVerificationMailWait(address)
   const botCheck = useBotCheck('sign_up')
-  const mutation = useResourceMutation({
-    mutation: siteAuthSignUpsCreateMutation(),
-    errorTitle: t(($) => $.signUp.errorTitle),
-    form,
-    onDone: async ({ nextRequestAt }, variables) => {
-      if (nextRequestAt) {
-        wait.remember(variables.body.email, nextRequestAt)
-      }
-      await onSignedUp(variables.body.email)
-    },
-    handleError: ({ nextRequestAt }, variables) => {
-      // The token is spent by any answer that refuses the request: the widget makes a new one.
-      botCheck.reset()
-      if (!nextRequestAt) {
-        return false
-      }
-      wait.remember(variables.body.email, nextRequestAt)
-      return true
+  const mutation = useSiteAuthSignUpsCreate({
+    mutation: {
+      onSuccess: async ({ nextRequestAt }, variables) => {
+        if (nextRequestAt) {
+          wait.remember(variables.data.email, nextRequestAt)
+        }
+        await onSignedUp(variables.data.email)
+      },
+      onError: (error, variables) => {
+        const { nextRequestAt } = getSiteError(error) ?? {}
+
+        // The token is spent by any answer that refuses the request: the widget makes a new one.
+        botCheck.reset()
+        if (!nextRequestAt) {
+          return actionFeedback.error(
+            error,
+            t(($) => $.signUp.errorTitle),
+            form,
+          )
+        }
+        wait.remember(variables.data.email, nextRequestAt)
+        return
+      },
     },
   })
   const waiting = verificationRequired && wait.seconds > 0
@@ -101,7 +107,7 @@ export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }
   async function save(value: SignUpValues) {
     if (!waiting && !mutation.isPending) {
       await mutation.mutateAsync({
-        body: {
+        data: {
           ...omit(value, ['confirm']),
           ...(joinLink ? { joinLink } : {}),
           ...botCheck.body,

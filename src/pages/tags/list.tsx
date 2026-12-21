@@ -8,16 +8,22 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { siteTagsDeleteMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import {
+  useSiteTagsDelete,
+  getSiteTagsListQueryOptions,
+} from '../../generated/site-orval/site-tags/site-tags.ts'
 import type { SiteTagResource } from '../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { tagsListQuery } from '../../utils/listQueries.ts'
+import { tagsListParams } from '../../utils/listParams.ts'
 
 export function TagsListPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const listSearch = tagsRoute.useSearch()
@@ -30,19 +36,26 @@ export function TagsListPage() {
       search: { tags: Array.of(record.name) },
     })
 
+  const deleteTagMutation = useSiteTagsDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.tagDeleted)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.tagDeleteErrorTitle),
+        ),
+    },
+  })
   const deleteTag = useDeleteResource({
-    mutation: siteTagsDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, tagId: id }),
-    successMessage: t(($) => $.notifications.tagDeleted),
-    errorTitle: t(($) => $.alerts.tagDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteTag),
+    remove: (id) => deleteTagMutation.mutate({ workspaceId, tagId: id }),
   })
 
   return (
     <Stack flex={1}>
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-        options={tagsListQuery(workspaceId, listSearch)}
+        options={getSiteTagsListQueryOptions(workspaceId, tagsListParams(listSearch))}
         search={listSearch}
         loadErrorTitle={t(($) => $.alerts.tagLoadErrorTitle)}
         collection={t(($) => $.nav.tags)}

@@ -19,10 +19,8 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import {
-  siteAnalyticsOverviewOptions,
-  siteBroadcastsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsOverviewQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
+import { getSiteBroadcastsListQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import type { SiteAnalyticsRange, SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
@@ -50,15 +48,17 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
     })
   const [upcoming, sent, overview] = useSuspenseQueries({
     queries: [
-      siteBroadcastsListOptions({
-        path: { workspaceId },
-        query: { sendState: ['sending', 'scheduled'], order: 'scheduledSoonest', pageSize: LIMIT },
+      getSiteBroadcastsListQueryOptions(workspaceId, {
+        sendState: ['sending', 'scheduled'],
+        order: 'scheduledSoonest',
+        pageSize: LIMIT,
       }),
-      siteBroadcastsListOptions({
-        path: { workspaceId },
-        query: { sendState: ['sent'], order: 'sentLatest', pageSize: LIMIT },
+      getSiteBroadcastsListQueryOptions(workspaceId, {
+        sendState: ['sent'],
+        order: 'sentLatest',
+        pageSize: LIMIT,
       }),
-      siteAnalyticsOverviewOptions({ path: { workspaceId }, query: { range } }),
+      getSiteAnalyticsOverviewQueryOptions(workspaceId, { range }),
     ],
   })
   const automations = overview.data.automations

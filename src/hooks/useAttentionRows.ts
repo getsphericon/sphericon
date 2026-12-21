@@ -1,6 +1,6 @@
 import { queryOptions, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 
-import { siteAttentionGetOptions } from '../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAttentionGetQueryOptions } from '../generated/site-orval/site-attention/site-attention.ts'
 import { attentionRows } from '../utils/attention.ts'
 import type { AttentionRow } from '../utils/attention.ts'
 
@@ -8,7 +8,7 @@ import type { AttentionRow } from '../utils/attention.ts'
 // navigation's badge and the page count with (ADR 0209).
 const attentionRowsOptions = (workspaceId: string) =>
   queryOptions({
-    ...siteAttentionGetOptions({ path: { workspaceId } }),
+    ...getSiteAttentionGetQueryOptions(workspaceId),
     select: (data) => attentionRows(data.items),
   })
 

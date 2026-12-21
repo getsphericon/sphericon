@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 
 import {
-  siteAutomationsGetOptions,
-  siteAutomationsReviewOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteAutomationsReviewQueryOptions,
+  getSiteAutomationsGetQueryOptions,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { PublishReview } from './PublishReview.tsx'
@@ -32,11 +32,9 @@ export function usePublishReview() {
         ? t(($) => $.automations.publishReview.resumeTitle)
         : t(($) => $.automations.publishReview.title),
     review: (request: PublishRequest) =>
-      siteAutomationsReviewOptions({ path: { workspaceId, automationId: request.automationId } }),
+      getSiteAutomationsReviewQueryOptions(workspaceId, request.automationId),
     also: async (request, read) =>
-      await read(
-        siteAutomationsGetOptions({ path: { workspaceId, automationId: request.automationId } }),
-      ),
+      await read(getSiteAutomationsGetQueryOptions(workspaceId, request.automationId)),
     errorTitle: t(($) => $.alerts.automationStatusErrorTitle),
     handleError: usePublishRefusal(workspaceId),
     render: (request, snapshot, close) => (

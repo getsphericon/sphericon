@@ -7,9 +7,9 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteAutomationsCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteAutomationsCreate } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { zCreateAutomationInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { automationStartSelection } from './eventSelection.ts'
@@ -39,6 +39,8 @@ export function AutomationCreateModal({
 // Mounted with the modal, so each opening starts blank. The body is the name as typed (the server
 // trims it, ADR 0206) and the Trigger every new Automation starts on, which the canvas changes.
 function AutomationCreateBody({ onClose }: { onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { workspaceId } = automationsRoute.useParams()
@@ -51,19 +53,28 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
         refusedBy(formApi, create(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteAutomationsCreateMutation(),
-    successMessage: t(($) => $.notifications.automationCreated),
-    errorTitle: t(($) => $.alerts.automationSaveErrorTitle),
-    form,
-    onDone: async (created) =>
-      navigate({ to: automationsEditRoute.to, params: { workspaceId, automationId: created.id } }),
+  const mutation = useSiteAutomationsCreate({
+    mutation: {
+      onSuccess: async (created) => {
+        actionFeedback.success(t(($) => $.notifications.automationCreated))
+        return navigate({
+          to: automationsEditRoute.to,
+          params: { workspaceId, automationId: created.id },
+        })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.automationSaveErrorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function create(value: CreateAutomationValues) {
     await mutation.mutateAsync({
-      path: { workspaceId },
-      body: {
+      workspaceId,
+      data: {
         ...value,
         trigger: { kind: 'event', selection: automationStartSelection(DEFAULT_TRIGGER_EVENT) },
       },

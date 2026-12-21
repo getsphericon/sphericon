@@ -12,7 +12,7 @@ import {
 } from '@mantine/core'
 import type { ComboboxData } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useMutation, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
@@ -25,14 +25,14 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm, withForm } from '../../forms/useAppForm.ts'
 import {
-  siteContactImportsCancelMutation,
-  siteContactImportsGetOptions,
-  siteContactImportsPreviewOptions,
-  siteContactImportsReportLinkMutation,
-  siteContactImportsRunMutation,
-  siteContactImportsSaveMappingMutation,
-  siteCustomFieldsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteContactImportsGetQueryOptions,
+  getSiteContactImportsPreviewQueryOptions,
+  useSiteContactImportsSaveMapping,
+  useSiteContactImportsRun,
+  useSiteContactImportsReportLink,
+  useSiteContactImportsCancel,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import type {
   ContactImportAttribute,
   ContactImportDateFormat,
@@ -51,7 +51,7 @@ import {
   zCustomFieldType,
 } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { countryOptions } from '../../utils/countries.ts'
 import { can } from '../../utils/permissions.ts'
@@ -103,7 +103,7 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   const { t } = useTranslation()
   // A running import is read again every two seconds, to show its progress.
   const { data: imp } = useSuspenseQuery({
-    ...siteContactImportsGetOptions({ path: { workspaceId, importId } }),
+    ...getSiteContactImportsGetQueryOptions(workspaceId, importId),
     refetchInterval: (query) => (query.state.data?.progressState === 'running' ? 2000 : false),
   })
   const editable = imp.progressState === 'uploaded' || imp.progressState === 'ready'
@@ -354,11 +354,11 @@ const ColumnFields = withForm({
 // new start, so the form is clean once it is saved. Save also asks for its preview, and Run, which
 // reads the saved mapping, waits for a save of the mapping as it stands.
 function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteContactImport }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const labels = useTargetLabels()
-  const { data: catalogue } = useSuspenseQuery(
-    siteCustomFieldsListOptions({ path: { workspaceId } }),
-  )
+  const { data: catalogue } = useSuspenseQuery(getSiteCustomFieldsListQueryOptions(workspaceId))
   const fields: FieldOption[] = catalogue.items.map((field) => ({
     key: field.key,
     type: field.type,
@@ -377,16 +377,21 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
         refusedBy(formApi, saveMapping(zContactImportMappingInput.parse(value))),
     },
   })
-  const save = useResourceMutation({
-    mutation: siteContactImportsSaveMappingMutation(),
-    errorTitle: t(($) => $.contactImports.saveError),
-    form,
-    onDone: (saved) => form.reset(saved.mapping),
+  const save = useSiteContactImportsSaveMapping({
+    mutation: {
+      onSuccess: (saved) => form.reset(saved.mapping),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contactImports.saveError),
+          form,
+        ),
+    },
   })
   async function saveMapping(value: ContactImportMappingInput) {
-    await save.mutateAsync({ path, body: value })
+    await save.mutateAsync({ workspaceId: path.workspaceId, importId: path.importId, data: value })
   }
-  const run = useMutation(siteContactImportsRunMutation())
+  const run = useSiteContactImportsRun()
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const undecided = useSelector(form.store, (state) =>
@@ -403,7 +408,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
     )
   }
   const preview = useSuspenseQuery({
-    ...siteContactImportsPreviewOptions({ path }),
+    ...getSiteContactImportsPreviewQueryOptions(path.workspaceId, path.importId),
   })
   const sample = imp.header.map(
     (_, at) => preview.data.rows.find((row) => row.cells[at]?.trim())?.cells[at] ?? '',
@@ -566,7 +571,11 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
               {t(($) => $.contactImports.preview)}
             </Button>
             {/* The run reads the saved mapping: it waits for this one to be saved and previewed. */}
-            <Button disabled={!ready} loading={run.isPending} onClick={() => run.mutate({ path })}>
+            <Button
+              disabled={!ready}
+              loading={run.isPending}
+              onClick={() => run.mutate({ workspaceId: path.workspaceId, importId: path.importId })}
+            >
               {t(($) => $.contactImports.run)}
             </Button>
           </Group>
@@ -676,11 +685,11 @@ function PreviewView({
 
 function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactImport }) {
   const { t } = useTranslation()
-  const link = useMutation({
-    ...siteContactImportsReportLinkMutation(),
-    meta: { invalidates: false },
-    // The browser follows the link, which streams the report to disk.
-    onSuccess: (download) => window.location.assign(download.url),
+  const link = useSiteContactImportsReportLink({
+    mutation: {
+      meta: { invalidates: false }, // The browser follows the link, which streams the report to disk.
+      onSuccess: (download) => window.location.assign(download.url),
+    },
   })
   const counts = imp.counts
   return (
@@ -713,7 +722,7 @@ function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactIm
           <Button
             variant="default"
             loading={link.isPending}
-            onClick={() => link.mutate({ path: { workspaceId, importId: imp.id } })}
+            onClick={() => link.mutate({ workspaceId, importId: imp.id })}
           >
             {t(($) => $.contactImports.downloadReport)}
           </Button>
@@ -732,11 +741,18 @@ function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactIm
 // A running import's progress, kept by its job across restarts, and the Cancel that stops it after
 // the batch it is writing.
 function RunProgress({ workspaceId, imp }: { workspaceId: string; imp: SiteContactImport }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const cancel = useResourceMutation({
-    mutation: siteContactImportsCancelMutation(),
-    errorTitle: t(($) => $.contactImports.cancelError),
+  const cancel = useSiteContactImportsCancel({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contactImports.cancelError),
+        ),
+    },
   })
   const stopping = imp.cancelRequestedAt !== null
   const counts = imp.counts
@@ -762,7 +778,7 @@ function RunProgress({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
               description: t(($) => $.contactImports.cancelDescription),
               confirmLabel: t(($) => $.contactImports.cancelConfirm),
               cancelLabel: t(($) => $.contactImports.cancelKeep),
-              onConfirm: () => cancel.mutate({ path: { workspaceId, importId: imp.id } }),
+              onConfirm: () => cancel.mutate({ workspaceId, importId: imp.id }),
             })
           }
         >

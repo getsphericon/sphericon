@@ -30,7 +30,7 @@ interface Page {
 }
 
 interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
-  // The list query of the route's search (src/utils/listQueries.ts), which the route's loader
+  // The generated list query with the route's canonical parameters, which the route's loader
   // loads first, and the move to another page (a navigation with withPage).
   options: UseQueryOptions<TPage, TError, TPage, TKey>
   onPageChange: (page: number) => void

@@ -13,15 +13,15 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteUserEmailChangesCreateMutation,
-  siteUserGetMeOptions,
-  siteUserSessionsDeleteMutation,
-  siteUserUpdateMeMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteUserGetMeQueryOptions,
+  useSiteUserUpdateMe,
+  useSiteUserEmailChangesCreate,
+  useSiteUserSessionsDelete,
+} from '../../generated/site-orval/site-user/site-user.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
 import { zSiteEmailChangeInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { resolveLocale } from '../../i18n.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { browserTimeZone, TIME_ZONES } from '../../utils/datetime.ts'
@@ -39,6 +39,8 @@ function profileOf({ name, timezone, regionalFormat }: SiteUserResource) {
 // ProfileForm starts from the loaded User: the parent renders it once the User is read. A save
 // resets it to the User the server answered.
 function ProfileForm({ user }: { user: SiteUserResource }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: profileOf(user),
@@ -47,16 +49,23 @@ function ProfileForm({ user }: { user: SiteUserResource }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const updateMutation = useResourceMutation({
-    mutation: siteUserUpdateMeMutation(),
-    successMessage: t(($) => $.profile.updated),
-    errorTitle: t(($) => $.profile.errorTitle),
-    form,
-    onDone: (updated) => form.reset(profileOf(updated)),
+  const updateMutation = useSiteUserUpdateMe({
+    mutation: {
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.profile.updated))
+        return form.reset(profileOf(updated))
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.profile.errorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: ReturnType<typeof profileOf>) {
-    await updateMutation.mutateAsync({ body })
+    await updateMutation.mutateAsync({ data: body })
   }
 
   return (
@@ -114,6 +123,8 @@ function ProfileForm({ user }: { user: SiteUserResource }) {
 
 // PasswordForm changes the password: the current one proves it is the User.
 function PasswordForm({ onClose }: { onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', newPassword: '' },
@@ -122,15 +133,22 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const updateMutation = useResourceMutation({
-    mutation: siteUserUpdateMeMutation(),
-    successMessage: t(($) => $.profile.passwordChanged),
-    errorTitle: t(($) => $.profile.passwordErrorTitle),
-    form,
-    onDone: onClose,
+  const updateMutation = useSiteUserUpdateMe({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.profile.passwordChanged))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.profile.passwordErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(body: typeof form.state.values) {
-    await updateMutation.mutateAsync({ body })
+    await updateMutation.mutateAsync({ data: body })
   }
 
   return (
@@ -160,6 +178,8 @@ function PasswordForm({ onClose }: { onClose: () => void }) {
 
 // EmailForm requests an email change; the new address must confirm via link.
 function EmailForm({ onClose }: { onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { newEmail: '', currentPassword: '' },
@@ -169,15 +189,22 @@ function EmailForm({ onClose }: { onClose: () => void }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const changeMutation = useResourceMutation({
-    mutation: siteUserEmailChangesCreateMutation(),
-    successMessage: t(($) => $.profile.changeEmailSuccess),
-    errorTitle: t(($) => $.profile.changeEmailErrorTitle),
-    form,
-    onDone: onClose,
+  const changeMutation = useSiteUserEmailChangesCreate({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.profile.changeEmailSuccess))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.profile.changeEmailErrorTitle),
+          form,
+        ),
+    },
   })
   async function save(body: typeof form.state.values) {
-    await changeMutation.mutateAsync({ body })
+    await changeMutation.mutateAsync({ data: body })
   }
 
   return (
@@ -243,18 +270,24 @@ function SignInSection() {
 // it asks first and lands on the login screen. Nothing is lost, the user signs in
 // again: the button and the confirmation are yellow for caution, red is kept for deletion.
 function SessionsSection() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const signOut = useResourceMutation({
-    mutation: siteUserSessionsDeleteMutation(),
-    // The session ends: nothing of it is refreshed, the cache is cleared below.
-    invalidate: false,
-    errorTitle: t(($) => $.profile.signOutEverywhereErrorTitle),
-    onDone: async () => {
-      queryClient.clear()
-      await navigate({ to: loginRoute.to })
+  const signOut = useSiteUserSessionsDelete({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: async () => {
+        queryClient.clear()
+        await navigate({ to: loginRoute.to })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.profile.signOutEverywhereErrorTitle),
+        ),
     },
   })
 
@@ -267,7 +300,7 @@ function SessionsSection() {
         confirm: t(($) => $.profile.signOutEverywhereButton),
       },
       confirmProps: { color: 'yellow' },
-      onConfirm: () => signOut.mutate({}),
+      onConfirm: () => signOut.mutate(),
     })
   }
 
@@ -302,7 +335,7 @@ export function ProfilePage() {
 
 // Profile is every section of the page, shown once the User loads.
 function Profile() {
-  const user = useSuspenseQuery(siteUserGetMeOptions()).data
+  const user = useSuspenseQuery(getSiteUserGetMeQueryOptions()).data
 
   return (
     <Stack>

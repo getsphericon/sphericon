@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { EventActionCell } from '../../components/EventActionName.tsx'
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import { SegmentName } from '../../components/segments/SegmentName.tsx'
-import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import type { AutomationTrigger } from '../../generated/site/types.gen.ts'
 
 // TriggerKindIcon is the kind of a Trigger as a dimmed icon with its name in a
@@ -36,7 +36,7 @@ function DateFieldName({
 }) {
   const { t } = useTranslation()
   const catalogue = useQuery({
-    ...siteCustomFieldsListOptions({ path: { workspaceId } }),
+    ...getSiteCustomFieldsListQueryOptions(workspaceId),
     enabled: field.kind === 'customField',
   })
   if (field.kind === 'birthday') {

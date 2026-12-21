@@ -3,9 +3,9 @@ import { skipToken, useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 
 import {
-  siteSegmentVersionsGetOptions,
-  siteSegmentsGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteSegmentsGetQueryOptions,
+  getSiteSegmentVersionsGetQueryOptions,
+} from '../../generated/site-orval/site-segments/site-segments.ts'
 import type { EntityId } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
@@ -32,14 +32,16 @@ export function SegmentAudience({
   const labelOf = useEventActionLabel()
   const { formatDay, formatNumber, formatMoney } = useFormat()
   // A placeholder id or number only keys a query that skipToken never runs.
-  const segmentOptions = siteSegmentsGetOptions({ path: { workspaceId, segmentId: chosen ?? '' } })
+  const segmentOptions = getSiteSegmentsGetQueryOptions(workspaceId, chosen ?? '')
   const segmentQuery = useQuery({
     ...segmentOptions,
     ...(chosen === null && { queryFn: skipToken }),
   })
-  const pinnedOptions = siteSegmentVersionsGetOptions({
-    path: { workspaceId, segmentId: chosen ?? '', number: segmentVersion ?? 0 },
-  })
+  const pinnedOptions = getSiteSegmentVersionsGetQueryOptions(
+    workspaceId,
+    chosen ?? '',
+    segmentVersion ?? 0,
+  )
   const unpinned = chosen === null || segmentVersion === null
   const pinnedQuery = useQuery({
     ...pinnedOptions,

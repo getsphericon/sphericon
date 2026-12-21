@@ -13,7 +13,7 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
-import { siteAnalyticsRecentActivityOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsRecentActivityQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
 import { Route as history } from '../../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
 
@@ -41,10 +41,7 @@ function RecentActivity() {
   const navigate = Route.useNavigate()
   const contactHistory = (r: { contactId: string }) =>
     linkOptions({ to: history.to, params: { workspaceId, contactId: r.contactId } })
-  const query = siteAnalyticsRecentActivityOptions({
-    path: { workspaceId },
-    query: day ? { day } : {},
-  })
+  const query = getSiteAnalyticsRecentActivityQueryOptions(workspaceId, day ? { day } : {})
   const { data } = useSuspenseQuery(query)
   return (
     <DataTable

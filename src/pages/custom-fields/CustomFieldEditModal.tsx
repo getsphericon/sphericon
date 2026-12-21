@@ -12,13 +12,13 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteCustomFieldsGetOptions,
-  siteCustomFieldsUnreadCountOptions,
-  siteCustomFieldsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteCustomFieldsGetQueryOptions,
+  getSiteCustomFieldsUnreadCountQueryOptions,
+  useSiteCustomFieldsUpdate,
+} from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import type { CustomFieldType } from '../../generated/site/types.gen.ts'
 import { zCustomFieldType, zSiteUpdateCustomFieldInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 
 // The Custom field the form edits is the /site Custom field as it is (ADR 0203, ADR 0206): its name
@@ -45,10 +45,14 @@ export function CustomFieldEditModal({ id, onClose }: { id: string | null; onClo
 }
 
 function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const path = { workspaceId, customFieldId: id }
-  const { data } = useSuspenseQuery(siteCustomFieldsGetOptions({ path }))
+  const { data } = useSuspenseQuery(
+    getSiteCustomFieldsGetQueryOptions(path.workspaceId, path.customFieldId),
+  )
   // The read field is the form's values as it is; it is typed as the values its fields edit.
   const values: CustomFieldValues = data
   const form = useAppForm({
@@ -59,16 +63,27 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const mutation = useResourceMutation({
-    mutation: siteCustomFieldsUpdateMutation(),
-    successMessage: t(($) => $.notifications.customFieldUpdated),
-    errorTitle: t(($) => $.customFields.updateError),
-    form,
-    onDone: onClose,
+  const mutation = useSiteCustomFieldsUpdate({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.notifications.customFieldUpdated))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.customFields.updateError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: CustomFieldValues) {
-    await mutation.mutateAsync({ path, body: value })
+    await mutation.mutateAsync({
+      workspaceId: path.workspaceId,
+      customFieldId: path.customFieldId,
+      data: value,
+    })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -130,6 +145,8 @@ function UnreadCount({
   type: CustomFieldType
 }) {
   const { t } = useTranslation()
-  const { data } = useSuspenseQuery(siteCustomFieldsUnreadCountOptions({ path, query: { type } }))
+  const { data } = useSuspenseQuery(
+    getSiteCustomFieldsUnreadCountQueryOptions(path.workspaceId, path.customFieldId, { type }),
+  )
   return <Text size="sm">{t(($) => $.customFields.unreadCount, { count: data.count })}</Text>
 }

@@ -1,9 +1,9 @@
 import { Modal } from '@mantine/core'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, useMutation } from '@tanstack/react-query'
 import type { QueryExecuteOptions, QueryKey } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
-import { useResourceMutation } from './useResourceMutation.ts'
+import { useMutationFeedback } from './useMutationFeedback.ts'
 
 // A read for the confirmation, made afresh: a read stays fresh for a while (src/queryClient.ts),
 // and someone may have written since.
@@ -17,7 +17,7 @@ type ReadAfresh = <TData, TError, TKey extends QueryKey>(
 // and opens the confirmation once they are in, rendered from the read's own result (the mutation's
 // data, not a copy in state), with the revision the review was read on: the move
 // names it (ADR 0205), so a draft changed since is refused. The read stores nothing
-// (useResourceMutation's `invalidate`), `reading` is its pending state for the button that asked,
+// (`meta.invalidates: false`), `reading` is its pending state for the button that asked,
 // and its refusal is the `errorTitle` toast, unless `handleError` takes it first: the review refuses
 // what the move would (ADR 0203), so a move whose refusals have a handler of their own hands it here
 // too. The
@@ -44,22 +44,25 @@ export function useReviewModal<
   handleError?: (error: TError) => boolean
   render: (request: T, review: TReview, close: () => void) => ReactNode
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const queryClient = useQueryClient()
   const readAfresh: ReadAfresh = async (options) =>
     await queryClient.query({ ...options, staleTime: 0 })
-  const read = useResourceMutation({
-    mutation: {
-      mutationFn: async (request: T) => {
-        const [snapshot] = await Promise.all([
-          readAfresh(review(request)),
-          also?.(request, readAfresh),
-        ])
-        return { request, snapshot }
-      },
+  const read = useMutation({
+    mutationFn: async (request: T) => {
+      const [snapshot] = await Promise.all([
+        readAfresh(review(request)),
+        also?.(request, readAfresh),
+      ])
+      return { request, snapshot }
     },
-    invalidate: false,
-    errorTitle,
-    ...(handleError && { handleError }),
+    meta: { invalidates: false },
+    onError: (error: TError) => {
+      if (!handleError?.(error)) {
+        actionFeedback.error(error, errorTitle)
+      }
+    },
   })
   const opened = read.isSuccess
   const close = read.reset

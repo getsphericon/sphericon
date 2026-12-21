@@ -11,22 +11,23 @@ import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import {
-  siteRulesPublishMutation,
-  siteRulesDeactivateMutation,
-  siteRulesDeleteMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  useSiteRulesPublish,
+  useSiteRulesDeactivate,
+  useSiteRulesDelete,
+  getSiteRulesListQueryOptions,
+} from '../../generated/site-orval/site-rules/site-rules.ts'
 import { SiteRulesSort } from '../../generated/site/types.gen.ts'
 import type { SiteRuleResource, SortDirection } from '../../generated/site/types.gen.ts'
 import { zSiteRuleState } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
 import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as rulesCreateRoute } from '../../routes/workspaces/$workspaceId/rules/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
-import { rulesListQuery } from '../../utils/listQueries.ts'
+import { rulesListParams } from '../../utils/listParams.ts'
 import { offersPublication, publicationLabel } from '../../utils/publicationDecision.ts'
 import { RuleDoesCell } from './RuleDoesCell.tsx'
 import { RuleStateBadge } from './RuleStateBadge.tsx'
@@ -37,30 +38,49 @@ import { usePublishReview } from './usePublishReview.tsx'
 const defaultDirection = (column: SiteRulesSort) => (column === SiteRulesSort.NAME ? 'asc' : 'desc')
 
 export function RulesListPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId } = rulesRoute.useParams()
   const ruleDetail = (record: SiteRuleResource) =>
     linkOptions({ to: rulesDetailRoute.to, params: { workspaceId, ruleId: record.id } })
 
-  const publish = useResourceMutation({
-    mutation: siteRulesPublishMutation(),
-    successMessage: t(($) => $.notifications.rulePublished),
-    errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
+  const publish = useSiteRulesPublish({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.rulePublished)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleStatusErrorTitle),
+        ),
+    },
   })
   // Publish from a row asks first, with the review of the draft (ADR 0132).
   const publishReview = usePublishReview()
   const confirm = useConfirmation()
-  const deactivate = useResourceMutation({
-    mutation: siteRulesDeactivateMutation(),
-    successMessage: t(($) => $.notifications.ruleDeactivated),
-    errorTitle: t(($) => $.alerts.ruleStatusErrorTitle),
+  const deactivate = useSiteRulesDeactivate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.ruleDeactivated)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleStatusErrorTitle),
+        ),
+    },
+  })
+  const deleteRuleMutation = useSiteRulesDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.notifications.ruleDeleted)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.ruleDeleteErrorTitle),
+        ),
+    },
   })
   const deleteRule = useDeleteResource({
-    mutation: siteRulesDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, ruleId: id }),
-    successMessage: t(($) => $.notifications.ruleDeleted),
-    errorTitle: t(($) => $.alerts.ruleDeleteErrorTitle),
     consequence: t(($) => $.confirmations.deleteRule),
+    remove: (id) => deleteRuleMutation.mutate({ workspaceId, ruleId: id }),
   })
   const listSearch = rulesRoute.useSearch()
   const { sort: column, direction } = listSearch
@@ -89,7 +109,7 @@ export function RulesListPage() {
       {publishReview.modal}
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
-        options={rulesListQuery(workspaceId, listSearch)}
+        options={getSiteRulesListQueryOptions(workspaceId, rulesListParams(listSearch))}
         search={listSearch}
         loadErrorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}
         collection={t(($) => $.nav.rules)}
@@ -184,8 +204,7 @@ export function RulesListPage() {
                         title: t(($) => $.rules.deactivateTitle),
                         description: t(($) => $.rules.deactivateDescription),
                         confirmLabel: t(($) => $.rules.deactivate),
-                        onConfirm: () =>
-                          deactivate.mutate({ path: { workspaceId, ruleId: record.id } }),
+                        onConfirm: () => deactivate.mutate({ workspaceId, ruleId: record.id }),
                       })
                     }
                   >
@@ -199,10 +218,7 @@ export function RulesListPage() {
                       publishReview.review({
                         ruleId: record.id,
                         publish: (revision) =>
-                          publish.mutate({
-                            path: { workspaceId, ruleId: record.id },
-                            body: { revision },
-                          }),
+                          publish.mutate({ workspaceId, ruleId: record.id, data: { revision } }),
                       })
                     }
                   >

@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
 
-import { siteUserGetMeOptions } from './generated/site/@tanstack/react-query.gen.ts'
+import { getSiteUserGetMeQueryOptions } from './generated/site-orval/site-user/site-user.ts'
 import { Route as loginRoute } from './routes/sign-in.tsx'
 import { hasErrorStatus } from './utils/apiErrors.ts'
 
@@ -11,7 +11,7 @@ import { hasErrorStatus } from './utils/apiErrors.ts'
 // no route that has a guard, so the survey's own route can use it without a cycle.
 export async function requireUser(queryClient: QueryClient, returnTo?: string) {
   try {
-    return await queryClient.query(siteUserGetMeOptions())
+    return await queryClient.query(getSiteUserGetMeQueryOptions())
   } catch (error) {
     if (!hasErrorStatus(error, [401])) {
       throw error

@@ -11,7 +11,7 @@ import * as z from 'zod'
 import {
   siteConnectionsPreviewSenderOptions,
   siteConnectionsSenderOptions,
-} from '../generated/site/sdk.gen.ts'
+} from '../generated/site-orval/site-connections/site-connections.ts'
 import type { ConnectionOptionsPage } from '../generated/site/types.gen.ts'
 import { zConnectionOptionsInput } from '../generated/site/zod.gen.ts'
 import { optionsOf } from './schemaForm.ts'
@@ -117,19 +117,15 @@ function Options({
       queryFn: async ({ pageParam, signal }): Promise<ConnectionOptionsPage> => {
         const lookup = { dependencies, search: term, pageToken: pageParam }
         if (access) {
-          const { data } = await siteConnectionsPreviewSenderOptions({
-            path: { workspaceId },
-            body: { providerId: access.providerId, authorization: access.authorization, lookup },
-            signal,
-            throwOnError: true,
-          })
+          const data = await siteConnectionsPreviewSenderOptions(
+            workspaceId,
+            { providerId: access.providerId, authorization: access.authorization, lookup },
+            { signal },
+          )
           return data
         }
-        const { data } = await siteConnectionsSenderOptions({
-          path: { workspaceId, connectionId },
-          body: lookup,
+        const data = await siteConnectionsSenderOptions(workspaceId, connectionId, lookup, {
           signal,
-          throwOnError: true,
         })
         return data
       },

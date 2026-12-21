@@ -7,12 +7,12 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { getSiteAuthSignInProvidersListQueryOptions } from '../../generated/site-orval/site-auth/site-auth.ts'
 import {
-  siteAuthSignInProvidersListOptions,
-  siteIdentitiesLinksCreateMutation,
-  siteIdentitiesListOptions,
-  siteIdentitiesUnlinkMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteIdentitiesListQueryOptions,
+  useSiteIdentitiesUnlink,
+  useSiteIdentitiesLinksCreate,
+} from '../../generated/site-orval/site-linked-identities/site-linked-identities.ts'
 import type {
   SiteLinkedIdentities,
   SiteLinkedIdentity,
@@ -21,7 +21,7 @@ import type {
 } from '../../generated/site/types.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
@@ -45,16 +45,23 @@ export function LinkedIdentities({ linkError }: LinkedIdentitiesProps) {
 }
 
 function IdentityList({ linkError }: LinkedIdentitiesProps) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   // Both lists are fetched at once rather than one after the other.
   const [identities, providers] = useSuspenseQueries({
-    queries: [siteIdentitiesListOptions(), siteAuthSignInProvidersListOptions()],
+    queries: [getSiteIdentitiesListQueryOptions(), getSiteAuthSignInProvidersListQueryOptions()],
   })
   const confirm = useConfirmation()
-  const unlink = useResourceMutation({
-    mutation: siteIdentitiesUnlinkMutation(),
-    successMessage: t(($) => $.signin.linked.disconnected),
-    errorTitle: t(($) => $.signin.linked.disconnectErrorTitle),
+  const unlink = useSiteIdentitiesUnlink({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.signin.linked.disconnected)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.signin.linked.disconnectErrorTitle),
+        ),
+    },
   })
 
   const { items } = identities.data
@@ -68,13 +75,13 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
       <Button
         variant="default"
         size="xs"
-        loading={unlink.isPending && unlink.variables.path.identityId === identity.id}
+        loading={unlink.isPending && unlink.variables.identityId === identity.id}
         onClick={() =>
           confirm({
             title: t(($) => $.signin.linked.disconnectTitle, { name: identity.displayName }),
             description: t(($) => $.signin.linked.disconnectDescription),
             confirmLabel: t(($) => $.signin.linked.disconnect),
-            onConfirm: () => unlink.mutate({ path: { identityId: identity.id } }),
+            onConfirm: () => unlink.mutate({ identityId: identity.id }),
           })
         }
       >
@@ -147,6 +154,8 @@ function ConnectForm({
   passwordless: boolean
   onClose: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '' },
@@ -155,17 +164,21 @@ function ConnectForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const start = useResourceMutation({
-    mutation: siteIdentitiesLinksCreateMutation(),
-    // A link only begins here: nothing changes until the provider sends the browser back.
-    invalidate: false,
-    errorTitle: t(($) => $.signin.linked.errorTitle),
-    form,
-    onDone: (data) => window.location.assign(data.redirectUrl),
+  const start = useSiteIdentitiesLinksCreate({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: (data) => window.location.assign(data.redirectUrl),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.signin.linked.errorTitle),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: typeof form.state.values) {
-    await start.mutateAsync({ body: { provider: provider.name, ...value } })
+    await start.mutateAsync({ data: { provider: provider.name, ...value } })
   }
 
   return (

@@ -9,7 +9,7 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { siteEventSourcesUpdateMutation } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteEventSourcesUpdate } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import type {
   SiteEventSourceInputName,
   SiteEventSourceResource,
@@ -18,7 +18,7 @@ import {
   zEventSourceInputLabel,
   zSiteEventSourceInputName,
 } from '../../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
 
 export function PlatformInputNameAction({
@@ -28,6 +28,8 @@ export function PlatformInputNameAction({
   path: EventSourceInputPath
   source: SiteEventSourceResource
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [opened, setOpened] = useState(false)
   const label = t(($) => $.settings.eventSources.renameInput)
@@ -44,14 +46,23 @@ export function PlatformInputNameAction({
         refusedBy(formApi, save(value)),
     },
   })
-  const rename = useResourceMutation({
-    form,
-    mutation: siteEventSourcesUpdateMutation(),
-    errorTitle: t(($) => $.settings.eventSources.renameInputError),
-    onDone: close,
+  const rename = useSiteEventSourcesUpdate({
+    mutation: {
+      onSuccess: close,
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.eventSources.renameInputError),
+          form,
+        ),
+    },
   })
   async function save(value: SiteEventSourceInputName) {
-    await rename.mutateAsync({ path, body: { name: value.name, serverOnly: source.serverOnly } })
+    await rename.mutateAsync({
+      workspaceId: path.workspaceId,
+      inputId: path.inputId,
+      data: { name: value.name, serverOnly: source.serverOnly },
+    })
   }
 
   const pending = rename.isPending

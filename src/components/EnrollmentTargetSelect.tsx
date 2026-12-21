@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
-  siteAutomationEnrollmentTargetsGetOptions,
-  siteAutomationEnrollmentTargetsListInfiniteOptions,
-} from '../generated/site/@tanstack/react-query.gen.ts'
+  getSiteAutomationEnrollmentTargetsGetQueryOptions,
+  getSiteAutomationEnrollmentTargetsListInfiniteQueryOptions,
+} from '../generated/site-orval/site-automations/site-automations.ts'
 import type { EnrollmentTargetUnavailableReason } from '../generated/site/types.gen.ts'
 import { hasErrorStatus } from '../utils/apiErrors.ts'
 
@@ -68,17 +68,14 @@ export function EnrollmentTargetSelect({
   const source = sourceAutomationId ? { sourceAutomationId } : {}
   const term = search?.trim()
   const selected = useQuery({
-    ...siteAutomationEnrollmentTargetsGetOptions({
-      path: { workspaceId, targetId: value },
-      query: source,
-    }),
+    ...getSiteAutomationEnrollmentTargetsGetQueryOptions(workspaceId, value, source),
     enabled: value !== '',
     retry: false,
   })
   const suggestions = useInfiniteQuery({
-    ...siteAutomationEnrollmentTargetsListInfiniteOptions({
-      path: { workspaceId },
-      query: { ...source, ...(term ? { search: term } : {}) },
+    ...getSiteAutomationEnrollmentTargetsListInfiniteQueryOptions(workspaceId, {
+      ...source,
+      ...(term ? { search: term } : {}),
     }),
     enabled: combobox.dropdownOpened,
     initialPageParam: 1,

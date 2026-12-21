@@ -1,6 +1,7 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { getSiteRulesListQueryOptions } from '../../../../generated/site-orval/site-rules/site-rules.ts'
 import { SiteRulesSort } from '../../../../generated/site/types.gen.ts'
 import {
   zSiteRuleState,
@@ -9,7 +10,7 @@ import {
 } from '../../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
-import { rulesListQuery } from '../../../../utils/listQueries.ts'
+import { rulesListParams } from '../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
 
@@ -28,7 +29,10 @@ export const Route = createFileRoute('/workspaces/$workspaceId/rules/')({
   // The page's list, loaded before the page shows it: a new search keeps the page on screen until
   // its list is in.
   loader: async ({ context, params, deps }) => {
-    await preload(context.queryClient, rulesListQuery(params.workspaceId, deps))
+    await preload(
+      context.queryClient,
+      getSiteRulesListQueryOptions(params.workspaceId, rulesListParams(deps)),
+    )
   },
   head: (context) =>
     workspacePageHead(

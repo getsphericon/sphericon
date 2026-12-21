@@ -21,16 +21,14 @@ import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupL
 import { ProviderCatalogModal } from '../../components/sending-setup/ProviderCatalogModal.tsx'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { hasSetupAfterReady } from '../../components/sending-setup/senderSetup.ts'
-import {
-  siteIntegrationsListOptions,
-  siteSetupChecklistDismissMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useSiteSetupChecklistDismiss } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import type {
   SiteIntegrationResource,
   SiteSetupProgress,
   SiteSetupSender,
 } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { Route as apiAccessRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
@@ -83,9 +81,7 @@ export function SetupChecklist(props: ChecklistProps) {
 }
 
 function ManagerChecklist(props: ChecklistProps) {
-  const { data: records } = useSuspenseQuery(
-    siteIntegrationsListOptions({ path: { workspaceId: props.workspaceId } }),
-  )
+  const { data: records } = useSuspenseQuery(getSiteIntegrationsListQueryOptions(props.workspaceId))
   return <ChecklistBlock {...props} canManage senders={records} />
 }
 
@@ -139,11 +135,18 @@ function ChecklistBlock({
   canManage: boolean
   senders: SiteIntegrationResource[]
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const [picking, setPicking] = useState(false)
-  const dismiss = useResourceMutation({
-    mutation: siteSetupChecklistDismissMutation(),
-    errorTitle: t(($) => $.setupChecklist.dismissError),
+  const dismiss = useSiteSetupChecklistDismiss({
+    mutation: {
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.setupChecklist.dismissError),
+        ),
+    },
   })
   const ready = checklist.senders.some(
     ({ status, transactionalReady }) => status === 'ready' || transactionalReady,
@@ -168,7 +171,7 @@ function ChecklistBlock({
                 aria-label={dismissLabel}
                 title={dismissLabel}
                 loading={dismiss.isPending}
-                onClick={() => dismiss.mutate({ path: params })}
+                onClick={() => dismiss.mutate({ workspaceId: params.workspaceId })}
               >
                 <IconX size={16} aria-hidden />
               </ActionIcon>

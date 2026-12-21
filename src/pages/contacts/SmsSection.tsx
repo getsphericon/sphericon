@@ -11,15 +11,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import {
-  siteContactConsentsGetOptions,
-  siteSmsConsentsConfirmMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
+import { useSiteSmsConsentsConfirm } from '../../generated/site-orval/site-sms-consent/site-sms-consent.ts'
 import type { ConsentEvidence } from '../../generated/site/types.gen.ts'
 import { zConsentEvidence } from '../../generated/site/zod.gen.ts'
 import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { channelConsent } from './channelConsent.ts'
 import { ConfirmationTable } from './ConfirmationTable.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
@@ -44,7 +42,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   const { formatDateTime } = useFormat()
   const [consentOpened, { open: openConsent, close: closeConsent }] = useDisclosure(false)
   const path = { workspaceId, contactId }
-  const consent = useQuery(siteContactConsentsGetOptions({ path }))
+  const consent = useQuery(getSiteContactConsentsGetQueryOptions(path.workspaceId, path.contactId))
 
   const optOutVias = useOptOutVias()
 
@@ -118,6 +116,8 @@ export function SmsSection({ workspaceId, contactId }: Props) {
 // ConsentForm records the evidence of a consent collected elsewhere, each part as typed: the server
 // trims it and refuses a part left blank (ADR 0206).
 function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: blankEvidence,
@@ -127,16 +127,27 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const confirm = useResourceMutation({
-    mutation: siteSmsConsentsConfirmMutation(),
-    successMessage: t(($) => $.contacts.smsConsentRecorded),
-    errorTitle: t(($) => $.contacts.smsConsentError),
-    form,
-    onDone,
+  const confirm = useSiteSmsConsentsConfirm({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.contacts.smsConsentRecorded))
+        return onDone()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contacts.smsConsentError),
+          form,
+        ),
+    },
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: ConsentEvidence) {
-    await confirm.mutateAsync({ path, body })
+    await confirm.mutateAsync({
+      workspaceId: path.workspaceId,
+      contactId: path.contactId,
+      data: body,
+    })
   }
 
   return (

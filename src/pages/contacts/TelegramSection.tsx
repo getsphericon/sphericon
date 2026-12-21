@@ -7,14 +7,14 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/DataTable.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import {
-  siteContactConsentsGetOptions,
-  siteIntegrationsListOptions,
-  siteTelegramIssueStartLinkMutation,
-  siteTelegramListBindingsOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteTelegramListBindingsQueryOptions,
+  useSiteTelegramIssueStartLink,
+} from '../../generated/site-orval/site-telegram/site-telegram.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { channelConsent } from './channelConsent.ts'
 import { ConsentHistory } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
@@ -31,27 +31,36 @@ interface Props {
 // bind theirs, and the Consent history of its Telegram users from the contact's consent read. With
 // several bots the action offers each of them.
 export function TelegramSection({ workspaceId, contactId }: Props) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const clipboard = useClipboard()
-  const bindingsOptions = siteTelegramListBindingsOptions({ path: { workspaceId, contactId } })
+  const bindingsOptions = getSiteTelegramListBindingsQueryOptions(workspaceId, contactId)
   const bindings = useQuery(bindingsOptions)
-  const integrations = useQuery(siteIntegrationsListOptions({ path: { workspaceId } }))
+  const integrations = useQuery(getSiteIntegrationsListQueryOptions(workspaceId))
   const bots = (integrations.data ?? []).filter((i) => i.channel === 'telegram' && i.enabled)
   const chats = bindings.data ?? []
-  const consent = useQuery(siteContactConsentsGetOptions({ path: { workspaceId, contactId } }))
+  const consent = useQuery(getSiteContactConsentsGetQueryOptions(workspaceId, contactId))
   const telegram = channelConsent(consent.data, 'telegram')
   const history = telegram?.history ?? []
 
-  const issue = useResourceMutation({
-    mutation: siteTelegramIssueStartLinkMutation(),
-    invalidate: false,
-    successMessage: t(($) => $.contacts.telegramLinkCopied),
-    errorTitle: t(($) => $.contacts.telegramLinkErrorTitle),
-    onDone: (link) => clipboard.copy(link.url),
+  const issue = useSiteTelegramIssueStartLink({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: (link) => {
+        actionFeedback.success(t(($) => $.contacts.telegramLinkCopied))
+        return clipboard.copy(link.url)
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.contacts.telegramLinkErrorTitle),
+        ),
+    },
   })
   const copyLink = (integrationId: string) =>
-    issue.mutate({ path: { workspaceId, contactId }, body: { integrationId } })
+    issue.mutate({ workspaceId, contactId, data: { integrationId } })
 
   if (chats.length === 0 && bots.length === 0 && history.length === 0) {
     return null

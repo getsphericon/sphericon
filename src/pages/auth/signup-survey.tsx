@@ -10,7 +10,7 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteSignupSurveyCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteSignupSurveyCreate } from '../../generated/site-orval/site-user/site-user.ts'
 import {
   SignupCompanySize,
   SignupGoal,
@@ -18,7 +18,7 @@ import {
   SignupSource,
 } from '../../generated/site/types.gen.ts'
 import { zSiteSignupSurveyInput } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { blankSurvey, OTHER, signupSurveySchema } from './signupSurveySchema.ts'
@@ -45,6 +45,8 @@ function choices<T extends string>(values: Record<string, T>, labels: Record<T, 
 // The Sign-up survey: four screens, one question each, answers sent once after the last.
 // Nothing is kept before that, so a closed tab starts the survey again at the next sign-in.
 export function SignupSurveyPage() {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const navigate = useNavigate()
   const steps: Step[] = [
@@ -101,22 +103,21 @@ export function SignupSurveyPage() {
     },
   ]
 
-  const submit = useResourceMutation({
-    mutation: siteSignupSurveyCreateMutation(),
-    // The route guards read the current user from the cache, which the QueryClient reads again
-    // after the answer, accepted or refused, before the page leaves.
-    errorTitle: t(($) => $.signupSurvey.errorTitle),
-    // A 409 says the survey is not due (answered elsewhere, or the Instance stopped asking): go
-    // where the guard sends them, with no error toast.
-    handleError: async (error) => {
-      if (!hasErrorStatus(error, [409])) {
-        return false
-      }
-      await navigate({ to: indexRoute.to })
-      return true
-    },
-    onDone: async () => {
-      await navigate({ to: indexRoute.to })
+  const submit = useSiteSignupSurveyCreate({
+    mutation: {
+      onSuccess: async () => {
+        await navigate({ to: indexRoute.to })
+      },
+      onError: async (error) => {
+        if (!hasErrorStatus(error, [409])) {
+          return actionFeedback.error(
+            error,
+            t(($) => $.signupSurvey.errorTitle),
+          )
+        }
+        await navigate({ to: indexRoute.to })
+        return
+      },
     },
   })
 
@@ -125,7 +126,7 @@ export function SignupSurveyPage() {
     validators: { onDynamic: signupSurveySchema },
     // The values go as they are; the parse, which changes none, gives them the request's type
     // (a question is no longer null once the schema let the submit through).
-    onSubmit: ({ value }) => submit.mutate({ body: signupSurveySchema.parse(value) }),
+    onSubmit: ({ value }) => submit.mutate({ data: signupSurveySchema.parse(value) }),
     // Next is the submit of its screen only (below), so the form's own revalidation on change
     // (useAppForm) has not started: a screen that showed an error clears it as it is corrected.
     listeners: {

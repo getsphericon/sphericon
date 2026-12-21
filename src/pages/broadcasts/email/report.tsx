@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { MailboxProviderTable } from '../../../components/MailboxProviderTable.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
-import { siteEmailBroadcastsGetOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteEmailBroadcastsGetQueryOptions } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import type {
   SiteEmailBroadcastFigures,
   SiteEmailBroadcastResource,
@@ -60,7 +60,7 @@ function EmailBroadcastReport() {
   const { t } = useTranslation()
   const { workspaceId, broadcastId } = emailReportRoute.useParams()
   const broadcast = useSuspenseQuery(
-    siteEmailBroadcastsGetOptions({ path: { workspaceId, broadcastId } }),
+    getSiteEmailBroadcastsGetQueryOptions(workspaceId, broadcastId),
   ).data
   const subject = subjectLine(broadcast)
   return (

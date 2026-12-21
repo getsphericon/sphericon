@@ -27,15 +27,13 @@ import {
 } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import {
   getSiteSegmentsCreateUrl,
-  getSiteSegmentsListUrl,
-  getSiteSegmentsUpdateUrl,
+  getSiteSegmentsGetQueryOptions,
   getSiteSegmentsGetUrl,
+  getSiteSegmentsListQueryOptions,
+  getSiteSegmentsListUrl,
   getSiteSegmentsPreviewUrl,
+  getSiteSegmentsUpdateUrl,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import {
-  siteSegmentsGetOptions,
-  siteSegmentsListOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as segmentsCreateRoute } from '../../routes/workspaces/$workspaceId/segments/new.tsx'
@@ -96,12 +94,12 @@ const DETAIL_REQUEST = `GET /site/workspaces/101/segments/${testId(7)}`
 // Stands in for the segments list screen: an active list query, so invalidation after a save
 // is observable as a refetch.
 function ListProbe() {
-  useQuery(siteSegmentsListOptions({ path: { workspaceId: '101' } }))
+  useQuery(getSiteSegmentsListQueryOptions('101'))
   return null
 }
 
 function DetailProbe() {
-  useQuery(siteSegmentsGetOptions({ path: { workspaceId: '101', segmentId: testId(7) } }))
+  useQuery(getSiteSegmentsGetQueryOptions('101', testId(7)))
   return null
 }
 

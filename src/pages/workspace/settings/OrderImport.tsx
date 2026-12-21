@@ -1,13 +1,15 @@
 import { Button, Group, Stack, Text } from '@mantine/core'
-import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query'
+import { useSuspenseQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { siteConnectionsGetOrderImportOptions } from '../../../generated/site/@tanstack/react-query.gen.ts'
-import { siteConnectionsRunOrderImport } from '../../../generated/site/sdk.gen.ts'
-import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
+import {
+  getSiteConnectionsGetOrderImportQueryOptions,
+  siteConnectionsRunOrderImport,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 interface OrderImportProps {
   workspaceId: string
@@ -28,41 +30,43 @@ export function OrderImport(props: OrderImportProps) {
 }
 
 function OrderImportProgress({ workspaceId, connectionId, paused }: OrderImportProps) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const client = useQueryClient()
-  const path = { workspaceId, connectionId }
-  const options = siteConnectionsGetOrderImportOptions({ path })
+
+  const options = getSiteConnectionsGetOrderImportQueryOptions(workspaceId, connectionId)
   const { data: status } = useSuspenseQuery(options)
   const request = useRef<AbortController>(null)
 
   useEffect(() => () => request.current?.abort(), [])
 
-  const run = useResourceMutation({
-    mutation: {
-      mutationFn: async () => {
-        const controller = new AbortController()
-        request.current = controller
-        try {
-          let complete = false
-          while (!complete && !controller.signal.aborted) {
-            // oxlint-disable-next-line eslint/no-await-in-loop -- Each request advances the saved checkpoint.
-            const { data } = await siteConnectionsRunOrderImport({
-              path,
-              signal: controller.signal,
-              throwOnError: true,
-            })
-            // oxlint-disable-next-line eslint/no-await-in-loop -- Refresh the saved progress before reading the next page.
-            await client.invalidateQueries({ queryKey: options.queryKey })
-            complete = data.complete
-          }
-        } catch (error) {
-          if (!controller.signal.aborted) {
-            throw error
-          }
+  const run = useMutation({
+    mutationFn: async () => {
+      const controller = new AbortController()
+      request.current = controller
+      try {
+        let complete = false
+        while (!complete && !controller.signal.aborted) {
+          // oxlint-disable-next-line eslint/no-await-in-loop -- Each request advances the saved checkpoint.
+          const data = await siteConnectionsRunOrderImport(workspaceId, connectionId, {
+            signal: controller.signal,
+          })
+          // oxlint-disable-next-line eslint/no-await-in-loop -- Refresh the saved progress before reading the next page.
+          await client.invalidateQueries({ queryKey: options.queryKey })
+          complete = data.complete
         }
-      },
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          throw error
+        }
+      }
     },
-    errorTitle: t(($) => $.settings.orderImport.error),
+    onError: (error) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.settings.orderImport.error),
+      ),
   })
 
   return (

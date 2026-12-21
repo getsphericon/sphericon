@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import type { Refusal } from '../../forms/refusals.ts'
-import { siteSegmentsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteSegmentsGetQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
 import {
   FormVisitKind,
   SiteOnsiteFormAudience,
@@ -163,9 +163,7 @@ function PinnedSegmentVersion({
   live: SiteOnsiteFormDetail['liveSegment']
 }) {
   const { t } = useTranslation()
-  const segmentOptions = siteSegmentsGetOptions({
-    path: { workspaceId, segmentId: live?.segmentId ?? '' },
-  })
+  const segmentOptions = getSiteSegmentsGetQueryOptions(workspaceId, live?.segmentId ?? '')
   // Nothing is published: the placeholder id only keys the query, which skipToken never runs.
   const segment = useQuery({
     ...segmentOptions,

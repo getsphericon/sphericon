@@ -1,14 +1,12 @@
-import {
-  siteIntegrationsListOptions,
-  siteSetupChecklistGetOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { getSiteSetupChecklistGetQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 
 export function senderSetupOptions(
   workspaceId: string,
-): ReturnType<typeof siteSetupChecklistGetOptions> {
+): ReturnType<typeof getSiteSetupChecklistGetQueryOptions> {
   return {
-    ...siteSetupChecklistGetOptions({ path: { workspaceId } }),
+    ...getSiteSetupChecklistGetQueryOptions(workspaceId),
     // DNS and route health can change independently of console writes.
     staleTime: 0,
   }
@@ -20,9 +18,9 @@ export function senderSetupOptions(
 // whatever its age: `'always'` turns the library's default, which skips a fresh read, for this list.
 export function editorSendersOptions(
   workspaceId: string,
-): ReturnType<typeof siteIntegrationsListOptions> & { refetchOnWindowFocus: 'always' } {
+): ReturnType<typeof getSiteIntegrationsListQueryOptions> & { refetchOnWindowFocus: 'always' } {
   return {
-    ...siteIntegrationsListOptions({ path: { workspaceId } }),
+    ...getSiteIntegrationsListQueryOptions(workspaceId),
     refetchOnWindowFocus: 'always',
   }
 }

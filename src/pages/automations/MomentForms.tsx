@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { useBoundField } from '../../forms/useBoundField.ts'
-import { siteWorkspacesListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import type {
   DateFieldInput,
   DateRecurrence,
@@ -58,7 +58,7 @@ function pickedField(value: string | null): DateFieldInput | null {
 // in; undefined until the Workspace is read.
 function useWorkspaceZone(): string | undefined {
   const { workspaceId } = workspaceRoute.useParams()
-  const workspaces = useQuery(siteWorkspacesListOptions())
+  const workspaces = useQuery(getSiteWorkspacesListQueryOptions())
   return workspaces.data?.find((w) => w.id === workspaceId)?.timezone
 }
 

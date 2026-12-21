@@ -3,15 +3,15 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { uniq } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
-import { siteIntegrationsTestSendMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { useSiteIntegrationsTestSend } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import type {
   ProviderSetupStep,
   SiteIntegrationResource,
   SiteSetupSender,
   SiteWorkspaceResource,
 } from '../../generated/site/types.gen.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
 import { headerControl } from '../headerControl.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
@@ -171,28 +171,35 @@ function TestSend({
   workspaceId: string
   sender: SiteIntegrationResource
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const notify = useNotify()
-  const test = useResourceMutation({
-    mutation: siteIntegrationsTestSendMutation(),
-    errorTitle: t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
-    invalidate: false,
-    onDone: ({ from, sender: sentBy }) => {
-      notify({
-        outcome: sentBy === 'system' ? 'warning' : 'success',
-        title: t(($) => $.settings.sendingProviders.emailSetupDetails.testSender),
-        message:
-          sentBy === 'system'
-            ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, { from })
-            : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, { from }),
-      })
+  const test = useSiteIntegrationsTestSend({
+    mutation: {
+      meta: { invalidates: false },
+      onSuccess: ({ from, sender: sentBy }) => {
+        notify({
+          outcome: sentBy === 'system' ? 'warning' : 'success',
+          title: t(($) => $.settings.sendingProviders.emailSetupDetails.testSender),
+          message:
+            sentBy === 'system'
+              ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSentSystem, { from })
+              : t(($) => $.settings.sendingProviders.emailSetupDetails.testSent, { from }),
+        })
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.sendingProviders.emailSetupDetails.testError),
+        ),
     },
   })
   return (
     <Button
       {...headerControl}
       loading={test.isPending}
-      onClick={() => test.mutate({ path: { workspaceId, integrationId: sender.id } })}
+      onClick={() => test.mutate({ workspaceId, integrationId: sender.id })}
     >
       {t(($) => $.settings.sendingProviders.setup.sendTestFrom, { name: sender.name })}
     </Button>

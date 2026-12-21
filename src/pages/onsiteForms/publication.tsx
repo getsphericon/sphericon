@@ -9,12 +9,12 @@ import { DraftActions } from '../../components/DraftControls.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import {
-  siteOnsiteFormsPublishMutation,
-  siteOnsiteFormsRevertMutation,
-  siteOnsiteFormsReviewOptions,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteOnsiteFormsReviewQueryOptions,
+  useSiteOnsiteFormsPublish,
+  useSiteOnsiteFormsRevert,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
@@ -35,6 +35,8 @@ export function FormPublication({
   children?: ReactElement
   onReverted?: () => Promise<void>
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canPublish = can(workspace, 'onsite_forms:publish')
@@ -71,23 +73,31 @@ export function FormPublication({
     setBlockErrors(issues)
     return issues.length > 0
   }
-  const publish = useResourceMutation({
-    mutation: siteOnsiteFormsPublishMutation(),
-    successMessage: t(($) => $.onsiteForms.published),
-    errorTitle,
-    handleError: showBlockErrors,
+  const publish = useSiteOnsiteFormsPublish({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.onsiteForms.published)),
+      onError: (error) => {
+        if (!showBlockErrors(error)) {
+          actionFeedback.error(error, errorTitle)
+        }
+      },
+    },
   })
-  const revert = useResourceMutation({
-    mutation: siteOnsiteFormsRevertMutation(),
-    successMessage: t(($) => $.onsiteForms.reverted),
-    errorTitle,
-    onDone: async () => onReverted?.(),
+  const revert = useSiteOnsiteFormsRevert({
+    mutation: {
+      onSuccess: async () => {
+        actionFeedback.success(t(($) => $.onsiteForms.reverted))
+        return onReverted?.()
+      },
+      onError: (error) => actionFeedback.error(error, errorTitle),
+    },
   })
   const pending = publish.isPending || revert.isPending || saving
   const reviewTitle = t(($) => $.onsiteForms.reviewPublication)
   const review = useReviewModal({
     title: reviewTitle,
-    review: (_request: undefined) => siteOnsiteFormsReviewOptions({ path }),
+    review: (_request: undefined) =>
+      getSiteOnsiteFormsReviewQueryOptions(path.workspaceId, path.onsiteFormId),
     errorTitle: t(($) => $.review.readError),
     handleError: showBlockErrors,
     render: (_request, snapshot, close) => (
@@ -104,7 +114,11 @@ export function FormPublication({
         onCancel={close}
         onConfirm={() => {
           close()
-          publish.mutate({ path, body: { revision: snapshot.revision } })
+          publish.mutate({
+            workspaceId: path.workspaceId,
+            onsiteFormId: path.onsiteFormId,
+            data: { revision: snapshot.revision },
+          })
         }}
       >
         {!canPublish && <Text size="sm">{t(($) => $.onsiteForms.publishPermission)}</Text>}
@@ -134,7 +148,13 @@ export function FormPublication({
           setBlockErrors([])
           review.open(undefined)
         }}
-        onRevert={() => revert.mutate({ path, body: { revision: form.revision } })}
+        onRevert={() =>
+          revert.mutate({
+            workspaceId: path.workspaceId,
+            onsiteFormId: path.onsiteFormId,
+            data: { revision: form.revision },
+          })
+        }
       >
         {children}
       </DraftActions>

@@ -6,10 +6,12 @@ import { expect, test } from 'vitest'
 import { IntegrationChannel as zIntegrationChannel } from './generated/site-orval/forms.ts'
 import { getSiteIntegrationsListMockHandler } from './generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteUserGetMeMockHandler } from './generated/site-orval/site-user/site-user.msw.ts'
-import { getSiteUserGetMeUrl } from './generated/site-orval/site-user/site-user.ts'
+import {
+  getSiteUserGetMeQueryKey,
+  getSiteUserGetMeUrl,
+} from './generated/site-orval/site-user/site-user.ts'
 import { getSiteWorkspacesListMockHandler } from './generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { getSiteWorkspacesListUrl } from './generated/site-orval/site-workspaces/site-workspaces.ts'
-import { siteUserGetMeQueryKey } from './generated/site/@tanstack/react-query.gen.ts'
 import { StaffLicenseFeature, StaffPermission } from './generated/staff-orval/models.ts'
 import { getStaffMeGetMockHandler } from './generated/staff-orval/staff-member/staff-member.msw.ts'
 import {
@@ -302,7 +304,7 @@ test('a refused Staff session clears Staff data while retaining the signed-in Si
     instanceWith(),
   )
   await router.navigate({ to: indexRoute.to })
-  const siteUser = queryClient.getQueryData(siteUserGetMeQueryKey())
+  const siteUser = queryClient.getQueryData(getSiteUserGetMeQueryKey())
   expect(siteUser).toMatchObject({ emailVerified: true })
 
   await router.navigate({ to: consoleHomeRoute.to })
@@ -312,7 +314,7 @@ test('a refused Staff session clears Staff data while retaining the signed-in Si
 
   expect(router.state.location.pathname).toBe(consoleLoginRoute.fullPath)
   expect(queryClient.getQueryData(getStaffMeGetQueryKey())).toBeUndefined()
-  expect(queryClient.getQueryData(siteUserGetMeQueryKey())).toEqual(siteUser)
+  expect(queryClient.getQueryData(getSiteUserGetMeQueryKey())).toEqual(siteUser)
 })
 
 test('a user who owes the Sign-up survey is sent to it from the index route', async () => {

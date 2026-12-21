@@ -20,7 +20,7 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
-import { siteAutomationReportsGetOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAutomationReportsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import type {
   AutomationChannelFigures,
   AutomationReport,
@@ -442,10 +442,14 @@ export function AutomationReport({
 }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<AutomationReportPeriod>()
-  const reportOptions = siteAutomationReportsGetOptions({
-    path: { workspaceId, automationId },
-    ...(picked === undefined ? {} : { query: { period: picked } }),
-  })
+  const reportOptions = getSiteAutomationReportsGetQueryOptions(
+    workspaceId,
+    automationId,
+    {
+      path: { workspaceId, automationId },
+      ...(picked === undefined ? {} : { query: { period: picked } }),
+    }.query,
+  )
 
   return (
     <QueryBoundary
@@ -486,7 +490,7 @@ function ReportView({
   liveSteps: AutomationStep[]
   hasGoal: boolean
   liveNumber: number | undefined
-  options: ReturnType<typeof siteAutomationReportsGetOptions>
+  options: ReturnType<typeof getSiteAutomationReportsGetQueryOptions>
   picked: AutomationReportPeriod | undefined
   onPick: (period: AutomationReportPeriod | undefined) => void
   enrollments: ReactNode

@@ -24,9 +24,9 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteOnsiteFormsGetOptions,
-  siteOnsiteFormsUpdateMutation,
-} from '../../generated/site/@tanstack/react-query.gen.ts'
+  getSiteOnsiteFormsGetQueryOptions,
+  useSiteOnsiteFormsUpdate,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import type {
   SiteOnsiteFormDetail,
   SiteOnsiteFormEditableDefinition,
@@ -36,7 +36,7 @@ import {
   zSiteOnsiteFormDefinition,
   zSiteOnsiteFormUrlRule,
 } from '../../generated/site/zod.gen.ts'
-import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
@@ -64,7 +64,7 @@ function EditorContent() {
   const params = Route.useParams()
   const { workspaceId, onsiteFormId } = params
   const { data: form } = useSuspenseQuery(
-    siteOnsiteFormsGetOptions({ path: { workspaceId, onsiteFormId } }),
+    getSiteOnsiteFormsGetQueryOptions(workspaceId, onsiteFormId),
   )
   const config = useMemo(() => canvasConfig(t), [t])
   const definition = form.definition
@@ -115,6 +115,8 @@ function DraftEditor({
   document: FormDocument
   config: ReturnType<typeof canvasConfig>
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const { workspaceId, onsiteFormId } = Route.useParams()
   const kind = useResourceKind('onsiteForm')
@@ -148,28 +150,33 @@ function DraftEditor({
   })
   const editedDefinition = useSelector(draft.store, (state) => state.values.definition)
   const dirty = !isEqual(editedDefinition, saved.definition)
-  const save = useResourceMutation({
+  const save = useSiteOnsiteFormsUpdate({
     mutation: {
-      ...siteOnsiteFormsUpdateMutation(),
       mutationKey: formDraftSaveKey(workspaceId, onsiteFormId),
-    },
-    successMessage: t(($) => $.onsiteForms.saved),
-    errorTitle: t(($) => $.onsiteForms.saveError),
-    form: draft,
-    onDone: (updated) => {
-      const next = updated.definition?.content
-      if (updated.definition && isFormDocument(next)) {
-        const nextDefinition = { ...updated.definition, content: next }
-        draft.reset({ name: updated.name, definition: nextDefinition })
-        setSaved({ definition: nextDefinition, revision: updated.revision })
-      }
+      onSuccess: (updated) => {
+        actionFeedback.success(t(($) => $.onsiteForms.saved))
+
+        const next = updated.definition?.content
+        if (updated.definition && isFormDocument(next)) {
+          const nextDefinition = { ...updated.definition, content: next }
+          draft.reset({ name: updated.name, definition: nextDefinition })
+          setSaved({ definition: nextDefinition, revision: updated.revision })
+        }
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.onsiteForms.saveError),
+          draft,
+        ),
     },
   })
 
   async function saveDraft(value: typeof defaults) {
     await save.mutateAsync({
-      path: { workspaceId, onsiteFormId },
-      body: { ...value, definition: writable(value.definition) },
+      workspaceId,
+      onsiteFormId,
+      data: { ...value, definition: writable(value.definition) },
     })
   }
 

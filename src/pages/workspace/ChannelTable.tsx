@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/DataTable.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { siteAnalyticsRevenueOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteAnalyticsRevenueQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import type {
   SiteAnalyticsChannel,
   SiteAnalyticsChannelFigures,
@@ -99,9 +99,7 @@ export function ChannelTable({
   const channelNames = useAnalyticsChannelNames()
   const { formatMoney } = useFormat()
   const { totals } = overview
-  const revenue = useSuspenseQuery(
-    siteAnalyticsRevenueOptions({ path: { workspaceId }, query: { range } }),
-  ).data
+  const revenue = useSuspenseQuery(getSiteAnalyticsRevenueQueryOptions(workspaceId, { range })).data
   const currency = revenue.reportingCurrency
   // A Workspace that sends no Orders has no revenue column, as it has no revenue block.
   const revenueColumns: DataGridColumnDef<SiteAnalyticsOverviewChannel>[] =

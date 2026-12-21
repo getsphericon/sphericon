@@ -14,7 +14,7 @@ import { RowButton } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import { siteCustomFieldsListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import type { SiteCustomFieldResource } from '../../generated/site/types.gen.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { can } from '../../utils/permissions.ts'
@@ -67,8 +67,7 @@ function CustomFieldsTable({
   onClearSearch: () => void
 }) {
   const { t } = useTranslation()
-  const records = useSuspenseQuery(siteCustomFieldsListOptions({ path: { workspaceId } })).data
-    .items
+  const records = useSuspenseQuery(getSiteCustomFieldsListQueryOptions(workspaceId)).data.items
   const [editing, setEditing] = useState<SiteCustomFieldResource | null>(null)
 
   return (
@@ -142,7 +141,7 @@ function CustomFieldsTable({
           <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchField)} />
           <div data-toolbar-spacer />
           <TableRefresh
-            queryKey={siteCustomFieldsListOptions({ path: { workspaceId } }).queryKey}
+            queryKey={getSiteCustomFieldsListQueryOptions(workspaceId).queryKey}
             size="grid-toolbar"
           />
         </DataGrid.Toolbar>
