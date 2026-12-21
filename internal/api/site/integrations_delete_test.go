@@ -102,7 +102,7 @@ func TestSiteIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)}, path)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
+	_, err = rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	row, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})

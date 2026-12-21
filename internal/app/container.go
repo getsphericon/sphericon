@@ -1249,7 +1249,7 @@ var sendingPackage = do.Package(
 			return nil, err
 		}
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i), hooks, cfg.AppURL), nil
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i), hooks, cfg.AppURL, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Ingest, error) {
 		return integrations.NewIngest(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*inboundhandler.Handler](i),

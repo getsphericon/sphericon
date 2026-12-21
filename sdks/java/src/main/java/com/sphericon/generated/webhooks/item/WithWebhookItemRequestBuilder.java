@@ -12,7 +12,7 @@ import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateWebhookInput;
 import com.sphericon.generated.models.WebhookResource;
 import com.sphericon.generated.webhooks.item.regeneratesecret.RegenerateSecretRequestBuilder;
-import com.sphericon.generated.webhooks.item.test.TestRequestBuilder;
+import com.sphericon.generated.webhooks.item.testdeliveries.TestDeliveriesRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -31,12 +31,12 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return new RegenerateSecretRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The test property
-     * @return a {@link TestRequestBuilder}
+     * The testDeliveries property
+     * @return a {@link TestDeliveriesRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public TestRequestBuilder test() {
-        return new TestRequestBuilder(pathParameters, requestAdapter);
+    public TestDeliveriesRequestBuilder testDeliveries() {
+        return new TestDeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link WithWebhookItemRequestBuilder} and sets the default values.

@@ -88,11 +88,11 @@ interface Webhooks
   ): ETagged<WebhookResource> | ApiProblem;
 
   /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope. */
-  @action("test")
+  @action("test-deliveries")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.webhooksTest])
   @effect(Effect.create)
-  test(
+  createTestDelivery(
     ...IdempotencyKeyHeader,
     ...ResourceParameters<WebhookResource>,
     @body body: TestWebhookInput,

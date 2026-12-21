@@ -302,12 +302,6 @@ type Handler interface {
 	//
 	// GET /confirmations
 	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationPage, error)
-	// ConnectionsCheck implements Connections_check operation.
-	//
-	// Test saved account access without sending a message or changing settings.
-	//
-	// POST /connections/{connectionId}/check
-	ConnectionsCheck(ctx context.Context, params ConnectionsCheckParams) (*ConnectionCheck, error)
 	// ConnectionsCreate implements Connections_create operation.
 	//
 	// Save an account's authorization and its first sender in one write. The credentials are checked with
@@ -319,6 +313,12 @@ type Handler interface {
 	//
 	// POST /connections
 	ConnectionsCreate(ctx context.Context, req *CreateConnectionInput, params ConnectionsCreateParams) (*ConnectionResourceHeaders, error)
+	// ConnectionsCreateCheck implements Connections_createCheck operation.
+	//
+	// Test saved account access without sending a message or changing settings.
+	//
+	// POST /connections/{connectionId}/checks
+	ConnectionsCreateCheck(ctx context.Context, params ConnectionsCreateCheckParams) (*ConnectionCheck, error)
 	// ConnectionsCreateCustomerImportPreview implements Connections_createCustomerImportPreview operation.
 	//
 	// Preview the fields in a page from the connected store.
@@ -803,6 +803,17 @@ type Handler interface {
 	//
 	// POST /initial-tokens
 	InitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (*CreateAPITokenResponseHeaders, error)
+	// IntegrationKeyRotationsCreate implements IntegrationKeyRotations_create operation.
+	//
+	// Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps
+	// accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook
+	// URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A
+	// rotation during an overlap is refused with 409, whose body names when that rotation started and
+	// until when its previous key works; a deleted integration answers 404. Needs a person: hidden from
+	// MCP.
+	//
+	// POST /integrations/{integrationId}/key-rotations
+	IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams) (*IntegrationKeyRotation, error)
 	// IntegrationsCreate implements Integrations_create operation.
 	//
 	// Create an integration.
@@ -830,14 +841,6 @@ type Handler interface {
 	//
 	// GET /integrations
 	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationList, error)
-	// IntegrationsRegenerateKey implements Integrations_regenerateKey operation.
-	//
-	// Replace the Integration's hook key: the old hook URL stops working at once and the new one must be
-	// pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal
-	// is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
-	//
-	// POST /integrations/{integrationId}/regenerate-key
-	IntegrationsRegenerateKey(ctx context.Context, params IntegrationsRegenerateKeyParams) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsUpdate implements Integrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404.
@@ -1083,7 +1086,7 @@ type Handler interface {
 	// Read one version of a segment by its number. A version of another workspace's segment is not found.
 	// Needs the segments:read scope.
 	//
-	// GET /segments/{segmentId}/versions/{number}
+	// GET /segments/{segmentId}/versions/{segmentVersionNumber}
 	SegmentVersionsGet(ctx context.Context, params SegmentVersionsGetParams) (*SegmentVersionResource, error)
 	// SegmentVersionsList implements SegmentVersions_list operation.
 	//
@@ -1538,6 +1541,13 @@ type Handler interface {
 	//
 	// POST /webhooks
 	WebhooksCreate(ctx context.Context, req *CreateWebhookInput, params WebhooksCreateParams) (*WebhookResourceHeaders, error)
+	// WebhooksCreateTestDelivery implements Webhooks_createTestDelivery operation.
+	//
+	// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
+	// Does not change the endpoint's failure state. Needs the webhooks:test scope.
+	//
+	// POST /webhooks/{webhookId}/test-deliveries
+	WebhooksCreateTestDelivery(ctx context.Context, req *TestWebhookInput, params WebhooksCreateTestDeliveryParams) (*WebhookTestResult, error)
 	// WebhooksDelete implements Webhooks_delete operation.
 	//
 	// Delete a resource.
@@ -1563,13 +1573,6 @@ type Handler interface {
 	//
 	// POST /webhooks/{webhookId}/regenerate-secret
 	WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (*WebhooksGetOKHeaders, error)
-	// WebhooksTest implements Webhooks_test operation.
-	//
-	// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
-	// Does not change the endpoint's failure state. Needs the webhooks:test scope.
-	//
-	// POST /webhooks/{webhookId}/test
-	WebhooksTest(ctx context.Context, req *TestWebhookInput, params WebhooksTestParams) (*WebhookTestResult, error)
 	// WebhooksUpdate implements Webhooks_update operation.
 	//
 	// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.

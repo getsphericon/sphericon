@@ -8135,6 +8135,16 @@ export interface SoleOwnedWorkspace {
 }
 
 /**
+ * A Key rotation still in its overlap: what a refused second rotation names
+ */
+export interface KeyRotationRefusal {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when its previous key is accepted */
+  previousKeyExpiresAt: Timestamp;
+}
+
+/**
  * RFC 9457 Problem Details
  */
 export interface ProblemDetails {
@@ -8173,6 +8183,8 @@ export interface ProblemDetails {
      * handed over or deleted first; empty when the refusal is another rule's
      */
   workspaces?: SoleOwnedWorkspace[];
+  /** The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted */
+  keyRotation?: KeyRotationRefusal;
   /**
      * The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
      * (ADR 0222): what the client can name in `Sphericon-Version` instead
@@ -12192,6 +12204,26 @@ export interface IntegrationResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/**
+ * A started Key rotation, with the Integration as it stands under the new key
+ */
+export interface IntegrationKeyRotation {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when the previous hook URL keeps accepting callbacks */
+  previousKeyExpiresAt: Timestamp;
+  /** The Integration under its new key: its `hookUrl` is the one to paste into the provider */
+  integration: IntegrationResource;
+}
+
+/**
+ * A replacement of an Integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours (ADR 0344).
+ */
+export interface IntegrationKeyRotationResource {
+  /** Unique identifier */
+  id: EntityId;
 }
 
 /**
@@ -17141,7 +17173,7 @@ export type IntegrationsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
-export type IntegrationsRegenerateKeyHeaders = {
+export type IntegrationKeyRotationsCreateHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -17785,7 +17817,7 @@ export type WebhooksRegenerateSecretHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
-export type WebhooksTestHeaders = {
+export type WebhooksCreateTestDeliveryHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1

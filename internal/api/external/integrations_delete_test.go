@@ -61,7 +61,7 @@ func TestExternalIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 		externalapi.IntegrationsUpdateParams{IntegrationID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.IntegrationsRegenerateKey(ctx, externalapi.IntegrationsRegenerateKeyParams{IntegrationID: id})
+	_, err = c.IntegrationKeyRotationsCreate(ctx, externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	row, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: id})

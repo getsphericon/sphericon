@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\SegmentVersionPage;
-use Sphericon\Generated\Segments\Item\Versions\Item\WithNumberItemRequestBuilder;
+use Sphericon\Generated\Segments\Item\Versions\Item\WithSegmentVersionNumberItemRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /segments/{segmentId}/versions
@@ -19,13 +19,13 @@ class VersionsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.segments.item.versions.item collection
-     * @param int $number The version's number within the segment
-     * @return WithNumberItemRequestBuilder
+     * @param int $segmentVersionNumber The version's number within the segment
+     * @return WithSegmentVersionNumberItemRequestBuilder
     */
-    public function byNumber(int $number): WithNumberItemRequestBuilder {
+    public function bySegmentVersionNumber(int $segmentVersionNumber): WithSegmentVersionNumberItemRequestBuilder {
         $urlTplParams = $this->pathParameters;
-        $urlTplParams['number'] = $number;
-        return new WithNumberItemRequestBuilder($urlTplParams, $this->requestAdapter);
+        $urlTplParams['segmentVersionNumber'] = $segmentVersionNumber;
+        return new WithSegmentVersionNumberItemRequestBuilder($urlTplParams, $this->requestAdapter);
     }
 
     /**

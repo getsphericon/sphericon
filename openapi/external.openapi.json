@@ -40,6 +40,9 @@
       "name": "Sending domains"
     },
     {
+      "name": "Integrations"
+    },
+    {
       "name": "Connections"
     },
     {
@@ -77,9 +80,6 @@
     },
     {
       "name": "Messages"
-    },
-    {
-      "name": "Integrations"
     },
     {
       "name": "Captured Messages"
@@ -6754,9 +6754,9 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{connectionId}/check": {
+    "/connections/{connectionId}/checks": {
       "post": {
-        "operationId": "Connections_check",
+        "operationId": "Connections_createCheck",
         "description": "Test saved account access without sending a message or changing settings.",
         "parameters": [
           {
@@ -17195,29 +17195,22 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/integrations/{integrationId}/regenerate-key": {
+    "/integrations/{integrationId}/key-rotations": {
       "post": {
-        "operationId": "Integrations_regenerateKey",
-        "description": "Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.",
+        "operationId": "IntegrationKeyRotations_create",
+        "description": "Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+            "$ref": "#/components/parameters/IntegrationKeyRotationResourceParentKey"
           },
           {
-            "$ref": "#/components/parameters/IntegrationResourceKey"
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
           }
         ],
         "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+          "201": {
+            "description": "The answer of a Key rotation: `201` with the rotation. It names no address: a rotation is not read afterwards.",
             "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
               "RateLimit": {
                 "required": false,
                 "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
@@ -17250,7 +17243,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IntegrationResource"
+                  "$ref": "#/components/schemas/IntegrationKeyRotation"
                 }
               }
             }
@@ -21604,7 +21597,7 @@
         "x-required-scopes": ["segments:read"]
       }
     },
-    "/segments/{segmentId}/versions/{number}": {
+    "/segments/{segmentId}/versions/{segmentVersionNumber}": {
       "get": {
         "operationId": "SegmentVersions_get",
         "description": "Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.",
@@ -21619,7 +21612,7 @@
             }
           },
           {
-            "name": "number",
+            "name": "segmentVersionNumber",
             "in": "path",
             "required": true,
             "description": "The version's number within the segment",
@@ -32885,9 +32878,9 @@
         "x-required-scopes": ["webhooks:regenerate"]
       }
     },
-    "/webhooks/{webhookId}/test": {
+    "/webhooks/{webhookId}/test-deliveries": {
       "post": {
-        "operationId": "Webhooks_test",
+        "operationId": "Webhooks_createTestDelivery",
         "description": "Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.",
         "parameters": [
           {
@@ -33670,6 +33663,15 @@
         "description": "The `ETag` of the resource as you last read it (its Revision in double quotes, `\"3\"`): the\nwrite is made only if the resource is still at it. Required: `428` without it, `412` when the\nresource has moved since",
         "schema": {
           "type": "string"
+        }
+      },
+      "IntegrationKeyRotationResourceParentKey": {
+        "name": "integrationId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
         }
       },
       "IntegrationResourceKey": {
@@ -51744,6 +51746,70 @@
         },
         "description": "Provider config submitted by the caller, discriminated by `kind`."
       },
+      "IntegrationKeyRotation": {
+        "type": "object",
+        "required": ["startedAt", "previousKeyExpiresAt", "integration"],
+        "properties": {
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the rotation started"
+          },
+          "previousKeyExpiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Until when the previous hook URL keeps accepting callbacks"
+          },
+          "integration": {
+            "$ref": "#/components/schemas/IntegrationResource",
+            "description": "The Integration under its new key: its `hookUrl` is the one to paste into the provider"
+          }
+        },
+        "description": "A started Key rotation, with the Integration as it stands under the new key",
+        "examples": [
+          {
+            "startedAt": "2026-12-10T09:00:00Z",
+            "previousKeyExpiresAt": "2026-12-11T09:00:00Z",
+            "integration": {
+              "id": "int_01HZXC1D2E3F4G5H6J7K8M9N0P",
+              "name": "Primary SMTP",
+              "channel": "email",
+              "provider": "generic",
+              "enabled": true,
+              "isDefault": true,
+              "connectionHold": null,
+              "config": {
+                "kind": "generic",
+                "providerId": "example-mail",
+                "connectionId": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
+                "channel": "email",
+                "values": {
+                  "from": "hello@example.com",
+                  "fromName": "Example"
+                },
+                "address": "hello@example.com"
+              },
+              "warnings": [],
+              "inbound": null,
+              "inboundAdapters": [],
+              "hookUrl": "https://app.example.com/hooks/int_01HZXC1D2E3F4G5H6J7K8M9N0P/k3Yx9TqLw2",
+              "discardedAt": null,
+              "revision": 1,
+              "createdAt": "2026-03-14T09:30:00Z",
+              "updatedAt": "2026-03-14T09:30:00Z"
+            }
+          }
+        ]
+      },
+      "IntegrationKeyRotationResource": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A replacement of an Integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours (ADR 0344)."
+      },
       "IntegrationList": {
         "type": "object",
         "required": ["items", "nextCursor"],
@@ -52029,6 +52095,21 @@
           }
         },
         "description": "The response an Enrollment keeps of one of its HTTP steps (ADR 0161), which later Steps read as\n`http.<name>`: its status and, when it was a JSON object it could keep, its body."
+      },
+      "KeyRotationRefusal": {
+        "type": "object",
+        "required": ["startedAt", "previousKeyExpiresAt"],
+        "properties": {
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the rotation started"
+          },
+          "previousKeyExpiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Until when its previous key is accepted"
+          }
+        },
+        "description": "A Key rotation still in its overlap: what a refused second rotation names"
       },
       "LiftUnsubscribeResult": {
         "type": "object",
@@ -56526,6 +56607,10 @@
               "$ref": "#/components/schemas/SoleOwnedWorkspace"
             },
             "description": "A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each\nhanded over or deleted first; empty when the refusal is another rule's"
+          },
+          "keyRotation": {
+            "$ref": "#/components/schemas/KeyRotationRefusal",
+            "description": "The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted"
           },
           "servedVersions": {
             "type": "array",

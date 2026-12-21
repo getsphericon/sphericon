@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.connections.item.authorization.AuthorizationRequestBuilder;
-import com.sphericon.generated.connections.item.check.CheckRequestBuilder;
+import com.sphericon.generated.connections.item.checks.ChecksRequestBuilder;
 import com.sphericon.generated.connections.item.customerimport.CustomerImportRequestBuilder;
 import com.sphericon.generated.connections.item.dependencies.DependenciesRequestBuilder;
 import com.sphericon.generated.connections.item.eventimport.EventImportRequestBuilder;
@@ -40,12 +40,12 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return new AuthorizationRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The check property
-     * @return a {@link CheckRequestBuilder}
+     * The checks property
+     * @return a {@link ChecksRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public CheckRequestBuilder check() {
-        return new CheckRequestBuilder(pathParameters, requestAdapter);
+    public ChecksRequestBuilder checks() {
+        return new ChecksRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The customerImport property

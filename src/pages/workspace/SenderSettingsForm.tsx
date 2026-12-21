@@ -17,7 +17,7 @@ import { SiteSaveIntegrationCredentialsInput as zSiteSaveIntegrationCredentialsI
 import type { SiteIntegrationResource } from '../../generated/site-orval/models.ts'
 import {
   useSiteIntegrationsSaveCredentials,
-  useSiteIntegrationsRegenerateKey,
+  useSiteIntegrationsCreateKeyRotation,
 } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
@@ -78,7 +78,7 @@ export function SenderSettingsForm({
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const confirm = useConfirmation()
-  const regenerate = useSiteIntegrationsRegenerateKey({
+  const regenerate = useSiteIntegrationsCreateKeyRotation({
     mutation: {
       onSuccess: () =>
         actionFeedback.success(t(($) => $.settings.integrations.inbound.regenerated)),

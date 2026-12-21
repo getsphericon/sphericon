@@ -153,11 +153,12 @@ import type {
   EventImportProgress,
   EventImportSettings,
   EventsCreateHeaders,
+  IntegrationKeyRotation,
+  IntegrationKeyRotationsCreateHeaders,
   IntegrationList,
   IntegrationResource,
   IntegrationsCreateHeaders,
   IntegrationsListParams,
-  IntegrationsRegenerateKeyHeaders,
   IntegrationsUpdateHeaders,
   IssueTelegramStartLinkInput,
   LiftUnsubscribeResult,
@@ -307,9 +308,9 @@ import type {
   WebhookResource,
   WebhookTestResult,
   WebhooksCreateHeaders,
+  WebhooksCreateTestDeliveryHeaders,
   WebhooksListParams,
   WebhooksRegenerateSecretHeaders,
-  WebhooksTestHeaders,
   WebhooksUpdateHeaders,
   WorkspaceResource
 } from './models.ts';
@@ -2816,44 +2817,44 @@ export const connectionsDeleteAuthorization = async (connectionId: string, optio
 
 
 
-export type connectionsCheckResponse200 = {
+export type connectionsCreateCheckResponse200 = {
   data: ConnectionCheck
   status: 200
 }
 
-export type connectionsCheckResponse429 = {
+export type connectionsCreateCheckResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type connectionsCheckResponseDefault = {
+export type connectionsCreateCheckResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
-export type connectionsCheckResponseSuccess = (connectionsCheckResponse200) & {
+export type connectionsCreateCheckResponseSuccess = (connectionsCreateCheckResponse200) & {
   headers: Headers;
 };
-export type connectionsCheckResponseError = (connectionsCheckResponse429 | connectionsCheckResponseDefault) & {
+export type connectionsCreateCheckResponseError = (connectionsCreateCheckResponse429 | connectionsCreateCheckResponseDefault) & {
   headers: Headers;
 };
 
-export type connectionsCheckResponse = (connectionsCheckResponseSuccess | connectionsCheckResponseError)
+export type connectionsCreateCheckResponse = (connectionsCreateCheckResponseSuccess | connectionsCreateCheckResponseError)
 
-export const getConnectionsCheckUrl = (connectionId: string,) => {
-
-
+export const getConnectionsCreateCheckUrl = (connectionId: string,) => {
 
 
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/check`
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/checks`
 }
 
 /**
  * Test saved account access without sending a message or changing settings.
  */
-export const connectionsCheck = async (connectionId: string, options?: RequestInit): Promise<connectionsCheckResponse> => {
+export const connectionsCreateCheck = async (connectionId: string, options?: RequestInit): Promise<connectionsCreateCheckResponse> => {
 
-  const res = await fetch(getConnectionsCheckUrl(connectionId),
+  const res = await fetch(getConnectionsCreateCheckUrl(connectionId),
   {
     ...options,
     method: 'POST',
@@ -2865,8 +2866,8 @@ export const connectionsCheck = async (connectionId: string, options?: RequestIn
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: connectionsCheckResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsCheckResponse
+  const data: connectionsCreateCheckResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as connectionsCreateCheckResponse
 }
 
 
@@ -6829,45 +6830,45 @@ export const integrationsDelete = async (integrationId: string, options?: Reques
 
 
 
-export type integrationsRegenerateKeyResponse200 = {
-  data: IntegrationResource
-  status: 200
+export type integrationKeyRotationsCreateResponse201 = {
+  data: IntegrationKeyRotation
+  status: 201
 }
 
-export type integrationsRegenerateKeyResponse429 = {
+export type integrationKeyRotationsCreateResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type integrationsRegenerateKeyResponseDefault = {
+export type integrationKeyRotationsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
-export type integrationsRegenerateKeyResponseSuccess = (integrationsRegenerateKeyResponse200) & {
+export type integrationKeyRotationsCreateResponseSuccess = (integrationKeyRotationsCreateResponse201) & {
   headers: Headers;
 };
-export type integrationsRegenerateKeyResponseError = (integrationsRegenerateKeyResponse429 | integrationsRegenerateKeyResponseDefault) & {
+export type integrationKeyRotationsCreateResponseError = (integrationKeyRotationsCreateResponse429 | integrationKeyRotationsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type integrationsRegenerateKeyResponse = (integrationsRegenerateKeyResponseSuccess | integrationsRegenerateKeyResponseError)
+export type integrationKeyRotationsCreateResponse = (integrationKeyRotationsCreateResponseSuccess | integrationKeyRotationsCreateResponseError)
 
-export const getIntegrationsRegenerateKeyUrl = (integrationId: string,) => {
-
-
+export const getIntegrationKeyRotationsCreateUrl = (integrationId: string,) => {
 
 
-  return `${externalConfig.baseUrl}/integrations/${encodeURIComponent(String(integrationId))}/regenerate-key`
+
+
+  return `${externalConfig.baseUrl}/integrations/${encodeURIComponent(String(integrationId))}/key-rotations`
 }
 
 /**
- * Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
+ * Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP.
  */
-export const integrationsRegenerateKey = async (integrationId: string,
-    headers?: IntegrationsRegenerateKeyHeaders, options?: RequestInit): Promise<integrationsRegenerateKeyResponse> => {
+export const integrationKeyRotationsCreate = async (integrationId: string,
+    headers?: IntegrationKeyRotationsCreateHeaders, options?: RequestInit): Promise<integrationKeyRotationsCreateResponse> => {
 
-  const res = await fetch(getIntegrationsRegenerateKeyUrl(integrationId),
+  const res = await fetch(getIntegrationKeyRotationsCreateUrl(integrationId),
   {
     ...options,
     method: 'POST',
@@ -6879,8 +6880,8 @@ export const integrationsRegenerateKey = async (integrationId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: integrationsRegenerateKeyResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as integrationsRegenerateKeyResponse
+  const data: integrationKeyRotationsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as integrationKeyRotationsCreateResponse
 }
 
 
@@ -8496,21 +8497,21 @@ export type segmentVersionsGetResponseError = (segmentVersionsGetResponse429 | s
 export type segmentVersionsGetResponse = (segmentVersionsGetResponseSuccess | segmentVersionsGetResponseError)
 
 export const getSegmentVersionsGetUrl = (segmentId: EntityId,
-    number: VersionNumber,) => {
+    segmentVersionNumber: VersionNumber,) => {
 
 
 
 
-  return `${externalConfig.baseUrl}/segments/${encodeURIComponent(String(segmentId))}/versions/${encodeURIComponent(String(number))}`
+  return `${externalConfig.baseUrl}/segments/${encodeURIComponent(String(segmentId))}/versions/${encodeURIComponent(String(segmentVersionNumber))}`
 }
 
 /**
  * Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
  */
 export const segmentVersionsGet = async (segmentId: EntityId,
-    number: VersionNumber, options?: RequestInit): Promise<segmentVersionsGetResponse> => {
+    segmentVersionNumber: VersionNumber, options?: RequestInit): Promise<segmentVersionsGetResponse> => {
 
-  const res = await fetch(getSegmentVersionsGetUrl(segmentId,number),
+  const res = await fetch(getSegmentVersionsGetUrl(segmentId,segmentVersionNumber),
   {
     ...options,
     method: 'GET',
@@ -12635,46 +12636,46 @@ export const webhooksRegenerateSecret = async (webhookId: string,
 
 
 
-export type webhooksTestResponse200 = {
+export type webhooksCreateTestDeliveryResponse200 = {
   data: WebhookTestResult
   status: 200
 }
 
-export type webhooksTestResponse429 = {
+export type webhooksCreateTestDeliveryResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type webhooksTestResponseDefault = {
+export type webhooksCreateTestDeliveryResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
-export type webhooksTestResponseSuccess = (webhooksTestResponse200) & {
+export type webhooksCreateTestDeliveryResponseSuccess = (webhooksCreateTestDeliveryResponse200) & {
   headers: Headers;
 };
-export type webhooksTestResponseError = (webhooksTestResponse429 | webhooksTestResponseDefault) & {
+export type webhooksCreateTestDeliveryResponseError = (webhooksCreateTestDeliveryResponse429 | webhooksCreateTestDeliveryResponseDefault) & {
   headers: Headers;
 };
 
-export type webhooksTestResponse = (webhooksTestResponseSuccess | webhooksTestResponseError)
+export type webhooksCreateTestDeliveryResponse = (webhooksCreateTestDeliveryResponseSuccess | webhooksCreateTestDeliveryResponseError)
 
-export const getWebhooksTestUrl = (webhookId: string,) => {
-
-
+export const getWebhooksCreateTestDeliveryUrl = (webhookId: string,) => {
 
 
-  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/test`
+
+
+  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/test-deliveries`
 }
 
 /**
  * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
  */
-export const webhooksTest = async (webhookId: string,
+export const webhooksCreateTestDelivery = async (webhookId: string,
     testWebhookInput: TestWebhookInput,
-    headers?: WebhooksTestHeaders, options?: RequestInit): Promise<webhooksTestResponse> => {
+    headers?: WebhooksCreateTestDeliveryHeaders, options?: RequestInit): Promise<webhooksCreateTestDeliveryResponse> => {
 
-  const res = await fetch(getWebhooksTestUrl(webhookId),
+  const res = await fetch(getWebhooksCreateTestDeliveryUrl(webhookId),
   {
     ...options,
     method: 'POST',
@@ -12686,8 +12687,8 @@ export const webhooksTest = async (webhookId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: webhooksTestResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as webhooksTestResponse
+  const data: webhooksCreateTestDeliveryResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhooksCreateTestDeliveryResponse
 }
 
 

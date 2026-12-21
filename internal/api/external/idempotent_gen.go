@@ -40,8 +40,8 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.EngagementTrackingGrantsCreateOperation:   {},
 	externalapi.EngagementTrackingRefusalsCreateOperation: {},
 	externalapi.EventsCreateOperation:                     {},
+	externalapi.IntegrationKeyRotationsCreateOperation:    {},
 	externalapi.IntegrationsCreateOperation:               {},
-	externalapi.IntegrationsRegenerateKeyOperation:        {},
 	externalapi.PreferenceLinksCreateOperation:            {},
 	externalapi.PrivacyErasuresCreateOperation:            {},
 	externalapi.RulesCreateOperation:                      {},
@@ -79,6 +79,6 @@ var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.UnsubscribeLiftsCreateOperation:           {},
 	externalapi.UnsubscribesCreateOperation:               {},
 	externalapi.WebhooksCreateOperation:                   {},
+	externalapi.WebhooksCreateTestDeliveryOperation:       {},
 	externalapi.WebhooksRegenerateSecretOperation:         {},
-	externalapi.WebhooksTestOperation:                     {},
 }

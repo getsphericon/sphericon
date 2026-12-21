@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../../models/models"
-require_relative "./item/with_number_item_request_builder"
+require_relative "./item/with_segment_version_number_item_request_builder"
 
 module Sphericon
   module Generated
@@ -12,14 +12,14 @@ module Sphericon
           # Builds and executes requests for operations under #segments#{segmentId}#versions
           class VersionsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
             # Gets an item from the Sphericon::Generated.segments.item.versions.item collection
-            # @param number The version's number within the segment
-            # @return a with_number_item_request_builder
-            def by_number(number)
-              raise StandardError, "number cannot be null" if number.nil?
+            # @param segment_version_number The version's number within the segment
+            # @return a with_segment_version_number_item_request_builder
+            def by_segment_version_number(segment_version_number)
+              raise StandardError, "segment_version_number cannot be null" if segment_version_number.nil?
 
               url_tpl_params = @path_parameters.clone
-              url_tpl_params["number"] = number
-              Sphericon::Generated::Segments::Item::Versions::Item::WithNumberItemRequestBuilder.new(url_tpl_params, @request_adapter)
+              url_tpl_params["segmentVersionNumber"] = segment_version_number
+              Sphericon::Generated::Segments::Item::Versions::Item::WithSegmentVersionNumberItemRequestBuilder.new(url_tpl_params, @request_adapter)
             end
 
             # Instantiates a new VersionsRequestBuilder and sets the default values.

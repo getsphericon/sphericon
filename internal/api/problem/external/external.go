@@ -77,6 +77,11 @@ func render(f response.Failure) externalapi.ProblemDetails {
 	if f.Via != "" {
 		p.Via = externalapi.NewOptString(f.Via)
 	}
+	if r := f.KeyRotation; r != nil {
+		p.KeyRotation = externalapi.NewOptKeyRotationRefusal(externalapi.KeyRotationRefusal{
+			StartedAt: externalapi.Timestamp(r.StartedAt), PreviousKeyExpiresAt: externalapi.Timestamp(r.PreviousKeyExpiresAt),
+		})
+	}
 	if d := f.Debug; d != nil {
 		debug := externalapi.ProblemDebug{Error: d.Error, Method: d.Method, Path: d.Path}
 		if d.Stack != "" {

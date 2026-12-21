@@ -18150,7 +18150,7 @@ func (s *ConnectionCheckHeaders) SetResponse(val ConnectionCheck) {
 	s.Response = val
 }
 
-func (*ConnectionCheckHeaders) connectionsCheckRes() {}
+func (*ConnectionCheckHeaders) connectionsCreateCheckRes() {}
 
 // What an account check found standing in the account's way.
 // Ref: #/components/schemas/ConnectionCheckIssue
@@ -35877,6 +35877,108 @@ func NewGenericConfigIntegrationConfigSum(v GenericConfig) IntegrationConfigSum 
 	return s
 }
 
+// A started Key rotation, with the Integration as it stands under the new key.
+// Ref: #/components/schemas/IntegrationKeyRotation
+type IntegrationKeyRotation struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when the previous hook URL keeps accepting callbacks.
+	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
+	// The Integration under its new key: its `hookUrl` is the one to paste into the provider.
+	Integration IntegrationResource `json:"integration"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *IntegrationKeyRotation) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousKeyExpiresAt returns the value of PreviousKeyExpiresAt.
+func (s *IntegrationKeyRotation) GetPreviousKeyExpiresAt() Timestamp {
+	return s.PreviousKeyExpiresAt
+}
+
+// GetIntegration returns the value of Integration.
+func (s *IntegrationKeyRotation) GetIntegration() IntegrationResource {
+	return s.Integration
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *IntegrationKeyRotation) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousKeyExpiresAt sets the value of PreviousKeyExpiresAt.
+func (s *IntegrationKeyRotation) SetPreviousKeyExpiresAt(val Timestamp) {
+	s.PreviousKeyExpiresAt = val
+}
+
+// SetIntegration sets the value of Integration.
+func (s *IntegrationKeyRotation) SetIntegration(val IntegrationResource) {
+	s.Integration = val
+}
+
+// IntegrationKeyRotationHeaders wraps IntegrationKeyRotation with response headers.
+type IntegrationKeyRotationHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           IntegrationKeyRotation
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *IntegrationKeyRotationHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *IntegrationKeyRotationHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *IntegrationKeyRotationHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *IntegrationKeyRotationHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *IntegrationKeyRotationHeaders) GetResponse() IntegrationKeyRotation {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *IntegrationKeyRotationHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *IntegrationKeyRotationHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *IntegrationKeyRotationHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *IntegrationKeyRotationHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *IntegrationKeyRotationHeaders) SetResponse(val IntegrationKeyRotation) {
+	s.Response = val
+}
+
+func (*IntegrationKeyRotationHeaders) integrationKeyRotationsCreateRes() {}
+
 // A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it
 // counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/IntegrationList
@@ -36393,9 +36495,8 @@ func (s *IntegrationsGetOKHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
 
-func (*IntegrationsGetOKHeaders) integrationsGetRes()           {}
-func (*IntegrationsGetOKHeaders) integrationsRegenerateKeyRes() {}
-func (*IntegrationsGetOKHeaders) integrationsUpdateRes()        {}
+func (*IntegrationsGetOKHeaders) integrationsGetRes()    {}
+func (*IntegrationsGetOKHeaders) integrationsUpdateRes() {}
 
 type IntegrationsUpdatePreconditionFailed ProblemDetailsHeaders
 
@@ -36533,6 +36634,35 @@ func (s *KeptResponse) SetBody(val OptJSONObject) {
 // SetDropped sets the value of Dropped.
 func (s *KeptResponse) SetDropped(val OptHTTPBodyDropped) {
 	s.Dropped = val
+}
+
+// A Key rotation still in its overlap: what a refused second rotation names.
+// Ref: #/components/schemas/KeyRotationRefusal
+type KeyRotationRefusal struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when its previous key is accepted.
+	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *KeyRotationRefusal) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousKeyExpiresAt returns the value of PreviousKeyExpiresAt.
+func (s *KeyRotationRefusal) GetPreviousKeyExpiresAt() Timestamp {
+	return s.PreviousKeyExpiresAt
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *KeyRotationRefusal) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousKeyExpiresAt sets the value of PreviousKeyExpiresAt.
+func (s *KeyRotationRefusal) SetPreviousKeyExpiresAt(val Timestamp) {
+	s.PreviousKeyExpiresAt = val
 }
 
 // The answer of a lift of an opt-out (ADR 0270).
@@ -46962,6 +47092,71 @@ func (o OptJSONObject) Ptr() *JSONObject {
 	return &v
 }
 
+// NewOptKeyRotationRefusal returns new OptKeyRotationRefusal with value set to v.
+func NewOptKeyRotationRefusal(v KeyRotationRefusal) OptKeyRotationRefusal {
+	return OptKeyRotationRefusal{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptKeyRotationRefusal is optional KeyRotationRefusal.
+type OptKeyRotationRefusal struct {
+	Value KeyRotationRefusal
+	Set   bool
+}
+
+// IsSet returns true if OptKeyRotationRefusal was set.
+func (o OptKeyRotationRefusal) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptKeyRotationRefusal) Reset() {
+	var v KeyRotationRefusal
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptKeyRotationRefusal) SetTo(v KeyRotationRefusal) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptKeyRotationRefusal) Get() (v KeyRotationRefusal, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptKeyRotationRefusal) Or(d KeyRotationRefusal) KeyRotationRefusal {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptKeyRotationRefusalFromPtr returns new OptKeyRotationRefusal with value set to *v.
+//
+// A nil v is not set.
+func NewOptKeyRotationRefusalFromPtr(v *KeyRotationRefusal) OptKeyRotationRefusal {
+	if v == nil {
+		return OptKeyRotationRefusal{}
+	}
+	return NewOptKeyRotationRefusal(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptKeyRotationRefusal) Ptr() *KeyRotationRefusal {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptLineFilter returns new OptLineFilter with value set to v.
 func NewOptLineFilter(v LineFilter) OptLineFilter {
 	return OptLineFilter{
@@ -55014,6 +55209,9 @@ type ProblemDetails struct {
 	// A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each handed
 	// over or deleted first; empty when the refusal is another rule's.
 	Workspaces []SoleOwnedWorkspace `json:"workspaces"`
+	// The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when
+	// its previous key is accepted.
+	KeyRotation OptKeyRotationRefusal `json:"keyRotation"`
 	// The versions of the API this instance serves, oldest first, sent only by `unknown_api_version` (ADR
 	// 0222): what the client can name in `Sphericon-Version` instead.
 	ServedVersions []APIVersion `json:"servedVersions"`
@@ -55084,6 +55282,11 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 	return s.Workspaces
 }
 
+// GetKeyRotation returns the value of KeyRotation.
+func (s *ProblemDetails) GetKeyRotation() OptKeyRotationRefusal {
+	return s.KeyRotation
+}
+
 // GetServedVersions returns the value of ServedVersions.
 func (s *ProblemDetails) GetServedVersions() []APIVersion {
 	return s.ServedVersions
@@ -55152,6 +55355,11 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
+}
+
+// SetKeyRotation sets the value of KeyRotation.
+func (s *ProblemDetails) SetKeyRotation(val OptKeyRotationRefusal) {
+	s.KeyRotation = val
 }
 
 // SetServedVersions sets the value of ServedVersions.
@@ -55312,7 +55520,7 @@ func (*ProblemDetailsStatusCodeWithHeaders) confirmationRequestsCreateRes()     
 func (*ProblemDetailsStatusCodeWithHeaders) confirmationsCreateRes()                    {}
 func (*ProblemDetailsStatusCodeWithHeaders) confirmationsGetRes()                       {}
 func (*ProblemDetailsStatusCodeWithHeaders) confirmationsListRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsCheckRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCheckRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCustomerImportPreviewRes() {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateRes()                      {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteAuthorizationRes()         {}
@@ -55378,11 +55586,11 @@ func (*ProblemDetailsStatusCodeWithHeaders) eventsCreateRes()                   
 func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationKeyRotationsCreateRes()          {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsCreateRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsDeleteRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsGetRes()                        {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) integrationsRegenerateKeyRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                                  {}
 func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                            {}
@@ -55480,11 +55688,11 @@ func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                
 func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                       {}
 func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()             {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                            {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                           {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksTestRes()                           {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()            {}
 func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                           {}
@@ -79545,7 +79753,7 @@ func (s *WebhookTestResultHeaders) SetResponse(val WebhookTestResult) {
 	s.Response = val
 }
 
-func (*WebhookTestResultHeaders) webhooksTestRes() {}
+func (*WebhookTestResultHeaders) webhooksCreateTestDeliveryRes() {}
 
 // WebhooksDeleteNoContent is response for WebhooksDelete operation.
 type WebhooksDeleteNoContent struct {

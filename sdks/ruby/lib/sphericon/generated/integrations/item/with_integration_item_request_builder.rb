@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
-require_relative "./regenerate_key/regenerate_key_request_builder"
+require_relative "./key_rotations/key_rotations_request_builder"
 
 module Sphericon
   module Generated
@@ -10,9 +10,9 @@ module Sphericon
       module Item
         # Builds and executes requests for operations under #integrations#{integrationId}
         class WithIntegrationItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-          # The regenerateKey property
-          def regenerate_key
-            Sphericon::Generated::Integrations::Item::RegenerateKey::RegenerateKeyRequestBuilder.new(@path_parameters, @request_adapter)
+          # The keyRotations property
+          def key_rotations
+            Sphericon::Generated::Integrations::Item::KeyRotations::KeyRotationsRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # Instantiates a new WithIntegrationItemRequestBuilder and sets the default values.

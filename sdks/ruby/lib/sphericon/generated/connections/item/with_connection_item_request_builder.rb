@@ -3,7 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
 require_relative "./authorization/authorization_request_builder"
-require_relative "./check/check_request_builder"
+require_relative "./checks/checks_request_builder"
 require_relative "./customer_import/customer_import_request_builder"
 require_relative "./dependencies/dependencies_request_builder"
 require_relative "./event_import/event_import_request_builder"
@@ -25,9 +25,9 @@ module Sphericon
             Sphericon::Generated::Connections::Item::Authorization::AuthorizationRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The check property
-          def check
-            Sphericon::Generated::Connections::Item::Check::CheckRequestBuilder.new(@path_parameters, @request_adapter)
+          # The checks property
+          def checks
+            Sphericon::Generated::Connections::Item::Checks::ChecksRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The customerImport property
