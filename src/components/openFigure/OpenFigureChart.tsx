@@ -2,6 +2,7 @@ import { AreaChart, MatrixChart } from '@mantine/charts'
 import type { MatrixChartCell } from '@mantine/charts'
 import { ScrollArea, Stack, Text } from '@mantine/core'
 import { IconChartBar } from '@tabler/icons-react'
+import { range } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { Weekday as zWeekday } from '../../generated/site-orval/forms.ts'
@@ -16,7 +17,7 @@ import { CenteredEmptyState } from '../CenteredEmptyState.tsx'
 import { OpenFigure } from './OpenFigure.tsx'
 import { useOpenFigureConfidence } from './useOpenFigureConfidence.ts'
 
-const HOURS = Array.from({ length: 24 }, (_, hour) => String(hour))
+const HOURS = range(24).map(String)
 
 // OpensByHourChart draws the opens-by-hour report: the hour is the column, the weekday the row,
 // and every cell's label names the confidence of its count.

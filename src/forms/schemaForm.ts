@@ -2,7 +2,7 @@ import type { FormRef } from '@rjsf/core'
 import { createSchemaUtils, ERRORS_KEY } from '@rjsf/utils'
 import type { ErrorSchema, RJSFSchema, RJSFValidationError, UiSchema } from '@rjsf/utils'
 import validator from '@rjsf/validator-ajv8/2020'
-import { omit } from 'es-toolkit'
+import { compact, omit } from 'es-toolkit'
 import { useState } from 'react'
 import * as z from 'zod'
 
@@ -111,9 +111,9 @@ export function partSchema({
         }
         const stored = editing && property.writeOnly
         const description = stored
-          ? [editing.secretDescription ?? property.description, editing.secretNote]
-              .filter(Boolean)
-              .join(' ')
+          ? compact([editing.secretDescription ?? property.description, editing.secretNote]).join(
+              ' ',
+            )
           : property.description
         return [
           name,

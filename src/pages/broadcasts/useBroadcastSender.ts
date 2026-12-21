@@ -1,5 +1,6 @@
 import type { ComboboxItem } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
+import { compact } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { editorSendersOptions } from '../../components/sending-setup/senderSetup.ts'
@@ -39,7 +40,7 @@ export function useBroadcastSender(channel: BroadcastChannel, integrationId: str
       'connectionId' in config
         ? accounts?.find((record) => record.id === config.connectionId)
         : undefined
-    const label = [senderIdentity(integration), name, account?.name].filter(Boolean).join(' · ')
+    const label = compact([senderIdentity(integration), name, account?.name]).join(' · ')
     const disabled = !integration.enabled || (account?.paused ?? false)
     return {
       value: id,

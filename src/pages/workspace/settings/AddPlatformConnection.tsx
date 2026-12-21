@@ -1,4 +1,5 @@
 import { Modal, Stack } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,7 @@ export function AddPlatformConnection({
 
   const { t } = useTranslation()
   const label = t(($) => $.settings.eventSources.addConnection)
-  const [opened, setOpened] = useState(false)
+  const [opened, { open, close: hide }] = useDisclosure(false)
   const [issuedKey, setIssuedKey] = useState<string | null>(null)
   const defaultValues: SiteCreateEventSourceInput = { name: '', serverOnly: false }
   const form = useAppForm({
@@ -61,7 +62,7 @@ export function AddPlatformConnection({
   }
 
   function close() {
-    setOpened(false)
+    hide()
     setIssuedKey(null)
   }
 
@@ -73,7 +74,7 @@ export function AddPlatformConnection({
             label={label}
             onClick={() => {
               form.reset()
-              setOpened(true)
+              open()
             }}
           />
         ),

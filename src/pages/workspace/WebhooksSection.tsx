@@ -12,6 +12,7 @@ import {
   Text,
 } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
+import { useDisclosure } from '@mantine/hooks'
 import {
   IconInfoCircle,
   IconKey,
@@ -517,7 +518,7 @@ export function WebhookActions({
 
   const { t } = useTranslation()
   const [testing, setTesting] = useState(false)
-  const [editing, setEditing] = useState(false)
+  const [editing, { open: openEdit, close: closeEdit }] = useDisclosure(false)
   const sendTest = t(($) => $.settings.webhooks.sendTest)
   const openTest = () => setTesting(true)
   const confirm = useConfirmation()
@@ -569,7 +570,7 @@ export function WebhookActions({
           targetId={record.id}
         />
       ) : null}
-      <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => setEditing(true)}>
+      <Menu.Item leftSection={<IconPencil size={16} />} onClick={openEdit}>
         {t(($) => $.settings.webhooks.edit)}
       </Menu.Item>
       {onPage ? null : (
@@ -637,13 +638,9 @@ export function WebhookActions({
       ) : (
         <RowActionsMenu>{items}</RowActionsMenu>
       )}
-      <Modal
-        opened={editing}
-        onClose={() => setEditing(false)}
-        title={t(($) => $.settings.webhooks.edit)}
-      >
+      <Modal opened={editing} onClose={closeEdit} title={t(($) => $.settings.webhooks.edit)}>
         {editing ? (
-          <WebhookForm workspaceId={workspaceId} record={record} onDone={() => setEditing(false)} />
+          <WebhookForm workspaceId={workspaceId} record={record} onDone={closeEdit} />
         ) : null}
       </Modal>
       {testing ? (

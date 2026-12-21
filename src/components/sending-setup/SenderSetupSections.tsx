@@ -1,6 +1,6 @@
 import { Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { uniq } from 'es-toolkit'
+import { compact, uniq } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import type {
@@ -44,7 +44,7 @@ export function SenderSetupSections({
   const canManage = can(workspace, 'integrations:manage')
   const email = senders.filter(({ channel }) => channel === 'email')
   const readiness = email.flatMap(({ id }) => setup.senders.find((entry) => entry.id === id) ?? [])
-  const domains = uniq(senders.map((sender) => senderDomain(sender)).filter(Boolean))
+  const domains = uniq(compact(senders.map((sender) => senderDomain(sender))))
   const section = (key: string, children: React.ReactNode) => (
     <QueryBoundary
       key={key}

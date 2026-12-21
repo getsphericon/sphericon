@@ -1,4 +1,5 @@
 import { Text } from '@mantine/core'
+import { compact } from 'es-toolkit'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 
@@ -20,9 +21,7 @@ export function StepEffects({ step }: { step: EffectStep }) {
         </Text>
       ) : null}
       {step.targetAutomationId ? (
-        <Text size="sm">
-          {[step.targetAutomationId, step.entryVerdict].filter(Boolean).join(' · ')}
-        </Text>
+        <Text size="sm">{compact([step.targetAutomationId, step.entryVerdict]).join(' · ')}</Text>
       ) : null}
       {step.recipientIds?.length ? <Text size="sm">{step.recipientIds.join(', ')}</Text> : null}
       {step.notification ? <CodeBlock>{step.notification}</CodeBlock> : null}

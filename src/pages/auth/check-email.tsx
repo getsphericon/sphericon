@@ -14,7 +14,7 @@ import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 export function CheckEmailPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [signUpEmail, setNotice] = useSignUpNotice()
+  const [signUpEmail, , removeNotice] = useSignUpNotice()
   const loginNotice = useLocation({ select: (location) => location.state.loginVerification })
   const email = loginNotice?.email ?? signUpEmail
   if (!email || (!loginNotice && !requiresEmailVerification())) {
@@ -44,7 +44,7 @@ export function CheckEmailPage() {
                 variant="subtle"
                 onClick={() => {
                   void navigate({ to: signUpRoute.to, state: { signUpEmail: email } }).then(() =>
-                    setNotice(undefined),
+                    removeNotice(),
                   )
                 }}
                 size="sm"

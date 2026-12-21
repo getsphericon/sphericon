@@ -1,7 +1,7 @@
 import { Button, Collapse, Stack } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -24,7 +24,7 @@ export function AdvancedSettings({
   children: ReactNode
 }) {
   const { t } = useTranslation()
-  const [opened, setOpened] = useState(false)
+  const [opened, { open, toggle }] = useDisclosure(false)
   const fieldRefused = useSelector(form.store, (state) =>
     fields.some((name) => (state.fieldMeta[name]?.errors.length ?? 0) > 0),
   )
@@ -33,11 +33,11 @@ export function AdvancedSettings({
   // state from what a render reads). It is state, not `opened || refused`, so the section stays
   // open under the person who is correcting the refused field once its error clears.
   if (refused && !opened) {
-    setOpened(true)
+    open()
   }
   return (
     <Stack gap="xs" align="start">
-      <Button variant="subtle" aria-expanded={opened} onClick={() => setOpened(!opened)}>
+      <Button variant="subtle" aria-expanded={opened} onClick={toggle}>
         {t(($) => $.settings.integrations.advanced)}
       </Button>
       <Collapse expanded={opened} keepMountedMode="display-none" w="100%">

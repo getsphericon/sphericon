@@ -1,5 +1,5 @@
 import { legacySideBarPlugin } from '@puckeditor/core'
-import type { Config, Slot } from '@puckeditor/core'
+import type { Config, Overrides, Slot } from '@puckeditor/core'
 import type { FormBlock, FormDocument } from '@sphericon/analytics/form-blocks'
 import { FormStep } from '@sphericon/analytics/form-document'
 import type { TFunction } from 'i18next'
@@ -19,27 +19,23 @@ interface RootProps {
 type FormConfig = Config<LeafProps, RootProps>
 
 export const canvasPlugins = [legacySideBarPlugin()]
-export const canvasOverrides = {
+// Every text and textarea field of the canvas is a block's property, drawn by BlockInput (its
+// error comes from the selected block), so the override replaces Puck's own input once.
+export const canvasOverrides: Partial<Overrides> = {
+  fieldTypes: {
+    text: ({ field, name, value, onChange, readOnly }) => (
+      <BlockInput
+        {...{ label: field.label ?? name, name, value, onChange, readOnly }}
+        multiline={false}
+      />
+    ),
+    textarea: ({ field, name, value, onChange, readOnly }) => (
+      <BlockInput {...{ label: field.label ?? name, name, value, onChange, readOnly }} multiline />
+    ),
+  },
   headerActions: () => <span hidden />,
   iframe: CanvasFrame,
   puck: CanvasChrome,
-}
-
-function blockField(label: string, multiline = false) {
-  return {
-    type: 'custom' as const,
-    render: ({
-      name,
-      value,
-      onChange,
-      readOnly,
-    }: {
-      name: string
-      value: string
-      onChange: (value: string) => void
-      readOnly?: boolean
-    }) => <BlockInput {...{ label, name, value, onChange, readOnly, multiline }} />,
-  }
 }
 
 export function canvasConfig(t: TFunction): FormConfig {
@@ -49,7 +45,7 @@ export function canvasConfig(t: TFunction): FormConfig {
     root: {
       label: t(($) => $.onsiteForms.resourceName),
       fields: {
-        theme: { type: 'custom', render: () => <span hidden /> },
+        theme: { type: 'custom', visible: false, render: () => <span hidden /> },
         capture: {
           type: 'slot',
           label: t(($) => $.onsiteForms.captureStep),
@@ -66,21 +62,21 @@ export function canvasConfig(t: TFunction): FormConfig {
     components: {
       Heading: {
         label: blockLabel(t, 'Heading'),
-        fields: { text: blockField(textLabel) },
+        fields: { text: { type: 'text', label: textLabel } },
         defaultProps: { text: t(($) => $.onsiteForms.heading) },
         render: ({ id, text }) => <CanvasLeaf block={{ type: 'Heading', props: { id, text } }} />,
       },
       Text: {
         label: blockLabel(t, 'Text'),
-        fields: { text: blockField(textLabel, true) },
+        fields: { text: { type: 'textarea', label: textLabel } },
         defaultProps: { text: t(($) => $.onsiteForms.defaultText) },
         render: ({ id, text }) => <CanvasLeaf block={{ type: 'Text', props: { id, text } }} />,
       },
       Image: {
         label: blockLabel(t, 'Image'),
         fields: {
-          url: blockField(t(($) => $.onsiteForms.imageUrl)),
-          alt: blockField(t(($) => $.onsiteForms.alternativeText)),
+          url: { type: 'text', label: t(($) => $.onsiteForms.imageUrl) },
+          alt: { type: 'text', label: t(($) => $.onsiteForms.alternativeText) },
         },
         defaultProps: { url: '', alt: '' },
         render: ({ id, url, alt }) => (
@@ -90,8 +86,8 @@ export function canvasConfig(t: TFunction): FormConfig {
       UrlButton: {
         label: blockLabel(t, 'UrlButton'),
         fields: {
-          label: blockField(labelField),
-          url: blockField(t(($) => $.onsiteForms.destinationUrl)),
+          label: { type: 'text', label: labelField },
+          url: { type: 'text', label: t(($) => $.onsiteForms.destinationUrl) },
         },
         defaultProps: { label: t(($) => $.onsiteForms.urlButtonBlock), url: '' },
         render: ({ id, label, url }) => (
@@ -100,7 +96,7 @@ export function canvasConfig(t: TFunction): FormConfig {
       },
       CloseButton: {
         label: blockLabel(t, 'CloseButton'),
-        fields: { label: blockField(labelField) },
+        fields: { label: { type: 'text', label: labelField } },
         defaultProps: { label: t(($) => $.actions.close) },
         render: ({ id, label }) => (
           <CanvasLeaf block={{ type: 'CloseButton', props: { id, label } }} />
@@ -108,13 +104,13 @@ export function canvasConfig(t: TFunction): FormConfig {
       },
       Email: {
         label: blockLabel(t, 'Email'),
-        fields: { label: blockField(labelField) },
+        fields: { label: { type: 'text', label: labelField } },
         defaultProps: { label: t(($) => $.onsiteForms.emailBlock) },
         render: ({ id, label }) => <CanvasLeaf block={{ type: 'Email', props: { id, label } }} />,
       },
       FirstName: {
         label: blockLabel(t, 'FirstName'),
-        fields: { label: blockField(labelField) },
+        fields: { label: { type: 'text', label: labelField } },
         defaultProps: { label: t(($) => $.onsiteForms.firstNameBlock) },
         render: ({ id, label }) => (
           <CanvasLeaf block={{ type: 'FirstName', props: { id, label } }} />
@@ -122,7 +118,7 @@ export function canvasConfig(t: TFunction): FormConfig {
       },
       Permission: {
         label: blockLabel(t, 'Permission'),
-        fields: { label: blockField(labelField, true) },
+        fields: { label: { type: 'textarea', label: labelField } },
         defaultProps: { label: t(($) => $.onsiteForms.permissionLabel) },
         render: ({ id, label }) => (
           <CanvasLeaf block={{ type: 'Permission', props: { id, label } }} />
@@ -131,8 +127,8 @@ export function canvasConfig(t: TFunction): FormConfig {
       Button: {
         label: blockLabel(t, 'Button'),
         fields: {
-          label: blockField(labelField),
-          action: { type: 'custom', render: () => <span hidden /> },
+          label: { type: 'text', label: labelField },
+          action: { type: 'custom', visible: false, render: () => <span hidden /> },
         },
         defaultProps: { label: t(($) => $.onsiteForms.submit), action: 'submit' },
         render: ({ id, label, action }) => (

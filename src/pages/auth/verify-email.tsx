@@ -100,7 +100,7 @@ function PasswordForm({ token }: { token: string }) {
   const { t } = useTranslation()
   const notify = useNotify()
   const navigate = useNavigate()
-  const [, setNotice] = useSignUpNotice()
+  const [, , removeNotice] = useSignUpNotice()
 
   const form = useAppForm({
     defaultValues: { password: '', confirm: '' },
@@ -115,7 +115,7 @@ function PasswordForm({ token }: { token: string }) {
     mutation: {
       // The session cookie is set by the answer, which also names the Workspace to open.
       onSuccess: async (result) => {
-        setNotice(undefined)
+        removeNotice()
         await navigate({
           to: overviewRoute.to,
           params: { workspaceId: result.landingWorkspaceId },
@@ -196,14 +196,14 @@ function PasswordForm({ token }: { token: string }) {
 // and the answer starts the session; anywhere else the answer is "password needed" (428) and
 // nothing has changed; a refused link (400) is spent, an expired one (410) is told apart. The page reads it once (oneShotTokenQuery).
 function Verification({ token }: { token: string }) {
-  const [, setNotice] = useSignUpNotice()
+  const [, , removeNotice] = useSignUpNotice()
   const { data } = useSuspenseQuery(
     oneShotTokenQuery(
       [...getSiteAuthEmailVerificationsCreateMutationKey(), token],
       async () => {
         try {
           const verified = await siteAuthEmailVerificationsCreate({ token })
-          setNotice(undefined)
+          removeNotice()
           return { kind: 'verified', landingWorkspaceId: verified.landingWorkspaceId } as const
         } catch (error) {
           if (hasErrorStatus(error, [428])) {

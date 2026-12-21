@@ -1,5 +1,6 @@
 import { Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { compact } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
@@ -78,9 +79,13 @@ function Enrollment() {
             step.failure ||
             step.httpFailure ? (
               <Text size="sm">
-                {[step.outcome, step.messageState, step.skipReason, step.httpFailure, step.failure]
-                  .filter(Boolean)
-                  .join(' · ')}
+                {compact([
+                  step.outcome,
+                  step.messageState,
+                  step.skipReason,
+                  step.httpFailure,
+                  step.failure,
+                ]).join(' · ')}
               </Text>
             ) : null}
             {step.httpStatus ? <Text size="sm">{`HTTP ${step.httpStatus}`}</Text> : null}

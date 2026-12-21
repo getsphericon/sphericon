@@ -14,7 +14,6 @@ import type { DataGridColumnDef } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
@@ -68,7 +67,7 @@ import { useContactActions } from './useContactActions.ts'
 // The filter of the Tags column: the Workspace's Tags (the first hundred), fetched once the chip
 // first opens, and the Tags of the URL, so a link to a Tag the first page misses still shows it.
 function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: string[] }) {
-  const [opened, setOpened] = useState(false)
+  const [opened, { open }] = useDisclosure(false)
   const tags = useQuery({
     ...getSiteTagsListQueryOptions(workspaceId, tagSuggestionsParams()),
     enabled: opened,
@@ -82,7 +81,7 @@ function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: stri
       popoverProps={{
         onChange: (next) => {
           if (next) {
-            setOpened(true)
+            open()
           }
         },
       }}
