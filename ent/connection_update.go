@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -302,6 +303,21 @@ func (_u *ConnectionUpdate) AddImportStreams(v ...*ConnectionImportStream) *Conn
 	return _u.AddImportStreamIDs(ids...)
 }
 
+// AddSyncRunIDs adds the "sync_runs" edge to the ConnectionSyncRun entity by IDs.
+func (_u *ConnectionUpdate) AddSyncRunIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.AddSyncRunIDs(ids...)
+	return _u
+}
+
+// AddSyncRuns adds the "sync_runs" edges to the ConnectionSyncRun entity.
+func (_u *ConnectionUpdate) AddSyncRuns(v ...*ConnectionSyncRun) *ConnectionUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSyncRunIDs(ids...)
+}
+
 // AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
 func (_u *ConnectionUpdate) AddTopicSubscriptionIDs(ids ...int64) *ConnectionUpdate {
 	_u.mutation.AddTopicSubscriptionIDs(ids...)
@@ -408,6 +424,27 @@ func (_u *ConnectionUpdate) RemoveImportStreams(v ...*ConnectionImportStream) *C
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImportStreamIDs(ids...)
+}
+
+// ClearSyncRuns clears all "sync_runs" edges to the ConnectionSyncRun entity.
+func (_u *ConnectionUpdate) ClearSyncRuns() *ConnectionUpdate {
+	_u.mutation.ClearSyncRuns()
+	return _u
+}
+
+// RemoveSyncRunIDs removes the "sync_runs" edge to ConnectionSyncRun entities by IDs.
+func (_u *ConnectionUpdate) RemoveSyncRunIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.RemoveSyncRunIDs(ids...)
+	return _u
+}
+
+// RemoveSyncRuns removes "sync_runs" edges to ConnectionSyncRun entities.
+func (_u *ConnectionUpdate) RemoveSyncRuns(v ...*ConnectionSyncRun) *ConnectionUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSyncRunIDs(ids...)
 }
 
 // ClearTopicSubscriptions clears all "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
@@ -742,6 +779,51 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SyncRunsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.SyncRunsTable,
+			Columns: []string{connection.SyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSyncRunsIDs(); len(nodes) > 0 && !_u.mutation.SyncRunsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.SyncRunsTable,
+			Columns: []string{connection.SyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SyncRunsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.SyncRunsTable,
+			Columns: []string{connection.SyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1112,6 +1194,21 @@ func (_u *ConnectionUpdateOne) AddImportStreams(v ...*ConnectionImportStream) *C
 	return _u.AddImportStreamIDs(ids...)
 }
 
+// AddSyncRunIDs adds the "sync_runs" edge to the ConnectionSyncRun entity by IDs.
+func (_u *ConnectionUpdateOne) AddSyncRunIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.AddSyncRunIDs(ids...)
+	return _u
+}
+
+// AddSyncRuns adds the "sync_runs" edges to the ConnectionSyncRun entity.
+func (_u *ConnectionUpdateOne) AddSyncRuns(v ...*ConnectionSyncRun) *ConnectionUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddSyncRunIDs(ids...)
+}
+
 // AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
 func (_u *ConnectionUpdateOne) AddTopicSubscriptionIDs(ids ...int64) *ConnectionUpdateOne {
 	_u.mutation.AddTopicSubscriptionIDs(ids...)
@@ -1218,6 +1315,27 @@ func (_u *ConnectionUpdateOne) RemoveImportStreams(v ...*ConnectionImportStream)
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImportStreamIDs(ids...)
+}
+
+// ClearSyncRuns clears all "sync_runs" edges to the ConnectionSyncRun entity.
+func (_u *ConnectionUpdateOne) ClearSyncRuns() *ConnectionUpdateOne {
+	_u.mutation.ClearSyncRuns()
+	return _u
+}
+
+// RemoveSyncRunIDs removes the "sync_runs" edge to ConnectionSyncRun entities by IDs.
+func (_u *ConnectionUpdateOne) RemoveSyncRunIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.RemoveSyncRunIDs(ids...)
+	return _u
+}
+
+// RemoveSyncRuns removes "sync_runs" edges to ConnectionSyncRun entities.
+func (_u *ConnectionUpdateOne) RemoveSyncRuns(v ...*ConnectionSyncRun) *ConnectionUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveSyncRunIDs(ids...)
 }
 
 // ClearTopicSubscriptions clears all "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
@@ -1582,6 +1700,51 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SyncRunsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.SyncRunsTable,
+			Columns: []string{connection.SyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedSyncRunsIDs(); len(nodes) > 0 && !_u.mutation.SyncRunsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.SyncRunsTable,
+			Columns: []string{connection.SyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SyncRunsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.SyncRunsTable,
+			Columns: []string{connection.SyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

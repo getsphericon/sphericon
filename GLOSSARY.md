@@ -1501,7 +1501,8 @@ later changes. A historical import is a Backfill by default.
 
 **Sync run**:
 One execution of an **Import stream**, a historical import or a reconciliation of later changes, with
-its result and counts.
+its result and counts. A resumed import goes on in the same run, and the retries of a failing
+reconciliation are one run.
 _Avoid_: Sync job, import (for one execution)
 
 **Business event**:

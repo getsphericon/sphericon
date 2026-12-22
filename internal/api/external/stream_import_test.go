@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -76,6 +77,15 @@ func TestAScriptStartsAnImportAndReadsItsResult(t *testing.T) {
 			assert.Equal(t, externalapi.StreamImportStateComplete, done.State)
 			assert.Equal(t, kind.want, done.Progress)
 
+			runs, err := client.StreamImportsListSyncRuns(ctx, externalapi.StreamImportsListSyncRunsParams{ConnectionID: connection, StreamID: kind.stream})
+			require.NoError(t, err)
+			listed := lo.Map(runs.Items, func(run externalapi.SyncRun, _ int) externalapi.StreamImportProgress {
+				assert.Equal(t, externalapi.SyncRunKindImport, run.Kind)
+				assert.Equal(t, externalapi.SyncRunResultSucceeded, run.Result)
+				return run.Counts
+			})
+			assert.Equal(t, []externalapi.StreamImportProgress{kind.want}, listed)
+
 			replayed, err := client.StreamImportsStart(ctx, start)
 			require.NoError(t, err)
 			assert.Equal(t, started, replayed, "a repeat with the same key gets the first answer")
@@ -113,6 +123,8 @@ func TestAnImportTakesTheScopesOfItsKind(t *testing.T) {
 				_, err = client.StreamImportsPause(ctx, externalapi.StreamImportsPauseParams{ConnectionID: connection, StreamID: stream})
 				testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 				_, err = client.StreamImportsResume(ctx, externalapi.StreamImportsResumeParams{ConnectionID: connection, StreamID: stream})
+				testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+				_, err = client.StreamImportsListSyncRuns(ctx, externalapi.StreamImportsListSyncRunsParams{ConnectionID: connection, StreamID: stream})
 				testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 			})
 		}

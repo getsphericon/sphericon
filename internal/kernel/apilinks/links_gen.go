@@ -297,6 +297,11 @@ func StreamImportsGet(connectionId, streamId string) applink.Link {
 	return applink.NewEndpoint(paths.API+"/connections/{connectionId}/import-streams/{streamId}/import").Link(connectionId, streamId)
 }
 
+// StreamImportsListSyncRuns is the link of GET /api/connections/{connectionId}/import-streams/{streamId}/sync-runs (StreamImports_listSyncRuns).
+func StreamImportsListSyncRuns(connectionId, streamId string) applink.Link {
+	return applink.NewEndpoint(paths.API+"/connections/{connectionId}/import-streams/{streamId}/sync-runs").Link(connectionId, streamId)
+}
+
 // SuppressionsGet is the link of GET /api/suppressions/{suppressionId} (Suppressions_get).
 func SuppressionsGet(suppressionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/suppressions/{suppressionId}").Link(suppressionId)

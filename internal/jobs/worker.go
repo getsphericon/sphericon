@@ -454,6 +454,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
 		// Delete the receipts of external facts past their 30 days (ADR 0215).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneReceiptsArgs](deps)),
+		scheduled(dailyUTC(3), NewPruneWorker[PruneSyncRunsArgs](deps)),
 		// Delete the store order deliveries settled more than 30 days ago (ADR 0324).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneStoreOrderEventsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),

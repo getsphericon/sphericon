@@ -12502,6 +12502,47 @@ export const SuppressionOrigin = zod.enum(['manual', 'provider', 'imported']).de
 export type SuppressionOrigin = zod.input<typeof SuppressionOrigin>;
 export type SuppressionOriginOutput = zod.output<typeof SuppressionOrigin>;
 
+export const SyncRunKind = zod.enum(['import', 'reconciliation']).describe('What started a Sync run: a Member\'s import, or the schedule\'s reconciliation.');
+
+export type SyncRunKind = zod.input<typeof SyncRunKind>;
+export type SyncRunKindOutput = zod.output<typeof SyncRunKind>;
+
+export const SyncRunResult = zod.enum(['running', 'paused', 'succeeded', 'failed', 'stopped']).describe('Where a Sync run stands, or how it ended.');
+
+export type SyncRunResult = zod.input<typeof SyncRunResult>;
+export type SyncRunResultOutput = zod.output<typeof SyncRunResult>;
+
+export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'records_rejected', 'stream_unsupported', 'service_unavailable']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
+
+export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
+export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;
+
+export const SyncRunAction = zod.enum(['retry', 'authorize', 'wait']).describe('What to do about a failure: try again, authorize the Connection again, or wait.');
+
+export type SyncRunAction = zod.input<typeof SyncRunAction>;
+export type SyncRunActionOutput = zod.output<typeof SyncRunAction>;
+
+export const SyncRunError = zod.object({
+  "code": SyncRunErrorCode,
+  "action": SyncRunAction
+}).describe('A safe reason of a failed read: it carries no text of the Provider.');
+
+export type SyncRunError = zod.input<typeof SyncRunError>;
+export type SyncRunErrorOutput = zod.output<typeof SyncRunError>;
+
+export const SyncRun = zod.object({
+  "id": EntityId,
+  "kind": SyncRunKind,
+  "result": SyncRunResult,
+  "startedAt": Timestamp,
+  "finishedAt": Timestamp.exactOptional().describe('Left out while the run goes on.'),
+  "counts": StreamImportProgress,
+  "error": SyncRunError.exactOptional().describe('The last failed read: of a failed run, or of a running one that waits to try again.')
+}).describe('One execution of an Import stream (ADR 0350), kept for 30 days after it finished.');
+
+export type SyncRun = zod.input<typeof SyncRun>;
+export type SyncRunOutput = zod.output<typeof SyncRun>;
+
 export const TelegramBroadcastContent = zod.object({
   "channel": zod.enum(['telegram']).describe('The Channel the content is for'),
   "text": zod.string().describe('The message text in Telegram\'s HTML subset, with Liquid merge tags'),
@@ -14669,6 +14710,38 @@ export const SiteStreamImportsStartParams = zod.object({
 })
 
 export const SiteStreamImportsStartResponse = StreamImport
+
+
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ */
+export const SiteStreamImportsListSyncRunsParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId,
+  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
+})
+
+export const siteStreamImportsListSyncRunsQueryPageDefault = 1;
+export const siteStreamImportsListSyncRunsQueryPageMin = 1;
+
+export const siteStreamImportsListSyncRunsQueryPageSizeDefault = 25;
+export const siteStreamImportsListSyncRunsQueryPageSizeMin = 1;
+export const siteStreamImportsListSyncRunsQueryPageSizeMax = 100;
+
+
+
+export const SiteStreamImportsListSyncRunsQueryParams = zod.object({
+  "page": zod.int().min(siteStreamImportsListSyncRunsQueryPageMin).default(siteStreamImportsListSyncRunsQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteStreamImportsListSyncRunsQueryPageSizeMin).max(siteStreamImportsListSyncRunsQueryPageSizeMax).default(siteStreamImportsListSyncRunsQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteStreamImportsListSyncRunsResponse = zod.object({
+  "items": zod.array(SyncRun).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**

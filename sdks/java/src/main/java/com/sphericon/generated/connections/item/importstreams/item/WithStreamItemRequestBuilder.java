@@ -3,6 +3,7 @@ package com.sphericon.generated.connections.item.importstreams.item;
 import com.microsoft.kiota.BaseRequestBuilder;
 import com.microsoft.kiota.RequestAdapter;
 import com.sphericon.generated.connections.item.importstreams.item.importescaped.ImportRequestBuilder;
+import com.sphericon.generated.connections.item.importstreams.item.syncruns.SyncRunsRequestBuilder;
 import java.util.HashMap;
 import java.util.Objects;
 /**
@@ -17,6 +18,14 @@ public class WithStreamItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public ImportRequestBuilder importEscaped() {
         return new ImportRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The syncRuns property
+     * @return a {@link SyncRunsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SyncRunsRequestBuilder syncRuns() {
+        return new SyncRunsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link WithStreamItemRequestBuilder} and sets the default values.

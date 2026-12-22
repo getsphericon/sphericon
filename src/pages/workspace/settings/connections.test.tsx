@@ -18,6 +18,7 @@ import {
   getSiteConnectionsListStoreOrderEventsMockHandler,
   getSiteStreamImportsCreatePreviewMockHandler,
   getSiteStreamImportsGetMockHandler,
+  getSiteStreamImportsListSyncRunsMockHandler,
   getSiteStreamImportsStartMockHandler,
   getSiteStreamImportsUpdateMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
@@ -71,6 +72,15 @@ const vonage: SiteProviderCatalogEntry = siteProvider({
 })
 
 beforeEach(() => {
+  worker.use(
+    getSiteStreamImportsListSyncRunsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 10,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+  )
   worker.use(getSiteConnectionsCatalogMockHandler([vonage]), getSiteIntegrationsListMockHandler([]))
 })
 

@@ -3,6 +3,7 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Connections.Item.ImportStreams.Item.Import;
+using Sphericon.Generated.Connections.Item.ImportStreams.Item.SyncRuns;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -19,6 +20,11 @@ namespace Sphericon.Generated.Connections.Item.ImportStreams.Item
         public global::Sphericon.Generated.Connections.Item.ImportStreams.Item.Import.ImportRequestBuilder Import
         {
             get => new global::Sphericon.Generated.Connections.Item.ImportStreams.Item.Import.ImportRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The syncRuns property</summary>
+        public global::Sphericon.Generated.Connections.Item.ImportStreams.Item.SyncRuns.SyncRunsRequestBuilder SyncRuns
+        {
+            get => new global::Sphericon.Generated.Connections.Item.ImportStreams.Item.SyncRuns.SyncRunsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Connections.Item.ImportStreams.Item.WithStreamItemRequestBuilder"/> and sets the default values.

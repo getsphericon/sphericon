@@ -2,6 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "./import/import_request_builder"
+require_relative "./sync_runs/sync_runs_request_builder"
 
 module Sphericon
   module Generated
@@ -14,6 +15,11 @@ module Sphericon
               # The import property
               def import
                 Sphericon::Generated::Connections::Item::ImportStreams::Item::Import::ImportRequestBuilder.new(@path_parameters, @request_adapter)
+              end
+
+              # The syncRuns property
+              def sync_runs
+                Sphericon::Generated::Connections::Item::ImportStreams::Item::SyncRuns::SyncRunsRequestBuilder.new(@path_parameters, @request_adapter)
               end
 
               # Instantiates a new WithStreamItemRequestBuilder and sets the default values.

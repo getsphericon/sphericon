@@ -9,6 +9,10 @@ namespace Sphericon;
 @example(#{ items: #[exampleConnection], totalItems: 1, totalPages: 1 })
 model ConnectionPage is NumberedPage<ConnectionResource>;
 
+/** A page of the Sync runs of a stream, newest first, with the exact totals (ADR 0342) */
+@example(#{ items: #[exampleSyncRun], totalItems: 1, totalPages: 1 })
+model SyncRunPage is NumberedPage<SyncRun>;
+
 @tag("Connections")
 namespace Connections {
   /** List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only. */
@@ -217,6 +221,17 @@ namespace StreamImports {
     ...IdempotencyKeyHeader,
     ...ResourceParameters<ConnectionImportStream>,
   ): RateLimited<StreamImport> | ApiProblem;
+
+  /** List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). A run is removed 30 days after it finished. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @segment("sync-runs")
+  @get
+  @list
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  op listSyncRuns(
+    ...ResourceParameters<ConnectionImportStream>,
+    ...NumberedQuery,
+  ): RateLimited<SyncRunPage> | ApiProblem;
 
   /** Preview the fields in a page of a stream of customers. */
   @action("import/previews")

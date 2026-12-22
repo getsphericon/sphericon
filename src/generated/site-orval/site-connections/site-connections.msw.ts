@@ -44,6 +44,10 @@ import {
   SenderWarningCode,
   StoreOrderEventOutcome,
   StreamImportState,
+  SyncRunAction,
+  SyncRunErrorCode,
+  SyncRunKind,
+  SyncRunResult,
   TopicSubscriptionState
 } from '../models.ts';
 import type {
@@ -66,6 +70,7 @@ import type {
   SiteReception,
   SiteReceptionInput,
   SiteStartConnectionOAuthInput,
+  SiteStreamImportsListSyncRuns200,
   SiteTopicSubscription,
   SiteTopicSubscriptionChange,
   SiteUpdateConnectionInput,
@@ -112,6 +117,8 @@ export const getSiteStreamImportsResumeResponseMock = (overrideResponse: Partial
 export const getSiteStreamImportsStartResponseMock = (overrideResponse: Partial<Extract<StreamImport, object>> = {}): StreamImport => ({state: faker.helpers.arrayElement(Object.values(StreamImportState)), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       }, mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), progress: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...overrideResponse})
+
+export const getSiteStreamImportsListSyncRunsResponseMock = (overrideResponse: Partial<Extract<SiteStreamImportsListSyncRuns200, object>> = {}): SiteStreamImportsListSyncRuns200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.helpers.arrayElement(Object.values(SyncRunKind)), result: faker.helpers.arrayElement(Object.values(SyncRunResult)), startedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {finishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), counts: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...(faker.datatype.boolean() ? {error: {code: faker.helpers.arrayElement(Object.values(SyncRunErrorCode)), action: faker.helpers.arrayElement(Object.values(SyncRunAction))}} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteConnectionsListStoreOrderEventsResponseMock = (overrideResponse: Partial<Extract<SiteConnectionsListStoreOrderEvents200, object>> = {}): SiteConnectionsListStoreOrderEvents200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), outcome: faker.helpers.arrayElement(Object.values(StoreOrderEventOutcome)), ...(faker.datatype.boolean() ? {operations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(BusinessOperationKind)), outcome: faker.helpers.arrayElement(Object.values(BusinessOperationOutcome)), ...(faker.datatype.boolean() ? {reason: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {propertiesAsOf: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})}))} : {}), receivedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {acknowledgedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...(faker.datatype.boolean() ? {acknowledgedBy: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
@@ -336,6 +343,18 @@ export const getSiteStreamImportsStartMockHandler = (overrideResponse?: StreamIm
   }, options)
 }
 
+export const getSiteStreamImportsListSyncRunsMockHandler = (overrideResponse?: SiteStreamImportsListSyncRuns200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<SiteStreamImportsListSyncRuns200> | SiteStreamImportsListSyncRuns200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/sync-runs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteStreamImportsListSyncRunsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getSiteConnectionsListStoreOrderEventsMockHandler = (overrideResponse?: SiteConnectionsListStoreOrderEvents200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConnectionsListStoreOrderEvents200> | SiteConnectionsListStoreOrderEvents200), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/order-events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
@@ -527,6 +546,7 @@ export const getSiteConnectionsMock = () => [
   getSiteStreamImportsCreatePreviewMockHandler(),
   getSiteStreamImportsResumeMockHandler(),
   getSiteStreamImportsStartMockHandler(),
+  getSiteStreamImportsListSyncRunsMockHandler(),
   getSiteConnectionsListStoreOrderEventsMockHandler(),
   getSiteConnectionsPauseMockHandler(),
   getSiteConnectionsGetReceptionMockHandler(),

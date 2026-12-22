@@ -6106,6 +6106,173 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
+    "/connections/{connectionId}/import-streams/{streamId}/sync-runs": {
+      "get": {
+        "operationId": "StreamImports_listSyncRuns",
+        "description": "List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). A run is removed 30 days after it finished. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.connectionId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.streamId"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
+            },
+            "explode": false
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRunPage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
     "/connections/{connectionId}/pause": {
       "post": {
         "operationId": "Connections_pause",
@@ -59669,6 +59836,144 @@
           }
         },
         "description": "An effective transition in the Workspace's Suppression registry."
+      },
+      "SyncRun": {
+        "type": "object",
+        "required": ["id", "kind", "result", "startedAt", "counts"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SyncRunKind"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SyncRunResult"
+          },
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "finishedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Left out while the run goes on."
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StreamImportProgress"
+          },
+          "error": {
+            "$ref": "#/components/schemas/SyncRunError",
+            "description": "The last failed read: of a failed run, or of a running one that waits to try again."
+          }
+        },
+        "examples": [
+          {
+            "id": "0192f5a1-7c3e-7000-8000-000000000001",
+            "kind": "reconciliation",
+            "result": "failed",
+            "startedAt": "2026-01-02T10:00:00Z",
+            "finishedAt": "2026-01-02T10:00:05Z",
+            "counts": {
+              "created": 0,
+              "updated": 0,
+              "skipped": 0,
+              "processed": 0
+            },
+            "error": {
+              "code": "service_unavailable",
+              "action": "wait"
+            }
+          }
+        ]
+      },
+      "SyncRunAction": {
+        "type": "string",
+        "enum": ["retry", "authorize", "wait"],
+        "description": "What to do about a failure: try again, authorize the Connection again, or wait."
+      },
+      "SyncRunError": {
+        "type": "object",
+        "required": ["code", "action"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SyncRunErrorCode"
+          },
+          "action": {
+            "$ref": "#/components/schemas/SyncRunAction"
+          }
+        },
+        "description": "A safe reason of a failed read: it carries no text of the Provider."
+      },
+      "SyncRunErrorCode": {
+        "type": "string",
+        "enum": [
+          "authorization_rejected",
+          "permission_denied",
+          "setup_required",
+          "settings_rejected",
+          "records_rejected",
+          "stream_unsupported",
+          "service_unavailable"
+        ],
+        "description": "Why a read of a Sync run failed, from the app's own closed set."
+      },
+      "SyncRunKind": {
+        "type": "string",
+        "enum": ["import", "reconciliation"],
+        "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+      },
+      "SyncRunPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncRun"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the Sync runs of a stream, newest first, with the exact totals (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "0192f5a1-7c3e-7000-8000-000000000001",
+                "kind": "reconciliation",
+                "result": "failed",
+                "startedAt": "2026-01-02T10:00:00Z",
+                "finishedAt": "2026-01-02T10:00:05Z",
+                "counts": {
+                  "created": 0,
+                  "updated": 0,
+                  "skipped": 0,
+                  "processed": 0
+                },
+                "error": {
+                  "code": "service_unavailable",
+                  "action": "wait"
+                }
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
+      },
+      "SyncRunResult": {
+        "type": "string",
+        "enum": ["running", "paused", "succeeded", "failed", "stopped"],
+        "description": "Where a Sync run stands, or how it ended."
       },
       "SystemEventAction": {
         "type": "string",

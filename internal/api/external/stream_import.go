@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func streamTarget(connectionID externalapi.EntityID, streamID string) connections.ImportTarget {
@@ -62,6 +63,15 @@ func (h *Handlers) StreamImportsPause(ctx context.Context, params externalapi.St
 
 func (h *Handlers) StreamImportsResume(ctx context.Context, params externalapi.StreamImportsResumeParams) (*externalapi.StreamImport, error) {
 	return streamImportResource(h.Connections.ResumeStreamImport(ctx, auth.TokenScoped(ctx), importCommand(ctx, params.ConnectionID, params.StreamID)))
+}
+
+// StreamImportsListSyncRuns takes the scopes that read the import.
+func (h *Handlers) StreamImportsListSyncRuns(ctx context.Context, params externalapi.StreamImportsListSyncRunsParams) (*externalapi.SyncRunPage, error) {
+	runs, err := h.Connections.ListSyncRuns(ctx, auth.TokenScoped(ctx), importCommand(ctx, params.ConnectionID, params.StreamID), pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.SyncRunPage(runs), nil
 }
 
 func (h *Handlers) StreamImportsCreatePreview(ctx context.Context, req *externalapi.CustomerImportPageInput, params externalapi.StreamImportsCreatePreviewParams) (*externalapi.CustomerImportPreview, error) {

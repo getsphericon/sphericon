@@ -285,6 +285,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteSkippedEntriesListOperation:                      []string{},
 	SiteStreamImportsCreatePreviewOperation:              []string{},
 	SiteStreamImportsGetOperation:                        []string{},
+	SiteStreamImportsListSyncRunsOperation:               []string{},
 	SiteStreamImportsPauseOperation:                      []string{},
 	SiteStreamImportsResumeOperation:                     []string{},
 	SiteStreamImportsStartOperation:                      []string{},

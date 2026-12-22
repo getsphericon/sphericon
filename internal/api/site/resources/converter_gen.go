@@ -117,6 +117,7 @@ import (
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	storeorderprocessing "github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
@@ -7788,6 +7789,59 @@ func (c *ConverterImpl) SuppressionsToResources(source []*ent.Suppression) []sit
 		siteapiSiteSuppressionResourceList[i] = c.SuppressionToResource(source[i])
 	}
 	return siteapiSiteSuppressionResourceList
+}
+func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) site.SyncRunKind {
+	var siteapiSyncRunKind site.SyncRunKind
+	switch source {
+	case syncrun.Import:
+		siteapiSyncRunKind = site.SyncRunKindImport
+	case syncrun.Reconciliation:
+		siteapiSyncRunKind = site.SyncRunKindReconciliation
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunKind
+}
+func (c *ConverterImpl) SyncRunResultToResource(source syncrun.Result) site.SyncRunResult {
+	var siteapiSyncRunResult site.SyncRunResult
+	switch source {
+	case syncrun.Failed:
+		siteapiSyncRunResult = site.SyncRunResultFailed
+	case syncrun.Paused:
+		siteapiSyncRunResult = site.SyncRunResultPaused
+	case syncrun.Running:
+		siteapiSyncRunResult = site.SyncRunResultRunning
+	case syncrun.Stopped:
+		siteapiSyncRunResult = site.SyncRunResultStopped
+	case syncrun.Succeeded:
+		siteapiSyncRunResult = site.SyncRunResultSucceeded
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunResult
+}
+func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) site.SyncRun {
+	var siteapiSyncRun site.SyncRun
+	siteapiSyncRun.ID = EntityID(source.ID)
+	siteapiSyncRun.Kind = c.SyncRunKindToResource(source.Kind)
+	siteapiSyncRun.Result = c.SyncRunResultToResource(source.Result)
+	siteapiSyncRun.StartedAt = timestamp(source.StartedAt)
+	siteapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
+	siteapiSyncRun.Counts = c.importstreamProgressToSiteapiStreamImportProgress(source.Counts)
+	siteapiSyncRun.Error = optSyncRunError(source.Error)
+	return siteapiSyncRun
+}
+func (c *ConverterImpl) SyncRunsListPage(source pagination.Page[connections.SyncRun]) *site.SiteStreamImportsListSyncRunsOK {
+	var siteapiSiteStreamImportsListSyncRunsOK site.SiteStreamImportsListSyncRunsOK
+	siteapiSiteStreamImportsListSyncRunsOK.Items = make([]site.SyncRun, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteStreamImportsListSyncRunsOK.Items[i] = c.SyncRunToResource(source.Items[i])
+	}
+	siteapiSiteStreamImportsListSyncRunsOK.Page = count(source.Page)
+	siteapiSiteStreamImportsListSyncRunsOK.PageSize = count(source.PageSize)
+	siteapiSiteStreamImportsListSyncRunsOK.TotalItems = count(source.TotalItems)
+	siteapiSiteStreamImportsListSyncRunsOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteStreamImportsListSyncRunsOK
 }
 func (c *ConverterImpl) TagToExport(source *ent.Tag) site.ContactExportTag {
 	var siteapiContactExportTag site.ContactExportTag

@@ -201,5 +201,16 @@ func refuseResourceAccess(state CheckState, issue CheckIssue, field string) erro
 		key = i18n.ErrorsProviderSetupUnsupported
 	case "", IssuePermissionDenied, IssueTemporarilyUnavailable:
 	}
-	return validation.RefuseField(field, "connections: account operation unavailable", key)
+	return &issueError{issue: issue, refusal: validation.RefuseField(field, "connections: account operation unavailable", key)}
 }
+
+// issueError is a Member's refusal beside the issue the Provider reported, which a Sync run names
+// its failure by.
+type issueError struct {
+	issue   CheckIssue
+	refusal error
+}
+
+func (e *issueError) Error() string { return e.refusal.Error() }
+
+func (e *issueError) Unwrap() error { return e.refusal }

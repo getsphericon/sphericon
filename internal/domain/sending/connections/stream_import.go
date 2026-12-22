@@ -257,11 +257,15 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 			return err
 		}
 		next.Progress.Phase, next.Progress.Failures = importstream.InProgress, 0
-		if next.Progress.StartedAt == nil {
+		fromBeginning := next.Progress.StartedAt == nil
+		if fromBeginning {
 			next.Progress.StartedAt = new(m.now())
 		}
 		next.Revision++
 		if err := m.saveStreamIn(ctx, lock, id, access.account, streamUpdate{id: streamID, state: next}); err != nil {
+			return err
+		}
+		if err := m.runImport(ctx, ts, target, next.Progress, fromBeginning); err != nil {
 			return err
 		}
 		return q.Enqueue(ctx, StreamReadArgs{WorkspaceID: ts.WorkspaceID(), ConnectionID: id, StreamID: streamID}, nil)
@@ -369,7 +373,7 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 		return true, jobrun.Outcome{Err: err}
 	case progress.Phase == importstream.Failed:
 		// commitStep stopped the run on records it could not apply.
-		return m.failPage(ctx, s, in.Target, saved.Revision+1, errImportUnavailable)
+		return m.failPage(ctx, s, in.Target, saved.Revision+1, errRecordsRejected)
 	}
 	return progress.Phase != importstream.InProgress, jobrun.Outcome{}
 }
@@ -389,7 +393,11 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 		}
 		state.Progress.Failures++
 		state.Revision++
-		if state.Progress.Failures < importFailureLimit {
+		givenUp := state.Progress.Failures >= importFailureLimit
+		if err := m.recordImportFailure(ctx, ts, target, syncErrorCode(cause), givenUp); err != nil {
+			return err
+		}
+		if !givenUp {
 			state.Progress.Phase = importstream.InProgress
 			wait = min(importRetryDelay<<(state.Progress.Failures-1), importRetryCeiling)
 		} else {

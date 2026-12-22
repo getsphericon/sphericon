@@ -1368,6 +1368,9 @@ const (
 	RoleOf_ConnectionClient_QueryImportStreams      = RoleRead
 	RoleOf_Connection_QueryImportStreams            = RoleRead
 	RoleOf_ConnectionQuery_QueryImportStreams       = RoleRead
+	RoleOf_ConnectionClient_QuerySyncRuns           = RoleRead
+	RoleOf_Connection_QuerySyncRuns                 = RoleRead
+	RoleOf_ConnectionQuery_QuerySyncRuns            = RoleRead
 	RoleOf_ConnectionClient_QueryTopicSubscriptions = RoleRead
 	RoleOf_Connection_QueryTopicSubscriptions       = RoleRead
 	RoleOf_ConnectionQuery_QueryTopicSubscriptions  = RoleRead
@@ -1550,6 +1553,61 @@ const (
 	RoleOf_ConnectionProviderState_QueryConnection       = RoleRead
 	RoleOf_ConnectionProviderStateQuery_QueryConnection  = RoleRead
 	RoleOf_ConnectionProviderState_Update                = RoleStart
+)
+
+// The types ent generates for ConnectionSyncRun.
+const (
+	TypeOf_ConnectionSyncRun             = TypeEntity
+	TypeOf_ConnectionSyncRuns            = TypeOther
+	TypeOf_ConnectionSyncRunEdges        = TypeOther
+	EntityOf_ConnectionSyncRunEdges      = "ConnectionSyncRun"
+	TypeOf_ConnectionSyncRunMutation     = TypeOther
+	TypeOf_ConnectionSyncRunClient       = TypeClient
+	TypeOf_ConnectionSyncRunQuery        = TypeQuery
+	TypeOf_ConnectionSyncRunSelect       = TypeQuery
+	TypeOf_ConnectionSyncRunGroupBy      = TypeQuery
+	TypeOf_ConnectionSyncRunCreate       = TypeCreate
+	TypeOf_ConnectionSyncRunCreateBulk   = TypeCreate
+	TypeOf_ConnectionSyncRunUpdate       = TypeUpdate
+	TypeOf_ConnectionSyncRunUpdateOne    = TypeUpdate
+	TypeOf_ConnectionSyncRunDelete       = TypeDelete
+	TypeOf_ConnectionSyncRunDeleteOne    = TypeDelete
+	EntityOf_ConnectionSyncRuns          = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRun           = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunMutation   = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunClient     = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunQuery      = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunSelect     = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunGroupBy    = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunCreate     = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunCreateBulk = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunUpdate     = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunUpdateOne  = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunDelete     = "ConnectionSyncRun"
+	EntityOf_ConnectionSyncRunDeleteOne  = "ConnectionSyncRun"
+)
+
+// The reads and the writes ent's methods for ConnectionSyncRun start.
+const (
+	RoleOf_ConnectionSyncRunClient_Create          = RoleStart
+	RoleOf_ConnectionSyncRunClient_CreateBulk      = RoleStart
+	RoleOf_ConnectionSyncRunClient_MapCreateBulk   = RoleStart
+	RoleOf_ConnectionSyncRunClient_Update          = RoleStart
+	RoleOf_ConnectionSyncRunClient_UpdateOne       = RoleStart
+	RoleOf_ConnectionSyncRunClient_Delete          = RoleStart
+	RoleOf_ConnectionSyncRunClient_Query           = RoleRead
+	RoleOf_ConnectionSyncRunClient_UpdateOneID     = RoleStart
+	RoleOf_ConnectionSyncRunClient_DeleteOne       = RoleStart
+	RoleOf_ConnectionSyncRunClient_DeleteOneID     = RoleStart
+	RoleOf_ConnectionSyncRunClient_Get             = RoleRead
+	RoleOf_ConnectionSyncRunClient_GetX            = RoleRead
+	RoleOf_ConnectionSyncRunClient_QueryWorkspace  = RoleRead
+	RoleOf_ConnectionSyncRun_QueryWorkspace        = RoleRead
+	RoleOf_ConnectionSyncRunQuery_QueryWorkspace   = RoleRead
+	RoleOf_ConnectionSyncRunClient_QueryConnection = RoleRead
+	RoleOf_ConnectionSyncRun_QueryConnection       = RoleRead
+	RoleOf_ConnectionSyncRunQuery_QueryConnection  = RoleRead
+	RoleOf_ConnectionSyncRun_Update                = RoleStart
 )
 
 // The types ent generates for ConnectionTopicSubscription.
@@ -8250,6 +8308,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConnectionImportStreams        = RoleRead
 	RoleOf_Workspace_QueryConnectionImportStreams              = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionImportStreams         = RoleRead
+	RoleOf_WorkspaceClient_QueryConnectionSyncRuns             = RoleRead
+	RoleOf_Workspace_QueryConnectionSyncRuns                   = RoleRead
+	RoleOf_WorkspaceQuery_QueryConnectionSyncRuns              = RoleRead
 	RoleOf_WorkspaceClient_QueryConnectionTopicSubscriptions   = RoleRead
 	RoleOf_Workspace_QueryConnectionTopicSubscriptions         = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionTopicSubscriptions    = RoleRead

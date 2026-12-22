@@ -2,6 +2,8 @@ package site_test
 
 import (
 	"context"
+	"errors"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -27,9 +29,14 @@ type changingFeed struct {
 
 	// afterImportPage, when set, runs once, after the next page of an import is read.
 	afterImportPage func()
+	// outage, while set, fails every read of a window with a text only the Provider knows.
+	outage atomic.Bool
 }
 
 func (f *changingFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	if f.outage.Load() && req.GetWindow().GetUpdatedFrom() != "" {
+		return nil, errors.New(providerText)
+	}
 	page, err := f.ChangingFeed.ReadImportPage(ctx, req)
 	if hook := f.afterImportPage; hook != nil && req.GetWindow().GetUpdatedFrom() == "" {
 		f.afterImportPage = nil

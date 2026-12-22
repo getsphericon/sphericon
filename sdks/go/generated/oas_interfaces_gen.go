@@ -553,6 +553,10 @@ type StreamImportsGetRes interface {
 	streamImportsGetRes()
 }
 
+type StreamImportsListSyncRunsRes interface {
+	streamImportsListSyncRunsRes()
+}
+
 type StreamImportsPauseRes interface {
 	streamImportsPauseRes()
 }

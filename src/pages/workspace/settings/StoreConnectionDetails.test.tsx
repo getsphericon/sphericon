@@ -22,6 +22,7 @@ import {
   getSiteConnectionsDependenciesMockHandler,
   getSiteConnectionsCheckMockHandler,
   getSiteStreamImportsGetMockHandler,
+  getSiteStreamImportsListSyncRunsMockHandler,
   getSiteStreamImportsResumeMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
@@ -98,6 +99,15 @@ const inactiveOrderTopic: SiteTopicSubscription = {
 }
 
 beforeEach(() => {
+  worker.use(
+    getSiteStreamImportsListSyncRunsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 10,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+  )
   worker.use(getSiteConnectionsGetReceptionMockHandler({ address: null, consentQuestions: {} }))
 })
 

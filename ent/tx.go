@@ -60,6 +60,8 @@ type Tx struct {
 	ConnectionLimiter *ConnectionLimiterClient
 	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
 	ConnectionProviderState *ConnectionProviderStateClient
+	// ConnectionSyncRun is the client for interacting with the ConnectionSyncRun builders.
+	ConnectionSyncRun *ConnectionSyncRunClient
 	// ConnectionTopicSubscription is the client for interacting with the ConnectionTopicSubscription builders.
 	ConnectionTopicSubscription *ConnectionTopicSubscriptionClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
@@ -442,6 +444,7 @@ func (tx *Tx) init() {
 	tx.ConnectionImportStream = NewConnectionImportStreamClient(tx.config)
 	tx.ConnectionLimiter = NewConnectionLimiterClient(tx.config)
 	tx.ConnectionProviderState = NewConnectionProviderStateClient(tx.config)
+	tx.ConnectionSyncRun = NewConnectionSyncRunClient(tx.config)
 	tx.ConnectionTopicSubscription = NewConnectionTopicSubscriptionClient(tx.config)
 	tx.ConsentRecord = NewConsentRecordClient(tx.config)
 	tx.ConsentStamp = NewConsentStampClient(tx.config)

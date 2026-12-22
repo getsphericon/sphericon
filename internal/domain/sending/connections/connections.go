@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -627,6 +628,9 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		}
 		// Nothing runs or reads the streams of a discarded Connection, so their rows go with it.
 		if _, err := scope.ConnectionImportStream().Delete().Where(connectionimportstream.ConnectionID(id)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := scope.ConnectionSyncRun().Delete().Where(connectionsyncrun.ConnectionID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		return scope.Connection().Discard(ctx, id, m.now())

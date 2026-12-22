@@ -36,8 +36,12 @@ func (m *OrderSync) PrepareImport() PrepareImportEffects { return m.prepareImpor
 // live, what was ordered before is history (ADR 0044).
 func (m *OrderSync) PrepareReconciliation(liveSince time.Time) PrepareImportEffects {
 	return func(_ context.Context, binding AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
-		return func(ctx context.Context, ts *ent.Scoped, _ *importstream.Progress) error {
-			return m.recordOrderPage(ctx, ts, binding, page, &liveSince)
+		return func(ctx context.Context, ts *ent.Scoped, progress *importstream.Progress) error {
+			if err := m.recordOrderPage(ctx, ts, binding, page, &liveSince); err != nil {
+				return err
+			}
+			progress.Processed += int64(len(page.GetOperations()))
+			return nil
 		}, nil
 	}
 }

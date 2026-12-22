@@ -2075,6 +2075,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import
 	SiteStreamImportsGet(ctx context.Context, params SiteStreamImportsGetParams) (*StreamImport, error)
+	// SiteStreamImportsListSyncRuns implements SiteStreamImports_listSyncRuns operation.
+	//
+	// List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/sync-runs
+	SiteStreamImportsListSyncRuns(ctx context.Context, params SiteStreamImportsListSyncRunsParams) (*SiteStreamImportsListSyncRunsOK, error)
 	// SiteStreamImportsPause implements SiteStreamImports_pause operation.
 	//
 	// Stop reading until resumed; the position is kept. Pausing an import that does not run changes

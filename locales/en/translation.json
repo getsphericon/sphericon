@@ -4895,6 +4895,41 @@
         }
       },
       "resume": "Resume import",
+      "runs": {
+        "actions": {
+          "authorize": "Authorize the connection again.",
+          "retry": "Fix the cause, then try again.",
+          "wait": "Wait, then try again later."
+        },
+        "empty": "No runs yet",
+        "errors": {
+          "authorization_rejected": "The service rejected the authorization.",
+          "permission_denied": "The account lacks a permission this stream needs.",
+          "records_rejected": "Some records could not be saved.",
+          "service_unavailable": "The service did not answer.",
+          "settings_rejected": "The service no longer accepts the saved import settings.",
+          "setup_required": "The service needs more setup for this stream.",
+          "stream_unsupported": "The service no longer offers this stream."
+        },
+        "finished": "Finished",
+        "kind": "Run",
+        "kinds": {
+          "import": "Import",
+          "reconciliation": "Later changes"
+        },
+        "loadError": "Failed to load runs",
+        "records": "Records",
+        "result": "Result",
+        "results": {
+          "failed": "Failed",
+          "paused": "Paused",
+          "running": "Running",
+          "stopped": "Stopped",
+          "succeeded": "Succeeded"
+        },
+        "started": "Started",
+        "title": "Recent runs"
+      },
       "save": "Save import settings",
       "saved": "Import settings saved",
       "start": "Start import",
