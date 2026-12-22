@@ -36,9 +36,14 @@ func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
 	started := s.now()
 	rows := 0
 	defer func() { s.met.pass(ctx, s.now().Sub(started), rows) }()
-	m, err := s.files.open(ctx, ws)
+	m, lease, err := s.files.open(ctx, ws)
 	if err != nil {
 		return meta{}, err
+	}
+	defer lease.release()
+	if !m.Loaded {
+		// A file made again is loading, whatever it was: its Workspace is answered by Postgres.
+		s.setState(ws, m)
 	}
 	readAt := s.now()
 	horizon, err := postgres.SafeHorizon(ctx, s.pg)

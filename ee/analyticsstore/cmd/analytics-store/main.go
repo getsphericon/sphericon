@@ -40,6 +40,14 @@ func run() error {
 		}
 		threads = n
 	}
+	maxOpen := 0
+	if v := os.Getenv("SPHERICON_ANALYTICS_STORE_MAX_OPEN_FILES"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 {
+			return fmt.Errorf("SPHERICON_ANALYTICS_STORE_MAX_OPEN_FILES %q is not a number of files", v)
+		}
+		maxOpen = n
+	}
 	sweep := 30 * time.Second
 	if v := os.Getenv("SPHERICON_ANALYTICS_STORE_SWEEP"); v != "" {
 		d, err := time.ParseDuration(v)
@@ -74,6 +82,7 @@ func run() error {
 		VerifyingKey: licensekey.ProductionKey,
 		MemoryLimit:  os.Getenv("SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT"),
 		Threads:      threads,
+		MaxOpenFiles: maxOpen,
 		Sweep:        sweep,
 	})
 	if err != nil {
