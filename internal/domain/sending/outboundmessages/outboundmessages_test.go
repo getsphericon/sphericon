@@ -472,6 +472,8 @@ func TestProviderErrorIsRetryableAndReleasesTheClaim(t *testing.T) {
 	require.Error(t, err)
 	row := byKey(t, env, "tx:retry")
 	assert.Equal(t, deliverystate.Pending, row.DeliveryState)
+	assert.Nil(t, row.HandedOverAt, "the claim may be retried: nothing was handed over")
+	assert.Nil(t, row.LeaseEndsAt)
 
 	env.CustomerMail.SetErr(nil)
 	res, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:retry", "a@example.com"))
@@ -537,21 +539,6 @@ func TestPreflightReportsHoldsWithoutRecording(t *testing.T) {
 	assert.Equal(t, holdreason.UnverifiedDomain, hold)
 	after := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
 	assert.ElementsMatch(t, before, after, "a preflight records nothing")
-}
-
-func TestMarkFailedOnlyTouchesPendingClaims(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	m := newModule(env)
-
-	env.CustomerMail.SetErr(errors.New("down"))
-	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:giveup", "a@example.com"))
-	require.Error(t, err)
-	require.NoError(t, m.MarkFailed(ctx, env.DB.Scoped(fixtures.AcmeID), "tx:giveup", errors.New("retries exhausted")))
-	row := byKey(t, env, "tx:giveup")
-	assert.Equal(t, deliverystate.Failed, row.DeliveryState)
-	require.NotNil(t, row.Failure)
-	assert.Equal(t, "retries exhausted", *row.Failure)
 }
 
 func TestSendTestSkipsEligibilityAndRecordsNothingButHonorsTheFreeze(t *testing.T) {
@@ -635,6 +622,8 @@ func TestSlowAttemptCannotRecordOverATakeover(t *testing.T) {
 	assert.Equal(t, outboundmessages.Unconfirmed, second.Outcome, "the claim was handed to the provider: it is not sent again")
 	row := byKey(t, env, "tx:fence")
 	assert.Equal(t, deliverystate.Unconfirmed, row.DeliveryState)
+	sent := env.CustomerMail.Messages()
+	assert.Equal(t, []int64{row.ID}, outboundIDs(sent), "the takeover made no provider call: only the slow attempt's")
 	events := sentEvents(t, env, row.ID)
 	assert.Empty(t, events, "the slow attempt recorded no acceptance")
 	env.QueuedOne(t, systemevent.MessageUnconfirmed, map[string]any{"outboundMessageId": row.ID, "channel": "email", "reason": "lease_expired"})
@@ -748,6 +737,8 @@ func TestMarkFailedReadsTheLeaseEnd(t *testing.T) {
 	require.NoError(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")))
 	lapsed := byKey(t, env, "tx:lapse-live")
 	assert.Equal(t, deliverystate.Failed, lapsed.DeliveryState)
+	require.NotNil(t, lapsed.Failure)
+	assert.Equal(t, "spent", *lapsed.Failure)
 }
 
 func emailModule(env *testhelper.TestEnv, sender outboundmessages.Senders, tracker *messagetoken.Tracker, cfg outboundmessages.Config, now func() time.Time) *outboundmessages.Module {

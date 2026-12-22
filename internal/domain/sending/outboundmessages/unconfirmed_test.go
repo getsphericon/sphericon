@@ -2,7 +2,6 @@ package outboundmessages_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"sync/atomic"
@@ -94,69 +93,6 @@ func TestAnAmbiguousAnswerEndsTheMessageUnconfirmedAndItIsNeverResent(t *testing
 	assert.True(t, again.Replayed)
 	assert.EqualValues(t, 1, provider.calls.Load(), "one provider call, however often the send is retried")
 	assert.Empty(t, env.CustomerMail.Messages())
-}
-
-func TestADefiniteRefusalClearsTheHandOverMarkWithTheRelease(t *testing.T) {
-	env := testhelper.Setup(t)
-	provider := &answeringSender{EmailSender: env.CustomerMail, err: errors.New("smtp unavailable")}
-	m := moduleHanding(env, provider, outboundmessages.Config{})
-
-	_, err := m.Send(t.Context(), acme(env), transactional("tx:refused", "a@example.com"))
-
-	require.Error(t, err)
-	row := byKey(t, env, "tx:refused")
-	assert.Equal(t, deliverystate.Pending, row.DeliveryState)
-	assert.Nil(t, row.HandedOverAt, "the claim may be retried: nothing was handed over")
-	assert.Nil(t, row.LeaseEndsAt)
-
-	provider.err = nil
-	res, err := m.Send(t.Context(), acme(env), transactional("tx:refused", "a@example.com"))
-	require.NoError(t, err)
-	assert.Equal(t, outboundmessages.Sent, res.Outcome)
-}
-
-// The attempt that outlives its lease while it calls the provider leaves a marked claim: the
-// takeover records Unconfirmed and makes no provider call of its own.
-func TestATakeoverOfALapsedClaimWithTheHandOverMarkRecordsUnconfirmedAndMakesNoCall(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	provider := &answeringSender{EmailSender: env.CustomerMail}
-	m := moduleHanding(env, provider, outboundmessages.Config{})
-	var taken outboundmessages.Result
-	var takenErr error
-	var callsInTakeover int32
-	provider.during = func() {
-		// test writes: the first attempt's lease lapsing while it calls the provider is the case under test
-		env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:marked")).
-			SetLeaseEndsAt(time.Now().Add(-time.Hour)).ExecX(ctx)
-		before := provider.calls.Load()
-		taken, takenErr = m.Send(ctx, acme(env), transactional("tx:marked", "a@example.com"))
-		callsInTakeover = provider.calls.Load() - before
-	}
-
-	_, err := m.Send(ctx, acme(env), transactional("tx:marked", "a@example.com"))
-
-	require.ErrorIs(t, err, outboundmessages.ErrInProgress, "the first attempt lost its claim")
-	require.NoError(t, takenErr)
-	assert.Equal(t, outboundmessages.Unconfirmed, taken.Outcome)
-	assert.Zero(t, callsInTakeover, "the takeover sent nothing")
-	row := byKey(t, env, "tx:marked")
-	assert.Equal(t, deliverystate.Unconfirmed, row.DeliveryState)
-}
-
-// A claim that lapsed before the hand-over (the worker died before the provider call) has no mark
-// and is taken over and sent.
-func TestATakeoverOfALapsedClaimWithoutTheMarkSends(t *testing.T) {
-	env, clock := setupAtStaleClaim(t)
-	const key = "transactional:fixture-stale-claim"
-	clock.Advance(time.Hour)
-	lapsed := byKey(t, env, key)
-	require.Nil(t, lapsed.HandedOverAt)
-
-	res, err := newModule(env).Send(t.Context(), acme(env), transactional(key, "lease.demo@codebasics.dev"))
-
-	require.NoError(t, err)
-	assert.Equal(t, outboundmessages.Sent, res.Outcome)
 }
 
 // Unconfirmed counts as sent against every cap, so an unanswered message never makes room.

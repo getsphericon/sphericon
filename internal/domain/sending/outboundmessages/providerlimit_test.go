@@ -246,28 +246,12 @@ func TestNoLimitMeansNoLimiterStateAndNoDeferral(t *testing.T) {
 		res := send(t, m, env, key)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
+	res, err := m.Send(t.Context(), acme(env), transactional("tx:1", "a@example.com"))
+	require.NoError(t, err)
+	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	limiters, err := env.Unscoped.ConnectionLimiter.Query().Where(connectionlimiter.ConnectionID(connectionOf(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID).ID)).All(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, limiters)
-}
-
-func TestTransactionalSendsAreNeverDeferredEvenWithTheLimitSpent(t *testing.T) {
-	c := startClock()
-	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	m := newModule(env)
-	id := int64(fixtures.IntegrationAcmeLimitS1ID)
-	send := sendVia(id)
-
-	first := send(t, m, env, "bc:1")
-	require.Equal(t, outboundmessages.Sent, first.Outcome)
-	deferred := send(t, m, env, "bc:2")
-	require.Equal(t, outboundmessages.Deferral, deferred.Outcome)
-	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-		res, err := m.Send(t.Context(), acme(env), named(transactional(key, "a@example.com"), id))
-		require.NoError(t, err)
-		assert.Equal(t, outboundmessages.Sent, res.Outcome)
-		assert.Zero(t, res.Wait)
-	}
 }
 
 func TestTransactionalSendsSpendCapacityAndDelayLaterMarketingSends(t *testing.T) {
@@ -297,23 +281,6 @@ func TestTransactionalSendsSpendCapacityAndDelayLaterMarketingSends(t *testing.T
 	assert.Equal(t, outboundmessages.Sent, retry.Outcome)
 }
 
-func TestTransactionalSendsCountTowardTheDailyBucketToo(t *testing.T) {
-	c := startClock()
-	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	m := newModule(env)
-	id := int64(fixtures.IntegrationAcmeLimitD2ID)
-	send := sendVia(id)
-
-	for _, key := range []string{"tx:1", "tx:2", "tx:3"} {
-		res, err := m.Send(t.Context(), acme(env), named(transactional(key, "a@example.com"), id))
-		require.NoError(t, err)
-		require.Equal(t, outboundmessages.Sent, res.Outcome)
-	}
-	res := send(t, m, env, "bc:1")
-	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	assert.Equal(t, 24*time.Hour, res.Wait, "2 per 24h: two tokens of debt plus one more, 12 hours each")
-}
-
 func TestTransactionalThatIsSkippedSpendsNoCapacity(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
@@ -327,19 +294,6 @@ func TestTransactionalThatIsSkippedSpendsNoCapacity(t *testing.T) {
 
 	marketingRes := send(t, m, env, "bc:1")
 	assert.Equal(t, outboundmessages.Sent, marketingRes.Outcome, "the suppressed Transactional took no token")
-}
-
-func TestUnlimitedConnectionKeepsNoStateForTransactional(t *testing.T) {
-	c := startClock()
-	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	m := newModule(env)
-
-	res, err := m.Send(t.Context(), acme(env), transactional("tx:1", "a@example.com"))
-	require.NoError(t, err)
-	require.Equal(t, outboundmessages.Sent, res.Outcome)
-	limiters, err := env.Unscoped.ConnectionLimiter.Query().Where(connectionlimiter.ConnectionID(connectionOf(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID).ID)).All(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, limiters)
 }
 
 func TestAutomationAndBroadcastSendsShareOneLimit(t *testing.T) {

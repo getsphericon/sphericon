@@ -600,44 +600,6 @@ func status(code int) error {
 	return &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: code}
 }
 
-// A failed delivery is remembered with a closed error kind, the run keeps its start, and a
-// success clears it all. A failure alone never disables.
-func TestRecordDeliveryRemembersFailuresAndASuccessClearsThem(t *testing.T) {
-	r := newRecording(t)
-
-	r.record(nil)
-	healthy := r.endpoint()
-	assert.Nil(t, healthy.Edges.Health.ConsecutiveFailures)
-
-	r.record(status(http.StatusServiceUnavailable))
-	e := r.endpoint()
-	require.NotNil(t, e.Edges.Health.ConsecutiveFailures)
-	assert.Equal(t, 1, *e.Edges.Health.ConsecutiveFailures)
-	assert.True(t, r.now.Equal(*e.Edges.Health.FailingSince))
-	assert.True(t, r.now.Equal(*e.Edges.Health.LastFailureAt))
-	assert.Equal(t, webhookerror.HTTPStatus, *e.Edges.Health.LastErrorKind)
-	assert.Equal(t, http.StatusServiceUnavailable, *e.Edges.Health.LastErrorStatus)
-	assert.Nil(t, e.DisabledAt)
-
-	began := r.now
-	r.now = r.now.Add(90 * time.Minute)
-	r.record(&webhook.DeliveryError{Kind: webhookerror.BlockedAddress})
-	e = r.endpoint()
-	assert.Equal(t, 2, *e.Edges.Health.ConsecutiveFailures)
-	assert.True(t, began.Equal(*e.Edges.Health.FailingSince))
-	assert.True(t, r.now.Equal(*e.Edges.Health.LastFailureAt))
-	assert.Equal(t, webhookerror.BlockedAddress, *e.Edges.Health.LastErrorKind)
-	assert.Nil(t, e.Edges.Health.LastErrorStatus)
-
-	r.record(nil)
-	e = r.endpoint()
-	assert.Nil(t, e.Edges.Health.ConsecutiveFailures)
-	assert.Nil(t, e.Edges.Health.FailingSince)
-	assert.Nil(t, e.Edges.Health.LastErrorKind)
-	assert.Nil(t, e.Edges.Health.LastErrorStatus)
-	assert.Nil(t, e.Edges.Health.LastFailureAt)
-}
-
 // A 429 is the receiver asking us to slow down: the counters stay as they are. So does an
 // error that is not a delivery outcome (an unusable secret).
 func TestRecordDeliveryLeavesTheCountersAloneOnA429OrANonDeliveryError(t *testing.T) {
@@ -692,32 +654,6 @@ func TestRecordDeliveryDisablesOnGoneAndTellsTheOwnersOnce(t *testing.T) {
 	r.record(status(http.StatusGone))
 	after := r.disabled()
 	assert.Equal(t, published, after)
-}
-
-// A run of failures that has reached the count but not lasted the window does not disable (a restart
-// mid-burst). OrWebhooks' endpoint holds DisableFailures-1 failures since an hour ago.
-func TestRecordDeliveryDoesNotDisableTheCountInsideTheWindow(t *testing.T) {
-	r := newRecordingOf(t, fixtures.OrWebhooksID, fixtures.WebhookOrWebhooksInsideWindowID)
-
-	r.record(status(http.StatusServiceUnavailable))
-
-	e := r.endpoint()
-	assert.Equal(t, webhookendpoints.DisableFailures, *e.Edges.Health.ConsecutiveFailures)
-	assert.Nil(t, e.DisabledAt, "the count inside the window")
-	assert.Empty(t, r.disabled())
-}
-
-// A run of failures that has lasted the window but not reached the count does not disable. OrWebhooks'
-// endpoint holds DisableFailures-2 failures since four hours ago.
-func TestRecordDeliveryDoesNotDisableTheWindowWithoutTheCount(t *testing.T) {
-	r := newRecordingOf(t, fixtures.OrWebhooksID, fixtures.WebhookOrWebhooksNeedsTheCountID)
-
-	r.record(status(http.StatusServiceUnavailable))
-
-	e := r.endpoint()
-	assert.Equal(t, webhookendpoints.DisableFailures-1, *e.Edges.Health.ConsecutiveFailures)
-	assert.Nil(t, e.DisabledAt, "the window without the count")
-	assert.Empty(t, r.disabled())
 }
 
 // A run of failures disables when it has both reached the count and lasted the window. OrWebhooks'

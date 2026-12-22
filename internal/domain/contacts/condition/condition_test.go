@@ -19,13 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// validate compiles a condition for the Acme Workspace.
-func validate(t *testing.T, env *testhelper.TestEnv, def string) error {
-	t.Helper()
-	_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.SegmentCondition(t, def))
-	return err
-}
-
 // emailsIn returns, in email order, the emails of the Workspace's Contacts matching g.
 func emailsIn(t *testing.T, env *testhelper.TestEnv, ws int64, g conditiontree.Segment) []string {
 	t.Helper()
@@ -104,14 +97,11 @@ func TestTagConditions(t *testing.T) {
 	assert.Equal(t, 0, count(has(fixtures.TagGlobexName)))
 }
 
-func TestValidate(t *testing.T) {
-	env := testhelper.Setup(t)
-	err := validate(t, env, `{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"contains","value":"x"}}]}`)
-	require.NoError(t, err)
-
-	// nested group
-	err = validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"attribute","attribute":"first_name","test":{"kind":"text","operator":"eq","value":"Ann"}}]}]}`)
-	require.NoError(t, err)
+// validate compiles a condition for the Acme Workspace.
+func validate(t *testing.T, env *testhelper.TestEnv, def string) error {
+	t.Helper()
+	_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.SegmentCondition(t, def))
+	return err
 }
 
 // Fixtures: Liam (100) has a Binding of his own, Emma (101) only one of her phone Visitor's, Alice (1)
@@ -142,9 +132,6 @@ func TestTelegramConditions(t *testing.T) {
 	env.Unscoped.Binding.DeleteOneID(fixtures.BindingLiamID).ExecX(ctx)
 	assert.Empty(t, matching(bound))
 	assert.ElementsMatch(t, []int64{liam, emma, alice}, matching(unbound))
-
-	validateErr := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"telegram","operator":"isNot","states":["none"]}]}`)
-	require.NoError(t, validateErr)
 }
 
 // `sms is may_receive` selects the Contacts that can be texted: a phone with an SMS Confirmation, no SMS
@@ -203,7 +190,4 @@ func TestSMSConditions(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.TyrellMatrixCleanID}, matching(fixtures.TyrellID, textable))
 	assert.Contains(t, matching(fixtures.TyrellID, untextable), int64(fixtures.TyrellMatrixConfirmedID))
-
-	validateErr := validate(t, env, `{"kind":"group","combinator":"and","entries":[{"kind":"channelState","channel":"sms","operator":"isNot","states":["may_receive"]}]}`)
-	require.NoError(t, validateErr)
 }

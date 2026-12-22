@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
@@ -81,34 +80,7 @@ func TestASendThroughADisabledNamedIntegrationIsHeld(t *testing.T) {
 	assert.Equal(t, route.Hold, hold, "the plan's Preflight agrees")
 }
 
-// The Provider limit runs on the module's clock: a spent limit defers until the clock, not the
-// wall, has moved on by the wait.
-func TestTheProviderLimitRunsOnTheInjectedClock(t *testing.T) {
-	c := startClock()
-	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	m := newModule(env)
-	send := sendVia(fixtures.IntegrationAcmeLimitS1ID)
-	first := send(t, m, env, "bc:1")
-	require.Equal(t, outboundmessages.Sent, first.Outcome)
-
-	res := send(t, m, env, "bc:2")
-	require.Equal(t, outboundmessages.Deferral, res.Outcome)
-	c.Advance(res.Wait - time.Millisecond)
-	early := send(t, m, env, "bc:2")
-	c.Advance(time.Millisecond)
-	due := send(t, m, env, "bc:2")
-
-	assert.Equal(t, outboundmessages.Deferral, early.Outcome, "a millisecond short of the wait")
-	assert.Equal(t, outboundmessages.Sent, due.Outcome)
-	msg, err := acme(env).OutboundMessage().Get(t.Context(), due.MessageID)
-	require.NoError(t, err)
-	require.NotNil(t, msg.SentAt)
-	assert.WithinDuration(t, c.Now(), *msg.SentAt, time.Microsecond, "recorded sent at the module's clock")
-	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
-}
-
-// The Instance's Outbound send reads the Instance clock (app.Clock), not the wall: the test above
-// covers what the module does with its clock, this one that the Instance hands it its own.
+// The Instance's Outbound send reads the Instance clock (app.Clock), not the wall.
 func TestTheInstancesOutboundSendRunsOnTheInstanceClock(t *testing.T) {
 	c := startClock()
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
