@@ -87,7 +87,7 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 		remote[name] = executor
 	}
 	router, err := providerexecutor.New(embeddedProviders(embedded), remote, providerexecutor.Policy{
-		Routes: policy.Routes, Allowed: policy.Allowed, Experimental: policy.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check, Now: now,
+		Routes: policy.Routes, Allowed: policy.Allowed, Experimental: policy.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check, Now: now, SharePercent: cfg.ProviderWorkerSharePercent,
 	})
 	if err != nil {
 		return nil, errors.Join(err, closeExecutors(remote))

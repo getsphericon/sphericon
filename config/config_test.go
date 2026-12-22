@@ -293,3 +293,26 @@ func TestUseListenerKeepsTheConfiguredScheme(t *testing.T) {
 		require.Equal(t, "4321", cfg.Port)
 	}
 }
+
+func TestConfigLoadReadsTheShareOfWorkersOneProviderTakes(t *testing.T) {
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, 50, cfg.ProviderWorkerSharePercent)
+
+	t.Setenv("SPHERICON_PROVIDER_WORKER_SHARE_PERCENT", "100")
+	cfg, err = config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.Equal(t, 100, cfg.ProviderWorkerSharePercent)
+}
+
+func TestConfigLoadRefusesAShareOfWorkersOutOfRange(t *testing.T) {
+	for _, value := range []string{"0", "101", "-5"} {
+		t.Run(value, func(t *testing.T) {
+			t.Setenv("SPHERICON_PROVIDER_WORKER_SHARE_PERCENT", value)
+
+			_, err := config.Load(config.EnvTest)
+
+			require.ErrorContains(t, err, "SPHERICON_PROVIDER_WORKER_SHARE_PERCENT must be from 1 to 100")
+		})
+	}
+}
