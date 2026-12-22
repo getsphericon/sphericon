@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -125,4 +126,46 @@ func assertDeferredWithJitter(t *testing.T, wait, base time.Duration) {
 	t.Helper()
 	assert.Greater(t, wait, base, "the random part is added")
 	assert.LessOrEqual(t, wait, base+base/5)
+}
+
+// A retry that no longer sends its email gives up the message the earlier attempt left: no other job
+// would settle it.
+func TestARetryOfAConfirmationEmailNoLongerSentSettlesTheMessage(t *testing.T) {
+	cases := map[string]struct {
+		args    confirmationrequests.SendArgs
+		message int64
+		failure string
+	}{
+		"the address changed": {
+			args: confirmationrequests.SendArgs{
+				WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByPerson,
+				Request: "old-address", Destination: "alice.before@sqconfirmer.example.com",
+			},
+			message: fixtures.OutboundMessageSqConfirmerOldAddressID,
+			failure: "the contact's address changed before the message was sent",
+		},
+		"the email is no longer set up": {
+			args: confirmationrequests.SendArgs{
+				WorkspaceID: fixtures.DispatchID, ContactID: fixtures.ContactDispatchDanID, AskedBy: outboundmessages.AskedByWorkspace, Request: "not-set-up",
+			},
+			message: fixtures.OutboundMessageDispatchConfirmationID,
+			failure: "the confirmation email is no longer set up",
+		},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			mailbox := newMailbox()
+			requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(mailbox.sender)), nil, nil, time.Now)
+
+			// test writes: the retry that no longer sends is the operation under test: it must settle the message
+			out := requests.Deliver(t.Context(), env.DB.Scoped(c.args.WorkspaceID), c.args, jobrun.Attempt{Number: 2, Limit: confirmationrequests.Attempts})
+
+			assert.Equal(t, jobrun.Outcome{}, out)
+			assert.Empty(t, mailbox.sent())
+			message := env.Unscoped.OutboundMessage.GetX(t.Context(), c.message)
+			assert.Equal(t, deliverystate.Failed, message.DeliveryState)
+			assert.Equal(t, c.failure, lo.FromPtr(message.Failure))
+		})
+	}
 }

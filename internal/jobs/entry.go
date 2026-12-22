@@ -13,7 +13,8 @@ import (
 
 // The job entry points (ADR 0017) that scope from the row a job names: each reads only the row's
 // Workspace with the raw client, since the module reads the row again in its own scope, and
-// returns nil, nil for a row erased after the job was queued, which ends the job quietly.
+// returns nil, nil for a row erased after the job was queued, which ends the job quietly, a Step's once
+// it settled the message an earlier attempt left (RunStepWorker).
 
 // contactScope scopes to the Workspace of the Contact an Event's job names. A Contact of another
 // Workspace than the job's is nil, nil too: stale or forged job args never act across Workspaces.

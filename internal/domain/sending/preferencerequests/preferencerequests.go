@@ -174,7 +174,15 @@ func (SendArgs) Kind() string { return "send_preference" }
 // InsertOpts gives the job its retry budget.
 func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttempts: 10} }
 
-// Deliver rechecks the Contact, Destination and sender, then delivers through the Outbound send.
+// The failures of a message left for a retry that no longer sends it: its recipient is gone (the
+// Contact is erased, or the Destination is no longer its own), or the email to send it by is.
+var (
+	errUnavailable = errors.New("the recipient is no longer available")
+	errNotSetUp    = errors.New("the confirmation email is no longer set up")
+)
+
+// Deliver rechecks the Contact, Destination and sender, then delivers through the Outbound send. When
+// they no longer stand it sends nothing and ends what an earlier attempt left (EndQueued).
 func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
 	target := linktarget.Preference{
 		WorkspaceID: s.WorkspaceID(), Channel: args.Channel, Destination: args.Destination, IntegrationID: args.IntegrationID,
@@ -183,8 +191,11 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	if err != nil {
 		return jobrun.Outcome{Err: fmt.Errorf("preference link: resolve recipient: %w", err)}
 	}
+	if availability == NoSender {
+		return m.out.EndQueued(ctx, s, outboundmessages.EndQueuedInput{Key: outboundmessages.PreferenceKey(args.Request), Cause: errNotSetUp, Attempt: attempt})
+	}
 	if availability != Available || recipient.contact.ID != args.ContactID {
-		return jobrun.Outcome{}
+		return m.out.EndQueued(ctx, s, outboundmessages.EndQueuedInput{Key: outboundmessages.PreferenceKey(args.Request), Cause: errUnavailable, Attempt: attempt})
 	}
 	return m.out.SendQueued(ctx, s, outboundmessages.Preference(args.Request, target, recipient.contact, recipient.sender), attempt)
 }

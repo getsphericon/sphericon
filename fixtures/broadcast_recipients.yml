@@ -1963,7 +1963,7 @@
     updated_at: '{{daysAgo 1}}',
   }
 - {
-    id: 903126,
+    id: 903126, # fixture: BroadcastRecipientDispatchABBob
     broadcast_id: 903105,
     contact_id: 903112,
     workspace_id: 903100,

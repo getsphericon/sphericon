@@ -73,12 +73,15 @@ type ConfirmationMessage struct {
 	Form                    *linktarget.ConfirmationForm
 }
 
+// ConfirmationKey is the key of the message of the Confirmation request named request.
+func ConfirmationKey(request string) string { return "confirmation:" + request }
+
 // Confirmation is the Request for a confirmation email to the Contact's address. Its content's
 // Subject and Body are the Workspace's subject and intro as plain text: the frame around them, the
 // Confirm button with its link included, is rendered at send time (renderConfirmation).
 func Confirmation(m ConfirmationMessage) Request {
 	return Request{
-		Key:         "confirmation:" + m.Request,
+		Key:         ConfirmationKey(m.Request),
 		Destination: lo.FromPtr(m.Contact.Email).String(),
 		Contact:     m.Contact,
 		Content: EmailContent{

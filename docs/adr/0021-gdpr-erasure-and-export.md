@@ -132,6 +132,8 @@ from acting on the erased person is the job itself:
   that names the Contact, the consumer that queues Notify Notices and the Notice send itself.
 - A Broadcast recipient whose Contact is gone is closed unsent by its send job, so the Broadcast
   still settles.
+- A message an earlier attempt left pending for a retry is failed by that retry, since no other job
+  settles it. A Broadcast recipient with such a message is counted Failed instead of closed.
 - A webhook delivery carries its body and checks only its endpoint, so one queued before the Erasure
   goes out, with its retries until it succeeds or its retry horizon (72 hours) ends. So does the
   delivery of an event that names only a Destination (a Suppression added or lifted, an SMS STOP),

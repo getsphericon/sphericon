@@ -6790,7 +6790,7 @@
   workspace_id: 903100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 903126
+- id: 903126 # fixture: OutboundMessageDispatchABBob
   kind: broadcast
   sending_source: broadcasts
   idempotency_key: 'broadcast:903126'
@@ -10080,3 +10080,59 @@
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
 # {{end}}
+# SqConfirmer: a confirmation email and a Preference page link that waited for a retry when their Contact
+# was erased, which left neither a Contact nor a destination on them.
+- id: 974090 # fixture: OutboundMessageSqConfirmerErasedConfirmation
+  kind: confirmation
+  idempotency_key: 'confirmation:erased'
+  channel: email
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974091 # fixture: OutboundMessageSqConfirmerErasedPreference
+  kind: preference
+  idempotency_key: 'preference:erased'
+  channel: email
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# SqConfirmer: a confirmation email Alice asked for at the address she had before, waiting for a retry.
+- id: 974092 # fixture: OutboundMessageSqConfirmerOldAddress
+  kind: confirmation
+  idempotency_key: 'confirmation:old-address'
+  channel: email
+  destination: alice.before@sqconfirmer.example.com
+  contact_id: 974030
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 974030
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Dispatch, which has no confirmation email: the two messages that go by it, to Dan, waiting for a retry
+# since before it was removed.
+- id: 903190 # fixture: OutboundMessageDispatchConfirmation
+  kind: confirmation
+  idempotency_key: 'confirmation:not-set-up'
+  channel: email
+  destination: dan@dispatch.example.com
+  contact_id: 903114
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 903100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 903191 # fixture: OutboundMessageDispatchPreference
+  kind: preference
+  idempotency_key: 'preference:not-set-up'
+  channel: email
+  destination: dan@dispatch.example.com
+  contact_id: 903114
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 903100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

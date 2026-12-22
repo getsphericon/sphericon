@@ -4613,6 +4613,8 @@ const (
 	BroadcastRecipientBystanderPendingID = 3003
 	// BroadcastRecipientControlledMemberID is from fixtures/broadcast_recipients.
 	BroadcastRecipientControlledMemberID = 904100
+	// BroadcastRecipientDispatchABBobID is from fixtures/broadcast_recipients.
+	BroadcastRecipientDispatchABBobID = 903126
 	// BroadcastRecipientDomDeferredID is from fixtures/broadcast_recipients.
 	BroadcastRecipientDomDeferredID = 950061
 	// BroadcastRecipientErasableID is from fixtures/broadcast_recipients.
@@ -13567,6 +13569,18 @@ const (
 	OutboundMessageCeilingAliceSkippedDestination = "alice@capped.example.com"
 	// OutboundMessageCeilingAliceSkippedID is from fixtures/outbound_messages.
 	OutboundMessageCeilingAliceSkippedID = 974100
+	// OutboundMessageDispatchABBobDestination is from fixtures/outbound_messages.
+	OutboundMessageDispatchABBobDestination = "bob@dispatch.example.com"
+	// OutboundMessageDispatchABBobID is from fixtures/outbound_messages.
+	OutboundMessageDispatchABBobID = 903126
+	// OutboundMessageDispatchConfirmationDestination is from fixtures/outbound_messages.
+	OutboundMessageDispatchConfirmationDestination = "dan@dispatch.example.com"
+	// OutboundMessageDispatchConfirmationID is from fixtures/outbound_messages.
+	OutboundMessageDispatchConfirmationID = 903190
+	// OutboundMessageDispatchPreferenceDestination is from fixtures/outbound_messages.
+	OutboundMessageDispatchPreferenceDestination = "dan@dispatch.example.com"
+	// OutboundMessageDispatchPreferenceID is from fixtures/outbound_messages.
+	OutboundMessageDispatchPreferenceID = 903191
 	// OutboundMessageDomTelegramTiaChatDestination is from fixtures/outbound_messages.
 	OutboundMessageDomTelegramTiaChatDestination = "77401"
 	// OutboundMessageDomTelegramTiaChatID is from fixtures/outbound_messages.
@@ -13819,6 +13833,14 @@ const (
 	OutboundMessageSkippedDestination = "ethan.data@codebasics.dev"
 	// OutboundMessageSkippedID is from fixtures/outbound_messages.
 	OutboundMessageSkippedID = 103
+	// OutboundMessageSqConfirmerErasedConfirmationID is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerErasedConfirmationID = 974090
+	// OutboundMessageSqConfirmerErasedPreferenceID is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerErasedPreferenceID = 974091
+	// OutboundMessageSqConfirmerOldAddressDestination is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerOldAddressDestination = "alice.before@sqconfirmer.example.com"
+	// OutboundMessageSqConfirmerOldAddressID is from fixtures/outbound_messages.
+	OutboundMessageSqConfirmerOldAddressID = 974092
 	// OutboundMessageSqLinkIdTrackedDestination is from fixtures/outbound_messages.
 	OutboundMessageSqLinkIdTrackedDestination = "reader@sqlinkid.test"
 	// OutboundMessageSqLinkIdTrackedID is from fixtures/outbound_messages.
