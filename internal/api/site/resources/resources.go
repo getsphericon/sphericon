@@ -955,18 +955,10 @@ type Converter interface {
 	// goverter:map Phase Complete | importComplete
 	// goverter:map Phase Failed | importFailed
 	CustomerImportPageToResource(source importstream.Progress) siteapi.CustomerImportPage
-	EventImportSettingsToResource(source connections.EventImportSettings) siteapi.EventImportSettings
-	// goverter:map Created Recorded
-	// goverter:map Phase Started | importStarted
-	// goverter:map Phase Complete | importComplete
-	// goverter:map Phase Failed | importFailed
-	EventImportProgressToResource(source importstream.Progress) siteapi.EventImportProgress
-	// goverter:map Progress.Phase Started | importStarted
-	// goverter:map Progress.Phase Complete | importComplete
-	// goverter:map Progress.Phase Failed | importFailed
-	// goverter:map Progress.Processed Processed
+	// goverter:map State State | streamImportState
 	// goverter:useEmptyOnNil:map
-	OrderImportProgressToResource(source connections.OrderImportProgress) siteapi.OrderImportProgress
+	// goverter:useEmptyOnNil:slice
+	StreamImportToResource(source connections.StreamImport) siteapi.StreamImport
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
@@ -3895,6 +3887,21 @@ func toConsentForms(forms []*v1.ConsentForm) []siteapi.SiteConsentForm {
 		result = append(result, siteapi.SiteConsentForm{ID: form.GetId(), DisplayName: form.GetDisplayName(), Questions: questions})
 	}
 	return result
+}
+
+func streamImportState(phase importstream.Phase) siteapi.StreamImportState {
+	switch phase {
+	case importstream.InProgress:
+		return siteapi.StreamImportStateRunning
+	case importstream.Paused:
+		return siteapi.StreamImportStatePaused
+	case importstream.Complete:
+		return siteapi.StreamImportStateComplete
+	case importstream.Failed:
+		return siteapi.StreamImportStateFailed
+	case importstream.Idle:
+	}
+	return siteapi.StreamImportStateIdle
 }
 
 func importStarted(phase importstream.Phase) bool  { return phase != importstream.Idle }

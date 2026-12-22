@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 	"time"
@@ -34,38 +35,34 @@ func TestSiteConnectionEditDuringAnImportLeavesTheStreamsAlone(t *testing.T) {
 	// test writes: the two streams of one store account are configured and imported independently.
 	account := connectShopifyImport(t, owner, workspace, shopify.ID, shopifyFixtureShop, siteapi.OptEntityID{})
 
-	customers := siteapi.SiteConnectionsUpdateCustomerImportParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "customers"}
+	customers := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "customers"}
 	// test writes: the customers stream takes chosen fields, which the orders stream has no notion of.
-	saved, err := owner.SiteConnectionsUpdateCustomerImport(ctx, &siteapi.SetCustomerImportInput{
-		Mode: siteapi.CustomerImportModeManual, SyncMode: "manual", Parameters: siteapi.ImportStreamParameters{}, Fields: []string{"email"},
-	}, customers)
-	require.NoError(t, err)
+	saved := saveStreamImport(t, owner, customers, &siteapi.SetStreamImportInput{
+		Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual), SyncMode: "manual",
+		Parameters: siteapi.ImportStreamParameters{}, Fields: []string{"email"},
+	})
 
-	run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"}
-	input := &siteapi.RunOrderImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}}
-	// test writes: the orders stream stops after its first page.
-	_, err = owner.SiteConnectionsRunOrderImport(ctx, input, run)
-	require.NoError(t, err)
-	interrupted, err := owner.SiteConnectionsRunOrderImport(ctx, input, run)
-	require.NoError(t, err)
-	require.True(t, interrupted.Failed)
+	orders := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"}
+	saveStreamImport(t, owner, orders, &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}})
+	// The orders stream waits after its first page.
+	interrupted := runStreamImport(t, env, owner, orders)
+	require.Equal(t, siteapi.StreamImportStateRunning, interrupted.State)
 
-	// test writes: a Member renames the Connection and limits it while the resumed page is being read.
+	// test writes: a Member renames the Connection and limits it while the next page is being read.
 	upstream.onResume = func() {
-		_, err := owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
+		_, err := owner.SiteConnectionsUpdate(context.WithoutCancel(ctx), &siteapi.SiteUpdateConnectionInput{
 			Name: "Renamed store", MaxPerDay: siteapi.NewOptNilMaxPerDay(500),
 		}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID})
 		assert.NoError(t, err)
 	}
-	resumed, err := owner.SiteConnectionsRunOrderImport(ctx, input, run)
-	require.NoError(t, err)
-	assert.Equal(t, &siteapi.OrderImportProgress{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}, Started: true, Complete: true, Processed: 2}, resumed)
+	resumed := retryStreamImport(t, env, owner, orders)
+	assert.Equal(t, siteapi.StreamImportStateComplete, resumed.State)
+	assert.EqualValues(t, 2, resumed.Progress.Processed)
 
 	edited, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	require.NoError(t, err)
 	assert.EqualValues(t, "Renamed store", edited.Name)
 	assert.EqualValues(t, 500, edited.MaxPerDay.Value)
-	kept, err := owner.SiteConnectionsGetCustomerImport(ctx, siteapi.SiteConnectionsGetCustomerImportParams(customers))
-	require.NoError(t, err)
-	assert.Equal(t, saved, kept)
+	now1 := readStreamImport(t, owner, customers)
+	assert.Equal(t, saved, now1)
 }

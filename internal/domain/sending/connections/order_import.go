@@ -48,22 +48,27 @@ func NewOrderSync(accounts *Module, recording *eventrecording.Module) *OrderSync
 }
 
 func (m *OrderSync) RunOrderImport(ctx context.Context, s *ent.Scoped, run ImportRun, options ImportOptions) (OrderImportProgress, error) {
-	prepare := func(_ context.Context, binding AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
-		return func(ctx context.Context, ts *ent.Scoped, progress *importstream.Progress) error {
-			if err := m.recordOrderPage(ctx, ts, binding, page, nil); err != nil {
-				return err
-			}
-			progress.Processed += int64(len(page.GetOperations()))
-			return nil
-		}, nil
-	}
 	_, err := m.accounts.runImportPage(ctx, s, ImportPageInput{
-		Run: run, Reader: v1.ImportReader_IMPORT_READER_ORDERS, Prepare: prepare,
+		Run: run, Reader: v1.ImportReader_IMPORT_READER_ORDERS, Prepare: m.prepareImport,
 	}, &importstream.Settings{SyncMode: options.SyncMode, Parameters: options.Parameters})
 	if err != nil {
 		return OrderImportProgress{}, err
 	}
 	return m.accounts.ReadOrderImportProgress(ctx, s, run.Target.ConnectionID, run.Target.StreamID)
+}
+
+// PrepareImport applies the pages of historical orders.
+func (m *OrderSync) PrepareImport() PrepareImportEffects { return m.prepareImport }
+
+// prepareImport applies a page of historical orders (PrepareImportEffects).
+func (m *OrderSync) prepareImport(_ context.Context, binding AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+	return func(ctx context.Context, ts *ent.Scoped, progress *importstream.Progress) error {
+		if err := m.recordOrderPage(ctx, ts, binding, page, nil); err != nil {
+			return err
+		}
+		progress.Processed += int64(len(page.GetOperations()))
+		return nil
+	}, nil
 }
 
 func (m *OrderSync) recordOrderPage(ctx context.Context, ts *ent.Scoped, binding AccountBinding, page *v1.ReadImportPageResponse, liveSince *time.Time) error {

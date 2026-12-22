@@ -56,12 +56,23 @@ func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, 
 	if err != nil {
 		return CustomerImportSettings{}, err
 	}
-	binding := access.account
-	if err := providercatalog.ValidateImportStream(access.stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, settings.SyncMode, settings.Parameters); err != nil {
+	nextSettings, err := customerSelection(access.account, access.stream, importstream.Settings{
+		Mode: settings.Mode, Fields: settings.Fields, SyncMode: settings.SyncMode, Parameters: settings.Parameters,
+	})
+	if err != nil {
 		return CustomerImportSettings{}, err
 	}
+	saved, err := m.saveImportSettings(ctx, s, id, access.account, streamID, nextSettings)
+	return customerSettings(saved), err
+}
+
+// customerSelection checks what a stream of customers is to read and takes.
+func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings importstream.Settings) (importstream.Settings, error) {
+	if err := providercatalog.ValidateImportStream(stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, settings.SyncMode, settings.Parameters); err != nil {
+		return importstream.Settings{}, err
+	}
 	if !slices.Contains(customerimportmode.Modes(), settings.Mode) || len(settings.Fields) > maxSelectedFields {
-		return CustomerImportSettings{}, ErrCustomerImportSettings
+		return importstream.Settings{}, ErrCustomerImportSettings
 	}
 	if settings.Mode != customerimportmode.Manual {
 		settings.Fields = nil
@@ -72,16 +83,13 @@ func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, 
 		}
 		raw, ok := strings.CutPrefix(key, string(binding.ProviderID)+".")
 		if !ok || !storeProperty.MatchString(raw) {
-			return CustomerImportSettings{}, ErrCustomerImportSettings
+			return importstream.Settings{}, ErrCustomerImportSettings
 		}
 	}
 	fields := slices.Clone(settings.Fields)
 	slices.Sort(fields)
-	nextSettings := importstream.Settings{
-		Mode: settings.Mode, Fields: slices.Compact(fields), SyncMode: settings.SyncMode, Parameters: settings.Parameters,
-	}
-	saved, err := m.saveImportSettings(ctx, s, id, binding, streamID, nextSettings)
-	return customerSettings(saved), err
+	settings.Fields = slices.Compact(fields)
+	return settings, nil
 }
 
 func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) (importstream.State, error) {
@@ -202,10 +210,12 @@ func (m *Module) RunImportPage(ctx context.Context, s *ent.Scoped, in ImportPage
 
 func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPageInput, config *importstream.Settings) (importstream.Progress, error) {
 	id, streamID := in.Run.Target.ConnectionID, in.Run.Target.StreamID
-	reader := in.Reader
 	row, saved, err := m.readImportStream(ctx, s, id, streamID)
 	if err != nil {
 		return importstream.Progress{}, err
+	}
+	if saved.Progress.Phase == importstream.InProgress {
+		return saved.Progress, ErrImportRunning
 	}
 	if config == nil && saved.Settings.Mode == customerimportmode.Disabled {
 		return saved.Progress, errCustomerImportDisabled
@@ -220,8 +230,7 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPage
 	if err != nil {
 		return saved.Progress, err
 	}
-	binding := access.account
-	if err := providercatalog.ValidateImportStream(access.stream, reader, next.Settings.SyncMode, next.Settings.Parameters); err != nil {
+	if err := providercatalog.ValidateImportStream(access.stream, in.Reader, next.Settings.SyncMode, next.Settings.Parameters); err != nil {
 		return saved.Progress, err
 	}
 	if saved.Progress.Phase == importstream.Complete && !in.Run.Restart && !changed {
@@ -232,33 +241,72 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPage
 		next.Checkpoint = nil
 		next.OccurredBefore = nil
 	}
-	window, liveTopic, initialCutoff, err := m.importWindow(row, access.stream, &next)
+	step, err := m.readStep(ctx, row, importStep{target: in.Run.Target, access: access, saved: saved, next: next}, in.Prepare)
 	if err != nil {
 		return saved.Progress, err
 	}
-	page, pageErr := m.readImportPage(ctx, binding, streamID, ImportOptions{SyncMode: next.Settings.SyncMode, Parameters: next.Settings.Parameters}, next.Checkpoint, window)
-	var apply func(context.Context, *ent.Scoped, *importstream.Progress) error
-	if pageErr == nil {
-		apply, pageErr = in.Prepare(ctx, binding, next.Settings, page)
-	}
+	// A page run one by one has no job behind it, so what it leaves unfinished waits to be resumed.
+	progress, err := m.commitStep(ctx, s, step, importstream.Paused)
+	return progress, err
+}
 
-	progress := saved.Progress
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+// importStep is one page of a stream read outside any transaction, waiting to be committed.
+type importStep struct {
+	target ImportTarget
+	access importAccess
+	// saved is what the stream held when the page was asked for, next what its commit is to keep.
+	saved, next   importstream.State
+	liveTopic     string
+	initialCutoff bool
+	page          *v1.ReadImportPageResponse
+	apply         func(context.Context, *ent.Scoped, *importstream.Progress) error
+	// err is why the page was not read.
+	err error
+}
+
+// readStep reads the page at the step's position and prepares its effects.
+func (m *Module) readStep(ctx context.Context, row *ent.Connection, step importStep, prepare PrepareImportEffects) (importStep, error) {
+	window, liveTopic, initialCutoff, err := m.importWindow(row, step.access.stream, &step.next)
+	if err != nil {
+		return step, err
+	}
+	step.liveTopic, step.initialCutoff = liveTopic, initialCutoff
+	settings := step.next.Settings
+	step.page, step.err = m.readImportPage(ctx, step.access.account, step.target.StreamID,
+		ImportOptions{SyncMode: settings.SyncMode, Parameters: settings.Parameters}, step.next.Checkpoint, window)
+	if step.err == nil {
+		step.apply, step.err = prepare(ctx, step.access.account, settings, step.page)
+	}
+	return step, nil
+}
+
+// commitStep commits a step's records, counts and position together, leaving a run short of its end
+// in the phase unfinished. A page read before another write of the stream is dropped; so is, with
+// errImportUnavailable, one read before the Connection was paused or authorized anew.
+func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step importStep, unfinished importstream.Phase) (importstream.Progress, error) {
+	id, streamID := step.target.ConnectionID, step.target.StreamID
+	binding, next := step.access.account, step.next
+	progress := step.saved.Progress
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := lock.Scope()
 		current, actual, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil {
 			return err
 		}
-		if actual.Revision != saved.Revision {
+		if actual.Revision != step.saved.Revision {
 			progress = actual.Progress
 			return nil
 		}
-		if current.Paused || current.AuthorizationEncrypted != binding.sealed ||
+		held, err := importHeld(ctx, ts, current)
+		if err != nil {
+			return err
+		}
+		if held || current.AuthorizationEncrypted != binding.sealed ||
 			current.ProviderID != binding.ProviderID || int64(current.SettingsVersion) != int64(binding.Version) {
 			return errImportUnavailable
 		}
-		if initialCutoff {
-			since, err := m.topicSubscriptionSince(current, liveTopic)
+		if step.initialCutoff {
+			since, err := m.topicSubscriptionSince(current, step.liveTopic)
 			if err != nil {
 				return err
 			}
@@ -268,15 +316,15 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPage
 		}
 		next.Revision++
 		next.Progress.Phase = importstream.Failed
-		if pageErr == nil {
+		if step.err == nil {
 			applied := next.Progress
-			if err := ts.Savepoint(ctx, func() error { return apply(ctx, ts, &applied) }); err == nil {
-				applied.Phase = importstream.InProgress
-				if page.GetComplete() {
+			if err := ts.Savepoint(ctx, func() error { return step.apply(ctx, ts, &applied) }); err == nil {
+				applied.Phase, applied.Failures = unfinished, 0
+				if step.page.GetComplete() {
 					applied.Phase = importstream.Complete
 				}
 				next.Progress = applied
-				next.Checkpoint = page.GetCheckpoint()
+				next.Checkpoint = step.page.GetCheckpoint()
 			}
 		}
 		progress = next.Progress

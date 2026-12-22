@@ -96,40 +96,37 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			require.NoError(t, err)
 
 			pageInput := &siteapi.CustomerImportPageInput{SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}}
-			runInput := &siteapi.RunCustomerImportInput{}
-			_, err = other.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, siteapi.SiteConnectionsCreateCustomerImportPreviewParams{WorkspaceID: globex, ConnectionID: account.ID, StreamID: "customers"})
+			_, err = other.SiteStreamImportsCreatePreview(ctx, pageInput, siteapi.SiteStreamImportsCreatePreviewParams{WorkspaceID: globex, ConnectionID: account.ID, StreamID: "customers"})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			assert.Zero(t, reads.Load())
 
-			previewParams := siteapi.SiteConnectionsCreateCustomerImportPreviewParams{WorkspaceID: acme, ConnectionID: account.ID, StreamID: "customers"}
+			previewParams := siteapi.SiteStreamImportsCreatePreviewParams{WorkspaceID: acme, ConnectionID: account.ID, StreamID: "customers"}
 			store.importAllowed.Store(true)
-			preview, err := owner.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, previewParams)
+			preview, err := owner.SiteStreamImportsCreatePreview(ctx, pageInput, previewParams)
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.CustomerImportModeDisabled, preview.Settings.Mode)
 			assert.Contains(t, preview.Fields, siteapi.CustomerImportField{Key: provider + ".custom.loyalty", Example: "gold"})
 			assert.NotContains(t, fmt.Sprint(preview.Fields), "fixture-never-import")
 
-			runParams := siteapi.SiteConnectionsRunCustomerImportParams{WorkspaceID: acme, ConnectionID: account.ID, StreamID: "customers"}
-			_, err = owner.SiteConnectionsRunCustomerImport(ctx, runInput, runParams)
+			at := streamImportAt{WorkspaceID: acme, ConnectionID: account.ID, StreamID: "customers"}
+			_, err = owner.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams(at))
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
-			settings := &siteapi.SetCustomerImportInput{
-				SyncMode: "manual", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.CustomerImportModeManual, Fields: []string{"email", "firstName", provider + ".custom.loyalty"},
+			settings := &siteapi.SetStreamImportInput{
+				SyncMode: "manual", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual),
+				Fields: []string{"email", "firstName", provider + ".custom.loyalty"},
 			}
-			setParams := siteapi.SiteConnectionsUpdateCustomerImportParams{WorkspaceID: acme, ConnectionID: account.ID, StreamID: "customers"}
+			setParams := siteapi.SiteStreamImportsUpdateParams(at)
 			store.importAllowed.Store(false)
-			_, err = owner.SiteConnectionsUpdateCustomerImport(ctx, settings, setParams)
+			_, err = owner.SiteStreamImportsUpdate(ctx, settings, setParams)
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			current, err := owner.SiteConnectionsGetCustomerImport(ctx, siteapi.SiteConnectionsGetCustomerImportParams(setParams))
-			require.NoError(t, err)
-			assert.Equal(t, siteapi.CustomerImportModeDisabled, current.Mode)
+			now1 := readStreamImport(t, owner, at)
+			assert.Equal(t, siteapi.CustomerImportModeDisabled, now1.Mode)
 			store.importAllowed.Store(true)
-			saved, err := owner.SiteConnectionsUpdateCustomerImport(ctx, settings, setParams)
-			require.NoError(t, err)
-			assert.Equal(t, settings.Mode, saved.Mode)
+			saved := saveStreamImport(t, owner, at, settings)
+			assert.Equal(t, siteapi.CustomerImportModeManual, saved.Mode)
 			assert.ElementsMatch(t, settings.Fields, saved.Fields)
-			read, err := owner.SiteConnectionsGetCustomerImport(ctx, siteapi.SiteConnectionsGetCustomerImportParams(setParams))
-			require.NoError(t, err)
-			assert.Equal(t, saved, read)
+			now2 := readStreamImport(t, owner, at)
+			assert.Equal(t, saved, now2)
 			lastSync := func() siteapi.NilTimestamp {
 				t.Helper()
 				rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: acme})
@@ -149,10 +146,10 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			}
 			assert.True(t, lastSync().Null, "previewing store customers is not a synchronization")
 
-			page, err := owner.SiteConnectionsRunCustomerImport(ctx, runInput, runParams)
-			require.NoError(t, err)
+			done := runStreamImport(t, env, owner, at)
 			assert.False(t, lastSync().Null)
-			assert.Equal(t, &siteapi.CustomerImportPage{Started: true, Complete: true, Updated: 1}, page)
+			assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+			assert.Equal(t, siteapi.StreamImportProgress{Updated: 1}, done.Progress)
 
 			contactParams := siteapi.SiteContactsGetParams{WorkspaceID: acme, ContactID: bounced}
 			first, err := owner.SiteContactsGet(ctx, contactParams)
@@ -161,17 +158,16 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			assert.JSONEq(t, `"gold"`, string(first.CustomFields.Value[provider+".custom.loyalty"]))
 			assert.NotContains(t, first.CustomFields.Value, provider+".custom.region")
 
-			preview, err = owner.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, previewParams)
+			preview, err = owner.SiteStreamImportsCreatePreview(ctx, pageInput, previewParams)
 			require.NoError(t, err)
-			assert.Equal(t, settings.Mode, preview.Settings.Mode)
+			assert.Equal(t, siteapi.CustomerImportModeManual, preview.Settings.Mode)
 			assert.ElementsMatch(t, settings.Fields, preview.Settings.Fields)
-			_, err = owner.SiteConnectionsUpdateCustomerImport(ctx, &siteapi.SetCustomerImportInput{
-				SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.CustomerImportModeAll, Fields: []string{},
-			}, setParams)
-			require.NoError(t, err)
-			page, err = owner.SiteConnectionsRunCustomerImport(ctx, runInput, runParams)
-			require.NoError(t, err)
-			assert.Equal(t, &siteapi.CustomerImportPage{Started: true, Complete: true, Updated: 1}, page)
+			changed := saveStreamImport(t, owner, at, &siteapi.SetStreamImportInput{
+				SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), Fields: []string{},
+			})
+			assert.Equal(t, siteapi.StreamImportStateIdle, changed.State, "changed settings start over")
+			done = runStreamImport(t, env, owner, at)
+			assert.Equal(t, siteapi.StreamImportProgress{Updated: 1}, done.Progress)
 
 			updated, err := owner.SiteContactsGet(ctx, contactParams)
 			require.NoError(t, err)

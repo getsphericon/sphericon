@@ -58,48 +58,34 @@ func TestSiteCustomerStreamResumes(t *testing.T) {
 				Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 			require.NoError(t, err)
-			settings := &siteapi.SetCustomerImportInput{
-				Mode: siteapi.CustomerImportModeAll, SyncMode: "undeclared",
+			settings := &siteapi.SetStreamImportInput{
+				Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), SyncMode: "undeclared",
 				Parameters: siteapi.ImportStreamParameters{"group": "members"},
 			}
-			configure := siteapi.SiteConnectionsUpdateCustomerImportParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "people"}
-			_, err = owner.SiteConnectionsUpdateCustomerImport(ctx, settings, configure)
+			at := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "people"}
+			configure := siteapi.SiteStreamImportsUpdateParams(at)
+			_, err = owner.SiteStreamImportsUpdate(ctx, settings, configure)
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			settings.SyncMode = "backfill"
 			settings.Parameters["group"] = "unknown"
-			_, err = owner.SiteConnectionsUpdateCustomerImport(ctx, settings, configure)
+			_, err = owner.SiteStreamImportsUpdate(ctx, settings, configure)
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			settings.Parameters["group"] = "members"
-			_, err = owner.SiteConnectionsUpdateCustomerImport(ctx, settings, configure)
-			require.NoError(t, err)
-			run := siteapi.SiteConnectionsRunCustomerImportParams(configure)
+			saveStreamImport(t, owner, at, settings)
 			member := env.SiteActor(t, fixtures.MemberMaryEmail)
-			_, err = member.SiteConnectionsRunCustomerImport(ctx, &siteapi.RunCustomerImportInput{}, run)
+			_, err = member.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams(at))
 			testhelper.SiteRefusal(t, err, http.StatusForbidden)
-			page, err := owner.SiteConnectionsRunCustomerImport(ctx, &siteapi.RunCustomerImportInput{}, run)
-			require.NoError(t, err)
-			require.Equal(t, &siteapi.CustomerImportPage{Started: true, Created: 1}, page)
-
-			current, err := owner.SiteConnectionsGetCustomerImport(ctx, siteapi.SiteConnectionsGetCustomerImportParams(configure))
-			require.NoError(t, err)
-			require.Equal(t, *page, current.Progress)
-			failed, err := owner.SiteConnectionsRunCustomerImport(ctx, &siteapi.RunCustomerImportInput{}, run)
-			require.NoError(t, err)
-			require.Equal(t, &siteapi.CustomerImportPage{Started: true, Failed: true, Created: 1}, failed)
-			current, err = owner.SiteConnectionsGetCustomerImport(ctx, siteapi.SiteConnectionsGetCustomerImportParams(configure))
-			require.NoError(t, err)
-			require.Equal(t, *failed, current.Progress)
-			page, err = owner.SiteConnectionsRunCustomerImport(ctx, &siteapi.RunCustomerImportInput{}, run)
-			require.NoError(t, err)
-			require.Equal(t, &siteapi.CustomerImportPage{Started: true, Complete: true, Created: 2}, page)
-			again, err := owner.SiteConnectionsRunCustomerImport(ctx, &siteapi.RunCustomerImportInput{}, run)
-			require.NoError(t, err)
-			require.Equal(t, page, again)
+			waiting := runStreamImport(t, env, owner, at)
+			require.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
+			require.Equal(t, siteapi.StreamImportProgress{Created: 1}, waiting.Progress)
+			page := retryStreamImport(t, env, owner, at)
+			require.Equal(t, siteapi.StreamImportStateComplete, page.State)
+			require.Equal(t, siteapi.StreamImportProgress{Created: 2}, page.Progress)
 			after, err := owner.SiteAnalyticsNewPeople(ctx, window)
 			require.NoError(t, err)
 			assert.Equal(t, before.Total, after.Total)
 			sourceCount := func(point siteapi.SiteNewPeoplePoint) int64 { return int64(point.DataSource) }
-			assert.Equal(t, lo.SumBy(before.Timeseries, sourceCount)+page.Created, lo.SumBy(after.Timeseries, sourceCount))
+			assert.Equal(t, lo.SumBy(before.Timeseries, sourceCount)+page.Progress.Created, lo.SumBy(after.Timeseries, sourceCount))
 			const subscribed = "reader-one@example.com"
 			const withoutConsent = "reader-two@example.com"
 			proofs := make(map[string]siteapi.NilDestinationConfirmation)

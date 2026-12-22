@@ -18,16 +18,21 @@ type Phase string
 
 const (
 	// Idle is the zero value before the first page is attempted.
-	Idle       Phase = ""
+	Idle Phase = ""
+	// InProgress is a run the app's job reads on (ADR 0350).
 	InProgress Phase = "in_progress"
-	Complete   Phase = "complete"
-	Failed     Phase = "failed"
+	// Paused is a run stopped short of its end that resumes from its position.
+	Paused   Phase = "paused"
+	Complete Phase = "complete"
+	Failed   Phase = "failed"
 )
 
 type Progress struct {
 	Phase                     Phase
 	Created, Updated, Skipped int64
 	Processed                 int64
+	// Failures counts the run's reads that failed in a row since its last committed page.
+	Failures int `json:",omitempty"`
 }
 
 // State is the configuration and most recent committed position of a single stream.

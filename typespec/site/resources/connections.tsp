@@ -412,149 +412,78 @@ namespace SiteConnections {
     | SiteErrorResponse;
 }
 
-namespace SiteConnections {
-  /** Preview the fields in a page from the connected store. */
-  @action("customer-import/previews")
-  @post
-  @autoRoute
-  @requiresPermissions(#[
-    Permission.integrationsManage,
-    Permission.contactsImport
-  ])
-  op createCustomerImportPreview(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    @body body: CustomerImportPageInput,
-  ): CustomerImportPreview | SiteErrorResponse;
-
-  /** Read the saved import mode and the fields selected for manual import. */
-  @segment("customer-import")
-  @get
-  @autoRoute
-  @requiresPermissions(#[
-    Permission.integrationsManage,
-    Permission.contactsImport
-  ])
-  op getCustomerImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-  ): CustomerImportSettings | SiteErrorResponse;
-
-  /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
-  @segment("customer-import")
-  @put
-  @autoRoute
-  @requiresPermissions(#[
-    Permission.integrationsManage,
-    Permission.contactsImport
-  ])
-  op updateCustomerImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    @body body: SetCustomerImportInput,
-  ): CustomerImportSettings | SiteErrorResponse;
-
-  /** Import one page of customers using the saved configuration. */
-  @action("customer-import/run")
-  @post
-  @autoRoute
-  @requiresPermissions(#[
-    Permission.integrationsManage,
-    Permission.contactsImport
-  ])
-  op runCustomerImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    @body body: RunCustomerImportInput,
-  ): CustomerImportPage | SiteErrorResponse;
-
-  /** Read the saved configuration and progress of a historical Event stream. */
-  @segment("event-import")
-  @get
-  @autoRoute
-  @requiresPermissions(#[Permission.integrationsManage])
-  op getEventImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-  ): EventImportSettings | SiteErrorResponse;
-
-  /** Save the configuration of a historical Event stream. */
-  @segment("event-import")
-  @put
-  @autoRoute
-  @requiresPermissions(#[Permission.integrationsManage])
-  op updateEventImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    @body body: SetEventImportInput,
-  ): EventImportSettings | SiteErrorResponse;
-
-  /** Import one page of historical Events using the saved configuration. */
-  @action("event-import/run")
-  @post
-  @autoRoute
-  @requiresPermissions(#[Permission.integrationsManage])
-  op runEventImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    @body body: RunEventImportInput,
-  ): EventImportProgress | SiteErrorResponse;
+/** An Import stream of a Connection, named by the stable identifier its Data source declares. */
+@resource("import-streams")
+@segment("import-streams")
+model SiteConnectionImportStream {
+  /** Stable Import stream identifier declared by the Data source. */
+  @key("streamId")
+  id: string;
 }
 
-namespace SiteConnections {
-  /** Read the saved progress of this store's historical order import. */
-  @segment("order-import")
+@@parentResource(SiteConnectionImportStream, ConnectionResource);
+
+/** The import of one stream of a Connection: a background run of the app that reads it page by page (ADR 0350). */
+@tag("Site Connections")
+namespace SiteStreamImports {
+  /** Read the saved configuration of an import and the progress of its run, whoever started it. */
+  @segment("import")
   @get
   @autoRoute
+  @requiresPermissions(#[])
+  op get(...ResourceParameters<SiteConnectionImportStream>):
+    | StreamImport
+    | SiteErrorResponse;
+
+  /** Save what the import reads. Changed settings stop a run and forget its position. A stream of customers also takes Contact import permission. */
+  @segment("import")
+  @put
+  @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op getOrderImport(
-    ...ResourceParameters<ConnectionResource>,
+  op update(
+    ...ResourceParameters<SiteConnectionImportStream>,
+    @body body: SetStreamImportInput,
+  ): StreamImport | SiteErrorResponse;
 
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-  ): OrderImportProgress | SiteErrorResponse;
-
-  /** Import the next page of historical orders, resuming at the saved checkpoint. */
-  @action("order-import/run")
+  /** Start a run from the beginning with the saved configuration. Refused while one runs. A stream of customers also takes Contact import permission. */
+  @action("import/start")
   @post
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op runOrderImport(
-    ...ResourceParameters<ConnectionResource>,
+  op start(...ResourceParameters<SiteConnectionImportStream>):
+    | StreamImport
+    | SiteErrorResponse;
 
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
+  /** Stop reading until resumed; the position is kept. Pausing an import that does not run changes nothing. A stream of customers also takes Contact import permission. */
+  @action("import/pause")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op pause(...ResourceParameters<SiteConnectionImportStream>):
+    | StreamImport
+    | SiteErrorResponse;
 
-    @body body: RunOrderImportInput,
-  ): OrderImportProgress | SiteErrorResponse;
+  /** Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A stream of customers also takes Contact import permission. */
+  @action("import/resume")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op resume(...ResourceParameters<SiteConnectionImportStream>):
+    | StreamImport
+    | SiteErrorResponse;
+
+  /** Preview the fields in a page of a stream of customers. */
+  @action("import/previews")
+  @post
+  @autoRoute
+  @requiresPermissions(#[
+    Permission.integrationsManage,
+    Permission.contactsImport
+  ])
+  op createPreview(
+    ...ResourceParameters<SiteConnectionImportStream>,
+    @body body: CustomerImportPageInput,
+  ): CustomerImportPreview | SiteErrorResponse;
 }
 
 namespace SiteConnections {

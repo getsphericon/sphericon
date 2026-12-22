@@ -1,0 +1,179 @@
+import { expect, test } from 'vitest'
+
+import type {
+  SetStreamImportInput,
+  SiteImportStream,
+  StreamImport as StreamImportRead,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteStreamImportsCreatePreviewMockHandler,
+  getSiteStreamImportsGetMockHandler,
+  getSiteStreamImportsPauseMockHandler,
+  getSiteStreamImportsResumeMockHandler,
+  getSiteStreamImportsStartMockHandler,
+  getSiteStreamImportsUpdateMockHandler,
+} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { expectAccessible } from '../../../test/expectAccessible.ts'
+import { testId } from '../../../test/payloads.ts'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { worker } from '../../../test/worker.ts'
+import { StreamImport } from './StreamImport.tsx'
+
+const orders: SiteImportStream = {
+  id: 'orders',
+  displayName: 'Orders',
+  parametersSchema: '',
+  reader: 'orders',
+  syncModes: ['backfill'],
+}
+const customers: SiteImportStream = { ...orders, id: 'customers', reader: 'customers' }
+
+const saved: StreamImportRead = {
+  state: 'idle',
+  syncMode: 'backfill',
+  parameters: {},
+  mode: 'disabled',
+  fields: [],
+  progress: { created: 0, updated: 0, skipped: 0, processed: 0 },
+}
+
+function processed(state: StreamImportRead['state'], count: number): StreamImportRead {
+  return { ...saved, state, progress: { ...saved.progress, processed: count } }
+}
+
+async function open(stream = orders, props: { canManage?: boolean; unavailable?: boolean } = {}) {
+  const { screen } = await renderWithRouter(
+    <StreamImport
+      workspaceId="101"
+      connectionId={testId(45)}
+      stream={stream}
+      canManage={props.canManage ?? true}
+      unavailable={props.unavailable ?? false}
+    />,
+  )
+  return screen
+}
+
+test('starts an import that runs on by itself and shows its result', async () => {
+  let current = saved
+  worker.use(
+    getSiteStreamImportsGetMockHandler(() => current),
+    getSiteStreamImportsStartMockHandler(() => {
+      current = processed('running', 0)
+      return current
+    }),
+  )
+  const screen = await open()
+  await screen.getByRole('button', { name: 'Start import' }).click()
+  await expect.element(screen.getByText('Import running. You can leave this page.')).toBeVisible()
+
+  // The server reads on with no request from the page: the page only asks how far it is.
+  current = processed('complete', 16)
+  await expect.element(screen.getByText('Import complete'), { timeout: 5000 }).toBeVisible()
+  await expect.element(screen.getByText('16 orders processed')).toBeVisible()
+  await expectAccessible()
+})
+
+test('pauses and resumes a run somebody else started', async () => {
+  let current = processed('running', 12)
+  worker.use(
+    getSiteStreamImportsGetMockHandler(() => current),
+    getSiteStreamImportsPauseMockHandler(() => {
+      current = processed('paused', 12)
+      return current
+    }),
+    getSiteStreamImportsResumeMockHandler(() => {
+      current = processed('running', 12)
+      return current
+    }),
+  )
+  const screen = await open()
+  await expect.element(screen.getByText('12 orders processed')).toBeVisible()
+  await screen.getByRole('button', { name: 'Pause import' }).click()
+  await expect.element(screen.getByText('Import paused')).toBeVisible()
+  await screen.getByRole('button', { name: 'Resume import' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Pause import' })).toBeVisible()
+})
+
+test('offers to resume a failed run', async () => {
+  worker.use(getSiteStreamImportsGetMockHandler(processed('failed', 12)))
+  const screen = await open()
+  await expect.element(screen.getByText(/Import stopped after repeated failures/)).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeEnabled()
+})
+
+test('a Member who may not manage sees the progress and no control', async () => {
+  worker.use(getSiteStreamImportsGetMockHandler(processed('running', 12)))
+  const screen = await open(orders, { canManage: false })
+  await expect.element(screen.getByText('12 orders processed')).toBeVisible()
+  await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('saves a selection of customer fields before the import can start', async () => {
+  let current: StreamImportRead = { ...saved, syncMode: '' }
+  const inputs: SetStreamImportInput[] = []
+  worker.use(
+    getSiteStreamImportsGetMockHandler(() => current),
+    getSiteStreamImportsCreatePreviewMockHandler({
+      settings: {
+        mode: 'disabled',
+        fields: [],
+        syncMode: '',
+        parameters: {},
+        progress: {
+          started: false,
+          complete: false,
+          failed: false,
+          created: 0,
+          updated: 0,
+          skipped: 0,
+        },
+      },
+      fields: [{ key: 'directory.custom.loyalty', example: 'gold' }],
+      nextPageToken: '',
+    }),
+    getSiteStreamImportsUpdateMockHandler(async ({ request }) => {
+      const input: SetStreamImportInput = await request.json()
+      inputs.push(input)
+      current = { ...current, syncMode: input.syncMode, mode: 'manual', fields: input.fields ?? [] }
+      return current
+    }),
+    getSiteStreamImportsStartMockHandler(() => {
+      current = {
+        ...current,
+        state: 'complete',
+        progress: { created: 1, updated: 0, skipped: 0, processed: 0 },
+      }
+      return current
+    }),
+  )
+  const screen = await open(customers)
+  const start = screen.getByRole('button', { name: 'Start import' })
+  await expect.element(start).toBeDisabled()
+  await screen.getByRole('button', { name: 'Preview fields' }).click()
+  await expect.element(screen.getByText('gold', { exact: true })).toBeVisible()
+  await screen.getByRole('radio', { name: 'Include selected fields' }).click()
+  await screen.getByRole('checkbox', { name: 'directory.custom.loyalty' }).click()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Save import settings' }).click()
+  await expect
+    .poll(() => inputs)
+    .toEqual([
+      {
+        mode: 'manual',
+        fields: ['directory.custom.loyalty'],
+        syncMode: 'backfill',
+        parameters: {},
+      },
+    ])
+  await start.click()
+  await expect.element(screen.getByText('Created 1, updated 0, skipped 0.')).toBeVisible()
+})
+
+test('an account that cannot import still shows where the run stands', async () => {
+  worker.use(getSiteStreamImportsGetMockHandler(processed('paused', 12)))
+  const screen = await open(orders, { unavailable: true })
+  await expect.element(screen.getByText('This account cannot run this import now.')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeDisabled()
+})
