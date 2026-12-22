@@ -314,13 +314,9 @@ const Attempts = 10
 // InsertOpts gives the job its attempts.
 func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttempts: Attempts} }
 
-// inProgressWait is how long a job whose message another attempt holds waits before it looks again.
-const inProgressWait = 30 * time.Second
-
 // Deliver sends the email of a request, the Workspace's confirmation email as it stands now, to the
 // Contact's address. A Contact gone since the request, or a confirmation email no longer set up,
-// sends nothing. A Hold or a Deferral waits; any other failure is retried, and given up for good on
-// the last attempt, or at once when it is a refusal.
+// sends nothing. What the send comes to for the job is Outbound send's (SendQueued).
 func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
 	c, err := s.Contact().Get(ctx, args.ContactID)
 	if ent.IsNotFound(err) {
@@ -340,25 +336,8 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 		slog.InfoContext(ctx, "confirmation email: no longer set up, nothing sent", "workspace_id", ws.ID)
 		return jobrun.Outcome{}
 	}
-	req := outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
+	return m.out.SendQueued(ctx, s, outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
 		Request: args.Request, Contact: c, AskedBy: args.AskedBy, Email: workspaces.ConfirmationEmailOf(ws),
 		FormEngagementConsentAt: args.FormEngagementConsentAt, Form: args.Form,
-	})
-	res, err := m.out.Send(ctx, s, req)
-	switch {
-	case errors.Is(err, outboundmessages.ErrInProgress):
-		return jobrun.Outcome{Wait: inProgressWait}
-	case err != nil:
-		if attempt.Final(err) {
-			err = errors.Join(err, m.out.MarkFailed(ctx, s, req.Key, err))
-		}
-		return jobrun.Outcome{Err: err}
-	}
-	switch res.Outcome {
-	case outboundmessages.Held, outboundmessages.Deferral:
-		return jobrun.Outcome{Wait: res.Retry(0, m.now()).After}
-	case outboundmessages.Sent, outboundmessages.Unconfirmed, outboundmessages.Skipped, outboundmessages.Failed,
-		outboundmessages.Refused, outboundmessages.Withdrawn:
-	}
-	return jobrun.Outcome{}
+	}), attempt)
 }

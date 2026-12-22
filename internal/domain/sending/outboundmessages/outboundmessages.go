@@ -973,15 +973,15 @@ func (m *Module) PreflightWith(ctx context.Context, s *ent.Scoped, ws *ent.Works
 
 // MarkFailed gives up on a pending claim for good (a queue worker calls it when the
 // final retry is spent), recording cause. It is a no-op for a message that already
-// reached a final status or whose claim another attempt currently holds.
+// reached a final status. A live claim is another attempt that may still reach the provider, so
+// nothing is failed and the error is ErrInProgress: the caller waits out the lease and asks again.
 func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, cause error) error {
 	msg, err := m.find(ctx, s, key)
-	if err != nil || msg == nil {
+	if err != nil || msg == nil || msg.DeliveryState != deliverystate.Pending {
 		return err
 	}
 	// Never fail a message another attempt is working on: only a claim that was released
-	// (a definite provider failure) or whose lease has expired. The fence is the lease, and
-	// the move is a no-op when the message is final or the lease is live.
+	// (a definite provider failure) or whose lease has expired. The fence is the lease.
 	if msg.HandedOverAt != nil {
 		// Handed to the provider: whether it took the message is unknown, and failing it would make
 		// room under every cap for a message that may have gone out (ADR 0245).
@@ -990,7 +990,7 @@ func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, caus
 		err = m.failLapsed(ctx, s, msg, cause.Error())
 	}
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return nil
+		return ErrInProgress // the lease is live, or the claim moved under us: look again later
 	}
 	return err
 }
