@@ -6,6 +6,7 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -57,7 +58,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 	}
 	res, sendErr := m.send(ctx, e, to.Secret, in.DeliveryID, in.Body)
 	if err := m.recordDelivery(ctx, s, e, sendErr, func(ts *ent.Scoped) error {
-		return m.saveAttempt(ctx, ts, e.ID, in.DeliveryID, in.EventName, res)
+		return m.saveAttempt(ctx, ts, e.ID, in.DeliveryID, in.EventName, webhookattemptorigin.Schedule, res)
 	}); err != nil {
 		return jobrun.Outcome{}, err
 	}

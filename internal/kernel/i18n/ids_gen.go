@@ -614,6 +614,7 @@ var (
 	ErrorsVerifyLinkStale                                 = ID{key: "errors.verify_link_stale"}
 	ErrorsVerifyPasswordNeeded                            = ID{key: "errors.verify_password_needed"}
 	ErrorsVisitorIdRequired                               = ID{key: "errors.visitor_id_required"}
+	ErrorsWebhookAttemptNotFound                          = ID{key: "errors.webhook_attempt_not_found"}
 	ErrorsWebhookAuditNeedsLicense                        = ID{key: "errors.webhook_audit_needs_license"}
 	ErrorsWebhookEventTypeInvalid                         = ID{key: "errors.webhook_event_type_invalid"}
 	ErrorsWebhookNotFound                                 = ID{key: "errors.webhook_not_found"}

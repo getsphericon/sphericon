@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -1268,6 +1269,17 @@ type Converter interface {
 	SkippedEntryToResource(source *ent.AutomationSkippedEntry) externalapi.SkippedEntryResource
 	EnrollmentsToResources(source []*ent.AutomationRun) []externalapi.EnrollmentResource
 
+	// An attempt says whether it was delivered by its failure kind, which a delivered one has none of.
+	// goverter:map WebhookEndpointID WebhookID
+	// goverter:map HTTPStatus Status | optInt32
+	// goverter:map ErrorKind Kind | optWebhookAttemptKind
+	// goverter:map . Outcome | webhookAttemptOutcome
+	WebhookAttemptToResource(source *ent.WebhookAttempt) externalapi.WebhookAttemptResource
+	// goverter:enum:transform value
+	WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) externalapi.WebhookAttemptOrigin
+	// A page of a Webhook endpoint's attempts read by number (ADR 0342).
+	WebhookAttemptPage(source pagination.Page[*ent.WebhookAttempt]) *externalapi.WebhookAttemptPage
+
 	// The signing secret is deliberately never part of an /api response; the failure state
 	// is derived from the failure columns and a nil event filter renders as an empty list.
 	// goverter:map . Failure | webhookFailure
@@ -2190,6 +2202,19 @@ func webhookFailure(c Converter, e *ent.WebhookEndpoint) externalapi.OptWebhookF
 		Kind:                c.WebhookErrorKindToResource(*h.LastErrorKind),
 		Status:              optInt32(h.LastErrorStatus),
 	})
+}
+
+// webhookAttemptOutcome is delivered when the attempt has no failure kind.
+func webhookAttemptOutcome(a *ent.WebhookAttempt) externalapi.WebhookAttemptOutcome {
+	if a.ErrorKind != nil {
+		return externalapi.WebhookAttemptOutcomeFailed
+	}
+	return externalapi.WebhookAttemptOutcomeDelivered
+}
+
+// optWebhookAttemptKind is why the attempt failed; absent when it was delivered.
+func optWebhookAttemptKind(c Converter, v *webhookerror.Kind) externalapi.OptWebhookErrorKind {
+	return convert.OptVia[externalapi.OptWebhookErrorKind](v, c.WebhookErrorKindToResource)
 }
 
 // optWebhookDisabledReason is why the endpoint turned itself off; absent otherwise.

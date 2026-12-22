@@ -11,6 +11,7 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateWebhookInput;
 import com.sphericon.generated.models.WebhookResource;
+import com.sphericon.generated.webhooks.item.attempts.AttemptsRequestBuilder;
 import com.sphericon.generated.webhooks.item.regeneratesecret.RegenerateSecretRequestBuilder;
 import com.sphericon.generated.webhooks.item.testdeliveries.TestDeliveriesRequestBuilder;
 import java.util.Collection;
@@ -22,6 +23,14 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
+    /**
+     * The attempts property
+     * @return a {@link AttemptsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public AttemptsRequestBuilder attempts() {
+        return new AttemptsRequestBuilder(pathParameters, requestAdapter);
+    }
     /**
      * The regenerateSecret property
      * @return a {@link RegenerateSecretRequestBuilder}

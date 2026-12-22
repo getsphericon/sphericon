@@ -2065,6 +2065,24 @@ func (UnimplementedHandler) VisitorsDelete(ctx context.Context, params VisitorsD
 	return ht.ErrNotImplemented
 }
 
+// WebhookAttemptsGet implements WebhookAttempts_get operation.
+//
+// Read one attempt.
+//
+// GET /webhook-attempts/{webhookAttemptId}
+func (UnimplementedHandler) WebhookAttemptsGet(ctx context.Context, params WebhookAttemptsGetParams) (r *WebhookAttemptResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WebhookAttemptsList implements WebhookAttempts_list operation.
+//
+// List a Webhook endpoint's attempts, newest first, a page at a time, with the exact totals.
+//
+// GET /webhooks/{webhookId}/attempts
+func (UnimplementedHandler) WebhookAttemptsList(ctx context.Context, params WebhookAttemptsListParams) (r *WebhookAttemptPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WebhooksCreate implements Webhooks_create operation.
 //
 // Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.

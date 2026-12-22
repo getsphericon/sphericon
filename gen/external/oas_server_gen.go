@@ -1484,6 +1484,18 @@ type Handler interface {
 	//
 	// DELETE /visitors/{visitorId}
 	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error
+	// WebhookAttemptsGet implements WebhookAttempts_get operation.
+	//
+	// Read one attempt.
+	//
+	// GET /webhook-attempts/{webhookAttemptId}
+	WebhookAttemptsGet(ctx context.Context, params WebhookAttemptsGetParams) (*WebhookAttemptResource, error)
+	// WebhookAttemptsList implements WebhookAttempts_list operation.
+	//
+	// List a Webhook endpoint's attempts, newest first, a page at a time, with the exact totals.
+	//
+	// GET /webhooks/{webhookId}/attempts
+	WebhookAttemptsList(ctx context.Context, params WebhookAttemptsListParams) (*WebhookAttemptPage, error)
 	// WebhooksCreate implements Webhooks_create operation.
 	//
 	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.

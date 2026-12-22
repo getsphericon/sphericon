@@ -1379,6 +1379,24 @@ type VisitorsDeleteParams struct {
 	VisitorNamespace OptString `json:",omitempty,omitzero"`
 }
 
+// WebhookAttemptsGetParams is parameters of WebhookAttempts_get operation.
+type WebhookAttemptsGetParams struct {
+	// Unique identifier.
+	WebhookAttemptID EntityID
+}
+
+// WebhookAttemptsListParams is parameters of WebhookAttempts_list operation.
+type WebhookAttemptsListParams struct {
+	// The Webhook endpoint the attempts were made to.
+	WebhookID EntityID
+	// Only the attempts with this outcome.
+	Outcome OptWebhookAttemptOutcome `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
 // WebhooksCreateParams is parameters of Webhooks_create operation.
 type WebhooksCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

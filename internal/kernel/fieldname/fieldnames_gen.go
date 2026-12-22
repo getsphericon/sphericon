@@ -478,6 +478,7 @@ const (
 	WaitOutcomes                                  = "waitOutcomes"
 	WaitingOrderEvents                            = "waitingOrderEvents"
 	Warnings                                      = "warnings"
+	WebhookAttemptID                              = "webhookAttemptId"
 	WebhookID                                     = "webhookId"
 	WebsiteURL                                    = "websiteUrl"
 	Wednesday                                     = "wednesday"

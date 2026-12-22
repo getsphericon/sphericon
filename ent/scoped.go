@@ -162,6 +162,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
@@ -105516,6 +105517,14 @@ func (x *WebhookAttemptScopedCreate) SetNillableHTTPStatus(v *int) *WebhookAttem
 }
 
 const RoleOf_WebhookAttemptScopedCreate_SetNillableHTTPStatus = RoleStep
+
+// SetOrigin sets the "origin" field.
+func (x *WebhookAttemptScopedCreate) SetOrigin(v webhookattemptorigin.Origin) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetOrigin(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetOrigin = RoleStep
 
 // SetErrorKind sets the "error_kind" field.
 func (x *WebhookAttemptScopedCreate) SetErrorKind(v webhookerror.Kind) *WebhookAttemptScopedCreate {

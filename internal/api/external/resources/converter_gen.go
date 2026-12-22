@@ -91,6 +91,7 @@ import (
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	unsubscribevia "github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	webhookattemptorigin "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -5289,6 +5290,45 @@ func (c *ConverterImpl) WaitUntilWentOnToResource(source automationstep.WentOn) 
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiWaitUntilWentOn
+}
+func (c *ConverterImpl) WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) external.WebhookAttemptOrigin {
+	var externalapiWebhookAttemptOrigin external.WebhookAttemptOrigin
+	switch source {
+	case webhookattemptorigin.Redelivery:
+		externalapiWebhookAttemptOrigin = external.WebhookAttemptOriginRedelivery
+	case webhookattemptorigin.Schedule:
+		externalapiWebhookAttemptOrigin = external.WebhookAttemptOriginSchedule
+	case webhookattemptorigin.Test:
+		externalapiWebhookAttemptOrigin = external.WebhookAttemptOriginTest
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWebhookAttemptOrigin
+}
+func (c *ConverterImpl) WebhookAttemptPage(source pagination.Page[*ent.WebhookAttempt]) *external.WebhookAttemptPage {
+	var externalapiWebhookAttemptPage external.WebhookAttemptPage
+	externalapiWebhookAttemptPage.Items = make([]external.WebhookAttemptResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiWebhookAttemptPage.Items[i] = c.WebhookAttemptToResource(source.Items[i])
+	}
+	externalapiWebhookAttemptPage.TotalItems = count(source.TotalItems)
+	externalapiWebhookAttemptPage.TotalPages = count(source.TotalPages)
+	return &externalapiWebhookAttemptPage
+}
+func (c *ConverterImpl) WebhookAttemptToResource(source *ent.WebhookAttempt) external.WebhookAttemptResource {
+	var externalapiWebhookAttemptResource external.WebhookAttemptResource
+	if source != nil {
+		externalapiWebhookAttemptResource.ID = EntityID((*source).ID)
+		externalapiWebhookAttemptResource.WebhookID = EntityID((*source).WebhookEndpointID)
+		externalapiWebhookAttemptResource.DeliveryID = (*source).DeliveryID
+		externalapiWebhookAttemptResource.EventType = (*source).EventType
+		externalapiWebhookAttemptResource.Outcome = webhookAttemptOutcome(source)
+		externalapiWebhookAttemptResource.Status = optInt32((*source).HTTPStatus)
+		externalapiWebhookAttemptResource.Kind = optWebhookAttemptKind(c, (*source).ErrorKind)
+		externalapiWebhookAttemptResource.Origin = c.WebhookAttemptOriginToResource((*source).Origin)
+		externalapiWebhookAttemptResource.CreatedAt = timestamp((*source).CreatedAt)
+	}
+	return externalapiWebhookAttemptResource
 }
 func (c *ConverterImpl) WebhookCreated(source external.WebhookResource) external.WebhookResourceHeaders {
 	var externalapiWebhookResourceHeaders external.WebhookResourceHeaders

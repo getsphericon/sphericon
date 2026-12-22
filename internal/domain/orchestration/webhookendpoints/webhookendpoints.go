@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -57,6 +58,8 @@ var (
 	ErrUnguarded = errors.New("webhooks: a create or an update needs a Guard")
 	// ErrNotFound: no such endpoint in this Workspace.
 	ErrNotFound = validation.NotFound("webhooks: webhook not found", i18n.ErrorsWebhookNotFound)
+	// ErrAttemptNotFound: no such attempt in this Workspace, or one past its retention.
+	ErrAttemptNotFound = validation.NotFound("webhooks: webhook attempt not found", i18n.ErrorsWebhookAttemptNotFound)
 	// ErrRevisionChanged: the update was made on a revision the endpoint has moved past (ADR 0119):
 	// someone wrote it since the client read it, or the delivery worker turned it off. Nothing is
 	// written.
@@ -200,7 +203,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 		return TestResult{}, err
 	}
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		if err := m.saveAttempt(ctx, ts, id, deliveryID, eventType, res); err != nil {
+		if err := m.saveAttempt(ctx, ts, id, deliveryID, eventType, webhookattemptorigin.Test, res); err != nil {
 			return err
 		}
 		return m.recordTest(ctx, ts, pub, e, eventType, res)
@@ -208,9 +211,9 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 	return res, err
 }
 
-func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, id int64, deliveryID, eventType string, res TestResult) error {
+func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, id int64, deliveryID, eventType string, origin webhookattemptorigin.Origin, res TestResult) error {
 	create := s.WebhookAttempt().Create().SetWebhookEndpointID(id).SetDeliveryID(deliveryID).
-		SetEventType(eventType).SetCreatedAt(m.now())
+		SetEventType(eventType).SetOrigin(origin).SetCreatedAt(m.now())
 	if res.Status != 0 {
 		create.SetHTTPStatus(res.Status)
 	}

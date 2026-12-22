@@ -769,6 +769,14 @@ type VisitorsDeleteRes interface {
 	visitorsDeleteRes()
 }
 
+type WebhookAttemptsGetRes interface {
+	webhookAttemptsGetRes()
+}
+
+type WebhookAttemptsListRes interface {
+	webhookAttemptsListRes()
+}
+
 type WebhooksCreateRes interface {
 	webhooksCreateRes()
 }

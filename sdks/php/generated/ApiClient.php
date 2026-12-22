@@ -57,6 +57,7 @@ use Sphericon\Generated\TrackingDomains\TrackingDomainsRequestBuilder;
 use Sphericon\Generated\UnsubscribeLifts\UnsubscribeLiftsRequestBuilder;
 use Sphericon\Generated\Unsubscribes\UnsubscribesRequestBuilder;
 use Sphericon\Generated\Visitors\VisitorsRequestBuilder;
+use Sphericon\Generated\WebhookAttempts\WebhookAttemptsRequestBuilder;
 use Sphericon\Generated\Webhooks\WebhooksRequestBuilder;
 use Sphericon\Generated\Workspace\WorkspaceRequestBuilder;
 
@@ -364,6 +365,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function visitors(): VisitorsRequestBuilder {
         return new VisitorsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The webhookAttempts property
+    */
+    public function webhookAttempts(): WebhookAttemptsRequestBuilder {
+        return new WebhookAttemptsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

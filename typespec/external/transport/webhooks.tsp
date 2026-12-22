@@ -136,3 +136,16 @@ model WebhookTestResult {
   /** Why the delivery failed; absent when delivered */
   kind?: WebhookErrorKind;
 }
+
+/** Whether an attempt reached the receiver's 2xx answer. A response's enum is open (the `outcome` filter takes the two named). */
+enum WebhookAttemptOutcome {
+  delivered,
+  failed,
+}
+
+/** How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request). */
+enum WebhookAttemptOrigin {
+  schedule,
+  redelivery,
+  test,
+}

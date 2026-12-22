@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
+	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -139,4 +140,16 @@ func (r *TrackingRequest) redactTracking(value any) any {
 		return r.clean(v)
 	}
 	return value
+}
+
+// WebhookAttemptRetention is how long a Webhook attempt is kept and listed (ADR 0345).
+const WebhookAttemptRetention = 30 * 24 * time.Hour
+
+// PruneWebhookAttempts deletes the Webhook attempts past their retention, of every Workspace: a
+// diagnostic record, which states no fact.
+func PruneWebhookAttempts(ctx context.Context, unscoped *ent.Unscoped, now time.Time, batchSize int) (int64, error) {
+	batch := db.BatchBy(batchSize, webhookattempt.FieldCreatedAt, webhookattempt.CreatedAtLT(now.Add(-WebhookAttemptRetention)))
+	return pruneBatches(ctx, "webhook attempts", batchSize, func(ctx context.Context) (int, error) {
+		return unscoped.WebhookAttempt.Delete().Where(batch).Exec(ctx)
+	})
 }

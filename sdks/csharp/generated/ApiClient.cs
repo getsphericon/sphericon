@@ -50,6 +50,7 @@ using Sphericon.Generated.TrackingDomains;
 using Sphericon.Generated.UnsubscribeLifts;
 using Sphericon.Generated.Unsubscribes;
 using Sphericon.Generated.Visitors;
+using Sphericon.Generated.WebhookAttempts;
 using Sphericon.Generated.Webhooks;
 using Sphericon.Generated.Workspace;
 using System.Collections.Generic;
@@ -278,6 +279,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Visitors.VisitorsRequestBuilder Visitors
         {
             get => new global::Sphericon.Generated.Visitors.VisitorsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The webhookAttempts property</summary>
+        public global::Sphericon.Generated.WebhookAttempts.WebhookAttemptsRequestBuilder WebhookAttempts
+        {
+            get => new global::Sphericon.Generated.WebhookAttempts.WebhookAttemptsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The webhooks property</summary>
         public global::Sphericon.Generated.Webhooks.WebhooksRequestBuilder Webhooks

@@ -65,6 +65,85 @@ model WebhookResource {
 @example(#{ items: #[ExampleWebhook], totalItems: 1, totalPages: 1 })
 model WebhookPage is NumberedPage<WebhookResource>;
 
+const ExampleWebhookAttempt: WebhookAttemptResource = #{
+  id: "9101",
+  webhookId: "7201",
+  deliveryId: "evt_01hzxc1d2e3f4g5h6j7k8m9n0p",
+  eventType: "contact.created",
+  outcome: WebhookAttemptOutcome.failed,
+  status: 503,
+  kind: WebhookErrorKind.http_status,
+  origin: WebhookAttemptOrigin.schedule,
+  createdAt: "2026-03-14T09:30:00Z",
+};
+
+/** One request the app made to a Webhook endpoint, kept for 30 days (ADR 0345). */
+@example(ExampleWebhookAttempt)
+@resource("webhook-attempts")
+@segment("webhook-attempts")
+model WebhookAttemptResource {
+  /** Unique identifier */
+  @key("webhookAttemptId")
+  id: EntityId;
+
+  /** The Webhook endpoint the request was made to */
+  webhookId: EntityId;
+
+  /** The delivery's `webhook-id`, shared by every attempt at the same delivery */
+  deliveryId: string;
+
+  /** The type of the event the request carried */
+  eventType: string;
+
+  /** `delivered` when the receiver answered 2xx, `failed` otherwise */
+  outcome: WebhookAttemptOutcome;
+
+  /** The HTTP status the receiver answered, when it answered */
+  status?: int32;
+
+  /** Why the request failed; absent when it was delivered */
+  kind?: WebhookErrorKind;
+
+  /** How the attempt was made */
+  origin: WebhookAttemptOrigin;
+
+  /** When the request was made */
+  createdAt: Timestamp;
+}
+
+/** A page of a Webhook endpoint's attempts, newest first, with the exact totals of the list as filtered (ADR 0342) */
+@example(#{ items: #[ExampleWebhookAttempt], totalItems: 1, totalPages: 1 })
+model WebhookAttemptPage is NumberedPage<WebhookAttemptResource>;
+
+/** The attempts the app made to Webhook endpoints, kept 30 days (ADR 0345). Needs the webhooks:read scope. */
+@tag("Webhook attempts")
+interface WebhookAttempts {
+  /** List a Webhook endpoint's attempts, newest first, a page at a time, with the exact totals. */
+  @list
+  @get
+  // The list is nested under its endpoint, while an attempt is read at its own flat address.
+  @route("/webhooks/{webhookId}/attempts")
+  @requiresScopes(#[ApiTokenScope.webhooksRead])
+  list(
+    /** The Webhook endpoint the attempts were made to */
+    @path webhookId: EntityId,
+
+    /** Only the attempts with this outcome */
+    @query outcome?: WebhookAttemptOutcome,
+
+    ...NumberedQuery,
+  ): RateLimited<WebhookAttemptPage> | ApiProblem;
+
+  /** Read one attempt. */
+  @readsResource(WebhookAttemptResource)
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.webhooksRead])
+  get(...ResourceParameters<WebhookAttemptResource>):
+    | RateLimited<WebhookAttemptResource>
+    | ApiProblem;
+}
+
 @tag("Webhooks")
 interface Webhooks
   extends ExternalCrudConditional<

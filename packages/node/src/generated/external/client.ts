@@ -299,6 +299,9 @@ import type {
   UpsertContactsResult,
   VersionNumber,
   VisitorsDeleteParams,
+  WebhookAttemptPage,
+  WebhookAttemptResource,
+  WebhookAttemptsListParams,
   WebhookPage,
   WebhookResource,
   WebhookTestResult,
@@ -11691,6 +11694,61 @@ export const visitorsDelete = async (visitorId: string,
 
 
 
+export type webhookAttemptsGetResponse200 = {
+  data: WebhookAttemptResource
+  status: 200
+}
+
+export type webhookAttemptsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type webhookAttemptsGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type webhookAttemptsGetResponseSuccess = (webhookAttemptsGetResponse200) & {
+  headers: Headers;
+};
+export type webhookAttemptsGetResponseError = (webhookAttemptsGetResponse429 | webhookAttemptsGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type webhookAttemptsGetResponse = (webhookAttemptsGetResponseSuccess | webhookAttemptsGetResponseError)
+
+export const getWebhookAttemptsGetUrl = (webhookAttemptId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/webhook-attempts/${encodeURIComponent(String(webhookAttemptId))}`
+}
+
+/**
+ * Read one attempt.
+ */
+export const webhookAttemptsGet = async (webhookAttemptId: string, options?: RequestInit): Promise<webhookAttemptsGetResponse> => {
+
+  const res = await fetch(getWebhookAttemptsGetUrl(webhookAttemptId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: webhookAttemptsGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhookAttemptsGetResponse
+}
+
+
+
 export type webhooksListResponse200 = {
   data: WebhookPage
   status: 200
@@ -11982,6 +12040,70 @@ export const webhooksDelete = async (webhookId: string, options?: RequestInit): 
 
   const data: webhooksDeleteResponse['data'] = body ? JSON.parse(body) : undefined
   return { data, status: res.status, headers: res.headers } as webhooksDeleteResponse
+}
+
+
+
+export type webhookAttemptsListResponse200 = {
+  data: WebhookAttemptPage
+  status: 200
+}
+
+export type webhookAttemptsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type webhookAttemptsListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type webhookAttemptsListResponseSuccess = (webhookAttemptsListResponse200) & {
+  headers: Headers;
+};
+export type webhookAttemptsListResponseError = (webhookAttemptsListResponse429 | webhookAttemptsListResponseDefault) & {
+  headers: Headers;
+};
+
+export type webhookAttemptsListResponse = (webhookAttemptsListResponseSuccess | webhookAttemptsListResponseError)
+
+export const getWebhookAttemptsListUrl = (webhookId: EntityId,
+    params?: WebhookAttemptsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/attempts?${stringifiedParams}` : `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/attempts`
+}
+
+/**
+ * List a Webhook endpoint's attempts, newest first, a page at a time, with the exact totals.
+ */
+export const webhookAttemptsList = async (webhookId: EntityId,
+    params?: WebhookAttemptsListParams, options?: RequestInit): Promise<webhookAttemptsListResponse> => {
+
+  const res = await fetch(getWebhookAttemptsListUrl(webhookId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: webhookAttemptsListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhookAttemptsListResponse
 }
 
 

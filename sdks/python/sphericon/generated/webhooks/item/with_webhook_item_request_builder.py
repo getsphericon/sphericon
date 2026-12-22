@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.update_webhook_input import UpdateWebhookInput
     from ...models.webhook_resource import WebhookResource
+    from .attempts.attempts_request_builder import AttemptsRequestBuilder
     from .regenerate_secret.regenerate_secret_request_builder import RegenerateSecretRequestBuilder
     from .test_deliveries.test_deliveries_request_builder import TestDeliveriesRequestBuilder
 
@@ -145,6 +146,15 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return WithWebhookItemRequestBuilder(self.request_adapter, raw_url)
+    
+    @property
+    def attempts(self) -> AttemptsRequestBuilder:
+        """
+        The attempts property
+        """
+        from .attempts.attempts_request_builder import AttemptsRequestBuilder
+
+        return AttemptsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def regenerate_secret(self) -> RegenerateSecretRequestBuilder:

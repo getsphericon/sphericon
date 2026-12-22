@@ -50775,6 +50775,71 @@ func (o OptWaitUntilWentOn) Ptr() *WaitUntilWentOn {
 	return &v
 }
 
+// NewOptWebhookAttemptOutcome returns new OptWebhookAttemptOutcome with value set to v.
+func NewOptWebhookAttemptOutcome(v WebhookAttemptOutcome) OptWebhookAttemptOutcome {
+	return OptWebhookAttemptOutcome{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWebhookAttemptOutcome is optional WebhookAttemptOutcome.
+type OptWebhookAttemptOutcome struct {
+	Value WebhookAttemptOutcome
+	Set   bool
+}
+
+// IsSet returns true if OptWebhookAttemptOutcome was set.
+func (o OptWebhookAttemptOutcome) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWebhookAttemptOutcome) Reset() {
+	var v WebhookAttemptOutcome
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWebhookAttemptOutcome) SetTo(v WebhookAttemptOutcome) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWebhookAttemptOutcome) Get() (v WebhookAttemptOutcome, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWebhookAttemptOutcome) Or(d WebhookAttemptOutcome) WebhookAttemptOutcome {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWebhookAttemptOutcomeFromPtr returns new OptWebhookAttemptOutcome with value set to *v.
+//
+// A nil v is not set.
+func NewOptWebhookAttemptOutcomeFromPtr(v *WebhookAttemptOutcome) OptWebhookAttemptOutcome {
+	if v == nil {
+		return OptWebhookAttemptOutcome{}
+	}
+	return NewOptWebhookAttemptOutcome(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWebhookAttemptOutcome) Ptr() *WebhookAttemptOutcome {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptWebhookDisabledReason returns new OptWebhookDisabledReason with value set to v.
 func NewOptWebhookDisabledReason(v WebhookDisabledReason) OptWebhookDisabledReason {
 	return OptWebhookDisabledReason{
@@ -55369,6 +55434,8 @@ func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesCreateRes()             
 func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                        {}
 func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                       {}
 func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhookAttemptsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhookAttemptsListRes()                    {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()             {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                         {}
@@ -78328,6 +78395,378 @@ func (s *WaitUntilWentOn) UnmarshalText(data []byte) error {
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+// How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a
+// kept delivery sent again on request) or `test` (a sample event sent on request).
+// Ref: #/components/schemas/WebhookAttemptOrigin
+type WebhookAttemptOrigin string
+
+const (
+	WebhookAttemptOriginSchedule   WebhookAttemptOrigin = "schedule"
+	WebhookAttemptOriginRedelivery WebhookAttemptOrigin = "redelivery"
+	WebhookAttemptOriginTest       WebhookAttemptOrigin = "test"
+)
+
+// AllValues returns all WebhookAttemptOrigin values.
+func (WebhookAttemptOrigin) AllValues() []WebhookAttemptOrigin {
+	return []WebhookAttemptOrigin{
+		WebhookAttemptOriginSchedule,
+		WebhookAttemptOriginRedelivery,
+		WebhookAttemptOriginTest,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WebhookAttemptOrigin) MarshalText() ([]byte, error) {
+	switch s {
+	case WebhookAttemptOriginSchedule:
+		return []byte(s), nil
+	case WebhookAttemptOriginRedelivery:
+		return []byte(s), nil
+	case WebhookAttemptOriginTest:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WebhookAttemptOrigin) UnmarshalText(data []byte) error {
+	switch WebhookAttemptOrigin(data) {
+	case WebhookAttemptOriginSchedule:
+		*s = WebhookAttemptOriginSchedule
+		return nil
+	case WebhookAttemptOriginRedelivery:
+		*s = WebhookAttemptOriginRedelivery
+		return nil
+	case WebhookAttemptOriginTest:
+		*s = WebhookAttemptOriginTest
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether an attempt reached the receiver's 2xx answer. A response's enum is open (the `outcome`
+// filter takes the two named).
+// Ref: #/components/schemas/WebhookAttemptOutcome
+type WebhookAttemptOutcome string
+
+const (
+	WebhookAttemptOutcomeDelivered WebhookAttemptOutcome = "delivered"
+	WebhookAttemptOutcomeFailed    WebhookAttemptOutcome = "failed"
+)
+
+// AllValues returns all WebhookAttemptOutcome values.
+func (WebhookAttemptOutcome) AllValues() []WebhookAttemptOutcome {
+	return []WebhookAttemptOutcome{
+		WebhookAttemptOutcomeDelivered,
+		WebhookAttemptOutcomeFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WebhookAttemptOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case WebhookAttemptOutcomeDelivered:
+		return []byte(s), nil
+	case WebhookAttemptOutcomeFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WebhookAttemptOutcome) UnmarshalText(data []byte) error {
+	switch WebhookAttemptOutcome(data) {
+	case WebhookAttemptOutcomeDelivered:
+		*s = WebhookAttemptOutcomeDelivered
+		return nil
+	case WebhookAttemptOutcomeFailed:
+		*s = WebhookAttemptOutcomeFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A page of a Webhook endpoint's attempts, newest first, with the exact totals of the list as filtered
+// (ADR 0342).
+// Ref: #/components/schemas/WebhookAttemptPage
+type WebhookAttemptPage struct {
+	// The items of the page, in the order of the list.
+	Items []WebhookAttemptResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *WebhookAttemptPage) GetItems() []WebhookAttemptResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *WebhookAttemptPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *WebhookAttemptPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *WebhookAttemptPage) SetItems(val []WebhookAttemptResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *WebhookAttemptPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *WebhookAttemptPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// WebhookAttemptPageHeaders wraps WebhookAttemptPage with response headers.
+type WebhookAttemptPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           WebhookAttemptPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookAttemptPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookAttemptPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookAttemptPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *WebhookAttemptPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookAttemptPageHeaders) GetResponse() WebhookAttemptPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookAttemptPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookAttemptPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookAttemptPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *WebhookAttemptPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookAttemptPageHeaders) SetResponse(val WebhookAttemptPage) {
+	s.Response = val
+}
+
+func (*WebhookAttemptPageHeaders) webhookAttemptsListRes() {}
+
+// One request the app made to a Webhook endpoint, kept for 30 days (ADR 0345).
+// Ref: #/components/schemas/WebhookAttemptResource
+type WebhookAttemptResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The Webhook endpoint the request was made to.
+	WebhookID EntityID `json:"webhookId"`
+	// The delivery's `webhook-id`, shared by every attempt at the same delivery.
+	DeliveryID string `json:"deliveryId"`
+	// The type of the event the request carried.
+	EventType string `json:"eventType"`
+	// `delivered` when the receiver answered 2xx, `failed` otherwise.
+	Outcome WebhookAttemptOutcome `json:"outcome"`
+	// The HTTP status the receiver answered, when it answered.
+	Status OptInt32 `json:"status"`
+	// Why the request failed; absent when it was delivered.
+	Kind OptWebhookErrorKind `json:"kind"`
+	// How the attempt was made.
+	Origin WebhookAttemptOrigin `json:"origin"`
+	// When the request was made.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *WebhookAttemptResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetWebhookID returns the value of WebhookID.
+func (s *WebhookAttemptResource) GetWebhookID() EntityID {
+	return s.WebhookID
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *WebhookAttemptResource) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// GetEventType returns the value of EventType.
+func (s *WebhookAttemptResource) GetEventType() string {
+	return s.EventType
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *WebhookAttemptResource) GetOutcome() WebhookAttemptOutcome {
+	return s.Outcome
+}
+
+// GetStatus returns the value of Status.
+func (s *WebhookAttemptResource) GetStatus() OptInt32 {
+	return s.Status
+}
+
+// GetKind returns the value of Kind.
+func (s *WebhookAttemptResource) GetKind() OptWebhookErrorKind {
+	return s.Kind
+}
+
+// GetOrigin returns the value of Origin.
+func (s *WebhookAttemptResource) GetOrigin() WebhookAttemptOrigin {
+	return s.Origin
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *WebhookAttemptResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *WebhookAttemptResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWebhookID sets the value of WebhookID.
+func (s *WebhookAttemptResource) SetWebhookID(val EntityID) {
+	s.WebhookID = val
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *WebhookAttemptResource) SetDeliveryID(val string) {
+	s.DeliveryID = val
+}
+
+// SetEventType sets the value of EventType.
+func (s *WebhookAttemptResource) SetEventType(val string) {
+	s.EventType = val
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *WebhookAttemptResource) SetOutcome(val WebhookAttemptOutcome) {
+	s.Outcome = val
+}
+
+// SetStatus sets the value of Status.
+func (s *WebhookAttemptResource) SetStatus(val OptInt32) {
+	s.Status = val
+}
+
+// SetKind sets the value of Kind.
+func (s *WebhookAttemptResource) SetKind(val OptWebhookErrorKind) {
+	s.Kind = val
+}
+
+// SetOrigin sets the value of Origin.
+func (s *WebhookAttemptResource) SetOrigin(val WebhookAttemptOrigin) {
+	s.Origin = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *WebhookAttemptResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// WebhookAttemptResourceHeaders wraps WebhookAttemptResource with response headers.
+type WebhookAttemptResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           WebhookAttemptResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookAttemptResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookAttemptResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookAttemptResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *WebhookAttemptResourceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookAttemptResourceHeaders) GetResponse() WebhookAttemptResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookAttemptResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookAttemptResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookAttemptResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *WebhookAttemptResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookAttemptResourceHeaders) SetResponse(val WebhookAttemptResource) {
+	s.Response = val
+}
+
+func (*WebhookAttemptResourceHeaders) webhookAttemptsGetRes() {}
 
 // Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the receiver
 // answered 410 Gone) and `persistent_failure` (deliveries failed for longer than the window). Absent

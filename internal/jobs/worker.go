@@ -450,6 +450,8 @@ func corePeriodic(deps Deps) []periodic {
 		// Delete the store order deliveries settled more than 30 days ago (ADR 0324).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneStoreOrderEventsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
+		// Delete the Webhook attempts past their 30 days (ADR 0345).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookAttemptsArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).

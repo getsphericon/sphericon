@@ -6100,6 +6100,7 @@ var (
 		{Name: "delivery_id", Type: field.TypeString},
 		{Name: "event_type", Type: field.TypeString},
 		{Name: "http_status", Type: field.TypeInt, Nullable: true},
+		{Name: "origin", Type: field.TypeEnum, Enums: []string{"schedule", "redelivery", "test"}},
 		{Name: "error_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"timeout", "blocked_address", "http_status", "network"}},
 		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -6112,13 +6113,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "webhook_attempt_webhook_endpoints_attempts",
-				Columns:    []*schema.Column{WebhookAttemptColumns[7]},
+				Columns:    []*schema.Column{WebhookAttemptColumns[8]},
 				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "webhook_attempt_workspaces_webhook_attempts",
-				Columns:    []*schema.Column{WebhookAttemptColumns[8]},
+				Columns:    []*schema.Column{WebhookAttemptColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -6127,7 +6128,7 @@ var (
 			{
 				Name:    "webhookattempt_workspace_id_webhook_endpoint_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookAttemptColumns[8], WebhookAttemptColumns[7], WebhookAttemptColumns[0]},
+				Columns: []*schema.Column{WebhookAttemptColumns[9], WebhookAttemptColumns[8], WebhookAttemptColumns[0]},
 			},
 		},
 	}

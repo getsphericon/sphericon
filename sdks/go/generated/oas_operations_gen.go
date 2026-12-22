@@ -198,6 +198,8 @@ const (
 	UnsubscribesGetOperation                        OperationName = "UnsubscribesGet"
 	UnsubscribesListOperation                       OperationName = "UnsubscribesList"
 	VisitorsDeleteOperation                         OperationName = "VisitorsDelete"
+	WebhookAttemptsGetOperation                     OperationName = "WebhookAttemptsGet"
+	WebhookAttemptsListOperation                    OperationName = "WebhookAttemptsList"
 	WebhooksCreateOperation                         OperationName = "WebhooksCreate"
 	WebhooksCreateTestDeliveryOperation             OperationName = "WebhooksCreateTestDelivery"
 	WebhooksDeleteOperation                         OperationName = "WebhooksDelete"

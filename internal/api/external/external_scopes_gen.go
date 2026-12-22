@@ -203,6 +203,8 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.UnsubscribesGetOperation:                        {apitokens.ScopeContactsRead},
 	externalapi.UnsubscribesListOperation:                       {apitokens.ScopeContactsRead},
 	externalapi.VisitorsDeleteOperation:                         {apitokens.ScopeContactsErase},
+	externalapi.WebhookAttemptsGetOperation:                     {apitokens.ScopeWebhooksRead},
+	externalapi.WebhookAttemptsListOperation:                    {apitokens.ScopeWebhooksRead},
 	externalapi.WebhooksCreateOperation:                         {apitokens.ScopeWebhooksWrite},
 	externalapi.WebhooksCreateTestDeliveryOperation:             {apitokens.ScopeWebhooksTest},
 	externalapi.WebhooksDeleteOperation:                         {apitokens.ScopeWebhooksWrite},

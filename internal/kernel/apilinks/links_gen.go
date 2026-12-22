@@ -397,6 +397,16 @@ func UnsubscribesList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/unsubscribes").Link()
 }
 
+// WebhookAttemptsGet is the link of GET /api/webhook-attempts/{webhookAttemptId} (WebhookAttempts_get).
+func WebhookAttemptsGet(webhookAttemptId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/webhook-attempts/{webhookAttemptId}").Link(webhookAttemptId)
+}
+
+// WebhookAttemptsList is the link of GET /api/webhooks/{webhookId}/attempts (WebhookAttempts_list).
+func WebhookAttemptsList(webhookId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/webhooks/{webhookId}/attempts").Link(webhookId)
+}
+
 // WebhooksGet is the link of GET /api/webhooks/{webhookId} (Webhooks_get).
 func WebhooksGet(webhookId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/webhooks/{webhookId}").Link(webhookId)

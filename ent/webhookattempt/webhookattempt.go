@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
@@ -30,6 +31,8 @@ const (
 	FieldEventType = "event_type"
 	// FieldHTTPStatus holds the string denoting the http_status field in the database.
 	FieldHTTPStatus = "http_status"
+	// FieldOrigin holds the string denoting the origin field in the database.
+	FieldOrigin = "origin"
 	// FieldErrorKind holds the string denoting the error_kind field in the database.
 	FieldErrorKind = "error_kind"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -64,6 +67,7 @@ var Columns = []string{
 	FieldDeliveryID,
 	FieldEventType,
 	FieldHTTPStatus,
+	FieldOrigin,
 	FieldErrorKind,
 }
 
@@ -85,6 +89,16 @@ var (
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
 )
+
+// OriginValidator is a validator for the "origin" field enum values. It is called by the builders before save.
+func OriginValidator(o webhookattemptorigin.Origin) error {
+	switch o {
+	case "schedule", "redelivery", "test":
+		return nil
+	default:
+		return fmt.Errorf("webhookattempt: invalid enum value for origin field: %q", o)
+	}
+}
 
 // ErrorKindValidator is a validator for the "error_kind" field enum values. It is called by the builders before save.
 func ErrorKindValidator(ek webhookerror.Kind) error {
@@ -137,6 +151,11 @@ func ByEventType(opts ...sql.OrderTermOption) OrderOption {
 // ByHTTPStatus orders the results by the http_status field.
 func ByHTTPStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHTTPStatus, opts...).ToFunc()
+}
+
+// ByOrigin orders the results by the origin field.
+func ByOrigin(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOrigin, opts...).ToFunc()
 }
 
 // ByErrorKind orders the results by the error_kind field.

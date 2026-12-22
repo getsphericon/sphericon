@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
@@ -33,6 +34,8 @@ func (WebhookAttempt) Fields() []ent.Field {
 		field.String("delivery_id").Immutable(),
 		field.String("event_type").Immutable(),
 		field.Int("http_status").Optional().Nillable().Immutable(),
+		// How the attempt was made; set by whoever sends it, never defaulted.
+		field.Enum("origin").GoType(webhookattemptorigin.Origin("")).Immutable(),
 		field.Enum("error_kind").GoType(webhookerror.Kind("")).Optional().Nillable().Immutable(),
 	}
 }

@@ -83,7 +83,7 @@ var (
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"store_order_deliveries_get", "store_order_deliveries_list",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
-		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
+		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "webhook_attempts_get", "webhook_attempts_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
 		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
 	}
 	createTools = []string{
@@ -1104,10 +1104,11 @@ func TestMCPStoreOrderDeliveriesPageByNumber(t *testing.T) {
 func TestMCPSetupListToolsPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	for name, scope := range map[string]apitokens.Scope{
-		"connections_list":     apitokens.ScopeIntegrationsRead,
-		"integrations_list":    apitokens.ScopeIntegrationsRead,
-		"sending_domains_list": apitokens.ScopeSendingDomainsRead,
-		"webhooks_list":        apitokens.ScopeWebhooksRead,
+		"connections_list":      apitokens.ScopeIntegrationsRead,
+		"integrations_list":     apitokens.ScopeIntegrationsRead,
+		"sending_domains_list":  apitokens.ScopeSendingDomainsRead,
+		"webhooks_list":         apitokens.ScopeWebhooksRead,
+		"webhook_attempts_list": apitokens.ScopeWebhooksRead,
 	} {
 		t.Run(name, func(t *testing.T) {
 			s := env.MCPClient(t, env.ScopedBearer(t, scope))

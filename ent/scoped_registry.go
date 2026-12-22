@@ -7531,6 +7531,7 @@ func ScopedEntities() []*ScopedEntity {
 				if src.HTTPStatus != nil {
 					b.SetHTTPStatus(*src.HTTPStatus)
 				}
+				b.SetOrigin(src.Origin)
 				if src.ErrorKind != nil {
 					b.SetErrorKind(*src.ErrorKind)
 				}

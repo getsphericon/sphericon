@@ -16194,17 +16194,26 @@ export const Versions = {
 } as const;
 
 /**
- * Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the
- * receiver answered 410 Gone) and `persistent_failure` (deliveries failed for longer
- * than the window). Absent while the endpoint is enabled.
+ * How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request).
  */
-export type WebhookDisabledReason = typeof WebhookDisabledReason[keyof typeof WebhookDisabledReason];
+export type WebhookAttemptOrigin = typeof WebhookAttemptOrigin[keyof typeof WebhookAttemptOrigin];
 
 
-export const WebhookDisabledReason = {
-  owner: 'owner',
-  gone: 'gone',
-  persistent_failure: 'persistent_failure',
+export const WebhookAttemptOrigin = {
+  schedule: 'schedule',
+  redelivery: 'redelivery',
+  test: 'test',
+} as const;
+
+/**
+ * Whether an attempt reached the receiver's 2xx answer. A response's enum is open (the `outcome` filter takes the two named).
+ */
+export type WebhookAttemptOutcome = typeof WebhookAttemptOutcome[keyof typeof WebhookAttemptOutcome];
+
+
+export const WebhookAttemptOutcome = {
+  delivered: 'delivered',
+  failed: 'failed',
 } as const;
 
 /**
@@ -16221,6 +16230,56 @@ export const WebhookErrorKind = {
   blocked_address: 'blocked_address',
   http_status: 'http_status',
   network: 'network',
+} as const;
+
+/**
+ * One request the app made to a Webhook endpoint, kept for 30 days (ADR 0345).
+ */
+export interface WebhookAttemptResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The Webhook endpoint the request was made to */
+  webhookId: EntityId;
+  /** The delivery's `webhook-id`, shared by every attempt at the same delivery */
+  deliveryId: string;
+  /** The type of the event the request carried */
+  eventType: string;
+  /** `delivered` when the receiver answered 2xx, `failed` otherwise */
+  outcome: WebhookAttemptOutcome;
+  /** The HTTP status the receiver answered, when it answered */
+  status?: number;
+  /** Why the request failed; absent when it was delivered */
+  kind?: WebhookErrorKind;
+  /** How the attempt was made */
+  origin: WebhookAttemptOrigin;
+  /** When the request was made */
+  createdAt: Timestamp;
+}
+
+/**
+ * A page of a Webhook endpoint's attempts, newest first, with the exact totals of the list as filtered (ADR 0342)
+ */
+export interface WebhookAttemptPage {
+  /** The items of the page, in the order of the list */
+  items: WebhookAttemptResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
+ * Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the
+ * receiver answered 410 Gone) and `persistent_failure` (deliveries failed for longer
+ * than the window). Absent while the endpoint is enabled.
+ */
+export type WebhookDisabledReason = typeof WebhookDisabledReason[keyof typeof WebhookDisabledReason];
+
+
+export const WebhookDisabledReason = {
+  owner: 'owner',
+  gone: 'gone',
+  persistent_failure: 'persistent_failure',
 } as const;
 
 /**
@@ -17709,6 +17768,22 @@ export type WebhooksUpdateHeaders = {
    * resource has moved since
    */
   'If-Match': IfMatchParameter;
+};
+
+export type WebhookAttemptsListParams = {
+  /** Only the attempts with this outcome */
+  outcome?: WebhookAttemptOutcome;
+  /**
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
 };
 
 export type WebhooksRegenerateSecretHeaders = {

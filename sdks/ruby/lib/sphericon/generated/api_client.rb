@@ -49,6 +49,7 @@ require_relative "./tracking_domains/tracking_domains_request_builder"
 require_relative "./unsubscribe_lifts/unsubscribe_lifts_request_builder"
 require_relative "./unsubscribes/unsubscribes_request_builder"
 require_relative "./visitors/visitors_request_builder"
+require_relative "./webhook_attempts/webhook_attempts_request_builder"
 require_relative "./webhooks/webhooks_request_builder"
 require_relative "./workspace/workspace_request_builder"
 
@@ -269,6 +270,11 @@ module Sphericon
       # The visitors property
       def visitors
         Sphericon::Generated::Visitors::VisitorsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The webhookAttempts property
+      def webhook_attempts
+        Sphericon::Generated::WebhookAttempts::WebhookAttemptsRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The webhooks property
