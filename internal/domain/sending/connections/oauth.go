@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -144,7 +145,7 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 	var row *ent.Connection
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		var err error
-		row, err = m.reserveOAuthAccount(ctx, ts, attempt)
+		row, err = m.reserveOAuthAccount(ctx, ts, attempt, manifest)
 		if err != nil {
 			return err
 		}
@@ -206,7 +207,7 @@ func (m *Module) claimOAuthAttempt(ctx context.Context, s *ent.Scoped, callbackQ
 	return attempt, state, nil
 }
 
-func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt) (*ent.Connection, error) {
+func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, manifest *v1.ProviderManifest) (*ent.Connection, error) {
 	if attempt.ConnectionID != 0 {
 		if err := m.lockOAuthAccount(ctx, s, attempt.ConnectionID); err != nil {
 			return nil, err
@@ -225,7 +226,7 @@ func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 		if err != nil {
 			return nil, err
 		}
-		if narrow.Uint32(int64(row.SettingsVersion)) != attempt.Version && state.SettingsStoppedAt == nil {
+		if !providerexec.ReadsSettings(manifest, narrow.Uint32(int64(row.SettingsVersion))) && state.SettingsStoppedAt == nil {
 			return nil, errSettingsChanged
 		}
 		return row, nil
@@ -386,7 +387,7 @@ func (m *Module) refreshOAuth(ctx context.Context, s *ent.Scoped, row *ent.Conne
 	if err != nil {
 		return oauthAuthorization{}, err
 	}
-	if manifest.GetSettingsVersion() != narrow.Uint32(int64(row.SettingsVersion)) {
+	if !providerexec.ReadsSettings(manifest, narrow.Uint32(int64(row.SettingsVersion))) {
 		return oauthAuthorization{}, errSettingsChanged
 	}
 	response, err := m.catalog.OAuth(ctx, oauthRequest(row.ProviderID, narrow.Uint32(int64(row.SettingsVersion)), *row.ExternalAccount, app,

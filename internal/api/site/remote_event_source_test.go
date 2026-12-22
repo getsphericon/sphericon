@@ -188,6 +188,6 @@ type versionedEventFeed struct{ integrationstest.EventFeed }
 
 func (feed versionedEventFeed) Manifest() *v1.ProviderManifest {
 	manifest := feed.EventFeed.Manifest()
-	manifest.SettingsVersion = 2
+	manifest.SettingsVersion, manifest.SettingsVersionsRead = 2, []uint32{2}
 	return manifest
 }

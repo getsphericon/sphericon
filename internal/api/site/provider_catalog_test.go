@@ -74,7 +74,7 @@ func TestSiteCatalogOffersTheSameBundledProvidersInBothExecutionModes(t *testing
 func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
 		{
-			ProviderId: "fixture-sms", DisplayName: "Fixture SMS", SettingsVersion: 1,
+			ProviderId: "fixture-sms", DisplayName: "Fixture SMS", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 			DocumentationUrl:  "https://getsphericon.com/docs/guide/webhooks/",
 			SetupInstructions: "Use <strong>your own API key</strong>.",
 			AccountNoun:       "workspace", AccountNounPlural: "workspaces",
@@ -83,7 +83,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 			Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
 		},
 		{
-			ProviderId: "vonage", DisplayName: "Remote Vonage", SettingsVersion: 1,
+			ProviderId: "vonage", DisplayName: "Remote Vonage", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 			DocumentationUrl:     "javascript:alert(1)",
 			IconUrl:              "data:image/svg+xml,<svg></svg>",
 			LogoPng:              []byte("<svg></svg>"),
@@ -185,7 +185,7 @@ func (catalogDataProvider) CheckConnection(context.Context, *integrationv1.Check
 
 func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) {
 	multi := &integrationv1.ProviderManifest{
-		ProviderId: "fixture-data", DisplayName: "Fixture Data", SettingsVersion: 1,
+		ProviderId: "fixture-data", DisplayName: "Fixture Data", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		DocumentationUrl: "https://getsphericon.com/docs/integrations/fixture-data/", Description: "Ticket events",
 		DataSource: &integrationv1.DataSourceDefinition{
 			ReceiveEvents:      &integrationv1.EventReception{Mode: integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT},
@@ -196,7 +196,7 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 		SetupSections:     []*integrationv1.SetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}},
 	}
 	forwarded := &integrationv1.ProviderManifest{
-		ProviderId: "fixture-feed", DisplayName: "Fixture Feed", SettingsVersion: 1,
+		ProviderId: "fixture-feed", DisplayName: "Fixture Feed", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		DataSource: &integrationv1.DataSourceDefinition{ReceiveEvents: &integrationv1.EventReception{
 			Mode: integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_FORWARDED,
 		}},
@@ -206,7 +206,7 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 	incompatible.RequiredCapabilities = []integrationv1.Capability{100}
 	guide := &integrationv1.ProviderManifest{
 		ProviderId: "fixture-guide", DisplayName: "Fixture Guide",
-		SettingsVersion: 1, DataSource: &integrationv1.DataSourceDefinition{},
+		SettingsVersion: 1, SettingsVersionsRead: []uint32{1}, DataSource: &integrationv1.DataSourceDefinition{},
 		SetupSections: []*integrationv1.SetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}},
 	}
 	for _, mode := range []string{"embedded", "grpc"} {

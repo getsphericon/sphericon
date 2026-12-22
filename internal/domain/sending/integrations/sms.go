@@ -20,6 +20,8 @@ import (
 // CallbackVerification is what the adapter needs to verify a delivery callback of an SMS sender:
 // the account fields it reads, the sender settings and the headers it can read.
 type CallbackVerification struct {
+	// Version is the settings version of Credentials.
+	Version               uint32
 	Provider              providers.ID
 	Credentials, Settings map[string]string
 	Headers               []string
@@ -45,7 +47,7 @@ func (m *Ingest) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	if err != nil {
 		return CallbackVerification{}, err
 	}
-	return CallbackVerification{Provider: account.Provider, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.Account.CallbackHeaders}, nil
+	return CallbackVerification{Provider: account.Provider, Version: account.Version, Credentials: credentials, Settings: cfg.Values, Headers: account.Setup.Account.CallbackHeaders}, nil
 }
 
 // prepareSMSSender claims the exclusive resource an SMS sender names and sets its callbacks at the
