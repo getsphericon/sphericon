@@ -301,15 +301,6 @@ func (UnimplementedHandler) ConnectionsCreateCheck(ctx context.Context, params C
 	return r, ht.ErrNotImplemented
 }
 
-// ConnectionsCreateCustomerImportPreview implements Connections_createCustomerImportPreview operation.
-//
-// Preview the fields in a page from the connected store.
-//
-// POST /connections/{connectionId}/customer-import/previews
-func (UnimplementedHandler) ConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (r *CustomerImportPreview, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ConnectionsDelete implements Connections_delete operation.
 //
 // Remove an unused Connection and its authorization.
@@ -343,33 +334,6 @@ func (UnimplementedHandler) ConnectionsDependencies(ctx context.Context, params 
 //
 // GET /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsGetCustomerImport implements Connections_getCustomerImport operation.
-//
-// Read the saved import mode and the fields selected for manual import.
-//
-// GET /connections/{connectionId}/customer-import
-func (UnimplementedHandler) ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (r *CustomerImportSettings, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsGetEventImport implements Connections_getEventImport operation.
-//
-// Read the saved configuration and progress of a historical Event stream.
-//
-// GET /connections/{connectionId}/event-import
-func (UnimplementedHandler) ConnectionsGetEventImport(ctx context.Context, params ConnectionsGetEventImportParams) (r *EventImportSettings, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsGetOrderImport implements Connections_getOrderImport operation.
-//
-// Read the saved progress of this store's historical order import.
-//
-// GET /connections/{connectionId}/order-import
-func (UnimplementedHandler) ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -410,33 +374,6 @@ func (UnimplementedHandler) ConnectionsResume(ctx context.Context, params Connec
 	return r, ht.ErrNotImplemented
 }
 
-// ConnectionsRunCustomerImport implements Connections_runCustomerImport operation.
-//
-// Import one page of customers using the saved configuration.
-//
-// POST /connections/{connectionId}/customer-import/run
-func (UnimplementedHandler) ConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params ConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsRunEventImport implements Connections_runEventImport operation.
-//
-// Import one page of historical Events using the saved configuration.
-//
-// POST /connections/{connectionId}/event-import/run
-func (UnimplementedHandler) ConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params ConnectionsRunEventImportParams) (r *EventImportProgress, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsRunOrderImport implements Connections_runOrderImport operation.
-//
-// Import the next page of historical orders, resuming at the saved checkpoint.
-//
-// POST /connections/{connectionId}/order-import/run
-func (UnimplementedHandler) ConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params ConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ConnectionsSenderOptions implements Connections_senderOptions operation.
 //
 // Read the sender choices authorized for this Connection and the selected use settings.
@@ -453,25 +390,6 @@ func (UnimplementedHandler) ConnectionsSenderOptions(ctx context.Context, req *C
 //
 // PATCH /connections/{connectionId}
 func (UnimplementedHandler) ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsUpdateCustomerImport implements Connections_updateCustomerImport operation.
-//
-// Save the import mode and the fields selected for manual import. The answer reads back what was
-// saved.
-//
-// PATCH /connections/{connectionId}/customer-import
-func (UnimplementedHandler) ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (r *CustomerImportSettings, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsUpdateEventImport implements Connections_updateEventImport operation.
-//
-// Save the configuration of a historical Event stream.
-//
-// PATCH /connections/{connectionId}/event-import
-func (UnimplementedHandler) ConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params ConnectionsUpdateEventImportParams) (r *EventImportSettings, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1571,6 +1489,67 @@ func (UnimplementedHandler) StoreOrderDeliveriesList(ctx context.Context, params
 //
 // POST /store-order-deliveries/{storeOrderDeliveryId}/retry
 func (UnimplementedHandler) StoreOrderDeliveriesRetry(ctx context.Context, params StoreOrderDeliveriesRetryParams) (r *StoreOrderDeliveryResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StreamImportsCreatePreview implements StreamImports_createPreview operation.
+//
+// Preview the fields in a page of a stream of customers.
+//
+// POST /connections/{connectionId}/import-streams/{streamId}/import/previews
+func (UnimplementedHandler) StreamImportsCreatePreview(ctx context.Context, req *CustomerImportPageInput, params StreamImportsCreatePreviewParams) (r *CustomerImportPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StreamImportsGet implements StreamImports_get operation.
+//
+// Read the saved configuration of an import and the progress of its run, whoever started it. A stream
+// of customers also takes `contacts:import` and a stream of Events `events:write`; a stream the
+// Provider no longer offers takes both.
+//
+// GET /connections/{connectionId}/import-streams/{streamId}/import
+func (UnimplementedHandler) StreamImportsGet(ctx context.Context, params StreamImportsGetParams) (r *StreamImport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StreamImportsPause implements StreamImports_pause operation.
+//
+// Stop reading until resumed; the position is kept. Pausing an import that does not run changes
+// nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.
+//
+// POST /connections/{connectionId}/import-streams/{streamId}/import/pause
+func (UnimplementedHandler) StreamImportsPause(ctx context.Context, params StreamImportsPauseParams) (r *StreamImport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StreamImportsResume implements StreamImports_resume operation.
+//
+// Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A
+// stream of customers also takes `contacts:import` and a stream of Events `events:write`.
+//
+// POST /connections/{connectionId}/import-streams/{streamId}/import/resume
+func (UnimplementedHandler) StreamImportsResume(ctx context.Context, params StreamImportsResumeParams) (r *StreamImport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StreamImportsStart implements StreamImports_start operation.
+//
+// Start a run from the beginning with the saved configuration and answer at once; poll the import for
+// its progress. Refused with `409` while one runs. A stream of customers also takes `contacts:import`
+// and a stream of Events `events:write`.
+//
+// POST /connections/{connectionId}/import-streams/{streamId}/import/start
+func (UnimplementedHandler) StreamImportsStart(ctx context.Context, params StreamImportsStartParams) (r *StreamImport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StreamImportsUpdate implements StreamImports_update operation.
+//
+// Save what the import reads. Changed settings stop a run and forget its position. A stream of
+// customers also takes `contacts:import` and a stream of Events `events:write`.
+//
+// PATCH /connections/{connectionId}/import-streams/{streamId}/import
+func (UnimplementedHandler) StreamImportsUpdate(ctx context.Context, req *SetStreamImportInput, params StreamImportsUpdateParams) (r *StreamImport, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

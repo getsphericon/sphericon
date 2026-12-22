@@ -28983,104 +28983,6 @@ func NewSentByLeafEventFilterNodeSum(v SentByLeaf) EventFilterNodeSum {
 	return s
 }
 
-// Progress committed for a single historical Event stream.
-// Ref: #/components/schemas/EventImportProgress
-type EventImportProgress struct {
-	Started  bool  `json:"started"`
-	Complete bool  `json:"complete"`
-	Failed   bool  `json:"failed"`
-	Recorded int64 `json:"recorded"`
-	Skipped  int64 `json:"skipped"`
-}
-
-// GetStarted returns the value of Started.
-func (s *EventImportProgress) GetStarted() bool {
-	return s.Started
-}
-
-// GetComplete returns the value of Complete.
-func (s *EventImportProgress) GetComplete() bool {
-	return s.Complete
-}
-
-// GetFailed returns the value of Failed.
-func (s *EventImportProgress) GetFailed() bool {
-	return s.Failed
-}
-
-// GetRecorded returns the value of Recorded.
-func (s *EventImportProgress) GetRecorded() int64 {
-	return s.Recorded
-}
-
-// GetSkipped returns the value of Skipped.
-func (s *EventImportProgress) GetSkipped() int64 {
-	return s.Skipped
-}
-
-// SetStarted sets the value of Started.
-func (s *EventImportProgress) SetStarted(val bool) {
-	s.Started = val
-}
-
-// SetComplete sets the value of Complete.
-func (s *EventImportProgress) SetComplete(val bool) {
-	s.Complete = val
-}
-
-// SetFailed sets the value of Failed.
-func (s *EventImportProgress) SetFailed(val bool) {
-	s.Failed = val
-}
-
-// SetRecorded sets the value of Recorded.
-func (s *EventImportProgress) SetRecorded(val int64) {
-	s.Recorded = val
-}
-
-// SetSkipped sets the value of Skipped.
-func (s *EventImportProgress) SetSkipped(val int64) {
-	s.Skipped = val
-}
-
-// Saved configuration and progress of a historical Event stream.
-// Ref: #/components/schemas/EventImportSettings
-type EventImportSettings struct {
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-	Progress   EventImportProgress    `json:"progress"`
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *EventImportSettings) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *EventImportSettings) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// GetProgress returns the value of Progress.
-func (s *EventImportSettings) GetProgress() EventImportProgress {
-	return s.Progress
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *EventImportSettings) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *EventImportSettings) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// SetProgress sets the value of Progress.
-func (s *EventImportSettings) SetProgress(val EventImportProgress) {
-	s.Progress = val
-}
-
 // Event payload.
 // Ref: #/components/schemas/EventInput
 type EventInput struct {
@@ -41560,6 +41462,71 @@ func (o OptCustomFieldType) Ptr() *CustomFieldType {
 	return &v
 }
 
+// NewOptCustomerImportMode returns new OptCustomerImportMode with value set to v.
+func NewOptCustomerImportMode(v CustomerImportMode) OptCustomerImportMode {
+	return OptCustomerImportMode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCustomerImportMode is optional CustomerImportMode.
+type OptCustomerImportMode struct {
+	Value CustomerImportMode
+	Set   bool
+}
+
+// IsSet returns true if OptCustomerImportMode was set.
+func (o OptCustomerImportMode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCustomerImportMode) Reset() {
+	var v CustomerImportMode
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCustomerImportMode) SetTo(v CustomerImportMode) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCustomerImportMode) Get() (v CustomerImportMode, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCustomerImportMode) Or(d CustomerImportMode) CustomerImportMode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCustomerImportModeFromPtr returns new OptCustomerImportMode with value set to *v.
+//
+// A nil v is not set.
+func NewOptCustomerImportModeFromPtr(v *CustomerImportMode) OptCustomerImportMode {
+	if v == nil {
+		return OptCustomerImportMode{}
+	}
+	return NewOptCustomerImportMode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptCustomerImportMode) Ptr() *CustomerImportMode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptDeferralCause returns new OptDeferralCause with value set to v.
 func NewOptDeferralCause(v DeferralCause) OptDeferralCause {
 	return OptDeferralCause{
@@ -47380,78 +47347,6 @@ func (s *OrderCountTestMeasure) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// Saved progress for a Connection's historical order import.
-// Ref: #/components/schemas/OrderImportProgress
-type OrderImportProgress struct {
-	// The saved sync mode. Empty before a run is started.
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-	Started    bool                   `json:"started"`
-	Complete   bool                   `json:"complete"`
-	Failed     bool                   `json:"failed"`
-	Processed  int64                  `json:"processed"`
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *OrderImportProgress) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *OrderImportProgress) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// GetStarted returns the value of Started.
-func (s *OrderImportProgress) GetStarted() bool {
-	return s.Started
-}
-
-// GetComplete returns the value of Complete.
-func (s *OrderImportProgress) GetComplete() bool {
-	return s.Complete
-}
-
-// GetFailed returns the value of Failed.
-func (s *OrderImportProgress) GetFailed() bool {
-	return s.Failed
-}
-
-// GetProcessed returns the value of Processed.
-func (s *OrderImportProgress) GetProcessed() int64 {
-	return s.Processed
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *OrderImportProgress) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *OrderImportProgress) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// SetStarted sets the value of Started.
-func (s *OrderImportProgress) SetStarted(val bool) {
-	s.Started = val
-}
-
-// SetComplete sets the value of Complete.
-func (s *OrderImportProgress) SetComplete(val bool) {
-	s.Complete = val
-}
-
-// SetFailed sets the value of Failed.
-func (s *OrderImportProgress) SetFailed(val bool) {
-	s.Failed = val
-}
-
-// SetProcessed sets the value of Processed.
-func (s *OrderImportProgress) SetProcessed(val int64) {
-	s.Processed = val
 }
 
 // A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled ones,
@@ -56191,77 +56086,6 @@ func (s *RulesGetOKHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
 
-// Ref: #/components/schemas/RunCustomerImportInput
-type RunCustomerImportInput struct {
-	// Start another run when the preceding run completed.
-	Restart OptBool `json:"restart"`
-}
-
-// GetRestart returns the value of Restart.
-func (s *RunCustomerImportInput) GetRestart() OptBool {
-	return s.Restart
-}
-
-// SetRestart sets the value of Restart.
-func (s *RunCustomerImportInput) SetRestart(val OptBool) {
-	s.Restart = val
-}
-
-// Run one page from the saved position.
-// Ref: #/components/schemas/RunEventImportInput
-type RunEventImportInput struct {
-	// Start a new run if the previous run completed.
-	Restart OptBool `json:"restart"`
-}
-
-// GetRestart returns the value of Restart.
-func (s *RunEventImportInput) GetRestart() OptBool {
-	return s.Restart
-}
-
-// SetRestart sets the value of Restart.
-func (s *RunEventImportInput) SetRestart(val OptBool) {
-	s.Restart = val
-}
-
-// Ref: #/components/schemas/RunOrderImportInput
-type RunOrderImportInput struct {
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-	// Start another run when the preceding run completed.
-	Restart OptBool `json:"restart"`
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *RunOrderImportInput) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *RunOrderImportInput) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// GetRestart returns the value of Restart.
-func (s *RunOrderImportInput) GetRestart() OptBool {
-	return s.Restart
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *RunOrderImportInput) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *RunOrderImportInput) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// SetRestart sets the value of Restart.
-func (s *RunOrderImportInput) SetRestart(val OptBool) {
-	s.Restart = val
-}
-
 // SMS's content of a Broadcast as stored.
 // Ref: #/components/schemas/SmsBroadcastContent
 type SMSBroadcastContent struct {
@@ -59350,81 +59174,6 @@ func (s *SetBroadcastSegmentInput) SetSegmentID(val EntityID) {
 	s.SegmentID = val
 }
 
-// Ref: #/components/schemas/SetCustomerImportInput
-type SetCustomerImportInput struct {
-	Mode       CustomerImportMode     `json:"mode"`
-	Fields     []string               `json:"fields"`
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-}
-
-// GetMode returns the value of Mode.
-func (s *SetCustomerImportInput) GetMode() CustomerImportMode {
-	return s.Mode
-}
-
-// GetFields returns the value of Fields.
-func (s *SetCustomerImportInput) GetFields() []string {
-	return s.Fields
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *SetCustomerImportInput) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *SetCustomerImportInput) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// SetMode sets the value of Mode.
-func (s *SetCustomerImportInput) SetMode(val CustomerImportMode) {
-	s.Mode = val
-}
-
-// SetFields sets the value of Fields.
-func (s *SetCustomerImportInput) SetFields(val []string) {
-	s.Fields = val
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *SetCustomerImportInput) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *SetCustomerImportInput) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// A source-declared historical Event stream configuration.
-// Ref: #/components/schemas/SetEventImportInput
-type SetEventImportInput struct {
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *SetEventImportInput) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *SetEventImportInput) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *SetEventImportInput) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *SetEventImportInput) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
 // An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
 // Custom field and never writes a core attribute.
 // Ref: #/components/schemas/SetFieldAction
@@ -60735,6 +60484,56 @@ func NewSetFieldPropertySetFieldValueSum(v SetFieldProperty) SetFieldValueSum {
 	var s SetFieldValueSum
 	s.SetSetFieldProperty(v)
 	return s
+}
+
+// Ref: #/components/schemas/SetStreamImportInput
+type SetStreamImportInput struct {
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	// Required the first time for a stream of customers; left out, it keeps its value.
+	Mode OptCustomerImportMode `json:"mode"`
+	// The fields of the `manual` mode; left out, they keep their value.
+	Fields []string `json:"fields"`
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *SetStreamImportInput) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *SetStreamImportInput) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
+// GetMode returns the value of Mode.
+func (s *SetStreamImportInput) GetMode() OptCustomerImportMode {
+	return s.Mode
+}
+
+// GetFields returns the value of Fields.
+func (s *SetStreamImportInput) GetFields() []string {
+	return s.Fields
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *SetStreamImportInput) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *SetStreamImportInput) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
+}
+
+// SetMode sets the value of Mode.
+func (s *SetStreamImportInput) SetMode(val OptCustomerImportMode) {
+	s.Mode = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SetStreamImportInput) SetFields(val []string) {
+	s.Fields = val
 }
 
 // Set the Workspace's Tracking domain.
@@ -63346,6 +63145,196 @@ func (s *StoreOrderDeliveryResource) SetAcknowledgedAt(val OptTimestamp) {
 // SetAcknowledgedBy sets the value of AcknowledgedBy.
 func (s *StoreOrderDeliveryResource) SetAcknowledgedBy(val OptEntityID) {
 	s.AcknowledgedBy = val
+}
+
+// The saved configuration and the run of one Import stream.
+// Ref: #/components/schemas/StreamImport
+type StreamImport struct {
+	State StreamImportState `json:"state"`
+	// The saved sync mode. Empty before the configuration is saved.
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	// Which fields a stream of customers takes; `disabled` for other streams until they are saved.
+	Mode     CustomerImportMode   `json:"mode"`
+	Fields   []string             `json:"fields"`
+	Progress StreamImportProgress `json:"progress"`
+}
+
+// GetState returns the value of State.
+func (s *StreamImport) GetState() StreamImportState {
+	return s.State
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *StreamImport) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *StreamImport) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
+// GetMode returns the value of Mode.
+func (s *StreamImport) GetMode() CustomerImportMode {
+	return s.Mode
+}
+
+// GetFields returns the value of Fields.
+func (s *StreamImport) GetFields() []string {
+	return s.Fields
+}
+
+// GetProgress returns the value of Progress.
+func (s *StreamImport) GetProgress() StreamImportProgress {
+	return s.Progress
+}
+
+// SetState sets the value of State.
+func (s *StreamImport) SetState(val StreamImportState) {
+	s.State = val
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *StreamImport) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *StreamImport) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
+}
+
+// SetMode sets the value of Mode.
+func (s *StreamImport) SetMode(val CustomerImportMode) {
+	s.Mode = val
+}
+
+// SetFields sets the value of Fields.
+func (s *StreamImport) SetFields(val []string) {
+	s.Fields = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *StreamImport) SetProgress(val StreamImportProgress) {
+	s.Progress = val
+}
+
+// What the run has applied up to its last committed page.
+// Ref: #/components/schemas/StreamImportProgress
+type StreamImportProgress struct {
+	// Contacts created, or Events recorded.
+	Created int64 `json:"created"`
+	// Contacts updated.
+	Updated int64 `json:"updated"`
+	// Records left out.
+	Skipped int64 `json:"skipped"`
+	// Order operations processed.
+	Processed int64 `json:"processed"`
+}
+
+// GetCreated returns the value of Created.
+func (s *StreamImportProgress) GetCreated() int64 {
+	return s.Created
+}
+
+// GetUpdated returns the value of Updated.
+func (s *StreamImportProgress) GetUpdated() int64 {
+	return s.Updated
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *StreamImportProgress) GetSkipped() int64 {
+	return s.Skipped
+}
+
+// GetProcessed returns the value of Processed.
+func (s *StreamImportProgress) GetProcessed() int64 {
+	return s.Processed
+}
+
+// SetCreated sets the value of Created.
+func (s *StreamImportProgress) SetCreated(val int64) {
+	s.Created = val
+}
+
+// SetUpdated sets the value of Updated.
+func (s *StreamImportProgress) SetUpdated(val int64) {
+	s.Updated = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *StreamImportProgress) SetSkipped(val int64) {
+	s.Skipped = val
+}
+
+// SetProcessed sets the value of Processed.
+func (s *StreamImportProgress) SetProcessed(val int64) {
+	s.Processed = val
+}
+
+// Where a stream's import stands.
+// Ref: #/components/schemas/StreamImportState
+type StreamImportState string
+
+const (
+	StreamImportStateIdle     StreamImportState = "idle"
+	StreamImportStateRunning  StreamImportState = "running"
+	StreamImportStatePaused   StreamImportState = "paused"
+	StreamImportStateComplete StreamImportState = "complete"
+	StreamImportStateFailed   StreamImportState = "failed"
+)
+
+// AllValues returns all StreamImportState values.
+func (StreamImportState) AllValues() []StreamImportState {
+	return []StreamImportState{
+		StreamImportStateIdle,
+		StreamImportStateRunning,
+		StreamImportStatePaused,
+		StreamImportStateComplete,
+		StreamImportStateFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StreamImportState) MarshalText() ([]byte, error) {
+	switch s {
+	case StreamImportStateIdle:
+		return []byte(s), nil
+	case StreamImportStateRunning:
+		return []byte(s), nil
+	case StreamImportStatePaused:
+		return []byte(s), nil
+	case StreamImportStateComplete:
+		return []byte(s), nil
+	case StreamImportStateFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StreamImportState) UnmarshalText(data []byte) error {
+	switch StreamImportState(data) {
+	case StreamImportStateIdle:
+		*s = StreamImportStateIdle
+		return nil
+	case StreamImportStateRunning:
+		*s = StreamImportStateRunning
+		return nil
+	case StreamImportStatePaused:
+		*s = StreamImportStatePaused
+		return nil
+	case StreamImportStateComplete:
+		*s = StreamImportStateComplete
+		return nil
+	case StreamImportStateFailed:
+		*s = StreamImportStateFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A Channel a destination can be suppressed on.

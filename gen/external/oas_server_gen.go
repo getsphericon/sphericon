@@ -218,12 +218,6 @@ type Handler interface {
 	//
 	// POST /connections/{connectionId}/checks
 	ConnectionsCreateCheck(ctx context.Context, params ConnectionsCreateCheckParams) (*ConnectionCheck, error)
-	// ConnectionsCreateCustomerImportPreview implements Connections_createCustomerImportPreview operation.
-	//
-	// Preview the fields in a page from the connected store.
-	//
-	// POST /connections/{connectionId}/customer-import/previews
-	ConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params ConnectionsCreateCustomerImportPreviewParams) (*CustomerImportPreview, error)
 	// ConnectionsDelete implements Connections_delete operation.
 	//
 	// Remove an unused Connection and its authorization.
@@ -248,24 +242,6 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}
 	ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (*ConnectionResource, error)
-	// ConnectionsGetCustomerImport implements Connections_getCustomerImport operation.
-	//
-	// Read the saved import mode and the fields selected for manual import.
-	//
-	// GET /connections/{connectionId}/customer-import
-	ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
-	// ConnectionsGetEventImport implements Connections_getEventImport operation.
-	//
-	// Read the saved configuration and progress of a historical Event stream.
-	//
-	// GET /connections/{connectionId}/event-import
-	ConnectionsGetEventImport(ctx context.Context, params ConnectionsGetEventImportParams) (*EventImportSettings, error)
-	// ConnectionsGetOrderImport implements Connections_getOrderImport operation.
-	//
-	// Read the saved progress of this store's historical order import.
-	//
-	// GET /connections/{connectionId}/order-import
-	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error)
 	// ConnectionsList implements Connections_list operation.
 	//
 	// List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
@@ -291,24 +267,6 @@ type Handler interface {
 	//
 	// POST /connections/{connectionId}/resume
 	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (*ConnectionResource, error)
-	// ConnectionsRunCustomerImport implements Connections_runCustomerImport operation.
-	//
-	// Import one page of customers using the saved configuration.
-	//
-	// POST /connections/{connectionId}/customer-import/run
-	ConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
-	// ConnectionsRunEventImport implements Connections_runEventImport operation.
-	//
-	// Import one page of historical Events using the saved configuration.
-	//
-	// POST /connections/{connectionId}/event-import/run
-	ConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params ConnectionsRunEventImportParams) (*EventImportProgress, error)
-	// ConnectionsRunOrderImport implements Connections_runOrderImport operation.
-	//
-	// Import the next page of historical orders, resuming at the saved checkpoint.
-	//
-	// POST /connections/{connectionId}/order-import/run
-	ConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// ConnectionsSenderOptions implements Connections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -322,19 +280,6 @@ type Handler interface {
 	//
 	// PATCH /connections/{connectionId}
 	ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error)
-	// ConnectionsUpdateCustomerImport implements Connections_updateCustomerImport operation.
-	//
-	// Save the import mode and the fields selected for manual import. The answer reads back what was
-	// saved.
-	//
-	// PATCH /connections/{connectionId}/customer-import
-	ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
-	// ConnectionsUpdateEventImport implements Connections_updateEventImport operation.
-	//
-	// Save the configuration of a historical Event stream.
-	//
-	// PATCH /connections/{connectionId}/event-import
-	ConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params ConnectionsUpdateEventImportParams) (*EventImportSettings, error)
 	// ConnectionsUpdateTopicSubscription implements Connections_updateTopicSubscription operation.
 	//
 	// Reconcile a declared topic subscription with the Provider.
@@ -1134,6 +1079,49 @@ type Handler interface {
 	//
 	// POST /store-order-deliveries/{storeOrderDeliveryId}/retry
 	StoreOrderDeliveriesRetry(ctx context.Context, params StoreOrderDeliveriesRetryParams) (*StoreOrderDeliveryResource, error)
+	// StreamImportsCreatePreview implements StreamImports_createPreview operation.
+	//
+	// Preview the fields in a page of a stream of customers.
+	//
+	// POST /connections/{connectionId}/import-streams/{streamId}/import/previews
+	StreamImportsCreatePreview(ctx context.Context, req *CustomerImportPageInput, params StreamImportsCreatePreviewParams) (*CustomerImportPreview, error)
+	// StreamImportsGet implements StreamImports_get operation.
+	//
+	// Read the saved configuration of an import and the progress of its run, whoever started it. A stream
+	// of customers also takes `contacts:import` and a stream of Events `events:write`; a stream the
+	// Provider no longer offers takes both.
+	//
+	// GET /connections/{connectionId}/import-streams/{streamId}/import
+	StreamImportsGet(ctx context.Context, params StreamImportsGetParams) (*StreamImport, error)
+	// StreamImportsPause implements StreamImports_pause operation.
+	//
+	// Stop reading until resumed; the position is kept. Pausing an import that does not run changes
+	// nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.
+	//
+	// POST /connections/{connectionId}/import-streams/{streamId}/import/pause
+	StreamImportsPause(ctx context.Context, params StreamImportsPauseParams) (*StreamImport, error)
+	// StreamImportsResume implements StreamImports_resume operation.
+	//
+	// Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A
+	// stream of customers also takes `contacts:import` and a stream of Events `events:write`.
+	//
+	// POST /connections/{connectionId}/import-streams/{streamId}/import/resume
+	StreamImportsResume(ctx context.Context, params StreamImportsResumeParams) (*StreamImport, error)
+	// StreamImportsStart implements StreamImports_start operation.
+	//
+	// Start a run from the beginning with the saved configuration and answer at once; poll the import for
+	// its progress. Refused with `409` while one runs. A stream of customers also takes `contacts:import`
+	// and a stream of Events `events:write`.
+	//
+	// POST /connections/{connectionId}/import-streams/{streamId}/import/start
+	StreamImportsStart(ctx context.Context, params StreamImportsStartParams) (*StreamImport, error)
+	// StreamImportsUpdate implements StreamImports_update operation.
+	//
+	// Save what the import reads. Changed settings stop a run and forget its position. A stream of
+	// customers also takes `contacts:import` and a stream of Events `events:write`.
+	//
+	// PATCH /connections/{connectionId}/import-streams/{streamId}/import
+	StreamImportsUpdate(ctx context.Context, req *SetStreamImportInput, params StreamImportsUpdateParams) (*StreamImport, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an

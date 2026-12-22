@@ -24,10 +24,6 @@ func New(accounts *connections.Module, recording *eventrecording.Module) *UseCas
 	return &UseCase{connections: accounts, recording: recording}
 }
 
-func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, run connections.ImportRun) (importstream.Progress, error) {
-	return u.connections.RunImportPage(ctx, s, connections.ImportPageInput{Run: run, Reader: v1.ImportReader_IMPORT_READER_EVENTS, Prepare: u.Prepare(run.Target)})
-}
-
 // Prepare applies the pages of historical Events of the stream target (connections.PrepareImportEffects).
 func (u *UseCase) Prepare(target connections.ImportTarget) connections.PrepareImportEffects {
 	return func(_ context.Context, binding connections.AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {

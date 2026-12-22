@@ -7741,6 +7741,14 @@ export interface ConnectionDependencies {
   topicSubscriptions: boolean;
 }
 
+/**
+ * An Import stream of a Connection, named by the stable identifier its Data source declares.
+ */
+export interface ConnectionImportStream {
+  /** Stable Import stream identifier declared by the Data source. */
+  id: string;
+}
+
 export interface ConnectionOption {
   value: string;
   label: string;
@@ -11836,26 +11844,6 @@ export interface SystemEventSelection {
 export type EventActionSelection = SystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
 
 /**
- * Progress committed for a single historical Event stream.
- */
-export interface EventImportProgress {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  recorded: number;
-  skipped: number;
-}
-
-/**
- * Saved configuration and progress of a historical Event stream.
- */
-export interface EventImportSettings {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: EventImportProgress;
-}
-
-/**
  * Event payload
  */
 export interface EventInput {
@@ -13151,19 +13139,6 @@ export interface OperationalWebhookSelection {
   action: WebhookOperationalAction;
 }
 
-/**
- * Saved progress for a Connection's historical order import.
- */
-export interface OrderImportProgress {
-  /** The saved sync mode. Empty before a run is started. */
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  processed: number;
-}
-
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
 
 
@@ -13951,26 +13926,6 @@ export interface RulePage {
   totalPages: number;
 }
 
-export interface RunCustomerImportInput {
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
-}
-
-/**
- * Run one page from the saved position.
- */
-export interface RunEventImportInput {
-  /** Start a new run if the previous run completed. */
-  restart?: boolean;
-}
-
-export interface RunOrderImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
-}
-
 /**
  * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
@@ -14350,19 +14305,13 @@ export interface SetBroadcastSegmentInput {
   segmentId: EntityId;
 }
 
-export interface SetCustomerImportInput {
-  mode: CustomerImportMode;
-  fields: string[];
+export interface SetStreamImportInput {
   syncMode: string;
   parameters: ImportStreamParameters;
-}
-
-/**
- * A source-declared historical Event stream configuration.
- */
-export interface SetEventImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
+  /** Required the first time for a stream of customers; left out, it keeps its value. */
+  mode?: CustomerImportMode;
+  /** The fields of the `manual` mode; left out, they keep their value. */
+  fields?: string[];
 }
 
 /**
@@ -14910,6 +14859,48 @@ export interface StoreOrderDeliveryPage {
   totalItems: number;
   /** How many pages the list holds at this `pageSize`; 0 for an empty list */
   totalPages: number;
+}
+
+/**
+ * Where a stream's import stands.
+ */
+export type StreamImportState = typeof StreamImportState[keyof typeof StreamImportState];
+
+
+export const StreamImportState = {
+  idle: 'idle',
+  running: 'running',
+  paused: 'paused',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
+/**
+ * What the run has applied up to its last committed page.
+ */
+export interface StreamImportProgress {
+  /** Contacts created, or Events recorded. */
+  created: number;
+  /** Contacts updated. */
+  updated: number;
+  /** Records left out. */
+  skipped: number;
+  /** Order operations processed. */
+  processed: number;
+}
+
+/**
+ * The saved configuration and the run of one Import stream.
+ */
+export interface StreamImport {
+  state: StreamImportState;
+  /** The saved sync mode. Empty before the configuration is saved. */
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  /** Which fields a stream of customers takes; `disabled` for other streams until they are saved. */
+  mode: CustomerImportMode;
+  fields: string[];
+  progress: StreamImportProgress;
 }
 
 /**
@@ -16687,27 +16678,7 @@ export type ConnectionsCreateHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
-export type ConnectionsGetCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsUpdateCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsCreateCustomerImportPreviewParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsRunCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsRunCustomerImportHeaders = {
+export type StreamImportsPauseHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -16716,22 +16687,7 @@ export type ConnectionsRunCustomerImportHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
-export type ConnectionsGetEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsUpdateEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsRunEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsRunEventImportHeaders = {
+export type StreamImportsResumeHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -16740,17 +16696,7 @@ export type ConnectionsRunEventImportHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
-export type ConnectionsGetOrderImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsRunOrderImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type ConnectionsRunOrderImportHeaders = {
+export type StreamImportsStartHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1

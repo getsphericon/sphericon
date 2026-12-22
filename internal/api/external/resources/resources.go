@@ -521,18 +521,10 @@ type Converter interface {
 	// goverter:map Phase Complete | importComplete
 	// goverter:map Phase Failed | importFailed
 	CustomerImportPageToResource(source importstream.Progress) externalapi.CustomerImportPage
-	EventImportSettingsToResource(source connections.EventImportSettings) externalapi.EventImportSettings
-	// goverter:map Created Recorded
-	// goverter:map Phase Started | importStarted
-	// goverter:map Phase Complete | importComplete
-	// goverter:map Phase Failed | importFailed
-	EventImportProgressToResource(source importstream.Progress) externalapi.EventImportProgress
-	// goverter:map Progress.Phase Started | importStarted
-	// goverter:map Progress.Phase Complete | importComplete
-	// goverter:map Progress.Phase Failed | importFailed
-	// goverter:map Progress.Processed Processed
+	// goverter:map State State | streamImportState
 	// goverter:useEmptyOnNil:map
-	OrderImportProgressToResource(source connections.OrderImportProgress) externalapi.OrderImportProgress
+	// goverter:useEmptyOnNil:slice
+	StreamImportToResource(source connections.StreamImport) externalapi.StreamImport
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
@@ -2941,6 +2933,21 @@ func optCallbackSetup(c Converter, v messaging.CallbackSetup) externalapi.OptCal
 		return externalapi.OptCallbackSetup{}
 	}
 	return externalapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
+}
+
+func streamImportState(phase importstream.Phase) externalapi.StreamImportState {
+	switch phase {
+	case importstream.InProgress:
+		return externalapi.StreamImportStateRunning
+	case importstream.Paused:
+		return externalapi.StreamImportStatePaused
+	case importstream.Complete:
+		return externalapi.StreamImportStateComplete
+	case importstream.Failed:
+		return externalapi.StreamImportStateFailed
+	case importstream.Idle:
+	}
+	return externalapi.StreamImportStateIdle
 }
 
 func importStarted(phase importstream.Phase) bool  { return phase != importstream.Idle }

@@ -4,10 +4,8 @@ require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
 require_relative "./authorization/authorization_request_builder"
 require_relative "./checks/checks_request_builder"
-require_relative "./customer_import/customer_import_request_builder"
 require_relative "./dependencies/dependencies_request_builder"
-require_relative "./event_import/event_import_request_builder"
-require_relative "./order_import/order_import_request_builder"
+require_relative "./import_streams/import_streams_request_builder"
 require_relative "./pause/pause_request_builder"
 require_relative "./resume/resume_request_builder"
 require_relative "./sender_options/sender_options_request_builder"
@@ -30,24 +28,14 @@ module Sphericon
             Sphericon::Generated::Connections::Item::Checks::ChecksRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The customerImport property
-          def customer_import
-            Sphericon::Generated::Connections::Item::CustomerImport::CustomerImportRequestBuilder.new(@path_parameters, @request_adapter)
-          end
-
           # The dependencies property
           def dependencies
             Sphericon::Generated::Connections::Item::Dependencies::DependenciesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The eventImport property
-          def event_import
-            Sphericon::Generated::Connections::Item::EventImport::EventImportRequestBuilder.new(@path_parameters, @request_adapter)
-          end
-
-          # The orderImport property
-          def order_import
-            Sphericon::Generated::Connections::Item::OrderImport::OrderImportRequestBuilder.new(@path_parameters, @request_adapter)
+          # The importStreams property
+          def import_streams
+            Sphericon::Generated::Connections::Item::ImportStreams::ImportStreamsRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The pause property

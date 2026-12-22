@@ -78,10 +78,6 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, target connections
 	return preview, nil
 }
 
-func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, run connections.ImportRun) (importstream.Progress, error) {
-	return u.connections.RunImportPage(ctx, s, connections.ImportPageInput{Run: run, Reader: v1.ImportReader_IMPORT_READER_CUSTOMERS, Prepare: u.prepare})
-}
-
 // Prepare applies the pages of customers through Contact intake.
 func (u *UseCase) Prepare() connections.PrepareImportEffects { return u.prepare }
 

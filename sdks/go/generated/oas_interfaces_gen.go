@@ -101,10 +101,6 @@ type ConnectionsCreateCheckRes interface {
 	connectionsCreateCheckRes()
 }
 
-type ConnectionsCreateCustomerImportPreviewRes interface {
-	connectionsCreateCustomerImportPreviewRes()
-}
-
 type ConnectionsCreateRes interface {
 	connectionsCreateRes()
 }
@@ -119,18 +115,6 @@ type ConnectionsDeleteRes interface {
 
 type ConnectionsDependenciesRes interface {
 	connectionsDependenciesRes()
-}
-
-type ConnectionsGetCustomerImportRes interface {
-	connectionsGetCustomerImportRes()
-}
-
-type ConnectionsGetEventImportRes interface {
-	connectionsGetEventImportRes()
-}
-
-type ConnectionsGetOrderImportRes interface {
-	connectionsGetOrderImportRes()
 }
 
 type ConnectionsGetRes interface {
@@ -153,28 +137,8 @@ type ConnectionsResumeRes interface {
 	connectionsResumeRes()
 }
 
-type ConnectionsRunCustomerImportRes interface {
-	connectionsRunCustomerImportRes()
-}
-
-type ConnectionsRunEventImportRes interface {
-	connectionsRunEventImportRes()
-}
-
-type ConnectionsRunOrderImportRes interface {
-	connectionsRunOrderImportRes()
-}
-
 type ConnectionsSenderOptionsRes interface {
 	connectionsSenderOptionsRes()
-}
-
-type ConnectionsUpdateCustomerImportRes interface {
-	connectionsUpdateCustomerImportRes()
-}
-
-type ConnectionsUpdateEventImportRes interface {
-	connectionsUpdateEventImportRes()
 }
 
 type ConnectionsUpdateRes interface {
@@ -579,6 +543,30 @@ type StoreOrderDeliveriesListRes interface {
 
 type StoreOrderDeliveriesRetryRes interface {
 	storeOrderDeliveriesRetryRes()
+}
+
+type StreamImportsCreatePreviewRes interface {
+	streamImportsCreatePreviewRes()
+}
+
+type StreamImportsGetRes interface {
+	streamImportsGetRes()
+}
+
+type StreamImportsPauseRes interface {
+	streamImportsPauseRes()
+}
+
+type StreamImportsResumeRes interface {
+	streamImportsResumeRes()
+}
+
+type StreamImportsStartRes interface {
+	streamImportsStartRes()
+}
+
+type StreamImportsUpdateRes interface {
+	streamImportsUpdateRes()
 }
 
 type SuppressionsCreateRes interface {
