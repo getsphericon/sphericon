@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest'
 
+import {
+  ChannelProviderCatalogModal,
+  ProviderCatalogModal,
+} from '../../../components/sending-setup/ProviderCatalogModal.tsx'
 import type {
   ConnectionResource,
   SiteIntegrationResource,
@@ -10,13 +14,16 @@ import {
   getSiteConnectionsCatalogMockHandler,
   getSiteConnectionsListMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteInstanceGetReleaseMockHandler } from '../../../generated/site-orval/site-instance/site-instance.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
+import { Route as newChannelRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload, SHOPIFY_SETUP_PROVIDER } from '../../../test/payloads.ts'
-import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { linkTarget, routeMount, withSearch } from '../../../test/routeMount.ts'
+import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import {
   connection,
   genericSender,
@@ -47,13 +54,18 @@ function serve(
   )
 }
 
-async function renderList(workspace: SiteWorkspaceResource, search?: Record<string, string>) {
-  const mount = routeMount(Route, { workspaceId: workspace.id })
-  const { screen } = await renderWithRouter(
-    <SendingProvidersPage />,
-    search ? withSearch(mount, search) : mount,
-  )
-  return screen
+const LIST = `/workspaces/${manager.id}/settings/sending-providers`
+const NEW = `${LIST}/new`
+
+async function renderList(workspace: SiteWorkspaceResource, initialPath = LIST) {
+  return renderWithRouter(<SendingProvidersPage />, {
+    ...routeMount(Route, { workspaceId: workspace.id }),
+    initialPath,
+    destinations: [
+      { route: newRoute, ui: <ProviderCatalogModal /> },
+      { route: newChannelRoute, ui: <ChannelProviderCatalogModal /> },
+    ],
+  })
 }
 
 test('lists one row per Provider, a made-up one and a Built-in one', async () => {
@@ -77,7 +89,7 @@ test('lists one row per Provider, a made-up one and a Built-in one', async () =>
       genericSender(3, { providerId: 'fixture-inbox', address: '' }),
     ],
   })
-  const screen = await renderList(manager)
+  const { screen } = await renderList(manager)
 
   const row = screen.getByRole('row', { name: /Fixture Sender/ })
   await expect.element(row.getByText('Email and SMS')).toBeVisible()
@@ -108,7 +120,7 @@ test('a sender the server does not flag adds no attention, whatever else it says
       ),
     ],
   })
-  const screen = await renderList(manager)
+  const { screen } = await renderList(manager)
 
   const row = screen.getByRole('row', { name: /Fixture Sender/ })
   await expect.element(row.getByText('Email and SMS')).toBeVisible()
@@ -123,29 +135,69 @@ test('searches the providers by name', async () => {
       connection(11, 'fixture-bot', { name: 'News bot' }),
     ],
   })
-  const screen = await renderList(manager)
+  const { screen } = await renderList(manager)
 
   await screen.getByRole('textbox', { name: 'Search', exact: true }).fill('bot')
   await expect.element(screen.getByRole('row', { name: /Fixture Bot/ })).toBeVisible()
   await expect.element(screen.getByRole('row', { name: /Fixture Sender/ })).not.toBeInTheDocument()
 })
 
-test('an empty Workspace shows an empty state that adds a provider', async () => {
+test('Add, in the header and in the empty list, leads to the address of the catalog', async () => {
   serve(manager, { catalog: [madeUpProvider] })
-  const screen = await renderList(manager)
-
+  const { screen, router } = await renderList(manager)
   await expect.element(screen.getByText('No sending providers')).toBeVisible()
-  await screen.getByRole('button', { name: 'Add provider' }).last().click()
+
+  const links = screen.getByRole('link', { name: 'Add provider' })
+  await expect.element(links.first()).toHaveAttribute('href', NEW)
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  await links.last().click()
+
   await expect.element(screen.getByRole('dialog', { name: 'Add provider' })).toBeVisible()
-  await expectAccessible()
+  expect(router.state.location.pathname).toBe(NEW)
+})
+
+test('closing the catalog returns to the list as it was searched', async () => {
+  serve(manager, {
+    catalog: [madeUpProvider, madeUpBotProvider],
+    connections: [
+      connection(10, 'fixture-sender', { name: 'Main relay' }),
+      connection(11, 'fixture-bot', { name: 'News bot' }),
+    ],
+  })
+  const { screen, router } = await renderList(manager)
+  await screen.getByRole('textbox', { name: 'Search', exact: true }).fill('bot')
+  await screen.getByRole('link', { name: 'Add provider' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Add provider' })
+  await expect.element(dialog).toBeVisible()
+
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST)
+  await expect.element(screen.getByRole('row', { name: /Fixture Bot/ })).toBeVisible()
+  await expect.element(screen.getByRole('row', { name: /Fixture Sender/ })).not.toBeInTheDocument()
 })
 
 test('a Member who cannot manage integrations reads the list and adds nothing', async () => {
   serve(reader, { catalog: [madeUpProvider] })
-  const screen = await renderList(reader)
+  const { screen } = await renderList(reader)
 
   await expect.element(screen.getByText('No sending providers')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Add provider' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add provider' })).not.toBeInTheDocument()
+})
+
+test('tells a Member without the permission so at the address of the catalog', async () => {
+  serve(reader, { catalog: [madeUpProvider] })
+  const { screen } = await renderList(reader, NEW)
+
+  const dialog = screen.getByRole('dialog', { name: 'Add provider' })
+  await expect
+    .element(dialog.getByText('An Owner or Admin of this Workspace can give it', { exact: false }))
+    .toBeVisible()
+  await expect
+    .element(dialog.getByRole('link', { name: /^Fixture Sender/ }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('the catalog groups providers by Channel and marks the ones in use', async () => {
@@ -153,8 +205,7 @@ test('the catalog groups providers by Channel and marks the ones in use', async 
     catalog: [madeUpProvider, madeUpBotProvider, madeUpBuiltInProvider],
     connections: [connection(10, 'fixture-sender', { name: 'Main relay' })],
   })
-  const screen = await renderList(manager)
-  await screen.getByRole('button', { name: 'Add provider' }).click()
+  const { screen } = await renderList(manager, NEW)
 
   const dialog = screen.getByRole('dialog', { name: 'Add provider' })
   await expect.element(dialog.getByRole('heading', { name: 'Email' })).toBeVisible()
@@ -177,11 +228,21 @@ test('the catalog groups providers by Channel and marks the ones in use', async 
   await expectAccessible()
 })
 
-test('opened for one Channel, the catalog shows that Channel alone', async () => {
+test('the address of a Channel shows that Channel alone', async () => {
   serve(manager, { catalog: [madeUpProvider, madeUpBotProvider] })
-  const screen = await renderList(manager, { setup: 'telegram' })
+  const { screen } = await renderList(manager, `${NEW}/telegram`)
 
   const dialog = screen.getByRole('dialog', { name: 'Add provider' })
   await expect.element(dialog.getByRole('heading', { name: 'Messengers' })).toBeVisible()
   await expect.element(dialog.getByRole('heading', { name: 'Email' })).not.toBeInTheDocument()
+})
+
+test('an address naming no known Channel is a page not found', async () => {
+  serve(manager, { catalog: [madeUpProvider] })
+  worker.use(getSiteInstanceGetReleaseMockHandler({}))
+
+  const { screen } = await renderApp(`${NEW}/fax`)
+
+  await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })

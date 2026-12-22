@@ -81,6 +81,7 @@ export function SegmentsListPage() {
             <AddButtonLink
               label={t(($) => $.segments.addSegment)}
               to={segmentsCreateRoute.to}
+              resetScroll
               params={{ workspaceId }}
             />
           ),

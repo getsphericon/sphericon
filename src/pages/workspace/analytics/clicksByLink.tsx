@@ -12,7 +12,7 @@ import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelName
 import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
-import { Route as automationReportRoute } from '../../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { Route as automationReportRoute } from '../../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 

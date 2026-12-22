@@ -9,7 +9,7 @@ import {
 } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'

@@ -15,7 +15,7 @@ import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { TableRefresh } from '../../../components/TableRefresh.tsx'
 import { getSiteAnalyticsRecentActivitySuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
-import { Route as history } from '../../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
+import { Route as history } from '../../../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
 
 export function RecentActivityPage() {
   const { t } = useTranslation()

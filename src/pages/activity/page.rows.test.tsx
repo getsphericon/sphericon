@@ -11,7 +11,7 @@ import {
   getSiteEventsListMockHandler,
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
-import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { eventActions, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'

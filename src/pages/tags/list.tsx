@@ -16,7 +16,7 @@ import {
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { tagsListParams } from '../../utils/listParams.ts'

@@ -1,12 +1,12 @@
 import { Box, Button, EmptyState, Modal, Stack, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useIsMutating, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -21,12 +21,15 @@ import type {
 import {
   getSitePersonalTokensListSuspenseQueryOptions,
   getSitePersonalTokensGrantableScopesQueryOptions,
+  getSitePersonalTokensCreateMutationKey,
   useSitePersonalTokensCreate,
   useSitePersonalTokensDelete,
 } from '../../generated/site-orval/site-personal-tokens/site-personal-tokens.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePickerField } from './ScopePicker.tsx'
 
@@ -96,7 +99,18 @@ function PersonalTokensTable({
           ),
         },
       ]}
-      emptyState={<EmptyState title={t(($) => $.settings.personalTokens.empty)} />}
+      emptyState={
+        <EmptyState title={t(($) => $.settings.personalTokens.empty)}>
+          <EmptyState.Actions>
+            <EmptyAddLink
+              label={t(($) => $.settings.personalTokens.add)}
+              to={newRoute.to}
+              params={{ workspaceId }}
+              search
+            />
+          </EmptyState.Actions>
+        </EmptyState>
+      }
     />
   )
 }
@@ -191,6 +205,9 @@ function PersonalTokenCreate({
           </Button>
         </Modal.Footer>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }
@@ -203,12 +220,6 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
 
   const { t } = useTranslation()
   const workspaceId = workspace.id
-  const [newSecret, setNewSecret] = useState<string | null>(null)
-  const [createOpened, { open: openCreate, close }] = useDisclosure(false)
-  const closeCreate = () => {
-    close()
-    setNewSecret(null)
-  }
 
   const revokeMutation = useSitePersonalTokensDelete({
     mutation: {
@@ -230,7 +241,12 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
   return (
     <Box>
       <PageHeader order={4} title={t(($) => $.settings.personalTokens.title)}>
-        <AddButton label={t(($) => $.settings.personalTokens.add)} onClick={openCreate} />
+        <AddButtonLink
+          label={t(($) => $.settings.personalTokens.add)}
+          to={newRoute.to}
+          params={{ workspaceId }}
+          search
+        />
       </PageHeader>
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.personalTokens.whose)}
@@ -241,20 +257,33 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
       >
         <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
       </QueryBoundary>
-      <Modal
-        opened={createOpened}
-        onClose={closeCreate}
-        title={t(($) => $.settings.personalTokens.create)}
-      >
-        {newSecret ? (
-          <OneTimeSecret
-            title={t(($) => $.settings.personalTokens.secretNotice)}
-            value={newSecret}
-          />
-        ) : (
-          <PersonalTokenCreate workspaceId={workspaceId} onCreated={setNewSecret} />
-        )}
-      </Modal>
     </Box>
+  )
+}
+
+// NewPersonalTokenModal is the form of a new Personal token over the page, at an address of its own
+// (ADR 0348). Any member may mint one of their own, as its Add is offered to all, so it asks no
+// Permission. The secret is its own state, never the address or the history.
+export function NewPersonalTokenModal() {
+  const { t } = useTranslation()
+  const { workspaceId } = newRoute.useParams()
+  const [secret, setSecret] = useState<string | null>(null)
+  // The secret is shown once, so the dialog stays until the create is answered.
+  const pending = useIsMutating({ mutationKey: getSitePersonalTokensCreateMutationKey() }) > 0
+  return (
+    <RoutedDialog
+      list={listRoute.to}
+      title={t(($) => $.settings.personalTokens.create)}
+      pending={pending}
+      sent={secret !== null}
+    >
+      {() =>
+        secret ? (
+          <OneTimeSecret title={t(($) => $.settings.personalTokens.secretNotice)} value={secret} />
+        ) : (
+          <PersonalTokenCreate workspaceId={workspaceId} onCreated={setSecret} />
+        )
+      }
+    </RoutedDialog>
   )
 }

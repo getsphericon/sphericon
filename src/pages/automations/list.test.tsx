@@ -24,7 +24,7 @@ import {
   getSiteAutomationsArchiveUrl,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { answerOf, revisionChanged } from '../../test/answers.ts'

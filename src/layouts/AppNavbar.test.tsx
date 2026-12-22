@@ -6,7 +6,7 @@ import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/ana
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as telegramReportRoute } from '../routes/workspaces/$workspaceId/analytics/telegram.tsx'
-import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'

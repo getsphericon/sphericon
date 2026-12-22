@@ -18,7 +18,7 @@ import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.
 import { Route as aiAgentsRoute } from '../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as apiKeysRoute } from '../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as auditLogRoute } from '../routes/workspaces/$workspaceId/settings/audit-log.tsx'
-import { Route as dataSourcesRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as dataSourcesRoute } from '../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as domainsRoute } from '../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as generalRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { Route as privacyRoute } from '../routes/workspaces/$workspaceId/settings/privacy.tsx'

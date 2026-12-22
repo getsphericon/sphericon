@@ -12,7 +12,8 @@ import {
 } from '@mantine/core'
 import type { ComboboxData } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
@@ -48,10 +49,11 @@ import {
   useSiteContactImportsCreateReportLink,
   useSiteContactImportsCancel,
 } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteContactsListQueryKey } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteCustomFieldsListSuspenseQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
+import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
 import { countryOptions } from '../../utils/countries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -75,26 +77,22 @@ import type { FieldOption, MappingColumn, MappingDraft } from './importMapping.t
 export function ContactImportPage() {
   const { workspaceId, importId } = importPageRoute.useParams()
   const { t } = useTranslation()
+  // The import's job adds Contacts after the write that started it, so leaving the page marks the
+  // list of Contacts to be read again.
+  const queryClient = useQueryClient()
+  useEffect(
+    () => () => {
+      void queryClient.invalidateQueries({ queryKey: getSiteContactsListQueryKey(workspaceId) })
+    },
+    [queryClient, workspaceId],
+  )
   return (
     <Stack>
       <PageHeader title={t(($) => $.contactImports.title)} />
-      <ContactImportDetails workspaceId={workspaceId} importId={importId} />
+      <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.contactImports.loadError)}>
+        <ImportView workspaceId={workspaceId} importId={importId} />
+      </QueryBoundary>
     </Stack>
-  )
-}
-
-export function ContactImportDetails({
-  workspaceId,
-  importId,
-}: {
-  workspaceId: string
-  importId: string
-}) {
-  const { t } = useTranslation()
-  return (
-    <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.contactImports.loadError)}>
-      <ImportView workspaceId={workspaceId} importId={importId} />
-    </QueryBoundary>
   )
 }
 

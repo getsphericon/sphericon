@@ -14,8 +14,10 @@ import {
   getSiteTopicsCreateUrl,
   getSiteTopicsUnarchiveUrl,
 } from '../../generated/site-orval/site-topics/site-topics.ts'
-import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics/index.tsx'
+import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics.tsx'
+import { Route as newTopicRoute } from '../../routes/workspaces/$workspaceId/topics/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { idle } from '../../test/queryClients.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -23,10 +25,20 @@ import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { TopicsListPage } from './list.tsx'
+import { NewTopicModal } from './TopicModal.tsx'
 
 const WORKSPACE_ID = '101'
 const LIST_ROUTE = routeMount(topicsRoute, { workspaceId: WORKSPACE_ID })
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
+const LIST = `/workspaces/${WORKSPACE_ID}/topics`
+const NEW = `${LIST}/new`
+
+const renderTopics = async (initialPath = LIST) =>
+  renderWithRouter(<TopicsListPage />, {
+    ...LIST_ROUTE,
+    initialPath,
+    destinations: [{ route: newTopicRoute, ui: <NewTopicModal /> }],
+  })
 
 const PROMOTIONS = {
   id: testId(1),
@@ -48,7 +60,7 @@ const UPDATES = {
 test('lists the workspace topics', async () => {
   worker.use(getSiteTopicsListMockHandler(page([PROMOTIONS, UPDATES])))
 
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
 
   await expect.element(screen.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible()
   await expectAccessible()
@@ -59,7 +71,7 @@ test('lists the workspace topics', async () => {
 test('the empty state says what a topic is for and that none is needed to send', async () => {
   worker.use(getSiteTopicsListMockHandler(page([])))
 
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
 
   await expect.element(screen.getByText('No topics yet')).toBeInTheDocument()
   await expect.element(screen.getByText(/one opt-out stops them all/)).toBeInTheDocument()
@@ -77,9 +89,9 @@ test('creates a topic from its name and refreshes the list', async () => {
       return { id: PROMOTIONS.id }
     }),
   )
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
 
-  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  await screen.getByRole('link', { name: 'Add topic' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Name/).fill('Promotions')
   await expectAccessible()
@@ -95,9 +107,9 @@ test('an empty create response keeps the dialog open and reports the failure', a
     getSiteTopicsListMockHandler(page([])),
     http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), () => new HttpResponse(null, { status: 201 })),
   )
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
 
-  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  await screen.getByRole('link', { name: 'Add topic' }).first().click()
   const dialog = screen.getByRole('dialog')
   const name = dialog.getByLabelText(/^Name/)
   await name.fill('Promotions')
@@ -123,9 +135,9 @@ test('a duplicate name stays in the dialog and can be corrected', async () => {
       return { id: UPDATES.id }
     }),
   )
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
 
-  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  await screen.getByRole('link', { name: 'Add topic' }).first().click()
   const dialog = screen.getByRole('dialog')
   const name = dialog.getByLabelText(/^Name/)
   const save = dialog.getByRole('button', { name: 'Save' })
@@ -156,9 +168,9 @@ test('a refusal shows the general and unmatched messages alongside the field err
       ),
     ),
   )
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
 
-  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  await screen.getByRole('link', { name: 'Add topic' }).first().click()
   const dialog = screen.getByRole('dialog')
   const name = dialog.getByLabelText(/^Name/)
   await name.fill('Promotions')
@@ -177,12 +189,12 @@ test('a refusal shows the general and unmatched messages alongside the field err
   await expect.element(dialog.getByText(taken, { exact: true })).not.toBeInTheDocument()
 })
 
-test('confirming a dirty dialog close protects the typed name', async () => {
-  worker.use(getSiteTopicsListMockHandler(page([])))
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+test('closing a half-typed rename asks before it drops the typed name', async () => {
+  worker.use(getSiteTopicsListMockHandler(page([PROMOTIONS])))
+  const { screen } = await renderTopics()
 
-  await screen.getByRole('button', { name: 'Add topic' }).first().click()
-  const dialog = screen.getByRole('dialog', { name: 'New topic' })
+  await screen.getByRole('button', { name: 'Promotions' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Rename topic' })
   const name = dialog.getByLabelText(/^Name/)
   await name.fill('Draft topic')
 
@@ -193,6 +205,33 @@ test('confirming a dirty dialog close protects the typed name', async () => {
   await userEvent.keyboard('{Escape}')
   await screen.getByRole('button', { name: 'Leave' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
+})
+
+test('Add, in the header and in the empty list, leads to the address of a new topic', async () => {
+  worker.use(getSiteTopicsListMockHandler(page([])))
+  const { screen, router } = await renderTopics()
+  await expect.element(screen.getByText('No topics yet')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add topic' })
+  await expect.element(links.first()).toHaveAttribute('href', NEW)
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  await links.last().click()
+
+  await expect.element(screen.getByRole('dialog', { name: 'New topic' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(NEW)
+})
+
+test('closing a new topic drops the typed name and returns to the list as it was searched', async () => {
+  worker.use(getSiteTopicsListMockHandler(page([PROMOTIONS], 26)))
+  const { screen, router } = await renderTopics(`${NEW}?search=prom&page=2`)
+  const dialog = screen.getByRole('dialog', { name: 'New topic' })
+  await dialog.getByLabelText(/^Name/).fill('Half typed')
+
+  await userEvent.keyboard('{Escape}')
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST)
+  expect(router.state.location.search).toEqual({ search: 'prom', page: 2 })
 })
 
 test('a pending topic save ignores a second submit', async () => {
@@ -206,9 +245,9 @@ test('a pending topic save ignores a second submit', async () => {
       return { id: PROMOTIONS.id }
     }),
   )
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
 
-  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  await screen.getByRole('link', { name: 'Add topic' }).first().click()
   const dialog = screen.getByRole('dialog')
   const name = dialog.getByLabelText(/^Name/)
   const save = dialog.getByRole('button', { name: 'Save' })
@@ -266,7 +305,7 @@ test('archiving a topic calls archive and refreshes the list', async () => {
       listed = [UPDATES]
     }),
   )
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
   await expect.element(screen.getByText('Promotions')).toBeInTheDocument()
 
   await screen
@@ -326,7 +365,7 @@ test('a live sender prevents archive and the reason appears once', async () => {
       ),
     ),
   )
-  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const { screen } = await renderTopics()
   const row = screen.getByRole('row', { name: /Promotions/ })
 
   await row.getByRole('button', { name: 'More actions' }).click()
@@ -392,4 +431,20 @@ test.each([
   await expect.element(screen.getByText('Failed to restore topic', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Something went wrong. Please try again.')).toBeVisible()
   await expect.element(screen.getByText('Promotions')).toBeVisible()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(getSiteTopicsListMockHandler(page([])))
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), async () => {
+      await gate.hold()
+      return HttpResponse.json({ id: testId(1) }, { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderTopics(NEW)
+  await screen.getByRole('dialog').getByLabelText(/^Name/).fill('Promotions')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

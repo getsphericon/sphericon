@@ -1814,6 +1814,7 @@ export default interface Resources {
         "logout": "Sign out",
         "logoutErrorTitle": "Sign out failed"
       },
+      "missingPermission": "You do not have permission to add this. A Staff member who can grant permissions can give it to you.",
       "nav": {
         "home": "Home",
         "instance": "Instance",
@@ -2854,6 +2855,7 @@ export default interface Resources {
       "revenue": "Revenue",
       "stillAccruing": "Still accruing until {{date}}"
     },
+    "missingPermission": "You do not have permission to add this. An Owner or Admin of this Workspace can give it to you.",
     "nav": {
       "activity": "Activity",
       "analytics": "Analytics",
@@ -4261,6 +4263,7 @@ export default interface Resources {
       },
       "loadErrorTitle": "Failed to load workspace",
       "members": {
+        "accessMissing": "You do not have permission to manage how people join this Workspace. An Owner or Admin of this Workspace can give it to you.",
         "accessTitle": "Access",
         "add": "Invite member",
         "addressInvalid": "Address {{position}}: {{reason}}",
@@ -4765,7 +4768,6 @@ export default interface Resources {
       "store": {
         "accountCredentials": "This Connection uses credentials configured for the provider account.",
         "addConnection": "Add store connection",
-        "connect": "Connect a store",
         "connectionNotFound": "This connection is unavailable",
         "connectionPaused": "This connection is paused.",
         "connections": "Store connections",

@@ -1,15 +1,16 @@
-import { Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
+import { Badge, Button, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { useDisclosure } from '@mantine/hooks'
 import { IconLockOpen } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { Outlet } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButton } from '../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -28,7 +29,8 @@ import {
 } from '../../generated/site-orval/site-suppressions/site-suppressions.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
+import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions.tsx'
+import { Route as newSuppressionRoute } from '../../routes/workspaces/$workspaceId/suppressions/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { suppressionsListParams } from '../../utils/listParams.ts'
@@ -98,8 +100,6 @@ export function SuppressionsListPage() {
   const { workspaceId } = suppressionsRoute.useParams()
   const search = suppressionsRoute.useSearch()
   const navigate = suppressionsRoute.useNavigate()
-  const setPage = (next: number) => void navigate({ search: withPage(next) })
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canManage = can(workspace, 'suppressions:manage')
 
@@ -122,14 +122,19 @@ export function SuppressionsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        onPageChange={setPage}
+        onPageChange={(next) => void navigate({ search: withPage(next) })}
         options={getSiteSuppressionsListQueryOptions(workspaceId, suppressionsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.suppressions.loadError)}
         collection={t(($) => $.suppressions.title)}
         pageHeader={{
           add: canManage ? (
-            <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
+            <AddButtonLink
+              label={t(($) => $.suppressions.addSuppression)}
+              to={newSuppressionRoute.to}
+              params={{ workspaceId }}
+              search
+            />
           ) : null,
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchDestination)} />,
           toolbar: <DataGrid.ToggleFilter column="lifted" />,
@@ -137,9 +142,13 @@ export function SuppressionsListPage() {
         empty={{
           title: t(($) => $.suppressions.empty),
           action: canManage ? (
-            <Button variant="default" onClick={openCreate}>
-              {t(($) => $.suppressions.addSuppression)}
-            </Button>
+            <EmptyAddLink
+              label={t(($) => $.suppressions.addSuppression)}
+
+              to={newSuppressionRoute.to}
+              params={{ workspaceId }}
+              search
+            />
           ) : undefined,
         }}
         columnVisibility={{ lifted: false }}
@@ -211,16 +220,40 @@ export function SuppressionsListPage() {
           },
         ]}
       />
-      <Modal opened={createOpened} onClose={closeCreate} title={t(($) => $.suppressions.create)}>
+      <Outlet />
+    </Stack>
+  )
+}
+
+// NewSuppressionModal is the form of a new suppression over the list, at an address of its own
+// (ADR 0348).
+export function NewSuppressionModal() {
+  const { t } = useTranslation()
+  const { workspaceId } = suppressionsRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const navigate = suppressionsRoute.useNavigate()
+  return (
+    <RoutedDialog
+      list={suppressionsRoute.to}
+      title={t(($) => $.suppressions.create)}
+      allowed={can(workspace, 'suppressions:manage')}
+    >
+      {() => (
         <SuppressionCreate
           workspaceId={workspaceId}
-          onDone={() => {
-            closeCreate()
-            setPage(1) // newest is first (id desc), so jump to page 1 to show it
-          }}
+          // The newest is first (id desc), so the list opens at page 1 to show it. A navigation
+          // of its own: useCloseDialog keeps the search as it is.
+          onDone={() =>
+            void navigate({
+              to: suppressionsRoute.to,
+              search: withPage(1),
+              replace: true,
+              ignoreBlocker: true,
+            })
+          }
         />
-      </Modal>
-    </Stack>
+      )}
+    </RoutedDialog>
   )
 }
 
@@ -245,7 +278,6 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
   })
   const mutation = useSiteSuppressionsCreate({
     mutation: {
-      onSuccess: onDone,
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -256,7 +288,8 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SuppressionValues) {
-    await mutation.mutateAsync({ workspaceId, data: body })
+    // Not run once the dialog is gone (docs/architecture/frontend.md, "A routed dialog").
+    await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: onDone })
   }
   const channel = useSelector(form.store, (state) => state.values.channel)
   const destination = destinationField[channel]
@@ -297,6 +330,9 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
           {t(($) => $.suppressions.create)}
         </Button>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }
