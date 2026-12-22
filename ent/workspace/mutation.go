@@ -352,6 +352,9 @@ type Mutation struct {
 	connection_provider_states               map[int64]struct{}
 	removedconnection_provider_states        map[int64]struct{}
 	clearedconnection_provider_states        bool
+	connection_import_streams                map[int64]struct{}
+	removedconnection_import_streams         map[int64]struct{}
+	clearedconnection_import_streams         bool
 	sending_domain_envelopes                 map[int64]struct{}
 	removedsending_domain_envelopes          map[int64]struct{}
 	clearedsending_domain_envelopes          bool
@@ -6792,6 +6795,60 @@ func (m *Mutation) ResetConnectionProviderStates() {
 	m.removedconnection_provider_states = nil
 }
 
+// AddConnectionImportStreamIDs adds the "connection_import_streams" edge to the ConnectionImportStream entity by ids.
+func (m *Mutation) AddConnectionImportStreamIDs(ids ...int64) {
+	if m.connection_import_streams == nil {
+		m.connection_import_streams = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.connection_import_streams[ids[i]] = struct{}{}
+	}
+}
+
+// ClearConnectionImportStreams clears the "connection_import_streams" edge to the ConnectionImportStream entity.
+func (m *Mutation) ClearConnectionImportStreams() {
+	m.clearedconnection_import_streams = true
+}
+
+// ConnectionImportStreamsCleared reports if the "connection_import_streams" edge to the ConnectionImportStream entity was cleared.
+func (m *Mutation) ConnectionImportStreamsCleared() bool {
+	return m.clearedconnection_import_streams
+}
+
+// RemoveConnectionImportStreamIDs removes the "connection_import_streams" edge to the ConnectionImportStream entity by IDs.
+func (m *Mutation) RemoveConnectionImportStreamIDs(ids ...int64) {
+	if m.removedconnection_import_streams == nil {
+		m.removedconnection_import_streams = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.connection_import_streams, ids[i])
+		m.removedconnection_import_streams[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedConnectionImportStreams returns the removed IDs of the "connection_import_streams" edge to the ConnectionImportStream entity.
+func (m *Mutation) RemovedConnectionImportStreamsIDs() (ids []int64) {
+	for id := range m.removedconnection_import_streams {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ConnectionImportStreamsIDs returns the "connection_import_streams" edge IDs in the mutation.
+func (m *Mutation) ConnectionImportStreamsIDs() (ids []int64) {
+	for id := range m.connection_import_streams {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetConnectionImportStreams resets all changes to the "connection_import_streams" edge.
+func (m *Mutation) ResetConnectionImportStreams() {
+	m.connection_import_streams = nil
+	m.clearedconnection_import_streams = false
+	m.removedconnection_import_streams = nil
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by ids.
 func (m *Mutation) AddSendingDomainEnvelopeIDs(ids ...int64) {
 	if m.sending_domain_envelopes == nil {
@@ -8020,7 +8077,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 100)
+	edges := make([]string, 0, 101)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8305,6 +8362,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.connection_provider_states != nil {
 		edges = append(edges, EdgeConnectionProviderStates)
+	}
+	if m.connection_import_streams != nil {
+		edges = append(edges, EdgeConnectionImportStreams)
 	}
 	if m.sending_domain_envelopes != nil {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
@@ -8896,6 +8956,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeConnectionImportStreams:
+		ids := make([]ent.Value, 0, len(m.connection_import_streams))
+		for id := range m.connection_import_streams {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendingDomainEnvelopes:
 		ids := make([]ent.Value, 0, len(m.sending_domain_envelopes))
 		for id := range m.sending_domain_envelopes {
@@ -8928,7 +8994,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 100)
+	edges := make([]string, 0, 101)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9210,6 +9276,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedconnection_provider_states != nil {
 		edges = append(edges, EdgeConnectionProviderStates)
+	}
+	if m.removedconnection_import_streams != nil {
+		edges = append(edges, EdgeConnectionImportStreams)
 	}
 	if m.removedsending_domain_envelopes != nil {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
@@ -9791,6 +9860,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeConnectionImportStreams:
+		ids := make([]ent.Value, 0, len(m.removedconnection_import_streams))
+		for id := range m.removedconnection_import_streams {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeSendingDomainEnvelopes:
 		ids := make([]ent.Value, 0, len(m.removedsending_domain_envelopes))
 		for id := range m.removedsending_domain_envelopes {
@@ -9815,7 +9890,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 100)
+	edges := make([]string, 0, 101)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10101,6 +10176,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedconnection_provider_states {
 		edges = append(edges, EdgeConnectionProviderStates)
 	}
+	if m.clearedconnection_import_streams {
+		edges = append(edges, EdgeConnectionImportStreams)
+	}
 	if m.clearedsending_domain_envelopes {
 		edges = append(edges, EdgeSendingDomainEnvelopes)
 	}
@@ -10313,6 +10391,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedintegration_provider_states
 	case EdgeConnectionProviderStates:
 		return m.clearedconnection_provider_states
+	case EdgeConnectionImportStreams:
+		return m.clearedconnection_import_streams
 	case EdgeSendingDomainEnvelopes:
 		return m.clearedsending_domain_envelopes
 	case EdgeWebhookAttempts:
@@ -10632,6 +10712,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeConnectionProviderStates:
 		m.ResetConnectionProviderStates()
+		return nil
+	case EdgeConnectionImportStreams:
+		m.ResetConnectionImportStreams()
 		return nil
 	case EdgeSendingDomainEnvelopes:
 		m.ResetSendingDomainEnvelopes()

@@ -12,12 +12,12 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
 
 // ConnectionUpdate is the builder for updating Connection entities.
@@ -257,30 +257,6 @@ func (_u *ConnectionUpdate) SetNillableAuthorizationEncrypted(v *string) *Connec
 	return _u
 }
 
-// SetImportStreams sets the "import_streams" field.
-func (_u *ConnectionUpdate) SetImportStreams(v map[string]importstream.State) *ConnectionUpdate {
-	_u.mutation.SetImportStreams(v)
-	return _u
-}
-
-// ClearImportStreams clears the value of the "import_streams" field.
-func (_u *ConnectionUpdate) ClearImportStreams() *ConnectionUpdate {
-	_u.mutation.ClearImportStreams()
-	return _u
-}
-
-// SetOrderReconciliation sets the "order_reconciliation" field.
-func (_u *ConnectionUpdate) SetOrderReconciliation(v map[string]importstream.Reconciliation) *ConnectionUpdate {
-	_u.mutation.SetOrderReconciliation(v)
-	return _u
-}
-
-// ClearOrderReconciliation clears the value of the "order_reconciliation" field.
-func (_u *ConnectionUpdate) ClearOrderReconciliation() *ConnectionUpdate {
-	_u.mutation.ClearOrderReconciliation()
-	return _u
-}
-
 // AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
 func (_u *ConnectionUpdate) AddStoreOrderEventIDs(ids ...int64) *ConnectionUpdate {
 	_u.mutation.AddStoreOrderEventIDs(ids...)
@@ -328,6 +304,21 @@ func (_u *ConnectionUpdate) SetNillableLimiterID(id *int64) *ConnectionUpdate {
 // SetLimiter sets the "limiter" edge to the ConnectionLimiter entity.
 func (_u *ConnectionUpdate) SetLimiter(v *ConnectionLimiter) *ConnectionUpdate {
 	return _u.SetLimiterID(v.ID)
+}
+
+// AddImportStreamIDs adds the "import_streams" edge to the ConnectionImportStream entity by IDs.
+func (_u *ConnectionUpdate) AddImportStreamIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.AddImportStreamIDs(ids...)
+	return _u
+}
+
+// AddImportStreams adds the "import_streams" edges to the ConnectionImportStream entity.
+func (_u *ConnectionUpdate) AddImportStreams(v ...*ConnectionImportStream) *ConnectionUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddImportStreamIDs(ids...)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
@@ -400,6 +391,27 @@ func (_u *ConnectionUpdate) RemoveIntegrations(v ...*Integration) *ConnectionUpd
 func (_u *ConnectionUpdate) ClearLimiter() *ConnectionUpdate {
 	_u.mutation.ClearLimiter()
 	return _u
+}
+
+// ClearImportStreams clears all "import_streams" edges to the ConnectionImportStream entity.
+func (_u *ConnectionUpdate) ClearImportStreams() *ConnectionUpdate {
+	_u.mutation.ClearImportStreams()
+	return _u
+}
+
+// RemoveImportStreamIDs removes the "import_streams" edge to ConnectionImportStream entities by IDs.
+func (_u *ConnectionUpdate) RemoveImportStreamIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.RemoveImportStreamIDs(ids...)
+	return _u
+}
+
+// RemoveImportStreams removes "import_streams" edges to ConnectionImportStream entities.
+func (_u *ConnectionUpdate) RemoveImportStreams(v ...*ConnectionImportStream) *ConnectionUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveImportStreamIDs(ids...)
 }
 
 // ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
@@ -562,18 +574,6 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.AuthorizationEncrypted(); ok {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.ImportStreams(); ok {
-		_spec.SetField(connection.FieldImportStreams, field.TypeJSON, value)
-	}
-	if _u.mutation.ImportStreamsCleared() {
-		_spec.ClearField(connection.FieldImportStreams, field.TypeJSON)
-	}
-	if value, ok := _u.mutation.OrderReconciliation(); ok {
-		_spec.SetField(connection.FieldOrderReconciliation, field.TypeJSON, value)
-	}
-	if _u.mutation.OrderReconciliationCleared() {
-		_spec.ClearField(connection.FieldOrderReconciliation, field.TypeJSON)
-	}
 	if _u.mutation.StoreOrderEventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -686,6 +686,51 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ImportStreamsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.ImportStreamsTable,
+			Columns: []string{connection.ImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedImportStreamsIDs(); len(nodes) > 0 && !_u.mutation.ImportStreamsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.ImportStreamsTable,
+			Columns: []string{connection.ImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ImportStreamsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.ImportStreamsTable,
+			Columns: []string{connection.ImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -967,30 +1012,6 @@ func (_u *ConnectionUpdateOne) SetNillableAuthorizationEncrypted(v *string) *Con
 	return _u
 }
 
-// SetImportStreams sets the "import_streams" field.
-func (_u *ConnectionUpdateOne) SetImportStreams(v map[string]importstream.State) *ConnectionUpdateOne {
-	_u.mutation.SetImportStreams(v)
-	return _u
-}
-
-// ClearImportStreams clears the value of the "import_streams" field.
-func (_u *ConnectionUpdateOne) ClearImportStreams() *ConnectionUpdateOne {
-	_u.mutation.ClearImportStreams()
-	return _u
-}
-
-// SetOrderReconciliation sets the "order_reconciliation" field.
-func (_u *ConnectionUpdateOne) SetOrderReconciliation(v map[string]importstream.Reconciliation) *ConnectionUpdateOne {
-	_u.mutation.SetOrderReconciliation(v)
-	return _u
-}
-
-// ClearOrderReconciliation clears the value of the "order_reconciliation" field.
-func (_u *ConnectionUpdateOne) ClearOrderReconciliation() *ConnectionUpdateOne {
-	_u.mutation.ClearOrderReconciliation()
-	return _u
-}
-
 // AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
 func (_u *ConnectionUpdateOne) AddStoreOrderEventIDs(ids ...int64) *ConnectionUpdateOne {
 	_u.mutation.AddStoreOrderEventIDs(ids...)
@@ -1038,6 +1059,21 @@ func (_u *ConnectionUpdateOne) SetNillableLimiterID(id *int64) *ConnectionUpdate
 // SetLimiter sets the "limiter" edge to the ConnectionLimiter entity.
 func (_u *ConnectionUpdateOne) SetLimiter(v *ConnectionLimiter) *ConnectionUpdateOne {
 	return _u.SetLimiterID(v.ID)
+}
+
+// AddImportStreamIDs adds the "import_streams" edge to the ConnectionImportStream entity by IDs.
+func (_u *ConnectionUpdateOne) AddImportStreamIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.AddImportStreamIDs(ids...)
+	return _u
+}
+
+// AddImportStreams adds the "import_streams" edges to the ConnectionImportStream entity.
+func (_u *ConnectionUpdateOne) AddImportStreams(v ...*ConnectionImportStream) *ConnectionUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddImportStreamIDs(ids...)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
@@ -1110,6 +1146,27 @@ func (_u *ConnectionUpdateOne) RemoveIntegrations(v ...*Integration) *Connection
 func (_u *ConnectionUpdateOne) ClearLimiter() *ConnectionUpdateOne {
 	_u.mutation.ClearLimiter()
 	return _u
+}
+
+// ClearImportStreams clears all "import_streams" edges to the ConnectionImportStream entity.
+func (_u *ConnectionUpdateOne) ClearImportStreams() *ConnectionUpdateOne {
+	_u.mutation.ClearImportStreams()
+	return _u
+}
+
+// RemoveImportStreamIDs removes the "import_streams" edge to ConnectionImportStream entities by IDs.
+func (_u *ConnectionUpdateOne) RemoveImportStreamIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.RemoveImportStreamIDs(ids...)
+	return _u
+}
+
+// RemoveImportStreams removes "import_streams" edges to ConnectionImportStream entities.
+func (_u *ConnectionUpdateOne) RemoveImportStreams(v ...*ConnectionImportStream) *ConnectionUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveImportStreamIDs(ids...)
 }
 
 // ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
@@ -1302,18 +1359,6 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	if value, ok := _u.mutation.AuthorizationEncrypted(); ok {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.ImportStreams(); ok {
-		_spec.SetField(connection.FieldImportStreams, field.TypeJSON, value)
-	}
-	if _u.mutation.ImportStreamsCleared() {
-		_spec.ClearField(connection.FieldImportStreams, field.TypeJSON)
-	}
-	if value, ok := _u.mutation.OrderReconciliation(); ok {
-		_spec.SetField(connection.FieldOrderReconciliation, field.TypeJSON, value)
-	}
-	if _u.mutation.OrderReconciliationCleared() {
-		_spec.ClearField(connection.FieldOrderReconciliation, field.TypeJSON)
-	}
 	if _u.mutation.StoreOrderEventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -1426,6 +1471,51 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ImportStreamsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.ImportStreamsTable,
+			Columns: []string{connection.ImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedImportStreamsIDs(); len(nodes) > 0 && !_u.mutation.ImportStreamsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.ImportStreamsTable,
+			Columns: []string{connection.ImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ImportStreamsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.ImportStreamsTable,
+			Columns: []string{connection.ImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

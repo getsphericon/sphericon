@@ -1141,26 +1141,6 @@ func AuthorizationEncryptedContainsFold(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldContainsFold(FieldAuthorizationEncrypted, v))
 }
 
-// ImportStreamsIsNil applies the IsNil predicate on the "import_streams" field.
-func ImportStreamsIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldImportStreams))
-}
-
-// ImportStreamsNotNil applies the NotNil predicate on the "import_streams" field.
-func ImportStreamsNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldImportStreams))
-}
-
-// OrderReconciliationIsNil applies the IsNil predicate on the "order_reconciliation" field.
-func OrderReconciliationIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldOrderReconciliation))
-}
-
-// OrderReconciliationNotNil applies the NotNil predicate on the "order_reconciliation" field.
-func OrderReconciliationNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldOrderReconciliation))
-}
-
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.Connection {
 	return predicate.Connection(func(s *sql.Selector) {
@@ -1245,6 +1225,29 @@ func HasLimiter() predicate.Connection {
 func HasLimiterWith(preds ...predicate.ConnectionLimiter) predicate.Connection {
 	return predicate.Connection(func(s *sql.Selector) {
 		step := newLimiterStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasImportStreams applies the HasEdge predicate on the "import_streams" edge.
+func HasImportStreams() predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ImportStreamsTable, ImportStreamsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasImportStreamsWith applies the HasEdge predicate on the "import_streams" edge with a given conditions (other predicates).
+func HasImportStreamsWith(preds ...predicate.ConnectionImportStream) predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := newImportStreamsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

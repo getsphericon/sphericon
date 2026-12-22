@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 )
 
@@ -28,17 +29,17 @@ type StoreRef struct {
 // query only narrows to the kept stores; SyncsOrders decides.
 func (m *Module) OrderSyncDue(ctx context.Context, u *ent.Unscoped) ([]StoreRef, error) {
 	stores, err := u.Connection.Query().
-		Where(connection.OrderReconciliationNotNil(), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).
+		Where(connection.HasImportStreamsWith(connectionimportstream.ReconciliationNotNil()), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldExternalAccount, connection.FieldProviderAccountID,
-			connection.FieldPaused, connection.FieldAuthorizationEncrypted, connection.FieldOrderReconciliation).
+			connection.FieldPaused, connection.FieldAuthorizationEncrypted).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	result := make([]StoreRef, 0, len(stores))
 	for _, row := range stores {
-		if SyncsOrders(row, len(row.OrderReconciliation) != 0) {
+		if SyncsOrders(row, true) {
 			result = append(result, StoreRef{WorkspaceID: row.WorkspaceID, ConnectionID: row.ID})
 		}
 	}

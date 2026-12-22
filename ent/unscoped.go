@@ -56,6 +56,8 @@ type Unscoped struct {
 	Confirmation *ConfirmationClient
 	// Connection is the client for interacting with the Connection builders.
 	Connection *ConnectionClient
+	// ConnectionImportStream is the client for interacting with the ConnectionImportStream builders.
+	ConnectionImportStream *ConnectionImportStreamClient
 	// ConnectionLimiter is the client for interacting with the ConnectionLimiter builders.
 	ConnectionLimiter *ConnectionLimiterClient
 	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
@@ -301,6 +303,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		CapturedMessage:               c.CapturedMessage,
 		Confirmation:                  c.Confirmation,
 		Connection:                    c.Connection,
+		ConnectionImportStream:        c.ConnectionImportStream,
 		ConnectionLimiter:             c.ConnectionLimiter,
 		ConnectionProviderState:       c.ConnectionProviderState,
 		ConsentRecord:                 c.ConsentRecord,

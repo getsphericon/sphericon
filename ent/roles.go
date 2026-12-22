@@ -1365,10 +1365,68 @@ const (
 	RoleOf_ConnectionClient_QueryLimiter          = RoleRead
 	RoleOf_Connection_QueryLimiter                = RoleRead
 	RoleOf_ConnectionQuery_QueryLimiter           = RoleRead
+	RoleOf_ConnectionClient_QueryImportStreams    = RoleRead
+	RoleOf_Connection_QueryImportStreams          = RoleRead
+	RoleOf_ConnectionQuery_QueryImportStreams     = RoleRead
 	RoleOf_ConnectionClient_QueryProviderState    = RoleRead
 	RoleOf_Connection_QueryProviderState          = RoleRead
 	RoleOf_ConnectionQuery_QueryProviderState     = RoleRead
 	RoleOf_Connection_Update                      = RoleStart
+)
+
+// The types ent generates for ConnectionImportStream.
+const (
+	TypeOf_ConnectionImportStream             = TypeEntity
+	TypeOf_ConnectionImportStreams            = TypeOther
+	TypeOf_ConnectionImportStreamEdges        = TypeOther
+	EntityOf_ConnectionImportStreamEdges      = "ConnectionImportStream"
+	TypeOf_ConnectionImportStreamMutation     = TypeOther
+	TypeOf_ConnectionImportStreamClient       = TypeClient
+	TypeOf_ConnectionImportStreamQuery        = TypeQuery
+	TypeOf_ConnectionImportStreamSelect       = TypeQuery
+	TypeOf_ConnectionImportStreamGroupBy      = TypeQuery
+	TypeOf_ConnectionImportStreamCreate       = TypeCreate
+	TypeOf_ConnectionImportStreamCreateBulk   = TypeCreate
+	TypeOf_ConnectionImportStreamUpdate       = TypeUpdate
+	TypeOf_ConnectionImportStreamUpdateOne    = TypeUpdate
+	TypeOf_ConnectionImportStreamDelete       = TypeDelete
+	TypeOf_ConnectionImportStreamDeleteOne    = TypeDelete
+	EntityOf_ConnectionImportStreams          = "ConnectionImportStream"
+	EntityOf_ConnectionImportStream           = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamMutation   = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamClient     = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamQuery      = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamSelect     = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamGroupBy    = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamCreate     = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamCreateBulk = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamUpdate     = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamUpdateOne  = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamDelete     = "ConnectionImportStream"
+	EntityOf_ConnectionImportStreamDeleteOne  = "ConnectionImportStream"
+)
+
+// The reads and the writes ent's methods for ConnectionImportStream start.
+const (
+	RoleOf_ConnectionImportStreamClient_Create          = RoleStart
+	RoleOf_ConnectionImportStreamClient_CreateBulk      = RoleStart
+	RoleOf_ConnectionImportStreamClient_MapCreateBulk   = RoleStart
+	RoleOf_ConnectionImportStreamClient_Update          = RoleStart
+	RoleOf_ConnectionImportStreamClient_UpdateOne       = RoleStart
+	RoleOf_ConnectionImportStreamClient_Delete          = RoleStart
+	RoleOf_ConnectionImportStreamClient_Query           = RoleRead
+	RoleOf_ConnectionImportStreamClient_UpdateOneID     = RoleStart
+	RoleOf_ConnectionImportStreamClient_DeleteOne       = RoleStart
+	RoleOf_ConnectionImportStreamClient_DeleteOneID     = RoleStart
+	RoleOf_ConnectionImportStreamClient_Get             = RoleRead
+	RoleOf_ConnectionImportStreamClient_GetX            = RoleRead
+	RoleOf_ConnectionImportStreamClient_QueryWorkspace  = RoleRead
+	RoleOf_ConnectionImportStream_QueryWorkspace        = RoleRead
+	RoleOf_ConnectionImportStreamQuery_QueryWorkspace   = RoleRead
+	RoleOf_ConnectionImportStreamClient_QueryConnection = RoleRead
+	RoleOf_ConnectionImportStream_QueryConnection       = RoleRead
+	RoleOf_ConnectionImportStreamQuery_QueryConnection  = RoleRead
+	RoleOf_ConnectionImportStream_Update                = RoleStart
 )
 
 // The types ent generates for ConnectionLimiter.
@@ -8131,6 +8189,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConnectionProviderStates       = RoleRead
 	RoleOf_Workspace_QueryConnectionProviderStates             = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionProviderStates        = RoleRead
+	RoleOf_WorkspaceClient_QueryConnectionImportStreams        = RoleRead
+	RoleOf_Workspace_QueryConnectionImportStreams              = RoleRead
+	RoleOf_WorkspaceQuery_QueryConnectionImportStreams         = RoleRead
 	RoleOf_WorkspaceClient_QuerySendingDomainEnvelopes         = RoleRead
 	RoleOf_Workspace_QuerySendingDomainEnvelopes               = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendingDomainEnvelopes          = RoleRead

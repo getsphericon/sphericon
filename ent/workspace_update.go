@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
@@ -2326,6 +2327,21 @@ func (_u *WorkspaceUpdate) AddConnectionProviderStates(v ...*ConnectionProviderS
 	return _u.AddConnectionProviderStateIDs(ids...)
 }
 
+// AddConnectionImportStreamIDs adds the "connection_import_streams" edge to the ConnectionImportStream entity by IDs.
+func (_u *WorkspaceUpdate) AddConnectionImportStreamIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddConnectionImportStreamIDs(ids...)
+	return _u
+}
+
+// AddConnectionImportStreams adds the "connection_import_streams" edges to the ConnectionImportStream entity.
+func (_u *WorkspaceUpdate) AddConnectionImportStreams(v ...*ConnectionImportStream) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionImportStreamIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_u *WorkspaceUpdate) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -4392,6 +4408,27 @@ func (_u *WorkspaceUpdate) RemoveConnectionProviderStates(v ...*ConnectionProvid
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionProviderStateIDs(ids...)
+}
+
+// ClearConnectionImportStreams clears all "connection_import_streams" edges to the ConnectionImportStream entity.
+func (_u *WorkspaceUpdate) ClearConnectionImportStreams() *WorkspaceUpdate {
+	_u.mutation.ClearConnectionImportStreams()
+	return _u
+}
+
+// RemoveConnectionImportStreamIDs removes the "connection_import_streams" edge to ConnectionImportStream entities by IDs.
+func (_u *WorkspaceUpdate) RemoveConnectionImportStreamIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveConnectionImportStreamIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionImportStreams removes "connection_import_streams" edges to ConnectionImportStream entities.
+func (_u *WorkspaceUpdate) RemoveConnectionImportStreams(v ...*ConnectionImportStream) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionImportStreamIDs(ids...)
 }
 
 // ClearSendingDomainEnvelopes clears all "sending_domain_envelopes" edges to the SendingDomainEnvelope entity.
@@ -9115,6 +9152,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ConnectionImportStreamsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionImportStreamsTable,
+			Columns: []string{workspace.ConnectionImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionImportStreamsIDs(); len(nodes) > 0 && !_u.mutation.ConnectionImportStreamsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionImportStreamsTable,
+			Columns: []string{workspace.ConnectionImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionImportStreamsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionImportStreamsTable,
+			Columns: []string{workspace.ConnectionImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.SendingDomainEnvelopesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -11523,6 +11605,21 @@ func (_u *WorkspaceUpdateOne) AddConnectionProviderStates(v ...*ConnectionProvid
 	return _u.AddConnectionProviderStateIDs(ids...)
 }
 
+// AddConnectionImportStreamIDs adds the "connection_import_streams" edge to the ConnectionImportStream entity by IDs.
+func (_u *WorkspaceUpdateOne) AddConnectionImportStreamIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddConnectionImportStreamIDs(ids...)
+	return _u
+}
+
+// AddConnectionImportStreams adds the "connection_import_streams" edges to the ConnectionImportStream entity.
+func (_u *WorkspaceUpdateOne) AddConnectionImportStreams(v ...*ConnectionImportStream) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionImportStreamIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_u *WorkspaceUpdateOne) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -13589,6 +13686,27 @@ func (_u *WorkspaceUpdateOne) RemoveConnectionProviderStates(v ...*ConnectionPro
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionProviderStateIDs(ids...)
+}
+
+// ClearConnectionImportStreams clears all "connection_import_streams" edges to the ConnectionImportStream entity.
+func (_u *WorkspaceUpdateOne) ClearConnectionImportStreams() *WorkspaceUpdateOne {
+	_u.mutation.ClearConnectionImportStreams()
+	return _u
+}
+
+// RemoveConnectionImportStreamIDs removes the "connection_import_streams" edge to ConnectionImportStream entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveConnectionImportStreamIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveConnectionImportStreamIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionImportStreams removes "connection_import_streams" edges to ConnectionImportStream entities.
+func (_u *WorkspaceUpdateOne) RemoveConnectionImportStreams(v ...*ConnectionImportStream) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionImportStreamIDs(ids...)
 }
 
 // ClearSendingDomainEnvelopes clears all "sending_domain_envelopes" edges to the SendingDomainEnvelope entity.
@@ -18335,6 +18453,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConnectionImportStreamsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionImportStreamsTable,
+			Columns: []string{workspace.ConnectionImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionImportStreamsIDs(); len(nodes) > 0 && !_u.mutation.ConnectionImportStreamsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionImportStreamsTable,
+			Columns: []string{workspace.ConnectionImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionImportStreamsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionImportStreamsTable,
+			Columns: []string{workspace.ConnectionImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

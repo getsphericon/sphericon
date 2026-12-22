@@ -1295,8 +1295,6 @@ var (
 		{Name: "reception_verification_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
 		{Name: "authorization_encrypted", Type: field.TypeString},
-		{Name: "import_streams", Type: field.TypeJSON, Nullable: true},
-		{Name: "order_reconciliation", Type: field.TypeJSON, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// ConnectionsTable holds the schema information for the "connections" table.
@@ -1307,7 +1305,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[23]},
+				Columns:    []*schema.Column{ConnectionsColumns[21]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1316,7 +1314,7 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[23], ConnectionsColumns[4], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[21], ConnectionsColumns[4], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",
@@ -1325,6 +1323,48 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "discarded_at IS NULL AND external_account IS NOT NULL",
 				},
+			},
+		},
+	}
+	// ConnectionImportStreamsColumns holds the columns for the "connection_import_streams" table.
+	ConnectionImportStreamsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "stream_id", Type: field.TypeString},
+		{Name: "settings", Type: field.TypeJSON},
+		{Name: "progress", Type: field.TypeJSON},
+		{Name: "checkpoint", Type: field.TypeBytes, Nullable: true},
+		{Name: "occurred_before", Type: field.TypeTime, Nullable: true},
+		{Name: "revision", Type: field.TypeInt64, Default: 0},
+		{Name: "reconciliation", Type: field.TypeJSON, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionImportStreamsTable holds the schema information for the "connection_import_streams" table.
+	ConnectionImportStreamsTable = &schema.Table{
+		Name:       "connection_import_streams",
+		Columns:    ConnectionImportStreamsColumns,
+		PrimaryKey: []*schema.Column{ConnectionImportStreamsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_import_streams_connections_import_streams",
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[10]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_import_streams_workspaces_connection_import_streams",
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[11]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectionimportstream_workspace_id_connection_id_stream_id",
+				Unique:  true,
+				Columns: []*schema.Column{ConnectionImportStreamsColumns[11], ConnectionImportStreamsColumns[10], ConnectionImportStreamsColumns[3]},
 			},
 		},
 	}
@@ -6380,6 +6420,7 @@ var (
 		CapturedMessagesTable,
 		ConfirmationsTable,
 		ConnectionsTable,
+		ConnectionImportStreamsTable,
 		ConnectionLimitersTable,
 		ConnectionProviderStateTable,
 		ConsentRecordsTable,
@@ -6599,6 +6640,11 @@ func init() {
 	ConnectionsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	ConnectionsTable.Annotation = &entsql.Annotation{
 		Table: "connections",
+	}
+	ConnectionImportStreamsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionImportStreamsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ConnectionImportStreamsTable.Annotation = &entsql.Annotation{
+		Table: "connection_import_streams",
 	}
 	ConnectionLimitersTable.ForeignKeys[0].RefTable = ConnectionsTable
 	ConnectionLimitersTable.ForeignKeys[1].RefTable = WorkspacesTable

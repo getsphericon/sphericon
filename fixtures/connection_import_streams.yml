@@ -1,0 +1,10 @@
+# InRazedAll: the Workspace erasure test exercises ownership of stream rows.
+- id: 985000
+  workspace_id: 985000
+  connection_id: 985000
+  stream_id: customers
+  settings: '{}'
+  progress: '{}'
+  revision: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

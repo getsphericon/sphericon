@@ -43,6 +43,7 @@ var Kinds = map[string]Kind{
 	"CapturedMessage":               {Table: "captured_messages", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Confirmation":                  {Table: "confirmations", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Connection":                    {Table: "connections", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true}},
+	"ConnectionImportStream":        {Table: "connection_import_streams", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ConnectionLimiter":             {Table: "connection_limiters", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ConnectionProviderState":       {Table: "connection_provider_state", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ConsentRecord":                 {Table: "consent_records", Kind: schema.Kind{}},

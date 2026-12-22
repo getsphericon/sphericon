@@ -262,7 +262,7 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 		state.Status = topicFailed
 		if issue == "" {
 			if state.Active != state.DesiredActive {
-				if err := updateTopicReconciliation(ctx, ts, row, topic, state, orderStreams); err != nil {
+				if err := updateTopicReconciliation(ctx, ts, id, topic, state, orderStreams); err != nil {
 					return err
 				}
 			}
@@ -284,25 +284,34 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 	return state, err
 }
 
-func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, row *ent.Connection, topic string, state topicSubscription, orderStreams []*v1.ImportStream) error {
-	streams := row.OrderReconciliation
+// updateTopicReconciliation starts the reconciliation of the order streams a topic keeps live once
+// it is subscribed, and ends that of every stream of it once it is not.
+func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, id int64, topic string, state topicSubscription, orderStreams []*v1.ImportStream) error {
 	if state.DesiredActive {
-		if streams == nil {
-			streams = make(map[string]importstream.Reconciliation)
-		}
 		for _, stream := range orderStreams {
-			if stream.GetLiveTopicId() == topic {
-				streams[stream.GetId()] = importstream.Reconciliation{Topic: topic, From: state.Since}
+			if stream.GetLiveTopicId() != topic {
+				continue
+			}
+			window := importstream.Reconciliation{Topic: topic, From: state.Since}
+			if err := writeReconciliation(ctx, s, id, stream.GetId(), &window); err != nil {
+				return err
 			}
 		}
-	} else {
-		maps.DeleteFunc(streams, func(_ string, checkpoint importstream.Reconciliation) bool { return checkpoint.Topic == topic })
+		return nil
 	}
-	update := s.Connection().UpdateOneID(row.ID)
-	if len(streams) == 0 {
-		return update.ClearOrderReconciliation().Exec(ctx)
+	windows, err := reconciliations(ctx, s, id)
+	if err != nil {
+		return err
 	}
-	return update.SetOrderReconciliation(streams).Exec(ctx)
+	for streamID, window := range windows {
+		if window.Topic != topic {
+			continue
+		}
+		if err := writeReconciliation(ctx, s, id, streamID, nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (m *Module) reconcileTopic(ctx context.Context, s *ent.Scoped, row *ent.Connection, topic string, state topicSubscription) (CheckIssue, error) {

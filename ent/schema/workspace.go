@@ -326,6 +326,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("usages", Usage.Type),
 		edge.To("integration_provider_states", IntegrationProviderState.Type),
 		edge.To("connection_provider_states", ConnectionProviderState.Type),
+		edge.To("connection_import_streams", ConnectionImportStream.Type),
 		edge.To("sending_domain_envelopes", SendingDomainEnvelope.Type),
 		edge.To("webhook_attempts", WebhookAttempt.Type),
 		edge.To("webhook_endpoint_healths", WebhookEndpointHealth.Type),
