@@ -837,6 +837,9 @@ run = [
   # TypeSpec writes the documents unformatted, and fix:fe's oxfmt, in the other branch below, would
   # rewrite them while ogen reads them: formatted here, oxfmt finds nothing to write.
   "pnpm exec oxfmt openapi",
+  # TypeSpec emits no `webhooks` object: this writes it into the external document, which the steps
+  # below read.
+  "node mise/scripts/generate-webhooks.ts",
   { task = "generate:openapi" },
   { task = "generate:routes" },
   { task = "generate:pages" },
