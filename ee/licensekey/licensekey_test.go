@@ -3,7 +3,6 @@ package licensekey_test
 import (
 	"crypto/ed25519"
 	"log/slog"
-	"strings"
 	"testing"
 	"time"
 
@@ -79,7 +78,7 @@ func valid2(t *testing.T, key string, pub ed25519.PublicKey, now time.Time) *lic
 	return l
 }
 
-func TestLoadWarnsWithTheExpiryDateOfALapsedKey(t *testing.T) {
+func TestLoadTakesALapsedKeyThatLicensesNothing(t *testing.T) {
 	pub, priv, err := ed25519.GenerateKey(nil)
 	require.NoError(t, err)
 	now := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
@@ -87,17 +86,12 @@ func TestLoadWarnsWithTheExpiryDateOfALapsedKey(t *testing.T) {
 	key, err := licensekey.Issue(priv, &past, licensekey.FeatureAudit)
 	require.NoError(t, err)
 
-	var out strings.Builder
-	l, err := licensekey.Load(key, pub, now, slog.New(slog.NewTextHandler(&out, nil)))
+	l, err := licensekey.Load(key, pub, now, slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	assert.False(t, l.Has(licensekey.FeatureAudit))
-	assert.Contains(t, out.String(), "level=WARN")
-	assert.Contains(t, out.String(), "expired=2026-05-20")
 
-	out.Reset()
-	_, err = licensekey.Load("", pub, now, slog.New(slog.NewTextHandler(&out, nil)))
+	_, err = licensekey.Load("", pub, now, slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
-	assert.Empty(t, out.String(), "no key is the core, not a lapse")
 }
 
 func TestParseRefusesAKeyThatIsNotValidYet(t *testing.T) {

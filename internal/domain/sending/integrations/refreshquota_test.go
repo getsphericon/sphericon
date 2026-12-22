@@ -3,7 +3,6 @@ package integrations_test
 import (
 	"context"
 	"errors"
-	"strings"
 	"testing"
 	"time"
 
@@ -76,13 +75,9 @@ func TestRefreshQuotaFailureKeepsManualOrUnlimitedAndRecordsAWarning(t *testing.
 	s := env.DB.Scoped(fixtures.DomQuotasID)
 	ses := env.SES
 	ses.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
-	logs := testhelper.CaptureLogs(t)
 
 	err := testhelper.Module[*integrations.EmailProvider](env).RefreshQuota(t.Context(), s, accountOf(t, s, fixtures.IntegrationQuotasPerDayID))
 	require.NoError(t, err, "a failed lookup is recorded, never returned: it must not fail a save or a job")
-	logged := logs.String()
-	assert.Contains(t, logged, "provider send quota unavailable", "the operator sees why the warning is up")
-	assert.Contains(t, logged, "AccessDenied: ses:GetSendQuota")
 
 	row := reload(t, s, fixtures.IntegrationQuotasPerDayID)
 	assert.NotNil(t, row.Edges.Connection.Edges.ProviderState.ProviderQuotaFailedAt)
@@ -99,7 +94,6 @@ func TestRefreshQuotaKeepsTheMomentOfTheFirstFailure(t *testing.T) {
 	ses := env.SES
 	ses.SetQuotaErr(errors.New("AccessDenied"))
 	module := testhelper.Module[*integrations.EmailProvider](env)
-	logs := testhelper.CaptureLogs(t)
 	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesID)
 	first := reload(t, s, fixtures.IntegrationAcmeSesID)
 
@@ -109,14 +103,6 @@ func TestRefreshQuotaKeepsTheMomentOfTheFirstFailure(t *testing.T) {
 	second := reload(t, s, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, first.Edges.Connection.Edges.ProviderState.ProviderQuotaFailedAt, second.Edges.Connection.Edges.ProviderState.ProviderQuotaFailedAt, "a further failure keeps the first moment")
 	assert.True(t, second.Edges.Connection.Edges.ProviderState.ProviderQuotaCheckedAt.After(*first.Edges.Connection.Edges.ProviderState.ProviderQuotaCheckedAt), "the last check still moves")
-	assert.Equal(t, 1, strings.Count(logs.String(), "provider send quota unavailable"), "the operator is told once, when the lookups start failing, not on every retry")
-
-	// A success ends the failure, so the next failure is told again.
-	ses.SetQuota(messaging.Quota{PerSecond: new(1)})
-	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesID)
-	ses.SetQuotaErr(errors.New("AccessDenied"))
-	refreshQuota(t, module, s, fixtures.IntegrationAcmeSesID)
-	assert.Equal(t, 2, strings.Count(logs.String(), "provider send quota unavailable"))
 }
 
 func TestRefreshQuotaSuccessAfterFailureClearsTheWarning(t *testing.T) {

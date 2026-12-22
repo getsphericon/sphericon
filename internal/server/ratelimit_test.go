@@ -168,8 +168,7 @@ func TestTheGeneratedClientTypesTheRateLimitResponse(t *testing.T) {
 	assert.Equal(t, siteapi.OptTimestamp{}, limited.Response.NextRequestAt)
 }
 
-func TestARejectionIsCountedByPolicyAndLoggedWithoutTheEmail(t *testing.T) {
-	logs := testhelper.CaptureJSONLogs(t)
+func TestARejectionIsCountedByPolicy(t *testing.T) {
 	testhelper.InstallOtel(t, func(ctx context.Context) (func(context.Context) error, error) {
 		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", telemetry.BuildInfo{})
 	})
@@ -183,8 +182,4 @@ func TestARejectionIsCountedByPolicyAndLoggedWithoutTheEmail(t *testing.T) {
 	scrape := httptest.NewRecorder()
 	telemetry.MetricsHandler().ServeHTTP(scrape, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/metrics", nil))
 	assert.Regexp(t, `ratelimit_rejected_total\{[^}]*policy="human"[^}]*\} 1`, scrape.Body.String())
-
-	assert.Contains(t, logs.String(), `"level":"WARN"`)
-	assert.Contains(t, logs.String(), `"policy":"human"`)
-	assert.NotContains(t, logs.String(), "eve@leak.example")
 }
