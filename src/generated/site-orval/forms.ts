@@ -12533,10 +12533,10 @@ export const SyncRunKind = zod.enum(['import', 'reconciliation']).describe('What
 export type SyncRunKind = zod.input<typeof SyncRunKind>;
 export type SyncRunKindOutput = zod.output<typeof SyncRunKind>;
 
-export const SyncRunResult = zod.enum(['running', 'paused', 'succeeded', 'failed', 'stopped']).describe('Where a Sync run stands, or how it ended.');
+export const SyncRunState = zod.enum(['running', 'paused', 'succeeded', 'failed', 'stopped']).describe('Where a Sync run stands, or how it ended.');
 
-export type SyncRunResult = zod.input<typeof SyncRunResult>;
-export type SyncRunResultOutput = zod.output<typeof SyncRunResult>;
+export type SyncRunState = zod.input<typeof SyncRunState>;
+export type SyncRunStateOutput = zod.output<typeof SyncRunState>;
 
 export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'records_rejected', 'stream_unsupported', 'service_unavailable']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
 
@@ -12559,7 +12559,7 @@ export type SyncRunErrorOutput = zod.output<typeof SyncRunError>;
 export const SyncRun = zod.object({
   "id": EntityId,
   "kind": SyncRunKind,
-  "result": SyncRunResult,
+  "runState": SyncRunState,
   "startedAt": Timestamp,
   "finishedAt": Timestamp.exactOptional().describe('Left out while the run goes on.'),
   "counts": StreamImportProgress,

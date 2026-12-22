@@ -75,9 +75,9 @@ func (_c *ConnectionSyncRunCreate) SetKind(v syncrun.Kind) *ConnectionSyncRunCre
 	return _c
 }
 
-// SetResult sets the "result" field.
-func (_c *ConnectionSyncRunCreate) SetResult(v syncrun.Result) *ConnectionSyncRunCreate {
-	_c.mutation.SetResult(v)
+// SetRunState sets the "run_state" field.
+func (_c *ConnectionSyncRunCreate) SetRunState(v syncrun.State) *ConnectionSyncRunCreate {
+	_c.mutation.SetRunState(v)
 	return _c
 }
 
@@ -278,12 +278,12 @@ func (_c *ConnectionSyncRunCreate) check() error {
 			return &ValidationError{Name: "kind", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.kind": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Result(); !ok {
-		return &ValidationError{Name: "result", err: errors.New(`ent: missing required field "ConnectionSyncRun.result"`)}
+	if _, ok := _c.mutation.RunState(); !ok {
+		return &ValidationError{Name: "run_state", err: errors.New(`ent: missing required field "ConnectionSyncRun.run_state"`)}
 	}
-	if v, ok := _c.mutation.Result(); ok {
-		if err := connectionsyncrun.ResultValidator(v); err != nil {
-			return &ValidationError{Name: "result", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.result": %w`, err)}
+	if v, ok := _c.mutation.RunState(); ok {
+		if err := connectionsyncrun.RunStateValidator(v); err != nil {
+			return &ValidationError{Name: "run_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.run_state": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.ErrorCode(); ok {
@@ -360,9 +360,9 @@ func (_c *ConnectionSyncRunCreate) createSpec() (*ConnectionSyncRun, *sqlgraph.C
 		_spec.SetField(connectionsyncrun.FieldKind, field.TypeEnum, value)
 		_node.Kind = value
 	}
-	if value, ok := _c.mutation.Result(); ok {
-		_spec.SetField(connectionsyncrun.FieldResult, field.TypeEnum, value)
-		_node.Result = value
+	if value, ok := _c.mutation.RunState(); ok {
+		_spec.SetField(connectionsyncrun.FieldRunState, field.TypeEnum, value)
+		_node.RunState = value
 	}
 	if value, ok := _c.mutation.ErrorCode(); ok {
 		_spec.SetField(connectionsyncrun.FieldErrorCode, field.TypeEnum, value)

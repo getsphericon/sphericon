@@ -1,6 +1,7 @@
 package connections
 
 import (
+	"cmp"
 	"context"
 	"time"
 
@@ -41,9 +42,12 @@ func streamState(row *ent.ConnectionImportStream) importstream.State {
 	var state importstream.State
 	if row != nil {
 		state = importstream.State{
-			Settings: row.Settings, Progress: row.Progress, Checkpoint: row.Checkpoint,
+			Phase: row.ImportState, Settings: row.Settings, Progress: row.Progress, Checkpoint: row.Checkpoint,
 			OccurredBefore: row.OccurredBefore, Revision: row.Revision,
 		}
+	}
+	if state.Phase == "" {
+		state.Phase = importstream.Idle
 	}
 	if state.Settings.Mode == "" {
 		state.Settings.Mode = customerimportmode.Disabled
@@ -59,6 +63,7 @@ func writeStreamState(ctx context.Context, s *ent.Scoped, connectionID int64, st
 	}
 	if row == nil {
 		create := s.ConnectionImportStream().Create().SetConnectionID(connectionID).SetStreamID(streamID).
+			SetImportState(cmp.Or(state.Phase, importstream.Idle)).
 			SetSettings(state.Settings).SetProgress(state.Progress).SetNillableOccurredBefore(state.OccurredBefore).
 			SetRevision(state.Revision)
 		if len(state.Checkpoint) != 0 {
@@ -66,19 +71,19 @@ func writeStreamState(ctx context.Context, s *ent.Scoped, connectionID int64, st
 		}
 		return create.Exec(ctx)
 	}
-	update := s.ConnectionImportStream().UpdateOneID(row.ID).
-		SetSettings(state.Settings).SetProgress(state.Progress).SetRevision(state.Revision)
-	if len(state.Checkpoint) == 0 {
-		update.ClearCheckpoint()
-	} else {
-		update.SetCheckpoint(state.Checkpoint)
-	}
-	if state.OccurredBefore == nil {
-		update.ClearOccurredBefore()
-	} else {
-		update.SetOccurredBefore(*state.OccurredBefore)
-	}
-	return update.Exec(ctx)
+	return moveImport(ctx, s, row, cmp.Or(state.Phase, importstream.Idle), func(update *ent.ConnectionImportStreamScopedUpdate) {
+		update.SetSettings(state.Settings).SetProgress(state.Progress).SetRevision(state.Revision)
+		if len(state.Checkpoint) == 0 {
+			update.ClearCheckpoint()
+		} else {
+			update.SetCheckpoint(state.Checkpoint)
+		}
+		if state.OccurredBefore == nil {
+			update.ClearOccurredBefore()
+		} else {
+			update.SetOccurredBefore(*state.OccurredBefore)
+		}
+	})
 }
 
 // writeReconciliation saves the window left to read of a stream and when it is next due, or ends
@@ -93,7 +98,7 @@ func writeReconciliation(ctx context.Context, s *ent.Scoped, connectionID int64,
 		return nil
 	case row == nil:
 		return s.ConnectionImportStream().Create().SetConnectionID(connectionID).SetStreamID(streamID).
-			SetSettings(importstream.Settings{}).SetProgress(importstream.Progress{}).SetReconciliation(window).SetReconcileAt(due).Exec(ctx)
+			SetImportState(importstream.Idle).SetSettings(importstream.Settings{}).SetProgress(importstream.Progress{}).SetReconciliation(window).SetReconcileAt(due).Exec(ctx)
 	case window == nil:
 		return s.ConnectionImportStream().UpdateOneID(row.ID).ClearReconciliation().ClearReconcileAt().Exec(ctx)
 	default:

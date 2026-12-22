@@ -4731,29 +4731,29 @@ func (c *ConverterImpl) SyncRunPage(source pagination.Page[connections.SyncRun])
 	externalapiSyncRunPage.TotalPages = count(source.TotalPages)
 	return &externalapiSyncRunPage
 }
-func (c *ConverterImpl) SyncRunResultToResource(source syncrun.Result) external.SyncRunResult {
-	var externalapiSyncRunResult external.SyncRunResult
+func (c *ConverterImpl) SyncRunStateToResource(source syncrun.State) external.SyncRunState {
+	var externalapiSyncRunState external.SyncRunState
 	switch source {
 	case syncrun.Failed:
-		externalapiSyncRunResult = external.SyncRunResultFailed
+		externalapiSyncRunState = external.SyncRunStateFailed
 	case syncrun.Paused:
-		externalapiSyncRunResult = external.SyncRunResultPaused
+		externalapiSyncRunState = external.SyncRunStatePaused
 	case syncrun.Running:
-		externalapiSyncRunResult = external.SyncRunResultRunning
+		externalapiSyncRunState = external.SyncRunStateRunning
 	case syncrun.Stopped:
-		externalapiSyncRunResult = external.SyncRunResultStopped
+		externalapiSyncRunState = external.SyncRunStateStopped
 	case syncrun.Succeeded:
-		externalapiSyncRunResult = external.SyncRunResultSucceeded
+		externalapiSyncRunState = external.SyncRunStateSucceeded
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiSyncRunResult
+	return externalapiSyncRunState
 }
 func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) external.SyncRun {
 	var externalapiSyncRun external.SyncRun
 	externalapiSyncRun.ID = EntityID(source.ID)
 	externalapiSyncRun.Kind = c.SyncRunKindToResource(source.Kind)
-	externalapiSyncRun.Result = c.SyncRunResultToResource(source.Result)
+	externalapiSyncRun.RunState = c.SyncRunStateToResource(source.RunState)
 	externalapiSyncRun.StartedAt = timestamp(source.StartedAt)
 	externalapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
 	externalapiSyncRun.Counts = c.importstreamProgressToExternalapiStreamImportProgress(source.Counts)

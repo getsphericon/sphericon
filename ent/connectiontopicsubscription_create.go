@@ -87,14 +87,6 @@ func (_c *ConnectionTopicSubscriptionCreate) SetActive(v bool) *ConnectionTopicS
 	return _c
 }
 
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (_c *ConnectionTopicSubscriptionCreate) SetNillableActive(v *bool) *ConnectionTopicSubscriptionCreate {
-	if v != nil {
-		_c.SetActive(*v)
-	}
-	return _c
-}
-
 // SetSubscriptionState sets the "subscription_state" field.
 func (_c *ConnectionTopicSubscriptionCreate) SetSubscriptionState(v topicstate.State) *ConnectionTopicSubscriptionCreate {
 	_c.mutation.SetSubscriptionState(v)
@@ -199,10 +191,6 @@ func (_c *ConnectionTopicSubscriptionCreate) defaults() {
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		v := connectiontopicsubscription.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
-	}
-	if _, ok := _c.mutation.Active(); !ok {
-		v := connectiontopicsubscription.DefaultActive
-		_c.mutation.SetActive(v)
 	}
 }
 

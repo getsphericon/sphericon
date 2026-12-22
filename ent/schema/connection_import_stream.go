@@ -35,6 +35,8 @@ func (ConnectionImportStream) Fields() []ent.Field {
 		// The stable identifier of the stream in the adapter's manifest.
 		field.String("stream_id").NotEmpty().Immutable(),
 		field.JSON("settings", importstream.Settings{}).Sensitive(),
+		// Where the import's run stands.
+		field.Enum("import_state").GoType(importstream.Phase("")).Annotations(Machine()),
 		field.JSON("progress", importstream.Progress{}),
 		// The adapter's opaque position of the next historical page.
 		field.Bytes("checkpoint").Optional().Sensitive(),

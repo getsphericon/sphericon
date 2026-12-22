@@ -4,7 +4,7 @@ module Sphericon
   module Generated
     module Models
       # Where a Sync run stands, or how it ended.
-      SyncRunResult = {
+      SyncRunState = {
         Running: "running",
         Paused: "paused",
         Succeeded: "succeeded",

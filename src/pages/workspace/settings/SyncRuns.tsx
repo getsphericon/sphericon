@@ -76,7 +76,7 @@ export function SyncRuns({
       options={{
         ...options,
         refetchInterval: (query) =>
-          running || query.state.data?.items.some((run) => run.result === 'running')
+          running || query.state.data?.items.some((run) => run.runState === 'running')
             ? refetchMs
             : false,
       }}
@@ -102,11 +102,11 @@ export function SyncRuns({
           cell: ({ row }) => t(($) => $.settings.streamImport.runs.kinds[row.original.kind]),
         },
         {
-          accessorKey: 'result',
+          accessorKey: 'runState',
           header: t(($) => $.settings.streamImport.runs.result),
           cell: ({ row: { original: run } }) => (
             <Stack gap="xs">
-              <Text size="sm">{t(($) => $.settings.streamImport.runs.results[run.result])}</Text>
+              <Text size="sm">{t(($) => $.settings.streamImport.runs.results[run.runState])}</Text>
               {run.error && <Failure error={run.error} />}
             </Stack>
           ),

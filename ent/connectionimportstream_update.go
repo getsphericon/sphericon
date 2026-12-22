@@ -50,6 +50,20 @@ func (_u *ConnectionImportStreamUpdate) SetNillableSettings(v *importstream.Sett
 	return _u
 }
 
+// SetImportState sets the "import_state" field.
+func (_u *ConnectionImportStreamUpdate) SetImportState(v importstream.Phase) *ConnectionImportStreamUpdate {
+	_u.mutation.SetImportState(v)
+	return _u
+}
+
+// SetNillableImportState sets the "import_state" field if the given value is not nil.
+func (_u *ConnectionImportStreamUpdate) SetNillableImportState(v *importstream.Phase) *ConnectionImportStreamUpdate {
+	if v != nil {
+		_u.SetImportState(*v)
+	}
+	return _u
+}
+
 // SetProgress sets the "progress" field.
 func (_u *ConnectionImportStreamUpdate) SetProgress(v importstream.Progress) *ConnectionImportStreamUpdate {
 	_u.mutation.SetProgress(v)
@@ -192,6 +206,11 @@ func (_u *ConnectionImportStreamUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionImportStreamUpdate) check() error {
+	if v, ok := _u.mutation.ImportState(); ok {
+		if err := connectionimportstream.ImportStateValidator(v); err != nil {
+			return &ValidationError{Name: "import_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.import_state": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "ConnectionImportStream.workspace"`)
 	}
@@ -224,6 +243,9 @@ func (_u *ConnectionImportStreamUpdate) sqlSave(ctx context.Context) (_node int,
 	}
 	if value, ok := _u.mutation.Settings(); ok {
 		_spec.SetField(connectionimportstream.FieldSettings, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.ImportState(); ok {
+		_spec.SetField(connectionimportstream.FieldImportState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Progress(); ok {
 		_spec.SetField(connectionimportstream.FieldProgress, field.TypeJSON, value)
@@ -296,6 +318,20 @@ func (_u *ConnectionImportStreamUpdateOne) SetSettings(v importstream.Settings) 
 func (_u *ConnectionImportStreamUpdateOne) SetNillableSettings(v *importstream.Settings) *ConnectionImportStreamUpdateOne {
 	if v != nil {
 		_u.SetSettings(*v)
+	}
+	return _u
+}
+
+// SetImportState sets the "import_state" field.
+func (_u *ConnectionImportStreamUpdateOne) SetImportState(v importstream.Phase) *ConnectionImportStreamUpdateOne {
+	_u.mutation.SetImportState(v)
+	return _u
+}
+
+// SetNillableImportState sets the "import_state" field if the given value is not nil.
+func (_u *ConnectionImportStreamUpdateOne) SetNillableImportState(v *importstream.Phase) *ConnectionImportStreamUpdateOne {
+	if v != nil {
+		_u.SetImportState(*v)
 	}
 	return _u
 }
@@ -455,6 +491,11 @@ func (_u *ConnectionImportStreamUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionImportStreamUpdateOne) check() error {
+	if v, ok := _u.mutation.ImportState(); ok {
+		if err := connectionimportstream.ImportStateValidator(v); err != nil {
+			return &ValidationError{Name: "import_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.import_state": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "ConnectionImportStream.workspace"`)
 	}
@@ -504,6 +545,9 @@ func (_u *ConnectionImportStreamUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if value, ok := _u.mutation.Settings(); ok {
 		_spec.SetField(connectionimportstream.FieldSettings, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.ImportState(); ok {
+		_spec.SetField(connectionimportstream.FieldImportState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.Progress(); ok {
 		_spec.SetField(connectionimportstream.FieldProgress, field.TypeJSON, value)

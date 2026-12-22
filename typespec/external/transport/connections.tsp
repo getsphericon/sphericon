@@ -586,7 +586,7 @@ enum SyncRunKind {
 }
 
 /** Where a Sync run stands, or how it ended. */
-enum SyncRunResult {
+enum SyncRunState {
   /** Reading, or waiting to try a page again. */
   running,
 
@@ -631,7 +631,7 @@ model SyncRunError {
 const exampleSyncRun = #{
   id: "0192f5a1-7c3e-7000-8000-000000000001",
   kind: SyncRunKind.reconciliation,
-  result: SyncRunResult.failed,
+  runState: SyncRunState.failed,
   startedAt: "2026-01-02T10:00:00Z",
   finishedAt: "2026-01-02T10:00:05Z",
   counts: #{ created: 0, updated: 0, skipped: 0, processed: 0 },
@@ -645,7 +645,7 @@ const exampleSyncRun = #{
 model SyncRun {
   id: EntityId;
   kind: SyncRunKind;
-  result: SyncRunResult;
+  runState: SyncRunState;
   startedAt: Timestamp;
 
   /** Left out while the run goes on. */

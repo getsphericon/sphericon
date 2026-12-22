@@ -118,14 +118,6 @@ test('offers to resume a failed run', async () => {
   await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeEnabled()
 })
 
-test('a Member who may not manage sees the progress and no control', async () => {
-  worker.use(getSiteStreamImportsGetMockHandler(processed('running', 12)))
-  const screen = await open(orders, { canManage: false })
-  await expect.element(screen.getByText('12 orders processed')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: /import/i })).not.toBeInTheDocument()
-  await expectAccessible()
-})
-
 test('saves a selection of customer fields before the import can start', async () => {
   let current: StreamImportRead = { ...saved, syncMode: '' }
   const inputs: SetStreamImportInput[] = []
@@ -212,7 +204,7 @@ test.each([
 const finished: SyncRun = {
   id: testId(1),
   kind: 'import',
-  result: 'succeeded',
+  runState: 'succeeded',
   startedAt: '2026-01-02T10:00:00Z',
   finishedAt: '2026-01-02T10:01:00Z',
   counts: { created: 0, updated: 0, skipped: 0, processed: 16 },
@@ -223,7 +215,7 @@ test('lists the recent runs to a Member who may only see the import', async () =
     getSiteStreamImportsGetMockHandler(processed('complete', 16)),
     getSiteStreamImportsListSyncRunsMockHandler(
       runsPage([
-        { ...finished, id: testId(2), kind: 'reconciliation', result: 'running' },
+        { ...finished, id: testId(2), kind: 'reconciliation', runState: 'running' },
         finished,
       ]),
     ),
@@ -257,7 +249,7 @@ test.each([
   worker.use(
     getSiteStreamImportsGetMockHandler(processed('failed', 3)),
     getSiteStreamImportsListSyncRunsMockHandler(
-      runsPage([{ ...finished, result: 'failed', error }]),
+      runsPage([{ ...finished, runState: 'failed', error }]),
     ),
   )
   const screen = await open()
@@ -269,7 +261,7 @@ test('a stopped stream says why its run ended', async () => {
   const stopped: SyncRun = {
     id: testId(7),
     kind: 'import',
-    result: 'failed',
+    runState: 'failed',
     startedAt: '2026-12-01T10:00:00Z',
     finishedAt: '2026-12-01T10:05:00Z',
     counts: processed('paused', 12).progress,

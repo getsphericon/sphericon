@@ -69,12 +69,12 @@ module Sphericon
         end
 
         # Where a Sync run stands, or how it ended.
-        def result
-          @backing_store.get("result")
+        def run_state
+          @backing_store.get("runState")
         end
 
-        def result=(value)
-          @backing_store.set("result", value)
+        def run_state=(value)
+          @backing_store.set("runState", value)
         end
 
         # The startedAt property
@@ -111,7 +111,7 @@ module Sphericon
             "finishedAt" => ->(n) { @backing_store.set("finishedAt", n.get_date_time_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SyncRunKind)) },
-            "result" => ->(n) { @backing_store.set("result", n.get_enum_value(Sphericon::Generated::Models::SyncRunResult)) },
+            "runState" => ->(n) { @backing_store.set("runState", n.get_enum_value(Sphericon::Generated::Models::SyncRunState)) },
             "startedAt" => ->(n) { @backing_store.set("startedAt", n.get_date_time_value) }
           }
         end
@@ -127,7 +127,7 @@ module Sphericon
           writer.write_date_time_value("finishedAt", @backing_store.get("finishedAt"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
-          writer.write_enum_value("result", @backing_store.get("result"))
+          writer.write_enum_value("runState", @backing_store.get("runState"))
           writer.write_date_time_value("startedAt", @backing_store.get("startedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

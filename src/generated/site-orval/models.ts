@@ -20449,10 +20449,10 @@ export const SyncRunKind = {
 /**
  * Where a Sync run stands, or how it ended.
  */
-export type SyncRunResult = typeof SyncRunResult[keyof typeof SyncRunResult];
+export type SyncRunState = typeof SyncRunState[keyof typeof SyncRunState];
 
 
-export const SyncRunResult = {
+export const SyncRunState = {
   running: 'running',
   paused: 'paused',
   succeeded: 'succeeded',
@@ -20502,7 +20502,7 @@ export interface SyncRunError {
 export interface SyncRun {
   id: EntityId;
   kind: SyncRunKind;
-  result: SyncRunResult;
+  runState: SyncRunState;
   startedAt: Timestamp;
   /** Left out while the run goes on. */
   finishedAt?: Timestamp;

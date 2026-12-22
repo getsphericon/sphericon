@@ -2010,6 +2010,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
 				b.SetStreamID(src.StreamID)
 				b.SetSettings(src.Settings)
+				b.SetImportState(src.ImportState)
 				b.SetProgress(src.Progress)
 				if !reflect.ValueOf(src.Checkpoint).IsZero() {
 					b.SetCheckpoint(src.Checkpoint)
@@ -2212,7 +2213,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
 				b.SetStreamID(src.StreamID)
 				b.SetKind(src.Kind)
-				b.SetResult(src.Result)
+				b.SetRunState(src.RunState)
 				if src.ErrorCode != nil {
 					b.SetErrorCode(*src.ErrorCode)
 				}

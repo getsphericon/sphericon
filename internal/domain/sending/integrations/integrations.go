@@ -123,6 +123,16 @@ func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, 
 	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: cfg.Hooks, appURL: cfg.AppURL, now: now}
 }
 
+// SealedConfig is the sealed settings of the Integration id as they stand now, a deleted one's
+// among them: what a send reads again when its account was rewritten beside it (ADR 0349).
+func (m *Module) SealedConfig(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
+	row, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).Select(integration.FieldConfigEncrypted).Only(ctx)
+	if err != nil {
+		return "", err
+	}
+	return row.ConfigEncrypted, nil
+}
+
 // Get returns one Integration of the Workspace, with its provider state (ADR 0168). An unknown id
 // is ErrNotFound.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
@@ -332,6 +342,18 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 	})
 }
 
+// requireSealedVersion is requireAccountVersion for a config an edit writes, none where it writes none.
+func (m *Module) requireSealedVersion(ctx context.Context, s *ent.Scoped, account *int64, sealed *string) error {
+	if sealed == nil {
+		return nil
+	}
+	plaintext, err := m.cipher.Decrypt(*sealed)
+	if err != nil {
+		return err
+	}
+	return m.requireAccountVersion(ctx, s, account, plaintext)
+}
+
 // Update applies a partial edit and answers the View of the result. An unknown id, or a deleted
 // Integration's, is ErrNotFound. An edit made on a revision the Integration has moved past is
 // ErrRevisionChanged (ADR 0119): refused before a provider is asked anything about new
@@ -391,7 +413,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		sealed := edit.sealed
 		providerID, err := providerOf(m.cipher, row)
 		if err != nil {
 			return err
@@ -406,15 +427,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		sealed = edit.sealed
-		if sealed != nil {
-			plaintext, err := m.cipher.Decrypt(*sealed)
-			if err != nil {
-				return err
-			}
-			if err := m.requireAccountVersion(ctx, wl.Scope(), cmp.Or(connectionID, row.ConnectionID), plaintext); err != nil {
-				return err
-			}
+		sealed := edit.sealed
+		if err := m.requireSealedVersion(ctx, wl.Scope(), cmp.Or(connectionID, row.ConnectionID), sealed); err != nil {
+			return err
 		}
 		updated, err = saveEdit(ctx, wl, row, in.Revision, promote, func(upd *ent.IntegrationScopedUpdateOne) {
 			applyEdit(upd, in, name, sealed, inb)

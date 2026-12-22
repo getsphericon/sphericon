@@ -102572,8 +102572,8 @@ func (s *SyncRun) encodeFields(e *jx.Encoder) {
 		s.Kind.Encode(e)
 	}
 	{
-		e.FieldStart("result")
-		s.Result.Encode(e)
+		e.FieldStart("runState")
+		s.RunState.Encode(e)
 	}
 	{
 		e.FieldStart("startedAt")
@@ -102600,7 +102600,7 @@ func (s *SyncRun) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfSyncRun = [7]string{
 	0: "id",
 	1: "kind",
-	2: "result",
+	2: "runState",
 	3: "startedAt",
 	4: "finishedAt",
 	5: "counts",
@@ -102636,15 +102636,15 @@ func (s *SyncRun) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"kind\"")
 			}
-		case "result":
+		case "runState":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Result.Decode(d); err != nil {
+				if err := s.RunState.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"result\"")
+				return errors.Wrap(err, "decode field \"runState\"")
 			}
 		case "startedAt":
 			requiredBitSet[0] |= 1 << 3
@@ -103123,48 +103123,48 @@ func (s *SyncRunPage) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SyncRunResult as json.
-func (s SyncRunResult) Encode(e *jx.Encoder) {
+// Encode encodes SyncRunState as json.
+func (s SyncRunState) Encode(e *jx.Encoder) {
 	e.Str(string(s))
 }
 
-// Decode decodes SyncRunResult from json.
-func (s *SyncRunResult) Decode(d *jx.Decoder) error {
+// Decode decodes SyncRunState from json.
+func (s *SyncRunState) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode SyncRunResult to nil")
+		return errors.New("invalid: unable to decode SyncRunState to nil")
 	}
 	v, err := d.StrBytes()
 	if err != nil {
 		return err
 	}
 	// Try to use constant string.
-	switch SyncRunResult(v) {
-	case SyncRunResultRunning:
-		*s = SyncRunResultRunning
-	case SyncRunResultPaused:
-		*s = SyncRunResultPaused
-	case SyncRunResultSucceeded:
-		*s = SyncRunResultSucceeded
-	case SyncRunResultFailed:
-		*s = SyncRunResultFailed
-	case SyncRunResultStopped:
-		*s = SyncRunResultStopped
+	switch SyncRunState(v) {
+	case SyncRunStateRunning:
+		*s = SyncRunStateRunning
+	case SyncRunStatePaused:
+		*s = SyncRunStatePaused
+	case SyncRunStateSucceeded:
+		*s = SyncRunStateSucceeded
+	case SyncRunStateFailed:
+		*s = SyncRunStateFailed
+	case SyncRunStateStopped:
+		*s = SyncRunStateStopped
 	default:
-		*s = SyncRunResult(v)
+		*s = SyncRunState(v)
 	}
 
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s SyncRunResult) MarshalJSON() ([]byte, error) {
+func (s SyncRunState) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SyncRunResult) UnmarshalJSON(data []byte) error {
+func (s *SyncRunState) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

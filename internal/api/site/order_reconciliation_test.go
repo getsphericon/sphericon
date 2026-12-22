@@ -134,8 +134,8 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 			}
 			runs := syncRuns(t, owner, streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"})
 			assert.Equal(t, []ran{
-				reconciliationRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{Processed: 2}),
-				importRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{}),
+				reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Processed: 2}),
+				importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{}),
 			}, ranOf(runs), "the two pages of the window are one run")
 		})
 	}

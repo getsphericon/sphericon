@@ -55,7 +55,7 @@ func TestSiteNewAuthorizationHoldsASenderOfAVersionNoLongerRead(t *testing.T) {
 			apps.assertStored(account, 2, "")
 			apps.assertSendWaits(newer)
 			sender, _ := apps.sender(account)
-			assert.Equal(t, []siteapi.SenderWarningCode{siteapi.SenderWarningCodeSettingsOutdated}, warningCodes(sender))
+			assert.Equal(t, []siteapi.SenderWarningCode{siteapi.SenderWarningCodeSettingsOutdated}, warningCodes(&sender))
 
 			apps.saveSender(account, siteapi.SiteSenderValues{"mailbox": versionedSenderAddress})
 			apps.assertSends(newer, versionedDelivery(2, "second-key"))
@@ -104,7 +104,7 @@ func TestSiteSenderAddedDuringARewriteIsRewrittenToo(t *testing.T) {
 	}
 }
 
-func warningCodes(sender siteapi.SiteIntegrationResource) []siteapi.SenderWarningCode {
+func warningCodes(sender *siteapi.SiteIntegrationResource) []siteapi.SenderWarningCode {
 	return lo.Map(sender.Warnings, func(w siteapi.SenderWarning, _ int) siteapi.SenderWarningCode { return w.Code })
 }
 

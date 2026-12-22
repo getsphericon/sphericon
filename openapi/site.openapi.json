@@ -60152,7 +60152,7 @@
       },
       "SyncRun": {
         "type": "object",
-        "required": ["id", "kind", "result", "startedAt", "counts"],
+        "required": ["id", "kind", "runState", "startedAt", "counts"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -60160,8 +60160,8 @@
           "kind": {
             "$ref": "#/components/schemas/SyncRunKind"
           },
-          "result": {
-            "$ref": "#/components/schemas/SyncRunResult"
+          "runState": {
+            "$ref": "#/components/schemas/SyncRunState"
           },
           "startedAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -60183,7 +60183,7 @@
           {
             "id": "0192f5a1-7c3e-7000-8000-000000000001",
             "kind": "reconciliation",
-            "result": "failed",
+            "runState": "failed",
             "startedAt": "2026-01-02T10:00:00Z",
             "finishedAt": "2026-01-02T10:00:05Z",
             "counts": {
@@ -60235,7 +60235,7 @@
         "enum": ["import", "reconciliation"],
         "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
       },
-      "SyncRunResult": {
+      "SyncRunState": {
         "type": "string",
         "enum": ["running", "paused", "succeeded", "failed", "stopped"],
         "description": "Where a Sync run stands, or how it ended."

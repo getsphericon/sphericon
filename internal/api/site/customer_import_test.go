@@ -157,7 +157,7 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			assert.JSONEq(t, `"gold"`, string(first.CustomFields.Value[provider+".custom.loyalty"]))
 			assert.NotContains(t, first.CustomFields.Value, provider+".custom.region")
 
-			preview, err = owner.SiteStreamImportsCreatePreview(ctx, pageInput, previewParams)
+			_, err = owner.SiteStreamImportsCreatePreview(ctx, pageInput, previewParams)
 			require.NoError(t, err)
 			changed := saveStreamImport(t, owner, at, &siteapi.SetStreamImportInput{
 				SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), Fields: []string{},

@@ -101,8 +101,6 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// TopicIDValidator is a validator for the "topic_id" field. It is called by the builders before save.
 	TopicIDValidator func(string) error
-	// DefaultActive holds the default value on creation for the "active" field.
-	DefaultActive bool
 )
 
 // SubscriptionStateValidator is a validator for the "subscription_state" field enum values. It is called by the builders before save.

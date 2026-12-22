@@ -4,7 +4,7 @@
   connection_id: 985000
   stream_id: customers
   kind: import
-  result: succeeded
+  run_state: succeeded
   started_at: '{{daysAgo 1}}'
   finished_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'

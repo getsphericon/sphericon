@@ -31,7 +31,8 @@ stream, whatever is left of its window. Nothing records when a run started or wh
 - **The app reads changes again on a schedule.** Webhooks can be lost, so every stream whose adapter
   can read the changes of a period is reconciled, whatever its records are. A reconciliation reads its
   window to the end, within the limits of ADR 0351. The manifest gives the default interval. A stream
-  without such a read is imported again by a Member.
+  without such a read is imported again by a Member. A change of a stream's settings begins its window
+  anew, so a page read under the old settings never moves the position of the new ones.
 - **Each run is recorded.** A Sync run keeps its start, end, result, counts and a safe error code for 30
   days after it ends, as a receipt does ([[0215-facts-are-never-deleted-by-age]]). It holds no
   imported data and no credentials.

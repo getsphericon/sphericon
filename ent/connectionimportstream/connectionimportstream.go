@@ -3,10 +3,12 @@
 package connectionimportstream
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
 
 const (
@@ -26,6 +28,8 @@ const (
 	FieldStreamID = "stream_id"
 	// FieldSettings holds the string denoting the settings field in the database.
 	FieldSettings = "settings"
+	// FieldImportState holds the string denoting the import_state field in the database.
+	FieldImportState = "import_state"
 	// FieldProgress holds the string denoting the progress field in the database.
 	FieldProgress = "progress"
 	// FieldCheckpoint holds the string denoting the checkpoint field in the database.
@@ -69,6 +73,7 @@ var Columns = []string{
 	FieldConnectionID,
 	FieldStreamID,
 	FieldSettings,
+	FieldImportState,
 	FieldProgress,
 	FieldCheckpoint,
 	FieldOccurredBefore,
@@ -99,6 +104,16 @@ var (
 	// DefaultRevision holds the default value on creation for the "revision" field.
 	DefaultRevision int64
 )
+
+// ImportStateValidator is a validator for the "import_state" field enum values. It is called by the builders before save.
+func ImportStateValidator(is importstream.Phase) error {
+	switch is {
+	case "idle", "in_progress", "paused", "complete", "failed":
+		return nil
+	default:
+		return fmt.Errorf("connectionimportstream: invalid enum value for import_state field: %q", is)
+	}
+}
 
 // OrderOption defines the ordering options for the ConnectionImportStream queries.
 type OrderOption func(*sql.Selector)
@@ -131,6 +146,11 @@ func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 // ByStreamID orders the results by the stream_id field.
 func ByStreamID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStreamID, opts...).ToFunc()
+}
+
+// ByImportState orders the results by the import_state field.
+func ByImportState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldImportState, opts...).ToFunc()
 }
 
 // ByOccurredBefore orders the results by the occurred_before field.

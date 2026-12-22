@@ -872,12 +872,19 @@ test("opens the order events page of the route's search", async () => {
 test('a subscription the service no longer offers can only be removed', async () => {
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
-    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
     getSiteConnectionsListTopicSubscriptionsMockHandler([
       { ...activeOrderTopic, offered: false, canActivate: false },
     ]),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
   )
   const { screen } = await openStore()
   await expect

@@ -79693,14 +79693,14 @@
 				},
 				{
 					"id": 12121,
-					"name": "result",
+					"name": "runState",
 					"variant": "declaration",
 					"kind": 1024,
 					"flags": {},
 					"type": {
 						"type": "reference",
 						"target": 12098,
-						"name": "SyncRunResult",
+						"name": "SyncRunState",
 						"package": "@sphericon/node"
 					}
 				},
@@ -166499,7 +166499,7 @@
 		},
 		{
 			"id": 12098,
-			"name": "SyncRunResult",
+			"name": "SyncRunState",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -166521,7 +166521,7 @@
 						"queryType": {
 							"type": "reference",
 							"target": 12091,
-							"name": "SyncRunResult",
+							"name": "SyncRunState",
 							"package": "@sphericon/node"
 						}
 					}
@@ -166531,7 +166531,7 @@
 					"queryType": {
 						"type": "reference",
 						"target": 12091,
-						"name": "SyncRunResult",
+						"name": "SyncRunState",
 						"package": "@sphericon/node"
 					}
 				}
@@ -221825,7 +221825,7 @@
 		},
 		{
 			"id": 12091,
-			"name": "SyncRunResult",
+			"name": "SyncRunState",
 			"variant": "declaration",
 			"kind": 32,
 			"flags": {},
@@ -312110,7 +312110,7 @@
 		"12091": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SyncRunResult"
+			"qualifiedName": "SyncRunState"
 		},
 		"12092": {
 			"packageName": "@sphericon/node",
@@ -312145,7 +312145,7 @@
 		"12098": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SyncRunResult"
+			"qualifiedName": "SyncRunState"
 		},
 		"12099": {
 			"packageName": "@sphericon/node",
@@ -312260,7 +312260,7 @@
 		"12121": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "SyncRun.result"
+			"qualifiedName": "SyncRun.runState"
 		},
 		"12122": {
 			"packageName": "@sphericon/node",

@@ -45,26 +45,26 @@ func syncRuns(t *testing.T, client *siteapi.Client, at streamImportAt) []siteapi
 
 // ran is what of a run a test compares: everything but its identity and moments.
 type ran struct {
-	Kind   siteapi.SyncRunKind
-	Result siteapi.SyncRunResult
-	Counts siteapi.StreamImportProgress
-	Code   siteapi.SyncRunErrorCode
-	Action siteapi.SyncRunAction
+	Kind     siteapi.SyncRunKind
+	RunState siteapi.SyncRunState
+	Counts   siteapi.StreamImportProgress
+	Code     siteapi.SyncRunErrorCode
+	Action   siteapi.SyncRunAction
 }
 
 func ranOf(runs []siteapi.SyncRun) []ran {
 	return lo.Map(runs, func(run siteapi.SyncRun, _ int) ran {
 		failure := run.Error.Or(siteapi.SyncRunError{})
-		return ran{run.Kind, run.Result, run.Counts, failure.Code, failure.Action}
+		return ran{run.Kind, run.RunState, run.Counts, failure.Code, failure.Action}
 	})
 }
 
-func importRun(result siteapi.SyncRunResult, counts siteapi.StreamImportProgress) ran {
-	return ran{Kind: siteapi.SyncRunKindImport, Result: result, Counts: counts}
+func importRun(result siteapi.SyncRunState, counts siteapi.StreamImportProgress) ran {
+	return ran{Kind: siteapi.SyncRunKindImport, RunState: result, Counts: counts}
 }
 
-func reconciliationRun(result siteapi.SyncRunResult, counts siteapi.StreamImportProgress) ran {
-	return ran{Kind: siteapi.SyncRunKindReconciliation, Result: result, Counts: counts}
+func reconciliationRun(result siteapi.SyncRunState, counts siteapi.StreamImportProgress) ran {
+	return ran{Kind: siteapi.SyncRunKindReconciliation, RunState: result, Counts: counts}
 }
 
 func (r ran) because(code siteapi.SyncRunErrorCode, action siteapi.SyncRunAction) ran {
@@ -112,7 +112,7 @@ func TestSiteSyncRunsShowAFinishedImportAsOneRun(t *testing.T) {
 
 		runStreamImport(t, d.env, d.owner, d.stream())
 		first := syncRuns(t, member, d.stream())
-		require.Equal(t, []ran{importRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{Created: 2, Skipped: 2})}, ranOf(first))
+		require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 2, Skipped: 2})}, ranOf(first))
 		finished, ok := first[0].FinishedAt.Get()
 		require.True(t, ok)
 		assert.False(t, time.Time(finished).Before(time.Time(first[0].StartedAt)))
@@ -122,7 +122,7 @@ func TestSiteSyncRunsShowAFinishedImportAsOneRun(t *testing.T) {
 		newest := syncRunsPage(t, member, d.stream(), 1, 1)
 		assert.EqualValues(t, 2, newest.TotalItems)
 		assert.EqualValues(t, 2, newest.TotalPages)
-		assert.Equal(t, []ran{importRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{Skipped: 4})}, ranOf(newest.Items))
+		assert.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Skipped: 4})}, ranOf(newest.Items))
 		older := syncRunsPage(t, member, d.stream(), 2, 1)
 		ids := lo.Map(older.Items, func(run siteapi.SyncRun, _ int) siteapi.EntityID { return run.ID })
 		assert.Equal(t, []siteapi.EntityID{first[0].ID}, ids)
@@ -144,19 +144,19 @@ func TestSiteSyncRunsKeepAFailedAndResumedImportAsOneRun(t *testing.T) {
 		_, err := d.start(t.Context(), d.owner)
 		require.NoError(t, err)
 		d.work(t)
-		unavailable := func(result siteapi.SyncRunResult) ran {
+		unavailable := func(result siteapi.SyncRunState) ran {
 			return importRun(result, siteapi.StreamImportProgress{Created: 1}).
 				because(siteapi.SyncRunErrorCodeServiceUnavailable, siteapi.SyncRunActionWait)
 		}
 		waiting := syncRuns(t, d.owner, d.stream())
-		require.Equal(t, []ran{unavailable(siteapi.SyncRunResultRunning)}, ranOf(waiting))
+		require.Equal(t, []ran{unavailable(siteapi.SyncRunStateRunning)}, ranOf(waiting))
 		assert.False(t, waiting[0].FinishedAt.IsSet())
 
 		for range 7 {
 			retryStreamImport(t, d.env, d.owner, d.stream())
 		}
 		failed := syncRuns(t, d.owner, d.stream())
-		require.Equal(t, []ran{unavailable(siteapi.SyncRunResultFailed)}, ranOf(failed))
+		require.Equal(t, []ran{unavailable(siteapi.SyncRunStateFailed)}, ranOf(failed))
 		assert.True(t, failed[0].FinishedAt.IsSet())
 		answer, err := json.Marshal(failed)
 		require.NoError(t, err)
@@ -166,12 +166,12 @@ func TestSiteSyncRunsKeepAFailedAndResumedImportAsOneRun(t *testing.T) {
 		_, err = d.resume(t.Context(), d.owner)
 		require.NoError(t, err)
 		resumed := syncRuns(t, d.owner, d.stream())
-		require.Equal(t, []ran{importRun(siteapi.SyncRunResultRunning, siteapi.StreamImportProgress{Created: 1})}, ranOf(resumed))
+		require.Equal(t, []ran{importRun(siteapi.SyncRunStateRunning, siteapi.StreamImportProgress{Created: 1})}, ranOf(resumed))
 		assert.False(t, resumed[0].FinishedAt.IsSet())
 
 		d.work(t)
 		done := syncRuns(t, d.owner, d.stream())
-		require.Equal(t, []ran{importRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{Created: 2, Skipped: 2})}, ranOf(done))
+		require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 2, Skipped: 2})}, ranOf(done))
 		assert.Equal(t, failed[0].ID, done[0].ID)
 		assert.Equal(t, failed[0].StartedAt, done[0].StartedAt)
 		assert.NotContains(t, logs.String(), "provider-secret")
@@ -227,7 +227,7 @@ func TestSiteSyncRunsNameRecordsTheAppCannotTake(t *testing.T) {
 	require.NoError(t, err)
 	d.work(t)
 	runs := syncRuns(t, d.owner, d.stream())
-	assert.Equal(t, []ran{importRun(siteapi.SyncRunResultRunning, siteapi.StreamImportProgress{}).
+	assert.Equal(t, []ran{importRun(siteapi.SyncRunStateRunning, siteapi.StreamImportProgress{}).
 		because(siteapi.SyncRunErrorCodeRecordsRejected, siteapi.SyncRunActionRetry)}, ranOf(runs))
 }
 
@@ -245,15 +245,15 @@ func TestSiteSyncRunsStopWithANewStart(t *testing.T) {
 		_, err := d.start(ctx, d.owner)
 		require.NoError(t, err)
 		d.work(t)
-		first := importRun(siteapi.SyncRunResultPaused, siteapi.StreamImportProgress{Created: 1})
+		first := importRun(siteapi.SyncRunStatePaused, siteapi.StreamImportProgress{Created: 1})
 		paused := syncRuns(t, d.owner, d.stream())
 		assert.Equal(t, []ran{first}, ranOf(paused))
 
 		_, err = d.start(ctx, d.owner)
 		require.NoError(t, err)
-		first.Result = siteapi.SyncRunResultStopped
+		first.RunState = siteapi.SyncRunStateStopped
 		again := syncRuns(t, d.owner, d.stream())
-		assert.Equal(t, []ran{importRun(siteapi.SyncRunResultRunning, siteapi.StreamImportProgress{}), first}, ranOf(again))
+		assert.Equal(t, []ran{importRun(siteapi.SyncRunStateRunning, siteapi.StreamImportProgress{}), first}, ranOf(again))
 	})
 }
 
@@ -270,17 +270,17 @@ func TestSiteSyncRunsFollowTheSettingsAndTheConnection(t *testing.T) {
 	_, err = f.owner.SiteConnectionsPause(t.Context(), siteapi.SiteConnectionsPauseParams(connection))
 	require.NoError(t, err)
 	held := syncRuns(t, f.owner, people)
-	assert.Equal(t, []ran{importRun(siteapi.SyncRunResultPaused, siteapi.StreamImportProgress{})}, ranOf(held))
+	assert.Equal(t, []ran{importRun(siteapi.SyncRunStatePaused, siteapi.StreamImportProgress{})}, ranOf(held))
 	// test writes: and resuming it lets them run.
 	_, err = f.owner.SiteConnectionsResume(t.Context(), siteapi.SiteConnectionsResumeParams(connection))
 	require.NoError(t, err)
 	resumed := syncRuns(t, f.owner, people)
-	assert.Equal(t, []ran{importRun(siteapi.SyncRunResultRunning, siteapi.StreamImportProgress{})}, ranOf(resumed))
+	assert.Equal(t, []ran{importRun(siteapi.SyncRunStateRunning, siteapi.StreamImportProgress{})}, ranOf(resumed))
 
 	input.Mode = siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual)
 	saveStreamImport(t, f.owner, people, input)
 	changed := syncRuns(t, f.owner, people)
-	assert.Equal(t, []ran{importRun(siteapi.SyncRunResultStopped, siteapi.StreamImportProgress{})}, ranOf(changed))
+	assert.Equal(t, []ran{importRun(siteapi.SyncRunStateStopped, siteapi.StreamImportProgress{})}, ranOf(changed))
 
 	// test writes: a deleted Connection takes its runs with it.
 	require.NoError(t, f.owner.SiteConnectionsDelete(t.Context(), siteapi.SiteConnectionsDeleteParams(connection)))
@@ -297,8 +297,8 @@ func TestSiteSyncRunsOfAReconciliationShowChangesAndOutages(t *testing.T) {
 			f := setupFeed(t, mode, time.Hour)
 			people := f.stream(integrationstest.ChangingFeedPeople)
 			f.importAll(t, integrationstest.ChangingFeedPeople)
-			imported := importRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{})
-			quiet := reconciliationRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{})
+			imported := importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{})
+			quiet := reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{})
 
 			f.later(t, time.Hour)
 			first := syncRuns(t, f.owner, people)
@@ -312,13 +312,13 @@ func TestSiteSyncRunsOfAReconciliationShowChangesAndOutages(t *testing.T) {
 			f.changed(&v1.Customer{ExternalId: "person-1", Email: "one@example.com"}, -50*time.Minute)
 			f.changed(&v1.Customer{ExternalId: "person-2", Email: "two@example.com"}, -49*time.Minute)
 			f.later(t, time.Hour)
-			found := reconciliationRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{Created: 2})
+			found := reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 2})
 			changed := syncRuns(t, f.owner, people)
 			require.Equal(t, []ran{found, quiet, imported}, ranOf(changed))
 
 			f.feed.outage.Store(true)
 			f.later(t, time.Hour)
-			broken := reconciliationRun(siteapi.SyncRunResultFailed, siteapi.StreamImportProgress{}).
+			broken := reconciliationRun(siteapi.SyncRunStateFailed, siteapi.StreamImportProgress{}).
 				because(siteapi.SyncRunErrorCodeServiceUnavailable, siteapi.SyncRunActionWait)
 			began := syncRuns(t, f.owner, people)
 			require.Equal(t, []ran{broken, found, quiet, imported}, ranOf(began))
@@ -351,5 +351,5 @@ func TestSiteSyncRunsEndThirtyDaysAfterTheyFinished(t *testing.T) {
 
 	owner := d.env.SiteActor(t, fixtures.OwnerJohnEmail)
 	kept := syncRuns(t, owner, d.stream())
-	assert.Equal(t, []ran{importRun(siteapi.SyncRunResultRunning, siteapi.StreamImportProgress{})}, ranOf(kept))
+	assert.Equal(t, []ran{importRun(siteapi.SyncRunStateRunning, siteapi.StreamImportProgress{})}, ranOf(kept))
 }

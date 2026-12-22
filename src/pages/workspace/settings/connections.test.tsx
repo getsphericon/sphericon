@@ -521,20 +521,6 @@ test('configures and runs an import-only Data source using its declared customer
     }),
     getSiteStreamImportsGetMockHandler(() => current),
     getSiteStreamImportsCreatePreviewMockHandler({
-      settings: {
-        mode: 'disabled',
-        fields: [],
-        syncMode: '',
-        parameters: {},
-        progress: {
-          started: false,
-          complete: false,
-          failed: false,
-          created: 0,
-          updated: 0,
-          skipped: 0,
-        },
-      },
       fields: [
         { key: 'email', example: 'ada@example.com' },
         { key: 'directory.custom.loyalty', example: 'gold' },

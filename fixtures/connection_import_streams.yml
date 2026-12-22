@@ -4,6 +4,7 @@
   connection_id: 985000
   stream_id: customers
   settings: '{}'
+  import_state: idle
   progress: '{}'
   revision: 1
   created_at: '{{daysAgo 1}}'

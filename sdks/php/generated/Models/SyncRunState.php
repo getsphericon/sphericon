@@ -4,7 +4,7 @@ namespace Sphericon\Generated\Models;
 
 use Microsoft\Kiota\Abstractions\Enum;
 
-class SyncRunResult extends Enum {
+class SyncRunState extends Enum {
     public const RUNNING = "running";
     public const PAUSED = "paused";
     public const SUCCEEDED = "succeeded";

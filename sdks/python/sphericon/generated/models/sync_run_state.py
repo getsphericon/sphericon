@@ -1,6 +1,6 @@
 from enum import Enum
 
-class SyncRunResult(str, Enum):
+class SyncRunState(str, Enum):
     Running = "running",
     Paused = "paused",
     Succeeded = "succeeded",

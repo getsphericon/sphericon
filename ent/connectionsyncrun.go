@@ -32,8 +32,8 @@ type ConnectionSyncRun struct {
 	StreamID string `json:"stream_id,omitempty"`
 	// Kind holds the value of the "kind" field.
 	Kind syncrun.Kind `json:"kind,omitempty"`
-	// Result holds the value of the "result" field.
-	Result syncrun.Result `json:"result,omitempty"`
+	// RunState holds the value of the "run_state" field.
+	RunState syncrun.State `json:"run_state,omitempty"`
 	// ErrorCode holds the value of the "error_code" field.
 	ErrorCode *syncrun.ErrorCode `json:"error_code,omitempty"`
 	// Created holds the value of the "created" field.
@@ -94,7 +94,7 @@ func (*ConnectionSyncRun) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case connectionsyncrun.FieldID, connectionsyncrun.FieldWorkspaceID, connectionsyncrun.FieldConnectionID, connectionsyncrun.FieldCreated, connectionsyncrun.FieldUpdated, connectionsyncrun.FieldSkipped, connectionsyncrun.FieldProcessed:
 			values[i] = new(sql.NullInt64)
-		case connectionsyncrun.FieldStreamID, connectionsyncrun.FieldKind, connectionsyncrun.FieldResult, connectionsyncrun.FieldErrorCode:
+		case connectionsyncrun.FieldStreamID, connectionsyncrun.FieldKind, connectionsyncrun.FieldRunState, connectionsyncrun.FieldErrorCode:
 			values[i] = new(sql.NullString)
 		case connectionsyncrun.FieldCreatedAt, connectionsyncrun.FieldUpdatedAt, connectionsyncrun.FieldStartedAt, connectionsyncrun.FieldFinishedAt:
 			values[i] = new(sql.NullTime)
@@ -155,11 +155,11 @@ func (_m *ConnectionSyncRun) assignValues(columns []string, values []any) error 
 			} else if value.Valid {
 				_m.Kind = syncrun.Kind(value.String)
 			}
-		case connectionsyncrun.FieldResult:
+		case connectionsyncrun.FieldRunState:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field result", values[i])
+				return fmt.Errorf("unexpected type %T for field run_state", values[i])
 			} else if value.Valid {
-				_m.Result = syncrun.Result(value.String)
+				_m.RunState = syncrun.State(value.String)
 			}
 		case connectionsyncrun.FieldErrorCode:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -269,8 +269,8 @@ func (_m *ConnectionSyncRun) String() string {
 	builder.WriteString("kind=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
 	builder.WriteString(", ")
-	builder.WriteString("result=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Result))
+	builder.WriteString("run_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RunState))
 	builder.WriteString(", ")
 	if v := _m.ErrorCode; v != nil {
 		builder.WriteString("error_code=")

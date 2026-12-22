@@ -92,7 +92,7 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
             'finishedAt' => fn(ParseNode $n) => $o->setFinishedAt($n->getDateTimeValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SyncRunKind::class)),
-            'result' => fn(ParseNode $n) => $o->setResult($n->getEnumValue(SyncRunResult::class)),
+            'runState' => fn(ParseNode $n) => $o->setRunState($n->getEnumValue(SyncRunState::class)),
             'startedAt' => fn(ParseNode $n) => $o->setStartedAt($n->getDateTimeValue()),
         ];
     }
@@ -134,15 +134,15 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the result property value. Where a Sync run stands, or how it ended.
-     * @return SyncRunResult|null
+     * Gets the runState property value. Where a Sync run stands, or how it ended.
+     * @return SyncRunState|null
     */
-    public function getResult(): ?SyncRunResult {
-        $val = $this->getBackingStore()->get('result');
-        if (is_null($val) || $val instanceof SyncRunResult) {
+    public function getRunState(): ?SyncRunState {
+        $val = $this->getBackingStore()->get('runState');
+        if (is_null($val) || $val instanceof SyncRunState) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'result'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'runState'");
     }
 
     /**
@@ -167,7 +167,7 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeDateTimeValue('finishedAt', $this->getFinishedAt());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeEnumValue('kind', $this->getKind());
-        $writer->writeEnumValue('result', $this->getResult());
+        $writer->writeEnumValue('runState', $this->getRunState());
         $writer->writeDateTimeValue('startedAt', $this->getStartedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -229,11 +229,11 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the result property value. Where a Sync run stands, or how it ended.
-     * @param SyncRunResult|null $value Value to set for the result property.
+     * Sets the runState property value. Where a Sync run stands, or how it ended.
+     * @param SyncRunState|null $value Value to set for the runState property.
     */
-    public function setResult(?SyncRunResult $value): void {
-        $this->getBackingStore()->set('result', $value);
+    public function setRunState(?SyncRunState $value): void {
+        $this->getBackingStore()->set('runState', $value);
     }
 
     /**

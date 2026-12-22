@@ -50,6 +50,7 @@ type handoverKey struct{}
 // connection of NewConn, the embedded executor's among them, is never known to be unsent.
 func (h *handover) neverSent() bool { return h.called.Load() && !h.headers.Load() }
 
+//nolint:revive // the signature is grpc.UnaryClientInterceptor's
 func noteCall(ctx context.Context, method string, req, reply any, conn *grpc.ClientConn, invoke grpc.UnaryInvoker, opts ...grpc.CallOption) error {
 	if h, ok := ctx.Value(handoverKey{}).(*handover); ok {
 		h.called.Store(true)

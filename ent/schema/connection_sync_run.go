@@ -35,7 +35,7 @@ func (ConnectionSyncRun) Fields() []ent.Field {
 		// The stable identifier of the stream in the adapter's manifest.
 		field.String("stream_id").NotEmpty().Immutable(),
 		field.Enum("kind").GoType(syncrun.Kind("")).Immutable(),
-		field.Enum("result").GoType(syncrun.Result("")),
+		field.Enum("run_state").GoType(syncrun.State("")).Annotations(Machine()),
 		field.Enum("error_code").GoType(syncrun.ErrorCode("")).Optional().Nillable(),
 		field.Int64("created").Default(0),
 		field.Int64("updated").Default(0),
@@ -44,7 +44,7 @@ func (ConnectionSyncRun) Fields() []ent.Field {
 		field.Time("started_at").Immutable().Annotations(Attribute(reasonFact)),
 		// Unset while the run goes on.
 		field.Time("finished_at").Optional().Nillable().
-			Annotations(Attribute("when the run's result was recorded, written by the same update as the result; only the retention sweep reads it, no move does")),
+			Annotations(Attribute("when the run ended, written by the same update as its state; only the retention sweep reads it, no move does")),
 	}
 }
 

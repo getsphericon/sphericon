@@ -84,7 +84,7 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
         deserializerMap.put("finishedAt", (n) -> { this.setFinishedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(SyncRunKind::forValue)); });
-        deserializerMap.put("result", (n) -> { this.setResult(n.getEnumValue(SyncRunResult::forValue)); });
+        deserializerMap.put("runState", (n) -> { this.setRunState(n.getEnumValue(SyncRunState::forValue)); });
         deserializerMap.put("startedAt", (n) -> { this.setStartedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
     }
@@ -113,12 +113,12 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("kind");
     }
     /**
-     * Gets the result property value. Where a Sync run stands, or how it ended.
-     * @return a {@link SyncRunResult}
+     * Gets the runState property value. Where a Sync run stands, or how it ended.
+     * @return a {@link SyncRunState}
      */
     @jakarta.annotation.Nullable
-    public SyncRunResult getResult() {
-        return this.backingStore.get("result");
+    public SyncRunState getRunState() {
+        return this.backingStore.get("runState");
     }
     /**
      * Gets the startedAt property value. The startedAt property
@@ -139,7 +139,7 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
         writer.writeOffsetDateTimeValue("finishedAt", this.getFinishedAt());
         writer.writeStringValue("id", this.getId());
         writer.writeEnumValue("kind", this.getKind());
-        writer.writeEnumValue("result", this.getResult());
+        writer.writeEnumValue("runState", this.getRunState());
         writer.writeOffsetDateTimeValue("startedAt", this.getStartedAt());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -194,11 +194,11 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
         this.backingStore.set("kind", value);
     }
     /**
-     * Sets the result property value. Where a Sync run stands, or how it ended.
-     * @param value Value to set for the result property.
+     * Sets the runState property value. Where a Sync run stands, or how it ended.
+     * @param value Value to set for the runState property.
      */
-    public void setResult(@jakarta.annotation.Nullable final SyncRunResult value) {
-        this.backingStore.set("result", value);
+    public void setRunState(@jakarta.annotation.Nullable final SyncRunState value) {
+        this.backingStore.set("runState", value);
     }
     /**
      * Sets the startedAt property value. The startedAt property

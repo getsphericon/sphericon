@@ -75,6 +75,12 @@ func (_c *ConnectionImportStreamCreate) SetSettings(v importstream.Settings) *Co
 	return _c
 }
 
+// SetImportState sets the "import_state" field.
+func (_c *ConnectionImportStreamCreate) SetImportState(v importstream.Phase) *ConnectionImportStreamCreate {
+	_c.mutation.SetImportState(v)
+	return _c
+}
+
 // SetProgress sets the "progress" field.
 func (_c *ConnectionImportStreamCreate) SetProgress(v importstream.Progress) *ConnectionImportStreamCreate {
 	_c.mutation.SetProgress(v)
@@ -225,6 +231,14 @@ func (_c *ConnectionImportStreamCreate) check() error {
 	if _, ok := _c.mutation.Settings(); !ok {
 		return &ValidationError{Name: "settings", err: errors.New(`ent: missing required field "ConnectionImportStream.settings"`)}
 	}
+	if _, ok := _c.mutation.ImportState(); !ok {
+		return &ValidationError{Name: "import_state", err: errors.New(`ent: missing required field "ConnectionImportStream.import_state"`)}
+	}
+	if v, ok := _c.mutation.ImportState(); ok {
+		if err := connectionimportstream.ImportStateValidator(v); err != nil {
+			return &ValidationError{Name: "import_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.import_state": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Progress(); !ok {
 		return &ValidationError{Name: "progress", err: errors.New(`ent: missing required field "ConnectionImportStream.progress"`)}
 	}
@@ -284,6 +298,10 @@ func (_c *ConnectionImportStreamCreate) createSpec() (*ConnectionImportStream, *
 	if value, ok := _c.mutation.Settings(); ok {
 		_spec.SetField(connectionimportstream.FieldSettings, field.TypeJSON, value)
 		_node.Settings = value
+	}
+	if value, ok := _c.mutation.ImportState(); ok {
+		_spec.SetField(connectionimportstream.FieldImportState, field.TypeEnum, value)
+		_node.ImportState = value
 	}
 	if value, ok := _c.mutation.Progress(); ok {
 		_spec.SetField(connectionimportstream.FieldProgress, field.TypeJSON, value)

@@ -19,25 +19,25 @@ var kinds = closedset.Order[Kind]{Import: 0, Reconciliation: 1}
 // Values is every Kind as a string, for the ent enum column typed with it.
 func (Kind) Values() []string { return kinds.Values() }
 
-// Result is where a run stands, or how it ended.
+// State is where a run stands, or how it ended.
 //
 // It is a closed enum (rule 19 of docs/standards/review-rules.md).
-type Result string
+type State string
 
 const (
-	Running Result = "running"
+	Running State = "running"
 	// Paused is never stored: a running run of a stream that waits reads so.
-	Paused    Result = "paused"
-	Succeeded Result = "succeeded"
-	Failed    Result = "failed"
+	Paused    State = "paused"
+	Succeeded State = "succeeded"
+	Failed    State = "failed"
 	// Stopped is a run ended short of its end by a change of the settings or a new start.
-	Stopped Result = "stopped"
+	Stopped State = "stopped"
 )
 
-var results = closedset.Order[Result]{Running: 0, Paused: 1, Succeeded: 2, Failed: 3, Stopped: 4}
+var states = closedset.Order[State]{Running: 0, Paused: 1, Succeeded: 2, Failed: 3, Stopped: 4}
 
-// Values is every Result as a string, for the ent enum column typed with it.
-func (Result) Values() []string { return results.Values() }
+// Values is every State as a string, for the ent enum column typed with it.
+func (State) Values() []string { return states.Values() }
 
 // ErrorCode is why a read of a run failed. It is the app's own closed set: no text of a Provider
 // becomes one.

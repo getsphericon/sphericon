@@ -68,7 +68,7 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 				return err
 			}
 			reader := stream.GetReader()
-			saved = importstream.State{Settings: nextSettings, Revision: saved.Revision + 1}
+			saved = importstream.State{Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1}
 			if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 				return err
 			}
@@ -232,10 +232,10 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 
 // commitStep commits a step's records, counts and position together. A page read before another write of the stream is dropped; so is, with
 // errImportUnavailable, one read before the Connection was paused or authorized anew.
-func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep) (progress importstream.Progress, wait time.Duration, err error) {
+func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep) (phase importstream.Phase, wait time.Duration, err error) {
 	id, streamID := step.target.ConnectionID, step.target.StreamID
 	binding, next := step.access.account, step.next
-	progress = step.saved.Progress
+	phase = step.saved.Phase
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := lock.Scope()
 		current, actual, err := m.readImportStream(ctx, ts, id, streamID)
@@ -243,7 +243,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 			return err
 		}
 		if actual.Revision != step.saved.Revision {
-			progress = actual.Progress
+			phase = actual.Phase
 			return nil
 		}
 		held, err := importHeld(ctx, ts, current)
@@ -267,31 +267,32 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 		applied := next.Progress
 		synced := ts.Savepoint(ctx, func() error { return step.apply(ctx, ts, &applied) }) == nil
 		if synced {
-			applied.Phase, applied.Failures = importstream.InProgress, 0
+			applied.Failures = 0
+			next.Phase = importstream.InProgress
 			if step.page.GetComplete() {
-				applied.Phase = importstream.Complete
+				next.Phase = importstream.Complete
 			}
 			next.Progress = applied
 			next.Checkpoint = step.page.GetCheckpoint()
-		} else if wait, err = m.countImportFailure(ctx, ts, step.target, &next.Progress, errRecordsRejected); err != nil {
+		} else if wait, err = m.countImportFailure(ctx, ts, step.target, &next, errRecordsRejected); err != nil {
 			// Records the app cannot apply count as a failed read, in the transaction that saw them.
 			return err
 		}
-		progress = next.Progress
+		phase = next.Phase
 		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: next, synced: synced}); err != nil {
 			return err
 		}
 		if synced {
-			if err := m.recordImportPage(ctx, ts, step.target, next.Progress); err != nil {
+			if err := m.recordImportPage(ctx, ts, step.target, next.Progress, next.Phase == importstream.Complete); err != nil {
 				return err
 			}
 		}
-		if next.Progress.Phase != importstream.Complete {
+		if next.Phase != importstream.Complete {
 			return nil
 		}
 		return m.startReconciliation(ctx, ts, step.target, step.access.stream, next.Progress.StartedAt)
 	})
-	return progress, wait, err
+	return phase, wait, err
 }
 
 type streamUpdate struct {

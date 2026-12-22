@@ -88,7 +88,7 @@ func (m *Module) declaredSource(ctx context.Context, provider providers.ID) (sou
 // streamUsed says whether the Connection uses the stream: it is reconciled, has a run, or is
 // configured to read something.
 func streamUsed(row *ent.ConnectionImportStream) bool {
-	ran := row.Progress.Phase != "" && row.Progress.Phase != importstream.Idle
+	ran := row.ImportState != importstream.Idle
 	configured := row.Settings.SyncMode != "" && row.Settings.Mode != customerimportmode.Disabled
 	return row.Reconciliation != nil || ran || configured
 }

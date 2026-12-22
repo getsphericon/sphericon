@@ -102683,10 +102683,10 @@ func (s *SuppressionReason) UnmarshalText(data []byte) error {
 // One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
 // Ref: #/components/schemas/SyncRun
 type SyncRun struct {
-	ID        EntityID      `json:"id"`
-	Kind      SyncRunKind   `json:"kind"`
-	Result    SyncRunResult `json:"result"`
-	StartedAt Timestamp     `json:"startedAt"`
+	ID        EntityID     `json:"id"`
+	Kind      SyncRunKind  `json:"kind"`
+	RunState  SyncRunState `json:"runState"`
+	StartedAt Timestamp    `json:"startedAt"`
 	// Left out while the run goes on.
 	FinishedAt OptTimestamp         `json:"finishedAt"`
 	Counts     StreamImportProgress `json:"counts"`
@@ -102704,9 +102704,9 @@ func (s *SyncRun) GetKind() SyncRunKind {
 	return s.Kind
 }
 
-// GetResult returns the value of Result.
-func (s *SyncRun) GetResult() SyncRunResult {
-	return s.Result
+// GetRunState returns the value of RunState.
+func (s *SyncRun) GetRunState() SyncRunState {
+	return s.RunState
 }
 
 // GetStartedAt returns the value of StartedAt.
@@ -102739,9 +102739,9 @@ func (s *SyncRun) SetKind(val SyncRunKind) {
 	s.Kind = val
 }
 
-// SetResult sets the value of Result.
-func (s *SyncRun) SetResult(val SyncRunResult) {
-	s.Result = val
+// SetRunState sets the value of RunState.
+func (s *SyncRun) SetRunState(val SyncRunState) {
+	s.RunState = val
 }
 
 // SetStartedAt sets the value of StartedAt.
@@ -102963,40 +102963,40 @@ func (s *SyncRunKind) UnmarshalText(data []byte) error {
 }
 
 // Where a Sync run stands, or how it ended.
-// Ref: #/components/schemas/SyncRunResult
-type SyncRunResult string
+// Ref: #/components/schemas/SyncRunState
+type SyncRunState string
 
 const (
-	SyncRunResultRunning   SyncRunResult = "running"
-	SyncRunResultPaused    SyncRunResult = "paused"
-	SyncRunResultSucceeded SyncRunResult = "succeeded"
-	SyncRunResultFailed    SyncRunResult = "failed"
-	SyncRunResultStopped   SyncRunResult = "stopped"
+	SyncRunStateRunning   SyncRunState = "running"
+	SyncRunStatePaused    SyncRunState = "paused"
+	SyncRunStateSucceeded SyncRunState = "succeeded"
+	SyncRunStateFailed    SyncRunState = "failed"
+	SyncRunStateStopped   SyncRunState = "stopped"
 )
 
-// AllValues returns all SyncRunResult values.
-func (SyncRunResult) AllValues() []SyncRunResult {
-	return []SyncRunResult{
-		SyncRunResultRunning,
-		SyncRunResultPaused,
-		SyncRunResultSucceeded,
-		SyncRunResultFailed,
-		SyncRunResultStopped,
+// AllValues returns all SyncRunState values.
+func (SyncRunState) AllValues() []SyncRunState {
+	return []SyncRunState{
+		SyncRunStateRunning,
+		SyncRunStatePaused,
+		SyncRunStateSucceeded,
+		SyncRunStateFailed,
+		SyncRunStateStopped,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s SyncRunResult) MarshalText() ([]byte, error) {
+func (s SyncRunState) MarshalText() ([]byte, error) {
 	switch s {
-	case SyncRunResultRunning:
+	case SyncRunStateRunning:
 		return []byte(s), nil
-	case SyncRunResultPaused:
+	case SyncRunStatePaused:
 		return []byte(s), nil
-	case SyncRunResultSucceeded:
+	case SyncRunStateSucceeded:
 		return []byte(s), nil
-	case SyncRunResultFailed:
+	case SyncRunStateFailed:
 		return []byte(s), nil
-	case SyncRunResultStopped:
+	case SyncRunStateStopped:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -103004,22 +103004,22 @@ func (s SyncRunResult) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SyncRunResult) UnmarshalText(data []byte) error {
-	switch SyncRunResult(data) {
-	case SyncRunResultRunning:
-		*s = SyncRunResultRunning
+func (s *SyncRunState) UnmarshalText(data []byte) error {
+	switch SyncRunState(data) {
+	case SyncRunStateRunning:
+		*s = SyncRunStateRunning
 		return nil
-	case SyncRunResultPaused:
-		*s = SyncRunResultPaused
+	case SyncRunStatePaused:
+		*s = SyncRunStatePaused
 		return nil
-	case SyncRunResultSucceeded:
-		*s = SyncRunResultSucceeded
+	case SyncRunStateSucceeded:
+		*s = SyncRunStateSucceeded
 		return nil
-	case SyncRunResultFailed:
-		*s = SyncRunResultFailed
+	case SyncRunStateFailed:
+		*s = SyncRunStateFailed
 		return nil
-	case SyncRunResultStopped:
-		*s = SyncRunResultStopped
+	case SyncRunStateStopped:
+		*s = SyncRunStateStopped
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

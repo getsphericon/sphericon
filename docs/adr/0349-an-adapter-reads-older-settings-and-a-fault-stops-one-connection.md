@@ -31,7 +31,9 @@ seconds. This has three faults:
   restricts it.
 - **A removed topic or Import stream stops alone.** When a new manifest no longer offers one that a
   Connection uses, only that subscription or stream stops, with an item in Needs attention. The
-  Connection's other uses go on, sending included. A manifest removes one only in a Major.
+  Connection's other uses go on, sending included. A manifest removes one only in a Major. A Member can
+  remove the subscription of a removed topic, so that the Connection can be deleted or disconnected;
+  the adapter cannot be asked to unregister it, so the service may keep calling.
 - **The adapter reads older settings.** Each call carries the stored settings and their version, as
   today, and the adapter accepts every version it supports. It translates each one straight to the
   current version, not step by step. A send needs no extra call. `MigrateSettings` stays for rewriting

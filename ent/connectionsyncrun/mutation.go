@@ -21,7 +21,7 @@ type Mutation struct {
 	updated_at        *time.Time
 	stream_id         *string
 	kind              *syncrun.Kind
-	result            *syncrun.Result
+	run_state         *syncrun.State
 	error_code        *syncrun.ErrorCode
 	created           *int64
 	addcreated        *int64
@@ -169,23 +169,23 @@ func (m *Mutation) ResetKind() {
 	m.kind = nil
 }
 
-// SetResult sets the "result" field.
-func (m *Mutation) SetResult(s syncrun.Result) {
-	m.result = &s
+// SetRunState sets the "run_state" field.
+func (m *Mutation) SetRunState(s syncrun.State) {
+	m.run_state = &s
 }
 
-// Result returns the value of the "result" field in the mutation.
-func (m *Mutation) Result() (r syncrun.Result, exists bool) {
-	v := m.result
+// RunState returns the value of the "run_state" field in the mutation.
+func (m *Mutation) RunState() (r syncrun.State, exists bool) {
+	v := m.run_state
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetResult resets all changes to the "result" field.
-func (m *Mutation) ResetResult() {
-	m.result = nil
+// ResetRunState resets all changes to the "run_state" field.
+func (m *Mutation) ResetRunState() {
+	m.run_state = nil
 }
 
 // SetErrorCode sets the "error_code" field.
@@ -534,8 +534,8 @@ func (m *Mutation) Fields() []string {
 	if m.kind != nil {
 		fields = append(fields, FieldKind)
 	}
-	if m.result != nil {
-		fields = append(fields, FieldResult)
+	if m.run_state != nil {
+		fields = append(fields, FieldRunState)
 	}
 	if m.error_code != nil {
 		fields = append(fields, FieldErrorCode)
@@ -578,8 +578,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.StreamID()
 	case FieldKind:
 		return m.Kind()
-	case FieldResult:
-		return m.Result()
+	case FieldRunState:
+		return m.RunState()
 	case FieldErrorCode:
 		return m.ErrorCode()
 	case FieldCreated:
@@ -652,12 +652,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetKind(v)
 		return nil
-	case FieldResult:
-		v, ok := value.(syncrun.Result)
+	case FieldRunState:
+		v, ok := value.(syncrun.State)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetResult(v)
+		m.SetRunState(v)
 		return nil
 	case FieldErrorCode:
 		v, ok := value.(syncrun.ErrorCode)
@@ -841,8 +841,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldKind:
 		m.ResetKind()
 		return nil
-	case FieldResult:
-		m.ResetResult()
+	case FieldRunState:
+		m.ResetRunState()
 		return nil
 	case FieldErrorCode:
 		m.ResetErrorCode()

@@ -249,7 +249,7 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 				return sealErr
 			}
 			state, err = ts.ConnectionTopicSubscription().Create().SetConnectionID(id).SetTopicID(topic).
-				SetParameters(change.Parameters).SetDesiredActive(true).SetSubscriptionState(topicstate.Pending).
+				SetParameters(change.Parameters).SetDesiredActive(true).SetActive(false).SetSubscriptionState(topicstate.Pending).
 				SetOperation(operation).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).SetCallbackEncrypted(sealed).Save(ctx)
 			return err
 		}

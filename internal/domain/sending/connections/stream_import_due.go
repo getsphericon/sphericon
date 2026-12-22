@@ -4,9 +4,6 @@ import (
 	"context"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqljson"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -33,7 +30,7 @@ const syncRunLifetime = 30 * 24 * time.Hour
 // live Workspaces: those the periodic sweep queues a job for, one whose job waits or works already
 // getting none beside it.
 func (m *Module) ImportsDue(ctx context.Context, u *ent.Unscoped) ([]DueStream, error) {
-	return dueStreams(ctx, u, running(), connectionimportstream.HasConnectionWith(unheld()...))
+	return dueStreams(ctx, u, connectionimportstream.ImportStateEQ(importstream.InProgress), connectionimportstream.HasConnectionWith(unheld()...))
 }
 
 // ReconciliationsDue lists, across Workspaces, the streams whose reconciliation is due, of the
@@ -68,12 +65,6 @@ func dueStreams(ctx context.Context, u *ent.Unscoped, where ...predicate.Connect
 		due[i] = DueStream{WorkspaceID: row.WorkspaceID, ConnectionID: row.ConnectionID, StreamID: row.StreamID}
 	}
 	return due, nil
-}
-
-func running() predicate.ConnectionImportStream {
-	return func(s *sql.Selector) {
-		s.Where(sqljson.ValueEQ(connectionimportstream.FieldProgress, string(importstream.InProgress), sqljson.Path("Phase")))
-	}
 }
 
 // PruneSyncRuns deletes, across Workspaces and in bounded batches, the runs that finished more than

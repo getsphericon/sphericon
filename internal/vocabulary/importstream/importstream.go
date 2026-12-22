@@ -17,8 +17,8 @@ type Settings struct {
 type Phase string
 
 const (
-	// Idle is the zero value before the first page is attempted.
-	Idle Phase = ""
+	// Idle is a stream no run of which has started since its settings were saved.
+	Idle Phase = "idle"
 	// InProgress is a run the app's job reads on (ADR 0350).
 	InProgress Phase = "in_progress"
 	// Paused is a run stopped short of its end that resumes from its position.
@@ -27,8 +27,12 @@ const (
 	Failed   Phase = "failed"
 )
 
+// Values is every Phase as a string, for the ent enum column typed with it.
+func (Phase) Values() []string {
+	return []string{string(Idle), string(InProgress), string(Paused), string(Complete), string(Failed)}
+}
+
 type Progress struct {
-	Phase                     Phase
 	Created, Updated, Skipped int64
 	Processed                 int64
 	// Failures counts the run's reads that failed in a row since its last committed page.
@@ -40,6 +44,7 @@ type Progress struct {
 
 // State is the configuration and most recent committed position of a single stream.
 type State struct {
+	Phase          Phase
 	Settings       Settings
 	Progress       Progress
 	Checkpoint     []byte

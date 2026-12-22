@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
 
 // ID filters vertices based on their ID field.
@@ -283,6 +284,36 @@ func StreamIDEqualFold(v string) predicate.ConnectionImportStream {
 // StreamIDContainsFold applies the ContainsFold predicate on the "stream_id" field.
 func StreamIDContainsFold(v string) predicate.ConnectionImportStream {
 	return predicate.ConnectionImportStream(sql.FieldContainsFold(FieldStreamID, v))
+}
+
+// ImportStateEQ applies the EQ predicate on the "import_state" field.
+func ImportStateEQ(v importstream.Phase) predicate.ConnectionImportStream {
+	vc := v
+	return predicate.ConnectionImportStream(sql.FieldEQ(FieldImportState, vc))
+}
+
+// ImportStateNEQ applies the NEQ predicate on the "import_state" field.
+func ImportStateNEQ(v importstream.Phase) predicate.ConnectionImportStream {
+	vc := v
+	return predicate.ConnectionImportStream(sql.FieldNEQ(FieldImportState, vc))
+}
+
+// ImportStateIn applies the In predicate on the "import_state" field.
+func ImportStateIn(vs ...importstream.Phase) predicate.ConnectionImportStream {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionImportStream(sql.FieldIn(FieldImportState, v...))
+}
+
+// ImportStateNotIn applies the NotIn predicate on the "import_state" field.
+func ImportStateNotIn(vs ...importstream.Phase) predicate.ConnectionImportStream {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionImportStream(sql.FieldNotIn(FieldImportState, v...))
 }
 
 // CheckpointEQ applies the EQ predicate on the "checkpoint" field.

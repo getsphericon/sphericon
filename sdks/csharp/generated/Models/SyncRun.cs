@@ -82,10 +82,10 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("kind", value); }
         }
         /// <summary>Where a Sync run stands, or how it ended.</summary>
-        public global::Sphericon.Generated.Models.SyncRunResult? Result
+        public global::Sphericon.Generated.Models.SyncRunState? RunState
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SyncRunResult?>("result"); }
-            set { BackingStore?.Set("result", value); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SyncRunState?>("runState"); }
+            set { BackingStore?.Set("runState", value); }
         }
         /// <summary>The startedAt property</summary>
         public DateTimeOffset? StartedAt
@@ -124,7 +124,7 @@ namespace Sphericon.Generated.Models
                 { "finishedAt", n => { FinishedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SyncRunKind>(); } },
-                { "result", n => { Result = n.GetEnumValue<global::Sphericon.Generated.Models.SyncRunResult>(); } },
+                { "runState", n => { RunState = n.GetEnumValue<global::Sphericon.Generated.Models.SyncRunState>(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
             };
         }
@@ -140,7 +140,7 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("finishedAt", FinishedAt);
             writer.WriteStringValue("id", Id);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SyncRunKind>("kind", Kind);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.SyncRunResult>("result", Result);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.SyncRunState>("runState", RunState);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
             writer.WriteAdditionalData(AdditionalData);
         }

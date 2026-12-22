@@ -37,7 +37,7 @@ func (ConnectionTopicSubscription) Fields() []ent.Field {
 		field.JSON("parameters", map[string]string{}).Optional().Sensitive(),
 		field.Bool("desired_active").
 			Annotations(Attribute("what the Member last asked for")),
-		field.Bool("active").Default(false).
+		field.Bool("active").
 			Annotations(Attribute("what the Provider last confirmed")),
 		field.Enum("subscription_state").
 			GoType(topicstate.State("")).

@@ -12,7 +12,6 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -50,6 +49,7 @@ type Resolver struct {
 	capturers            func(s *ent.Scoped, integrationID int64) Capturer
 	providerExecutor     providerexec.Executor
 	accountAuthorization func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error)
+	sealedConfig         SealedConfig
 }
 
 // ResolverOption configures a Resolver.
@@ -59,6 +59,15 @@ type ResolverOption func(*Resolver)
 // handle and to the Integration the sender is built for.
 func WithCapturers(bind func(s *ent.Scoped, integrationID int64) Capturer) ResolverOption {
 	return func(r *Resolver) { r.capturers = bind }
+}
+
+// SealedConfig reads the sealed config of an Integration as it stands now, for its owner.
+type SealedConfig func(ctx context.Context, s *ent.Scoped, integrationID int64) (string, error)
+
+// WithSealedConfig lets a send read a config again when a rewrite of its account committed beside
+// it. Without it such a sender is not sent through.
+func WithSealedConfig(read SealedConfig) ResolverOption {
+	return func(r *Resolver) { r.sealedConfig = read }
 }
 
 // NewResolver wires the resolver with the executor the Providers are reached through and the
@@ -124,14 +133,14 @@ func (r *Resolver) inVersion(ctx context.Context, s *ent.Scoped, id int64, confi
 		if stored.SettingsVersion == 0 || stored.SettingsVersion == version {
 			return config, nil
 		}
-		if reread {
+		if reread || r.sealedConfig == nil {
 			return nil, fmt.Errorf("integration %d: %w: its values are of version %d and its account of %d", id, ErrSettingsUnusable, stored.SettingsVersion, version)
 		}
-		row, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).Select(integration.FieldConfigEncrypted).Only(ctx)
+		sealed, err := r.sealedConfig(ctx, s, id)
 		if err != nil {
 			return nil, fmt.Errorf("read integration %d again: %w", id, err)
 		}
-		if config, err = r.cipher.Decrypt(row.ConfigEncrypted); err != nil {
+		if config, err = r.cipher.Decrypt(sealed); err != nil {
 			return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, id, err)
 		}
 	}

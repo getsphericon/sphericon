@@ -528,7 +528,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	SyncRunKindToResource(source syncrun.Kind) externalapi.SyncRunKind
 	// goverter:enum:transform value
-	SyncRunResultToResource(source syncrun.Result) externalapi.SyncRunResult
+	SyncRunStateToResource(source syncrun.State) externalapi.SyncRunState
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunPage(source pagination.Page[connections.SyncRun]) *externalapi.SyncRunPage
 	// goverter:map . Kind | storeOrderEventKind

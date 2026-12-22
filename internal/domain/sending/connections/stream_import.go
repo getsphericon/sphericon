@@ -83,7 +83,7 @@ func importHeld(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, 
 
 // streamImport shows where the run of a stream stands: a held run waits, so it shows as paused.
 func streamImport(state importstream.State, held bool) StreamImport {
-	phase := state.Progress.Phase
+	phase := state.Phase
 	if phase == importstream.InProgress && held {
 		phase = importstream.Paused
 	}
@@ -206,7 +206,7 @@ func (m *Module) PatchStreamImport(ctx context.Context, s *ent.Scoped, command S
 // StartStreamImport starts a run from the beginning with the saved settings.
 func (m *Module) StartStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
 	return m.run(ctx, s, command, func(state importstream.State) (importstream.State, error) {
-		if state.Progress.Phase == importstream.InProgress {
+		if state.Phase == importstream.InProgress {
 			return state, ErrImportRunning
 		}
 		return importstream.State{Settings: state.Settings, Revision: state.Revision}, nil
@@ -217,7 +217,7 @@ func (m *Module) StartStreamImport(ctx context.Context, s *ent.Scoped, command S
 // already is left as it is.
 func (m *Module) ResumeStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
 	return m.run(ctx, s, command, func(state importstream.State) (importstream.State, error) {
-		switch state.Progress.Phase {
+		switch state.Phase {
 		case importstream.InProgress, importstream.Paused, importstream.Failed:
 			return state, nil
 		case importstream.Idle, importstream.Complete:
@@ -264,10 +264,10 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 			return err
 		}
 		next, err := from(state)
-		if err != nil || next.Progress.Phase == importstream.InProgress {
+		if err != nil || next.Phase == importstream.InProgress {
 			return err
 		}
-		next.Progress.Phase, next.Progress.Failures = importstream.InProgress, 0
+		next.Phase, next.Progress.Failures = importstream.InProgress, 0
 		fromBeginning := next.Progress.StartedAt == nil
 		if fromBeginning {
 			next.Progress.StartedAt = new(m.now())
@@ -299,10 +299,10 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, id, streamID)
-		if err != nil || state.Progress.Phase != importstream.InProgress {
+		if err != nil || state.Phase != importstream.InProgress {
 			return err
 		}
-		state.Progress.Phase = importstream.Paused
+		state.Phase = importstream.Paused
 		state.Revision++
 		return writeStreamState(ctx, ts, id, streamID, state)
 	})
@@ -356,7 +356,7 @@ func (m *Module) workStep(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 	if err != nil || held {
 		return true, jobrun.Outcome{Err: err}
 	}
-	if saved.Progress.Phase != importstream.InProgress {
+	if saved.Phase != importstream.InProgress {
 		return m.reconcilePage(ctx, s, in)
 	}
 	return m.workPage(ctx, s, in, row, saved)
@@ -381,7 +381,7 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 	if step.err != nil {
 		return m.failPage(ctx, s, in.Target, saved.Revision, step.err)
 	}
-	progress, wait, err := m.commitStep(ctx, s, step)
+	phase, wait, err := m.commitStep(ctx, s, step)
 	switch {
 	case errors.Is(err, errImportUnavailable):
 		// The account changed under the page: the next one is read with what it holds now.
@@ -391,7 +391,7 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 	case wait > 0:
 		return true, jobrun.Outcome{Wait: wait}
 	}
-	return progress.Phase != importstream.InProgress, jobrun.Outcome{}
+	return phase != importstream.InProgress, jobrun.Outcome{}
 }
 
 // stopPage ends the Sync run of an import whose stream, or saved sync mode, the adapter no longer
@@ -430,7 +430,7 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 			return err
 		}
 		state.Revision++
-		if wait, err = m.countImportFailure(ctx, ts, target, &state.Progress, cause); err != nil {
+		if wait, err = m.countImportFailure(ctx, ts, target, &state, cause); err != nil {
 			return err
 		}
 		return writeStreamState(ctx, ts, target.ConnectionID, target.StreamID, state)
@@ -441,16 +441,16 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 	return true, jobrun.Outcome{Wait: wait}
 }
 
-// countImportFailure counts one failed read into progress and records it in the run, which waits to
+// countImportFailure counts one failed read into the state and records it in the run, which waits to
 // be tried again after wait, or fails for good, wait being zero.
-func (m *Module) countImportFailure(ctx context.Context, s *ent.Scoped, target ImportTarget, progress *importstream.Progress, cause error) (wait time.Duration, err error) {
-	progress.Failures++
-	givenUp := progress.Failures >= importFailureLimit
-	progress.Phase = importstream.InProgress
+func (m *Module) countImportFailure(ctx context.Context, s *ent.Scoped, target ImportTarget, state *importstream.State, cause error) (wait time.Duration, err error) {
+	state.Progress.Failures++
+	givenUp := state.Progress.Failures >= importFailureLimit
+	state.Phase = importstream.InProgress
 	if givenUp {
-		progress.Phase = importstream.Failed
+		state.Phase = importstream.Failed
 	} else {
-		wait = retryWait(progress.Failures)
+		wait = retryWait(state.Progress.Failures)
 	}
 	return wait, m.recordImportFailure(ctx, s, target, syncErrorCode(cause), givenUp)
 }

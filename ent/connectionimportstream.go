@@ -33,6 +33,8 @@ type ConnectionImportStream struct {
 	StreamID string `json:"stream_id,omitempty"`
 	// Settings holds the value of the "settings" field.
 	Settings importstream.Settings `json:"-"`
+	// ImportState holds the value of the "import_state" field.
+	ImportState importstream.Phase `json:"import_state,omitempty"`
 	// Progress holds the value of the "progress" field.
 	Progress importstream.Progress `json:"progress,omitempty"`
 	// Checkpoint holds the value of the "checkpoint" field.
@@ -93,7 +95,7 @@ func (*ConnectionImportStream) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case connectionimportstream.FieldID, connectionimportstream.FieldWorkspaceID, connectionimportstream.FieldConnectionID, connectionimportstream.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case connectionimportstream.FieldStreamID:
+		case connectionimportstream.FieldStreamID, connectionimportstream.FieldImportState:
 			values[i] = new(sql.NullString)
 		case connectionimportstream.FieldCreatedAt, connectionimportstream.FieldUpdatedAt, connectionimportstream.FieldOccurredBefore, connectionimportstream.FieldReconcileAt:
 			values[i] = new(sql.NullTime)
@@ -155,6 +157,12 @@ func (_m *ConnectionImportStream) assignValues(columns []string, values []any) e
 				if err := json.Unmarshal(*value, &_m.Settings); err != nil {
 					return fmt.Errorf("unmarshal field settings: %w", err)
 				}
+			}
+		case connectionimportstream.FieldImportState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field import_state", values[i])
+			} else if value.Valid {
+				_m.ImportState = importstream.Phase(value.String)
 			}
 		case connectionimportstream.FieldProgress:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -260,6 +268,9 @@ func (_m *ConnectionImportStream) String() string {
 	builder.WriteString(_m.StreamID)
 	builder.WriteString(", ")
 	builder.WriteString("settings=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("import_state=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ImportState))
 	builder.WriteString(", ")
 	builder.WriteString("progress=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Progress))

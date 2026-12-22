@@ -472,7 +472,10 @@ var infraPackage = do.Package(
 		}
 		executor := do.MustInvoke[providerexec.Executor](i)
 		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i), executor, authorize,
-			messaging.WithCapturers(captured.Capturer)), nil
+			messaging.WithCapturers(captured.Capturer), messaging.WithSealedConfig(func(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
+				// Asked for when a send needs it: the module is built over this resolver.
+				return do.MustInvoke[*integrations.Module](i).SealedConfig(ctx, s, id)
+			})), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
 		return newSystemSender(context.Background(), do.MustInvoke[*config.Config](i), do.MustInvoke[EmbeddedProviders](i))

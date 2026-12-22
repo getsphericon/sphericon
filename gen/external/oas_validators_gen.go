@@ -29861,13 +29861,13 @@ func (s *SyncRun) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Result.Validate(); err != nil {
+		if err := s.RunState.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "result",
+			Name:  "runState",
 			Error: err,
 		})
 	}
@@ -30014,7 +30014,7 @@ func (s *SyncRunPage) Validate() error {
 	return nil
 }
 
-func (s SyncRunResult) Validate() error {
+func (s SyncRunState) Validate() error {
 	switch s {
 	case "running":
 		return nil

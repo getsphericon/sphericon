@@ -28,8 +28,8 @@ const (
 	FieldStreamID = "stream_id"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
-	// FieldResult holds the string denoting the result field in the database.
-	FieldResult = "result"
+	// FieldRunState holds the string denoting the run_state field in the database.
+	FieldRunState = "run_state"
 	// FieldErrorCode holds the string denoting the error_code field in the database.
 	FieldErrorCode = "error_code"
 	// FieldCreated holds the string denoting the created field in the database.
@@ -75,7 +75,7 @@ var Columns = []string{
 	FieldConnectionID,
 	FieldStreamID,
 	FieldKind,
-	FieldResult,
+	FieldRunState,
 	FieldErrorCode,
 	FieldCreated,
 	FieldUpdated,
@@ -124,13 +124,13 @@ func KindValidator(k syncrun.Kind) error {
 	}
 }
 
-// ResultValidator is a validator for the "result" field enum values. It is called by the builders before save.
-func ResultValidator(r syncrun.Result) error {
-	switch r {
+// RunStateValidator is a validator for the "run_state" field enum values. It is called by the builders before save.
+func RunStateValidator(rs syncrun.State) error {
+	switch rs {
 	case "running", "paused", "succeeded", "failed", "stopped":
 		return nil
 	default:
-		return fmt.Errorf("connectionsyncrun: invalid enum value for result field: %q", r)
+		return fmt.Errorf("connectionsyncrun: invalid enum value for run_state field: %q", rs)
 	}
 }
 
@@ -182,9 +182,9 @@ func ByKind(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKind, opts...).ToFunc()
 }
 
-// ByResult orders the results by the result field.
-func ByResult(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldResult, opts...).ToFunc()
+// ByRunState orders the results by the run_state field.
+func ByRunState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRunState, opts...).ToFunc()
 }
 
 // ByErrorCode orders the results by the error_code field.

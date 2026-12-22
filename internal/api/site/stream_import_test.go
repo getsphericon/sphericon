@@ -387,11 +387,13 @@ func testStreamImportStartsOnce(t *testing.T, mode string) {
 		ProviderID: integrationstest.SupportDeskProviderID, Name: "Support desk", Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
+	// test writes: the stream is configured over the same actor the two starts come from.
 	_, err = owner.SiteStreamImportsUpdate(ctx, &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}},
 		siteapi.SiteStreamImportsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "closures"})
 	require.NoError(t, err)
 
 	start := testhelper.Writer{Name: "start", Run: func() error {
+		// test writes: the start is the operation under test.
 		_, err := owner.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "closures"})
 		return err
 	}}
@@ -459,8 +461,8 @@ func TestSiteStreamImportWaitsOutAThrottle(t *testing.T) {
 		waiting := d.read(t, d.owner)
 		assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
 		runs := syncRuns(t, d.owner, streamImportAt{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
-		results := lo.Map(runs, func(r siteapi.SyncRun, _ int) siteapi.SyncRunResult { return r.Result })
-		assert.Equal(t, []siteapi.SyncRunResult{siteapi.SyncRunResultRunning}, results)
+		results := lo.Map(runs, func(r siteapi.SyncRun, _ int) siteapi.SyncRunState { return r.RunState })
+		assert.Equal(t, []siteapi.SyncRunState{siteapi.SyncRunStateRunning}, results)
 
 		throttled.Store(false)
 		d.desk.throttled.Store(false)

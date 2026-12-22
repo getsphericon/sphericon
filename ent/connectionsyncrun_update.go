@@ -36,16 +36,16 @@ func (_u *ConnectionSyncRunUpdate) SetUpdatedAt(v time.Time) *ConnectionSyncRunU
 	return _u
 }
 
-// SetResult sets the "result" field.
-func (_u *ConnectionSyncRunUpdate) SetResult(v syncrun.Result) *ConnectionSyncRunUpdate {
-	_u.mutation.SetResult(v)
+// SetRunState sets the "run_state" field.
+func (_u *ConnectionSyncRunUpdate) SetRunState(v syncrun.State) *ConnectionSyncRunUpdate {
+	_u.mutation.SetRunState(v)
 	return _u
 }
 
-// SetNillableResult sets the "result" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdate) SetNillableResult(v *syncrun.Result) *ConnectionSyncRunUpdate {
+// SetNillableRunState sets the "run_state" field if the given value is not nil.
+func (_u *ConnectionSyncRunUpdate) SetNillableRunState(v *syncrun.State) *ConnectionSyncRunUpdate {
 	if v != nil {
-		_u.SetResult(*v)
+		_u.SetRunState(*v)
 	}
 	return _u
 }
@@ -217,9 +217,9 @@ func (_u *ConnectionSyncRunUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionSyncRunUpdate) check() error {
-	if v, ok := _u.mutation.Result(); ok {
-		if err := connectionsyncrun.ResultValidator(v); err != nil {
-			return &ValidationError{Name: "result", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.result": %w`, err)}
+	if v, ok := _u.mutation.RunState(); ok {
+		if err := connectionsyncrun.RunStateValidator(v); err != nil {
+			return &ValidationError{Name: "run_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.run_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.ErrorCode(); ok {
@@ -257,8 +257,8 @@ func (_u *ConnectionSyncRunUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(connectionsyncrun.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Result(); ok {
-		_spec.SetField(connectionsyncrun.FieldResult, field.TypeEnum, value)
+	if value, ok := _u.mutation.RunState(); ok {
+		_spec.SetField(connectionsyncrun.FieldRunState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ErrorCode(); ok {
 		_spec.SetField(connectionsyncrun.FieldErrorCode, field.TypeEnum, value)
@@ -324,16 +324,16 @@ func (_u *ConnectionSyncRunUpdateOne) SetUpdatedAt(v time.Time) *ConnectionSyncR
 	return _u
 }
 
-// SetResult sets the "result" field.
-func (_u *ConnectionSyncRunUpdateOne) SetResult(v syncrun.Result) *ConnectionSyncRunUpdateOne {
-	_u.mutation.SetResult(v)
+// SetRunState sets the "run_state" field.
+func (_u *ConnectionSyncRunUpdateOne) SetRunState(v syncrun.State) *ConnectionSyncRunUpdateOne {
+	_u.mutation.SetRunState(v)
 	return _u
 }
 
-// SetNillableResult sets the "result" field if the given value is not nil.
-func (_u *ConnectionSyncRunUpdateOne) SetNillableResult(v *syncrun.Result) *ConnectionSyncRunUpdateOne {
+// SetNillableRunState sets the "run_state" field if the given value is not nil.
+func (_u *ConnectionSyncRunUpdateOne) SetNillableRunState(v *syncrun.State) *ConnectionSyncRunUpdateOne {
 	if v != nil {
-		_u.SetResult(*v)
+		_u.SetRunState(*v)
 	}
 	return _u
 }
@@ -518,9 +518,9 @@ func (_u *ConnectionSyncRunUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionSyncRunUpdateOne) check() error {
-	if v, ok := _u.mutation.Result(); ok {
-		if err := connectionsyncrun.ResultValidator(v); err != nil {
-			return &ValidationError{Name: "result", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.result": %w`, err)}
+	if v, ok := _u.mutation.RunState(); ok {
+		if err := connectionsyncrun.RunStateValidator(v); err != nil {
+			return &ValidationError{Name: "run_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.run_state": %w`, err)}
 		}
 	}
 	if v, ok := _u.mutation.ErrorCode(); ok {
@@ -575,8 +575,8 @@ func (_u *ConnectionSyncRunUpdateOne) sqlSave(ctx context.Context) (_node *Conne
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(connectionsyncrun.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Result(); ok {
-		_spec.SetField(connectionsyncrun.FieldResult, field.TypeEnum, value)
+	if value, ok := _u.mutation.RunState(); ok {
+		_spec.SetField(connectionsyncrun.FieldRunState, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ErrorCode(); ok {
 		_spec.SetField(connectionsyncrun.FieldErrorCode, field.TypeEnum, value)

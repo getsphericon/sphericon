@@ -966,7 +966,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	SyncRunKindToResource(source syncrun.Kind) siteapi.SyncRunKind
 	// goverter:enum:transform value
-	SyncRunResultToResource(source syncrun.Result) siteapi.SyncRunResult
+	SyncRunStateToResource(source syncrun.State) siteapi.SyncRunState
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
 	// goverter:map . Kind | storeOrderEventKind

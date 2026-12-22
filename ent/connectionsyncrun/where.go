@@ -326,34 +326,34 @@ func KindNotIn(vs ...syncrun.Kind) predicate.ConnectionSyncRun {
 	return predicate.ConnectionSyncRun(sql.FieldNotIn(FieldKind, v...))
 }
 
-// ResultEQ applies the EQ predicate on the "result" field.
-func ResultEQ(v syncrun.Result) predicate.ConnectionSyncRun {
+// RunStateEQ applies the EQ predicate on the "run_state" field.
+func RunStateEQ(v syncrun.State) predicate.ConnectionSyncRun {
 	vc := v
-	return predicate.ConnectionSyncRun(sql.FieldEQ(FieldResult, vc))
+	return predicate.ConnectionSyncRun(sql.FieldEQ(FieldRunState, vc))
 }
 
-// ResultNEQ applies the NEQ predicate on the "result" field.
-func ResultNEQ(v syncrun.Result) predicate.ConnectionSyncRun {
+// RunStateNEQ applies the NEQ predicate on the "run_state" field.
+func RunStateNEQ(v syncrun.State) predicate.ConnectionSyncRun {
 	vc := v
-	return predicate.ConnectionSyncRun(sql.FieldNEQ(FieldResult, vc))
+	return predicate.ConnectionSyncRun(sql.FieldNEQ(FieldRunState, vc))
 }
 
-// ResultIn applies the In predicate on the "result" field.
-func ResultIn(vs ...syncrun.Result) predicate.ConnectionSyncRun {
+// RunStateIn applies the In predicate on the "run_state" field.
+func RunStateIn(vs ...syncrun.State) predicate.ConnectionSyncRun {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.ConnectionSyncRun(sql.FieldIn(FieldResult, v...))
+	return predicate.ConnectionSyncRun(sql.FieldIn(FieldRunState, v...))
 }
 
-// ResultNotIn applies the NotIn predicate on the "result" field.
-func ResultNotIn(vs ...syncrun.Result) predicate.ConnectionSyncRun {
+// RunStateNotIn applies the NotIn predicate on the "run_state" field.
+func RunStateNotIn(vs ...syncrun.State) predicate.ConnectionSyncRun {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.ConnectionSyncRun(sql.FieldNotIn(FieldResult, v...))
+	return predicate.ConnectionSyncRun(sql.FieldNotIn(FieldRunState, v...))
 }
 
 // ErrorCodeEQ applies the EQ predicate on the "error_code" field.

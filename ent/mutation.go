@@ -8813,6 +8813,23 @@ func (m *ConnectionImportStreamMutation) OldSettings(ctx context.Context) (v imp
 	return oldValue.Settings, nil
 }
 
+// OldImportState returns the old "import_state" field's value of the ConnectionImportStream entity.
+// If the ConnectionImportStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionImportStreamMutation) OldImportState(ctx context.Context) (v importstream.Phase, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldImportState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldImportState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldImportState: %w", err)
+	}
+	return oldValue.ImportState, nil
+}
+
 // OldProgress returns the old "progress" field's value of the ConnectionImportStream entity.
 // If the ConnectionImportStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -8932,6 +8949,8 @@ func (m *ConnectionImportStreamMutation) OldField(ctx context.Context, name stri
 		return m.OldStreamID(ctx)
 	case connectionimportstream.FieldSettings:
 		return m.OldSettings(ctx)
+	case connectionimportstream.FieldImportState:
+		return m.OldImportState(ctx)
 	case connectionimportstream.FieldProgress:
 		return m.OldProgress(ctx)
 	case connectionimportstream.FieldCheckpoint:
@@ -9781,21 +9800,21 @@ func (m *ConnectionSyncRunMutation) OldKind(ctx context.Context) (v syncrun.Kind
 	return oldValue.Kind, nil
 }
 
-// OldResult returns the old "result" field's value of the ConnectionSyncRun entity.
+// OldRunState returns the old "run_state" field's value of the ConnectionSyncRun entity.
 // If the ConnectionSyncRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionSyncRunMutation) OldResult(ctx context.Context) (v syncrun.Result, err error) {
+func (m *ConnectionSyncRunMutation) OldRunState(ctx context.Context) (v syncrun.State, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldResult is only allowed on UpdateOne operations")
+		return v, errors.New("OldRunState is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldResult requires an ID field in the mutation")
+		return v, errors.New("OldRunState requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldResult: %w", err)
+		return v, fmt.Errorf("querying old value for OldRunState: %w", err)
 	}
-	return oldValue.Result, nil
+	return oldValue.RunState, nil
 }
 
 // OldErrorCode returns the old "error_code" field's value of the ConnectionSyncRun entity.
@@ -9934,8 +9953,8 @@ func (m *ConnectionSyncRunMutation) OldField(ctx context.Context, name string) (
 		return m.OldStreamID(ctx)
 	case connectionsyncrun.FieldKind:
 		return m.OldKind(ctx)
-	case connectionsyncrun.FieldResult:
-		return m.OldResult(ctx)
+	case connectionsyncrun.FieldRunState:
+		return m.OldRunState(ctx)
 	case connectionsyncrun.FieldErrorCode:
 		return m.OldErrorCode(ctx)
 	case connectionsyncrun.FieldCreated:

@@ -7810,29 +7810,29 @@ func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) site.SyncRunK
 	}
 	return siteapiSyncRunKind
 }
-func (c *ConverterImpl) SyncRunResultToResource(source syncrun.Result) site.SyncRunResult {
-	var siteapiSyncRunResult site.SyncRunResult
+func (c *ConverterImpl) SyncRunStateToResource(source syncrun.State) site.SyncRunState {
+	var siteapiSyncRunState site.SyncRunState
 	switch source {
 	case syncrun.Failed:
-		siteapiSyncRunResult = site.SyncRunResultFailed
+		siteapiSyncRunState = site.SyncRunStateFailed
 	case syncrun.Paused:
-		siteapiSyncRunResult = site.SyncRunResultPaused
+		siteapiSyncRunState = site.SyncRunStatePaused
 	case syncrun.Running:
-		siteapiSyncRunResult = site.SyncRunResultRunning
+		siteapiSyncRunState = site.SyncRunStateRunning
 	case syncrun.Stopped:
-		siteapiSyncRunResult = site.SyncRunResultStopped
+		siteapiSyncRunState = site.SyncRunStateStopped
 	case syncrun.Succeeded:
-		siteapiSyncRunResult = site.SyncRunResultSucceeded
+		siteapiSyncRunState = site.SyncRunStateSucceeded
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return siteapiSyncRunResult
+	return siteapiSyncRunState
 }
 func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) site.SyncRun {
 	var siteapiSyncRun site.SyncRun
 	siteapiSyncRun.ID = EntityID(source.ID)
 	siteapiSyncRun.Kind = c.SyncRunKindToResource(source.Kind)
-	siteapiSyncRun.Result = c.SyncRunResultToResource(source.Result)
+	siteapiSyncRun.RunState = c.SyncRunStateToResource(source.RunState)
 	siteapiSyncRun.StartedAt = timestamp(source.StartedAt)
 	siteapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
 	siteapiSyncRun.Counts = c.importstreamProgressToSiteapiStreamImportProgress(source.Counts)

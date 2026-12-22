@@ -81,7 +81,7 @@ func TestAScriptStartsAnImportAndReadsItsResult(t *testing.T) {
 			require.NoError(t, err)
 			listed := lo.Map(runs.Items, func(run externalapi.SyncRun, _ int) externalapi.StreamImportProgress {
 				assert.Equal(t, externalapi.SyncRunKindImport, run.Kind)
-				assert.Equal(t, externalapi.SyncRunResultSucceeded, run.Result)
+				assert.Equal(t, externalapi.SyncRunStateSucceeded, run.RunState)
 				return run.Counts
 			})
 			assert.Equal(t, []externalapi.StreamImportProgress{kind.want}, listed)

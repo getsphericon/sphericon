@@ -1360,6 +1360,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "stream_id", Type: field.TypeString},
 		{Name: "settings", Type: field.TypeJSON},
+		{Name: "import_state", Type: field.TypeEnum, Enums: []string{"idle", "in_progress", "paused", "complete", "failed"}},
 		{Name: "progress", Type: field.TypeJSON},
 		{Name: "checkpoint", Type: field.TypeBytes, Nullable: true},
 		{Name: "occurred_before", Type: field.TypeTime, Nullable: true},
@@ -1377,13 +1378,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_import_streams_connections_import_streams",
-				Columns:    []*schema.Column{ConnectionImportStreamsColumns[11]},
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[12]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_import_streams_workspaces_connection_import_streams",
-				Columns:    []*schema.Column{ConnectionImportStreamsColumns[12]},
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[13]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1392,7 +1393,7 @@ var (
 			{
 				Name:    "connectionimportstream_workspace_id_connection_id_stream_id",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionImportStreamsColumns[12], ConnectionImportStreamsColumns[11], ConnectionImportStreamsColumns[3]},
+				Columns: []*schema.Column{ConnectionImportStreamsColumns[13], ConnectionImportStreamsColumns[12], ConnectionImportStreamsColumns[3]},
 			},
 		},
 	}
@@ -1485,7 +1486,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "stream_id", Type: field.TypeString},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"import", "reconciliation"}},
-		{Name: "result", Type: field.TypeEnum, Enums: []string{"running", "paused", "succeeded", "failed", "stopped"}},
+		{Name: "run_state", Type: field.TypeEnum, Enums: []string{"running", "paused", "succeeded", "failed", "stopped"}},
 		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "records_rejected", "stream_unsupported", "service_unavailable"}},
 		{Name: "created", Type: field.TypeInt64, Default: 0},
 		{Name: "updated", Type: field.TypeInt64, Default: 0},
@@ -1536,7 +1537,7 @@ var (
 		{Name: "topic_id", Type: field.TypeString},
 		{Name: "parameters", Type: field.TypeJSON, Nullable: true},
 		{Name: "desired_active", Type: field.TypeBool},
-		{Name: "active", Type: field.TypeBool, Default: false},
+		{Name: "active", Type: field.TypeBool},
 		{Name: "subscription_state", Type: field.TypeEnum, Enums: []string{"pending", "active", "failed"}},
 		{Name: "operation", Type: field.TypeString, Nullable: true},
 		{Name: "issue", Type: field.TypeString, Nullable: true},

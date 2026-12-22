@@ -5,7 +5,7 @@ namespace Sphericon.Generated.Models
 {
     /// <summary>Where a Sync run stands, or how it ended.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public enum SyncRunResult
+    public enum SyncRunState
     {
         [EnumMember(Value = "running")]
         #pragma warning disable CS1591

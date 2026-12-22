@@ -344,7 +344,7 @@ module Sphericon
       autoload :SyncRunAction, ::File.expand_path("sync_run_action", __dir__)
       autoload :SyncRunErrorCode, ::File.expand_path("sync_run_error_code", __dir__)
       autoload :SyncRunKind, ::File.expand_path("sync_run_kind", __dir__)
-      autoload :SyncRunResult, ::File.expand_path("sync_run_result", __dir__)
+      autoload :SyncRunState, ::File.expand_path("sync_run_state", __dir__)
       autoload :SystemEventAction, ::File.expand_path("system_event_action", __dir__)
       autoload :SystemEventSelectionKind, ::File.expand_path("system_event_selection_kind", __dir__)
       autoload :SystemWebhookSelectionInputKind, ::File.expand_path("system_webhook_selection_input_kind", __dir__)

@@ -27840,6 +27840,14 @@ func (x *ConnectionImportStreamScopedCreate) SetSettings(v importstream.Settings
 
 const RoleOf_ConnectionImportStreamScopedCreate_SetSettings = RoleStep
 
+// SetImportState sets the "import_state" field.
+func (x *ConnectionImportStreamScopedCreate) SetImportState(v importstream.Phase) *ConnectionImportStreamScopedCreate {
+	x.set = append(x.set, func(b *ConnectionImportStreamCreate) { b.SetImportState(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedCreate_SetImportState = RoleStep
+
 // SetProgress sets the "progress" field.
 func (x *ConnectionImportStreamScopedCreate) SetProgress(v importstream.Progress) *ConnectionImportStreamScopedCreate {
 	x.set = append(x.set, func(b *ConnectionImportStreamCreate) { b.SetProgress(v) })
@@ -28065,6 +28073,28 @@ func (x *ConnectionImportStreamScopedUpdateOne) SetNillableSettings(v *importstr
 }
 
 const RoleOf_ConnectionImportStreamScopedUpdateOne_SetNillableSettings = RoleStep
+
+// SetImportState sets the "import_state" field.
+func (x *ConnectionImportStreamScopedUpdateOne) SetImportState(v importstream.Phase) *ConnectionImportStreamScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdateOne) { b.SetImportState(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_SetImportState = RoleStep
+
+const SetsState_ConnectionImportStreamScopedUpdateOne_SetImportState = "ImportState"
+
+// SetNillableImportState sets the "import_state" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedUpdateOne) SetNillableImportState(v *importstream.Phase) *ConnectionImportStreamScopedUpdateOne {
+	if v != nil {
+		x.SetImportState(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_SetNillableImportState = RoleStep
+
+const SetsState_ConnectionImportStreamScopedUpdateOne_SetNillableImportState = "ImportState"
 
 // SetProgress sets the "progress" field.
 func (x *ConnectionImportStreamScopedUpdateOne) SetProgress(v importstream.Progress) *ConnectionImportStreamScopedUpdateOne {
@@ -28301,6 +28331,28 @@ func (x *ConnectionImportStreamScopedUpdate) SetNillableSettings(v *importstream
 }
 
 const RoleOf_ConnectionImportStreamScopedUpdate_SetNillableSettings = RoleStep
+
+// SetImportState sets the "import_state" field.
+func (x *ConnectionImportStreamScopedUpdate) SetImportState(v importstream.Phase) *ConnectionImportStreamScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdate) { b.SetImportState(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_SetImportState = RoleStep
+
+const SetsState_ConnectionImportStreamScopedUpdate_SetImportState = "ImportState"
+
+// SetNillableImportState sets the "import_state" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedUpdate) SetNillableImportState(v *importstream.Phase) *ConnectionImportStreamScopedUpdate {
+	if v != nil {
+		x.SetImportState(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_SetNillableImportState = RoleStep
+
+const SetsState_ConnectionImportStreamScopedUpdate_SetNillableImportState = "ImportState"
 
 // SetProgress sets the "progress" field.
 func (x *ConnectionImportStreamScopedUpdate) SetProgress(v importstream.Progress) *ConnectionImportStreamScopedUpdate {
@@ -30770,13 +30822,13 @@ func (x *ConnectionSyncRunScopedCreate) SetKind(v syncrun.Kind) *ConnectionSyncR
 
 const RoleOf_ConnectionSyncRunScopedCreate_SetKind = RoleStep
 
-// SetResult sets the "result" field.
-func (x *ConnectionSyncRunScopedCreate) SetResult(v syncrun.Result) *ConnectionSyncRunScopedCreate {
-	x.set = append(x.set, func(b *ConnectionSyncRunCreate) { b.SetResult(v) })
+// SetRunState sets the "run_state" field.
+func (x *ConnectionSyncRunScopedCreate) SetRunState(v syncrun.State) *ConnectionSyncRunScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSyncRunCreate) { b.SetRunState(v) })
 	return x
 }
 
-const RoleOf_ConnectionSyncRunScopedCreate_SetResult = RoleStep
+const RoleOf_ConnectionSyncRunScopedCreate_SetRunState = RoleStep
 
 // SetErrorCode sets the "error_code" field.
 func (x *ConnectionSyncRunScopedCreate) SetErrorCode(v syncrun.ErrorCode) *ConnectionSyncRunScopedCreate {
@@ -31024,23 +31076,27 @@ func (x *ConnectionSyncRunScopedUpdateOne) SetUpdatedAt(v time.Time) *Connection
 
 const RoleOf_ConnectionSyncRunScopedUpdateOne_SetUpdatedAt = RoleStep
 
-// SetResult sets the "result" field.
-func (x *ConnectionSyncRunScopedUpdateOne) SetResult(v syncrun.Result) *ConnectionSyncRunScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionSyncRunUpdateOne) { b.SetResult(v) })
+// SetRunState sets the "run_state" field.
+func (x *ConnectionSyncRunScopedUpdateOne) SetRunState(v syncrun.State) *ConnectionSyncRunScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdateOne) { b.SetRunState(v) })
 	return x
 }
 
-const RoleOf_ConnectionSyncRunScopedUpdateOne_SetResult = RoleStep
+const RoleOf_ConnectionSyncRunScopedUpdateOne_SetRunState = RoleStep
 
-// SetNillableResult sets the "result" field if the given value is not nil.
-func (x *ConnectionSyncRunScopedUpdateOne) SetNillableResult(v *syncrun.Result) *ConnectionSyncRunScopedUpdateOne {
+const SetsState_ConnectionSyncRunScopedUpdateOne_SetRunState = "RunState"
+
+// SetNillableRunState sets the "run_state" field if the given value is not nil.
+func (x *ConnectionSyncRunScopedUpdateOne) SetNillableRunState(v *syncrun.State) *ConnectionSyncRunScopedUpdateOne {
 	if v != nil {
-		x.SetResult(*v)
+		x.SetRunState(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionSyncRunScopedUpdateOne_SetNillableResult = RoleStep
+const RoleOf_ConnectionSyncRunScopedUpdateOne_SetNillableRunState = RoleStep
+
+const SetsState_ConnectionSyncRunScopedUpdateOne_SetNillableRunState = "RunState"
 
 // SetErrorCode sets the "error_code" field.
 func (x *ConnectionSyncRunScopedUpdateOne) SetErrorCode(v syncrun.ErrorCode) *ConnectionSyncRunScopedUpdateOne {
@@ -31288,23 +31344,27 @@ func (x *ConnectionSyncRunScopedUpdate) SetUpdatedAt(v time.Time) *ConnectionSyn
 
 const RoleOf_ConnectionSyncRunScopedUpdate_SetUpdatedAt = RoleStep
 
-// SetResult sets the "result" field.
-func (x *ConnectionSyncRunScopedUpdate) SetResult(v syncrun.Result) *ConnectionSyncRunScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionSyncRunUpdate) { b.SetResult(v) })
+// SetRunState sets the "run_state" field.
+func (x *ConnectionSyncRunScopedUpdate) SetRunState(v syncrun.State) *ConnectionSyncRunScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdate) { b.SetRunState(v) })
 	return x
 }
 
-const RoleOf_ConnectionSyncRunScopedUpdate_SetResult = RoleStep
+const RoleOf_ConnectionSyncRunScopedUpdate_SetRunState = RoleStep
 
-// SetNillableResult sets the "result" field if the given value is not nil.
-func (x *ConnectionSyncRunScopedUpdate) SetNillableResult(v *syncrun.Result) *ConnectionSyncRunScopedUpdate {
+const SetsState_ConnectionSyncRunScopedUpdate_SetRunState = "RunState"
+
+// SetNillableRunState sets the "run_state" field if the given value is not nil.
+func (x *ConnectionSyncRunScopedUpdate) SetNillableRunState(v *syncrun.State) *ConnectionSyncRunScopedUpdate {
 	if v != nil {
-		x.SetResult(*v)
+		x.SetRunState(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionSyncRunScopedUpdate_SetNillableResult = RoleStep
+const RoleOf_ConnectionSyncRunScopedUpdate_SetNillableRunState = RoleStep
+
+const SetsState_ConnectionSyncRunScopedUpdate_SetNillableRunState = "RunState"
 
 // SetErrorCode sets the "error_code" field.
 func (x *ConnectionSyncRunScopedUpdate) SetErrorCode(v syncrun.ErrorCode) *ConnectionSyncRunScopedUpdate {
@@ -31743,16 +31803,6 @@ func (x *ConnectionTopicSubscriptionScopedCreate) SetActive(v bool) *ConnectionT
 }
 
 const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetActive = RoleStep
-
-// SetNillableActive sets the "active" field if the given value is not nil.
-func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableActive(v *bool) *ConnectionTopicSubscriptionScopedCreate {
-	if v != nil {
-		x.SetActive(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableActive = RoleStep
 
 // SetSubscriptionState sets the "subscription_state" field.
 func (x *ConnectionTopicSubscriptionScopedCreate) SetSubscriptionState(v topicstate.State) *ConnectionTopicSubscriptionScopedCreate {

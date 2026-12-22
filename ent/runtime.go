@@ -645,7 +645,7 @@ func init() {
 	// connectionimportstream.StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
 	connectionimportstream.StreamIDValidator = connectionimportstreamDescStreamID.Validators[0].(func(string) error)
 	// connectionimportstreamDescRevision is the schema descriptor for revision field.
-	connectionimportstreamDescRevision := connectionimportstreamFields[7].Descriptor()
+	connectionimportstreamDescRevision := connectionimportstreamFields[8].Descriptor()
 	// connectionimportstream.DefaultRevision holds the default value on creation for the revision field.
 	connectionimportstream.DefaultRevision = connectionimportstreamDescRevision.Default.(int64)
 	connectionlimiterMixin := schema.ConnectionLimiter{}.Mixin()
@@ -732,10 +732,6 @@ func init() {
 	connectiontopicsubscriptionDescTopicID := connectiontopicsubscriptionFields[2].Descriptor()
 	// connectiontopicsubscription.TopicIDValidator is a validator for the "topic_id" field. It is called by the builders before save.
 	connectiontopicsubscription.TopicIDValidator = connectiontopicsubscriptionDescTopicID.Validators[0].(func(string) error)
-	// connectiontopicsubscriptionDescActive is the schema descriptor for active field.
-	connectiontopicsubscriptionDescActive := connectiontopicsubscriptionFields[5].Descriptor()
-	// connectiontopicsubscription.DefaultActive holds the default value on creation for the active field.
-	connectiontopicsubscription.DefaultActive = connectiontopicsubscriptionDescActive.Default.(bool)
 	consentrecordMixin := schema.ConsentRecord{}.Mixin()
 	consentrecordMixinFields0 := consentrecordMixin[0].Fields()
 	_ = consentrecordMixinFields0
