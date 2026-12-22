@@ -259,6 +259,7 @@ func (env *TestEnv) KeptWebhookDeliveries(t *testing.T, workspaceID int64) []Que
 // queues the job that sends it.
 func (env *TestEnv) KeepWebhookDelivery(t *testing.T, workspaceID, endpointID int64, deliveryID, eventType string, body []byte) {
 	t.Helper()
+	// test writes: this helper is the write, which a test calls for the delivery its job sends
 	_, err := env.DB.Scoped(workspaceID).WebhookDelivery().Create().SetWebhookEndpointID(endpointID).
 		SetDeliveryID(deliveryID).SetEventType(eventType).SetBody(body).Save(t.Context())
 	require.NoError(t, err)

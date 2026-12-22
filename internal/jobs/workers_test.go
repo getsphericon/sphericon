@@ -386,7 +386,9 @@ func TestDeliverWebhookWorker(t *testing.T) {
 	args := func(id int64) jobs.DeliverWebhookArgs {
 		return jobs.DeliverWebhookArgs{EndpointID: id, DeliveryID: "msg_1"}
 	}
+	// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
 	env.KeepWebhookDelivery(t, fixtures.AcmeID, fixtures.WebhookCodebasicsID, "msg_1", systemevent.EmailOpened, []byte(`{"a":1}`))
+	// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
 	env.KeepWebhookDelivery(t, fixtures.AcmeID, fixtures.WebhookCodebasicsDisabledID, "msg_1", systemevent.EmailOpened, []byte(`{"a":1}`))
 	rcv := newWebhookReceiver(t)
 	worker := func(allow webhook.Allowlist) *jobs.DeliverWebhookWorker {
@@ -427,6 +429,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	ctx := t.Context()
 	rcv := newWebhookReceiver(t)
 	ws := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
 	env.KeepWebhookDelivery(t, fixtures.AcmeID, fixtures.WebhookCodebasicsID, "msg_1", systemevent.EmailOpened, []byte(`{}`))
 
 	clock := time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
@@ -527,6 +530,7 @@ func newDisableHarness(t *testing.T) *disableHarness {
 	t.Helper()
 	env := testhelper.Setup(t)
 	h := &disableHarness{t: t, env: env, rcv: newWebhookReceiver(t), clock: time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)}
+	// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
 	env.KeepWebhookDelivery(t, fixtures.AcmeID, fixtures.WebhookCodebasicsID, "msg_1", systemevent.EmailOpened, []byte(`{}`))
 	h.w = deliverWebhookWorker(env, toReceiver(h.rcv.srv.URL, webhook.NewClientAllowing(2*time.Second, h.rcv.allow)), func() time.Time { return h.clock })
 	return h

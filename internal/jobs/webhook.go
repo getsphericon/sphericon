@@ -89,18 +89,8 @@ type webhookDispatcher struct {
 // (webhookendpoints.Subscriptions), enqueuing one delivery job each, all in one insert. The scope
 // comes from the caller (the webhooks consumer, which scopes to the event's Workspace).
 func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
-	endpoints, err := d.subscriptions.Subscribed(ctx, s, delivery)
+	endpoints, err := d.subscriptions.Keep(ctx, s, delivery, d.now())
 	if err != nil || len(endpoints) == 0 {
-		return err
-	}
-	body, err := delivery.Body(ctx)
-	if err != nil {
-		return err
-	}
-	err = d.subscriptions.RecordDeliveries(ctx, s, endpoints, webhookendpoints.RecordInput{
-		DeliveryID: delivery.ID, EventType: delivery.Name, ContactID: delivery.ContactID, Body: body, At: d.now(),
-	})
-	if err != nil {
 		return err
 	}
 	return jobextension.QueueEach(ctx, endpoints, func(e *ent.WebhookEndpoint) river.JobArgs {

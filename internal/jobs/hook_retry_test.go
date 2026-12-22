@@ -117,6 +117,7 @@ func newHookRetryHarnessAt(t *testing.T, status int, retryAfter string, now time
 func (h *hookRetryHarness) work(maxAttempts int) (*rivertest.WorkResult, error) {
 	h.t.Helper()
 	if !h.kept {
+		// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
 		h.env.KeepWebhookDelivery(h.t, fixtures.AcmeID, h.endpointID, "msg_1", systemevent.EmailOpened, []byte(`{}`))
 		h.kept = true
 	}
