@@ -49,7 +49,11 @@ holds, and an Erasure anonymizes the rows of the rest.
 - **Failures reach a receiver as Needs attention.** A lost domain verification, a stopped or refusing
   Connection, a disabled endpoint and the other operational failures stay `needs_attention.opened` and
   `.resolved` with a kind, subscribed to explicitly. The kind is an open enum in the contract, so a new
-  one is not a breaking change.
+  one is not a breaking change. It is declared as a plain `string` field that carries the extension
+  `x-open-enum` naming the enum (`AttentionWebhookKind`) that lists the kinds known today, and not as
+  an `anyOf` of the string and the enum: the generators of the SDKs (ogen, Kiota) cannot take that
+  union. A receiver accepts a kind it does not know and ignores it; the enum documents the known ones
+  and is the one place a new kind is added.
 - **The OpenAPI document has its `webhooks`.** `mise run generate` adds one entry per event type of the
   `WebhookEvent` union, since the TypeSpec emitter writes none.
 
@@ -67,6 +71,7 @@ holds, and an Erasure anonymizes the rows of the rest.
 ## Consequences
 
 A table of deliveries with its own pruning, and the pruning of Webhook attempts, which today grow
-without limit. Erasure deletes deliveries. The delivery job reads its body from the delivery, not from
-its arguments. The `regenerate-secret` operation goes on `/api` and `/site`; the console's endpoint page
+without limit; both keep one retention of 30 days. A Redelivery job retries an error of ours that
+stopped it before an attempt was made, while a receiver's failure is the attempt and is not retried.
+Erasure deletes deliveries. The delivery job reads its body from the delivery, not from its arguments. The `regenerate-secret` operation goes on `/api` and `/site`; the console's endpoint page
 reads attempts from the same operation and offers Redelivery.
