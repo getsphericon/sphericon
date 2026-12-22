@@ -138,15 +138,24 @@ func (b baselineHandle) cloneName() string { return fmt.Sprintf("%s_c%d", b.name
 
 // datasets holds, for each opt-in fixture dataset a test of this process asked for, the function that
 // builds its database once and names it.
-var datasets sync.Map
+var (
+	datasetsMu sync.Mutex
+	datasets   = map[string]func() (string, error){}
+)
 
 // datasetDB is the database of the opt-in fixture dataset, built on the first call of the process and,
 // like the baseline, only cloned from: the load costs seconds, a clone tens of milliseconds.
 func datasetDB(t *testing.T, dataset string) string {
 	t.Helper()
 	base := baselineDB(t)
-	build, _ := datasets.LoadOrStore(dataset, sync.OnceValues(func() (string, error) { return buildDataset(base, dataset) }))
-	name, err := build.(func() (string, error))()
+	datasetsMu.Lock()
+	build, ok := datasets[dataset]
+	if !ok {
+		build = sync.OnceValues(func() (string, error) { return buildDataset(base, dataset) })
+		datasets[dataset] = build
+	}
+	datasetsMu.Unlock()
+	name, err := build()
 	require.NoError(t, err, "load the fixture dataset %s", dataset)
 	return name
 }
