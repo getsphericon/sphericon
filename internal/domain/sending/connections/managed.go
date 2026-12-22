@@ -102,7 +102,7 @@ func (m *Module) InsertAccount(ctx context.Context, l *ent.WorkspaceLocked, p *P
 	}
 	row, err := scope.Connection().Create().
 		SetName(p.name).SetProviderID(p.provider).
-		SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).
+		SetProviderAccountID(p.providerAccount).SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).
 		SetManaged(p.managed).SetCanChangeAuthorization(p.controls.ChangeAuthorization).
 		SetCanSetPause(p.controls.SetPause).SetCanDelete(p.controls.Delete).Save(ctx)
 	if err != nil {

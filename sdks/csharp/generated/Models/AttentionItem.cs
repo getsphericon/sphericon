@@ -164,6 +164,38 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("statusCode", value); }
         }
 #endif
+        /// <summary>The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? StreamId
+        {
+            get { return BackingStore?.Get<string?>("streamId"); }
+            set { BackingStore?.Set("streamId", value); }
+        }
+#nullable restore
+#else
+        public string StreamId
+        {
+            get { return BackingStore?.Get<string>("streamId"); }
+            set { BackingStore?.Set("streamId", value); }
+        }
+#endif
+        /// <summary>The topic a `connectionTopicNotOffered` item is about, by its stable identifier</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? TopicId
+        {
+            get { return BackingStore?.Get<string?>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#nullable restore
+#else
+        public string TopicId
+        {
+            get { return BackingStore?.Get<string>("topicId"); }
+            set { BackingStore?.Set("topicId", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AttentionItem"/> and sets the default values.
         /// </summary>
@@ -202,6 +234,8 @@ namespace Sphericon.Generated.Models
                 { "severity", n => { Severity = n.GetEnumValue<global::Sphericon.Generated.Models.AttentionSeverity>(); } },
                 { "since", n => { Since = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "statusCode", n => { StatusCode = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode>(global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode.CreateFromDiscriminatorValue); } },
+                { "streamId", n => { StreamId = n.GetStringValue(); } },
+                { "topicId", n => { TopicId = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -223,6 +257,8 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.AttentionSeverity>("severity", Severity);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("since", Since);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode>("statusCode", StatusCode);
+            writer.WriteStringValue("streamId", StreamId);
+            writer.WriteStringValue("topicId", TopicId);
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>

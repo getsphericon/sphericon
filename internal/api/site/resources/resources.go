@@ -571,6 +571,9 @@ type Converter interface {
 	// What needs attention maps whole from the module's items; an absent subject, start, hold
 	// reason or rate is left out.
 	AttentionItemsToResources(source []needsattentionreport.Item) []siteapi.SiteAttentionItem
+	// goverter:map StreamID StreamID | optNonEmpty
+	// goverter:map TopicID TopicID | optNonEmpty
+	AttentionItemToResource(source needsattentionreport.Item) siteapi.SiteAttentionItem
 	// The arms of what an item is about, the one of its type that attentionSubject wraps; a
 	// Broadcast's and an Integration's carry their Channel.
 	AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionBroadcastSubject
@@ -2036,8 +2039,6 @@ func nilSettingsFault(v providers.SettingsFault) siteapi.NilConnectionSettingsFa
 		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultUnsupportedVersion)
 	case providers.SettingsInvalid:
 		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultInvalid)
-	case providers.SettingsNotOffered:
-		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultNotOffered)
 	}
 	return siteapi.NilConnectionSettingsFault{Null: true}
 }

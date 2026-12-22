@@ -103,6 +103,12 @@ model AttentionItem {
   /** The figures of an SMS broadcast held for repeated content refusals (ADR 0290). */
   contentRefusals?: AttentionContentRefusals;
 
+  /** The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier */
+  streamId?: string;
+
+  /** The topic a `connectionTopicNotOffered` item is about, by its stable identifier */
+  topicId?: string;
+
   /** The reason a broadcast is held or an automation cannot send. */
   holdReason?: HoldReason;
 

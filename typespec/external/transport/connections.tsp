@@ -128,9 +128,6 @@ enum ConnectionSettingsFault {
 
   /** The settings fail the adapter's schema. */
   invalid,
-
-  /** They use a topic or an Import stream the adapter no longer offers. */
-  notOffered,
 }
 
 /** What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it. */

@@ -13,6 +13,8 @@ public enum AttentionKind implements ValuedEnum {
     ConnectionProviderStopped("connectionProviderStopped"),
     ConnectionProviderRefused("connectionProviderRefused"),
     ConnectionSettingsUnusable("connectionSettingsUnusable"),
+    ConnectionImportStreamNotOffered("connectionImportStreamNotOffered"),
+    ConnectionTopicNotOffered("connectionTopicNotOffered"),
     BroadcastHeld("broadcastHeld"),
     AutomationCannotSend("automationCannotSend"),
     DeliverabilityWarning("deliverabilityWarning"),
@@ -48,6 +50,8 @@ public enum AttentionKind implements ValuedEnum {
             case "connectionProviderStopped": return ConnectionProviderStopped;
             case "connectionProviderRefused": return ConnectionProviderRefused;
             case "connectionSettingsUnusable": return ConnectionSettingsUnusable;
+            case "connectionImportStreamNotOffered": return ConnectionImportStreamNotOffered;
+            case "connectionTopicNotOffered": return ConnectionTopicNotOffered;
             case "broadcastHeld": return BroadcastHeld;
             case "automationCannotSend": return AutomationCannotSend;
             case "deliverabilityWarning": return DeliverabilityWarning;

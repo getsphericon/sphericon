@@ -144,7 +144,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'connectionSettingsUnusable', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -3904,7 +3904,7 @@ export const ProviderEnforcement = zod.enum(['probation', 'shutdown']).describe(
 export type ProviderEnforcement = zod.input<typeof ProviderEnforcement>;
 export type ProviderEnforcementOutput = zod.output<typeof ProviderEnforcement>;
 
-export const ConnectionSettingsFault = zod.enum(['unreadable', 'unsupportedVersion', 'invalid', 'notOffered']).describe('Why the app cannot use a Connection\'s stored settings (ADR 0349).');
+export const ConnectionSettingsFault = zod.enum(['unreadable', 'unsupportedVersion', 'invalid']).describe('Why the app cannot use a Connection\'s stored settings (ADR 0349).');
 
 export type ConnectionSettingsFault = zod.input<typeof ConnectionSettingsFault>;
 export type ConnectionSettingsFaultOutput = zod.output<typeof ConnectionSettingsFault>;
@@ -7958,6 +7958,8 @@ export const SiteAttentionItem = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is held, set on a `broadcastHeld` item (the Broadcast\'s own hold reason) and an\n`automationCannotSend` item (what a send of the Automation would be held for now) only. Only a\nreason of the object\'s own source makes an item: a Workspace-level hold is the layout\'s banner'),
   "bounces": zod.union([AttentionBounces,zod.null()]).describe('The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,\nset on a `broadcastHeld` item whose `holdReason` is `high_bounces` only'),
   "contentRefusals": AttentionContentRefusals.exactOptional().describe('The figures of an SMS broadcast held for repeated content refusals (ADR 0290).'),
+  "streamId": zod.string().exactOptional().describe('The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier'),
+  "topicId": zod.string().exactOptional().describe('The topic a `connectionTopicNotOffered` item is about, by its stable identifier'),
   "abuse": zod.union([AbuseWarning,zod.null()]).describe('The rate behind a deliverability warning, with the counts: one item per Sending domain and rate'),
   "mailboxProvider": zod.union([MailboxProvider,zod.null()]).describe('The Mailbox provider that rejects the Sending domain\'s mail, set on a\n`mailboxProviderRejectsSendingDomain` item only'),
   "statusCode": zod.union([zod.string(),zod.null()]).describe('The most frequent enhanced status code of the rejections, set on a\n`mailboxProviderRejectsSendingDomain` item only'),

@@ -27,6 +27,14 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ConnectionSettingsUnusable,
         #pragma warning restore CS1591
+        [EnumMember(Value = "connectionImportStreamNotOffered")]
+        #pragma warning disable CS1591
+        ConnectionImportStreamNotOffered,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "connectionTopicNotOffered")]
+        #pragma warning disable CS1591
+        ConnectionTopicNotOffered,
+        #pragma warning restore CS1591
         [EnumMember(Value = "broadcastHeld")]
         #pragma warning disable CS1591
         BroadcastHeld,

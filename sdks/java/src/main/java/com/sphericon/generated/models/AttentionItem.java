@@ -106,7 +106,7 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
         deserializerMap.put("abuse", (n) -> { this.setAbuse(n.getObjectValue(AbuseWarning::createFromDiscriminatorValue)); });
         deserializerMap.put("affectedAutomations", (n) -> { this.setAffectedAutomations(n.getCollectionOfObjectValues(AttentionAutomationObject::createFromDiscriminatorValue)); });
         deserializerMap.put("bounces", (n) -> { this.setBounces(n.getObjectValue(AttentionBounces::createFromDiscriminatorValue)); });
@@ -119,6 +119,8 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         deserializerMap.put("severity", (n) -> { this.setSeverity(n.getEnumValue(AttentionSeverity::forValue)); });
         deserializerMap.put("since", (n) -> { this.setSince(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("statusCode", (n) -> { this.setStatusCode(n.getObjectValue(AttentionItemStatusCode::createFromDiscriminatorValue)); });
+        deserializerMap.put("streamId", (n) -> { this.setStreamId(n.getStringValue()); });
+        deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getStringValue()); });
         return deserializerMap;
     }
     /**
@@ -178,6 +180,22 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         return this.backingStore.get("statusCode");
     }
     /**
+     * Gets the streamId property value. The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getStreamId() {
+        return this.backingStore.get("streamId");
+    }
+    /**
+     * Gets the topicId property value. The topic a `connectionTopicNotOffered` item is about, by its stable identifier
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getTopicId() {
+        return this.backingStore.get("topicId");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -195,6 +213,8 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         writer.writeEnumValue("severity", this.getSeverity());
         writer.writeObjectValue("since", this.getSince());
         writer.writeObjectValue("statusCode", this.getStatusCode());
+        writer.writeStringValue("streamId", this.getStreamId());
+        writer.writeStringValue("topicId", this.getTopicId());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -295,6 +315,20 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     public void setStatusCode(@jakarta.annotation.Nullable final AttentionItemStatusCode value) {
         this.backingStore.set("statusCode", value);
+    }
+    /**
+     * Sets the streamId property value. The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier
+     * @param value Value to set for the streamId property.
+     */
+    public void setStreamId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("streamId", value);
+    }
+    /**
+     * Sets the topicId property value. The topic a `connectionTopicNotOffered` item is about, by its stable identifier
+     * @param value Value to set for the topicId property.
+     */
+    public void setTopicId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("topicId", value);
     }
     /**
      * Composed type wrapper for classes {@link AttentionItemStatusCodeMember1}, {@link String}

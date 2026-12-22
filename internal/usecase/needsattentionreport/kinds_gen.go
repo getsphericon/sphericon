@@ -12,6 +12,8 @@ const (
 	KindConnectionProviderStopped           Kind = "connectionProviderStopped"
 	KindConnectionProviderRefused           Kind = "connectionProviderRefused"
 	KindConnectionSettingsUnusable          Kind = "connectionSettingsUnusable"
+	KindConnectionImportStreamNotOffered    Kind = "connectionImportStreamNotOffered"
+	KindConnectionTopicNotOffered           Kind = "connectionTopicNotOffered"
 	KindBroadcastHeld                       Kind = "broadcastHeld"
 	KindAutomationCannotSend                Kind = "automationCannotSend"
 	KindDeliverabilityWarning               Kind = "deliverabilityWarning"

@@ -7,8 +7,7 @@ module Sphericon
       ConnectionSettingsFault = {
         Unreadable: "unreadable",
         UnsupportedVersion: "unsupportedVersion",
-        Invalid: "invalid",
-        NotOffered: "notOffered"
+        Invalid: "invalid"
       }.freeze
     end
   end

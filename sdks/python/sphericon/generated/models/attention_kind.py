@@ -6,6 +6,8 @@ class AttentionKind(str, Enum):
     ConnectionProviderStopped = "connectionProviderStopped",
     ConnectionProviderRefused = "connectionProviderRefused",
     ConnectionSettingsUnusable = "connectionSettingsUnusable",
+    ConnectionImportStreamNotOffered = "connectionImportStreamNotOffered",
+    ConnectionTopicNotOffered = "connectionTopicNotOffered",
     BroadcastHeld = "broadcastHeld",
     AutomationCannotSend = "automationCannotSend",
     DeliverabilityWarning = "deliverabilityWarning",

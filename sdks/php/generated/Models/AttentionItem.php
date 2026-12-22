@@ -152,6 +152,8 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
             'severity' => fn(ParseNode $n) => $o->setSeverity($n->getEnumValue(AttentionSeverity::class)),
             'since' => fn(ParseNode $n) => $o->setSince($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'statusCode' => fn(ParseNode $n) => $o->setStatusCode($n->getObjectValue([AttentionItem_statusCode::class, 'createFromDiscriminatorValue'])),
+            'streamId' => fn(ParseNode $n) => $o->setStreamId($n->getStringValue()),
+            'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getStringValue()),
         ];
     }
 
@@ -228,6 +230,30 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the streamId property value. The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier
+     * @return string|null
+    */
+    public function getStreamId(): ?string {
+        $val = $this->getBackingStore()->get('streamId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'streamId'");
+    }
+
+    /**
+     * Gets the topicId property value. The topic a `connectionTopicNotOffered` item is about, by its stable identifier
+     * @return string|null
+    */
+    public function getTopicId(): ?string {
+        $val = $this->getBackingStore()->get('topicId');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topicId'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
@@ -244,6 +270,8 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeEnumValue('severity', $this->getSeverity());
         $writer->writeObjectValue('since', $this->getSince());
         $writer->writeObjectValue('statusCode', $this->getStatusCode());
+        $writer->writeStringValue('streamId', $this->getStreamId());
+        $writer->writeStringValue('topicId', $this->getTopicId());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -357,6 +385,22 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setStatusCode(?AttentionItem_statusCode $value): void {
         $this->getBackingStore()->set('statusCode', $value);
+    }
+
+    /**
+     * Sets the streamId property value. The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier
+     * @param string|null $value Value to set for the streamId property.
+    */
+    public function setStreamId(?string $value): void {
+        $this->getBackingStore()->set('streamId', $value);
+    }
+
+    /**
+     * Sets the topicId property value. The topic a `connectionTopicNotOffered` item is about, by its stable identifier
+     * @param string|null $value Value to set for the topicId property.
+    */
+    public function setTopicId(?string $value): void {
+        $this->getBackingStore()->set('topicId', $value);
     }
 
 }

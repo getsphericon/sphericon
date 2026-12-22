@@ -225,6 +225,38 @@ test('a refused connection links to the page that saves its credentials', async 
   })
 })
 
+// An item of the Connection 50 about one of the streams or topics its adapter no longer offers.
+const stopped = (kind: 'connectionImportStreamNotOffered' | 'connectionTopicNotOffered') =>
+  attentionItem({ kind, severity: 'notice' }, sendingAccount.id, 'Desk')
+
+test('a stopped stream and a stopped topic each have a row naming them and their connection', async () => {
+  serveSenders(testId(8))
+  worker.use(
+    getSiteAttentionGetMockHandler({
+      items: [
+        { ...stopped('connectionImportStreamNotOffered'), streamId: 'closures' },
+        { ...stopped('connectionImportStreamNotOffered'), streamId: 'replies' },
+        { ...stopped('connectionTopicNotOffered'), topicId: 'ticket-closed' },
+      ],
+    }),
+  )
+
+  const { screen } = await renderWithRouter(<AttentionPage />, mount)
+
+  await expect
+    .element(screen.getByText('Desk no longer offers the import “closures”'))
+    .toBeVisible()
+  await expect.element(screen.getByText('Desk no longer offers the import “replies”')).toBeVisible()
+  await expect
+    .element(screen.getByText('Desk no longer offers the subscription “ticket-closed”'))
+    .toBeVisible()
+  // The first row is open.
+  const link = screen.getByRole('link', { name: 'Open the connection' })
+  await expect.element(link).toBeVisible()
+  expect(linkTarget(link.element())).toEqual({ path: accountPage, search: {} })
+  await expectAccessible()
+})
+
 test('refused connections in one row each link to their own page', async () => {
   const twilio = connection(50, 'smtp', { name: 'Twilio' })
   const news = connection(51, 'smtp', { name: 'News bot' })

@@ -52,6 +52,10 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
     since: Optional[Timestamp] = None
     # The most frequent enhanced status code of the rejections, set on a `mailboxProviderRejectsSendingDomain` item only. The provider's answer is left out: it can quote the recipient's address.
     status_code: Optional[AttentionItem_statusCode] = None
+    # The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier
+    stream_id: Optional[str] = None
+    # The topic a `connectionTopicNotOffered` item is about, by its stable identifier
+    topic_id: Optional[str] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AttentionItem:
@@ -106,6 +110,8 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
             "severity": lambda n : setattr(self, 'severity', n.get_enum_value(AttentionSeverity)),
             "since": lambda n : setattr(self, 'since', n.get_object_value(Timestamp)),
             "statusCode": lambda n : setattr(self, 'status_code', n.get_object_value(AttentionItem_statusCode)),
+            "streamId": lambda n : setattr(self, 'stream_id', n.get_str_value()),
+            "topicId": lambda n : setattr(self, 'topic_id', n.get_str_value()),
         }
         return fields
     
@@ -129,6 +135,8 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("severity", self.severity)
         writer.write_object_value("since", self.since)
         writer.write_object_value("statusCode", self.status_code)
+        writer.write_str_value("streamId", self.stream_id)
+        writer.write_str_value("topicId", self.topic_id)
         writer.write_additional_data_value(self.additional_data)
     
 
