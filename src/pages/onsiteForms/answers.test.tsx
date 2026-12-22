@@ -10,7 +10,7 @@ import {
   getSiteOnsiteFormsGetUrl,
   getSiteOnsiteFormsUpdateUrl,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
-import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
+import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { UNSAVED_BRAND_KIT } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'

@@ -1480,6 +1480,9 @@ const (
 	AuditActionEventSourceKeyCreate            AuditAction = "event_source_key.create"
 	AuditActionEventSourceKeyUpdate            AuditAction = "event_source_key.update"
 	AuditActionEventSourceKeyDelete            AuditAction = "event_source_key.delete"
+	AuditActionIntegrationKeyRotationCreate    AuditAction = "integration_key_rotation.create"
+	AuditActionIntegrationKeyRotationUpdate    AuditAction = "integration_key_rotation.update"
+	AuditActionIntegrationKeyRotationDelete    AuditAction = "integration_key_rotation.delete"
 	AuditActionAutomationCreate                AuditAction = "automation.create"
 	AuditActionAutomationUpdate                AuditAction = "automation.update"
 	AuditActionAutomationDelete                AuditAction = "automation.delete"
@@ -1621,6 +1624,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionEventSourceKeyCreate,
 		AuditActionEventSourceKeyUpdate,
 		AuditActionEventSourceKeyDelete,
+		AuditActionIntegrationKeyRotationCreate,
+		AuditActionIntegrationKeyRotationUpdate,
+		AuditActionIntegrationKeyRotationDelete,
 		AuditActionAutomationCreate,
 		AuditActionAutomationUpdate,
 		AuditActionAutomationDelete,
@@ -1822,6 +1828,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionEventSourceKeyUpdate:
 		return []byte(s), nil
 	case AuditActionEventSourceKeyDelete:
+		return []byte(s), nil
+	case AuditActionIntegrationKeyRotationCreate:
+		return []byte(s), nil
+	case AuditActionIntegrationKeyRotationUpdate:
+		return []byte(s), nil
+	case AuditActionIntegrationKeyRotationDelete:
 		return []byte(s), nil
 	case AuditActionAutomationCreate:
 		return []byte(s), nil
@@ -2162,6 +2174,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionEventSourceKeyDelete:
 		*s = AuditActionEventSourceKeyDelete
+		return nil
+	case AuditActionIntegrationKeyRotationCreate:
+		*s = AuditActionIntegrationKeyRotationCreate
+		return nil
+	case AuditActionIntegrationKeyRotationUpdate:
+		*s = AuditActionIntegrationKeyRotationUpdate
+		return nil
+	case AuditActionIntegrationKeyRotationDelete:
+		*s = AuditActionIntegrationKeyRotationDelete
 		return nil
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate
@@ -80731,12 +80752,19 @@ func NewSiteGenericConfigSiteIntegrationConfigSum(v SiteGenericConfig) SiteInteg
 // A started Key rotation, with the integration as it stands under the new key.
 // Ref: #/components/schemas/SiteIntegrationKeyRotationResponse
 type SiteIntegrationKeyRotationResponse struct {
+	// The id of the rotation, as `keyRotationId`.
+	ID EntityID `json:"id"`
 	// When the rotation started.
 	StartedAt Timestamp `json:"startedAt"`
 	// Until when the previous hook URL keeps accepting callbacks.
 	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
 	// The integration under its new key.
 	Integration SiteIntegrationResource `json:"integration"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteIntegrationKeyRotationResponse) GetID() EntityID {
+	return s.ID
 }
 
 // GetStartedAt returns the value of StartedAt.
@@ -80752,6 +80780,11 @@ func (s *SiteIntegrationKeyRotationResponse) GetPreviousKeyExpiresAt() Timestamp
 // GetIntegration returns the value of Integration.
 func (s *SiteIntegrationKeyRotationResponse) GetIntegration() SiteIntegrationResource {
 	return s.Integration
+}
+
+// SetID sets the value of ID.
+func (s *SiteIntegrationKeyRotationResponse) SetID(val EntityID) {
+	s.ID = val
 }
 
 // SetStartedAt sets the value of StartedAt.

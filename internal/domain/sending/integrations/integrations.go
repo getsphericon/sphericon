@@ -70,7 +70,7 @@ var ErrRevisionChanged = validation.Conflict("integrations: integration changed 
 var constraints = db.Declare(
 	db.Refusal("integration_workspace_id_channel", ErrDefaultConflict),
 	db.Fault("integrations_ingest_key_key", "an ingest key is random (credentials.GenerateIngestKey)"),
-	db.Fault("integrations_previous_ingest_key_key", "a previous ingest key was an ingest key, which is random (RotateKey)"),
+	db.Fault("integration_key_rotations_previous_ingest_key_key", "a previous ingest key was an ingest key, which is random (RotateKey)"),
 	db.Fault("integration_provider_state_integration_id_key", "a provider state is made once, with its Integration (Create)"),
 )
 
@@ -110,19 +110,17 @@ type Module struct {
 	now             func() time.Time
 }
 
-// Config is what Integration management is set up with beside its modules.
+// Config is what Integration management is set up with beside its modules and the clock.
 type Config struct {
 	// Hooks points a provider at an Integration's hook.
 	Hooks providerexec.HookConfigurer
 	// AppURL is the public origin used for hook URLs.
 	AppURL origin.Origin
-	// Now is the Instance clock a Key rotation's overlap is counted by.
-	Now func() time.Time
 }
 
-// New builds Integration management.
-func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, catalog *providercatalog.Module, cfg Config) *Module {
-	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: cfg.Hooks, appURL: cfg.AppURL, now: cfg.Now}
+// New builds Integration management. The clock counts a Key rotation's overlap.
+func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, catalog *providercatalog.Module, now func() time.Time, cfg Config) *Module {
+	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: cfg.Hooks, appURL: cfg.AppURL, now: now}
 }
 
 // Get returns one Integration of the Workspace, with its provider state (ADR 0168). An unknown id

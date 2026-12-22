@@ -3545,7 +3545,65 @@ const (
 	RoleOf_IntegrationClient_QueryEnvelopes        = RoleRead
 	RoleOf_Integration_QueryEnvelopes              = RoleRead
 	RoleOf_IntegrationQuery_QueryEnvelopes         = RoleRead
+	RoleOf_IntegrationClient_QueryKeyRotations     = RoleRead
+	RoleOf_Integration_QueryKeyRotations           = RoleRead
+	RoleOf_IntegrationQuery_QueryKeyRotations      = RoleRead
 	RoleOf_Integration_Update                      = RoleStart
+)
+
+// The types ent generates for IntegrationKeyRotation.
+const (
+	TypeOf_IntegrationKeyRotation             = TypeEntity
+	TypeOf_IntegrationKeyRotations            = TypeOther
+	TypeOf_IntegrationKeyRotationEdges        = TypeOther
+	EntityOf_IntegrationKeyRotationEdges      = "IntegrationKeyRotation"
+	TypeOf_IntegrationKeyRotationMutation     = TypeOther
+	TypeOf_IntegrationKeyRotationClient       = TypeClient
+	TypeOf_IntegrationKeyRotationQuery        = TypeQuery
+	TypeOf_IntegrationKeyRotationSelect       = TypeQuery
+	TypeOf_IntegrationKeyRotationGroupBy      = TypeQuery
+	TypeOf_IntegrationKeyRotationCreate       = TypeCreate
+	TypeOf_IntegrationKeyRotationCreateBulk   = TypeCreate
+	TypeOf_IntegrationKeyRotationUpdate       = TypeUpdate
+	TypeOf_IntegrationKeyRotationUpdateOne    = TypeUpdate
+	TypeOf_IntegrationKeyRotationDelete       = TypeDelete
+	TypeOf_IntegrationKeyRotationDeleteOne    = TypeDelete
+	EntityOf_IntegrationKeyRotations          = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotation           = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationMutation   = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationClient     = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationQuery      = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationSelect     = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationGroupBy    = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationCreate     = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationCreateBulk = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationUpdate     = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationUpdateOne  = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationDelete     = "IntegrationKeyRotation"
+	EntityOf_IntegrationKeyRotationDeleteOne  = "IntegrationKeyRotation"
+)
+
+// The reads and the writes ent's methods for IntegrationKeyRotation start.
+const (
+	RoleOf_IntegrationKeyRotationClient_Create           = RoleStart
+	RoleOf_IntegrationKeyRotationClient_CreateBulk       = RoleStart
+	RoleOf_IntegrationKeyRotationClient_MapCreateBulk    = RoleStart
+	RoleOf_IntegrationKeyRotationClient_Update           = RoleStart
+	RoleOf_IntegrationKeyRotationClient_UpdateOne        = RoleStart
+	RoleOf_IntegrationKeyRotationClient_Delete           = RoleStart
+	RoleOf_IntegrationKeyRotationClient_Query            = RoleRead
+	RoleOf_IntegrationKeyRotationClient_UpdateOneID      = RoleStart
+	RoleOf_IntegrationKeyRotationClient_DeleteOne        = RoleStart
+	RoleOf_IntegrationKeyRotationClient_DeleteOneID      = RoleStart
+	RoleOf_IntegrationKeyRotationClient_Get              = RoleRead
+	RoleOf_IntegrationKeyRotationClient_GetX             = RoleRead
+	RoleOf_IntegrationKeyRotationClient_QueryWorkspace   = RoleRead
+	RoleOf_IntegrationKeyRotation_QueryWorkspace         = RoleRead
+	RoleOf_IntegrationKeyRotationQuery_QueryWorkspace    = RoleRead
+	RoleOf_IntegrationKeyRotationClient_QueryIntegration = RoleRead
+	RoleOf_IntegrationKeyRotation_QueryIntegration       = RoleRead
+	RoleOf_IntegrationKeyRotationQuery_QueryIntegration  = RoleRead
+	RoleOf_IntegrationKeyRotation_Update                 = RoleStart
 )
 
 // The types ent generates for IntegrationProviderState.
@@ -7970,6 +8028,9 @@ const (
 	RoleOf_WorkspaceClient_QueryEventSourceKeys                = RoleRead
 	RoleOf_Workspace_QueryEventSourceKeys                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryEventSourceKeys                 = RoleRead
+	RoleOf_WorkspaceClient_QueryIntegrationKeyRotations        = RoleRead
+	RoleOf_Workspace_QueryIntegrationKeyRotations              = RoleRead
+	RoleOf_WorkspaceQuery_QueryIntegrationKeyRotations         = RoleRead
 	RoleOf_WorkspaceClient_QueryEventSourceIdentifies          = RoleRead
 	RoleOf_Workspace_QueryEventSourceIdentifies                = RoleRead
 	RoleOf_WorkspaceQuery_QueryEventSourceIdentifies           = RoleRead

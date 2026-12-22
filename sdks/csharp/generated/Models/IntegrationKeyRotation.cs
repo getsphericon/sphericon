@@ -22,6 +22,22 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>The id of the rotation, as `keyRotationId`</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? Id
+        {
+            get { return BackingStore?.Get<string?>("id"); }
+            set { BackingStore?.Set("id", value); }
+        }
+#nullable restore
+#else
+        public string Id
+        {
+            get { return BackingStore?.Get<string>("id"); }
+            set { BackingStore?.Set("id", value); }
+        }
+#endif
         /// <summary>The Integration under its new key: its `hookUrl` is the one to paste into the provider</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -76,6 +92,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "id", n => { Id = n.GetStringValue(); } },
                 { "integration", n => { Integration = n.GetObjectValue<global::Sphericon.Generated.Models.IntegrationResource>(global::Sphericon.Generated.Models.IntegrationResource.CreateFromDiscriminatorValue); } },
                 { "previousKeyExpiresAt", n => { PreviousKeyExpiresAt = n.GetDateTimeOffsetValue(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
@@ -88,6 +105,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteStringValue("id", Id);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.IntegrationResource>("integration", Integration);
             writer.WriteDateTimeOffsetValue("previousKeyExpiresAt", PreviousKeyExpiresAt);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);

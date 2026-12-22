@@ -4572,7 +4572,7 @@ export const getEmailBroadcastsCancelUrl = (broadcastId: string,) => {
 }
 
 /**
- * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
  */
 export const emailBroadcastsCancel = async (broadcastId: string,
     headers?: EmailBroadcastsCancelHeaders, options?: RequestInit): Promise<emailBroadcastsCancelResponse> => {
@@ -5106,7 +5106,7 @@ export const getEmailBroadcastsUnscheduleUrl = (broadcastId: string,) => {
 }
 
 /**
- * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  */
 export const emailBroadcastsUnschedule = async (broadcastId: string,
     headers?: EmailBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<emailBroadcastsUnscheduleResponse> => {
@@ -6221,7 +6221,7 @@ export const getIntegrationKeyRotationsCreateUrl = (integrationId: string,) => {
 }
 
 /**
- * Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP.
+ * Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409; a deleted integration answers 404. Needs a person: hidden from MCP.
  */
 export const integrationKeyRotationsCreate = async (integrationId: string,
     headers?: IntegrationKeyRotationsCreateHeaders, options?: RequestInit): Promise<integrationKeyRotationsCreateResponse> => {
@@ -8500,7 +8500,7 @@ export const getSmsBroadcastsCancelUrl = (broadcastId: string,) => {
 }
 
 /**
- * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
  */
 export const smsBroadcastsCancel = async (broadcastId: string,
     headers?: SmsBroadcastsCancelHeaders, options?: RequestInit): Promise<smsBroadcastsCancelResponse> => {
@@ -9034,7 +9034,7 @@ export const getSmsBroadcastsUnscheduleUrl = (broadcastId: string,) => {
 }
 
 /**
- * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  */
 export const smsBroadcastsUnschedule = async (broadcastId: string,
     headers?: SmsBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<smsBroadcastsUnscheduleResponse> => {
@@ -9727,7 +9727,7 @@ export const getTelegramBroadcastsCancelUrl = (broadcastId: string,) => {
 }
 
 /**
- * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
  */
 export const telegramBroadcastsCancel = async (broadcastId: string,
     headers?: TelegramBroadcastsCancelHeaders, options?: RequestInit): Promise<telegramBroadcastsCancelResponse> => {
@@ -10204,7 +10204,7 @@ export const getTelegramBroadcastsUnscheduleUrl = (broadcastId: string,) => {
 }
 
 /**
- * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
  */
 export const telegramBroadcastsUnschedule = async (broadcastId: string,
     headers?: TelegramBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<telegramBroadcastsUnscheduleResponse> => {

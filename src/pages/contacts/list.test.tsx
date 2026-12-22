@@ -3,10 +3,7 @@ import { beforeEach, expect, test } from 'vitest'
 import { page as browserPage, userEvent } from 'vitest/browser'
 
 import type { SiteContactCsvExportInput } from '../../generated/site-orval/models.ts'
-import {
-  getSiteContactImportsCreateUrl,
-  getSiteContactImportsGetUrl,
-} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteContactImportsGetUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import {
   getSiteContactsDeleteUrl,
@@ -15,7 +12,9 @@ import {
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as newContactRoute } from '../../routes/workspaces/$workspaceId/contacts/new.tsx'
+import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   contactImport,
@@ -31,9 +30,21 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
+import { ContactImportPage } from './importPage.tsx'
 import { ContactsListPage } from './list.tsx'
+import { NewContactModal } from './resource.tsx'
 
 const LIST_ROUTE = routeMount(contactsRoute, { workspaceId: '101' })
+const LIST = '/workspaces/101/contacts'
+const NEW = `${LIST}/new`
+
+async function renderContacts(initialPath = LIST) {
+  return renderWithRouter(<ContactsListPage />, {
+    ...LIST_ROUTE,
+    initialPath,
+    destinations: [{ route: newContactRoute, ui: <NewContactModal /> }],
+  })
+}
 
 // The Workspace as its Owner sees it, who may export its contacts and import them.
 beforeEach(() => {
@@ -42,39 +53,6 @@ beforeEach(() => {
       workspace({ permissions: ['contacts:export', 'contacts:import'] }),
     ]),
   )
-})
-
-test('uploads a CSV and shows its result in a dialog over the filtered list', async () => {
-  const imp = contactImport({ progressState: 'done' })
-  worker.use(
-    getSiteContactsListMockHandler(page([])),
-    http.post<{ workspaceId: string }, Blob>(getSiteContactImportsCreateUrl(':workspaceId'), () =>
-      HttpResponse.json(imp),
-    ),
-    http.get<{ workspaceId: string; importId: string }>(
-      getSiteContactImportsGetUrl(':workspaceId', ':importId'),
-      () => HttpResponse.json(imp),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(
-    <ContactsListPage />,
-    withSearch(LIST_ROUTE, { tag: 'vip' }),
-  )
-
-  await screen.getByRole('button', { name: 'More ways to add contacts' }).click()
-  await screen.getByRole('menuitem', { name: 'Import CSV' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Import contacts' })
-  const upload = dialog.getByRole('button', { name: 'Upload' })
-  await expectAccessible()
-  await userEvent.upload(
-    screen.container.querySelector('input[type="file"]') ?? document.body,
-    new File(['email\nann@example.com'], 'contacts.csv', { type: 'text/csv' }),
-  )
-  await upload.click()
-  await expect.element(dialog.getByText('Done', { exact: true })).toBeVisible()
-  await userEvent.keyboard('{Escape}')
-  await expect.element(dialog).not.toBeInTheDocument()
-  expect(router.state.location.search).toEqual({ tag: 'vip' })
 })
 
 const ALICE = {
@@ -140,31 +118,90 @@ test('asks for a photo only after its click, which leaves the row closed', async
   expect(router.state.location.pathname).toBe(LIST_ROUTE.initialPath)
 })
 
-test('Add contact opens the create form in a modal', async () => {
+test('Add contact, in the header and in the empty list, leads to the address of a new Contact', async () => {
   worker.use(getSiteContactsListMockHandler(page([], 0)), getSiteTagsListMockHandler(page([], 0)))
 
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
-  // The header's Add, first of the two: the empty list's state repeats it.
-  await screen.getByRole('button', { name: 'Add contact', exact: true }).first().click()
+  const { screen, router } = await renderContacts(`${LIST}?page=2`)
+  await expect.element(screen.getByText('No contacts yet')).toBeVisible()
+  const links = screen.getByRole('link', { name: 'Add contact', exact: true })
+  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
+  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
+  await links.last().click()
 
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: 'New contact' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(NEW)
+  expect(router.state.location.search).toMatchObject({ page: 2 })
+})
+
+test('the address of a new Contact opens its form, and Cancel returns to the list as it was filtered', async () => {
+  worker.use(
+    getSiteContactsListMockHandler(page([ALICE], 50)),
+    getSiteTagsListMockHandler(page([], 0)),
+  )
+
+  const { screen, router } = await renderContacts(`${NEW}?search=ali&page=2`)
+  const dialog = screen.getByRole('dialog', { name: 'New contact' })
+  await expect.element(dialog.getByLabelText('Email')).toBeVisible()
+  await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByLabelText('Email')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST)
+  expect(router.state.location.search).toEqual({ search: 'ali', page: 2 })
 })
 
 test('offers no other ways to add when the member cannot import contacts', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
     getSiteContactsListMockHandler(page([ALICE])),
-    getSiteTagsListMockHandler(page([], 0)),
   )
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const { screen } = await renderContacts()
   await expect.element(screen.getByText('alice@example.com')).toBeVisible()
   await expect
     .element(screen.getByRole('button', { name: 'More ways to add contacts' }))
     .not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Add contact', exact: true }).click()
-  await expect.element(screen.getByLabelText('Email')).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Add contact', exact: true })).toBeVisible()
+})
+
+test('Import CSV leads to the page of a new import', async () => {
+  worker.use(getSiteContactsListMockHandler(page([ALICE])))
+  const { screen } = await renderContacts()
+
+  await screen.getByRole('button', { name: 'More ways to add contacts' }).click()
+
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Import CSV' }))
+    .toHaveAttribute('href', `${LIST}/imports/new`)
+})
+
+// The import's job adds Contacts after the write that started it, so the list read before is old.
+test('the list left for a finished import shows the imported Contacts on return', async () => {
+  let contacts: (typeof BOB)[] = []
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteContactsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page(contacts)),
+    ),
+    http.get<{ workspaceId: string; importId: string }>(
+      getSiteContactImportsGetUrl(':workspaceId', ':importId'),
+      () => HttpResponse.json(contactImport({ progressState: 'done' })),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, {
+    ...LIST_ROUTE,
+    destinations: [{ route: importPageRoute, ui: <ContactImportPage /> }],
+  })
+  await expect.element(screen.getByText('No contacts yet')).toBeVisible()
+
+  await router.navigate({
+    to: importPageRoute.to,
+    params: { workspaceId: '101', importId: testId(7) },
+  })
+  await expect.element(screen.getByText('Done', { exact: true })).toBeVisible()
+  contacts = [BOB]
+  await router.navigate({ to: contactsRoute.to, params: { workspaceId: '101' } })
+
+  await expect.element(screen.getByText('bob@example.com')).toBeVisible()
 })
 
 test('offers view, edit and export per contact, and no erase without contacts:erase', async () => {
@@ -441,7 +478,7 @@ test('a filter that matches nothing offers to clear it, not to create the first 
   await expect.element(screen.getByText('No contacts yet')).not.toBeInTheDocument()
   // The header's Add is the one Add contact: the empty state offers none of its own.
   await expect
-    .element(screen.getByRole('button', { name: 'Add contact', exact: true }))
+    .element(screen.getByRole('link', { name: 'Add contact', exact: true }))
     .toBeInTheDocument()
   await expect
     .element(screen.getByRole('button', { name: 'Clear filter', exact: true }))

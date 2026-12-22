@@ -14,7 +14,7 @@ import {
   getSiteOnsiteFormsRevertUrl,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
+import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace } from '../../test/payloads.ts'

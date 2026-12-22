@@ -13,8 +13,8 @@
   generation refuses one named otherwise.
 - **An entity has upsert builders only when its schema asks for them** with `entsql.WithUpsert(true)`
   in `Annotations` (an author table has them through `AuthorMixin`). `internal/entgen` turns them off
-  for every other entity: generated for all 118 they were a quarter of the compiled `ent` package, which
-  every schema change rebuilds. A first `OnConflict` or `OnConflictColumns` on an entity adds the
+  for every other entity: they would add a large share to the compiled `ent` package, which every schema
+  change rebuilds. A first `OnConflict` or `OnConflictColumns` on an entity adds the
   annotation, then `mise run generate:ent`; without it the call does not compile.
 - **An entity's kind comes from its mixins.** `WorkspaceMixin` (Workspace-owned), `ArchiveMixin`,
   `DiscardMixin`, `VersionedMixin` and `RevisionMixin` each declare their kind with a marker
@@ -133,10 +133,11 @@
 
 
 Schema consistency: `mise run check:schema` runs [schemalens](https://github.com/mokevnin/schemalens)
-(pinned in `.mise.toml`, its ent adapter fetched into the user cache by `mise/scripts/schemalens.sh`)
+(pinned in `.mise.toml`, which installs its ent adapter beside the CLI)
 against the migrated dev database and compares it with the ent schema. Each finding carries a `fix`
 for the ent schema: apply it, `mise run db:generate`, re-run. An exclusion needs a `reason` and the
 user's say-so (`schemalens.yml`). CI runs it in the `test` job, not in `check`, because it needs the
 migrated database. Its `enum-not-enforced` rule is off: an enum's values are checked in Go, never by
-a CHECK. A new migration that adds a foreign key or an index follows the Squawk rules above
-(`NOT VALID` then `VALIDATE`, `CONCURRENTLY`, both under `-- +goose NO TRANSACTION`).
+a CHECK. A new migration that adds a foreign key or an index follows the Squawk rules above:
+`ADD CONSTRAINT … NOT VALID` in a migration that runs in a transaction, then `VALIDATE`, like every
+`CONCURRENTLY`, under `-- +goose NO TRANSACTION`.

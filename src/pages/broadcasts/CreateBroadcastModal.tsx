@@ -1,10 +1,11 @@
-import { Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { chosen } from '../../forms/chosen.ts'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -24,6 +25,7 @@ import {
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
@@ -38,23 +40,20 @@ type CreateBroadcastValues = z.input<typeof createSchema>
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):
 // its name and its Channel, which it keeps from then on (ADR 0080). Create makes the draft and opens
 // its editor, where the rest is written, its audience included (ADR 0202).
-export function CreateBroadcastModal({
-  opened,
-  onClose,
-}: {
-  opened: boolean
-  onClose: () => void
-}) {
+// The dialog is over the list, at an address of its own (ADR 0348).
+export function NewBroadcastModal() {
   const { t } = useTranslation()
   return (
-    <Modal opened={opened} onClose={onClose} title={t(($) => $.broadcasts.createTitle)}>
-      <QueryBoundary
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.broadcasts.channelsLoadError)}
-      >
-        <CreateBroadcastBody onClose={onClose} />
-      </QueryBoundary>
-    </Modal>
+    <RoutedDialog list={broadcastsRoute.to} title={t(($) => $.broadcasts.createTitle)}>
+      {(close) => (
+        <QueryBoundary
+          fallback={<BlockSkeleton />}
+          errorTitle={t(($) => $.broadcasts.channelsLoadError)}
+        >
+          <CreateBroadcastBody onClose={() => close()} />
+        </QueryBoundary>
+      )}
+    </RoutedDialog>
   )
 }
 
@@ -86,64 +85,47 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         refusedBy(formApi, create(value)),
     },
   })
-  // Each opens the new draft's editor, its Channel's (broadcastRoutes); the write stays pending
-  // until it opens.
   const actionFeedback = useMutationFeedback()
-  const onError = (error: unknown) =>
-    actionFeedback.error(
-      error,
-      t(($) => $.alerts.broadcastSaveErrorTitle),
-      form,
-    )
   // Each Channel has a create of its own (ADR 0210), which takes the name and leaves the content
   // blank.
-  const createEmail = useSiteEmailBroadcastsCreate({
-    mutation: {
-      onError,
-      onSuccess: async (draft) => {
-        actionFeedback.success(t(($) => $.notifications.broadcastCreated))
-        await navigate({
-          to: broadcastRoutes.email.edit,
-          params: { workspaceId, broadcastId: draft.id },
-        })
-      },
-    },
+  const mutation = {
+    onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastCreated)),
+    onError: (error: unknown) =>
+      actionFeedback.error(
+        error,
+        t(($) => $.alerts.broadcastSaveErrorTitle),
+        form,
+      ),
+  }
+  const createEmail = useSiteEmailBroadcastsCreate({ mutation })
+  const createSms = useSiteSmsBroadcastsCreate({ mutation })
+  const createTelegram = useSiteTelegramBroadcastsCreate({ mutation })
+  const creating = [createEmail, createSms, createTelegram]
+  // Still pending once created, until the draft's editor opens.
+  const pending = creating.some(({ isPending, isSuccess }) => isPending || isSuccess)
+  // Each opens the new draft's editor, its Channel's (broadcastRoutes): a callback of the call, so
+  // it does not run once the dialog is gone.
+  const opening = (channel: BroadcastChannel) => ({
+    onSuccess: (draft: { id: string }) =>
+      void navigate({
+        to: broadcastRoutes[channel].edit,
+        params: { workspaceId, broadcastId: draft.id },
+        replace: true,
+        ignoreBlocker: true,
+      }),
   })
-  const createSms = useSiteSmsBroadcastsCreate({
-    mutation: {
-      onError,
-      onSuccess: async (draft) => {
-        actionFeedback.success(t(($) => $.notifications.broadcastCreated))
-        await navigate({
-          to: broadcastRoutes.sms.edit,
-          params: { workspaceId, broadcastId: draft.id },
-        })
-      },
-    },
-  })
-  const createTelegram = useSiteTelegramBroadcastsCreate({
-    mutation: {
-      onError,
-      onSuccess: async (draft) => {
-        actionFeedback.success(t(($) => $.notifications.broadcastCreated))
-        await navigate({
-          to: broadcastRoutes.telegram.edit,
-          params: { workspaceId, broadcastId: draft.id },
-        })
-      },
-    },
-  })
-  const pending = createEmail.isPending || createSms.isPending || createTelegram.isPending
   // The form's submit and the mutations each name the other: a function declaration is hoisted.
   // An email draft starts with the footer, the others with nothing written.
   const creates = {
     email: async (name: string) =>
-      createEmail.mutateAsync({
-        workspaceId,
-        data: { name, content: { channel: 'email', doc: kit.footer } },
-      }),
-    sms: async (name: string) => createSms.mutateAsync({ workspaceId, data: { name } }),
-    telegram: async (name: string) => createTelegram.mutateAsync({ workspaceId, data: { name } }),
+      createEmail.mutateAsync(
+        { workspaceId, data: { name, content: { channel: 'email', doc: kit.footer } } },
+        opening('email'),
+      ),
+    sms: async (name: string) =>
+      createSms.mutateAsync({ workspaceId, data: { name } }, opening('sms')),
+    telegram: async (name: string) =>
+      createTelegram.mutateAsync({ workspaceId, data: { name } }, opening('telegram')),
   } satisfies Record<BroadcastChannel, unknown>
   async function create(value: CreateBroadcastValues) {
     if (value.channel !== null) {
@@ -201,6 +183,9 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
           </Button>
         </Group>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

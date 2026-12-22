@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest'
 
 import type { Permission } from '../generated/site-orval/models.ts'
 import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as websiteRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { Route as websiteRoute } from '../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../test/payloads.ts'

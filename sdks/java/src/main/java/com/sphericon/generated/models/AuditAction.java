@@ -68,6 +68,9 @@ public enum AuditAction implements ValuedEnum {
     Event_source_keyCreate("event_source_key.create"),
     Event_source_keyUpdate("event_source_key.update"),
     Event_source_keyDelete("event_source_key.delete"),
+    Integration_key_rotationCreate("integration_key_rotation.create"),
+    Integration_key_rotationUpdate("integration_key_rotation.update"),
+    Integration_key_rotationDelete("integration_key_rotation.delete"),
     AutomationCreate("automation.create"),
     AutomationUpdate("automation.update"),
     AutomationDelete("automation.delete"),
@@ -214,6 +217,9 @@ public enum AuditAction implements ValuedEnum {
             case "event_source_key.create": return Event_source_keyCreate;
             case "event_source_key.update": return Event_source_keyUpdate;
             case "event_source_key.delete": return Event_source_keyDelete;
+            case "integration_key_rotation.create": return Integration_key_rotationCreate;
+            case "integration_key_rotation.update": return Integration_key_rotationUpdate;
+            case "integration_key_rotation.delete": return Integration_key_rotationDelete;
             case "automation.create": return AutomationCreate;
             case "automation.update": return AutomationUpdate;
             case "automation.delete": return AutomationDelete;

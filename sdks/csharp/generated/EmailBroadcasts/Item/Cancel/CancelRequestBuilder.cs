@@ -34,7 +34,7 @@ namespace Sphericon.Generated.EmailBroadcasts.Item.Cancel
         {
         }
         /// <summary>
-        /// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+        /// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastSummary"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.EmailBroadcasts.Item.Cancel
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastSummary>(requestInfo, global::Sphericon.Generated.Models.BroadcastSummary.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+        /// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

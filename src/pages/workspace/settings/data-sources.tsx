@@ -1,15 +1,14 @@
 import { Badge, Group, Skeleton, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
 import { IconActivity, IconSettings } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
-import { linkOptions } from '@tanstack/react-router'
+import { linkOptions, Outlet } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { DetailsBadge } from '../../../components/DetailsBadge.tsx'
-import { AddButton } from '../../../components/PageHeader.tsx'
+import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../../components/RouterLink.tsx'
@@ -21,34 +20,40 @@ import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generate
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
-import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
-import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
-import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as newSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
+import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
+import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { dataSourceKind, dataSourceLink } from '../../../utils/dataSourceLink.ts'
-import { DataSourceCatalog } from './DataSourceCatalog.tsx'
 import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function DataSourcesPage() {
   const { workspaceId } = dataSourcesRoute.useParams()
   const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure()
 
   return (
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.dataSources.title)}
-      renderAdd={() => <AddButton label={t(($) => $.settings.dataSources.add)} onClick={open} />}
+      renderAdd={() => (
+        <AddButtonLink
+          label={t(($) => $.settings.dataSources.add)}
+          to={newSourceRoute.to}
+          params={{ workspaceId }}
+          search
+        />
+      )}
     >
       {(workspace) => (
         <>
-          <DataSourceCatalog workspace={workspace} opened={opened} onClose={close} />
           <QueryBoundary
             fallback={<TableSkeleton />}
             errorTitle={t(($) => $.settings.dataSources.loadError)}
           >
             <DataSourcesTable workspaceId={workspace.id} />
           </QueryBoundary>
+          <Outlet />
         </>
       )}
     </SettingsFrame>

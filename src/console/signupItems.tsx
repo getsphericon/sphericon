@@ -1,15 +1,15 @@
-import { ActionIcon, Badge, Button, Modal, EmptyState, Group, Stack, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { ActionIcon, Badge, Button, EmptyState, Group, Stack, Text } from '@mantine/core'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { linkOptions, useNavigate } from '@tanstack/react-router'
+import { linkOptions, Outlet, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { DataTable } from '../components/DataTable.tsx'
-import { AddButton, PageHeader } from '../components/PageHeader.tsx'
+import { EmptyAddLink, AddButtonLink, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../components/RoutedDialog.tsx'
 import { RowLink } from '../components/RowLink.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { refusedBy } from '../forms/refusals.ts'
@@ -31,7 +31,9 @@ import {
   useStaffSignUpItemOrderReplace,
 } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
-import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items.$itemId.tsx'
+import { Route as newRoute } from '../routes/console/_authed/sign-up-items.new.tsx'
+import { Route as listRoute } from '../routes/console/_authed/sign-up-items.tsx'
+import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items_.$itemId.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
 const KINDS = zSignupItemKind.options
@@ -52,7 +54,7 @@ const blankItem: z.input<typeof addItemSchema> = {
   mailingsConsent: false,
 }
 
-function AddItemForm({ onClose }: { onClose: () => void }) {
+function AddItemForm({ onClose }: { onClose: (options: { replace: boolean }) => void }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -71,13 +73,6 @@ function AddItemForm({ onClose }: { onClose: () => void }) {
   })
   const mutation = useStaffSignUpItemsCreate({
     mutation: {
-      onSuccess: async (created) => {
-        if (canRead) {
-          await navigate({ to: consoleSignupItemRoute.to, params: { itemId: created.id } })
-        } else {
-          onClose()
-        }
-      },
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -88,15 +83,34 @@ function AddItemForm({ onClose }: { onClose: () => void }) {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: StaffSignupItemInput) {
-    await mutation.mutateAsync({ data: body })
+    // Not run once the dialog is gone (docs/architecture/frontend.md, "A routed dialog").
+    await mutation.mutateAsync(
+      { data: body },
+      {
+        onSuccess: (created) => {
+          if (canRead) {
+            void navigate({
+              to: consoleSignupItemRoute.to,
+              params: { itemId: created.id },
+              replace: true,
+              ignoreBlocker: true,
+            })
+          } else {
+            onClose({ replace: true })
+          }
+        },
+      },
+    )
   }
+  // Still pending once sent, until the item's page opens.
+  const pending = mutation.isPending || mutation.isSuccess
   const optional = useSelector(
     form.store,
     (state) => state.values.kind === SignupItemKind.optional_consent,
   )
 
   return (
-    <SaveForm form={form} pending={mutation.isPending}>
+    <SaveForm form={form} pending={pending}>
       <Stack>
         <Group grow align="flex-start" wrap="wrap">
           <form.AppField name="key">
@@ -137,11 +151,14 @@ function AddItemForm({ onClose }: { onClose: () => void }) {
           </form.AppField>
         ) : null}
         <Group justify="flex-end">
-          <Button type="submit" loading={mutation.isPending}>
+          <Button type="submit" loading={pending}>
             {t(($) => $.console.signupItems.add.submit)}
           </Button>
         </Group>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+      </form.AppForm>
     </SaveForm>
   )
 }
@@ -282,24 +299,56 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
         },
       ]}
       rowClick={{ link: signupItem }}
-      emptyState={<EmptyState title={t(($) => $.console.signupItems.empty)} />}
+      emptyState={
+        <EmptyState title={t(($) => $.console.signupItems.empty)}>
+          {canWrite && (
+            <EmptyState.Actions>
+              <EmptyAddLink
+                label={t(($) => $.console.signupItems.add.submit)}
+                to={newRoute.to}
+                search
+              />
+            </EmptyState.Actions>
+          )}
+        </EmptyState>
+      }
     />
   )
 }
 
-// The Instance's Sign-up items (ADR 0062): a row opens the item and its Legal document. The form
-// that adds one sits outside the list's boundary, so it stays usable when the list fails to load.
+// NewSignupItemModal is the form of a new item over the list, at an address of its own (ADR 0348).
+export function NewSignupItemModal() {
+  const { t } = useTranslation()
+  const canWrite = useStaffAccess()(StaffPermission.signup_itemswrite)
+  return (
+    <RoutedDialog
+      list={listRoute.to}
+      title={t(($) => $.console.signupItems.add.title)}
+      allowed={canWrite}
+      missingMessage={t(($) => $.console.missingPermission)}
+    >
+      {(close) => <AddItemForm onClose={close} />}
+    </RoutedDialog>
+  )
+}
+
+// The Instance's Sign-up items (ADR 0062): a row opens the item and its Legal document. The dialog
+// that adds one, the child route, sits outside the list's boundary, so it stays usable when the list
+// fails to load.
 export function ConsoleSignupItemsPage() {
   const { t } = useTranslation()
   const can = useStaffAccess()
   const canWrite = can(StaffPermission.signup_itemswrite)
 
-  const [opened, { open, close }] = useDisclosure(false)
   return (
     <Stack>
       <PageHeader title={t(($) => $.console.signupItems.title)}>
         {canWrite && (
-          <AddButton label={t(($) => $.console.signupItems.add.submit)} onClick={open} />
+          <AddButtonLink
+            label={t(($) => $.console.signupItems.add.submit)}
+            to={newRoute.to}
+            search
+          />
         )}
       </PageHeader>
 
@@ -311,11 +360,7 @@ export function ConsoleSignupItemsPage() {
           <SignupItemsTable canWrite={canWrite} />
         </QueryBoundary>
       )}
-      {canWrite && (
-        <Modal opened={opened} onClose={close} title={t(($) => $.console.signupItems.add.title)}>
-          <AddItemForm onClose={close} />
-        </Modal>
-      )}
+      <Outlet />
     </Stack>
   )
 }

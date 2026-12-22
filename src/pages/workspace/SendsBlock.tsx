@@ -22,8 +22,10 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import type { SiteAnalyticsRange, SiteBroadcastSummary } from '../../generated/site-orval/models.ts'
 import { getSiteAnalyticsOverviewSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { getSiteBroadcastsListSuspenseQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
+import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceId/automations/new.tsx'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
+import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 
 const LIMIT = 5
@@ -169,16 +171,15 @@ export function SendsBlock({
             </Button>
           </Menu.Target>
           <Menu.Dropdown>
-            {/* The list pages own the create dialogs. */}
             <MenuItemLink
-              to={broadcastsRoute.to}
+              to={newBroadcastRoute.to}
               params={{ workspaceId }}
               leftSection={<IconSpeakerphone size={14} aria-hidden />}
             >
               {t(($) => $.broadcasts.addBroadcast)}
             </MenuItemLink>
             <MenuItemLink
-              to={automationsRoute.to}
+              to={newAutomationRoute.to}
               params={{ workspaceId }}
               leftSection={<IconBolt size={14} aria-hidden />}
             >

@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -1226,6 +1227,21 @@ func (_c *WorkspaceCreate) AddEventSourceKeys(v ...*EventSourceKey) *WorkspaceCr
 		ids[i] = v[i].ID
 	}
 	return _c.AddEventSourceKeyIDs(ids...)
+}
+
+// AddIntegrationKeyRotationIDs adds the "integration_key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (_c *WorkspaceCreate) AddIntegrationKeyRotationIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddIntegrationKeyRotationIDs(ids...)
+	return _c
+}
+
+// AddIntegrationKeyRotations adds the "integration_key_rotations" edges to the IntegrationKeyRotation entity.
+func (_c *WorkspaceCreate) AddIntegrationKeyRotations(v ...*IntegrationKeyRotation) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddIntegrationKeyRotationIDs(ids...)
 }
 
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
@@ -3189,6 +3205,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.IntegrationKeyRotationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationKeyRotationsTable,
+			Columns: []string{workspace.IntegrationKeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

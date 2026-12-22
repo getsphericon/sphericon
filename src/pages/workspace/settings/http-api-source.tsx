@@ -2,7 +2,7 @@ import { Anchor, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useResourceKind } from '../../../components/resourceKind.tsx'
-import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
+import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { ApiEventSample } from './ApiEventSample.tsx'

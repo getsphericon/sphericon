@@ -179,6 +179,8 @@ const (
 	EdgeEventSourceInputs = "event_source_inputs"
 	// EdgeEventSourceKeys holds the string denoting the event_source_keys edge name in mutations.
 	EdgeEventSourceKeys = "event_source_keys"
+	// EdgeIntegrationKeyRotations holds the string denoting the integration_key_rotations edge name in mutations.
+	EdgeIntegrationKeyRotations = "integration_key_rotations"
 	// EdgeEventSourceIdentifies holds the string denoting the event_source_identifies edge name in mutations.
 	EdgeEventSourceIdentifies = "event_source_identifies"
 	// EdgeKnownHosts holds the string denoting the known_hosts edge name in mutations.
@@ -573,6 +575,13 @@ const (
 	EventSourceKeysInverseTable = "event_source_keys"
 	// EventSourceKeysColumn is the table column denoting the event_source_keys relation/edge.
 	EventSourceKeysColumn = "workspace_id"
+	// IntegrationKeyRotationsTable is the table that holds the integration_key_rotations relation/edge.
+	IntegrationKeyRotationsTable = "integration_key_rotations"
+	// IntegrationKeyRotationsInverseTable is the table name for the IntegrationKeyRotation entity.
+	// It exists in this package in order to avoid circular dependency with the "integrationkeyrotation" package.
+	IntegrationKeyRotationsInverseTable = "integration_key_rotations"
+	// IntegrationKeyRotationsColumn is the table column denoting the integration_key_rotations relation/edge.
+	IntegrationKeyRotationsColumn = "workspace_id"
 	// EventSourceIdentifiesTable is the table that holds the event_source_identifies relation/edge.
 	EventSourceIdentifiesTable = "event_source_identifies"
 	// EventSourceIdentifiesInverseTable is the table name for the EventSourceIdentify entity.
@@ -1895,6 +1904,20 @@ func ByEventSourceKeys(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByIntegrationKeyRotationsCount orders the results by integration_key_rotations count.
+func ByIntegrationKeyRotationsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newIntegrationKeyRotationsStep(), opts...)
+	}
+}
+
+// ByIntegrationKeyRotations orders the results by integration_key_rotations terms.
+func ByIntegrationKeyRotations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIntegrationKeyRotationsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByEventSourceIdentifiesCount orders the results by event_source_identifies count.
 func ByEventSourceIdentifiesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3028,6 +3051,13 @@ func newEventSourceKeysStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, EventSourceKeysTable, EventSourceKeysColumn),
 	)
 }
+func newIntegrationKeyRotationsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(IntegrationKeyRotationsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, IntegrationKeyRotationsTable, IntegrationKeyRotationsColumn),
+	)
+}
 func newEventSourceIdentifiesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3624,6 +3654,10 @@ const (
 	ReadsOf_HasEventSourceKeysWith                = "EventSourceKey"
 	ReadsOf_ByEventSourceKeysCount                = "EventSourceKey"
 	ReadsOf_ByEventSourceKeys                     = "EventSourceKey"
+	ReadsOf_HasIntegrationKeyRotations            = "IntegrationKeyRotation"
+	ReadsOf_HasIntegrationKeyRotationsWith        = "IntegrationKeyRotation"
+	ReadsOf_ByIntegrationKeyRotationsCount        = "IntegrationKeyRotation"
+	ReadsOf_ByIntegrationKeyRotations             = "IntegrationKeyRotation"
 	ReadsOf_HasEventSourceIdentifies              = "EventSourceIdentify"
 	ReadsOf_HasEventSourceIdentifiesWith          = "EventSourceIdentify"
 	ReadsOf_ByEventSourceIdentifiesCount          = "EventSourceIdentify"

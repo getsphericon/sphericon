@@ -35,7 +35,7 @@ import {
 } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
 import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { answerOf, revisionChanged } from '../../test/answers.ts'
 import {
   AUTOMATION_EDIT,

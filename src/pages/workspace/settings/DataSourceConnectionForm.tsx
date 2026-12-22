@@ -44,7 +44,6 @@ export function DataSourceConnectionForm({
   })
   const create = useSiteConnectionsCreate({
     mutation: {
-      onSuccess: ({ id }) => onSaved(id),
       onError: (error) =>
         feedback.error(
           error,
@@ -54,7 +53,11 @@ export function DataSourceConnectionForm({
     },
   })
   async function save(value: { name: string; authorization: Record<string, string> }) {
-    await create.mutateAsync({ workspaceId, data: { ...value, providerId: provider.providerId } })
+    // A callback of the call: it does not run once the dialog is gone.
+    await create.mutateAsync(
+      { workspaceId, data: { ...value, providerId: provider.providerId } },
+      { onSuccess: ({ id }) => onSaved(id) },
+    )
   }
   const values = useSelector(form.store, (state) => state.values.authorization)
   const properties = provider.accountSchema

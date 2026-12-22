@@ -128,6 +128,8 @@ type Unscoped struct {
 	InstanceState *InstanceStateClient
 	// Integration is the client for interacting with the Integration builders.
 	Integration *IntegrationClient
+	// IntegrationKeyRotation is the client for interacting with the IntegrationKeyRotation builders.
+	IntegrationKeyRotation *IntegrationKeyRotationClient
 	// IntegrationProviderState is the client for interacting with the IntegrationProviderState builders.
 	IntegrationProviderState *IntegrationProviderStateClient
 	// Invitation is the client for interacting with the Invitation builders.
@@ -337,6 +339,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		InstanceAuditEntry:            c.InstanceAuditEntry,
 		InstanceState:                 c.InstanceState,
 		Integration:                   c.Integration,
+		IntegrationKeyRotation:        c.IntegrationKeyRotation,
 		IntegrationProviderState:      c.IntegrationProviderState,
 		Invitation:                    c.Invitation,
 		InvitationIssue:               c.InvitationIssue,

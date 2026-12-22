@@ -14,13 +14,14 @@ import {
 } from '@mantine/core'
 import { IconEye, IconPencil, IconPlugOff } from '@tabler/icons-react'
 import { queryOptions, useSuspenseQueries } from '@tanstack/react-query'
+import { Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
-import { PageHeader } from '../../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink, PageHeader } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
@@ -49,13 +50,14 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
-import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
+import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
+import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
-import { AddPlatformConnection } from './AddPlatformConnection.tsx'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { ApiEventSample } from './ApiEventSample.tsx'
 import { DataSourceLogo } from './DataSourceLogo.tsx'
@@ -136,9 +138,7 @@ function PlatformSource({ workspaceId, platform, inputId, connectionId }: Platfo
       }),
     ],
   })
-  const entry = catalog.find(
-    ({ providerId, dataSource }) => providerId === platform && dataSource !== undefined,
-  )
+  const entry = dataSourceEntry(catalog, platform)
   const inputs = sources.filter((candidate) => candidate.platform === platform)
   const props = {
     workspaceId,
@@ -177,20 +177,8 @@ function PlatformOverview({
   const reception = entry?.dataSource?.receiveEvents
   const forwarded = reception?.mode === 'forwarded' || inputs.length > 0
   const guide = entry && dataSourceKind(entry) === 'guide'
-  const accounts =
-    entry &&
-    !guide &&
-    (entry.setupKind === 'oauth' ||
-      reception?.mode === 'direct' ||
-      entry.dataSource?.importStreams.length ||
-      entry.dataSource?.subscriptionTopics.length ||
-      connectionId !== undefined)
-  const [showArchived, setShowArchived] = useState(false)
   const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
-  const active = inputs.filter((input) => input.archivedAt === null)
-  const archived = inputs.filter((input) => input.archivedAt !== null)
   const selected = inputs.find((input) => input.inputId === inputId)
-  const rotated = inputs.find((input) => input.inputId === issuedKey?.resource.inputId)
   const showInput = (input?: SiteEventSourceResource) =>
     void navigate({
       to: platformRoute.to,
@@ -201,151 +189,268 @@ function PlatformOverview({
     })
   const openInput = (input: SiteEventSourceResource) => showInput(input)
   const closeInput = () => showInput()
+  const canAdd = canManage && entry?.canAddEventSourceInput === true
 
   return (
-    <AddPlatformConnection
-      workspaceId={workspaceId}
-      platform={platform}
-      canAdd={canManage && entry?.canAddEventSourceInput === true}
-    >
-      {(addButton) => (
-        <Stack>
-          <PlatformHeader workspaceId={workspaceId} platform={platform} entry={entry}>
-            {active.length > 0 && addButton}
-          </PlatformHeader>
-          {forwarded && (
-            <DataTable
-              striped
-              attributes={{
-                table: { 'aria-label': t(($) => $.settings.eventSources.connections) },
-              }}
-              data={showArchived ? archived : active}
-              toolbarFilter={
-                (archived.length > 0 || showArchived) && (
-                  <Switch
-                    label={t(($) => $.settings.eventSources.archivedInputs)}
-                    checked={showArchived}
-                    onChange={(event) => setShowArchived(event.currentTarget.checked)}
-                  />
-                )
-              }
-              noMatch={{ active: showArchived, onClear: () => setShowArchived(false) }}
-              getRowId={(input) => input.inputId}
-              rowClick={{ open: openInput }}
-              search={false}
-              refreshQueryKey={getSiteEventSourcesListSuspenseQueryOptions(workspaceId).queryKey}
-              refreshAlsoQueryKeys={[
-                getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId).queryKey,
-                getSiteAttentionGetSuspenseQueryOptions(workspaceId).queryKey,
-              ]}
-              emptyState={
-                <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
-                  {addButton && <EmptyState.Actions>{addButton}</EmptyState.Actions>}
-                </EmptyState>
-              }
-              columns={[
-                {
-                  accessorKey: 'inputName',
-                  header: t(($) => $.settings.eventSources.inputName),
-                  cell: ({ row: { original } }) => (
-                    <RowButton onClick={() => openInput(original)}>{original.inputName}</RowButton>
-                  ),
-                },
-                {
-                  accessorKey: 'lastDeliveredAt',
-                  header: t(($) => $.settings.dataSources.lastActivity),
-                  cell: ({ row: { original } }) => <DeliveryActivity source={original} />,
-                },
-                {
-                  id: 'status',
-                  header: t(($) => $.settings.dataSources.columns.status),
-                  cell: ({ row: { original } }) => (
-                    <Box w="max-content">
-                      <EventSourceStatus
-                        workspaceId={workspaceId}
-                        source={original}
-                        available={available}
-                      />
-                    </Box>
-                  ),
-                },
-                {
-                  id: 'actions',
-                  header: t(($) => $.table.actions),
-                  meta: { type: 'actions' },
-                  cell: ({ row: { original } }) => (
-                    <PlatformInputRowActions
-                      path={{ workspaceId, inputId: original.inputId }}
-                      source={original}
-                      canManage={canManage}
-                      onEdit={() => openInput(original)}
-                      onKeyChange={setIssuedKey}
-                    />
-                  ),
-                },
-              ]}
-            />
-          )}
-          {entry && Boolean(accounts) && (
-            <Stack gap="xs">
-              <PageHeader order={2} title={t(($) => $.settings.store.connections)} />
-              <StoreConnections
-                workspace={workspace}
-                provider={entry}
-                addLabel={t(($) => $.settings.store.addConnection)}
-                connectionId={inputId === undefined ? connectionId : undefined}
-                onSelect={(id) =>
-                  void navigate({
-                    to: platformRoute.to,
-                    params: { workspaceId, platform },
-                    search: { connectionId: id, page: 1 },
-                    replace: id === undefined,
-                    resetScroll: false,
-                  })
-                }
-              />
-            </Stack>
-          )}
-          <DataSourceInstructions
-            entry={entry}
-            workspaceId={workspaceId}
-            forwarded={forwarded}
-            available={available}
-            guide={guide}
-          />
-          <Modal
-            opened={
-              canManage &&
-              rotated !== undefined &&
-              issuedKey !== null &&
-              rotated.keyPrefix === issuedKey.resource.keyPrefix
-            }
-            onClose={() => setIssuedKey(null)}
-            title={rotated?.inputName}
-          >
-            {rotated && <CurrentInputSecret source={rotated} issued={issuedKey} />}
-          </Modal>
-          <Modal
-            opened={inputId !== undefined}
-            title={selected?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
-            onClose={closeInput}
-          >
-            {selected ? (
-              <PlatformInput
-                key={selected.inputId}
-                workspaceId={workspaceId}
-                canManage={canManage}
-                source={selected}
-                available={available}
-                paths={entry?.eventSourcePaths}
-              />
-            ) : (
-              <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
-            )}
-          </Modal>
-        </Stack>
+    <Stack>
+      <PlatformHeader workspaceId={workspaceId} platform={platform} entry={entry}>
+        {canAdd && inputs.some((input) => input.archivedAt === null) && (
+          <AddInputLink workspaceId={workspaceId} platform={platform} />
+        )}
+      </PlatformHeader>
+      {forwarded && (
+        <PlatformInputs
+          workspaceId={workspaceId}
+          platform={platform}
+          inputs={inputs}
+          canAdd={canAdd}
+          canManage={canManage}
+          available={available}
+          onOpen={openInput}
+          onKeyChange={setIssuedKey}
+        />
       )}
-    </AddPlatformConnection>
+      <PlatformStores
+        workspace={workspace}
+        platform={platform}
+        entry={entry}
+        inputId={inputId}
+        connectionId={connectionId}
+        hasInputs={inputs.length > 0}
+      />
+      <DataSourceInstructions
+        entry={entry}
+        workspaceId={workspaceId}
+        forwarded={forwarded}
+        available={available}
+        guide={guide}
+      />
+      <RotatedKeyModal
+        inputs={inputs}
+        canManage={canManage}
+        issued={issuedKey}
+        onClose={() => setIssuedKey(null)}
+      />
+      <Modal
+        opened={inputId !== undefined}
+        title={selected?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
+        onClose={closeInput}
+      >
+        {selected ? (
+          <PlatformInput
+            key={selected.inputId}
+            workspaceId={workspaceId}
+            canManage={canManage}
+            source={selected}
+            available={available}
+            paths={entry?.eventSourcePaths}
+          />
+        ) : (
+          <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
+        )}
+      </Modal>
+      <Outlet />
+    </Stack>
+  )
+}
+
+// The store connections of a platform that has accounts of its own.
+function PlatformStores({
+  workspace,
+  platform,
+  entry,
+  inputId,
+  connectionId,
+  hasInputs,
+}: Pick<PlatformAddress, 'platform' | 'inputId' | 'connectionId'> &
+  Pick<PlatformProps, 'entry'> & { workspace: SiteWorkspaceResource; hasInputs: boolean }) {
+  const { t } = useTranslation()
+  const navigate = platformRoute.useNavigate()
+  if (!entry || !hasAccounts(entry, hasInputs, connectionId)) {
+    return null
+  }
+  return (
+    <Stack gap="xs">
+      <PageHeader order={2} title={t(($) => $.settings.store.connections)} />
+      <StoreConnections
+        workspace={workspace}
+        provider={entry}
+        connectionId={inputId === undefined ? connectionId : undefined}
+        onSelect={(id) =>
+          void navigate({
+            to: platformRoute.to,
+            params: { workspaceId: workspace.id, platform },
+            search: { connectionId: id, page: 1 },
+            replace: id === undefined,
+            resetScroll: false,
+          })
+        }
+      />
+    </Stack>
+  )
+}
+
+function hasAccounts(
+  entry: SiteProviderCatalogEntry,
+  hasInputs: boolean,
+  connectionId: string | undefined,
+) {
+  if (dataSourceKind(entry) === 'guide') {
+    return false
+  }
+  const reception = entry.dataSource?.receiveEvents
+  return Boolean(
+    entry.setupKind === 'oauth' ||
+    reception?.mode === 'direct' ||
+    entry.dataSource?.importStreams.length ||
+    entry.dataSource?.subscriptionTopics.length ||
+    connectionId !== undefined,
+  )
+}
+
+function PlatformInputs({
+  workspaceId,
+  platform,
+  inputs,
+  canAdd,
+  canManage,
+  available,
+  onOpen,
+  onKeyChange,
+}: Pick<PlatformProps, 'workspaceId' | 'platform' | 'inputs' | 'canManage'> & {
+  canAdd: boolean
+  available: boolean
+  onOpen: (input: SiteEventSourceResource) => void
+  onKeyChange: (issued: SiteEventSourceKeyResponse) => void
+}) {
+  const { t } = useTranslation()
+  const [showArchived, setShowArchived] = useState(false)
+  const active = inputs.filter((input) => input.archivedAt === null)
+  const archived = inputs.filter((input) => input.archivedAt !== null)
+  return (
+    <DataTable
+      striped
+      attributes={{
+        table: { 'aria-label': t(($) => $.settings.eventSources.connections) },
+      }}
+      data={showArchived ? archived : active}
+      toolbarFilter={
+        (archived.length > 0 || showArchived) && (
+          <Switch
+            label={t(($) => $.settings.eventSources.archivedInputs)}
+            checked={showArchived}
+            onChange={(event) => setShowArchived(event.currentTarget.checked)}
+          />
+        )
+      }
+      noMatch={{ active: showArchived, onClear: () => setShowArchived(false) }}
+      getRowId={(input) => input.inputId}
+      rowClick={{ open: onOpen }}
+      search={false}
+      refreshQueryKey={getSiteEventSourcesListSuspenseQueryOptions(workspaceId).queryKey}
+      refreshAlsoQueryKeys={[
+        getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId).queryKey,
+        getSiteAttentionGetSuspenseQueryOptions(workspaceId).queryKey,
+      ]}
+      emptyState={
+        <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
+          {canAdd && (
+            <EmptyState.Actions>
+              <EmptyAddLink
+                label={t(($) => $.settings.eventSources.addConnection)}
+                to={newInputRoute.to}
+                params={{ workspaceId, platform }}
+                search
+              />
+            </EmptyState.Actions>
+          )}
+        </EmptyState>
+      }
+      columns={[
+        {
+          accessorKey: 'inputName',
+          header: t(($) => $.settings.eventSources.inputName),
+          cell: ({ row: { original } }) => (
+            <RowButton onClick={() => onOpen(original)}>{original.inputName}</RowButton>
+          ),
+        },
+        {
+          accessorKey: 'lastDeliveredAt',
+          header: t(($) => $.settings.dataSources.lastActivity),
+          cell: ({ row: { original } }) => <DeliveryActivity source={original} />,
+        },
+        {
+          id: 'status',
+          header: t(($) => $.settings.dataSources.columns.status),
+          cell: ({ row: { original } }) => (
+            <Box w="max-content">
+              <EventSourceStatus
+                workspaceId={workspaceId}
+                source={original}
+                available={available}
+              />
+            </Box>
+          ),
+        },
+        {
+          id: 'actions',
+          header: t(($) => $.table.actions),
+          meta: { type: 'actions' },
+          cell: ({ row: { original } }) => (
+            <PlatformInputRowActions
+              path={{ workspaceId, inputId: original.inputId }}
+              source={original}
+              canManage={canManage}
+              onEdit={() => onOpen(original)}
+              onKeyChange={onKeyChange}
+            />
+          ),
+        },
+      ]}
+    />
+  )
+}
+
+function AddInputLink({
+  workspaceId,
+  platform,
+}: Pick<PlatformAddress, 'workspaceId' | 'platform'>) {
+  const { t } = useTranslation()
+  return (
+    <AddButtonLink
+      label={t(($) => $.settings.eventSources.addConnection)}
+      to={newInputRoute.to}
+      params={{ workspaceId, platform }}
+      search
+      resetScroll={false}
+    />
+  )
+}
+
+// The Key a rotation from a row issued, shown once while it is still the input's current one.
+function RotatedKeyModal({
+  inputs,
+  canManage,
+  issued,
+  onClose,
+}: Pick<PlatformProps, 'inputs' | 'canManage'> & {
+  issued: SiteEventSourceKeyResponse | null
+  onClose: () => void
+}) {
+  const rotated = inputs.find((input) => input.inputId === issued?.resource.inputId)
+  return (
+    <Modal
+      opened={
+        canManage &&
+        rotated !== undefined &&
+        issued !== null &&
+        rotated.keyPrefix === issued.resource.keyPrefix
+      }
+      onClose={onClose}
+      title={rotated?.inputName}
+    >
+      {rotated && <CurrentInputSecret source={rotated} issued={issued} />}
+    </Modal>
   )
 }
 

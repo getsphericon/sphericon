@@ -113,21 +113,6 @@ func IngestKey(v string) predicate.Integration {
 	return predicate.Integration(sql.FieldEQ(FieldIngestKey, v))
 }
 
-// PreviousIngestKey applies equality check predicate on the "previous_ingest_key" field. It's identical to PreviousIngestKeyEQ.
-func PreviousIngestKey(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldPreviousIngestKey, v))
-}
-
-// KeyRotatedAt applies equality check predicate on the "key_rotated_at" field. It's identical to KeyRotatedAtEQ.
-func KeyRotatedAt(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldKeyRotatedAt, v))
-}
-
-// PreviousIngestKeyExpiresAt applies equality check predicate on the "previous_ingest_key_expires_at" field. It's identical to PreviousIngestKeyExpiresAtEQ.
-func PreviousIngestKeyExpiresAt(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldPreviousIngestKeyExpiresAt, v))
-}
-
 // Enabled applies equality check predicate on the "enabled" field. It's identical to EnabledEQ.
 func Enabled(v bool) predicate.Integration {
 	return predicate.Integration(sql.FieldEQ(FieldEnabled, v))
@@ -752,181 +737,6 @@ func IngestKeyContainsFold(v string) predicate.Integration {
 	return predicate.Integration(sql.FieldContainsFold(FieldIngestKey, v))
 }
 
-// PreviousIngestKeyEQ applies the EQ predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyEQ(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyNEQ applies the NEQ predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyNEQ(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldNEQ(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyIn applies the In predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyIn(vs ...string) predicate.Integration {
-	return predicate.Integration(sql.FieldIn(FieldPreviousIngestKey, vs...))
-}
-
-// PreviousIngestKeyNotIn applies the NotIn predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyNotIn(vs ...string) predicate.Integration {
-	return predicate.Integration(sql.FieldNotIn(FieldPreviousIngestKey, vs...))
-}
-
-// PreviousIngestKeyGT applies the GT predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyGT(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldGT(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyGTE applies the GTE predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyGTE(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldGTE(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyLT applies the LT predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyLT(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldLT(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyLTE applies the LTE predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyLTE(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldLTE(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyContains applies the Contains predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyContains(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldContains(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyHasPrefix applies the HasPrefix predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyHasPrefix(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldHasPrefix(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyHasSuffix applies the HasSuffix predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyHasSuffix(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldHasSuffix(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyIsNil applies the IsNil predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyIsNil() predicate.Integration {
-	return predicate.Integration(sql.FieldIsNull(FieldPreviousIngestKey))
-}
-
-// PreviousIngestKeyNotNil applies the NotNil predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyNotNil() predicate.Integration {
-	return predicate.Integration(sql.FieldNotNull(FieldPreviousIngestKey))
-}
-
-// PreviousIngestKeyEqualFold applies the EqualFold predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyEqualFold(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldEqualFold(FieldPreviousIngestKey, v))
-}
-
-// PreviousIngestKeyContainsFold applies the ContainsFold predicate on the "previous_ingest_key" field.
-func PreviousIngestKeyContainsFold(v string) predicate.Integration {
-	return predicate.Integration(sql.FieldContainsFold(FieldPreviousIngestKey, v))
-}
-
-// KeyRotatedAtEQ applies the EQ predicate on the "key_rotated_at" field.
-func KeyRotatedAtEQ(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldKeyRotatedAt, v))
-}
-
-// KeyRotatedAtNEQ applies the NEQ predicate on the "key_rotated_at" field.
-func KeyRotatedAtNEQ(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldNEQ(FieldKeyRotatedAt, v))
-}
-
-// KeyRotatedAtIn applies the In predicate on the "key_rotated_at" field.
-func KeyRotatedAtIn(vs ...time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldIn(FieldKeyRotatedAt, vs...))
-}
-
-// KeyRotatedAtNotIn applies the NotIn predicate on the "key_rotated_at" field.
-func KeyRotatedAtNotIn(vs ...time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldNotIn(FieldKeyRotatedAt, vs...))
-}
-
-// KeyRotatedAtGT applies the GT predicate on the "key_rotated_at" field.
-func KeyRotatedAtGT(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldGT(FieldKeyRotatedAt, v))
-}
-
-// KeyRotatedAtGTE applies the GTE predicate on the "key_rotated_at" field.
-func KeyRotatedAtGTE(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldGTE(FieldKeyRotatedAt, v))
-}
-
-// KeyRotatedAtLT applies the LT predicate on the "key_rotated_at" field.
-func KeyRotatedAtLT(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldLT(FieldKeyRotatedAt, v))
-}
-
-// KeyRotatedAtLTE applies the LTE predicate on the "key_rotated_at" field.
-func KeyRotatedAtLTE(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldLTE(FieldKeyRotatedAt, v))
-}
-
-// KeyRotatedAtIsNil applies the IsNil predicate on the "key_rotated_at" field.
-func KeyRotatedAtIsNil() predicate.Integration {
-	return predicate.Integration(sql.FieldIsNull(FieldKeyRotatedAt))
-}
-
-// KeyRotatedAtNotNil applies the NotNil predicate on the "key_rotated_at" field.
-func KeyRotatedAtNotNil() predicate.Integration {
-	return predicate.Integration(sql.FieldNotNull(FieldKeyRotatedAt))
-}
-
-// PreviousIngestKeyExpiresAtEQ applies the EQ predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtEQ(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldEQ(FieldPreviousIngestKeyExpiresAt, v))
-}
-
-// PreviousIngestKeyExpiresAtNEQ applies the NEQ predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtNEQ(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldNEQ(FieldPreviousIngestKeyExpiresAt, v))
-}
-
-// PreviousIngestKeyExpiresAtIn applies the In predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtIn(vs ...time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldIn(FieldPreviousIngestKeyExpiresAt, vs...))
-}
-
-// PreviousIngestKeyExpiresAtNotIn applies the NotIn predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtNotIn(vs ...time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldNotIn(FieldPreviousIngestKeyExpiresAt, vs...))
-}
-
-// PreviousIngestKeyExpiresAtGT applies the GT predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtGT(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldGT(FieldPreviousIngestKeyExpiresAt, v))
-}
-
-// PreviousIngestKeyExpiresAtGTE applies the GTE predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtGTE(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldGTE(FieldPreviousIngestKeyExpiresAt, v))
-}
-
-// PreviousIngestKeyExpiresAtLT applies the LT predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtLT(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldLT(FieldPreviousIngestKeyExpiresAt, v))
-}
-
-// PreviousIngestKeyExpiresAtLTE applies the LTE predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtLTE(v time.Time) predicate.Integration {
-	return predicate.Integration(sql.FieldLTE(FieldPreviousIngestKeyExpiresAt, v))
-}
-
-// PreviousIngestKeyExpiresAtIsNil applies the IsNil predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtIsNil() predicate.Integration {
-	return predicate.Integration(sql.FieldIsNull(FieldPreviousIngestKeyExpiresAt))
-}
-
-// PreviousIngestKeyExpiresAtNotNil applies the NotNil predicate on the "previous_ingest_key_expires_at" field.
-func PreviousIngestKeyExpiresAtNotNil() predicate.Integration {
-	return predicate.Integration(sql.FieldNotNull(FieldPreviousIngestKeyExpiresAt))
-}
-
 // EnabledEQ applies the EQ predicate on the "enabled" field.
 func EnabledEQ(v bool) predicate.Integration {
 	return predicate.Integration(sql.FieldEQ(FieldEnabled, v))
@@ -1123,6 +933,29 @@ func HasEnvelopes() predicate.Integration {
 func HasEnvelopesWith(preds ...predicate.SendingDomainEnvelope) predicate.Integration {
 	return predicate.Integration(func(s *sql.Selector) {
 		step := newEnvelopesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasKeyRotations applies the HasEdge predicate on the "key_rotations" edge.
+func HasKeyRotations() predicate.Integration {
+	return predicate.Integration(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, KeyRotationsTable, KeyRotationsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasKeyRotationsWith applies the HasEdge predicate on the "key_rotations" edge with a given conditions (other predicates).
+func HasKeyRotationsWith(preds ...predicate.IntegrationKeyRotation) predicate.Integration {
+	return predicate.Integration(func(s *sql.Selector) {
+		step := newKeyRotationsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

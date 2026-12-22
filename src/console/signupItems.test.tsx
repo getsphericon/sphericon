@@ -29,20 +29,33 @@ import {
   getStaffSignUpItemsUpdateUrl,
   getStaffSignUpItemsDeleteUrl,
 } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
-import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items.$itemId.tsx'
-import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.index.tsx'
+import { Route as newSignupItemRoute } from '../routes/console/_authed/sign-up-items.new.tsx'
+import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.tsx'
+import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items_.$itemId.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../test/leaveBeforeAnswer.ts'
 import { testId } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { requestGate } from '../test/requestGate.ts'
 import { routeMount } from '../test/routeMount.ts'
+import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleSignupItemPage } from './signupItem.tsx'
-import { ConsoleSignupItemsPage } from './signupItems.tsx'
+import { ConsoleSignupItemsPage, NewSignupItemModal } from './signupItems.tsx'
 
 const LIST = routeMount(consoleSignupItemsRoute)
 const ITEM = routeMount(consoleSignupItemRoute, { itemId: testId(7) })
+const NEW = routeMount(newSignupItemRoute).initialPath
+
+async function renderList(initialPath = LIST.initialPath) {
+  return renderWithRouter(<ConsoleSignupItemsPage />, {
+    ...LIST,
+    initialPath,
+    destinations: [{ route: newSignupItemRoute, ui: <NewSignupItemModal /> }],
+  })
+}
 
 beforeEach(() => {
   worker.use(
@@ -148,9 +161,10 @@ test('adding an item sends it and opens it', async () => {
       ),
     ),
   )
-  const { screen, router } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
+  const { screen, router } = await renderList()
 
-  await screen.getByRole('button', { name: 'Add sign-up item' }).click()
+  await screen.getByRole('link', { name: 'Add sign-up item' }).click()
+  expect(router.state.location.pathname).toBe(NEW)
   await screen.getByLabelText('Key').fill('news')
   await screen.getByLabelText('Title').fill('News')
   await screen.getByRole('combobox', { name: 'Kind' }).click()
@@ -178,9 +192,9 @@ test('an item is checked against the contract before it is sent', async () => {
       recording(sent, item(), 201),
     ),
   )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
+  const { screen } = await renderList()
 
-  await screen.getByRole('button', { name: 'Add sign-up item' }).click()
+  await screen.getByRole('link', { name: 'Add sign-up item' }).click()
   // Enter submits from the field: the error a blur shows moves the button away from a click.
   await screen.getByLabelText('Title').click()
   await userEvent.keyboard('{Enter}')
@@ -212,9 +226,9 @@ test('a title the server refuses shows under the field', async () => {
       }),
     ),
   )
-  const { screen } = await renderWithRouter(<ConsoleSignupItemsPage />, LIST)
+  const { screen } = await renderList()
 
-  await screen.getByRole('button', { name: 'Add sign-up item' }).click()
+  await screen.getByRole('link', { name: 'Add sign-up item' }).click()
   await screen.getByLabelText('Key').fill('news')
   await screen.getByLabelText('Title').fill('   ')
   await screen.getByRole('combobox', { name: 'Kind' }).click()
@@ -224,6 +238,39 @@ test('a title the server refuses shows under the field', async () => {
   await expect
     .element(screen.getByRole('textbox', { name: 'Title' }))
     .toHaveAccessibleDescription(/Enter a title/)
+})
+
+test('the address of a new item opens the form over the list, and closing returns', async () => {
+  worker.use(getStaffSignUpItemsListMockHandler({ items: [item()] }))
+  const { screen, router } = await renderList(NEW)
+
+  const dialog = screen.getByRole('dialog', { name: 'Add an item' })
+  await expect.element(dialog.getByLabelText('Key')).toBeVisible()
+  await expect.element(screen.getByText('Terms of service', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST.initialPath)
+})
+
+test('tells a Staff member who may not add items so at the address of a new item', async () => {
+  worker.use(
+    signedInStaff([StaffPermission.signup_itemsread]),
+    getStaffSignUpItemsListMockHandler({ items: [] }),
+  )
+  const { screen } = await renderList(NEW)
+
+  const dialog = screen.getByRole('dialog', { name: 'Add an item' })
+  await expect
+    .element(
+      dialog.getByText('You do not have permission to add this. A Staff member who can grant', {
+        exact: false,
+      }),
+    )
+    .toBeVisible()
+  await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('saving the draft sends its Markdown, and the preview renders it', async () => {
@@ -439,4 +486,46 @@ test('an optional consent is marked as the mailings consent', async () => {
   await screen.getByRole('switch', { name: 'Consent to the mailings' }).click()
 
   await expect.poll(() => marks).toEqual([true])
+})
+
+test('the empty list offers Add sign-up item at its address, under the header one', async () => {
+  worker.use(getStaffSignUpItemsListMockHandler({ items: [] }))
+  const { screen } = await renderList()
+  await expect.element(screen.getByText('No sign-up items yet')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add sign-up item' })
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  expect(links.first().element()).not.toBe(links.last().element())
+})
+
+test('the empty list offers no Add to who has none in the header', async () => {
+  worker.use(
+    getStaffSignUpItemsListMockHandler({ items: [] }),
+    signedInStaff([StaffPermission.signup_itemsread]),
+  )
+  const { screen } = await renderList()
+  await expect.element(screen.getByText('No sign-up items yet')).toBeVisible()
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Add sign-up item' }))
+    .not.toBeInTheDocument()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(getStaffSignUpItemsListMockHandler({ items: [] }))
+  const gate = requestGate()
+  worker.use(
+    http.post(getStaffSignUpItemsCreateUrl(), async () => {
+      await gate.hold()
+      return HttpResponse.json(item(), { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderList(NEW)
+  await screen.getByLabelText('Key').fill('terms')
+  await screen.getByLabelText('Title').fill('Terms')
+  await screen.getByRole('combobox', { name: 'Kind' }).click()
+  await screen.getByRole('option', { name: 'Optional consent' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Add sign-up item' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

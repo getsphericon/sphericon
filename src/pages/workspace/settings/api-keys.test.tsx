@@ -66,7 +66,7 @@ test('shows the API tokens of the workspace and the personal tokens, each saying
   await expect
     .element(screen.getByRole('heading', { name: 'API tokens', level: 4 }))
     .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Add API token' })).toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add API token' })).toBeInTheDocument()
   await expect.element(screen.getByText(/^The workspace's tokens/)).toBeVisible()
   await expect
     .element(screen.getByRole('heading', { name: 'Personal tokens', level: 4 }))

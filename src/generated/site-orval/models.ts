@@ -540,6 +540,9 @@ export const AuditAction = {
   event_source_keycreate: 'event_source_key.create',
   event_source_keyupdate: 'event_source_key.update',
   event_source_keydelete: 'event_source_key.delete',
+  integration_key_rotationcreate: 'integration_key_rotation.create',
+  integration_key_rotationupdate: 'integration_key_rotation.update',
+  integration_key_rotationdelete: 'integration_key_rotation.delete',
   automationcreate: 'automation.create',
   automationupdate: 'automation.update',
   automationdelete: 'automation.delete',
@@ -16061,6 +16064,8 @@ export interface SiteIntegrationResource {
  * A started Key rotation, with the integration as it stands under the new key.
  */
 export interface SiteIntegrationKeyRotationResponse {
+  /** The id of the rotation, as `keyRotationId` */
+  id: EntityId;
   /** When the rotation started */
   startedAt: Timestamp;
   /** Until when the previous hook URL keeps accepting callbacks */

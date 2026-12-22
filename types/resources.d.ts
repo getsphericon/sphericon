@@ -454,6 +454,9 @@ export default interface Resources {
       "integrationCreate": "Created an integration",
       "integrationDelete": "Deleted an integration",
       "integrationDiscard": "Deleted an integration",
+      "integrationKeyRotationCreate": "Rotated an integration's hook key",
+      "integrationKeyRotationDelete": "Ended an integration's hook key rotation",
+      "integrationKeyRotationUpdate": "Changed an integration's hook key rotation",
       "integrationUpdate": "Changed an integration",
       "invitationAccept": "Accepted an invitation",
       "invitationCreate": "Invited a person",
@@ -1811,6 +1814,7 @@ export default interface Resources {
         "logout": "Sign out",
         "logoutErrorTitle": "Sign out failed"
       },
+      "missingPermission": "You do not have permission to add this. A Staff member who can grant permissions can give it to you.",
       "nav": {
         "home": "Home",
         "instance": "Instance",
@@ -2851,6 +2855,7 @@ export default interface Resources {
       "revenue": "Revenue",
       "stillAccruing": "Still accruing until {{date}}"
     },
+    "missingPermission": "You do not have permission to add this. An Owner or Admin of this Workspace can give it to you.",
     "nav": {
       "activity": "Activity",
       "analytics": "Analytics",
@@ -4199,13 +4204,13 @@ export default interface Resources {
           "lastDeliveryNotice": "Last delivery notice received {{at}}",
           "noAdapter": "No inbound adapter",
           "noDeliveryNotice": "No delivery notice has arrived yet",
-          "regenerate": "Regenerate URL",
-          "regenerateConfirm": "The new hook URL takes over at once, and the current one keeps working for 24 hours. Paste the new URL into the provider meanwhile.",
-          "regenerateConfirmTitle": "Regenerate the hook URL?",
-          "regenerateError": "Failed to regenerate the hook URL",
-          "regenerated": "Hook URL regenerated",
           "retire": "Retire old secrets",
           "retired": "Old secrets retired",
+          "rotateUrl": "Rotate URL",
+          "rotateUrlConfirm": "The new hook URL takes over at once, and the current one keeps working for 24 hours. Paste the new URL into the provider meanwhile.",
+          "rotateUrlConfirmTitle": "Rotate the hook URL?",
+          "rotateUrlDone": "Hook URL rotated",
+          "rotateUrlError": "Failed to rotate the hook URL",
           "rotating": "A secret is rotating",
           "rotatingDescription": "{{names, list}}: the previous value is still accepted beside the new one until you retire it",
           "save": "Save",
@@ -4213,7 +4218,7 @@ export default interface Resources {
           "saved": "Inbound settings saved",
           "secretRotates": "A new value starts a rotation: the old one stays accepted until you retire it",
           "telegramDescription": "Telegram posts the bot's updates here. sphericon set the bot's webhook to this URL and checks its secret itself.",
-          "telegramRegenerateConfirm": "The bot's webhook moves to the new hook URL at once, and the current URL keeps working for 24 hours"
+          "telegramRotateUrlConfirm": "The bot's webhook moves to the new hook URL at once, and the current URL keeps working for 24 hours"
         },
         "issuesTitle": "Provider issues: {{name}}",
         "loadError": "Failed to load providers",
@@ -4258,6 +4263,7 @@ export default interface Resources {
       },
       "loadErrorTitle": "Failed to load workspace",
       "members": {
+        "accessMissing": "You do not have permission to manage how people join this Workspace. An Owner or Admin of this Workspace can give it to you.",
         "accessTitle": "Access",
         "add": "Invite member",
         "addressInvalid": "Address {{position}}: {{reason}}",
@@ -4762,7 +4768,6 @@ export default interface Resources {
       "store": {
         "accountCredentials": "This Connection uses credentials configured for the provider account.",
         "addConnection": "Add store connection",
-        "connect": "Connect a store",
         "connectionNotFound": "This connection is unavailable",
         "connectionPaused": "This connection is paused.",
         "connections": "Store connections",

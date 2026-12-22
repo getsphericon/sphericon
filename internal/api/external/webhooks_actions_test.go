@@ -86,9 +86,7 @@ func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndSignsWithBothDurin
 	clock.Advance(time.Hour)
 	// test writes: a second rotation during the overlap is refused, which is what is under test
 	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRotate).WebhookSecretRotationsCreate(ctx, params)
-	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
-	require.True(t, refused.KeyRotation.Set)
-	assert.True(t, started.Equal(time.Time(refused.KeyRotation.Value.StartedAt)))
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
 	shown, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: workspaceID, WebhookID: endpoint.ID})
 	require.NoError(t, err)

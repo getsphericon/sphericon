@@ -33,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -370,16 +369,12 @@ func TestRotateSecretIsRefusedDuringAnOverlap(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	mod := moduleAt(env, clock.Now)
 
-	first, err := mod.RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
+	_, err := mod.RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
 	require.NoError(t, err)
 
 	clock.Advance(time.Hour)
 	_, err = mod.RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
 	require.ErrorIs(t, err, webhookendpoints.ErrRotationInProgress)
-	overlap, ok := errors.AsType[*validation.OverlapError](err)
-	require.True(t, ok)
-	assert.True(t, first.StartedAt.Equal(overlap.StartedAt))
-	assert.True(t, first.PreviousSecretExpiresAt.Equal(overlap.PreviousExpiresAt))
 
 	clock.Advance(24 * time.Hour)
 	_, err = mod.RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)

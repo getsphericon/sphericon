@@ -1800,6 +1800,12 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "event_source_key.delete":
 		return nil
+	case "integration_key_rotation.create":
+		return nil
+	case "integration_key_rotation.update":
+		return nil
+	case "integration_key_rotation.delete":
+		return nil
 	case "automation.create":
 		return nil
 	case "automation.update":
@@ -23780,6 +23786,17 @@ func (s *IntegrationKeyRotation) Validate() error {
 	}
 
 	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
 	if err := func() error {
 		if err := s.Integration.Validate(); err != nil {
 			return err

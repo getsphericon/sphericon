@@ -24,6 +24,8 @@ import { getStaffWorkspacesListMockHandler } from './generated/staffee-orval/sta
 import { createAppRouter } from './router.ts'
 import { Route as consoleWorkspacesRoute } from './routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { Route as consoleHomeRoute } from './routes/console/_authed/index.tsx'
+import { Route as newInvitationRoute } from './routes/console/_authed/invitations.new.tsx'
+import { Route as newSignupItemRoute } from './routes/console/_authed/sign-up-items.new.tsx'
 import { Route as consoleLoginRoute } from './routes/console/sign-in.tsx'
 import { Route as indexRoute } from './routes/index.tsx'
 import { Route as oauthConsentRoute } from './routes/oauth/consent.tsx'
@@ -33,8 +35,32 @@ import { Route as emailReportRoute } from './routes/workspaces/$workspaceId/anal
 import { Route as analyticsRoute } from './routes/workspaces/$workspaceId/analytics/index.tsx'
 import { Route as smsReportRoute } from './routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { Route as telegramReportRoute } from './routes/workspaces/$workspaceId/analytics/telegram.tsx'
+import { Route as newAutomationRoute } from './routes/workspaces/$workspaceId/automations/new.tsx'
+import { Route as newBroadcastRoute } from './routes/workspaces/$workspaceId/broadcasts/new.tsx'
+import { Route as contactsRoute } from './routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as newContactRoute } from './routes/workspaces/$workspaceId/contacts/new.tsx'
+import { Route as contactRoute } from './routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
+import { Route as importContactsRoute } from './routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
+import { Route as newImportRoute } from './routes/workspaces/$workspaceId/contacts_/imports/new.tsx'
+import { Route as newOnsiteFormRoute } from './routes/workspaces/$workspaceId/onsite-forms/new.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
-import { Route as sendingProvidersRoute } from './routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as newApiTokenRoute } from './routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
+import { Route as newPersonalTokenRoute } from './routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
+import { Route as dataSourcesRoute } from './routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as newDataSourceRoute } from './routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
+import { Route as newConnectionRoute } from './routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
+import { Route as newInputRoute } from './routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
+import { Route as newSendingDomainRoute } from './routes/workspaces/$workspaceId/settings/domains/new.tsx'
+import { Route as newProviderRoute } from './routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
+import { Route as newChannelProviderRoute } from './routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.tsx'
+import { Route as teamAccessRoute } from './routes/workspaces/$workspaceId/settings/team/access.tsx'
+import { Route as newJoinDomainRoute } from './routes/workspaces/$workspaceId/settings/team/access/join-domains/new.tsx'
+import { Route as teamMembersRoute } from './routes/workspaces/$workspaceId/settings/team/index.tsx'
+import { Route as teamInvitationsRoute } from './routes/workspaces/$workspaceId/settings/team/invitations.tsx'
+import { Route as newTeamInvitationRoute } from './routes/workspaces/$workspaceId/settings/team/invitations/new.tsx'
+import { Route as newWebhookRoute } from './routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
+import { Route as newSuppressionRoute } from './routes/workspaces/$workspaceId/suppressions/new.tsx'
+import { Route as newTopicRoute } from './routes/workspaces/$workspaceId/topics/new.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
 import {
   emailIntegration,
@@ -337,18 +363,86 @@ test('a user who does not owe the Sign-up survey is never sent to it', async () 
   expect(router.state.location.pathname).toBe(workspaceRoute.fullPath.replace('$workspaceId', '1'))
 })
 
-test.each(zIntegrationChannel.options)('Sending providers accepts %s setup links', (channel) => {
-  const matches = newRouter().matchRoutes('/workspaces/1/settings/sending-providers', {
-    setup: channel,
-  })
-  expect(matches.at(-1)).toMatchObject({
-    fullPath: sendingProvidersRoute.fullPath,
-    search: { setup: channel },
-  })
+test.each([
+  { address: 'data-sources/new', route: newDataSourceRoute },
+  { address: 'domains/new', route: newSendingDomainRoute },
+  { address: 'team/invitations/new', route: newTeamInvitationRoute },
+  { address: 'team/access/join-domains/new', route: newJoinDomainRoute },
+  { address: 'data-sources/platforms/segment/inputs/new', route: newInputRoute },
+  { address: 'data-sources/platforms/segment/connections/new', route: newConnectionRoute },
+  { address: 'api-keys/api-tokens/new', route: newApiTokenRoute },
+  { address: 'api-keys/personal-tokens/new', route: newPersonalTokenRoute },
+  { address: 'webhooks/new', route: newWebhookRoute },
+  { address: 'sending-providers/new', route: newProviderRoute },
+  ...zIntegrationChannel.options.map((channel) => ({
+    address: `sending-providers/new/${channel}`,
+    route: newChannelProviderRoute,
+  })),
+])('the dialog at settings/$address has a route of its own', ({ address, route }) => {
+  const matches = newRouter().matchRoutes(`/workspaces/1/settings/${address}`)
+  expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
 })
 
 test.each([
+  // The bare path is the members, so a link in a sent mail keeps working.
+  { address: 'team', route: teamMembersRoute },
+  { address: 'team/invitations', route: teamInvitationsRoute },
+  { address: 'team/access', route: teamAccessRoute },
+])('the Team tab at settings/$address has a route of its own', ({ address, route }) => {
+  const matches = newRouter().matchRoutes(`/workspaces/1/settings/${address}`)
+  expect(matches.at(-1)?.routeId).toBe(route.id)
+})
+
+test.each([
+  { address: 'automations/new', route: newAutomationRoute },
+  { address: 'broadcasts/new', route: newBroadcastRoute },
+  { address: 'onsite-forms/new', route: newOnsiteFormRoute },
+  { address: 'suppressions/new', route: newSuppressionRoute },
+  { address: 'topics/new', route: newTopicRoute },
+])('the dialog at $address has a route of its own, not a record’s', ({ address, route }) => {
+  const matches = newRouter().matchRoutes(`/workspaces/1/${address}`)
+  expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
+})
+
+test.each([
+  { address: 'contacts/new', route: newContactRoute },
+  { address: 'contacts/imports/new', route: newImportRoute },
+  { address: `contacts/imports/${testId(7)}`, route: importContactsRoute },
+  { address: `contacts/${testId(7)}`, route: contactRoute },
+])('the address $address has a route of its own', ({ address, route }) => {
+  const matches = newRouter().matchRoutes(`/workspaces/1/${address}`)
+  expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
+})
+
+test.each(['imports/new', testId(7)])(
+  'the list of Contacts does not wrap the page at contacts/%s',
+  (sibling) => {
+    const matches = newRouter().matchRoutes(`/workspaces/1/contacts/${sibling}`)
+    const ids = matches.map(({ routeId }) => routeId)
+    expect(ids).not.toContain(contactsRoute.id)
+  },
+)
+
+test.each([
+  { address: 'invitations/new', route: newInvitationRoute },
+  { address: 'sign-up-items/new', route: newSignupItemRoute },
+])('the dialog at /console/$address has a route of its own', ({ address, route }) => {
+  const matches = newRouter().matchRoutes(`/console/${address}`)
+  expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
+})
+
+test.each(['website', 'mobile', 'platforms/segment'])(
+  'the list of Data sources does not wrap the page at data-sources/%s',
+  (sibling) => {
+    const matches = newRouter().matchRoutes(`/workspaces/1/settings/data-sources/${sibling}`)
+    const ids = matches.map(({ routeId }) => routeId)
+    expect(ids).not.toContain(dataSourcesRoute.id)
+  },
+)
+
+test.each([
   ...zIntegrationChannel.options,
+  'data-sources/stores/new',
   'channels',
   'channels/email',
   'tracking',

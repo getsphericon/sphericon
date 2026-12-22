@@ -143,6 +143,7 @@ function AddAccount({
   return (
     <AddButtonLink
       to={newAccountRoute.to}
+      resetScroll
       params={{ workspaceId, providerId: provider.providerId }}
       label={t(($) => $.settings.sendingProviders.addNoun, { noun: provider.accountNoun })}
     />

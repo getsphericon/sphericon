@@ -328,9 +328,6 @@ model ProblemDetails {
    * handed over or deleted first; empty when the refusal is another rule's */
   workspaces?: SoleOwnedWorkspace[];
 
-  /** The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted */
-  keyRotation?: KeyRotationRefusal;
-
   /** The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
    * (ADR 0222): what the client can name in `Sphericon-Version` instead */
   servedVersions?: ApiVersion[];
@@ -388,15 +385,6 @@ model SoleOwnedWorkspace {
 
   /** Display name */
   name: string;
-}
-
-/** A Key rotation still in its overlap: what a refused second rotation names */
-model KeyRotationRefusal {
-  /** When the rotation started */
-  startedAt: Timestamp;
-
-  /** Until when its previous key is accepted */
-  previousKeyExpiresAt: Timestamp;
 }
 
 /** A row that uses the one a removal was refused for: what a client shows to say what to

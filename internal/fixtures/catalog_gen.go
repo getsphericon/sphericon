@@ -11441,6 +11441,10 @@ const (
 	IntegrationKantoInboxIngestKey = "omik_test_integrationkantoinbox"
 	// IntegrationKantoInboxName is from fixtures/integrations.
 	IntegrationKantoInboxName = "Test inbox"
+	// IntegrationKeyRotationAcmeGenericBID is from fixtures/integration_key_rotations.
+	IntegrationKeyRotationAcmeGenericBID = 1
+	// IntegrationKeyRotationGlobexID is from fixtures/integration_key_rotations.
+	IntegrationKeyRotationGlobexID = 2
 	// IntegrationKrustySmsID is from fixtures/integrations.
 	IntegrationKrustySmsID = 7720
 	// IntegrationKrustySmsIngestKey is from fixtures/integrations.

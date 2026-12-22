@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -1454,6 +1455,21 @@ func (_u *WorkspaceUpdate) AddEventSourceKeys(v ...*EventSourceKey) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.AddEventSourceKeyIDs(ids...)
+}
+
+// AddIntegrationKeyRotationIDs adds the "integration_key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (_u *WorkspaceUpdate) AddIntegrationKeyRotationIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddIntegrationKeyRotationIDs(ids...)
+	return _u
+}
+
+// AddIntegrationKeyRotations adds the "integration_key_rotations" edges to the IntegrationKeyRotation entity.
+func (_u *WorkspaceUpdate) AddIntegrationKeyRotations(v ...*IntegrationKeyRotation) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddIntegrationKeyRotationIDs(ids...)
 }
 
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
@@ -3174,6 +3190,27 @@ func (_u *WorkspaceUpdate) RemoveEventSourceKeys(v ...*EventSourceKey) *Workspac
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventSourceKeyIDs(ids...)
+}
+
+// ClearIntegrationKeyRotations clears all "integration_key_rotations" edges to the IntegrationKeyRotation entity.
+func (_u *WorkspaceUpdate) ClearIntegrationKeyRotations() *WorkspaceUpdate {
+	_u.mutation.ClearIntegrationKeyRotations()
+	return _u
+}
+
+// RemoveIntegrationKeyRotationIDs removes the "integration_key_rotations" edge to IntegrationKeyRotation entities by IDs.
+func (_u *WorkspaceUpdate) RemoveIntegrationKeyRotationIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveIntegrationKeyRotationIDs(ids...)
+	return _u
+}
+
+// RemoveIntegrationKeyRotations removes "integration_key_rotations" edges to IntegrationKeyRotation entities.
+func (_u *WorkspaceUpdate) RemoveIntegrationKeyRotations(v ...*IntegrationKeyRotation) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveIntegrationKeyRotationIDs(ids...)
 }
 
 // ClearEventSourceIdentifies clears all "event_source_identifies" edges to the EventSourceIdentify entity.
@@ -6498,6 +6535,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.IntegrationKeyRotationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationKeyRotationsTable,
+			Columns: []string{workspace.IntegrationKeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedIntegrationKeyRotationsIDs(); len(nodes) > 0 && !_u.mutation.IntegrationKeyRotationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationKeyRotationsTable,
+			Columns: []string{workspace.IntegrationKeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IntegrationKeyRotationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationKeyRotationsTable,
+			Columns: []string{workspace.IntegrationKeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -10653,6 +10735,21 @@ func (_u *WorkspaceUpdateOne) AddEventSourceKeys(v ...*EventSourceKey) *Workspac
 	return _u.AddEventSourceKeyIDs(ids...)
 }
 
+// AddIntegrationKeyRotationIDs adds the "integration_key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (_u *WorkspaceUpdateOne) AddIntegrationKeyRotationIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddIntegrationKeyRotationIDs(ids...)
+	return _u
+}
+
+// AddIntegrationKeyRotations adds the "integration_key_rotations" edges to the IntegrationKeyRotation entity.
+func (_u *WorkspaceUpdateOne) AddIntegrationKeyRotations(v ...*IntegrationKeyRotation) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddIntegrationKeyRotationIDs(ids...)
+}
+
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by IDs.
 func (_u *WorkspaceUpdateOne) AddEventSourceIdentifyIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddEventSourceIdentifyIDs(ids...)
@@ -12371,6 +12468,27 @@ func (_u *WorkspaceUpdateOne) RemoveEventSourceKeys(v ...*EventSourceKey) *Works
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEventSourceKeyIDs(ids...)
+}
+
+// ClearIntegrationKeyRotations clears all "integration_key_rotations" edges to the IntegrationKeyRotation entity.
+func (_u *WorkspaceUpdateOne) ClearIntegrationKeyRotations() *WorkspaceUpdateOne {
+	_u.mutation.ClearIntegrationKeyRotations()
+	return _u
+}
+
+// RemoveIntegrationKeyRotationIDs removes the "integration_key_rotations" edge to IntegrationKeyRotation entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveIntegrationKeyRotationIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveIntegrationKeyRotationIDs(ids...)
+	return _u
+}
+
+// RemoveIntegrationKeyRotations removes "integration_key_rotations" edges to IntegrationKeyRotation entities.
+func (_u *WorkspaceUpdateOne) RemoveIntegrationKeyRotations(v ...*IntegrationKeyRotation) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveIntegrationKeyRotationIDs(ids...)
 }
 
 // ClearEventSourceIdentifies clears all "event_source_identifies" edges to the EventSourceIdentify entity.
@@ -15725,6 +15843,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(eventsourcekey.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.IntegrationKeyRotationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationKeyRotationsTable,
+			Columns: []string{workspace.IntegrationKeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedIntegrationKeyRotationsIDs(); len(nodes) > 0 && !_u.mutation.IntegrationKeyRotationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationKeyRotationsTable,
+			Columns: []string{workspace.IntegrationKeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.IntegrationKeyRotationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.IntegrationKeyRotationsTable,
+			Columns: []string{workspace.IntegrationKeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

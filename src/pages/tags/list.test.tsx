@@ -6,7 +6,7 @@ import {
   getSiteTagsListUrl,
   getSiteTagsDeleteUrl,
 } from '../../generated/site-orval/site-tags/site-tags.ts'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'

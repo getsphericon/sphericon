@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -40,6 +41,7 @@ type IntegrationQuery struct {
 	withBindings         *BindingQuery
 	withStartTokens      *StartTokenQuery
 	withEnvelopes        *SendingDomainEnvelopeQuery
+	withKeyRotations     *IntegrationKeyRotationQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -253,6 +255,28 @@ func (_q *IntegrationQuery) QueryEnvelopes() *SendingDomainEnvelopeQuery {
 	return query
 }
 
+// QueryKeyRotations chains the current query on the "key_rotations" edge.
+func (_q *IntegrationQuery) QueryKeyRotations() *IntegrationKeyRotationQuery {
+	query := (&IntegrationKeyRotationClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(integration.Table, integration.FieldID, selector),
+			sqlgraph.To(integrationkeyrotation.Table, integrationkeyrotation.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, integration.KeyRotationsTable, integration.KeyRotationsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Integration entity from the query.
 // Returns a *NotFoundError when no Integration was found.
 func (_q *IntegrationQuery) First(ctx context.Context) (*Integration, error) {
@@ -453,6 +477,7 @@ func (_q *IntegrationQuery) Clone() *IntegrationQuery {
 		withBindings:         _q.withBindings.Clone(),
 		withStartTokens:      _q.withStartTokens.Clone(),
 		withEnvelopes:        _q.withEnvelopes.Clone(),
+		withKeyRotations:     _q.withKeyRotations.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -548,6 +573,17 @@ func (_q *IntegrationQuery) WithEnvelopes(opts ...func(*SendingDomainEnvelopeQue
 	return _q
 }
 
+// WithKeyRotations tells the query-builder to eager-load the nodes that are connected to
+// the "key_rotations" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *IntegrationQuery) WithKeyRotations(opts ...func(*IntegrationKeyRotationQuery)) *IntegrationQuery {
+	query := (&IntegrationKeyRotationClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withKeyRotations = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -626,7 +662,7 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	var (
 		nodes       = []*Integration{}
 		_spec       = _q.querySpec()
-		loadedTypes = [8]bool{
+		loadedTypes = [9]bool{
 			_q.withWorkspace != nil,
 			_q.withConnection != nil,
 			_q.withTestSendReceipts != nil,
@@ -635,6 +671,7 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			_q.withBindings != nil,
 			_q.withStartTokens != nil,
 			_q.withEnvelopes != nil,
+			_q.withKeyRotations != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -712,6 +749,15 @@ func (_q *IntegrationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 		if err := _q.loadEnvelopes(ctx, query, nodes,
 			func(n *Integration) { n.Edges.Envelopes = []*SendingDomainEnvelope{} },
 			func(n *Integration, e *SendingDomainEnvelope) { n.Edges.Envelopes = append(n.Edges.Envelopes, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withKeyRotations; query != nil {
+		if err := _q.loadKeyRotations(ctx, query, nodes,
+			func(n *Integration) { n.Edges.KeyRotations = []*IntegrationKeyRotation{} },
+			func(n *Integration, e *IntegrationKeyRotation) {
+				n.Edges.KeyRotations = append(n.Edges.KeyRotations, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -941,6 +987,36 @@ func (_q *IntegrationQuery) loadEnvelopes(ctx context.Context, query *SendingDom
 	}
 	query.Where(predicate.SendingDomainEnvelope(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(integration.EnvelopesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.IntegrationID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "integration_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *IntegrationQuery) loadKeyRotations(ctx context.Context, query *IntegrationKeyRotationQuery, nodes []*Integration, init func(*Integration), assign func(*Integration, *IntegrationKeyRotation)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Integration)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(integrationkeyrotation.FieldIntegrationID)
+	}
+	query.Where(predicate.IntegrationKeyRotation(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(integration.KeyRotationsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

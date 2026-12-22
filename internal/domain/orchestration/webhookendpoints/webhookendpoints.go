@@ -142,8 +142,7 @@ var ErrInvalidEventType = validation.RefuseField(fieldname.EventType, "webhooks:
 
 var errInvalidEventTypes = validation.RefuseField(fieldname.EventTypes, "webhooks: invalid event selection", i18n.ErrorsWebhookEventTypeInvalid)
 
-// ErrRotationInProgress is the refusal of a rotation while the overlap of the last one runs: a 409
-// that names that rotation, see validation.OverlapError.
+// ErrRotationInProgress is the refusal of a rotation while the overlap of the last one runs: a 409.
 var ErrRotationInProgress = validation.Conflict("webhooks: a secret rotation is in its overlap", i18n.ErrorsWebhookSecretRotationInProgress)
 
 // SecretRotation is a rotation of an endpoint's signing secret and its overlap.
@@ -160,7 +159,7 @@ type SecretRotation struct {
 // previous one signs beside it for the overlap (secretoverlap), so a receiver verifies with either
 // while it is updated. The rotation is one write, conditioned on the overlap of the last one being
 // over and on the secret being the one it replaces; a miss is a rotation during an overlap, which
-// is a validation.OverlapError naming that rotation. The row update is audited by the scoped client
+// is ErrRotationInProgress. The row update is audited by the scoped client
 // (the secrets are sensitive fields, so the entry only says they changed).
 func (m *Module) RotateSecret(ctx context.Context, s *ent.Scoped, id int64) (SecretRotation, error) {
 	sealed, err := m.cipher.Encrypt([]byte(generateSecret()))
@@ -186,7 +185,7 @@ func (m *Module) RotateSecret(ctx context.Context, s *ent.Scoped, id int64) (Sec
 			SetPreviousSecretExpiresAt(rotation.PreviousSecretExpiresAt).
 			Save(ctx)
 		if ent.IsNotFound(err) {
-			return m.rotationRefusal(ctx, ts, id, now)
+			return m.rotationRefusal(ctx, ts, id)
 		}
 		return err
 	})
@@ -199,15 +198,11 @@ func (m *Module) RotateSecret(ctx context.Context, s *ent.Scoped, id int64) (Sec
 
 // rotationRefusal is why the conditional write of a rotation changed nothing: the endpoint is gone,
 // or the overlap of a rotation runs.
-func (m *Module) rotationRefusal(ctx context.Context, s *ent.Scoped, id int64, now time.Time) error {
-	current, err := s.WebhookEndpoint().Get(ctx, id)
-	if err != nil {
+func (m *Module) rotationRefusal(ctx context.Context, s *ent.Scoped, id int64) error {
+	if _, err := s.WebhookEndpoint().Get(ctx, id); err != nil {
 		return err
 	}
-	if !secretoverlap.Runs(current.PreviousSecretExpiresAt, now) {
-		return ErrRotationInProgress
-	}
-	return &validation.OverlapError{Refusal: ErrRotationInProgress, StartedAt: *current.SecretRotatedAt, PreviousExpiresAt: *current.PreviousSecretExpiresAt}
+	return ErrRotationInProgress
 }
 
 // TestSendInput is the sample event of a TestSend: the event type to deliver and the caller's

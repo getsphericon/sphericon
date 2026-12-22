@@ -79,6 +79,7 @@ var Kinds = map[string]Kind{
 	"InstanceAuditEntry":            {Table: "instance_audit_entries", Kind: schema.Kind{}},
 	"InstanceState":                 {Table: "instance_state", Kind: schema.Kind{}},
 	"Integration":                   {Table: "integrations", Kind: schema.Kind{WorkspaceOwned: true, Discardable: true, Revised: true}},
+	"IntegrationKeyRotation":        {Table: "integration_key_rotations", Kind: schema.Kind{WorkspaceOwned: true}},
 	"IntegrationProviderState":      {Table: "integration_provider_state", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Invitation":                    {Table: "invitations", Kind: schema.Kind{WorkspaceOwned: true}},
 	"InvitationIssue":               {Table: "invitation_issues", Kind: schema.Kind{WorkspaceOwned: true}},

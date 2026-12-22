@@ -1,5 +1,5 @@
 import type { SiteProviderCatalogEntry } from '../generated/site-orval/models.ts'
-import { Route as platformRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
+import { Route as platformRoute } from '../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
 
 type DataSourceKind = 'adapter' | 'guide'
 

@@ -24,7 +24,7 @@ import {
   getSiteWorkspacesGetLinkIdentityUrl,
   getSiteWorkspacesSetLinkIdentityUrl,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { Route as identityRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { Route as identityRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'

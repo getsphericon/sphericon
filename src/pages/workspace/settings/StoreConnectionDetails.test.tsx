@@ -38,8 +38,10 @@ import {
   getSiteConnectionsAcknowledgeStoreOrderEventUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
+import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -54,7 +56,8 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
-import { ConnectStorePage } from './connect-store.tsx'
+import { PlatformSourcePage } from './platform-source.tsx'
+import { NewStoreConnectionModal } from './StoreConnections.tsx'
 
 const store: ConnectionDetails = {
   id: testId(45),
@@ -118,15 +121,14 @@ test('a paused store says how many deliveries wait for its resume', async () => 
 })
 
 async function openStore(providerId = store.providerId, page?: string) {
-  worker.use(getSiteDataSourcesListMockHandler([]))
-  return renderWithRouter(
-    <ConnectStorePage />,
-    withSearch(routeMount(Route, { workspaceId: '101' }), {
-      providerId,
+  worker.use(getSiteDataSourcesListMockHandler([]), getSiteEventSourcesListMockHandler([]))
+  return renderWithRouter(<PlatformSourcePage />, {
+    ...withSearch(routeMount(platformRoute, { workspaceId: '101', platform: providerId }), {
       connectionId: JSON.stringify(store.id),
       ...(page && { page }),
     }),
-  )
+    destinations: [{ route: newConnectionRoute, ui: <NewStoreConnectionModal /> }],
+  })
 }
 
 test('a Member can read store authorization and callback verification rules', async () => {
@@ -525,8 +527,8 @@ test('a store the catalog declares by capabilities and setup gets the same scree
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'Close' })
     .click()
-  await screen.getByRole('button', { name: 'Add connection' }).click()
-  const add = screen.getByRole('dialog', { name: 'Add connection' })
+  await screen.getByRole('link', { name: 'Add store connection' }).click()
+  const add = screen.getByRole('dialog', { name: 'Add store connection' })
   await expect.element(add.getByRole('textbox', { name: 'store' })).toBeVisible()
   await expect.element(add.getByText('Enter your account slug.')).toBeVisible()
   await expect.element(add.getByRole('button', { name: 'Continue to authorization' })).toBeVisible()

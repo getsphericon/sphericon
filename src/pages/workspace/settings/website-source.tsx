@@ -2,7 +2,7 @@ import { Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useResourceKind } from '../../../components/resourceKind.tsx'
-import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
