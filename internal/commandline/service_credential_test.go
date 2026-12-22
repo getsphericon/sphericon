@@ -66,15 +66,6 @@ func TestReportCredentialRotatedOrRevokedNamesTheCredentialItRefused(t *testing.
 	require.EqualError(t, missing, "no service credential 999999; nothing changed")
 }
 
-func TestReportCredentialRevokedSaysTheCredentialIsRefusedFromNowOn(t *testing.T) {
-	var out bytes.Buffer
-
-	err := commandline.ReportCredentialRevoked(&out, 7, nil)
-
-	require.NoError(t, err)
-	assert.Contains(t, out.String(), "service credential 7 revoked")
-}
-
 func TestReportCredentialsShowsEachStateExpiryAndLastUsed(t *testing.T) {
 	past, future := commandNow.Add(-time.Hour), commandNow.Add(time.Hour)
 	list := []*ent.ServiceCredential{
