@@ -2,6 +2,7 @@
 package providerfeatures
 
 import (
+	"slices"
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -26,6 +27,14 @@ func ReconciledStreams(source *v1.DataSourceDefinition) []*v1.ImportStream {
 		}
 	}
 	return streams
+}
+
+// OffersStream says whether the source still declares the stream and, unless syncMode is blank,
+// still reads it in that mode.
+func OffersStream(source *v1.DataSourceDefinition, id, syncMode string) bool {
+	return slices.ContainsFunc(source.GetImportStreams(), func(stream *v1.ImportStream) bool {
+		return stream.GetId() == id && (syncMode == "" || slices.Contains(stream.GetSyncModes(), syncMode))
+	})
 }
 
 // ReconciliationInterval is how long after a reconciliation of a reconciled stream the next one is

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
 
 // A stream's import is background work of the app (ADR 0350): a Member starts, pauses and resumes
@@ -108,7 +109,12 @@ func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, command St
 	if err != nil {
 		return StreamImport{}, err
 	}
-	return streamImport(state, held), nil
+	// A run of a stream the adapter no longer offers waits like a held one.
+	offered, err := m.streamOffered(ctx, s, row, target.StreamID, true)
+	if err != nil {
+		return StreamImport{}, err
+	}
+	return streamImport(state, held || !offered), nil
 }
 
 // StreamImportCommand names a stream's import a caller reads or drives. Allow refuses the caller by
@@ -234,6 +240,9 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 	if row.Paused {
 		return StreamImport{}, ErrImportConnectionPaused
 	}
+	if err := m.requireDeclaredStream(ctx, s, id, streamID); err != nil {
+		return StreamImport{}, err
+	}
 	if _, err := from(saved); err != nil {
 		return StreamImport{}, err
 	}
@@ -355,8 +364,13 @@ func (m *Module) workStep(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput, row *ent.Connection, saved importstream.State) (done bool, out jobrun.Outcome) {
 	id, streamID := in.Target.ConnectionID, in.Target.StreamID
 	access, err := m.requireImportStream(ctx, s, id, streamID)
-	if err != nil {
+	switch {
+	case errors.Is(err, errStreamNotOffered):
+		return m.stopPage(ctx, s, in.Target, saved.Revision, syncrun.StreamUnsupported)
+	case err != nil:
 		return m.failPage(ctx, s, in.Target, saved.Revision, err)
+	case !offersSyncMode(access.stream, saved.Settings.SyncMode):
+		return m.stopPage(ctx, s, in.Target, saved.Revision, syncrun.SettingsRejected)
 	}
 	step := &importStep{target: in.Target, access: access, saved: saved, next: saved}
 	if err := m.readStep(ctx, s, row, step, in.Prepare(access.stream.GetReader())); err != nil {
@@ -377,6 +391,24 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 		return m.failPage(ctx, s, in.Target, saved.Revision+1, errRecordsRejected)
 	}
 	return progress.Phase != importstream.InProgress, jobrun.Outcome{}
+}
+
+// stopPage ends the Sync run of an import whose stream, or saved sync mode, the adapter no longer
+// offers: no retry helps. The import keeps its settings, its position and its phase, so a try that
+// finds it offered again goes on, in the same run.
+func (m *Module) stopPage(ctx context.Context, s *ent.Scoped, target ImportTarget, revision int64, code syncrun.ErrorCode) (bool, jobrun.Outcome) {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := lock.Scope()
+		_, state, err := m.readImportStream(ctx, ts, target.ConnectionID, target.StreamID)
+		if err != nil || state.Revision != revision {
+			return err
+		}
+		if err := stopRun(ctx, ts, target, syncrun.Reconciliation, m.now()); err != nil {
+			return err
+		}
+		return m.endImportRun(ctx, ts, target, code)
+	})
+	return true, jobrun.Outcome{Err: err}
 }
 
 // failPage counts a failed read of the run at revision: the run waits to be tried again, or fails.

@@ -291,6 +291,10 @@ export default interface Resources {
           "detailContentRefusals": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left. Open the broadcast to continue or cancel it.",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
         },
+        "connectionImportStreamNotOffered": {
+          "detail": "Nothing is imported from it. Its settings and position are kept, and it goes on when the service offers it again. The rest of the connection works.",
+          "title": "{{name}} no longer offers the import “{{stream}}”"
+        },
         "connectionProviderProbation": {
           "detail": "Its integrations still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low." | "Their integrations still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
           "title": "Your provider has put the account of {{name}} under review" | "Your providers have put the accounts of {{count, number}} connections under review"
@@ -310,6 +314,10 @@ export default interface Resources {
         "connectionSettingsUnusable": {
           "detail": "Nothing sends through its integrations until it gets a new authorization" | "Nothing sends through their integrations until each gets a new authorization",
           "title": "The settings of {{name}} cannot be used" | "The settings of {{count, number}} connections cannot be used"
+        },
+        "connectionTopicNotOffered": {
+          "detail": "The service may no longer send it. Its settings are kept. The rest of the connection works.",
+          "title": "{{name}} no longer offers the subscription “{{topic}}”"
         },
         "consentStatementMissing": {
           "detail": "Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it",
@@ -4610,7 +4618,6 @@ export default interface Resources {
             },
             "settings": {
               "invalid": "The stored settings no longer match what the provider accepts.",
-              "notOffered": "The connection uses a topic or import stream the provider no longer offers.",
               "remedy": "Sending through its integrations is on hold and nothing is lost. Enter the authorization again to resume.",
               "title": "Settings cannot be used",
               "unreadable": "The stored settings cannot be opened.",

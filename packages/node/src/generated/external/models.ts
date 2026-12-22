@@ -433,6 +433,8 @@ export const AttentionKind = {
   connectionProviderStopped: 'connectionProviderStopped',
   connectionProviderRefused: 'connectionProviderRefused',
   connectionSettingsUnusable: 'connectionSettingsUnusable',
+  connectionImportStreamNotOffered: 'connectionImportStreamNotOffered',
+  connectionTopicNotOffered: 'connectionTopicNotOffered',
   broadcastHeld: 'broadcastHeld',
   automationCannotSend: 'automationCannotSend',
   deliverabilityWarning: 'deliverabilityWarning',
@@ -578,6 +580,10 @@ export interface AttentionItem {
   bounces: AttentionBounces | null;
   /** The figures of an SMS broadcast held for repeated content refusals (ADR 0290). */
   contentRefusals?: AttentionContentRefusals;
+  /** The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier */
+  streamId?: string;
+  /** The topic a `connectionTopicNotOffered` item is about, by its stable identifier */
+  topicId?: string;
   /** The reason a broadcast is held or an automation cannot send. */
   holdReason?: HoldReason;
   /** The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate. */
@@ -716,6 +722,8 @@ export const AttentionWebhookKind = {
   connectionProviderStopped: 'connectionProviderStopped',
   connectionProviderRefused: 'connectionProviderRefused',
   connectionSettingsUnusable: 'connectionSettingsUnusable',
+  connectionImportStreamNotOffered: 'connectionImportStreamNotOffered',
+  connectionTopicNotOffered: 'connectionTopicNotOffered',
   broadcastHeld: 'broadcastHeld',
   automationCannotSend: 'automationCannotSend',
   deliverabilityWarning: 'deliverabilityWarning',
@@ -7859,7 +7867,6 @@ export const ConnectionSettingsFault = {
   unreadable: 'unreadable',
   unsupportedVersion: 'unsupportedVersion',
   invalid: 'invalid',
-  notOffered: 'notOffered',
 } as const;
 
 /**

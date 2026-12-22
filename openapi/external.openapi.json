@@ -33989,6 +33989,14 @@
             "$ref": "#/components/schemas/AttentionContentRefusals",
             "description": "The figures of an SMS broadcast held for repeated content refusals (ADR 0290)."
           },
+          "streamId": {
+            "type": "string",
+            "description": "The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier"
+          },
+          "topicId": {
+            "type": "string",
+            "description": "The topic a `connectionTopicNotOffered` item is about, by its stable identifier"
+          },
           "holdReason": {
             "$ref": "#/components/schemas/HoldReason",
             "description": "The reason a broadcast is held or an automation cannot send."
@@ -34015,6 +34023,8 @@
           "connectionProviderStopped",
           "connectionProviderRefused",
           "connectionSettingsUnusable",
+          "connectionImportStreamNotOffered",
+          "connectionTopicNotOffered",
           "broadcastHeld",
           "automationCannotSend",
           "deliverabilityWarning",
@@ -34333,6 +34343,8 @@
           "connectionProviderStopped",
           "connectionProviderRefused",
           "connectionSettingsUnusable",
+          "connectionImportStreamNotOffered",
+          "connectionTopicNotOffered",
           "broadcastHeld",
           "automationCannotSend",
           "deliverabilityWarning",
@@ -41098,7 +41110,7 @@
       },
       "ConnectionSettingsFault": {
         "type": "string",
-        "enum": ["unreadable", "unsupportedVersion", "invalid", "notOffered"],
+        "enum": ["unreadable", "unsupportedVersion", "invalid"],
         "description": "Why the app cannot use a Connection's stored settings (ADR 0349)."
       },
       "ConnectionStanding": {

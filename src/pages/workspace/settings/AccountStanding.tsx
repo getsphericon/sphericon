@@ -42,7 +42,6 @@ export function AccountStanding({ standing }: Pick<ConnectionResource, 'standing
       ($) => $.settings.sendingProviders.account.standing.settings.unsupportedVersion,
     ),
     invalid: t(($) => $.settings.sendingProviders.account.standing.settings.invalid),
-    notOffered: t(($) => $.settings.sendingProviders.account.standing.settings.notOffered),
   }
   const unusable =
     standing.settingsFault === null

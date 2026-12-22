@@ -296,6 +296,10 @@
         "title_one": "{{name}} is on hold",
         "title_other": "{{count, number}} broadcasts are on hold"
       },
+      "connectionImportStreamNotOffered": {
+        "detail": "Nothing is imported from it. Its settings and position are kept, and it goes on when the service offers it again. The rest of the connection works.",
+        "title": "{{name}} no longer offers the import “{{stream}}”"
+      },
       "connectionProviderProbation": {
         "detail_one": "Its integrations still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low.",
         "detail_other": "Their integrations still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
@@ -325,6 +329,10 @@
         "detail_other": "Nothing sends through their integrations until each gets a new authorization",
         "title_one": "The settings of {{name}} cannot be used",
         "title_other": "The settings of {{count, number}} connections cannot be used"
+      },
+      "connectionTopicNotOffered": {
+        "detail": "The service may no longer send it. Its settings are kept. The rest of the connection works.",
+        "title": "{{name}} no longer offers the subscription “{{topic}}”"
       },
       "consentStatementMissing": {
         "detail": "Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it",
@@ -4699,7 +4707,6 @@
           },
           "settings": {
             "invalid": "The stored settings no longer match what the provider accepts.",
-            "notOffered": "The connection uses a topic or import stream the provider no longer offers.",
             "remedy": "Sending through its integrations is on hold and nothing is lost. Enter the authorization again to resume.",
             "title": "Settings cannot be used",
             "unreadable": "The stored settings cannot be opened.",

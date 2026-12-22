@@ -134,6 +134,9 @@ type importAccess struct {
 
 // requireImportStream checks that the selected account can use the declared Import stream.
 func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int64, streamID string) (importAccess, error) {
+	if err := m.requireDeclaredStream(ctx, s, id, streamID); err != nil {
+		return importAccess{}, err
+	}
 	binding, err := m.GetAccountBinding(ctx, s, id, true)
 	if err != nil {
 		return importAccess{}, err

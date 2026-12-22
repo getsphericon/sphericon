@@ -111,6 +111,12 @@ model SiteAttentionItem {
   /** The figures of an SMS broadcast held for repeated content refusals (ADR 0290). */
   contentRefusals?: AttentionContentRefusals;
 
+  /** The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier */
+  streamId?: string;
+
+  /** The topic a `connectionTopicNotOffered` item is about, by its stable identifier */
+  topicId?: string;
+
   /** The rate behind a deliverability warning, with the counts: one item per Sending domain and rate */
   abuse: AbuseWarning | null;
 

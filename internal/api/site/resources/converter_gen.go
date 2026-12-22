@@ -544,11 +544,34 @@ func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattent
 	siteapiSiteAttentionIntegrationSubject.Channel = c.IntegrationChannelToResource(source.Channel)
 	return siteapiSiteAttentionIntegrationSubject
 }
+func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item) site.SiteAttentionItem {
+	var siteapiSiteAttentionItem site.SiteAttentionItem
+	siteapiSiteAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
+	siteapiSiteAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
+	siteapiSiteAttentionItem.AffectedAutomations = make([]site.SiteAttentionAutomationSubject, len(source.AffectedAutomations))
+	for i := 0; i < len(source.AffectedAutomations); i++ {
+		siteapiSiteAttentionItem.AffectedAutomations[i] = c.AttentionAutomationSubjectToResource(source.AffectedAutomations[i])
+	}
+	siteapiSiteAttentionItem.Subject = nilAttentionSubject(c, source.Subject)
+	siteapiSiteAttentionItem.Count = count(source.Count)
+	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
+	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
+	siteapiSiteAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
+	siteapiSiteAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
+	siteapiSiteAttentionItem.StreamID = optNonEmpty(source.StreamID)
+	siteapiSiteAttentionItem.TopicID = optNonEmpty(source.TopicID)
+	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
+	siteapiSiteAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
+	siteapiSiteAttentionItem.StatusCode = site.NewNilStringFromPtr(source.StatusCode)
+	siteapiSiteAttentionItem.ProviderAnswer = site.NewNilStringFromPtr(source.ProviderAnswer)
+	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
+	return siteapiSiteAttentionItem
+}
 func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []site.SiteAttentionItem {
 	var siteapiSiteAttentionItemList []site.SiteAttentionItem
 	siteapiSiteAttentionItemList = make([]site.SiteAttentionItem, len(source))
 	for i := 0; i < len(source); i++ {
-		siteapiSiteAttentionItemList[i] = c.needsattentionreportItemToSiteapiSiteAttentionItem(source[i])
+		siteapiSiteAttentionItemList[i] = c.AttentionItemToResource(source[i])
 	}
 	return siteapiSiteAttentionItemList
 }
@@ -563,6 +586,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		siteapiAttentionKind = site.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConnectionImportStreamNotOffered:
+		siteapiAttentionKind = site.AttentionKindConnectionImportStreamNotOffered
 	case needsattentionreport.KindConnectionProviderProbation:
 		siteapiAttentionKind = site.AttentionKindConnectionProviderProbation
 	case needsattentionreport.KindConnectionProviderRefused:
@@ -573,6 +598,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindConnectionProviderStopped
 	case needsattentionreport.KindConnectionSettingsUnusable:
 		siteapiAttentionKind = site.AttentionKindConnectionSettingsUnusable
+	case needsattentionreport.KindConnectionTopicNotOffered:
+		siteapiAttentionKind = site.AttentionKindConnectionTopicNotOffered
 	case needsattentionreport.KindConsentStatementMissing:
 		siteapiAttentionKind = site.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
@@ -9327,27 +9354,6 @@ func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[stri
 		}
 	}
 	return siteapiSiteSenderValues
-}
-func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(source needsattentionreport.Item) site.SiteAttentionItem {
-	var siteapiSiteAttentionItem site.SiteAttentionItem
-	siteapiSiteAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
-	siteapiSiteAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
-	siteapiSiteAttentionItem.AffectedAutomations = make([]site.SiteAttentionAutomationSubject, len(source.AffectedAutomations))
-	for i := 0; i < len(source.AffectedAutomations); i++ {
-		siteapiSiteAttentionItem.AffectedAutomations[i] = c.AttentionAutomationSubjectToResource(source.AffectedAutomations[i])
-	}
-	siteapiSiteAttentionItem.Subject = nilAttentionSubject(c, source.Subject)
-	siteapiSiteAttentionItem.Count = count(source.Count)
-	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
-	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
-	siteapiSiteAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
-	siteapiSiteAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
-	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
-	siteapiSiteAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
-	siteapiSiteAttentionItem.StatusCode = site.NewNilStringFromPtr(source.StatusCode)
-	siteapiSiteAttentionItem.ProviderAnswer = site.NewNilStringFromPtr(source.ProviderAnswer)
-	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
-	return siteapiSiteAttentionItem
 }
 func (c *ConverterImpl) onsiteformsFiguresToSiteapiOnsiteFormFigures(source onsiteforms.Figures) site.OnsiteFormFigures {
 	var siteapiOnsiteFormFigures site.OnsiteFormFigures

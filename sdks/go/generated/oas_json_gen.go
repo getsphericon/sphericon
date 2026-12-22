@@ -2733,6 +2733,18 @@ func (s *AttentionItem) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.StreamID.Set {
+			e.FieldStart("streamId")
+			s.StreamID.Encode(e)
+		}
+	}
+	{
+		if s.TopicID.Set {
+			e.FieldStart("topicId")
+			s.TopicID.Encode(e)
+		}
+	}
+	{
 		if s.HoldReason.Set {
 			e.FieldStart("holdReason")
 			s.HoldReason.Encode(e)
@@ -2744,7 +2756,7 @@ func (s *AttentionItem) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAttentionItem = [12]string{
+var jsonFieldsNameOfAttentionItem = [14]string{
 	0:  "kind",
 	1:  "severity",
 	2:  "affectedAutomations",
@@ -2755,8 +2767,10 @@ var jsonFieldsNameOfAttentionItem = [12]string{
 	7:  "statusCode",
 	8:  "bounces",
 	9:  "contentRefusals",
-	10: "holdReason",
-	11: "abuse",
+	10: "streamId",
+	11: "topicId",
+	12: "holdReason",
+	13: "abuse",
 }
 
 // Decode decodes AttentionItem from json.
@@ -2877,6 +2891,26 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contentRefusals\"")
 			}
+		case "streamId":
+			if err := func() error {
+				s.StreamID.Reset()
+				if err := s.StreamID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"streamId\"")
+			}
+		case "topicId":
+			if err := func() error {
+				s.TopicID.Reset()
+				if err := s.TopicID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
 		case "holdReason":
 			if err := func() error {
 				s.HoldReason.Reset()
@@ -2888,7 +2922,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
 		case "abuse":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Abuse.Decode(d); err != nil {
 					return err
@@ -2908,7 +2942,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111011,
-		0b00001001,
+		0b00100001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2980,6 +3014,10 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindConnectionProviderRefused
 	case AttentionKindConnectionSettingsUnusable:
 		*s = AttentionKindConnectionSettingsUnusable
+	case AttentionKindConnectionImportStreamNotOffered:
+		*s = AttentionKindConnectionImportStreamNotOffered
+	case AttentionKindConnectionTopicNotOffered:
+		*s = AttentionKindConnectionTopicNotOffered
 	case AttentionKindBroadcastHeld:
 		*s = AttentionKindBroadcastHeld
 	case AttentionKindAutomationCannotSend:
@@ -31856,8 +31894,6 @@ func (s *ConnectionSettingsFault) Decode(d *jx.Decoder) error {
 		*s = ConnectionSettingsFaultUnsupportedVersion
 	case ConnectionSettingsFaultInvalid:
 		*s = ConnectionSettingsFaultInvalid
-	case ConnectionSettingsFaultNotOffered:
-		*s = ConnectionSettingsFaultNotOffered
 	default:
 		*s = ConnectionSettingsFault(v)
 	}

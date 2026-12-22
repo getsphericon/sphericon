@@ -39,7 +39,6 @@ func (m *Module) ReviewSettings(ctx context.Context, u *ent.Unscoped, save SaveS
 			Order(ent.Asc(connection.FieldID)).Limit(reviewPage).
 			Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldProviderID, connection.FieldSettingsVersion,
 				connection.FieldAuthorizationEncrypted).
-			WithImportStreams().WithTopicSubscriptions().
 			WithIntegrations(func(q *ent.IntegrationQuery) {
 				q.Where(integration.DiscardedAtIsNil()).Select(senderFields...)
 			}).WithProviderState().All(ctx)

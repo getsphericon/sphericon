@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -130,23 +129,10 @@ type candidateSettings struct {
 	trustNewer bool
 }
 
-// connection judges one Connection. The Status is not blank when the executor could not be asked,
+// connection judges one Connection's account and senders. A stream or a topic the manifest no
+// longer offers is no fault of the Connection (NotOffered). The Status is not blank when the executor could not be asked,
 // which says nothing of the row.
 func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) (judgment, providerexecutor.Status) {
-	for _, saved := range row.Edges.ImportStreams {
-		id, settings := saved.StreamID, streamState(saved).Settings
-		if settings.Mode == customerimportmode.Disabled {
-			continue
-		}
-		if !slices.ContainsFunc(c.manifest.GetDataSource().GetImportStreams(), func(declaration *v1.ImportStream) bool {
-			return declaration.GetId() == id && slices.Contains(declaration.GetSyncModes(), settings.SyncMode)
-		}) {
-			return stopped(providers.SettingsNotOffered)
-		}
-	}
-	if fault := c.topicsFault(row); fault != "" {
-		return stopped(fault)
-	}
 	if c.setup.AccountFree && row.AuthorizationEncrypted != "" {
 		return stopped(providers.SettingsInvalid)
 	}
@@ -297,22 +283,4 @@ func unreached(ctx context.Context, err error) bool {
 	default:
 		return false
 	}
-}
-
-// topicsFault judges the topic subscriptions saved with the Connection.
-func (c candidateSettings) topicsFault(row *ent.Connection) providers.SettingsFault {
-	definitions := c.manifest.GetDataSource().GetSubscriptionTopics()
-	for _, saved := range row.Edges.TopicSubscriptions {
-		if _, err := openTopicCallback(c.cipher, saved); err != nil {
-			return providers.SettingsUnreadable
-		}
-		i := slices.IndexFunc(definitions, func(topic *v1.SubscriptionTopic) bool { return topic.GetId() == saved.TopicID })
-		if i < 0 {
-			return providers.SettingsNotOffered
-		}
-		if saved.DesiredActive && providercatalog.ValidateStoredTopicParameters(definitions[i].GetParametersSchemaJson(), saved.Parameters) != nil {
-			return providers.SettingsInvalid
-		}
-	}
-	return ""
 }

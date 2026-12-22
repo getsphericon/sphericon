@@ -804,6 +804,8 @@ const ATTENTION_SUBJECT_TYPE = {
   connectionProviderStopped: 'connection',
   connectionProviderRefused: 'connection',
   connectionSettingsUnusable: 'connection',
+  connectionImportStreamNotOffered: 'connection',
+  connectionTopicNotOffered: 'connection',
   broadcastHeld: 'broadcast',
   automationCannotSend: 'automation',
   automationTriggerQuiet: 'automation',

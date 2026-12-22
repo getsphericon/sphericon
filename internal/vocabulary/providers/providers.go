@@ -33,13 +33,11 @@ const (
 	SettingsUnsupportedVersion SettingsFault = "unsupportedVersion"
 	// SettingsInvalid: the settings fail the adapter's schema or name another account.
 	SettingsInvalid SettingsFault = "invalid"
-	// SettingsNotOffered: they use a topic or an Import stream the adapter no longer offers.
-	SettingsNotOffered SettingsFault = "notOffered"
 )
 
 // Values is every fault, for the ent enum column typed with it.
 func (SettingsFault) Values() []string {
-	return []string{string(SettingsUnreadable), string(SettingsUnsupportedVersion), string(SettingsInvalid), string(SettingsNotOffered)}
+	return []string{string(SettingsUnreadable), string(SettingsUnsupportedVersion), string(SettingsInvalid)}
 }
 
 // MailFromStatus is what a provider last said of a custom MAIL FROM domain it was told to use for a

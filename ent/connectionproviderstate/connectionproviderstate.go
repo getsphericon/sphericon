@@ -114,7 +114,7 @@ func ProviderEnforcementValidator(pe providers.Enforcement) error {
 // SettingsFaultValidator is a validator for the "settings_fault" field enum values. It is called by the builders before save.
 func SettingsFaultValidator(sf providers.SettingsFault) error {
 	switch sf {
-	case "unreadable", "unsupportedVersion", "invalid", "notOffered":
+	case "unreadable", "unsupportedVersion", "invalid":
 		return nil
 	default:
 		return fmt.Errorf("connectionproviderstate: invalid enum value for settings_fault field: %q", sf)

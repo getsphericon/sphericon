@@ -1344,6 +1344,10 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindConnectionProviderRefused
 	case AttentionKindConnectionSettingsUnusable:
 		*s = AttentionKindConnectionSettingsUnusable
+	case AttentionKindConnectionImportStreamNotOffered:
+		*s = AttentionKindConnectionImportStreamNotOffered
+	case AttentionKindConnectionTopicNotOffered:
+		*s = AttentionKindConnectionTopicNotOffered
 	case AttentionKindBroadcastHeld:
 		*s = AttentionKindBroadcastHeld
 	case AttentionKindAutomationCannotSend:
@@ -25726,8 +25730,6 @@ func (s *ConnectionSettingsFault) Decode(d *jx.Decoder) error {
 		*s = ConnectionSettingsFaultUnsupportedVersion
 	case ConnectionSettingsFaultInvalid:
 		*s = ConnectionSettingsFaultInvalid
-	case ConnectionSettingsFaultNotOffered:
-		*s = ConnectionSettingsFaultNotOffered
 	default:
 		*s = ConnectionSettingsFault(v)
 	}
@@ -110701,6 +110703,18 @@ func (s *SiteAttentionItem) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.StreamID.Set {
+			e.FieldStart("streamId")
+			s.StreamID.Encode(e)
+		}
+	}
+	{
+		if s.TopicID.Set {
+			e.FieldStart("topicId")
+			s.TopicID.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("abuse")
 		s.Abuse.Encode(e)
 	}
@@ -110722,7 +110736,7 @@ func (s *SiteAttentionItem) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAttentionItem = [14]string{
+var jsonFieldsNameOfSiteAttentionItem = [16]string{
 	0:  "kind",
 	1:  "severity",
 	2:  "affectedAutomations",
@@ -110732,11 +110746,13 @@ var jsonFieldsNameOfSiteAttentionItem = [14]string{
 	6:  "holdReason",
 	7:  "bounces",
 	8:  "contentRefusals",
-	9:  "abuse",
-	10: "mailboxProvider",
-	11: "statusCode",
-	12: "providerAnswer",
-	13: "estimatedCompletionAt",
+	9:  "streamId",
+	10: "topicId",
+	11: "abuse",
+	12: "mailboxProvider",
+	13: "statusCode",
+	14: "providerAnswer",
+	15: "estimatedCompletionAt",
 }
 
 // Decode decodes SiteAttentionItem from json.
@@ -110847,8 +110863,28 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"contentRefusals\"")
 			}
+		case "streamId":
+			if err := func() error {
+				s.StreamID.Reset()
+				if err := s.StreamID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"streamId\"")
+			}
+		case "topicId":
+			if err := func() error {
+				s.TopicID.Reset()
+				if err := s.TopicID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicId\"")
+			}
 		case "abuse":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.Abuse.Decode(d); err != nil {
 					return err
@@ -110858,7 +110894,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"abuse\"")
 			}
 		case "mailboxProvider":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.MailboxProvider.Decode(d); err != nil {
 					return err
@@ -110868,7 +110904,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"mailboxProvider\"")
 			}
 		case "statusCode":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.StatusCode.Decode(d); err != nil {
 					return err
@@ -110878,7 +110914,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"statusCode\"")
 			}
 		case "providerAnswer":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.ProviderAnswer.Decode(d); err != nil {
 					return err
@@ -110888,7 +110924,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"providerAnswer\"")
 			}
 		case "estimatedCompletionAt":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.EstimatedCompletionAt.Decode(d); err != nil {
 					return err
@@ -110908,7 +110944,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111011,
-		0b00111110,
+		0b11111000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

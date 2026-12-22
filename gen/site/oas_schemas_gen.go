@@ -859,6 +859,8 @@ const (
 	AttentionKindConnectionProviderStopped           AttentionKind = "connectionProviderStopped"
 	AttentionKindConnectionProviderRefused           AttentionKind = "connectionProviderRefused"
 	AttentionKindConnectionSettingsUnusable          AttentionKind = "connectionSettingsUnusable"
+	AttentionKindConnectionImportStreamNotOffered    AttentionKind = "connectionImportStreamNotOffered"
+	AttentionKindConnectionTopicNotOffered           AttentionKind = "connectionTopicNotOffered"
 	AttentionKindBroadcastHeld                       AttentionKind = "broadcastHeld"
 	AttentionKindAutomationCannotSend                AttentionKind = "automationCannotSend"
 	AttentionKindDeliverabilityWarning               AttentionKind = "deliverabilityWarning"
@@ -889,6 +891,8 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindConnectionProviderStopped,
 		AttentionKindConnectionProviderRefused,
 		AttentionKindConnectionSettingsUnusable,
+		AttentionKindConnectionImportStreamNotOffered,
+		AttentionKindConnectionTopicNotOffered,
 		AttentionKindBroadcastHeld,
 		AttentionKindAutomationCannotSend,
 		AttentionKindDeliverabilityWarning,
@@ -924,6 +928,10 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindConnectionProviderRefused:
 		return []byte(s), nil
 	case AttentionKindConnectionSettingsUnusable:
+		return []byte(s), nil
+	case AttentionKindConnectionImportStreamNotOffered:
+		return []byte(s), nil
+	case AttentionKindConnectionTopicNotOffered:
 		return []byte(s), nil
 	case AttentionKindBroadcastHeld:
 		return []byte(s), nil
@@ -987,6 +995,12 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConnectionSettingsUnusable:
 		*s = AttentionKindConnectionSettingsUnusable
+		return nil
+	case AttentionKindConnectionImportStreamNotOffered:
+		*s = AttentionKindConnectionImportStreamNotOffered
+		return nil
+	case AttentionKindConnectionTopicNotOffered:
+		*s = AttentionKindConnectionTopicNotOffered
 		return nil
 	case AttentionKindBroadcastHeld:
 		*s = AttentionKindBroadcastHeld
@@ -15191,7 +15205,6 @@ const (
 	ConnectionSettingsFaultUnreadable         ConnectionSettingsFault = "unreadable"
 	ConnectionSettingsFaultUnsupportedVersion ConnectionSettingsFault = "unsupportedVersion"
 	ConnectionSettingsFaultInvalid            ConnectionSettingsFault = "invalid"
-	ConnectionSettingsFaultNotOffered         ConnectionSettingsFault = "notOffered"
 )
 
 // AllValues returns all ConnectionSettingsFault values.
@@ -15200,7 +15213,6 @@ func (ConnectionSettingsFault) AllValues() []ConnectionSettingsFault {
 		ConnectionSettingsFaultUnreadable,
 		ConnectionSettingsFaultUnsupportedVersion,
 		ConnectionSettingsFaultInvalid,
-		ConnectionSettingsFaultNotOffered,
 	}
 }
 
@@ -15212,8 +15224,6 @@ func (s ConnectionSettingsFault) MarshalText() ([]byte, error) {
 	case ConnectionSettingsFaultUnsupportedVersion:
 		return []byte(s), nil
 	case ConnectionSettingsFaultInvalid:
-		return []byte(s), nil
-	case ConnectionSettingsFaultNotOffered:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -15231,9 +15241,6 @@ func (s *ConnectionSettingsFault) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionSettingsFaultInvalid:
 		*s = ConnectionSettingsFaultInvalid
-		return nil
-	case ConnectionSettingsFaultNotOffered:
-		*s = ConnectionSettingsFaultNotOffered
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -71459,6 +71466,10 @@ type SiteAttentionItem struct {
 	Bounces NilAttentionBounces `json:"bounces"`
 	// The figures of an SMS broadcast held for repeated content refusals (ADR 0290).
 	ContentRefusals OptAttentionContentRefusals `json:"contentRefusals"`
+	// The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier.
+	StreamID OptString `json:"streamId"`
+	// The topic a `connectionTopicNotOffered` item is about, by its stable identifier.
+	TopicID OptString `json:"topicId"`
 	// The rate behind a deliverability warning, with the counts: one item per Sending domain and rate.
 	Abuse NilAbuseWarning `json:"abuse"`
 	// The Mailbox provider that rejects the Sending domain's mail, set on a
@@ -71519,6 +71530,16 @@ func (s *SiteAttentionItem) GetBounces() NilAttentionBounces {
 // GetContentRefusals returns the value of ContentRefusals.
 func (s *SiteAttentionItem) GetContentRefusals() OptAttentionContentRefusals {
 	return s.ContentRefusals
+}
+
+// GetStreamID returns the value of StreamID.
+func (s *SiteAttentionItem) GetStreamID() OptString {
+	return s.StreamID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *SiteAttentionItem) GetTopicID() OptString {
+	return s.TopicID
 }
 
 // GetAbuse returns the value of Abuse.
@@ -71589,6 +71610,16 @@ func (s *SiteAttentionItem) SetBounces(val NilAttentionBounces) {
 // SetContentRefusals sets the value of ContentRefusals.
 func (s *SiteAttentionItem) SetContentRefusals(val OptAttentionContentRefusals) {
 	s.ContentRefusals = val
+}
+
+// SetStreamID sets the value of StreamID.
+func (s *SiteAttentionItem) SetStreamID(val OptString) {
+	s.StreamID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *SiteAttentionItem) SetTopicID(val OptString) {
+	s.TopicID = val
 }
 
 // SetAbuse sets the value of Abuse.

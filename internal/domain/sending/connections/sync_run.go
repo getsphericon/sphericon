@@ -172,13 +172,22 @@ func (m *Module) runImport(ctx context.Context, s *ent.Scoped, target ImportTarg
 // recordImportPage records the import's counts after a committed page, and its end.
 func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target ImportTarget, progress importstream.Progress) error {
 	run, err := latestRun(ctx, s, target, syncrun.Import)
-	if err != nil || run == nil {
+	if err != nil {
 		return err
 	}
+	// The sweep removed the run of an import that waited longer than a run is kept.
+	if run == nil {
+		if run, err = createRun(ctx, s, target, syncrun.Import, *progress.StartedAt); err != nil {
+			return err
+		}
+	}
+	// A run ended because its stream was not offered goes on with the import.
 	update := s.ConnectionSyncRun().UpdateOneID(run.ID).ClearErrorCode().
 		SetCreated(progress.Created).SetUpdated(progress.Updated).SetSkipped(progress.Skipped).SetProcessed(progress.Processed)
 	if progress.Phase == importstream.Complete {
 		update.SetResult(syncrun.Succeeded).SetFinishedAt(m.now())
+	} else {
+		update.SetResult(syncrun.Running).ClearFinishedAt()
 	}
 	return update.Exec(ctx)
 }
@@ -192,8 +201,19 @@ func (m *Module) recordImportFailure(ctx context.Context, s *ent.Scoped, target 
 	update := s.ConnectionSyncRun().UpdateOneID(run.ID).SetErrorCode(code)
 	if givenUp {
 		update.SetResult(syncrun.Failed).SetFinishedAt(m.now())
+	} else {
+		update.SetResult(syncrun.Running).ClearFinishedAt()
 	}
 	return update.Exec(ctx)
+}
+
+// endImportRun ends the import's running run with a failure no retry of its own mends.
+func (m *Module) endImportRun(ctx context.Context, s *ent.Scoped, target ImportTarget, code syncrun.ErrorCode) error {
+	run, err := latestRun(ctx, s, target, syncrun.Import)
+	if err != nil || run == nil || run.Result != syncrun.Running {
+		return err
+	}
+	return s.ConnectionSyncRun().UpdateOneID(run.ID).SetResult(syncrun.Failed).SetErrorCode(code).SetFinishedAt(m.now()).Exec(ctx)
 }
 
 // recordReconciliationPage adds a committed page of a window to the reconciliation's run, which
