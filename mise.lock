@@ -1100,9 +1100,9 @@ url = "https://github.com/coredns/coredns/releases/download/v1.15.0/coredns_1.15
 url_api = "https://api.github.com/repos/coredns/coredns/releases/assets/661218355"
 
 [[tools.dotnet]]
-version = "10.0.404"
+version = "10.0.405"
 backend = "core:dotnet"
-specifiers = ["10.0.404"]
+specifiers = ["10.0.405"]
 
 [[tools."github:daveshanley/vacuum"]]
 version = "0.43.2"
@@ -1151,50 +1151,51 @@ url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.2/vacuum_0.
 url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/883039047"
 
 [[tools."github:go-gremlins/gremlins"]]
-version = "0.8.0"
+version = "0.10.0"
 backend = "github:go-gremlins/gremlins"
-specifiers = ["0.8.0"]
+specifiers = ["0.10.0"]
 
 [tools."github:go-gremlins/gremlins"."platforms.linux-arm64"]
-checksum = "sha256:d4c8b27519b68d32a2d21f439affe4950756b529c3a63b57a0e6d48312d7a5a4"
-checksum_source = "mise-versions"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/841755183"
+checksum = "sha256:ae38f4a744b60602f19bf6ad2ec812c405ec8133b1e10cd24f05022b6f28fcc8"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894259"
+provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.linux-arm64-musl"]
-checksum = "sha256:d4c8b27519b68d32a2d21f439affe4950756b529c3a63b57a0e6d48312d7a5a4"
-checksum_source = "mise-versions"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/841755183"
+checksum = "sha256:ae38f4a744b60602f19bf6ad2ec812c405ec8133b1e10cd24f05022b6f28fcc8"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894259"
+provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.linux-x64"]
-checksum = "sha256:9308a3f2523a19ce6938ddd12912b61f8cc45c4ef39e9d9f7560032968518de0"
-checksum_source = "mise-versions"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/841755182"
+checksum = "sha256:9bdf6dc19f5686499ff3a7345f0e06694674bd9ac7c892ddfecc9209cb465f33"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894163"
+provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.linux-x64-musl"]
-checksum = "sha256:9308a3f2523a19ce6938ddd12912b61f8cc45c4ef39e9d9f7560032968518de0"
-checksum_source = "mise-versions"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/841755182"
+checksum = "sha256:9bdf6dc19f5686499ff3a7345f0e06694674bd9ac7c892ddfecc9209cb465f33"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894163"
+provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.macos-arm64"]
-checksum = "sha256:8fc25302da26b4845687b0a1db9416bc3dbafab3da86af8116f4a1a7a2337e75"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/841755225"
+checksum = "sha256:0e78d43f7ae2be90495a2aa170aa5e9a7d0b1a4b430704635a029cf0ae34c515"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894273"
+provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.macos-x64"]
-checksum = "sha256:f6a915e48cc5674030db9976e1dcfc6833d5903b32b7653d7f6c16f47738c29c"
-checksum_source = "mise-versions"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/841755184"
+checksum = "sha256:9e1e4d7c6f4c9b1adeb0a40d0bf967f9a808b2c75bbf245d87db6998e4787940"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894264"
+provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.windows-x64"]
-checksum = "sha256:248803346c77ac031fc73c3b8a3830b4588de716668a14789f55b0fc2546f842"
-checksum_source = "mise-versions"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.8.0/gremlins_0.8.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/841755272"
+checksum = "sha256:f1e25ddc211557dbcc91bb0644ca59afdf00219e783a053432506cda7fa61bdb"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_windows_amd64.zip"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894398"
+provenance = "github-attestations"
 
 [[tools."github:google/osv-scanner"]]
 version = "2.8.0"
@@ -1903,43 +1904,43 @@ url_api = "https://api.github.com/repos/jqlang/jq/releases/assets/453012788"
 provenance = "github-attestations"
 
 [[tools.kiota]]
-version = "1.39.0"
+version = "1.40.0"
 backend = "aqua:microsoft/kiota"
-specifiers = ["1.39.0"]
+specifiers = ["1.40.0"]
 unsupported_platforms = [
     "linux-arm64",
     "linux-arm64-musl",
 ]
 
 [tools.kiota."platforms.linux-x64"]
-checksum = "sha256:1b8fd9de072113772788328bff9f60a2b4a736e799b88dcda6f0b52fc9c5f07a"
+checksum = "sha256:447797aa669a084cf5b18e6d5d96b6d59d43f93d10f30a2c450635cd4e864152"
 checksum_source = "mise-versions"
-url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/linux-x64.zip"
-url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016146"
+url = "https://github.com/microsoft/kiota/releases/download/v1.40.0/linux-x64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/893441121"
 
 [tools.kiota."platforms.linux-x64-musl"]
-checksum = "sha256:1b8fd9de072113772788328bff9f60a2b4a736e799b88dcda6f0b52fc9c5f07a"
+checksum = "sha256:447797aa669a084cf5b18e6d5d96b6d59d43f93d10f30a2c450635cd4e864152"
 checksum_source = "mise-versions"
-url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/linux-x64.zip"
-url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016146"
+url = "https://github.com/microsoft/kiota/releases/download/v1.40.0/linux-x64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/893441121"
 
 [tools.kiota."platforms.macos-arm64"]
-checksum = "sha256:de03ca9107755bf101df6cac544a91b325ad9bda1e76389421ef767b1a4de4a8"
+checksum = "sha256:d70721400ae7c6b7c3f4f5614f22ea9262a1e72028a8708ee775bbbede094543"
 checksum_source = "mise-versions"
-url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/osx-arm64.zip"
-url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016255"
+url = "https://github.com/microsoft/kiota/releases/download/v1.40.0/osx-arm64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/893441216"
 
 [tools.kiota."platforms.macos-x64"]
-checksum = "sha256:2ee2670b7368414d8805e5acf364815726037d572352f4bb586cc517170efd44"
+checksum = "sha256:0bf0934267240a49478436d9fe38bc4ecf3b4e2f687ef4d8b6d977a3ddbf1a85"
 checksum_source = "mise-versions"
-url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/osx-x64.zip"
-url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016320"
+url = "https://github.com/microsoft/kiota/releases/download/v1.40.0/osx-x64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/893441354"
 
 [tools.kiota."platforms.windows-x64"]
-checksum = "sha256:2793356d90dc66925975617440b8b1fb8672c1ba2fadf1086239438755bbd2c6"
+checksum = "sha256:3d9c5f5909c69ca0ccd8e840a255cb1cf46a93a2bdb31cb678bf98622e263fac"
 checksum_source = "mise-versions"
-url = "https://github.com/microsoft/kiota/releases/download/v1.39.0/win-x64.zip"
-url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/770016496"
+url = "https://github.com/microsoft/kiota/releases/download/v1.40.0/win-x64.zip"
+url_api = "https://api.github.com/repos/microsoft/kiota/releases/assets/893441715"
 
 [[tools.kubeconform]]
 version = "0.8.0"
@@ -2068,37 +2069,37 @@ url = "https://github.com/axllent/mailpit/releases/download/v1.35.1/mailpit-wind
 url_api = "https://api.github.com/repos/axllent/mailpit/releases/assets/873544367"
 
 [[tools.maven]]
-version = "3.10.1"
+version = "3.10.3"
 backend = "aqua:apache/maven"
-specifiers = ["3.10.1"]
+specifiers = ["3.10.3"]
 
 [tools.maven."platforms.linux-arm64"]
-checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
-url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+checksum = "sha512:7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.tar.gz"
 
 [tools.maven."platforms.linux-arm64-musl"]
-checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
-url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+checksum = "sha512:7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.tar.gz"
 
 [tools.maven."platforms.linux-x64"]
-checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
-url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+checksum = "sha512:7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.tar.gz"
 
 [tools.maven."platforms.linux-x64-musl"]
-checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
-url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+checksum = "sha512:7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.tar.gz"
 
 [tools.maven."platforms.macos-arm64"]
-checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
-url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+checksum = "sha512:7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.tar.gz"
 
 [tools.maven."platforms.macos-x64"]
-checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
-url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+checksum = "sha512:7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.tar.gz"
 
 [tools.maven."platforms.windows-x64"]
-checksum = "sha512:8af2fcc48ee6b8f8fc0b21054226e14404b88500df6483cdeb3ae603408f6de27b1397ac591a9fb0d98fee64f4f624fee1383efd25b8998786cda1598fb9ea39"
-url = "https://archive.apache.org/dist/maven/maven-3/3.10.1/binaries/apache-maven-3.10.1-bin.tar.gz"
+checksum = "sha512:7d3df2acfb4fd2a6e0e2bd19509e336484cc7c205e6c26bdba4cf5656a6513ee64d97e8de0350eb484b8e905c9b4b0058b9a14086293fed788599b593a3c16ff"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.tar.gz"
 
 [[tools.node]]
 version = "26.15.1"
