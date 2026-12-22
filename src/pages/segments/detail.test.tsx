@@ -18,6 +18,7 @@ import {
 } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import {
   getSiteSegmentContactsListUrl,
+  getSiteSegmentVersionsListUrl,
   getSiteSegmentsGetUrl,
   getSiteSegmentsArchiveUrl,
   getSiteSegmentsUnarchiveUrl,
@@ -175,6 +176,50 @@ test("opens the page of the route's search, of the contract's size, in a numbere
 
   await expect.element(screen.getByText('second@example.com')).toBeInTheDocument()
   expect(asked).toContainEqual(['2', '25'])
+})
+
+test("opens the versions tab and its page from the route's search, apart from the contacts' page", async () => {
+  const contactPages: (string | null)[] = []
+  const versionPages: (string | null)[] = []
+  worker.use(
+    SEGMENT,
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
+      ({ request }) => {
+        contactPages.push(new URL(request.url).searchParams.get('page'))
+        return HttpResponse.json(NO_CONTACTS)
+      },
+    ),
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentVersionsListUrl(':workspaceId', ':segmentId'),
+      ({ request }) => {
+        versionPages.push(new URL(request.url).searchParams.get('page'))
+        return HttpResponse.json({
+          items: [version(2)],
+          page: 2,
+          pageSize: 10,
+          totalItems: 11,
+          totalPages: 2,
+        })
+      },
+    ),
+  )
+
+  const { screen, router } = await renderWithRouter(
+    <SegmentDetailPage />,
+    withSearch(MOUNT, { tab: 'versions', versionsPage: '2', page: '3' }),
+  )
+
+  await expect
+    .element(screen.getByRole('tab', { name: 'Versions' }))
+    .toHaveAttribute('aria-selected', 'true')
+  await expect.poll(() => versionPages).toContain('2')
+  expect(contactPages).toEqual([])
+
+  await screen.getByRole('tab', { name: 'Matching contacts' }).click()
+
+  await expect.poll(() => contactPages).toContain('1')
+  expect(router.state.location.search).toEqual({})
 })
 
 test('typing a search reads the first page again with it', async () => {

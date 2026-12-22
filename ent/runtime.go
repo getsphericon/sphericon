@@ -61,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instanceauditentry"
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -1428,9 +1429,28 @@ func init() {
 	// integration.IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	integration.IngestKeyValidator = integrationDescIngestKey.Validators[0].(func(string) error)
 	// integrationDescIsDefault is the schema descriptor for is_default field.
-	integrationDescIsDefault := integrationFields[12].Descriptor()
+	integrationDescIsDefault := integrationFields[9].Descriptor()
 	// integration.DefaultIsDefault holds the default value on creation for the is_default field.
 	integration.DefaultIsDefault = integrationDescIsDefault.Default.(bool)
+	integrationkeyrotationMixin := schema.IntegrationKeyRotation{}.Mixin()
+	integrationkeyrotationMixinFields0 := integrationkeyrotationMixin[0].Fields()
+	_ = integrationkeyrotationMixinFields0
+	integrationkeyrotationFields := schema.IntegrationKeyRotation{}.Fields()
+	_ = integrationkeyrotationFields
+	// integrationkeyrotationDescCreatedAt is the schema descriptor for created_at field.
+	integrationkeyrotationDescCreatedAt := integrationkeyrotationMixinFields0[0].Descriptor()
+	// integrationkeyrotation.DefaultCreatedAt holds the default value on creation for the created_at field.
+	integrationkeyrotation.DefaultCreatedAt = integrationkeyrotationDescCreatedAt.Default.(func() time.Time)
+	// integrationkeyrotationDescUpdatedAt is the schema descriptor for updated_at field.
+	integrationkeyrotationDescUpdatedAt := integrationkeyrotationMixinFields0[1].Descriptor()
+	// integrationkeyrotation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	integrationkeyrotation.DefaultUpdatedAt = integrationkeyrotationDescUpdatedAt.Default.(func() time.Time)
+	// integrationkeyrotation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	integrationkeyrotation.UpdateDefaultUpdatedAt = integrationkeyrotationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// integrationkeyrotationDescPreviousIngestKey is the schema descriptor for previous_ingest_key field.
+	integrationkeyrotationDescPreviousIngestKey := integrationkeyrotationFields[2].Descriptor()
+	// integrationkeyrotation.PreviousIngestKeyValidator is a validator for the "previous_ingest_key" field. It is called by the builders before save.
+	integrationkeyrotation.PreviousIngestKeyValidator = integrationkeyrotationDescPreviousIngestKey.Validators[0].(func(string) error)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()
 	integrationproviderstateMixinFields0 := integrationproviderstateMixin[0].Fields()
 	_ = integrationproviderstateMixinFields0

@@ -131512,6 +131512,10 @@ func (s *SiteIntegrationKeyRotationResponse) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteIntegrationKeyRotationResponse) encodeFields(e *jx.Encoder) {
 	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+	{
 		e.FieldStart("startedAt")
 		s.StartedAt.Encode(e)
 	}
@@ -131525,10 +131529,11 @@ func (s *SiteIntegrationKeyRotationResponse) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteIntegrationKeyRotationResponse = [3]string{
-	0: "startedAt",
-	1: "previousKeyExpiresAt",
-	2: "integration",
+var jsonFieldsNameOfSiteIntegrationKeyRotationResponse = [4]string{
+	0: "id",
+	1: "startedAt",
+	2: "previousKeyExpiresAt",
+	3: "integration",
 }
 
 // Decode decodes SiteIntegrationKeyRotationResponse from json.
@@ -131540,8 +131545,18 @@ func (s *SiteIntegrationKeyRotationResponse) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "startedAt":
+		case "id":
 			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		case "startedAt":
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				if err := s.StartedAt.Decode(d); err != nil {
 					return err
@@ -131551,7 +131566,7 @@ func (s *SiteIntegrationKeyRotationResponse) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"startedAt\"")
 			}
 		case "previousKeyExpiresAt":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.PreviousKeyExpiresAt.Decode(d); err != nil {
 					return err
@@ -131561,7 +131576,7 @@ func (s *SiteIntegrationKeyRotationResponse) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"previousKeyExpiresAt\"")
 			}
 		case "integration":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.Integration.Decode(d); err != nil {
 					return err
@@ -131580,7 +131595,7 @@ func (s *SiteIntegrationKeyRotationResponse) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

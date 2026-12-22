@@ -16797,6 +16797,10 @@ const (
 	StartTokenJtTelegramErasableOpenToken = "fixture-start-token-jttelegram-erasable"
 	// StepRecordErasableID is from fixtures/automation_step_records.
 	StepRecordErasableID = 3000
+	// StoreOrderEventAcmeAppliedID is from fixtures/store_order_events.
+	StoreOrderEventAcmeAppliedID = 985002
+	// StoreOrderEventAcmeFailedID is from fixtures/store_order_events.
+	StoreOrderEventAcmeFailedID = 985004
 	// StoreOrderEventAddressOnlyWaitingID is from fixtures/store_order_events.
 	StoreOrderEventAddressOnlyWaitingID = 985012
 	// StoreOrderEventBystanderWaitingID is from fixtures/store_order_events.

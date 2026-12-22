@@ -49,9 +49,9 @@ function useInboundTexts(telegram: boolean) {
     description: telegram
       ? t(($) => $.settings.integrations.inbound.telegramDescription)
       : t(($) => $.settings.integrations.inbound.description),
-    regenerateConfirm: telegram
-      ? t(($) => $.settings.integrations.inbound.telegramRegenerateConfirm)
-      : t(($) => $.settings.integrations.inbound.regenerateConfirm),
+    rotateConfirm: telegram
+      ? t(($) => $.settings.integrations.inbound.telegramRotateUrlConfirm)
+      : t(($) => $.settings.integrations.inbound.rotateUrlConfirm),
   }
 }
 
@@ -81,7 +81,7 @@ export function InboundForm({
   onClose: () => void
   onSaved?: (sender: SiteIntegrationResource) => void
   onSkip?: (sender: SiteIntegrationResource) => void
-  // Where the form's actions (Skip, Regenerate) go: a setup section puts them in its header.
+  // Where the form's actions (Skip, Rotate URL) go: a setup section puts them in its header.
   frame?: (parts: { actions: ReactNode; body: ReactNode }) => ReactNode
 }) {
   const actionFeedback = useMutationFeedback()
@@ -107,30 +107,30 @@ export function InboundForm({
       },
     },
   })
-  const regenerateError = t(($) => $.settings.integrations.inbound.regenerateError)
-  const regenerate = useSiteIntegrationsCreateKeyRotation({
+  const rotateError = t(($) => $.settings.integrations.inbound.rotateUrlError)
+  const rotate = useSiteIntegrationsCreateKeyRotation({
     mutation: {
       onSuccess: () =>
-        actionFeedback.success(t(($) => $.settings.integrations.inbound.regenerated)),
+        actionFeedback.success(t(($) => $.settings.integrations.inbound.rotateUrlDone)),
       onError: (error) => {
-        if (!gone(error, regenerateError)) {
-          actionFeedback.error(error, regenerateError)
+        if (!gone(error, rotateError)) {
+          actionFeedback.error(error, rotateError)
         }
       },
     },
   })
-  const busy = retire.isPending || regenerate.isPending
+  const busy = retire.isPending || rotate.isPending
   const saved = data.inbound
   const retiring = saved?.secretsRetiring ?? []
   const texts = useInboundTexts(telegram)
 
-  const onRegenerate = () => {
+  const onRotate = () => {
     confirm({
-      title: t(($) => $.settings.integrations.inbound.regenerateConfirmTitle),
-      description: texts.regenerateConfirm,
-      confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
+      title: t(($) => $.settings.integrations.inbound.rotateUrlConfirmTitle),
+      description: texts.rotateConfirm,
+      confirmLabel: t(($) => $.settings.integrations.inbound.rotateUrl),
       onConfirm: () =>
-        regenerate.mutate({ workspaceId: path.workspaceId, integrationId: path.integrationId }),
+        rotate.mutate({ workspaceId: path.workspaceId, integrationId: path.integrationId }),
     })
   }
 
@@ -144,11 +144,11 @@ export function InboundForm({
       <Button
         size="compact-sm"
         variant="light"
-        loading={regenerate.isPending}
+        loading={rotate.isPending}
         disabled={busy}
-        onClick={onRegenerate}
+        onClick={onRotate}
       >
-        {t(($) => $.settings.integrations.inbound.regenerate)}
+        {t(($) => $.settings.integrations.inbound.rotateUrl)}
       </Button>
     </Group>
   )

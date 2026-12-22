@@ -35,8 +35,8 @@ func (p *plantedSets) Sets(_ context.Context, _ int64, tests []condition.SetTest
 	return condition.SetAnswer{Sets: sets}, nil
 }
 
-// The counted and paged reads of a Segment's Contacts read the sets the port answers, each in one
-// read: the page and its total come from the one answer (ADR 0347). Massive's Segment of Contacts that
+// The paged read of a Segment's Contacts reads the sets the port answers in one read: the page and
+// its total come from the one answer (ADR 0347). Massive's Segment of Contacts that
 // opened no email holds Ann in Postgres; the port says Bob.
 func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -56,11 +56,6 @@ func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.MassiveBobID}, idsOf(list.Items))
 	assert.Equal(t, 1, list.TotalItems)
 	assert.Equal(t, 1, src.asked, "the page and its total are one read")
-
-	keyset, err := m.Contacts(ctx, ws, segments.ContactsInput{SegmentID: &id, Limit: 10})
-	require.NoError(t, err)
-	assert.Equal(t, []int64{fixtures.MassiveBobID}, idsOf(keyset.Items))
-	assert.Equal(t, 2, src.asked)
 }
 
 // A source that answers none leaves the reads as they were, and one that errs fails the read: it

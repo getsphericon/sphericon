@@ -5,9 +5,9 @@ import { StaffPermission } from '../../../../generated/staff-orval/models.ts'
 import { AuditAction as zAuditAction } from '../../../../generated/staffee-orval/forms.ts'
 import { i18n } from '../../../../i18n.ts'
 import { PAGED_DEFAULTS, pagedSearch } from '../../../../searchSchemas.ts'
+import { staffAuditParams } from '../../../../utils/listParams.ts'
 import { pageHead } from '../../../../utils/pageHead.ts'
 import { preload } from '../../../../utils/preload.ts'
-import { staffAuditParams } from '../../../../utils/staffAuditParams.ts'
 
 // The tab the Workspace page shows, in the route's search so that the audit log's page and filter
 // are linkable.

@@ -693,6 +693,18 @@ func (f IntegrationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IntegrationMutation", m)
 }
 
+// The IntegrationKeyRotationFunc type is an adapter to allow the use of ordinary
+// function as IntegrationKeyRotation mutator.
+type IntegrationKeyRotationFunc func(context.Context, *ent.IntegrationKeyRotationMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f IntegrationKeyRotationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IntegrationKeyRotationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IntegrationKeyRotationMutation", m)
+}
+
 // The IntegrationProviderStateFunc type is an adapter to allow the use of ordinary
 // function as IntegrationProviderState mutator.
 type IntegrationProviderStateFunc func(context.Context, *ent.IntegrationProviderStateMutation) (ent.Value, error)

@@ -568,7 +568,7 @@ namespace SiteConnections {
     ...PageQuery,
   ): Page<StoreOrderEvent> | SiteErrorResponse;
 
-  /** Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
+  /** Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
   // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/retry")
   @post

@@ -32,7 +32,7 @@ const (
 type Sort string
 
 const (
-	// SortUpdatedAt orders by the last change, the default.
+	// SortUpdatedAt orders by the last change.
 	SortUpdatedAt Sort = "updatedAt"
 	// SortCreatedAt orders by creation.
 	SortCreatedAt Sort = "createdAt"
@@ -40,8 +40,8 @@ const (
 	SortName Sort = "name"
 )
 
-// ListFilter narrows and orders the Automation list; the zero value is the kept Automations, the
-// last changed first.
+// ListFilter narrows and orders the Automation list; the zero value is the kept Automations,
+// ascending by id (ADR 0342).
 type ListFilter struct {
 	// Archived lists the archived Automations instead of the kept ones.
 	Archived bool
@@ -51,9 +51,9 @@ type ListFilter struct {
 	States []State
 	// SendsEmail keeps the Automations that SendEmail lets through.
 	SendsEmail bool
-	// Sort is what the list is ordered by; empty is SortUpdatedAt.
+	// Sort is what the list is ordered by; empty is the id, the catalogue's order (ADR 0342).
 	Sort Sort
-	// Direction of the order; empty is the newest first, A to Z by name.
+	// Direction of the order; empty is ascending by id, the newest first by a time, A to Z by name.
 	Direction pagination.Direction
 }
 
@@ -76,7 +76,7 @@ func (f ListFilter) terms() []automation.OrderOption {
 	dir := f.Direction
 	if dir == "" {
 		dir = pagination.Desc
-		if f.Sort == SortName {
+		if f.Sort == "" || f.Sort == SortName {
 			dir = pagination.Asc
 		}
 	}
@@ -88,7 +88,7 @@ func (f ListFilter) terms() []automation.OrderOption {
 	if f.Sort == SortName {
 		return []automation.OrderOption{automation.ByName(term), id}
 	}
-	if f.Sort == SortCreatedAt {
+	if f.Sort == "" || f.Sort == SortCreatedAt {
 		return []automation.OrderOption{id}
 	}
 	return []automation.OrderOption{automation.ByUpdatedAt(term), id}

@@ -37,6 +37,7 @@ import {
   getStaffInstanceSetDefaultSendCapUrl,
   getStaffInstanceClearDefaultSendCapUrl,
   getStaffInstanceClearActivityDestinationUrl,
+  getStaffInstanceListAuditEntriesUrl,
 } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { answerOf, inTurn } from '../test/answers.ts'
@@ -45,7 +46,7 @@ import { staffLicense, testId } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
-import { routeMount } from '../test/routeMount.ts'
+import { routeMount, withSearch } from '../test/routeMount.ts'
 import {
   confirmStaffSession,
   reconfirmationRequired,
@@ -559,4 +560,50 @@ test('a permission refusal does not prompt for Staff session confirmation', asyn
   await expect.element(screen.getByText('Your Staff permissions have changed.')).toBeInTheDocument()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
   await expect.element(screen.getByText(/Recording in Acme/)).toBeInTheDocument()
+})
+
+// The Instance audit log pages by the route's search (ADR 0342): a page opens from a link, moves by
+// the URL, and a change of the action starts again from the first page.
+test("pages the Instance audit log by the route's search, and an action change returns to the first page", async () => {
+  const asked: (string | null)[][] = []
+  worker.use(
+    getStaffInstanceGetStateMockHandler(state()),
+    http.get(getStaffInstanceListAuditEntriesUrl(), ({ request }) => {
+      const query = new URL(request.url).searchParams
+      asked.push([query.get('page'), query.get('pageSize'), query.get('action')])
+      return HttpResponse.json({
+        page: Number(query.get('page')),
+        pageSize: 25,
+        totalItems: 60,
+        totalPages: 3,
+        items: [
+          {
+            id: testId(2),
+            occurredAt: '2026-10-31T12:00:00Z',
+            actor: { id: testId(7), email: 'ops@example.com' },
+            action: 'instance.default_send_cap_change',
+            diff: { default_send_cap: { from: 500, to: 2000 } },
+          },
+        ],
+      })
+    }),
+  )
+
+  const { screen, router } = await renderWithRouter(
+    <ConsoleInstancePage />,
+    withSearch(PAGE, { page: '2' }),
+  )
+  await expect.element(screen.getByText('ops@example.com')).toBeInTheDocument()
+  expect(asked).toContainEqual(['2', '25', null])
+
+  await screen.getByRole('button', { name: 'Next page' }).click()
+
+  await expect.poll(() => router.state.location.search).toEqual({ page: 3 })
+  await expect.poll(() => asked).toContainEqual(['3', '25', null])
+
+  await screen.getByRole('combobox', { name: 'Action' }).click()
+  await screen.getByRole('option', { name: /default Send cap/i }).click()
+
+  await expect.poll(() => asked).toContainEqual(['1', '25', 'instance.default_send_cap_change'])
+  expect(router.state.location.search).toEqual({ action: 'instance.default_send_cap_change' })
 })

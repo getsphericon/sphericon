@@ -354,13 +354,13 @@ func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *site
 	assert.Equal(t, int64(1900), got.Current.Total)
 
 	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceID: historyParams.WorkspaceID, OrderEventID: history.Items[0].ID}
-	// test writes: only one retry is queued when the same request is sent twice.
+	// test writes: a retry requeues the failed delivery.
 	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
-	// test writes: the same request while the delivery is pending.
-	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
+	// test writes: the same request while the delivery is pending is refused, so only one retry is queued.
+	testhelper.SiteRefusal(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry), http.StatusConflict)
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	// test writes: retrying a completed delivery leaves the accepted fact alone.
-	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
+	// test writes: retrying a delivery that is not failed is refused and leaves the accepted fact alone.
+	testhelper.SiteRefusal(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry), http.StatusConflict)
 	env.RetryJobs(t, jobs.ProcessStoreOrderArgs{})
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	got = revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
@@ -463,7 +463,7 @@ func discardFailedStoreOrder(t *testing.T, env *testhelper.TestEnv, owner, other
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.StoreOrderEventOutcomeDiscarded, history.Items[0].Outcome)
 	// test writes: a discarded delivery cannot be retried back into an Order.
-	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, siteapi.SiteConnectionsRetryStoreOrderEventParams(params)))
+	testhelper.SiteRefusal(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, siteapi.SiteConnectionsRetryStoreOrderEventParams(params)), http.StatusConflict)
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	history, err = owner.SiteConnectionsListStoreOrderEvents(ctx, historyParams)
 	require.NoError(t, err)

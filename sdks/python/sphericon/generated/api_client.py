@@ -40,7 +40,6 @@ if TYPE_CHECKING:
     from .integrations.integrations_request_builder import IntegrationsRequestBuilder
     from .me.me_request_builder import MeRequestBuilder
     from .messages.messages_request_builder import MessagesRequestBuilder
-    from .order_events.order_events_request_builder import OrderEventsRequestBuilder
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
     from .privacy_data_exports.privacy_data_exports_request_builder import PrivacyDataExportsRequestBuilder
     from .privacy_erasures.privacy_erasures_request_builder import PrivacyErasuresRequestBuilder
@@ -49,6 +48,7 @@ if TYPE_CHECKING:
     from .segments.segments_request_builder import SegmentsRequestBuilder
     from .sending_domains.sending_domains_request_builder import SendingDomainsRequestBuilder
     from .sms_broadcasts.sms_broadcasts_request_builder import SmsBroadcastsRequestBuilder
+    from .store_order_deliveries.store_order_deliveries_request_builder import StoreOrderDeliveriesRequestBuilder
     from .suppressions.suppressions_request_builder import SuppressionsRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
     from .telegram_broadcasts.telegram_broadcasts_request_builder import TelegramBroadcastsRequestBuilder
@@ -305,15 +305,6 @@ class ApiClient(BaseRequestBuilder):
         return MessagesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def order_events(self) -> OrderEventsRequestBuilder:
-        """
-        The orderEvents property
-        """
-        from .order_events.order_events_request_builder import OrderEventsRequestBuilder
-
-        return OrderEventsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
     def preference_links(self) -> PreferenceLinksRequestBuilder:
         """
         The preferenceLinks property
@@ -384,6 +375,15 @@ class ApiClient(BaseRequestBuilder):
         from .sms_broadcasts.sms_broadcasts_request_builder import SmsBroadcastsRequestBuilder
 
         return SmsBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def store_order_deliveries(self) -> StoreOrderDeliveriesRequestBuilder:
+        """
+        The storeOrderDeliveries property
+        """
+        from .store_order_deliveries.store_order_deliveries_request_builder import StoreOrderDeliveriesRequestBuilder
+
+        return StoreOrderDeliveriesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def suppressions(self) -> SuppressionsRequestBuilder:

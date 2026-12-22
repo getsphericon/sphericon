@@ -38,7 +38,6 @@ use Sphericon\Generated\InitialTokens\InitialTokensRequestBuilder;
 use Sphericon\Generated\Integrations\IntegrationsRequestBuilder;
 use Sphericon\Generated\Me\MeRequestBuilder;
 use Sphericon\Generated\Messages\MessagesRequestBuilder;
-use Sphericon\Generated\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\PreferenceLinks\PreferenceLinksRequestBuilder;
 use Sphericon\Generated\PrivacyDataExports\PrivacyDataExportsRequestBuilder;
 use Sphericon\Generated\PrivacyErasures\PrivacyErasuresRequestBuilder;
@@ -47,6 +46,7 @@ use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
 use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
 use Sphericon\Generated\SmsBroadcasts\SmsBroadcastsRequestBuilder;
+use Sphericon\Generated\StoreOrderDeliveries\StoreOrderDeliveriesRequestBuilder;
 use Sphericon\Generated\Suppressions\SuppressionsRequestBuilder;
 use Sphericon\Generated\Tags\TagsRequestBuilder;
 use Sphericon\Generated\TelegramBroadcasts\TelegramBroadcastsRequestBuilder;
@@ -234,13 +234,6 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
-     * The orderEvents property
-    */
-    public function orderEvents(): OrderEventsRequestBuilder {
-        return new OrderEventsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
      * The preferenceLinks property
     */
     public function preferenceLinks(): PreferenceLinksRequestBuilder {
@@ -294,6 +287,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function smsBroadcasts(): SmsBroadcastsRequestBuilder {
         return new SmsBroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The storeOrderDeliveries property
+    */
+    public function storeOrderDeliveries(): StoreOrderDeliveriesRequestBuilder {
+        return new StoreOrderDeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

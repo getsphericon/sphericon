@@ -19234,56 +19234,6 @@ func (*ConnectionsGetOKHeaders) connectionsPauseRes()  {}
 func (*ConnectionsGetOKHeaders) connectionsResumeRes() {}
 func (*ConnectionsGetOKHeaders) connectionsUpdateRes() {}
 
-// ConnectionsRetryStoreOrderEventNoContent is response for ConnectionsRetryStoreOrderEvent operation.
-type ConnectionsRetryStoreOrderEventNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConnectionsRetryStoreOrderEventNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConnectionsRetryStoreOrderEventNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConnectionsRetryStoreOrderEventNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConnectionsRetryStoreOrderEventNoContent) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConnectionsRetryStoreOrderEventNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConnectionsRetryStoreOrderEventNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConnectionsRetryStoreOrderEventNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConnectionsRetryStoreOrderEventNoContent) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-func (*ConnectionsRetryStoreOrderEventNoContent) connectionsRetryStoreOrderEventRes() {}
-
 // An Automation the consent read names, archived or not.
 // Ref: #/components/schemas/ConsentAutomation
 type ConsentAutomation struct {
@@ -35740,12 +35690,19 @@ func NewGenericConfigIntegrationConfigSum(v GenericConfig) IntegrationConfigSum 
 // A started Key rotation, with the Integration as it stands under the new key.
 // Ref: #/components/schemas/IntegrationKeyRotation
 type IntegrationKeyRotation struct {
+	// The id of the rotation, as `keyRotationId`.
+	ID EntityID `json:"id"`
 	// When the rotation started.
 	StartedAt Timestamp `json:"startedAt"`
 	// Until when the previous hook URL keeps accepting callbacks.
 	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
 	// The Integration under its new key: its `hookUrl` is the one to paste into the provider.
 	Integration IntegrationResource `json:"integration"`
+}
+
+// GetID returns the value of ID.
+func (s *IntegrationKeyRotation) GetID() EntityID {
+	return s.ID
 }
 
 // GetStartedAt returns the value of StartedAt.
@@ -35761,6 +35718,11 @@ func (s *IntegrationKeyRotation) GetPreviousKeyExpiresAt() Timestamp {
 // GetIntegration returns the value of Integration.
 func (s *IntegrationKeyRotation) GetIntegration() IntegrationResource {
 	return s.Integration
+}
+
+// SetID sets the value of ID.
+func (s *IntegrationKeyRotation) SetID(val EntityID) {
+	s.ID = val
 }
 
 // SetStartedAt sets the value of StartedAt.
@@ -36506,35 +36468,6 @@ func (s *KeptResponse) SetBody(val OptJSONObject) {
 // SetDropped sets the value of Dropped.
 func (s *KeptResponse) SetDropped(val OptHTTPBodyDropped) {
 	s.Dropped = val
-}
-
-// A Key rotation still in its overlap: what a refused second rotation names.
-// Ref: #/components/schemas/KeyRotationRefusal
-type KeyRotationRefusal struct {
-	// When the rotation started.
-	StartedAt Timestamp `json:"startedAt"`
-	// Until when its previous key is accepted.
-	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *KeyRotationRefusal) GetStartedAt() Timestamp {
-	return s.StartedAt
-}
-
-// GetPreviousKeyExpiresAt returns the value of PreviousKeyExpiresAt.
-func (s *KeyRotationRefusal) GetPreviousKeyExpiresAt() Timestamp {
-	return s.PreviousKeyExpiresAt
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *KeyRotationRefusal) SetStartedAt(val Timestamp) {
-	s.StartedAt = val
-}
-
-// SetPreviousKeyExpiresAt sets the value of PreviousKeyExpiresAt.
-func (s *KeyRotationRefusal) SetPreviousKeyExpiresAt(val Timestamp) {
-	s.PreviousKeyExpiresAt = val
 }
 
 // The answer of a lift of an opt-out (ADR 0270).
@@ -46964,71 +46897,6 @@ func (o OptJSONObject) Ptr() *JSONObject {
 	return &v
 }
 
-// NewOptKeyRotationRefusal returns new OptKeyRotationRefusal with value set to v.
-func NewOptKeyRotationRefusal(v KeyRotationRefusal) OptKeyRotationRefusal {
-	return OptKeyRotationRefusal{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptKeyRotationRefusal is optional KeyRotationRefusal.
-type OptKeyRotationRefusal struct {
-	Value KeyRotationRefusal
-	Set   bool
-}
-
-// IsSet returns true if OptKeyRotationRefusal was set.
-func (o OptKeyRotationRefusal) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptKeyRotationRefusal) Reset() {
-	var v KeyRotationRefusal
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptKeyRotationRefusal) SetTo(v KeyRotationRefusal) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptKeyRotationRefusal) Get() (v KeyRotationRefusal, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptKeyRotationRefusal) Or(d KeyRotationRefusal) KeyRotationRefusal {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptKeyRotationRefusalFromPtr returns new OptKeyRotationRefusal with value set to *v.
-//
-// A nil v is not set.
-func NewOptKeyRotationRefusalFromPtr(v *KeyRotationRefusal) OptKeyRotationRefusal {
-	if v == nil {
-		return OptKeyRotationRefusal{}
-	}
-	return NewOptKeyRotationRefusal(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptKeyRotationRefusal) Ptr() *KeyRotationRefusal {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptLineFilter returns new OptLineFilter with value set to v.
 func NewOptLineFilter(v LineFilter) OptLineFilter {
 	return OptLineFilter{
@@ -54951,9 +54819,6 @@ type ProblemDetails struct {
 	// A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each handed
 	// over or deleted first; empty when the refusal is another rule's.
 	Workspaces []SoleOwnedWorkspace `json:"workspaces"`
-	// The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when
-	// its previous key is accepted.
-	KeyRotation OptKeyRotationRefusal `json:"keyRotation"`
 	// The versions of the API this instance serves, oldest first, sent only by `unknown_api_version` (ADR
 	// 0222): what the client can name in `Sphericon-Version` instead.
 	ServedVersions []APIVersion `json:"servedVersions"`
@@ -55024,11 +54889,6 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 	return s.Workspaces
 }
 
-// GetKeyRotation returns the value of KeyRotation.
-func (s *ProblemDetails) GetKeyRotation() OptKeyRotationRefusal {
-	return s.KeyRotation
-}
-
 // GetServedVersions returns the value of ServedVersions.
 func (s *ProblemDetails) GetServedVersions() []APIVersion {
 	return s.ServedVersions
@@ -55097,11 +54957,6 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
-}
-
-// SetKeyRotation sets the value of KeyRotation.
-func (s *ProblemDetails) SetKeyRotation(val OptKeyRotationRefusal) {
-	s.KeyRotation = val
 }
 
 // SetServedVersions sets the value of ServedVersions.
@@ -55262,11 +55117,9 @@ func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetEventImportRes()      
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetOrderImportRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsListRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsListStoreOrderEventsRes()        {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsListTopicSubscriptionsRes()      {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsPauseRes()                       {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsResumeRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsRetryStoreOrderEventRes()        {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunCustomerImportRes()           {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunEventImportRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunOrderImportRes()              {}
@@ -55371,6 +55224,9 @@ func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsListRes()             
 func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsUpdateRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsVerifyRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) skippedEntriesListRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesGetRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesListRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesRetryRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) suppressionsCreateRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) suppressionsGetRes()                        {}
 func (*ProblemDetailsStatusCodeWithHeaders) suppressionsListRes()                       {}
@@ -69094,238 +68950,49 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 	}
 }
 
-// Safe processing details for a verified Business event delivery.
-// Ref: #/components/schemas/StoreOrderEvent
-type StoreOrderEvent struct {
-	ID         EntityID               `json:"id"`
-	Kind       string                 `json:"kind"`
-	Outcome    StoreOrderEventOutcome `json:"outcome"`
-	Operations []BusinessOperation    `json:"operations"`
-	ReceivedAt Timestamp              `json:"receivedAt"`
-	// When a Member acknowledged this Conflict; only a conflicting delivery has it.
-	AcknowledgedAt OptTimestamp `json:"acknowledgedAt"`
-	// The User id of the Member who acknowledged this Conflict; absent once that User is erased.
-	AcknowledgedBy OptEntityID `json:"acknowledgedBy"`
-}
-
-// GetID returns the value of ID.
-func (s *StoreOrderEvent) GetID() EntityID {
-	return s.ID
-}
-
-// GetKind returns the value of Kind.
-func (s *StoreOrderEvent) GetKind() string {
-	return s.Kind
-}
-
-// GetOutcome returns the value of Outcome.
-func (s *StoreOrderEvent) GetOutcome() StoreOrderEventOutcome {
-	return s.Outcome
-}
-
-// GetOperations returns the value of Operations.
-func (s *StoreOrderEvent) GetOperations() []BusinessOperation {
-	return s.Operations
-}
-
-// GetReceivedAt returns the value of ReceivedAt.
-func (s *StoreOrderEvent) GetReceivedAt() Timestamp {
-	return s.ReceivedAt
-}
-
-// GetAcknowledgedAt returns the value of AcknowledgedAt.
-func (s *StoreOrderEvent) GetAcknowledgedAt() OptTimestamp {
-	return s.AcknowledgedAt
-}
-
-// GetAcknowledgedBy returns the value of AcknowledgedBy.
-func (s *StoreOrderEvent) GetAcknowledgedBy() OptEntityID {
-	return s.AcknowledgedBy
-}
-
-// SetID sets the value of ID.
-func (s *StoreOrderEvent) SetID(val EntityID) {
-	s.ID = val
-}
-
-// SetKind sets the value of Kind.
-func (s *StoreOrderEvent) SetKind(val string) {
-	s.Kind = val
-}
-
-// SetOutcome sets the value of Outcome.
-func (s *StoreOrderEvent) SetOutcome(val StoreOrderEventOutcome) {
-	s.Outcome = val
-}
-
-// SetOperations sets the value of Operations.
-func (s *StoreOrderEvent) SetOperations(val []BusinessOperation) {
-	s.Operations = val
-}
-
-// SetReceivedAt sets the value of ReceivedAt.
-func (s *StoreOrderEvent) SetReceivedAt(val Timestamp) {
-	s.ReceivedAt = val
-}
-
-// SetAcknowledgedAt sets the value of AcknowledgedAt.
-func (s *StoreOrderEvent) SetAcknowledgedAt(val OptTimestamp) {
-	s.AcknowledgedAt = val
-}
-
-// SetAcknowledgedBy sets the value of AcknowledgedBy.
-func (s *StoreOrderEvent) SetAcknowledgedBy(val OptEntityID) {
-	s.AcknowledgedBy = val
-}
-
-// A page of a list read by number, with the exact totals of the list. A page past the last one has no
-// `items` and the same totals. Its query carries TypeSpec's page-number paging decorators, so an
-// operation marked `@list` that answers it and spreads `NumberedQuery` is one an SDK generator can
-// page through.
-// Ref: #/components/schemas/StoreOrderEventHistory
-type StoreOrderEventHistory struct {
-	// The items of the page, in the order of the list.
-	Items []StoreOrderEvent `json:"items"`
-	// How many items the whole list holds, whatever the page.
-	TotalItems int32 `json:"totalItems"`
-	// How many pages the list holds at this `pageSize`; 0 for an empty list.
-	TotalPages int32 `json:"totalPages"`
-}
-
-// GetItems returns the value of Items.
-func (s *StoreOrderEventHistory) GetItems() []StoreOrderEvent {
-	return s.Items
-}
-
-// GetTotalItems returns the value of TotalItems.
-func (s *StoreOrderEventHistory) GetTotalItems() int32 {
-	return s.TotalItems
-}
-
-// GetTotalPages returns the value of TotalPages.
-func (s *StoreOrderEventHistory) GetTotalPages() int32 {
-	return s.TotalPages
-}
-
-// SetItems sets the value of Items.
-func (s *StoreOrderEventHistory) SetItems(val []StoreOrderEvent) {
-	s.Items = val
-}
-
-// SetTotalItems sets the value of TotalItems.
-func (s *StoreOrderEventHistory) SetTotalItems(val int32) {
-	s.TotalItems = val
-}
-
-// SetTotalPages sets the value of TotalPages.
-func (s *StoreOrderEventHistory) SetTotalPages(val int32) {
-	s.TotalPages = val
-}
-
-// StoreOrderEventHistoryHeaders wraps StoreOrderEventHistory with response headers.
-type StoreOrderEventHistoryHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           StoreOrderEventHistory
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *StoreOrderEventHistoryHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *StoreOrderEventHistoryHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *StoreOrderEventHistoryHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *StoreOrderEventHistoryHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *StoreOrderEventHistoryHeaders) GetResponse() StoreOrderEventHistory {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *StoreOrderEventHistoryHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *StoreOrderEventHistoryHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *StoreOrderEventHistoryHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *StoreOrderEventHistoryHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *StoreOrderEventHistoryHeaders) SetResponse(val StoreOrderEventHistory) {
-	s.Response = val
-}
-
-func (*StoreOrderEventHistoryHeaders) connectionsListStoreOrderEventsRes() {}
-
 // Outcome of one verified store order delivery.
-// Ref: #/components/schemas/StoreOrderEventOutcome
-type StoreOrderEventOutcome string
+// Ref: #/components/schemas/StoreOrderDeliveryOutcome
+type StoreOrderDeliveryOutcome string
 
 const (
-	StoreOrderEventOutcomeIgnored   StoreOrderEventOutcome = "ignored"
-	StoreOrderEventOutcomePending   StoreOrderEventOutcome = "pending"
-	StoreOrderEventOutcomeApplied   StoreOrderEventOutcome = "applied"
-	StoreOrderEventOutcomeConflict  StoreOrderEventOutcome = "conflict"
-	StoreOrderEventOutcomeInvalid   StoreOrderEventOutcome = "invalid"
-	StoreOrderEventOutcomeFailed    StoreOrderEventOutcome = "failed"
-	StoreOrderEventOutcomeDiscarded StoreOrderEventOutcome = "discarded"
+	StoreOrderDeliveryOutcomeIgnored   StoreOrderDeliveryOutcome = "ignored"
+	StoreOrderDeliveryOutcomePending   StoreOrderDeliveryOutcome = "pending"
+	StoreOrderDeliveryOutcomeApplied   StoreOrderDeliveryOutcome = "applied"
+	StoreOrderDeliveryOutcomeConflict  StoreOrderDeliveryOutcome = "conflict"
+	StoreOrderDeliveryOutcomeInvalid   StoreOrderDeliveryOutcome = "invalid"
+	StoreOrderDeliveryOutcomeFailed    StoreOrderDeliveryOutcome = "failed"
+	StoreOrderDeliveryOutcomeDiscarded StoreOrderDeliveryOutcome = "discarded"
 )
 
-// AllValues returns all StoreOrderEventOutcome values.
-func (StoreOrderEventOutcome) AllValues() []StoreOrderEventOutcome {
-	return []StoreOrderEventOutcome{
-		StoreOrderEventOutcomeIgnored,
-		StoreOrderEventOutcomePending,
-		StoreOrderEventOutcomeApplied,
-		StoreOrderEventOutcomeConflict,
-		StoreOrderEventOutcomeInvalid,
-		StoreOrderEventOutcomeFailed,
-		StoreOrderEventOutcomeDiscarded,
+// AllValues returns all StoreOrderDeliveryOutcome values.
+func (StoreOrderDeliveryOutcome) AllValues() []StoreOrderDeliveryOutcome {
+	return []StoreOrderDeliveryOutcome{
+		StoreOrderDeliveryOutcomeIgnored,
+		StoreOrderDeliveryOutcomePending,
+		StoreOrderDeliveryOutcomeApplied,
+		StoreOrderDeliveryOutcomeConflict,
+		StoreOrderDeliveryOutcomeInvalid,
+		StoreOrderDeliveryOutcomeFailed,
+		StoreOrderDeliveryOutcomeDiscarded,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s StoreOrderEventOutcome) MarshalText() ([]byte, error) {
+func (s StoreOrderDeliveryOutcome) MarshalText() ([]byte, error) {
 	switch s {
-	case StoreOrderEventOutcomeIgnored:
+	case StoreOrderDeliveryOutcomeIgnored:
 		return []byte(s), nil
-	case StoreOrderEventOutcomePending:
+	case StoreOrderDeliveryOutcomePending:
 		return []byte(s), nil
-	case StoreOrderEventOutcomeApplied:
+	case StoreOrderDeliveryOutcomeApplied:
 		return []byte(s), nil
-	case StoreOrderEventOutcomeConflict:
+	case StoreOrderDeliveryOutcomeConflict:
 		return []byte(s), nil
-	case StoreOrderEventOutcomeInvalid:
+	case StoreOrderDeliveryOutcomeInvalid:
 		return []byte(s), nil
-	case StoreOrderEventOutcomeFailed:
+	case StoreOrderDeliveryOutcomeFailed:
 		return []byte(s), nil
-	case StoreOrderEventOutcomeDiscarded:
+	case StoreOrderDeliveryOutcomeDiscarded:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -69333,33 +69000,282 @@ func (s StoreOrderEventOutcome) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *StoreOrderEventOutcome) UnmarshalText(data []byte) error {
-	switch StoreOrderEventOutcome(data) {
-	case StoreOrderEventOutcomeIgnored:
-		*s = StoreOrderEventOutcomeIgnored
+func (s *StoreOrderDeliveryOutcome) UnmarshalText(data []byte) error {
+	switch StoreOrderDeliveryOutcome(data) {
+	case StoreOrderDeliveryOutcomeIgnored:
+		*s = StoreOrderDeliveryOutcomeIgnored
 		return nil
-	case StoreOrderEventOutcomePending:
-		*s = StoreOrderEventOutcomePending
+	case StoreOrderDeliveryOutcomePending:
+		*s = StoreOrderDeliveryOutcomePending
 		return nil
-	case StoreOrderEventOutcomeApplied:
-		*s = StoreOrderEventOutcomeApplied
+	case StoreOrderDeliveryOutcomeApplied:
+		*s = StoreOrderDeliveryOutcomeApplied
 		return nil
-	case StoreOrderEventOutcomeConflict:
-		*s = StoreOrderEventOutcomeConflict
+	case StoreOrderDeliveryOutcomeConflict:
+		*s = StoreOrderDeliveryOutcomeConflict
 		return nil
-	case StoreOrderEventOutcomeInvalid:
-		*s = StoreOrderEventOutcomeInvalid
+	case StoreOrderDeliveryOutcomeInvalid:
+		*s = StoreOrderDeliveryOutcomeInvalid
 		return nil
-	case StoreOrderEventOutcomeFailed:
-		*s = StoreOrderEventOutcomeFailed
+	case StoreOrderDeliveryOutcomeFailed:
+		*s = StoreOrderDeliveryOutcomeFailed
 		return nil
-	case StoreOrderEventOutcomeDiscarded:
-		*s = StoreOrderEventOutcomeDiscarded
+	case StoreOrderDeliveryOutcomeDiscarded:
+		*s = StoreOrderDeliveryOutcomeDiscarded
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
 }
+
+// A page of a Connection's Store order deliveries, newest first, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/StoreOrderDeliveryPage
+type StoreOrderDeliveryPage struct {
+	// The items of the page, in the order of the list.
+	Items []StoreOrderDeliveryResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *StoreOrderDeliveryPage) GetItems() []StoreOrderDeliveryResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *StoreOrderDeliveryPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *StoreOrderDeliveryPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *StoreOrderDeliveryPage) SetItems(val []StoreOrderDeliveryResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *StoreOrderDeliveryPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *StoreOrderDeliveryPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// StoreOrderDeliveryPageHeaders wraps StoreOrderDeliveryPage with response headers.
+type StoreOrderDeliveryPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           StoreOrderDeliveryPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *StoreOrderDeliveryPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *StoreOrderDeliveryPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *StoreOrderDeliveryPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *StoreOrderDeliveryPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *StoreOrderDeliveryPageHeaders) GetResponse() StoreOrderDeliveryPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *StoreOrderDeliveryPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *StoreOrderDeliveryPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *StoreOrderDeliveryPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *StoreOrderDeliveryPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *StoreOrderDeliveryPageHeaders) SetResponse(val StoreOrderDeliveryPage) {
+	s.Response = val
+}
+
+func (*StoreOrderDeliveryPageHeaders) storeOrderDeliveriesListRes() {}
+
+// Safe processing details for a verified Business event delivery.
+// Ref: #/components/schemas/StoreOrderDeliveryResource
+type StoreOrderDeliveryResource struct {
+	// Unique identifier.
+	ID         EntityID                  `json:"id"`
+	Kind       string                    `json:"kind"`
+	Outcome    StoreOrderDeliveryOutcome `json:"outcome"`
+	Operations []BusinessOperation       `json:"operations"`
+	ReceivedAt Timestamp                 `json:"receivedAt"`
+	// When a Member acknowledged this Conflict; only a conflicting delivery has it.
+	AcknowledgedAt OptTimestamp `json:"acknowledgedAt"`
+	// The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+	AcknowledgedBy OptEntityID `json:"acknowledgedBy"`
+}
+
+// GetID returns the value of ID.
+func (s *StoreOrderDeliveryResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *StoreOrderDeliveryResource) GetKind() string {
+	return s.Kind
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *StoreOrderDeliveryResource) GetOutcome() StoreOrderDeliveryOutcome {
+	return s.Outcome
+}
+
+// GetOperations returns the value of Operations.
+func (s *StoreOrderDeliveryResource) GetOperations() []BusinessOperation {
+	return s.Operations
+}
+
+// GetReceivedAt returns the value of ReceivedAt.
+func (s *StoreOrderDeliveryResource) GetReceivedAt() Timestamp {
+	return s.ReceivedAt
+}
+
+// GetAcknowledgedAt returns the value of AcknowledgedAt.
+func (s *StoreOrderDeliveryResource) GetAcknowledgedAt() OptTimestamp {
+	return s.AcknowledgedAt
+}
+
+// GetAcknowledgedBy returns the value of AcknowledgedBy.
+func (s *StoreOrderDeliveryResource) GetAcknowledgedBy() OptEntityID {
+	return s.AcknowledgedBy
+}
+
+// SetID sets the value of ID.
+func (s *StoreOrderDeliveryResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *StoreOrderDeliveryResource) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *StoreOrderDeliveryResource) SetOutcome(val StoreOrderDeliveryOutcome) {
+	s.Outcome = val
+}
+
+// SetOperations sets the value of Operations.
+func (s *StoreOrderDeliveryResource) SetOperations(val []BusinessOperation) {
+	s.Operations = val
+}
+
+// SetReceivedAt sets the value of ReceivedAt.
+func (s *StoreOrderDeliveryResource) SetReceivedAt(val Timestamp) {
+	s.ReceivedAt = val
+}
+
+// SetAcknowledgedAt sets the value of AcknowledgedAt.
+func (s *StoreOrderDeliveryResource) SetAcknowledgedAt(val OptTimestamp) {
+	s.AcknowledgedAt = val
+}
+
+// SetAcknowledgedBy sets the value of AcknowledgedBy.
+func (s *StoreOrderDeliveryResource) SetAcknowledgedBy(val OptEntityID) {
+	s.AcknowledgedBy = val
+}
+
+// StoreOrderDeliveryResourceHeaders wraps StoreOrderDeliveryResource with response headers.
+type StoreOrderDeliveryResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           StoreOrderDeliveryResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *StoreOrderDeliveryResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *StoreOrderDeliveryResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *StoreOrderDeliveryResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *StoreOrderDeliveryResourceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *StoreOrderDeliveryResourceHeaders) GetResponse() StoreOrderDeliveryResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *StoreOrderDeliveryResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *StoreOrderDeliveryResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *StoreOrderDeliveryResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *StoreOrderDeliveryResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *StoreOrderDeliveryResourceHeaders) SetResponse(val StoreOrderDeliveryResource) {
+	s.Response = val
+}
+
+func (*StoreOrderDeliveryResourceHeaders) storeOrderDeliveriesGetRes()   {}
+func (*StoreOrderDeliveryResourceHeaders) storeOrderDeliveriesRetryRes() {}
 
 // A Channel a destination can be suppressed on.
 // Ref: #/components/schemas/SuppressionChannel

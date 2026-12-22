@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -164,7 +165,7 @@ func TestASegmentOnTheConfirmedEventIncludesTheContactAfterTheCarry(t *testing.T
 	s := env.DB.Scoped(fixtures.CarrierID)
 	id := int64(fixtures.ContactCarrySegmentID)
 	members := func() []int64 {
-		page, err := testhelper.Module[*segments.Module](env).Contacts(t.Context(), s, segments.ContactsInput{SegmentID: new(int64(fixtures.SegmentCarrierConfirmedLatelyID)), Limit: 1000})
+		page, err := testhelper.Module[*segments.Module](env).ContactsList(t.Context(), s, segments.ContactsListInput{SegmentID: fixtures.SegmentCarrierConfirmedLatelyID, Page: pagination.Params{Page: 1, PageSize: 100}})
 		require.NoError(t, err)
 		return lo.Map(page.Items, func(c *ent.Contact, _ int) int64 { return c.ID })
 	}

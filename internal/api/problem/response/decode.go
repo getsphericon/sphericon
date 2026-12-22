@@ -128,17 +128,17 @@ var itemName = regexp.MustCompile(`^\[(\d+)\]$`)
 // validation refuses (a value outside an enum, a range or a pattern), in the order the validators
 // report them, by the JSON Pointer of the property (`/condition/entries/1/test/operator`). Unlike a
 // decoding error, ogen's validators name every key and every array item on the way, so the body is
-// not decoded again. It is empty when err is no validation of a request body.
+// not decoded again. A refused parameter (a `pageSize` over its maximum) is the one field named by
+// the parameter. It is empty when err is no validation of a request.
 func invalidProperties(err error) []FieldFailure {
+	if _, ok := errors.AsType[*ogenerrors.DecodeParamsError](err); ok {
+		return invalidParameter(err)
+	}
 	if _, ok := errors.AsType[*ogenerrors.DecodeRequestError](err); !ok {
 		return nil
 	}
-	// A body that does not decode (a missing required property among them) is undecodedProperty's,
-	// a parameter is no property of the body.
+	// A body that does not decode (a missing required property among them) is undecodedProperty's.
 	if _, ok := errors.AsType[*ogenerrors.DecodeBodyError](err); ok {
-		return nil
-	}
-	if _, ok := errors.AsType[*ogenerrors.DecodeParamsError](err); ok {
 		return nil
 	}
 	invalid, ok := errors.AsType[*validate.Error](err)
@@ -146,6 +146,22 @@ func invalidProperties(err error) []FieldFailure {
 		return nil
 	}
 	return collectInvalid(invalid, nil, nil)
+}
+
+// invalidParameter is the field of the query, path or header parameter a request's decoding or
+// validation refuses (a `pageSize` over its maximum, a `page` under its minimum), named by the
+// parameter's own name as the one step of its pointer (`/pageSize`): ogen's DecodeParamError
+// carries the name, and the parameter is no property of a body. It is nil when err names no parameter.
+func invalidParameter(err error) []FieldFailure {
+	param, ok := errors.AsType[*ogenerrors.DecodeParamError](err)
+	if !ok {
+		return nil
+	}
+	code := validation.CodeInvalidValue
+	if _, isRange := errors.AsType[*validate.Error](param.Err); !isRange {
+		code = validation.CodeInvalidType
+	}
+	return []FieldFailure{{Path: Path{step{key: param.Name}}, Code: code, Detail: param.Err.Error()}}
 }
 
 // collectInvalid adds to out the field of every property invalid refuses, under the path steps

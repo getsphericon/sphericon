@@ -272,13 +272,6 @@ type Handler interface {
 	//
 	// GET /connections
 	ConnectionsList(ctx context.Context, params ConnectionsListParams) (*ConnectionPage, error)
-	// ConnectionsListStoreOrderEvents implements Connections_listStoreOrderEvents operation.
-	//
-	// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of
-	// this Connection's deliveries (ADR 0342).
-	//
-	// GET /connections/{connectionId}/order-events
-	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
 	// ConnectionsListTopicSubscriptions implements Connections_listTopicSubscriptions operation.
 	//
 	// List the account's declared topics and their delivery status.
@@ -298,12 +291,6 @@ type Handler interface {
 	//
 	// POST /connections/{connectionId}/resume
 	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (*ConnectionResource, error)
-	// ConnectionsRetryStoreOrderEvent implements Connections_retryStoreOrderEvent operation.
-	//
-	// Requeue a store order delivery that exhausted its processing retries.
-	//
-	// POST /order-events/{orderEventId}/retry
-	ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error
 	// ConnectionsRunCustomerImport implements Connections_runCustomerImport operation.
 	//
 	// Import one page of customers using the saved configuration.
@@ -472,9 +459,11 @@ type Handler interface {
 	EmailBroadcastsArchive(ctx context.Context, params EmailBroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsCancel implements EmailBroadcasts_cancel operation.
 	//
-	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+	// message gets one afterwards. A message already handed to the provider goes out, since a provider
+	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+	// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /email-broadcasts/{broadcastId}/cancel
 	EmailBroadcastsCancel(ctx context.Context, params EmailBroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
@@ -573,9 +562,9 @@ type Handler interface {
 	EmailBroadcastsUnarchive(ctx context.Context, params EmailBroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsUnschedule implements EmailBroadcasts_unschedule operation.
 	//
-	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-	// mcp:send over MCP.
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /email-broadcasts/{broadcastId}/unschedule
 	EmailBroadcastsUnschedule(ctx context.Context, params EmailBroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
@@ -722,9 +711,8 @@ type Handler interface {
 	// Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps
 	// accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook
 	// URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A
-	// rotation during an overlap is refused with 409, whose body names when that rotation started and
-	// until when its previous key works; a deleted integration answers 404. Needs a person: hidden from
-	// MCP.
+	// rotation during an overlap is refused with 409; a deleted integration answers 404. Needs a person:
+	// hidden from MCP.
 	//
 	// POST /integrations/{integrationId}/key-rotations
 	IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams) (*IntegrationKeyRotation, error)
@@ -889,9 +877,11 @@ type Handler interface {
 	SMSBroadcastsArchive(ctx context.Context, params SMSBroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsCancel implements SmsBroadcasts_cancel operation.
 	//
-	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+	// message gets one afterwards. A message already handed to the provider goes out, since a provider
+	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+	// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /sms-broadcasts/{broadcastId}/cancel
 	SMSBroadcastsCancel(ctx context.Context, params SMSBroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
@@ -987,9 +977,9 @@ type Handler interface {
 	SMSBroadcastsUnarchive(ctx context.Context, params SMSBroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsUnschedule implements SmsBroadcasts_unschedule operation.
 	//
-	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-	// mcp:send over MCP.
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /sms-broadcasts/{broadcastId}/unschedule
 	SMSBroadcastsUnschedule(ctx context.Context, params SMSBroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
@@ -1124,6 +1114,26 @@ type Handler interface {
 	//
 	// GET /automations/{automationId}/skipped-entries
 	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryPage, error)
+	// StoreOrderDeliveriesGet implements StoreOrderDeliveries_get operation.
+	//
+	// Read one Store order delivery with its operations in the order received.
+	//
+	// GET /store-order-deliveries/{storeOrderDeliveryId}
+	StoreOrderDeliveriesGet(ctx context.Context, params StoreOrderDeliveriesGetParams) (*StoreOrderDeliveryResource, error)
+	// StoreOrderDeliveriesList implements StoreOrderDeliveries_list operation.
+	//
+	// List a Connection's Store order deliveries, newest first, a page at a time, with the exact totals of
+	// this Connection's deliveries (ADR 0342).
+	//
+	// GET /connections/{connectionId}/store-order-deliveries
+	StoreOrderDeliveriesList(ctx context.Context, params StoreOrderDeliveriesListParams) (*StoreOrderDeliveryPage, error)
+	// StoreOrderDeliveriesRetry implements StoreOrderDeliveries_retry operation.
+	//
+	// Requeue a Store order delivery that exhausted its processing retries, and answer it as it stands. A
+	// delivery that is not failed is refused with 409.
+	//
+	// POST /store-order-deliveries/{storeOrderDeliveryId}/retry
+	StoreOrderDeliveriesRetry(ctx context.Context, params StoreOrderDeliveriesRetryParams) (*StoreOrderDeliveryResource, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an
@@ -1187,9 +1197,11 @@ type Handler interface {
 	TelegramBroadcastsArchive(ctx context.Context, params TelegramBroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsCancel implements TelegramBroadcasts_cancel operation.
 	//
-	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+	// message gets one afterwards. A message already handed to the provider goes out, since a provider
+	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+	// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /telegram-broadcasts/{broadcastId}/cancel
 	TelegramBroadcastsCancel(ctx context.Context, params TelegramBroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
@@ -1276,9 +1288,9 @@ type Handler interface {
 	TelegramBroadcastsUnarchive(ctx context.Context, params TelegramBroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsUnschedule implements TelegramBroadcasts_unschedule operation.
 	//
-	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-	// mcp:send over MCP.
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /telegram-broadcasts/{broadcastId}/unschedule
 	TelegramBroadcastsUnschedule(ctx context.Context, params TelegramBroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)

@@ -27,7 +27,10 @@ import {
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'
-import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import {
+  Route as segmentsDetailRoute,
+  TABS,
+} from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { segmentContactsListParams } from '../../utils/listParams.ts'
@@ -55,7 +58,8 @@ function SegmentDetail() {
 
   const { t } = useTranslation()
   const { workspaceId, segmentId } = segmentsDetailRoute.useParams()
-  const { search } = segmentsDetailRoute.useSearch()
+  const { search, tab } = segmentsDetailRoute.useSearch()
+  const navigate = useNavigate()
   const segmentQuery = useSuspenseQuery(
     getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId),
   )
@@ -140,7 +144,17 @@ function SegmentDetail() {
 
       {/* The Segment's three lists, one at a time: whom it matches first, then what uses it and its
           versions. */}
-      <Tabs defaultValue="contacts">
+      <Tabs
+        value={tab}
+        // A new tab leaves the other tabs' search and pages out of the URL.
+        onChange={(next) => {
+          const picked = TABS.find((candidate) => candidate === next)
+          if (picked) {
+            void navigate({ to: '.', search: { tab: picked }, replace: true })
+          }
+        }}
+        keepMounted={false}
+      >
         <Tabs.List>
           <Tabs.Tab value="contacts">{t(($) => $.segments.matchingContacts)}</Tabs.Tab>
           <Tabs.Tab value="uses">{t(($) => $.segments.uses.title)}</Tabs.Tab>

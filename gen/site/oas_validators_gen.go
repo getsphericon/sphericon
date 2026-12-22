@@ -34972,6 +34972,17 @@ func (s *SiteIntegrationKeyRotationResponse) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if err := s.Integration.Validate(); err != nil {
 			return err
 		}

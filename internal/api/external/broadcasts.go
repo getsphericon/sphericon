@@ -191,17 +191,15 @@ func (h *Handlers) EmailBroadcastsUnarchive(ctx context.Context, params external
 	return h.unarchiveOn(ctx, channels.Email, params.BroadcastID)
 }
 
-// EmailBroadcastsSchedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) EmailBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.EmailBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.Email, params.BroadcastID, req, params.IfMatch)
 }
 
-// EmailBroadcastsUnschedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) EmailBroadcastsUnschedule(ctx context.Context, params externalapi.EmailBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.Email, params.BroadcastID)
 }
 
-// EmailBroadcastsCancel ends a sending Broadcast (ADR 0150). It only narrows reach, so it is authoring (broadcasts:write), not send-class.
+// EmailBroadcastsCancel ends a sending Broadcast (ADR 0150).
 func (h *Handlers) EmailBroadcastsCancel(ctx context.Context, params externalapi.EmailBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.Email, params.BroadcastID)
 }
@@ -214,17 +212,15 @@ func (h *Handlers) SMSBroadcastsUnarchive(ctx context.Context, params externalap
 	return h.unarchiveOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-// SMSBroadcastsSchedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) SMSBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.SMSBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.SMS, params.BroadcastID, req, params.IfMatch)
 }
 
-// SMSBroadcastsUnschedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) SMSBroadcastsUnschedule(ctx context.Context, params externalapi.SMSBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-// SMSBroadcastsCancel ends a sending Broadcast (ADR 0150). It only narrows reach, so it is authoring (broadcasts:write), not send-class.
+// SMSBroadcastsCancel ends a sending Broadcast (ADR 0150).
 func (h *Handlers) SMSBroadcastsCancel(ctx context.Context, params externalapi.SMSBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.SMS, params.BroadcastID)
 }
@@ -237,17 +233,15 @@ func (h *Handlers) TelegramBroadcastsUnarchive(ctx context.Context, params exter
 	return h.unarchiveOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
-// TelegramBroadcastsSchedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) TelegramBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.TelegramBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.Telegram, params.BroadcastID, req, params.IfMatch)
 }
 
-// TelegramBroadcastsUnschedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) TelegramBroadcastsUnschedule(ctx context.Context, params externalapi.TelegramBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
-// TelegramBroadcastsCancel ends a sending Broadcast (ADR 0150). It only narrows reach, so it is authoring (broadcasts:write), not send-class.
+// TelegramBroadcastsCancel ends a sending Broadcast (ADR 0150).
 func (h *Handlers) TelegramBroadcastsCancel(ctx context.Context, params externalapi.TelegramBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.Telegram, params.BroadcastID)
 }

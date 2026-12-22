@@ -140,7 +140,7 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 	assert.Equal(t, stepsBefore, stepsAfter, "a refused update leaves the steps as they were")
 }
 
-func TestListIsLastChangedFirstWithinTheWorkspace(t *testing.T) {
+func TestListIsAscendingByIDWithinTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	page, err := testhelper.Module[*automations.Module](env).List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
 	require.NoError(t, err)
@@ -149,8 +149,8 @@ func TestListIsLastChangedFirstWithinTheWorkspace(t *testing.T) {
 	for _, a := range page.Items {
 		assert.EqualValues(t, fixtures.AcmeID, a.Automation.WorkspaceID, "another tenant's automation leaked")
 	}
-	changed := lo.Map(page.Items, func(a automations.Listed, _ int) int64 { return a.Automation.UpdatedAt.UnixNano() })
-	assert.IsNonIncreasing(t, changed, "the last changed first")
+	ids := lo.Map(page.Items, func(a automations.Listed, _ int) int64 { return a.Automation.ID })
+	assert.IsIncreasing(t, ids, "ascending by id")
 }
 
 func TestUpdateChangesOnlyWhatIsGivenAndKeepsTheStatus(t *testing.T) {

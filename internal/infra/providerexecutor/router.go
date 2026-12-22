@@ -78,6 +78,7 @@ type Router struct {
 	history map[string]cachedEntry
 
 	refreshMu  sync.Mutex
+	blocked    map[string]Status // the last compatibility status logged per Provider, under refreshMu
 	current    atomic.Pointer[map[string]entry]
 	cacheDirty bool
 	admission  admission
@@ -92,7 +93,7 @@ func New(embedded providerexec.Executor, remote map[string]providerexec.Executor
 			return nil, fmt.Errorf("invalid executor route for Provider %q", id)
 		}
 	}
-	return &Router{sources: sources, policy: policy, history: readCache(policy.CachePath)}, nil
+	return &Router{sources: sources, policy: policy, history: readCache(policy.CachePath), blocked: make(map[string]Status)}, nil
 }
 
 // Shutdown closes the installed executor connections.
@@ -202,6 +203,7 @@ func (r *Router) activate(ctx context.Context, current map[string]entry, source 
 		blocked[id] = candidate
 		r.current.Store(&blocked)
 		candidate.status = check(ctx, r.sources[source], old.Manifest, manifest)
+		r.logCompatibility(ctx, manifest, candidate.status)
 		if candidate.status != "" {
 			if old.Manifest != nil {
 				candidate.manifest = old.Manifest
@@ -214,6 +216,26 @@ func (r *Router) activate(ctx context.Context, current map[string]entry, source 
 		r.cacheDirty = true
 	}
 	return candidate
+}
+
+// logCompatibility logs a Provider the compatibility check keeps off once per status, not on every
+// refresh. One that asks for what this version of the app does not have yet waits for an upgrade and
+// is no problem to report, so it is debug.
+func (r *Router) logCompatibility(ctx context.Context, manifest *integrationv1.ProviderManifest, status Status) {
+	id := manifest.GetProviderId()
+	if r.blocked[id] == status {
+		return
+	}
+	r.blocked[id] = status
+	if status == "" {
+		return
+	}
+	level := slog.LevelWarn
+	if status == UpgradeRequired {
+		level = slog.LevelDebug
+	}
+	slog.Log(ctx, level, "provider executor compatibility check blocked activation",
+		"provider", id, "settingsVersion", manifest.GetSettingsVersion(), "status", status)
 }
 
 // keepWorkingRoute retains a positively discovered installation after a refused

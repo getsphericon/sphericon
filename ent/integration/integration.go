@@ -40,12 +40,6 @@ const (
 	FieldInboundSettingsEncrypted = "inbound_settings_encrypted"
 	// FieldIngestKey holds the string denoting the ingest_key field in the database.
 	FieldIngestKey = "ingest_key"
-	// FieldPreviousIngestKey holds the string denoting the previous_ingest_key field in the database.
-	FieldPreviousIngestKey = "previous_ingest_key"
-	// FieldKeyRotatedAt holds the string denoting the key_rotated_at field in the database.
-	FieldKeyRotatedAt = "key_rotated_at"
-	// FieldPreviousIngestKeyExpiresAt holds the string denoting the previous_ingest_key_expires_at field in the database.
-	FieldPreviousIngestKeyExpiresAt = "previous_ingest_key_expires_at"
 	// FieldEnabled holds the string denoting the enabled field in the database.
 	FieldEnabled = "enabled"
 	// FieldIsDefault holds the string denoting the is_default field in the database.
@@ -66,6 +60,8 @@ const (
 	EdgeStartTokens = "start_tokens"
 	// EdgeEnvelopes holds the string denoting the envelopes edge name in mutations.
 	EdgeEnvelopes = "envelopes"
+	// EdgeKeyRotations holds the string denoting the key_rotations edge name in mutations.
+	EdgeKeyRotations = "key_rotations"
 	// Table holds the table name of the integration in the database.
 	Table = "integrations"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -124,6 +120,13 @@ const (
 	EnvelopesInverseTable = "sending_domain_envelopes"
 	// EnvelopesColumn is the table column denoting the envelopes relation/edge.
 	EnvelopesColumn = "integration_id"
+	// KeyRotationsTable is the table that holds the key_rotations relation/edge.
+	KeyRotationsTable = "integration_key_rotations"
+	// KeyRotationsInverseTable is the table name for the IntegrationKeyRotation entity.
+	// It exists in this package in order to avoid circular dependency with the "integrationkeyrotation" package.
+	KeyRotationsInverseTable = "integration_key_rotations"
+	// KeyRotationsColumn is the table column denoting the key_rotations relation/edge.
+	KeyRotationsColumn = "integration_id"
 )
 
 // Columns holds all SQL columns for integration fields.
@@ -141,9 +144,6 @@ var Columns = []string{
 	FieldInboundAdapter,
 	FieldInboundSettingsEncrypted,
 	FieldIngestKey,
-	FieldPreviousIngestKey,
-	FieldKeyRotatedAt,
-	FieldPreviousIngestKeyExpiresAt,
 	FieldEnabled,
 	FieldIsDefault,
 }
@@ -255,21 +255,6 @@ func ByIngestKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIngestKey, opts...).ToFunc()
 }
 
-// ByPreviousIngestKey orders the results by the previous_ingest_key field.
-func ByPreviousIngestKey(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPreviousIngestKey, opts...).ToFunc()
-}
-
-// ByKeyRotatedAt orders the results by the key_rotated_at field.
-func ByKeyRotatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldKeyRotatedAt, opts...).ToFunc()
-}
-
-// ByPreviousIngestKeyExpiresAt orders the results by the previous_ingest_key_expires_at field.
-func ByPreviousIngestKeyExpiresAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPreviousIngestKeyExpiresAt, opts...).ToFunc()
-}
-
 // ByEnabled orders the results by the enabled field.
 func ByEnabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEnabled, opts...).ToFunc()
@@ -370,6 +355,20 @@ func ByEnvelopes(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newEnvelopesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByKeyRotationsCount orders the results by key_rotations count.
+func ByKeyRotationsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newKeyRotationsStep(), opts...)
+	}
+}
+
+// ByKeyRotations orders the results by key_rotations terms.
+func ByKeyRotations(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newKeyRotationsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -426,6 +425,13 @@ func newEnvelopesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, EnvelopesTable, EnvelopesColumn),
 	)
 }
+func newKeyRotationsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(KeyRotationsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, KeyRotationsTable, KeyRotationsColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -459,4 +465,8 @@ const (
 	ReadsOf_HasEnvelopesWith        = "SendingDomainEnvelope"
 	ReadsOf_ByEnvelopesCount        = "SendingDomainEnvelope"
 	ReadsOf_ByEnvelopes             = "SendingDomainEnvelope"
+	ReadsOf_HasKeyRotations         = "IntegrationKeyRotation"
+	ReadsOf_HasKeyRotationsWith     = "IntegrationKeyRotation"
+	ReadsOf_ByKeyRotationsCount     = "IntegrationKeyRotation"
+	ReadsOf_ByKeyRotations          = "IntegrationKeyRotation"
 )

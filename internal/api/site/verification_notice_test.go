@@ -44,7 +44,6 @@ func verificationNoticeJob(t *testing.T, env *testhelper.TestEnv, address string
 }
 
 func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t *testing.T) {
-	logs := testhelper.CaptureLogs(t)
 	metricstest.StartMetrics(t)
 	env := testhelper.Setup(t)
 	address := "verification-sender-failure@example.com"
@@ -59,10 +58,6 @@ func TestVerificationNoticeAlertsOperatorWhenSenderConfigurationBlocksDelivery(t
 	var metadata map[string]any
 	require.NoError(t, json.Unmarshal(job.Metadata, &metadata))
 	assert.NotContains(t, metadata, "verification_notice_failure")
-	output := logs.String()
-	assert.Contains(t, output, "level=ERROR msg=\"notice refused by the system sender's provider, cancelled\"")
-	assert.Contains(t, output, fmt.Sprintf("job_id=%d", job.ID))
-	assert.Contains(t, output, "the relay rejected its credentials")
 	scrape := metricstest.ScrapeMetrics(t)
 	failures := scrape.Value(t, "verification_notice_sender_configuration_failures_total", nil)
 	assert.InDelta(t, 1, failures, 0)
@@ -85,7 +80,6 @@ func TestVerificationNoticeIsNotQueuedWithoutASystemSenderButAlertsTheOperator(t
 }
 
 func TestVerificationNoticeStopsForPermanentRecipientRefusal(t *testing.T) {
-	logs := testhelper.CaptureLogs(t)
 	env := testhelper.Setup(t)
 	address := "verification-recipient-refused@example.com"
 	env.SystemMail.SetErr(fmt.Errorf("%w: mailbox unavailable", messaging.ErrMessageRefused))
@@ -95,9 +89,6 @@ func TestVerificationNoticeStopsForPermanentRecipientRefusal(t *testing.T) {
 
 	job := verificationNoticeJob(t, env, address)
 	assert.Equal(t, rivertype.JobStateCancelled, job.State)
-	output := logs.String()
-	assert.Contains(t, output, fmt.Sprintf("job_id=%d", job.ID))
-	assert.Contains(t, output, "mailbox unavailable")
 }
 
 func TestVerificationNoticeIsNotRetriedOnceThePersonMayAskAgain(t *testing.T) {

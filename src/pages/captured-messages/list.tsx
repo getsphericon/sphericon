@@ -54,22 +54,22 @@ export function CapturedMessagesListPage() {
       collection={t(($) => $.capturedMessages.title)}
       pageHeader={{
         search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchRecipientSubject)} />,
-        // Deleting every message acts on the table, so it is a button in its toolbar. It asks first.
-        tableActions: (
-          <TableToolbarAction
-            label={t(($) => $.capturedMessages.deleteAll)}
-            loading={deleteAll.isPending}
-            onClick={() => {
-              confirm({
-                title: t(($) => $.capturedMessages.deleteAllTitle),
-                description: t(($) => $.capturedMessages.deleteAllDescription),
-                confirmLabel: t(($) => $.capturedMessages.deleteAll),
-                onConfirm: () => deleteAll.mutate({ workspaceId }),
-              })
-            }}
-          />
-        ),
       }}
+      // Deleting every message acts on the table, so it is a button in its toolbar. It asks first.
+      tableActions={
+        <TableToolbarAction
+          label={t(($) => $.capturedMessages.deleteAll)}
+          loading={deleteAll.isPending}
+          onClick={() => {
+            confirm({
+              title: t(($) => $.capturedMessages.deleteAllTitle),
+              description: t(($) => $.capturedMessages.deleteAllDescription),
+              confirmLabel: t(($) => $.capturedMessages.deleteAll),
+              onConfirm: () => deleteAll.mutate({ workspaceId }),
+            })
+          }}
+        />
+      }
       empty={{ title: t(($) => $.capturedMessages.noRecords) }}
       rowClick={{ link: capturedMessage }}
       columns={[

@@ -4,9 +4,9 @@ import { InstanceAuditAction as zInstanceAuditAction } from '../../../generated/
 import { StaffPermission } from '../../../generated/staff-orval/models.ts'
 import { i18n } from '../../../i18n.ts'
 import { PAGED_DEFAULTS, pagedSearch } from '../../../searchSchemas.ts'
+import { staffAuditParams } from '../../../utils/listParams.ts'
 import { pageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
-import { staffAuditParams } from '../../../utils/staffAuditParams.ts'
 
 export const Route = createFileRoute('/console/_authed/instance')({
   // The page of the Instance audit log and the action it is narrowed to, so each is linkable.

@@ -623,6 +623,7 @@
   "errors.audit_unlicensed": "the audit log needs an Enterprise license",
   "errors.audit_retention_unlicensed": "audit retention needs an Enterprise license",
   "errors.not_found": "not found",
+  "errors.store_order_delivery_not_failed": "only a failed delivery can be retried",
   "errors.oauth_client_unknown": "unknown client",
   "errors.oauth_request_invalid": "invalid authorization request",
   "errors.enrollment_not_found": "enrollment not found",

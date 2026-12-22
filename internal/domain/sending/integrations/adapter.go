@@ -41,17 +41,18 @@ type Ingest struct {
 	now         func() time.Time
 }
 
-// IngestConfig is what callback handling is set up with beside its modules.
+// IngestConfig is what callback handling is set up with beside its modules and the clock.
 type IngestConfig struct {
+	// Confirm answers a Provider's subscription confirmation.
+	Confirm Confirmer
 	// AppURL is the public origin used for hook URLs.
 	AppURL origin.Origin
-	// Now is the Instance clock the overlap of a replaced hook key is counted by.
-	Now func() time.Time
 }
 
-// NewIngest builds callback handling and its Provider responses.
-func NewIngest(cipher *secrets.Cipher, h *handler.Handler, confirm Confirmer, accounts *connections.Module, catalog *messaging.Catalog, cfg IngestConfig) *Ingest {
-	return &Ingest{cipher: cipher, handler: h, confirm: confirm, connections: accounts, catalog: catalog, appURL: cfg.AppURL, now: cfg.Now}
+// NewIngest builds callback handling and its Provider responses. The clock counts the overlap of a
+// replaced hook key.
+func NewIngest(cipher *secrets.Cipher, h *handler.Handler, accounts *connections.Module, catalog *messaging.Catalog, now func() time.Time, cfg IngestConfig) *Ingest {
+	return &Ingest{cipher: cipher, handler: h, confirm: cfg.Confirm, connections: accounts, catalog: catalog, appURL: cfg.AppURL, now: now}
 }
 
 // InboundView is an Integration's Inbound adapter as its readers see it: the settings without a

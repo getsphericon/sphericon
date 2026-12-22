@@ -1,7 +1,6 @@
 package instancestates_test
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"log/slog"
@@ -22,53 +21,21 @@ type fixedSource struct {
 
 func (s fixedSource) LatestRelease(context.Context) (string, error) { return s.version, s.err }
 
-func logged(t *testing.T, running string, src instancestates.ReleaseSource) (*instancestates.Releases, *bytes.Buffer) {
+func releases(t *testing.T, running string, src instancestates.ReleaseSource) *instancestates.Releases {
 	t.Helper()
 	env := testhelper.Setup(t)
-	buf := &bytes.Buffer{}
-	log := slog.New(slog.NewTextHandler(buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
-	mod := instancestates.NewReleases(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: running}, time.Now,
-		src, log)
-	return mod, buf
+	return instancestates.NewReleases(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: running}, time.Now,
+		src, slog.New(slog.DiscardHandler))
 }
 
-func TestFindingANewerReleaseIsLoggedOnceNamingTheReleaseAndUpgradeCheck(t *testing.T) {
-	mod, buf := logged(t, "0.1.0", fixedSource{version: "0.2.0"})
+func TestAnUnreachableSourceDoesNotFailTheCheck(t *testing.T) {
+	mod := releases(t, "0.1.0", fixedSource{err: errors.New("connection refused")})
 
 	require.NoError(t, mod.CheckRelease(t.Context()))
-	require.NoError(t, mod.CheckRelease(t.Context()))
-
-	out := buf.String()
-	assert.Equal(t, 1, bytes.Count(buf.Bytes(), []byte("a newer release is available")), out)
-	assert.Contains(t, out, "latest=0.2.0")
-	assert.Contains(t, out, "sphericon upgrade --check")
-}
-
-func TestStartLogsTheCachedNewerReleaseAndStaysQuietWithoutOne(t *testing.T) {
-	mod, buf := logged(t, "0.1.0", fixedSource{version: "0.2.0"})
-	require.NoError(t, mod.AnnounceRelease(t.Context()))
-	assert.NotContains(t, buf.String(), "a newer release is available")
-
-	require.NoError(t, mod.CheckRelease(t.Context()))
-	buf.Reset()
-	require.NoError(t, mod.AnnounceRelease(t.Context()))
-
-	assert.Contains(t, buf.String(), "latest=0.2.0")
-	assert.Contains(t, buf.String(), "sphericon upgrade --check")
-}
-
-func TestAnUnreachableSourceIsOnlyALogLineAtDebug(t *testing.T) {
-	mod, buf := logged(t, "0.1.0", fixedSource{err: errors.New("connection refused")})
-
-	require.NoError(t, mod.CheckRelease(t.Context()))
-
-	assert.Contains(t, buf.String(), "level=DEBUG")
-	assert.NotContains(t, buf.String(), "level=ERROR")
-	assert.NotContains(t, buf.String(), "level=WARN")
 }
 
 func TestLatestReleaseReadsTheCachedResultWithoutAskingTheSource(t *testing.T) {
-	mod, _ := logged(t, "0.1.0", fixedSource{version: "0.2.0"})
+	mod := releases(t, "0.1.0", fixedSource{version: "0.2.0"})
 	empty, err := mod.LatestRelease(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, empty)

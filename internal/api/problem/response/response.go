@@ -100,19 +100,13 @@ type Failure struct {
 	RetryAfter    *int32
 	NextRequestAt *time.Time
 	Via           string
-	// KeyRotation is the rotation whose overlap refused a new one, sent with its 409.
-	KeyRotation *KeyRotation
-	Debug       *Diagnostics
+	Debug         *Diagnostics
 }
 
-// KeyRotation is a Key rotation that is still in its overlap.
-type KeyRotation struct {
-	StartedAt            time.Time
-	PreviousKeyExpiresAt time.Time
-}
-
-// Of is the status and the body err is answered with, and it logs the answer: a refusal at warn
-// level with its detail, a server fault at error level, whose detail the client never sees.
+// Of is the status and the body err is answered with, and it logs the answer: a server fault at
+// error level, whose detail the client never sees, and a refusal, which is no fault of the
+// application, at debug level with its detail. Work that stopped because the client hung up is no
+// fault either, and nobody reads its answer: debug too.
 func Of(ctx context.Context, err error) Failure {
 	ex, _ := ctx.Value(exchangeKey{}).(*exchange)
 	body := decide(ctx, ex, err)
@@ -122,10 +116,14 @@ func Of(ctx context.Context, err error) Failure {
 	if ex != nil {
 		method, path = ex.r.Method, logging.RedactedPath(ex.r.URL.Path)
 	}
-	if status >= http.StatusInternalServerError {
+	hungUp := errors.Is(ctx.Err(), context.Canceled) && errors.Is(err, context.Canceled)
+	switch {
+	case hungUp:
+		slog.DebugContext(ctx, "request canceled by the client", "method", method, "path", path, "error", err)
+	case status >= http.StatusInternalServerError:
 		slog.ErrorContext(ctx, "request failed", "method", method, "path", path, "error", err)
-	} else {
-		slog.WarnContext(ctx, "request refused", "method", method, "path", path, "status", status, "detail", err.Error())
+	default:
+		slog.DebugContext(ctx, "request refused", "method", method, "path", path, "status", status, "detail", err.Error())
 	}
 	return body
 }

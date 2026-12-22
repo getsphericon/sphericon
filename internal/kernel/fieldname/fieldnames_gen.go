@@ -410,6 +410,7 @@ const (
 	Step                                          = "step"
 	Steps                                         = "steps"
 	Store                                         = "store"
+	StoreOrderDeliveryID                          = "storeOrderDeliveryId"
 	StreamID                                      = "streamId"
 	Style                                         = "style"
 	Subject                                       = "subject"

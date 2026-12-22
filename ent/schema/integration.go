@@ -72,26 +72,6 @@ func (Integration) Fields() []ent.Field {
 			Annotations(Sensitive{}, UniqueOverAll{
 				Reason: "a hook's address names one Integration for ever: a key a discarded Integration held is never served again",
 			}),
-		// The hook key a Key rotation replaced: its hook URL keeps reading callbacks until
-		// previous_ingest_key_expires_at (ADR 0344). Like ingest_key it is an address, and a key
-		// a discarded Integration held is never served again.
-		field.String("previous_ingest_key").
-			Optional().
-			Nillable().
-			Unique().
-			Annotations(Sensitive{}, UniqueOverAll{
-				Reason: "a hook's address names one Integration for ever: a key a discarded Integration held is never served again",
-			}),
-		// When the latest Key rotation started; null until the first one.
-		field.Time("key_rotated_at").
-			Optional().
-			Nillable().
-			Annotations(Attribute(reasonHistory)),
-		// When the previous hook URL stops reading callbacks; a read compares it with the clock.
-		field.Time("previous_ingest_key_expires_at").
-			Optional().
-			Nillable().
-			Annotations(Attribute(reasonExpiry)),
 		field.Bool("enabled").
 			Annotations(Attribute(reasonSetting)),
 		field.Bool("is_default").
@@ -119,6 +99,9 @@ func (Integration) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// The envelopes a Sending domain's check read through it (ADR 0184) die with it.
 		edge.To("envelopes", SendingDomainEnvelope.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+		// The hook keys its Key rotations replaced die with it.
+		edge.To("key_rotations", IntegrationKeyRotation.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

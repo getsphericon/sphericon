@@ -2,7 +2,6 @@ package connections
 
 import (
 	"context"
-	"log/slog"
 	"maps"
 	"math"
 	"slices"
@@ -43,12 +42,7 @@ func NewCompatibility(client *ent.Unscoped, cipher *secrets.Cipher, save SaveSen
 func (c *Compatibility) activate(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) providerexecutor.Status {
 	ctx, cancel := context.WithTimeout(ctx, migrationTimeout)
 	defer cancel()
-	status := c.check(ctx, executor, previous, candidate)
-	if status != "" {
-		slog.WarnContext(ctx, "provider executor compatibility check blocked activation",
-			"provider", candidate.GetProviderId(), "settingsVersion", candidate.GetSettingsVersion(), "status", status)
-	}
-	return status
+	return c.check(ctx, executor, previous, candidate)
 }
 
 func (c *Compatibility) check(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) providerexecutor.Status {

@@ -6,13 +6,22 @@
   processing_state: applied
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
-- id: 985002
+# Acme's store holds one settled delivery and one failed one, read and retried over /api by store_order_deliveries_test.go.
+- id: 985002 # fixture: StoreOrderEventAcmeApplied
   workspace_id: 1
   connection_id: 985002
   delivery_key: fixture-delivery-acme
   processing_state: applied
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+- id: 985004 # fixture: StoreOrderEventAcmeFailed
+  workspace_id: 1
+  connection_id: 985002
+  delivery_key: fixture-delivery-acme-failed
+  operations: '[{"Kind":"order","Outcome":"failed"}]'
+  processing_state: failed
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 - id: 985003
   workspace_id: 2
   connection_id: 985003

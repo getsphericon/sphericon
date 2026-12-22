@@ -1,19 +1,39 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { z } from 'zod'
 
 import {
   getSiteSegmentContactsListQueryOptions,
   getSiteSegmentsGetQueryOptions,
+  getSiteSegmentVersionsListQueryOptions,
 } from '../../../../../generated/site-orval/site-segments/site-segments.ts'
 import { i18n } from '../../../../../i18n.ts'
-import { listTextSearch, PAGED_DEFAULTS, pagedSearch } from '../../../../../searchSchemas.ts'
-import { segmentContactsListParams } from '../../../../../utils/listParams.ts'
+import {
+  listTextSearch,
+  PAGED_DEFAULTS,
+  pageParam,
+  pagedSearch,
+} from '../../../../../searchSchemas.ts'
+import {
+  segmentContactsListParams,
+  segmentVersionsListParams,
+} from '../../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
+// The tab the page shows, in the route's search so that a reload or a shared link opens the same tab.
+export const TABS = ['contacts', 'uses', 'versions'] as const
+const tabParam = z.enum(TABS).default('contacts').catch('contacts')
+
 export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segmentId/')({
-  // The contacts' text search and page, which the versions tab pages by too.
-  validateSearch: listTextSearch.extend(pagedSearch.shape),
-  search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
+  // The tab, the Contacts' text search and page, and the versions' page, a key of its own so that
+  // each tab keeps its page.
+  validateSearch: listTextSearch.extend(pagedSearch.shape).extend({
+    tab: tabParam,
+    versionsPage: pageParam,
+  }),
+  search: {
+    middlewares: [stripSearchParams({ ...PAGED_DEFAULTS, versionsPage: 1, tab: 'contacts' })],
+  },
   // Fetched while the link is hovered; a failure is left to the page, which shows it inline.
   loaderDeps: ({ search }) => search,
   loader: async ({ context, params, deps }) => {
@@ -22,14 +42,24 @@ export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segment
         context.queryClient,
         getSiteSegmentsGetQueryOptions(params.workspaceId, params.segmentId),
       ),
-      preload(
-        context.queryClient,
-        getSiteSegmentContactsListQueryOptions(
-          params.workspaceId,
-          params.segmentId,
-          segmentContactsListParams(deps),
+      deps.tab === 'contacts' &&
+        preload(
+          context.queryClient,
+          getSiteSegmentContactsListQueryOptions(
+            params.workspaceId,
+            params.segmentId,
+            segmentContactsListParams(deps),
+          ),
         ),
-      ),
+      deps.tab === 'versions' &&
+        preload(
+          context.queryClient,
+          getSiteSegmentVersionsListQueryOptions(
+            params.workspaceId,
+            params.segmentId,
+            segmentVersionsListParams(deps.versionsPage),
+          ),
+        ),
     ])
   },
   head: (context) =>

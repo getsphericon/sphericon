@@ -123,7 +123,6 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             'detail' => fn(ParseNode $n) => $o->setDetail($n->getStringValue()),
             'errors' => fn(ParseNode $n) => $o->setErrors($n->getCollectionOfObjectValues([FieldProblem::class, 'createFromDiscriminatorValue'])),
             'instance' => fn(ParseNode $n) => $o->setInstance($n->getStringValue()),
-            'keyRotation' => fn(ParseNode $n) => $o->setKeyRotation($n->getObjectValue([KeyRotationRefusal::class, 'createFromDiscriminatorValue'])),
             'nextRequestAt' => fn(ParseNode $n) => $o->setNextRequestAt($n->getDateTimeValue()),
             'retryAfter' => fn(ParseNode $n) => $o->setRetryAfter($n->getIntegerValue()),
             'servedVersions' => fn(ParseNode $n) => $o->setServedVersions($n->getCollectionOfEnumValues(ApiVersion::class)),
@@ -146,18 +145,6 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'instance'");
-    }
-
-    /**
-     * Gets the keyRotation property value. The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted
-     * @return KeyRotationRefusal|null
-    */
-    public function getKeyRotation(): ?KeyRotationRefusal {
-        $val = $this->getBackingStore()->get('keyRotation');
-        if (is_null($val) || $val instanceof KeyRotationRefusal) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'keyRotation'");
     }
 
     /**
@@ -292,7 +279,6 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
         $writer->writeStringValue('detail', $this->getDetail());
         $writer->writeCollectionOfObjectValues('errors', $this->getErrors());
         $writer->writeStringValue('instance', $this->getInstance());
-        $writer->writeObjectValue('keyRotation', $this->getKeyRotation());
         $writer->writeDateTimeValue('nextRequestAt', $this->getNextRequestAt());
         $writer->writeIntegerValue('retryAfter', $this->getRetryAfter());
         $writer->writeCollectionOfEnumValues('servedVersions', $this->getServedVersions());
@@ -359,14 +345,6 @@ class ProblemDetails extends ApiException implements AdditionalDataHolder, Backe
     */
     public function setInstance(?string $value): void {
         $this->getBackingStore()->set('instance', $value);
-    }
-
-    /**
-     * Sets the keyRotation property value. The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted
-     * @param KeyRotationRefusal|null $value Value to set for the keyRotation property.
-    */
-    public function setKeyRotation(?KeyRotationRefusal $value): void {
-        $this->getBackingStore()->set('keyRotation', $value);
     }
 
     /**

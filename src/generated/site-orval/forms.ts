@@ -9846,6 +9846,7 @@ export type SiteIntegrationResource = zod.input<typeof SiteIntegrationResource>;
 export type SiteIntegrationResourceOutput = zod.output<typeof SiteIntegrationResource>;
 
 export const SiteIntegrationKeyRotationResponse = zod.object({
+  "id": EntityId.describe('The id of the rotation, as `keyRotationId`'),
   "startedAt": Timestamp.describe('When the rotation started'),
   "previousKeyExpiresAt": Timestamp.describe('Until when the previous hook URL keeps accepting callbacks'),
   "integration": SiteIntegrationResource.describe('The integration under its new key')
@@ -13921,8 +13922,8 @@ export const SiteAutomationsListQueryParams = zod.object({
   "search": zod.string().exactOptional().describe('Keeps the automations whose name contains this text, ignoring case'),
   "state": zod.array(SiteAutomationState).exactOptional().describe('Keeps the automations in one of these states; every state when absent'),
   "sendsEmail": zod.boolean().exactOptional().describe('true keeps the automations whose live version has an email step, in any of its paths'),
-  "sort": SiteAutomationsSort.exactOptional().describe('What the list is ordered by; the default is updatedAt, the last change'),
-  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is desc, the newest first, or asc when sorted by name')
+  "sort": SiteAutomationsSort.exactOptional().describe('What the list is ordered by; the default is the id, ascending (ADR 0342)'),
+  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is asc by id or by name, desc, the newest first, by a time')
 })
 
 export const SiteAutomationsListResponse = zod.object({
@@ -16429,7 +16430,7 @@ export const SiteConnectionsDiscardStoreOrderEventResponse = zod.void()
 
 
 /**
- * Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.
+ * Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.
  */
 export const SiteConnectionsRetryStoreOrderEventParams = zod.object({
   "workspaceId": EntityId,
@@ -16605,8 +16606,8 @@ export const SiteRulesListQueryParams = zod.object({
   "pageSize": zod.int().min(siteRulesListQueryPageSizeMin).max(siteRulesListQueryPageSizeMax).default(siteRulesListQueryPageSizeDefault).describe('Page size'),
   "search": zod.string().exactOptional().describe('Keeps the Rules whose name contains this text, ignoring case'),
   "state": zod.array(SiteRuleState).exactOptional().describe('Keeps the Rules in one of these states; every state when absent'),
-  "sort": SiteRulesSort.exactOptional().describe('What the list is ordered by; the default is updatedAt, the last change'),
-  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is desc, the newest first, or asc when sorted by name')
+  "sort": SiteRulesSort.exactOptional().describe('What the list is ordered by; the default is the id, ascending (ADR 0342)'),
+  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is asc by id or by name, desc, the newest first, by a time')
 })
 
 export const SiteRulesListResponse = zod.object({

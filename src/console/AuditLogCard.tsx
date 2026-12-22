@@ -10,7 +10,7 @@ import { AuditAction } from '../generated/staffee-orval/models.ts'
 import { getStaffWorkspaceAuditListQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { withPage } from '../searchSchemas.ts'
-import { staffAuditParams } from '../utils/staffAuditParams.ts'
+import { staffAuditParams } from '../utils/listParams.ts'
 import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
 

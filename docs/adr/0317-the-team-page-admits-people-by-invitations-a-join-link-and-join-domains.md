@@ -5,6 +5,9 @@ build: [3312]
 
 # The Team page admits people by Invitations, a Join link and Join domains
 
+> **Amended by [[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]:**
+> the Team page's tabs are paths, and Invite opens `team/invitations/new`.
+
 > **Amended by
 > [[0325-a-join-link-ends-with-its-creators-access-and-a-join-domains-notices-move-only-when-it-is-turned-on]]:**
 > a Join link ends when its creator is Deactivated or removed, and a Join domain's notices move

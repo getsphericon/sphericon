@@ -130,6 +130,9 @@ model SiteIntegrationKeyRotation {
 
 /** A started Key rotation, with the integration as it stands under the new key. */
 model SiteIntegrationKeyRotationResponse {
+  /** The id of the rotation, as `keyRotationId` */
+  id: EntityId;
+
   /** When the rotation started */
   startedAt: Timestamp;
 

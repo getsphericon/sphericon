@@ -4614,58 +4614,58 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return externalapiStepSkipReason
 }
-func (c *ConverterImpl) StoreOrderEventHistory(source pagination.Page[*ent.StoreOrderEvent]) *external.StoreOrderEventHistory {
-	var externalapiStoreOrderEventHistory external.StoreOrderEventHistory
-	externalapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
-	externalapiStoreOrderEventHistory.TotalItems = count(source.TotalItems)
-	externalapiStoreOrderEventHistory.TotalPages = count(source.TotalPages)
-	return &externalapiStoreOrderEventHistory
+func (c *ConverterImpl) StoreOrderDeliveriesToResources(source []*ent.StoreOrderEvent) []external.StoreOrderDeliveryResource {
+	var externalapiStoreOrderDeliveryResourceList []external.StoreOrderDeliveryResource
+	externalapiStoreOrderDeliveryResourceList = make([]external.StoreOrderDeliveryResource, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiStoreOrderDeliveryResourceList[i] = c.StoreOrderDeliveryToResource(source[i])
+	}
+	return externalapiStoreOrderDeliveryResourceList
 }
-func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) external.StoreOrderEventOutcome {
-	var externalapiStoreOrderEventOutcome external.StoreOrderEventOutcome
+func (c *ConverterImpl) StoreOrderDeliveryOutcomeToResource(source storeorderprocessing.State) external.StoreOrderDeliveryOutcome {
+	var externalapiStoreOrderDeliveryOutcome external.StoreOrderDeliveryOutcome
 	switch source {
 	case storeorderprocessing.Applied:
-		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeApplied
+		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeApplied
 	case storeorderprocessing.Conflict:
-		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeConflict
+		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeConflict
 	case storeorderprocessing.Discarded:
-		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeDiscarded
+		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeDiscarded
 	case storeorderprocessing.Failed:
-		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeFailed
+		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeFailed
 	case storeorderprocessing.Ignored:
-		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeIgnored
+		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeIgnored
 	case storeorderprocessing.Invalid:
-		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeInvalid
+		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeInvalid
 	case storeorderprocessing.Pending:
-		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomePending
+		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomePending
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiStoreOrderEventOutcome
+	return externalapiStoreOrderDeliveryOutcome
 }
-func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) external.StoreOrderEvent {
-	var externalapiStoreOrderEvent external.StoreOrderEvent
+func (c *ConverterImpl) StoreOrderDeliveryPage(source pagination.Page[*ent.StoreOrderEvent]) *external.StoreOrderDeliveryPage {
+	var externalapiStoreOrderDeliveryPage external.StoreOrderDeliveryPage
+	externalapiStoreOrderDeliveryPage.Items = c.StoreOrderDeliveriesToResources(source.Items)
+	externalapiStoreOrderDeliveryPage.TotalItems = count(source.TotalItems)
+	externalapiStoreOrderDeliveryPage.TotalPages = count(source.TotalPages)
+	return &externalapiStoreOrderDeliveryPage
+}
+func (c *ConverterImpl) StoreOrderDeliveryToResource(source *ent.StoreOrderEvent) external.StoreOrderDeliveryResource {
+	var externalapiStoreOrderDeliveryResource external.StoreOrderDeliveryResource
 	if source != nil {
-		externalapiStoreOrderEvent.ID = EntityID((*source).ID)
-		externalapiStoreOrderEvent.Kind = storeOrderEventKind(source)
-		externalapiStoreOrderEvent.Outcome = c.StoreOrderEventOutcomeToResource((*source).ProcessingState)
-		externalapiStoreOrderEvent.Operations = make([]external.BusinessOperation, len((*source).Operations))
+		externalapiStoreOrderDeliveryResource.ID = EntityID((*source).ID)
+		externalapiStoreOrderDeliveryResource.Kind = storeOrderEventKind(source)
+		externalapiStoreOrderDeliveryResource.Outcome = c.StoreOrderDeliveryOutcomeToResource((*source).ProcessingState)
+		externalapiStoreOrderDeliveryResource.Operations = make([]external.BusinessOperation, len((*source).Operations))
 		for i := 0; i < len((*source).Operations); i++ {
-			externalapiStoreOrderEvent.Operations[i] = c.BusinessOperationToResource((*source).Operations[i])
+			externalapiStoreOrderDeliveryResource.Operations[i] = c.BusinessOperationToResource((*source).Operations[i])
 		}
-		externalapiStoreOrderEvent.ReceivedAt = timestamp((*source).CreatedAt)
-		externalapiStoreOrderEvent.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
-		externalapiStoreOrderEvent.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
+		externalapiStoreOrderDeliveryResource.ReceivedAt = timestamp((*source).CreatedAt)
+		externalapiStoreOrderDeliveryResource.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
+		externalapiStoreOrderDeliveryResource.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
 	}
-	return externalapiStoreOrderEvent
-}
-func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []external.StoreOrderEvent {
-	var externalapiStoreOrderEventList []external.StoreOrderEvent
-	externalapiStoreOrderEventList = make([]external.StoreOrderEvent, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiStoreOrderEventList[i] = c.StoreOrderEventToResource(source[i])
-	}
-	return externalapiStoreOrderEventList
+	return externalapiStoreOrderDeliveryResource
 }
 func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) external.SuppressionChannel {
 	var externalapiSuppressionChannel external.SuppressionChannel

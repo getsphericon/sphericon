@@ -58,7 +58,7 @@ export function DeliveryNoticesSetup({
       </Stack>,
     )
   }
-  // The form's actions (Skip, Regenerate) are the section's, in its header.
+  // The form's actions (Skip, Rotate URL) are the section's, in its header.
   return (
     <QueryBoundary
       fallback={section(<BlockSkeleton />)}

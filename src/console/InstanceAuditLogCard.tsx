@@ -9,7 +9,7 @@ import type { StaffInstanceAuditEntryResource } from '../generated/staff-orval/m
 import { getStaffInstanceListAuditEntriesQueryOptions } from '../generated/staff-orval/staffmember-instance/staffmember-instance.ts'
 import { Route as consoleInstanceRoute } from '../routes/console/_authed/instance.tsx'
 import { withPage } from '../searchSchemas.ts'
-import { staffAuditParams } from '../utils/staffAuditParams.ts'
+import { staffAuditParams } from '../utils/listParams.ts'
 import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
 

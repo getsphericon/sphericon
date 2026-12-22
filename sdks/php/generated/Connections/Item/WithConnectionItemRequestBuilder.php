@@ -13,11 +13,11 @@ use Sphericon\Generated\Connections\Item\Checks\ChecksRequestBuilder;
 use Sphericon\Generated\Connections\Item\CustomerImport\CustomerImportRequestBuilder;
 use Sphericon\Generated\Connections\Item\Dependencies\DependenciesRequestBuilder;
 use Sphericon\Generated\Connections\Item\EventImport\EventImportRequestBuilder;
-use Sphericon\Generated\Connections\Item\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\Connections\Item\OrderImport\OrderImportRequestBuilder;
 use Sphericon\Generated\Connections\Item\Pause\PauseRequestBuilder;
 use Sphericon\Generated\Connections\Item\Resume\ResumeRequestBuilder;
 use Sphericon\Generated\Connections\Item\SenderOptions\SenderOptionsRequestBuilder;
+use Sphericon\Generated\Connections\Item\StoreOrderDeliveries\StoreOrderDeliveriesRequestBuilder;
 use Sphericon\Generated\Connections\Item\TopicSubscriptions\TopicSubscriptionsRequestBuilder;
 use Sphericon\Generated\Models\ConnectionResource;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -64,13 +64,6 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The orderEvents property
-    */
-    public function orderEvents(): OrderEventsRequestBuilder {
-        return new OrderEventsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
      * The orderImport property
     */
     public function orderImport(): OrderImportRequestBuilder {
@@ -96,6 +89,13 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     */
     public function senderOptions(): SenderOptionsRequestBuilder {
         return new SenderOptionsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The storeOrderDeliveries property
+    */
+    public function storeOrderDeliveries(): StoreOrderDeliveriesRequestBuilder {
+        return new StoreOrderDeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

@@ -139,10 +139,10 @@ model SiteAutomationsListFilter {
   /** true keeps the automations whose live version has an email step, in any of its paths */
   @query sendsEmail?: boolean;
 
-  /** What the list is ordered by; the default is updatedAt, the last change */
+  /** What the list is ordered by; the default is the id, ascending (ADR 0342) */
   @query sort?: SiteAutomationsSort;
 
-  /** The direction of the order; the default is desc, the newest first, or asc when sorted by name */
+  /** The direction of the order; the default is asc by id or by name, desc, the newest first, by a time */
   @query direction?: SortDirection;
 }
 

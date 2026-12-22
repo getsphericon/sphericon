@@ -89,6 +89,7 @@ func (h *Handlers) IntegrationKeyRotationsCreate(ctx context.Context, params ext
 		return nil, err
 	}
 	return &externalapi.IntegrationKeyRotation{
+		ID:                   resources.EntityID(rotation.ID),
 		StartedAt:            externalapi.Timestamp(rotation.StartedAt),
 		PreviousKeyExpiresAt: externalapi.Timestamp(rotation.PreviousKeyExpiresAt),
 		Integration:          res,

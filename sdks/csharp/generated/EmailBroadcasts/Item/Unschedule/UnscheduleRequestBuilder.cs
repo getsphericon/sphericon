@@ -34,7 +34,7 @@ namespace Sphericon.Generated.EmailBroadcasts.Item.Unschedule
         {
         }
         /// <summary>
-        /// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+        /// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version: scheduling again pins the segment&apos;s latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastSummary"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.EmailBroadcasts.Item.Unschedule
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastSummary>(requestInfo, global::Sphericon.Generated.Models.BroadcastSummary.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+        /// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment&apos;s version: scheduling again pins the segment&apos;s latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

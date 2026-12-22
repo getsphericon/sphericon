@@ -81,10 +81,9 @@ func TestATwilioCallbackSignedForAnotherURLIsRefused(t *testing.T) {
 }
 
 // A Twilio account connected through the app has its callbacks signed with its Auth Token: the hook
-// takes a callback so signed, and refuses and logs one signed with anything else, so nobody can
+// takes a callback so signed, and refuses one signed with anything else, so nobody can
 // forge a STOP, a delivery report or a reply.
-func TestATwilioCallbackOfAConnectedAccountIsTakenAndAForgedOneRefusedAndLogged(t *testing.T) {
-	logs := testhelper.CaptureJSONLogs(t)
+func TestATwilioCallbackOfAConnectedAccountIsTakenAndAForgedOneRefused(t *testing.T) {
 	env := setupHooks(t)
 	sms := env.AcmeTwilio(t)
 	status := url.Values{
@@ -94,10 +93,7 @@ func TestATwilioCallbackOfAConnectedAccountIsTakenAndAForgedOneRefusedAndLogged(
 
 	signed := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken, status)
 	require.Equal(t, http.StatusOK, signed.Code, signed.Body.String())
-	assert.NotContains(t, logs.String(), "not authentic")
 
 	forged := env.PostTwilioCallback(t, sms.Integration.HookURL, "notTheAuthToken", status)
 	assert.Equal(t, http.StatusForbidden, forged.Code)
-	assert.Contains(t, logs.String(), `"level":"WARN"`)
-	assert.Contains(t, logs.String(), "not authentic")
 }
