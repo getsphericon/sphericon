@@ -60,6 +60,13 @@ func (Connection) Fields() []ent.Field {
 		field.Time("last_store_sync_at").Optional().Nillable().
 			Annotations(Attribute("most recent successful store synchronization for display")),
 		field.String("authorization_encrypted").Sensitive().Annotations(Sensitive{}),
+		// Names the change of the OAuth grant in flight, so that only its own answer is recorded;
+		// unset once answered.
+		field.String("grant_operation").Optional().Sensitive(),
+		// Lease: until it ends no other change of the grant starts, since a refresh token may work
+		// only once. The change sets it and its answer clears it.
+		field.Time("grant_lease_ends_at").Optional().Nillable().
+			Annotations(Attribute("how long the change in flight may still wait for its answer")),
 	}
 }
 

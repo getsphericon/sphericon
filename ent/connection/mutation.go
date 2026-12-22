@@ -39,6 +39,8 @@ type Mutation struct {
 	reception_verification_encrypted *string
 	last_store_sync_at               *time.Time
 	authorization_encrypted          *string
+	grant_operation                  *string
+	grant_lease_ends_at              *time.Time
 	clearedFields                    map[string]struct{}
 	workspace                        *int64
 	clearedworkspace                 bool
@@ -624,6 +626,70 @@ func (m *Mutation) ResetAuthorizationEncrypted() {
 	m.authorization_encrypted = nil
 }
 
+// SetGrantOperation sets the "grant_operation" field.
+func (m *Mutation) SetGrantOperation(s string) {
+	m.grant_operation = &s
+}
+
+// GrantOperation returns the value of the "grant_operation" field in the mutation.
+func (m *Mutation) GrantOperation() (r string, exists bool) {
+	v := m.grant_operation
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearGrantOperation clears the value of the "grant_operation" field.
+func (m *Mutation) ClearGrantOperation() {
+	m.grant_operation = nil
+	m.clearedFields[FieldGrantOperation] = struct{}{}
+}
+
+// GrantOperationCleared returns if the "grant_operation" field was cleared in this mutation.
+func (m *Mutation) GrantOperationCleared() bool {
+	_, ok := m.clearedFields[FieldGrantOperation]
+	return ok
+}
+
+// ResetGrantOperation resets all changes to the "grant_operation" field.
+func (m *Mutation) ResetGrantOperation() {
+	m.grant_operation = nil
+	delete(m.clearedFields, FieldGrantOperation)
+}
+
+// SetGrantLeaseEndsAt sets the "grant_lease_ends_at" field.
+func (m *Mutation) SetGrantLeaseEndsAt(t time.Time) {
+	m.grant_lease_ends_at = &t
+}
+
+// GrantLeaseEndsAt returns the value of the "grant_lease_ends_at" field in the mutation.
+func (m *Mutation) GrantLeaseEndsAt() (r time.Time, exists bool) {
+	v := m.grant_lease_ends_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearGrantLeaseEndsAt clears the value of the "grant_lease_ends_at" field.
+func (m *Mutation) ClearGrantLeaseEndsAt() {
+	m.grant_lease_ends_at = nil
+	m.clearedFields[FieldGrantLeaseEndsAt] = struct{}{}
+}
+
+// GrantLeaseEndsAtCleared returns if the "grant_lease_ends_at" field was cleared in this mutation.
+func (m *Mutation) GrantLeaseEndsAtCleared() bool {
+	_, ok := m.clearedFields[FieldGrantLeaseEndsAt]
+	return ok
+}
+
+// ResetGrantLeaseEndsAt resets all changes to the "grant_lease_ends_at" field.
+func (m *Mutation) ResetGrantLeaseEndsAt() {
+	m.grant_lease_ends_at = nil
+	delete(m.clearedFields, FieldGrantLeaseEndsAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -1033,7 +1099,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 22)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1094,6 +1160,12 @@ func (m *Mutation) Fields() []string {
 	if m.authorization_encrypted != nil {
 		fields = append(fields, FieldAuthorizationEncrypted)
 	}
+	if m.grant_operation != nil {
+		fields = append(fields, FieldGrantOperation)
+	}
+	if m.grant_lease_ends_at != nil {
+		fields = append(fields, FieldGrantLeaseEndsAt)
+	}
 	return fields
 }
 
@@ -1142,6 +1214,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LastStoreSyncAt()
 	case FieldAuthorizationEncrypted:
 		return m.AuthorizationEncrypted()
+	case FieldGrantOperation:
+		return m.GrantOperation()
+	case FieldGrantLeaseEndsAt:
+		return m.GrantLeaseEndsAt()
 	}
 	return nil, false
 }
@@ -1298,6 +1374,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAuthorizationEncrypted(v)
 		return nil
+	case FieldGrantOperation:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGrantOperation(v)
+		return nil
+	case FieldGrantLeaseEndsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGrantLeaseEndsAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Connection field %s", name)
 }
@@ -1391,6 +1481,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldLastStoreSyncAt) {
 		fields = append(fields, FieldLastStoreSyncAt)
 	}
+	if m.FieldCleared(FieldGrantOperation) {
+		fields = append(fields, FieldGrantOperation)
+	}
+	if m.FieldCleared(FieldGrantLeaseEndsAt) {
+		fields = append(fields, FieldGrantLeaseEndsAt)
+	}
 	return fields
 }
 
@@ -1428,6 +1524,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLastStoreSyncAt:
 		m.ClearLastStoreSyncAt()
+		return nil
+	case FieldGrantOperation:
+		m.ClearGrantOperation()
+		return nil
+	case FieldGrantLeaseEndsAt:
+		m.ClearGrantLeaseEndsAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection nullable field %s", name)
@@ -1496,6 +1598,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldAuthorizationEncrypted:
 		m.ResetAuthorizationEncrypted()
+		return nil
+	case FieldGrantOperation:
+		m.ResetGrantOperation()
+		return nil
+	case FieldGrantLeaseEndsAt:
+		m.ResetGrantLeaseEndsAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection field %s", name)

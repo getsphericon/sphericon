@@ -157,6 +157,16 @@ func AuthorizationEncrypted(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldAuthorizationEncrypted, v))
 }
 
+// GrantOperation applies equality check predicate on the "grant_operation" field. It's identical to GrantOperationEQ.
+func GrantOperation(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldGrantOperation, v))
+}
+
+// GrantLeaseEndsAt applies equality check predicate on the "grant_lease_ends_at" field. It's identical to GrantLeaseEndsAtEQ.
+func GrantLeaseEndsAt(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldGrantLeaseEndsAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldCreatedAt, v))
@@ -1059,6 +1069,131 @@ func AuthorizationEncryptedEqualFold(v string) predicate.Connection {
 // AuthorizationEncryptedContainsFold applies the ContainsFold predicate on the "authorization_encrypted" field.
 func AuthorizationEncryptedContainsFold(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldContainsFold(FieldAuthorizationEncrypted, v))
+}
+
+// GrantOperationEQ applies the EQ predicate on the "grant_operation" field.
+func GrantOperationEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldGrantOperation, v))
+}
+
+// GrantOperationNEQ applies the NEQ predicate on the "grant_operation" field.
+func GrantOperationNEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldGrantOperation, v))
+}
+
+// GrantOperationIn applies the In predicate on the "grant_operation" field.
+func GrantOperationIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldGrantOperation, vs...))
+}
+
+// GrantOperationNotIn applies the NotIn predicate on the "grant_operation" field.
+func GrantOperationNotIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldGrantOperation, vs...))
+}
+
+// GrantOperationGT applies the GT predicate on the "grant_operation" field.
+func GrantOperationGT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldGrantOperation, v))
+}
+
+// GrantOperationGTE applies the GTE predicate on the "grant_operation" field.
+func GrantOperationGTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldGrantOperation, v))
+}
+
+// GrantOperationLT applies the LT predicate on the "grant_operation" field.
+func GrantOperationLT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldGrantOperation, v))
+}
+
+// GrantOperationLTE applies the LTE predicate on the "grant_operation" field.
+func GrantOperationLTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldGrantOperation, v))
+}
+
+// GrantOperationContains applies the Contains predicate on the "grant_operation" field.
+func GrantOperationContains(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContains(FieldGrantOperation, v))
+}
+
+// GrantOperationHasPrefix applies the HasPrefix predicate on the "grant_operation" field.
+func GrantOperationHasPrefix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasPrefix(FieldGrantOperation, v))
+}
+
+// GrantOperationHasSuffix applies the HasSuffix predicate on the "grant_operation" field.
+func GrantOperationHasSuffix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasSuffix(FieldGrantOperation, v))
+}
+
+// GrantOperationIsNil applies the IsNil predicate on the "grant_operation" field.
+func GrantOperationIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldGrantOperation))
+}
+
+// GrantOperationNotNil applies the NotNil predicate on the "grant_operation" field.
+func GrantOperationNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldGrantOperation))
+}
+
+// GrantOperationEqualFold applies the EqualFold predicate on the "grant_operation" field.
+func GrantOperationEqualFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEqualFold(FieldGrantOperation, v))
+}
+
+// GrantOperationContainsFold applies the ContainsFold predicate on the "grant_operation" field.
+func GrantOperationContainsFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContainsFold(FieldGrantOperation, v))
+}
+
+// GrantLeaseEndsAtEQ applies the EQ predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtEQ(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldGrantLeaseEndsAt, v))
+}
+
+// GrantLeaseEndsAtNEQ applies the NEQ predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtNEQ(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldGrantLeaseEndsAt, v))
+}
+
+// GrantLeaseEndsAtIn applies the In predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtIn(vs ...time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldGrantLeaseEndsAt, vs...))
+}
+
+// GrantLeaseEndsAtNotIn applies the NotIn predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtNotIn(vs ...time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldGrantLeaseEndsAt, vs...))
+}
+
+// GrantLeaseEndsAtGT applies the GT predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtGT(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldGrantLeaseEndsAt, v))
+}
+
+// GrantLeaseEndsAtGTE applies the GTE predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtGTE(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldGrantLeaseEndsAt, v))
+}
+
+// GrantLeaseEndsAtLT applies the LT predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtLT(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldGrantLeaseEndsAt, v))
+}
+
+// GrantLeaseEndsAtLTE applies the LTE predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtLTE(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldGrantLeaseEndsAt, v))
+}
+
+// GrantLeaseEndsAtIsNil applies the IsNil predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldGrantLeaseEndsAt))
+}
+
+// GrantLeaseEndsAtNotNil applies the NotNil predicate on the "grant_lease_ends_at" field.
+func GrantLeaseEndsAtNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldGrantLeaseEndsAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

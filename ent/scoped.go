@@ -26178,6 +26178,42 @@ func (x *ConnectionScopedCreate) SetAuthorizationEncrypted(v string) *Connection
 
 const RoleOf_ConnectionScopedCreate_SetAuthorizationEncrypted = RoleStep
 
+// SetGrantOperation sets the "grant_operation" field.
+func (x *ConnectionScopedCreate) SetGrantOperation(v string) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetGrantOperation(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetGrantOperation = RoleStep
+
+// SetNillableGrantOperation sets the "grant_operation" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableGrantOperation(v *string) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetGrantOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableGrantOperation = RoleStep
+
+// SetGrantLeaseEndsAt sets the "grant_lease_ends_at" field.
+func (x *ConnectionScopedCreate) SetGrantLeaseEndsAt(v time.Time) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetGrantLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetGrantLeaseEndsAt = RoleStep
+
+// SetNillableGrantLeaseEndsAt sets the "grant_lease_ends_at" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableGrantLeaseEndsAt(v *time.Time) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetGrantLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableGrantLeaseEndsAt = RoleStep
+
 // AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
 func (x *ConnectionScopedCreate) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.AddStoreOrderEventIDs(ids...) })
@@ -26689,6 +26725,58 @@ func (x *ConnectionScopedUpdateOne) SetNillableAuthorizationEncrypted(v *string)
 }
 
 const RoleOf_ConnectionScopedUpdateOne_SetNillableAuthorizationEncrypted = RoleStep
+
+// SetGrantOperation sets the "grant_operation" field.
+func (x *ConnectionScopedUpdateOne) SetGrantOperation(v string) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetGrantOperation(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetGrantOperation = RoleStep
+
+// SetNillableGrantOperation sets the "grant_operation" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableGrantOperation(v *string) *ConnectionScopedUpdateOne {
+	if v != nil {
+		x.SetGrantOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableGrantOperation = RoleStep
+
+// ClearGrantOperation clears the value of the "grant_operation" field.
+func (x *ConnectionScopedUpdateOne) ClearGrantOperation() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearGrantOperation() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearGrantOperation = RoleStep
+
+// SetGrantLeaseEndsAt sets the "grant_lease_ends_at" field.
+func (x *ConnectionScopedUpdateOne) SetGrantLeaseEndsAt(v time.Time) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetGrantLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetGrantLeaseEndsAt = RoleStep
+
+// SetNillableGrantLeaseEndsAt sets the "grant_lease_ends_at" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableGrantLeaseEndsAt(v *time.Time) *ConnectionScopedUpdateOne {
+	if v != nil {
+		x.SetGrantLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableGrantLeaseEndsAt = RoleStep
+
+// ClearGrantLeaseEndsAt clears the value of the "grant_lease_ends_at" field.
+func (x *ConnectionScopedUpdateOne) ClearGrantLeaseEndsAt() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearGrantLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearGrantLeaseEndsAt = RoleStep
 
 // AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
 func (x *ConnectionScopedUpdateOne) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedUpdateOne {
@@ -27305,6 +27393,58 @@ func (x *ConnectionScopedUpdate) SetNillableAuthorizationEncrypted(v *string) *C
 }
 
 const RoleOf_ConnectionScopedUpdate_SetNillableAuthorizationEncrypted = RoleStep
+
+// SetGrantOperation sets the "grant_operation" field.
+func (x *ConnectionScopedUpdate) SetGrantOperation(v string) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetGrantOperation(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetGrantOperation = RoleStep
+
+// SetNillableGrantOperation sets the "grant_operation" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableGrantOperation(v *string) *ConnectionScopedUpdate {
+	if v != nil {
+		x.SetGrantOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableGrantOperation = RoleStep
+
+// ClearGrantOperation clears the value of the "grant_operation" field.
+func (x *ConnectionScopedUpdate) ClearGrantOperation() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearGrantOperation() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearGrantOperation = RoleStep
+
+// SetGrantLeaseEndsAt sets the "grant_lease_ends_at" field.
+func (x *ConnectionScopedUpdate) SetGrantLeaseEndsAt(v time.Time) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetGrantLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetGrantLeaseEndsAt = RoleStep
+
+// SetNillableGrantLeaseEndsAt sets the "grant_lease_ends_at" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableGrantLeaseEndsAt(v *time.Time) *ConnectionScopedUpdate {
+	if v != nil {
+		x.SetGrantLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableGrantLeaseEndsAt = RoleStep
+
+// ClearGrantLeaseEndsAt clears the value of the "grant_lease_ends_at" field.
+func (x *ConnectionScopedUpdate) ClearGrantLeaseEndsAt() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearGrantLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearGrantLeaseEndsAt = RoleStep
 
 // AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
 func (x *ConnectionScopedUpdate) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedUpdate {

@@ -86,6 +86,11 @@ refreshes, tracks subscriptions and import progress, and owns queues, retries, d
 diagnostics. It applies identity, consent and the effects of each operation. An executor can be
 replaced without moving application state.
 
+Sphericon asks an adapter to exchange, refresh or revoke tokens with no transaction open, so a slow
+service holds no connection to the database and no lock. One change of an account's access runs at a
+time, because a refresh token may work only once, and others wait for it. Its answer is kept also when
+the request that needed it has ended.
+
 The adapter interprets the position within each Import stream. Sphericon stores the adapter's
 checkpoint for that configured stream and passes it back unchanged on resume. Advance the
 checkpoint only after the corresponding records are durable. A failure while reading orders

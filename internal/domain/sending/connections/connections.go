@@ -598,9 +598,6 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		scope := l.Scope()
-		if err := m.lockOAuthAccount(ctx, scope, id); err != nil {
-			return err
-		}
 		// A deleted Connection is read-only to its owner (ADR 0100) and this module's reads hide it:
 		// deleting it again is not found, where Discard would find no kept row to stamp.
 		current, err := readConnection(ctx, scope, id, metadataFields)
@@ -623,7 +620,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		}
 		// Archived senders retain their account reference for delivery history. Remove
 		// the credentials and discard the Connection in the same transaction.
-		if err := scope.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
+		if err := scope.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").ClearGrantOperation().ClearGrantLeaseEndsAt().Exec(ctx); err != nil {
 			return err
 		}
 		// Nothing runs or reads the streams of a discarded Connection, so their rows go with it.
