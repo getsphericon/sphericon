@@ -54,11 +54,13 @@ func (WebhookEndpoint) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Annotations(Attribute(reasonHistory)),
-		// When the previous secret stops signing; a read compares it with the clock.
+		// When the previous secret stops signing. A rotation is one write conditioned on this moment
+		// being null or past, so a rotation during an overlap writes nothing; a read compares it with
+		// the clock.
 		field.Time("previous_secret_expires_at").
 			Optional().
 			Nillable().
-			Annotations(Attribute(reasonExpiry)),
+			Annotations(Attribute("the end of the previous secret's overlap, written with the rotation it belongs to; the next rotation's conditional write and a read compare it with the clock")),
 		// The version of the external API the endpoint pins (ADR 0222): the current one when it is made.
 		// Each delivery names it in Sphericon-Version.
 		field.String("api_version").

@@ -27,8 +27,10 @@ type OfWorkspace interface {
 	JobWorkspace() int64
 }
 
-// QueueWebhooks isolates outbound webhook delivery from the default queue. It is here because the
-// Webhook endpoints module queues a Redelivery into it, and the job runner runs both.
+// QueueWebhooks isolates outbound webhook delivery from the default queue. Webhook deliveries are
+// external HTTP calls (up to webhook.DeliveryTimeout each), so a burst of them must not starve
+// broadcast sends and automation steps. It is here because the Webhook endpoints module queues a
+// Redelivery into it, and the job runner runs both.
 const QueueWebhooks = "webhooks"
 
 // QueueHTTPCalls isolates the jobs that call a third party over HTTP, an Automation's HTTP step

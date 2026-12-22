@@ -20,6 +20,8 @@ type WebhookDelivery struct {
 func (WebhookDelivery) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "webhook_deliveries"},
+		// The dispatcher keeps a delivery with ON CONFLICT DO NOTHING: a dispatch queued again finds it kept.
+		entsql.WithUpsert(true),
 	}
 }
 
@@ -59,7 +61,7 @@ func (WebhookDelivery) Edges() []ent.Edge {
 
 func (WebhookDelivery) Indexes() []ent.Index {
 	return []ent.Index{
-		// One delivery of an event per endpoint: a dispatch queued again finds the one it made.
+		// One delivery of an event per endpoint: a dispatch queued again leaves the one it made.
 		index.Fields("workspace_id", "webhook_endpoint_id", "delivery_id").Unique(),
 		// Serves the Contact's foreign key.
 		index.Fields("workspace_id", "contact_id"),

@@ -75,7 +75,7 @@ var (
 
 // Queue is the river queue of the send jobs. A single blast fans out into one job per recipient;
 // keeping them off the default queue stops a large broadcast from starving automation steps and
-// welcome emails (the same isolation jobs.QueueWebhooks gives outbound webhooks).
+// welcome emails (the same isolation jobkind.QueueWebhooks gives outbound webhooks).
 const Queue = "broadcasts"
 
 // RecipientAttempts is how many attempts a recipient's send job is given: the last failed one

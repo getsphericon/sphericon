@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -41,41 +40,59 @@ type DeliverInput struct {
 // the Subscription policy. A disabled endpoint receives nothing. A receiver that never lets up
 // cancels the delivery; the last attempt's failure is left to end the job as exhausted.
 func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in DeliverInput) (jobrun.Outcome, error) {
-	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return jobrun.Outcome{}, nil
-	}
-	if err != nil {
-		return jobrun.Outcome{}, err
-	}
-	// The delivery is gone once it is erased with its Contact or aged out: nothing is sent.
-	kept, err := s.WebhookDelivery().Query().
-		Where(webhookdelivery.WebhookEndpointID(id), webhookdelivery.DeliveryID(in.DeliveryID)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return jobrun.Outcome{}, nil
-	}
-	if err != nil {
-		return jobrun.Outcome{}, err
-	}
-	// An endpoint can change its filter after fan-out, so recheck the explicit
-	// subscription before sending a queued Suppression change to its current URL.
-	if IsSuppressionAction(kept.EventType) && !receives(e.EventTypes, events.WebhookDelivery{Name: kept.EventType, Explicit: true}) {
-		return jobrun.Outcome{}, nil
-	}
-	to, ok, err := m.DeliveryTo(e)
+	sent, ok, err := m.sendKept(ctx, s, id, in.DeliveryID)
 	if err != nil || !ok {
 		return jobrun.Outcome{}, err
 	}
-	res, sendErr := m.send(ctx, e, to.Secret, to.PreviousSecret, kept.DeliveryID, kept.Body)
-	if err := m.recordDelivery(ctx, s, e, sendErr, func(ts *ent.Scoped) error {
-		return m.saveAttempt(ctx, ts, e.ID, kept.DeliveryID, kept.EventType, webhookattemptorigin.Schedule, res)
+	if err := m.recordDelivery(ctx, s, sent.endpoint, sent.err, func(ts *ent.Scoped) error {
+		return m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Schedule, result: sent.result})
 	}); err != nil {
 		return jobrun.Outcome{}, err
 	}
-	if sendErr == nil {
+	if sent.err == nil {
 		return jobrun.Outcome{}, nil
 	}
-	return httpcall.Subscription.Decide(sendErr, in.Attempt, m.now()).JobOutcome(sendErr), nil
+	return httpcall.Subscription.Decide(sent.err, in.Attempt, m.now()).JobOutcome(sent.err), nil
+}
+
+// sentDelivery is a kept delivery after its send: the endpoint as loaded before it, the delivery,
+// what the receiver answered, and the error of a send that did not get a 2xx.
+type sentDelivery struct {
+	endpoint *ent.WebhookEndpoint
+	delivery *ent.WebhookDelivery
+	result   TestResult
+	err      error
+}
+
+// sendKept sends the kept delivery of the id to the endpoint of id, read in s, and reports false
+// when nothing goes out: the endpoint was deleted or disabled since the delivery was queued, the
+// delivery is gone (erased with its Contact or aged out), or it is a Suppression change the
+// endpoint's filter no longer selects (an endpoint can change its filter after fan-out, so the
+// explicit subscription is checked again before a queued one goes to the endpoint's current URL).
+func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) (sentDelivery, bool, error) {
+	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return sentDelivery{}, false, nil
+	}
+	if err != nil {
+		return sentDelivery{}, false, err
+	}
+	kept, err := m.keptDelivery(ctx, s, id, deliveryID)
+	if ent.IsNotFound(err) {
+		return sentDelivery{}, false, nil
+	}
+	if err != nil {
+		return sentDelivery{}, false, err
+	}
+	if IsSuppressionAction(kept.EventType) && !receives(e.EventTypes, events.WebhookDelivery{Name: kept.EventType, Explicit: true}) {
+		return sentDelivery{}, false, nil
+	}
+	to, ok, err := m.DeliveryTo(e)
+	if err != nil || !ok {
+		return sentDelivery{}, false, err
+	}
+	res, sendErr := m.send(ctx, e, to.Secret, to.PreviousSecret, kept.DeliveryID, kept.Body)
+	return sentDelivery{endpoint: e, delivery: kept, result: res, err: sendErr}, true, nil
 }
 
 // RecordDelivery applies an outcome to the current failure run, in commit order, at the Instance

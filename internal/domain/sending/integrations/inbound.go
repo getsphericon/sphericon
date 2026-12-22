@@ -150,7 +150,7 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 		}
 		now := m.now().Truncate(time.Microsecond)
 		if end := current.PreviousIngestKeyExpiresAt; end != nil && end.After(now) {
-			return &validation.OverlapError{Refusal: errKeyRotationInProgress, StartedAt: *current.KeyRotatedAt, PreviousKeyExpiresAt: *end}
+			return &validation.OverlapError{Refusal: errKeyRotationInProgress, StartedAt: *current.KeyRotatedAt, PreviousExpiresAt: *end}
 		}
 		kind, err := m.kindOfRow(ctx, current)
 		if err != nil {

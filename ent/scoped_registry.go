@@ -7558,7 +7558,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:           Kinds["WebhookDelivery"],
 			Name:           "WebhookDelivery",
 			Wrapper:        reflect.TypeFor[*WebhookDeliveryScoped](),
-			Upsert:         false,
+			Upsert:         true,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookDeliveryUpdate](), reflect.TypeFor[*WebhookDeliveryUpdateOne](), reflect.TypeFor[*WebhookDeliveryScopedUpdateOne]()},
 			AuditActions:   []string{},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
@@ -7606,7 +7606,11 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
-					return 0, errReplantNoUpsert
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(webhookdelivery.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

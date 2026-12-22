@@ -7643,6 +7643,9 @@ const (
 	TypeOf_WebhookDeliveryUpdateOne    = TypeUpdate
 	TypeOf_WebhookDeliveryDelete       = TypeDelete
 	TypeOf_WebhookDeliveryDeleteOne    = TypeDelete
+	TypeOf_WebhookDeliveryUpsert       = TypeUpsert
+	TypeOf_WebhookDeliveryUpsertOne    = TypeUpsert
+	TypeOf_WebhookDeliveryUpsertBulk   = TypeUpsert
 	EntityOf_WebhookDeliveries         = "WebhookDelivery"
 	EntityOf_WebhookDelivery           = "WebhookDelivery"
 	EntityOf_WebhookDeliveryMutation   = "WebhookDelivery"
@@ -7656,32 +7659,39 @@ const (
 	EntityOf_WebhookDeliveryUpdateOne  = "WebhookDelivery"
 	EntityOf_WebhookDeliveryDelete     = "WebhookDelivery"
 	EntityOf_WebhookDeliveryDeleteOne  = "WebhookDelivery"
+	EntityOf_WebhookDeliveryUpsert     = "WebhookDelivery"
+	EntityOf_WebhookDeliveryUpsertOne  = "WebhookDelivery"
+	EntityOf_WebhookDeliveryUpsertBulk = "WebhookDelivery"
 )
 
 // The reads and the writes ent's methods for WebhookDelivery start.
 const (
-	RoleOf_WebhookDeliveryClient_Create               = RoleStart
-	RoleOf_WebhookDeliveryClient_CreateBulk           = RoleStart
-	RoleOf_WebhookDeliveryClient_MapCreateBulk        = RoleStart
-	RoleOf_WebhookDeliveryClient_Update               = RoleStart
-	RoleOf_WebhookDeliveryClient_UpdateOne            = RoleStart
-	RoleOf_WebhookDeliveryClient_Delete               = RoleStart
-	RoleOf_WebhookDeliveryClient_Query                = RoleRead
-	RoleOf_WebhookDeliveryClient_UpdateOneID          = RoleStart
-	RoleOf_WebhookDeliveryClient_DeleteOne            = RoleStart
-	RoleOf_WebhookDeliveryClient_DeleteOneID          = RoleStart
-	RoleOf_WebhookDeliveryClient_Get                  = RoleRead
-	RoleOf_WebhookDeliveryClient_GetX                 = RoleRead
-	RoleOf_WebhookDeliveryClient_QueryWorkspace       = RoleRead
-	RoleOf_WebhookDelivery_QueryWorkspace             = RoleRead
-	RoleOf_WebhookDeliveryQuery_QueryWorkspace        = RoleRead
-	RoleOf_WebhookDeliveryClient_QueryWebhookEndpoint = RoleRead
-	RoleOf_WebhookDelivery_QueryWebhookEndpoint       = RoleRead
-	RoleOf_WebhookDeliveryQuery_QueryWebhookEndpoint  = RoleRead
-	RoleOf_WebhookDeliveryClient_QueryContact         = RoleRead
-	RoleOf_WebhookDelivery_QueryContact               = RoleRead
-	RoleOf_WebhookDeliveryQuery_QueryContact          = RoleRead
-	RoleOf_WebhookDelivery_Update                     = RoleStart
+	RoleOf_WebhookDeliveryClient_Create                = RoleStart
+	RoleOf_WebhookDeliveryClient_CreateBulk            = RoleStart
+	RoleOf_WebhookDeliveryClient_MapCreateBulk         = RoleStart
+	RoleOf_WebhookDeliveryClient_Update                = RoleStart
+	RoleOf_WebhookDeliveryClient_UpdateOne             = RoleStart
+	RoleOf_WebhookDeliveryClient_Delete                = RoleStart
+	RoleOf_WebhookDeliveryClient_Query                 = RoleRead
+	RoleOf_WebhookDeliveryClient_UpdateOneID           = RoleStart
+	RoleOf_WebhookDeliveryClient_DeleteOne             = RoleStart
+	RoleOf_WebhookDeliveryClient_DeleteOneID           = RoleStart
+	RoleOf_WebhookDeliveryClient_Get                   = RoleRead
+	RoleOf_WebhookDeliveryClient_GetX                  = RoleRead
+	RoleOf_WebhookDeliveryClient_QueryWorkspace        = RoleRead
+	RoleOf_WebhookDelivery_QueryWorkspace              = RoleRead
+	RoleOf_WebhookDeliveryQuery_QueryWorkspace         = RoleRead
+	RoleOf_WebhookDeliveryClient_QueryWebhookEndpoint  = RoleRead
+	RoleOf_WebhookDelivery_QueryWebhookEndpoint        = RoleRead
+	RoleOf_WebhookDeliveryQuery_QueryWebhookEndpoint   = RoleRead
+	RoleOf_WebhookDeliveryClient_QueryContact          = RoleRead
+	RoleOf_WebhookDelivery_QueryContact                = RoleRead
+	RoleOf_WebhookDeliveryQuery_QueryContact           = RoleRead
+	RoleOf_WebhookDelivery_Update                      = RoleStart
+	RoleOf_WebhookDeliveryCreate_OnConflict            = RoleStart
+	RoleOf_WebhookDeliveryCreate_OnConflictColumns     = RoleStart
+	RoleOf_WebhookDeliveryCreateBulk_OnConflict        = RoleStart
+	RoleOf_WebhookDeliveryCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for WebhookEndpoint.

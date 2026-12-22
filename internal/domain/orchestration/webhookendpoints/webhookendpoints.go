@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/secretoverlap"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -141,11 +142,8 @@ var ErrInvalidEventType = validation.RefuseField(fieldname.EventType, "webhooks:
 
 var errInvalidEventTypes = validation.RefuseField(fieldname.EventTypes, "webhooks: invalid event selection", i18n.ErrorsWebhookEventTypeInvalid)
 
-// rotationOverlap is how long the secret a rotation replaced keeps signing beside the new one (ADR 0345).
-const rotationOverlap = 24 * time.Hour
-
-// ErrRotationInProgress: a rotation was asked while the overlap of the last one runs (a 409 that
-// names that rotation, see validation.OverlapError).
+// ErrRotationInProgress is the refusal of a rotation while the overlap of the last one runs: a 409
+// that names that rotation, see validation.OverlapError.
 var ErrRotationInProgress = validation.Conflict("webhooks: a secret rotation is in its overlap", i18n.ErrorsWebhookSecretRotationInProgress)
 
 // SecretRotation is a rotation of an endpoint's signing secret and its overlap.
@@ -159,34 +157,37 @@ type SecretRotation struct {
 }
 
 // RotateSecret gives the endpoint a new signing secret (ADR 0345): it signs at once, and the
-// previous one signs beside it for 24 hours, so a receiver verifies with either while it is
-// updated. A rotation while the overlap of the last one runs is ErrRotationInProgress, carried in a
-// validation.OverlapError that names that rotation. The row update is audited by the scoped client
+// previous one signs beside it for the overlap (secretoverlap), so a receiver verifies with either
+// while it is updated. The rotation is one write, conditioned on the overlap of the last one being
+// over and on the secret being the one it replaces; a miss is a rotation during an overlap, which
+// is a validation.OverlapError naming that rotation. The row update is audited by the scoped client
 // (the secrets are sensitive fields, so the entry only says they changed).
 func (m *Module) RotateSecret(ctx context.Context, s *ent.Scoped, id int64) (SecretRotation, error) {
 	sealed, err := m.cipher.Encrypt([]byte(generateSecret()))
 	if err != nil {
 		return SecretRotation{}, err
 	}
+	now := m.now().Truncate(time.Microsecond)
+	rotation := SecretRotation{StartedAt: now, PreviousSecretExpiresAt: secretoverlap.End(now)}
 	var row *ent.WebhookEndpoint
-	var rotation SecretRotation
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		ts := l.Scope()
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		current, err := ts.WebhookEndpoint().Get(ctx, id)
 		if err != nil {
 			return err
 		}
-		now := m.now().Truncate(time.Microsecond)
-		if end := current.PreviousSecretExpiresAt; end != nil && end.After(now) {
-			return &validation.OverlapError{Refusal: ErrRotationInProgress, StartedAt: *current.SecretRotatedAt, PreviousKeyExpiresAt: *end}
-		}
-		rotation.StartedAt, rotation.PreviousSecretExpiresAt = now, now.Add(rotationOverlap)
 		row, err = ts.WebhookEndpoint().UpdateOneID(id).
+			Where(
+				webhookendpoint.SecretEncrypted(current.SecretEncrypted),
+				webhookendpoint.Or(webhookendpoint.PreviousSecretExpiresAtIsNil(), webhookendpoint.PreviousSecretExpiresAtLTE(now)),
+			).
 			SetSecretEncrypted(sealed).
 			SetPreviousSecretEncrypted(current.SecretEncrypted).
 			SetSecretRotatedAt(rotation.StartedAt).
 			SetPreviousSecretExpiresAt(rotation.PreviousSecretExpiresAt).
 			Save(ctx)
+		if ent.IsNotFound(err) {
+			return m.rotationRefusal(ctx, ts, id, now)
+		}
 		return err
 	})
 	if err != nil {
@@ -194,6 +195,19 @@ func (m *Module) RotateSecret(ctx context.Context, s *ent.Scoped, id int64) (Sec
 	}
 	rotation.Endpoint, err = m.open(ctx, s, row)
 	return rotation, err
+}
+
+// rotationRefusal is why the conditional write of a rotation changed nothing: the endpoint is gone,
+// or the overlap of a rotation runs.
+func (m *Module) rotationRefusal(ctx context.Context, s *ent.Scoped, id int64, now time.Time) error {
+	current, err := s.WebhookEndpoint().Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	if !secretoverlap.Runs(current.PreviousSecretExpiresAt, now) {
+		return ErrRotationInProgress
+	}
+	return &validation.OverlapError{Refusal: ErrRotationInProgress, StartedAt: *current.SecretRotatedAt, PreviousExpiresAt: *current.PreviousSecretExpiresAt}
 }
 
 // TestSendInput is the sample event of a TestSend: the event type to deliver and the caller's
@@ -244,7 +258,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 		return TestResult{}, err
 	}
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		if err := m.saveAttempt(ctx, ts, id, deliveryID, eventType, webhookattemptorigin.Test, res); err != nil {
+		if err := m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res}); err != nil {
 			return err
 		}
 		return m.recordTest(ctx, ts, pub, e, eventType, res)
@@ -252,14 +266,23 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 	return res, err
 }
 
-func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, id int64, deliveryID, eventType string, origin webhookattemptorigin.Origin, res TestResult) error {
-	create := s.WebhookAttempt().Create().SetWebhookEndpointID(id).SetDeliveryID(deliveryID).
-		SetEventType(eventType).SetOrigin(origin).SetCreatedAt(m.now())
-	if res.Status != 0 {
-		create.SetHTTPStatus(res.Status)
+// saved is an attempt to record: the endpoint it was made to, the delivery it sent and that
+// delivery's event type, how it was made and what the receiver answered.
+type saved struct {
+	endpoint              int64
+	deliveryID, eventType string
+	origin                webhookattemptorigin.Origin
+	result                TestResult
+}
+
+func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, a saved) error {
+	create := s.WebhookAttempt().Create().SetWebhookEndpointID(a.endpoint).SetDeliveryID(a.deliveryID).
+		SetEventType(a.eventType).SetOrigin(a.origin).SetCreatedAt(m.now())
+	if a.result.Status != 0 {
+		create.SetHTTPStatus(a.result.Status)
 	}
-	if res.Kind != "" {
-		create.SetErrorKind(res.Kind)
+	if a.result.Kind != "" {
+		create.SetErrorKind(a.result.Kind)
 	}
 	return create.Exec(ctx)
 }
@@ -351,8 +374,7 @@ func (m *Module) secretsOf(e *ent.WebhookEndpoint) (secret, previous string, err
 	if err != nil {
 		return "", "", err
 	}
-	end := e.PreviousSecretExpiresAt
-	if e.PreviousSecretEncrypted == nil || end == nil || !end.After(m.now()) {
+	if e.PreviousSecretEncrypted == nil || !secretoverlap.Runs(e.PreviousSecretExpiresAt, m.now()) {
 		return string(opened), "", nil
 	}
 	old, err := m.cipher.Decrypt(*e.PreviousSecretEncrypted)

@@ -31,7 +31,7 @@ func (DeliverWebhookArgs) Kind() string { return "deliver_webhook" }
 
 func (DeliverWebhookArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{
-		Queue:       QueueWebhooks,
+		Queue:       jobkind.QueueWebhooks,
 		MaxAttempts: webhook.HookMaxAttempts(),
 		UniqueOpts:  river.UniqueOpts{ByArgs: true},
 	}
@@ -99,19 +99,18 @@ func (w *RedeliverWebhookWorker) Work(ctx context.Context, job *river.Job[webhoo
 // client of the job it runs in.
 // The deliveries it keeps are dated by now, the Instance clock.
 func NewWebhookDispatcher(now func() time.Time) events.WebhookDispatcher {
-	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions(), now: now}
+	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions(now)}
 }
 
 type webhookDispatcher struct {
 	subscriptions *webhookendpoints.Subscriptions
-	now           func() time.Time
 }
 
 // Dispatch fans a domain event out to every endpoint of the workspace that receives it
 // (webhookendpoints.Subscriptions), enqueuing one delivery job each, all in one insert. The scope
 // comes from the caller (the webhooks consumer, which scopes to the event's Workspace).
 func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
-	endpoints, err := d.subscriptions.Keep(ctx, s, delivery, d.now())
+	endpoints, err := d.subscriptions.Keep(ctx, s, delivery)
 	if err != nil || len(endpoints) == 0 {
 		return err
 	}

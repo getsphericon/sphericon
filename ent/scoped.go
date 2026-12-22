@@ -106084,10 +106084,12 @@ func (x *WebhookDeliveryScopedCreate) SetContact(v *Contact) *WebhookDeliverySco
 const RoleOf_WebhookDeliveryScopedCreate_SetContact = RoleStep
 
 const (
-	TypeOf_WebhookDeliveryScopedCreate      = TypeScopedCreate
-	EntityOf_WebhookDeliveryScopedCreate    = "WebhookDelivery"
-	RoleOf_WebhookDeliveryScopedCreate_Save = RoleStep
-	RoleOf_WebhookDeliveryScopedCreate_Exec = RoleStep
+	TypeOf_WebhookDeliveryScopedCreate                        = TypeScopedCreate
+	EntityOf_WebhookDeliveryScopedCreate                      = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedCreate_Save                   = RoleStep
+	RoleOf_WebhookDeliveryScopedCreate_Exec                   = RoleStep
+	RoleOf_WebhookDeliveryScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_WebhookDeliveryScopedCreate_OnConflictColumnsWhere = RoleStart
 )
 
 // Save creates the WebhookDelivery.
@@ -106168,11 +106170,191 @@ func (b *WebhookDeliveryScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_WebhookDeliveryScopedCreateBulk      = TypeScopedCreate
-	EntityOf_WebhookDeliveryScopedCreateBulk    = "WebhookDelivery"
-	RoleOf_WebhookDeliveryScopedCreateBulk_Save = RoleStep
-	RoleOf_WebhookDeliveryScopedCreateBulk_Exec = RoleStep
+	TypeOf_WebhookDeliveryScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_WebhookDeliveryScopedCreateBulk                 = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedCreateBulk_Save              = RoleStep
+	RoleOf_WebhookDeliveryScopedCreateBulk_Exec              = RoleStep
+	RoleOf_WebhookDeliveryScopedCreateBulk_OnConflictColumns = RoleStart
 )
+
+// ---------------------------------------------------------------- upsert
+
+// WebhookDeliveryScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type WebhookDeliveryScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_WebhookDeliveryScopedUpsert   = TypeScopedUpsert
+	EntityOf_WebhookDeliveryScopedUpsert = "WebhookDelivery"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *WebhookDeliveryScopedUpsert) SetUpdatedAt(v time.Time) *WebhookDeliveryScopedUpsert {
+	u.u.Set(webhookdelivery.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *WebhookDeliveryScopedUpsert) UpdateUpdatedAt() *WebhookDeliveryScopedUpsert {
+	u.u.SetExcluded(webhookdelivery.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// WebhookDeliveryScopedUpsertOne is the "upsert" of one WebhookDelivery: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type WebhookDeliveryScopedUpsertOne struct {
+	x        *WebhookDeliveryScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*WebhookDeliveryUpsertOne)
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_WebhookDeliveryScopedUpsertOne               = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_Update          = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_Exec            = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *WebhookDeliveryScopedCreate) OnConflictColumns(columns ...string) *WebhookDeliveryScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *WebhookDeliveryScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WebhookDeliveryScopedUpsertOne {
+	return &WebhookDeliveryScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WebhookDeliveryScopedUpsertOne) UpdateNewValues() *WebhookDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WebhookDeliveryScopedUpsertOne) Ignore() *WebhookDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WebhookDeliveryScopedUpsertOne) DoNothing() *WebhookDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WebhookDeliveryScopedUpsertOne) Update(set func(*WebhookDeliveryScopedUpsert)) *WebhookDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertOne) {
+		r.Update(func(s *WebhookDeliveryUpsert) { set(&WebhookDeliveryScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *WebhookDeliveryScopedUpsertOne) build(s *Scoped) (*WebhookDeliveryUpsertOne, *WebhookDeliveryMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *WebhookDeliveryScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *WebhookDeliveryScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeWebhookDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsWebhookDelivery(ctx, err, m)
+			return wrote[WebhookDelivery]{}, err
+		}
+		return wrote[WebhookDelivery]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// WebhookDeliveryScopedUpsertBulk is the "upsert" of several WebhookDelivery entities.
+type WebhookDeliveryScopedUpsertBulk struct {
+	b        *WebhookDeliveryScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WebhookDeliveryUpsertBulk)
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_WebhookDeliveryScopedUpsertBulk               = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertBulk_Update          = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *WebhookDeliveryScopedCreateBulk) OnConflictColumns(columns ...string) *WebhookDeliveryScopedUpsertBulk {
+	return &WebhookDeliveryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WebhookDeliveryScopedUpsertBulk) UpdateNewValues() *WebhookDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WebhookDeliveryScopedUpsertBulk) Ignore() *WebhookDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WebhookDeliveryScopedUpsertBulk) DoNothing() *WebhookDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WebhookDeliveryScopedUpsertBulk) Update(set func(*WebhookDeliveryScopedUpsert)) *WebhookDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertBulk) {
+		r.Update(func(s *WebhookDeliveryUpsert) { set(&WebhookDeliveryScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *WebhookDeliveryScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeWebhookDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[WebhookDelivery]{}, s.refusedParentsWebhookDelivery(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
 
 // ---------------------------------------------------------------- update
 

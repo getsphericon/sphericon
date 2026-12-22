@@ -65,11 +65,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
-// QueueWebhooks isolates outbound webhook delivery from the default queue.
-// Webhook deliveries are external HTTP calls (up to webhook.DeliveryTimeout each),
-// so a burst of them must not starve broadcast sends and automation steps.
-const QueueWebhooks = jobkind.QueueWebhooks
-
 // Client is the river client that works the jobs: every worker registered, the periodic jobs
 // scheduled. The modules queue work through a Queue, which needs none of what the workers drive.
 type Client struct {
@@ -344,7 +339,7 @@ func Queues() map[string]river.QueueConfig {
 	return map[string]river.QueueConfig{
 		river.QueueDefault:     {MaxWorkers: 5},
 		broadcasts.Queue:       {MaxWorkers: 10},
-		QueueWebhooks:          {MaxWorkers: 5},
+		jobkind.QueueWebhooks:  {MaxWorkers: 5},
 		jobkind.QueueHTTPCalls: {MaxWorkers: 5},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
 		events.QueueEvents: {MaxWorkers: 10},

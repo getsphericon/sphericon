@@ -14,7 +14,7 @@ var GrantPermissions = map[string]Permission{
 	"suppressions:write":     PermSuppressionsManage,
 	"tracking_domains:write": PermTrackingDomainsManage,
 	"webhooks:read":          PermWebhooksManage,
-	"webhooks:regenerate":    PermWebhooksManage,
+	"webhooks:rotate":        PermWebhooksManage,
 	"webhooks:test":          PermWebhooksManage,
 	"webhooks:write":         PermWebhooksManage,
 }

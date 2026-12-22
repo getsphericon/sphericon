@@ -24,9 +24,11 @@ var (
 	ErrEndpointDisabled = validation.Conflict("webhooks: the webhook endpoint is disabled", i18n.ErrorsWebhookEndpointDisabled).Coded(validation.CodeWebhookEndpointDisabled)
 )
 
-// RedeliverArgs is the one attempt at sending a kept delivery again (ADR 0345). The job is not
-// retried: the attempt is the whole Redelivery, and its owner decides when to try again. The args
-// hold no body, which is read from the kept delivery.
+// RedeliverArgs is the sending again of a kept delivery (ADR 0345). It is one attempt at the
+// receiver: the job follows no retry schedule of the receiver's failures, and its owner decides when
+// to try again. It does retry an error of ours (the database, an unusable secret) that stopped it
+// before an attempt was made, a few times. The args hold no body, which is read from the kept
+// delivery.
 type RedeliverArgs struct {
 	jobkind.Workspace
 
@@ -37,14 +39,18 @@ type RedeliverArgs struct {
 // Kind identifies the job in River.
 func (RedeliverArgs) Kind() string { return "redeliver_webhook" }
 
-// InsertOpts queues the job with the deliveries, for one attempt.
+// redeliverMaxAttempts bounds the retries of an error of ours, which a receiver's answer never
+// causes.
+const redeliverMaxAttempts = 5
+
+// InsertOpts queues the job with the deliveries.
 func (RedeliverArgs) InsertOpts() river.InsertOpts {
-	return river.InsertOpts{Queue: jobkind.QueueWebhooks, MaxAttempts: 1}
+	return river.InsertOpts{Queue: jobkind.QueueWebhooks, MaxAttempts: redeliverMaxAttempts}
 }
 
 // RequestRedelivery queues the sending again of the kept delivery of the id to the endpoint of id.
 // An unknown endpoint is ErrNotFound, a disabled one ErrEndpointDisabled, and a delivery not kept
-// (past DeliveryRetention, or erased with its Contact) ErrDeliveryNotFound. Any kept delivery can
+// (past Retention, or erased with its Contact) ErrDeliveryNotFound. Any kept delivery can
 // be sent again, whether it was delivered or given up.
 func (m *Module) RequestRedelivery(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) error {
 	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Only(ctx)
@@ -65,41 +71,25 @@ func (m *Module) RequestRedelivery(ctx context.Context, s *ent.Scoped, id int64,
 func (m *Module) keptDelivery(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) (*ent.WebhookDelivery, error) {
 	return s.WebhookDelivery().Query().Where(
 		webhookdelivery.WebhookEndpointID(id), webhookdelivery.DeliveryID(deliveryID),
-		webhookdelivery.CreatedAtGTE(m.now().Add(-DeliveryRetention)),
+		webhookdelivery.CreatedAtGTE(m.now().Add(-Retention)),
 	).Only(ctx)
 }
 
 // Redeliver makes the one attempt of a queued Redelivery: the kept body with the delivery's
 // `webhook-id`, signed now, recorded as an attempt of origin redelivery. The attempt follows no
-// retry schedule and leaves the endpoint's failure run as it is. An endpoint deleted or disabled,
-// or a delivery gone, since the request sends nothing.
+// retry schedule and leaves the endpoint's failure run as it is: whatever the receiver answers is
+// the attempt, and returns nil. An error of ours before the attempt (not a delivery outcome, such as
+// an unusable secret) is returned, so the job is retried. An endpoint deleted or disabled, or a
+// delivery gone, since the request sends nothing.
 func (m *Module) Redeliver(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) error {
-	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	kept, err := m.keptDelivery(ctx, s, id, deliveryID)
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	if IsSuppressionAction(kept.EventType) && !receives(e.EventTypes, events.WebhookDelivery{Name: kept.EventType, Explicit: true}) {
-		return nil
-	}
-	to, ok, err := m.DeliveryTo(e)
+	sent, ok, err := m.sendKept(ctx, s, id, deliveryID)
 	if err != nil || !ok {
 		return err
 	}
-	res, err := m.send(ctx, e, to.Secret, to.PreviousSecret, kept.DeliveryID, kept.Body)
-	if err != nil && res.Kind == "" {
-		return err // not a delivery outcome (for example, an unusable secret)
+	if sent.err != nil && sent.result.Kind == "" {
+		return sent.err
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return m.saveAttempt(ctx, ts, id, kept.DeliveryID, kept.EventType, webhookattemptorigin.Redelivery, res)
+		return m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: sent.delivery.DeliveryID, eventType: sent.delivery.EventType, origin: webhookattemptorigin.Redelivery, result: sent.result})
 	})
 }

@@ -14,5 +14,6 @@ func (PruneWebhookDeliveriesArgs) Kind() string { return "webhook_deliveries_pru
 
 // prune deletes the deliveries past their window, by the Instance clock.
 func (PruneWebhookDeliveriesArgs) prune(ctx context.Context, d Deps) error {
-	return d.Endpoints.PruneDeliveries(ctx, d.Unscoped, drain.Size)
+	deleted, err := d.Endpoints.PruneDeliveries(ctx, d.Unscoped, drain.Size)
+	return logPruned(ctx, "expired webhook deliveries pruned", deleted, err)
 }
