@@ -18,7 +18,7 @@ import (
 
 // format is the version of a file's layout. A file of another version is deleted and loaded again,
 // as a file DuckDB cannot read is (ADR 0347).
-const format = 1
+const format = 2
 
 var memoryLimit = regexp.MustCompile(`^[0-9]+(\.[0-9]+)? ?[KMGT]i?B$`)
 
@@ -27,11 +27,16 @@ type meta struct {
 	// Horizon is the safe horizon the file holds every row below, and ReadAt the moment it was read.
 	Horizon uint64
 	ReadAt  time.Time
-	// CursorXID and CursorID are the last row loaded, in the order of the loader's index.
-	CursorXID uint64
-	CursorID  int64
+	// Events, Orders and Movements are the last row loaded of each table, in the order of the loader's index.
+	Events, Orders, Movements cursor
 	// Loaded is whether the history was loaded to its end once: until then the Workspace is loading.
 	Loaded bool
+}
+
+// cursor is the last row a table's loader read: its transaction and its id.
+type cursor struct {
+	XID uint64
+	ID  int64
 }
 
 // files is the one DuckDB instance of the process, which attaches each Workspace's file on demand.
@@ -83,7 +88,14 @@ CREATE TABLE IF NOT EXISTS %[1]s.events (
 	machine BOOLEAN NOT NULL, source_id VARCHAR, properties VARCHAR);
 CREATE TABLE IF NOT EXISTS %[1]s.meta (
 	format INTEGER NOT NULL, horizon UBIGINT NOT NULL, read_at TIMESTAMPTZ NOT NULL,
-	cursor_xid UBIGINT NOT NULL, cursor_id BIGINT NOT NULL, loaded BOOLEAN NOT NULL);`
+	events_xid UBIGINT NOT NULL, events_id BIGINT NOT NULL,
+	orders_xid UBIGINT NOT NULL, orders_id BIGINT NOT NULL,
+	movements_xid UBIGINT NOT NULL, movements_id BIGINT NOT NULL, loaded BOOLEAN NOT NULL);
+-- An Order's lines are one row each, kept as the JSON the line is, so a line filter reads them.
+CREATE TABLE IF NOT EXISTS %[1]s.orders (id BIGINT NOT NULL, contact_id BIGINT, currency VARCHAR NOT NULL);
+CREATE TABLE IF NOT EXISTS %[1]s.order_lines (order_id BIGINT NOT NULL, line VARCHAR NOT NULL);
+CREATE TABLE IF NOT EXISTS %[1]s.order_movements (
+	id BIGINT NOT NULL, order_id BIGINT NOT NULL, kind VARCHAR NOT NULL, amount BIGINT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL);`
 
 // open attaches the Workspace's file, creating it when it is absent. A file that fails to open, or
 // whose layout is another version, is deleted and made again: its Workspace is then loading. It
@@ -123,7 +135,7 @@ func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 	m, err := f.meta(ctx, ws)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
-		_, err = f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, 0, to_timestamp(0), 0, 0, false)", alias(ws)), format)
+		_, err = f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, 0, to_timestamp(0), 0, 0, 0, 0, 0, 0, false)", alias(ws)), format)
 		return meta{ReadAt: time.Unix(0, 0)}, err
 	case err != nil:
 		return meta{}, err
@@ -135,8 +147,8 @@ func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 func (f *files) meta(ctx context.Context, ws int64) (meta, error) {
 	var m meta
 	var version int
-	err := f.db.QueryRowContext(ctx, fmt.Sprintf("SELECT format, horizon, read_at, cursor_xid, cursor_id, loaded FROM %s.meta", alias(ws))).
-		Scan(&version, &m.Horizon, &m.ReadAt, &m.CursorXID, &m.CursorID, &m.Loaded)
+	err := f.db.QueryRowContext(ctx, fmt.Sprintf("SELECT format, horizon, read_at, events_xid, events_id, orders_xid, orders_id, movements_xid, movements_id, loaded FROM %s.meta", alias(ws))).
+		Scan(&version, &m.Horizon, &m.ReadAt, &m.Events.XID, &m.Events.ID, &m.Orders.XID, &m.Orders.ID, &m.Movements.XID, &m.Movements.ID, &m.Loaded)
 	if err != nil {
 		return meta{}, err
 	}

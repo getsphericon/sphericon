@@ -20,27 +20,35 @@ import (
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/order"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition/conditioncorpus"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 const token = "store-token"
 
 func configFor(t *testing.T, key string) analyticsstore.Config {
 	t.Helper()
+	cfg := configSweeping(key, testhelper.RealDBURL(t), time.Hour)
+	cfg.Dir = t.TempDir()
+	return cfg
+}
+
+func configSweeping(key, databaseURL string, sweep time.Duration) analyticsstore.Config {
 	return analyticsstore.Config{
-		DatabaseURL:  testhelper.RealDBURL(t),
-		Dir:          t.TempDir(),
+		DatabaseURL:  databaseURL,
 		Token:        token,
 		LicenseKey:   key,
 		VerifyingKey: licensekey.VerifyingKey(true),
 		MemoryLimit:  "512MB",
 		Threads:      2,
-		Sweep:        time.Hour,
+		Sweep:        sweep,
 	}
 }
 
@@ -61,7 +69,16 @@ func startStore(t *testing.T) *httptest.Server {
 // startCountingStore is startStore that also counts the tests POSTed to it.
 func startCountingStore(t *testing.T) (*httptest.Server, *atomic.Int64) {
 	t.Helper()
-	store, err := analyticsstore.New(configFor(t, licenseKey(t, licensekey.FeatureAnalyticsStore)))
+	return startStoreOn(t, testhelper.RealDBURL(t), time.Hour)
+}
+
+// startStoreOn is startCountingStore over the database at databaseURL, with a pass over every
+// Workspace each sweep.
+func startStoreOn(t *testing.T, databaseURL string, sweep time.Duration) (*httptest.Server, *atomic.Int64) {
+	t.Helper()
+	cfg := configSweeping(licenseKey(t, licensekey.FeatureAnalyticsStore), databaseURL, sweep)
+	cfg.Dir = t.TempDir()
+	store, err := analyticsstore.New(cfg)
 	require.NoError(t, err)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
@@ -132,10 +149,13 @@ func answeredBy(calls []call) int {
 	return len(lo.Filter(calls, func(c call, _ int) bool { return c.answered }))
 }
 
-// plain is a test the store answers: an Event count with no filter, no window and no Instance
-// activity. It is written here, from the ticket, not read from the store.
+// plain is a test the store answers: an Order test, or an Event count with no filter, no window and
+// no Instance activity. It is written here, from the tickets, not read from the store.
 func plain(tests []condition.SetTest) bool {
 	for _, t := range tests {
+		if t.Order != nil {
+			continue
+		}
 		if t.Event == nil || t.Event.Since != nil || t.Event.Filter != nil || t.Event.InstanceActivity {
 			return false
 		}
@@ -186,7 +206,7 @@ func TestTheCorpusGivesTheSameContactsThroughTheStore(t *testing.T) {
 
 			assert.Equal(t, orNil(c.Matched), orNil(matched))
 			assert.Equal(t, orNil(c.LeftOut), orNil(leftOut))
-			assert.Equal(t, plain(got.tests), got.answered, "the store answers exactly the plain Event counts")
+			assert.Equal(t, plain(got.tests), got.answered, "the store answers exactly the plain Event counts and every Order test")
 		})
 	}
 	assert.GreaterOrEqual(t, answeredBy(asked), 10, "the corpus's plain Event counts were read from the store")
@@ -281,4 +301,71 @@ func TestASegmentPreviewReadsItsEventCountFromTheStore(t *testing.T) {
 	assert.Equal(t, without, with)
 	assert.NotZero(t, without, "the preview counts Contacts")
 	assert.Positive(t, asked.Load(), "the Event count was read from the store")
+}
+
+// revenueAtLeast is an Order revenue test of at least amount in USD, over all time.
+func revenueAtLeast(amount int64) condition.SetTest {
+	return condition.SetTest{Order: &condition.OrderSetTest{
+		Measure: conditiontree.MeasureRevenue, Operator: conditiontree.AtLeast, Amount: amount, Currency: "USD",
+	}}
+}
+
+// withSku is an Order count of at least one Order with a line of the sku.
+func withSku(sku string) condition.SetTest {
+	filter := conditiontree.LineFilter{Group: conditiontree.Group{Kind: conditiontree.KindGroup, Combinator: conditiontree.And, Entries: []json.RawMessage{
+		json.RawMessage(`{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":` + fmt.Sprintf("%q", sku) + `}}`),
+	}}}
+	return condition.SetTest{Order: &condition.OrderSetTest{
+		Measure: conditiontree.MeasureCount, Operator: conditiontree.AtLeast, Times: 1, Line: &filter,
+	}}
+}
+
+// awaitSet waits until the store answers the test for the Workspace with want.
+func awaitSet(t *testing.T, c *analyticsclient.Client, ws int64, test condition.SetTest, want []int64) {
+	t.Helper()
+	require.Eventually(t, func() bool {
+		got, err := c.Sets(t.Context(), ws, []condition.SetTest{test})
+		return err == nil && len(got.Sets) == 1 && assert.ObjectsAreEqual(want, orNil(got.Sets[0]))
+	}, 2*time.Minute, 100*time.Millisecond, "the store answers %v", want)
+}
+
+// A refund recorded as an Order movement changes the revenue answer once the store has loaded it.
+func TestARefundMovementChangesTheRevenueOnceLoaded(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	srv, _ := startStoreOn(t, env.DatabaseURL, 200*time.Millisecond)
+	const ws = fixtures.SegLinesSkuID
+	awaitLoaded(t, srv, ws)
+	c := clientOf(srv, time.Hour)
+	// Alice's two live Orders are 4999 and 10000.
+	awaitSet(t, c, ws, revenueAtLeast(14999), []int64{fixtures.ContactSegLinesSkuAliceID})
+	s := env.DB.Scoped(ws)
+	id, err := s.Order().Query().Where(order.OrderID("LN-1")).OnlyID(t.Context())
+	require.NoError(t, err)
+
+	// test writes: the refund is the Order movement the store has to load
+	_, err = s.OrderMovement().Create().SetOrderID(id).SetKind(orderfactkind.Refunded).SetCurrency("USD").SetAmount(-10000).
+		SetOccurredAt(time.Now()).Save(t.Context())
+	require.NoError(t, err)
+
+	awaitSet(t, c, ws, revenueAtLeast(14999), nil)
+	awaitSet(t, c, ws, revenueAtLeast(4999), []int64{fixtures.ContactSegLinesSkuAliceID})
+}
+
+// An Order whose lines change is answered by its new lines only.
+func TestAnOrderWhoseLinesChangeIsAnsweredByItsNewLinesOnly(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	srv, _ := startStoreOn(t, env.DatabaseURL, 200*time.Millisecond)
+	const ws = fixtures.SegLinesSkuID
+	awaitLoaded(t, srv, ws)
+	c := clientOf(srv, time.Hour)
+	awaitSet(t, c, ws, withSku("Y"), []int64{fixtures.ContactSegLinesSkuAliceID})
+	s := env.DB.Scoped(ws)
+	id, err := s.Order().Query().Where(order.OrderID("LN-1")).OnlyID(t.Context())
+	require.NoError(t, err)
+
+	// test writes: the changed lines are the Order the store has to reload
+	require.NoError(t, s.Order().UpdateOneID(id).SetLines([]map[string]any{{"sku": "W"}}).Exec(t.Context()))
+
+	awaitSet(t, c, ws, withSku("Y"), nil)
+	awaitSet(t, c, ws, withSku("W"), []int64{fixtures.ContactSegLinesSkuAliceID})
 }

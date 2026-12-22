@@ -172,9 +172,12 @@ type TestEnv struct {
 	Unscoped *ent.Unscoped
 	// SQLDB is the database the ent client and the bus ride: the test's one txdb connection, or the
 	// pool of a committed env's own database (Committed).
-	SQLDB  *sql.DB
-	Bus    *events.Bus // domain-event bus over SQLDB (a savepoint per WithinTx on txdb)
-	Server http.Handler
+	SQLDB *sql.DB
+	// DatabaseURL is the URL of a committed env's own database (Committed), for a process that opens
+	// a connection of its own and reads what the env commits; empty on a rolled-back env.
+	DatabaseURL string
+	Bus         *events.Bus // domain-event bus over SQLDB (a savepoint per WithinTx on txdb)
+	Server      http.Handler
 	// Internal is the handler of the internal listener (ADR 0026), from the production
 	// container: the TLS ask, and the service endpoints with the `staff` license.
 	Internal http.Handler
@@ -775,6 +778,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		riverClient:   RiverClientOn(t, txDB),
 		injector:      injector,
 		committed:     st.database != nil,
+		DatabaseURL:   databaseURL(st, cfg),
 		SystemMail:    systemMail,
 		CustomerMail:  customerMail,
 		SES:           fakeSES,
@@ -1159,4 +1163,12 @@ func offlineProviderOptions(t *testing.T, botURL, smsURL string) string {
 	})
 	require.NoError(t, err)
 	return string(options)
+}
+
+// databaseURL is the URL of a committed env's own database, empty for a rolled-back one.
+func databaseURL(st *setup, cfg config.Config) string {
+	if st.database == nil {
+		return ""
+	}
+	return cfg.DatabaseURL
 }
