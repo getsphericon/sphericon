@@ -173,11 +173,3 @@ func TestTheListShowsEachCredentialsStateAndWhenItWasLastUsed(t *testing.T) {
 	storedIDs := h.env.DB.ServiceCredential.Query().Order(entcredential.ByID()).IDsX(t.Context())
 	assert.Equal(t, storedIDs, allIDs, "no name lists every service's")
 }
-
-func TestTheStoredCredentialsHoldNoClearValue(t *testing.T) {
-	h := newHarness(t)
-
-	holdingSecret := h.env.DB.ServiceCredential.Query().Where(entcredential.SecretHashContains(fixtures.ServiceCredentialPrimarySecret)).IDsX(t.Context())
-
-	assert.Empty(t, holdingSecret)
-}

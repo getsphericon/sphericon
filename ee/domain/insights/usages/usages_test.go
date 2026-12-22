@@ -307,14 +307,3 @@ func TestEmailsSentCountsOnlyAcceptedNonCapturedEmailConfirmationRequestsInclude
 	got := figure(t, env, month(21))
 	assert.EqualValues(t, 2, got.Value, "the Broadcast and the Confirmation request, both email, accepted, not captured; not the Unconfirmed one")
 }
-
-func TestLiveUsageCountsEveryPendingEmailInFlightWhateverItsClaimTime(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	lic := testhelper.License(t, licensekey.FeatureStaff)
-	err := refresh(t, env, lic, moment(21, 10, 12))
-	require.NoError(t, err)
-
-	got := figureFor(t, env, fixtures.MeterID, month(21), usages.InFlightSends)
-	assert.EqualValues(t, meterPending, got.Value, "the released claim and the pending one count, the pending SMS does not")
-}

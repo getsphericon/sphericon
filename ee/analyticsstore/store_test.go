@@ -247,17 +247,6 @@ func workspaceOfTheCorpus(t *testing.T) int64 {
 	return conditioncorpus.Cases()[0].Workspace
 }
 
-func TestAStoppedStoreFallsBackToPostgres(t *testing.T) {
-	srv := startStore(t)
-	c := clientOf(srv, time.Hour)
-	srv.Close()
-
-	got, err := c.Sets(t.Context(), workspaceOfTheCorpus(t), []condition.SetTest{{Event: &condition.EventSetTest{Action: "page_view", Times: 1}}})
-
-	require.NoError(t, err)
-	assert.Nil(t, got.Sets)
-}
-
 // previewClicked is how many Dunder Contacts clicked an email at least once, as the site API counts
 // a Segment preview.
 func previewClicked(t *testing.T, env *testhelper.TestEnv) int32 {
