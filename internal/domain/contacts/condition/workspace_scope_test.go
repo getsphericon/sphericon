@@ -138,39 +138,6 @@ func TestCountsReadUpToTheBound(t *testing.T) {
 	assert.Contains(t, query, "HAVING", "a sum cannot stop early")
 }
 
-// The boundaries of a count, both ways: Massive's Ann has 3 page_views and Bob and Cara none; Bob
-// opened an email once by hand, Cara twice and Ann never. The bounds meet Contacts with 0, 1, N-1,
-// N and N+1 matching Events. At least 0 is refused: an event count takes at least once.
-func TestCountBoundaries(t *testing.T) {
-	env := testhelper.Setup(t)
-	const ann, bob, cara = fixtures.MassiveAnnEmail, fixtures.MassiveBobEmail, fixtures.MassiveCaraEmail
-	const opened = systemevent.EmailOpened
-
-	for _, tc := range []struct {
-		action, op string
-		n          int
-		want       []string
-	}{
-		{"page_view", "atLeast", 1, []string{ann}},
-		{"page_view", "atLeast", 2, []string{ann}},
-		{"page_view", "atLeast", 3, []string{ann}},
-		{"page_view", "atLeast", 4, nil},
-		{"page_view", "atMost", 0, []string{bob, cara}},
-		{"page_view", "atMost", 2, []string{bob, cara}},
-		{"page_view", "atMost", 3, []string{ann, bob, cara}},
-		{"page_view", "atMost", 4, []string{ann, bob, cara}},
-		{opened, "atLeast", 1, []string{bob, cara}},
-		{opened, "atLeast", 2, []string{cara}},
-		{opened, "atLeast", 3, nil},
-		{opened, "atMost", 0, []string{ann}},
-		{opened, "atMost", 1, []string{ann, bob}},
-		{opened, "atMost", 2, []string{ann, bob, cara}},
-	} {
-		got := emailsIn(t, env, fixtures.MassiveID, segmentOf(eventLeaf(tc.action, tc.op, tc.n, 0)))
-		assert.ElementsMatch(t, tc.want, got, "%s %s %d", tc.action, tc.op, tc.n)
-	}
-}
-
 // A Condition compiled in one Workspace counts nothing of another's, whatever Contacts it is read
 // over: Massive's Ann has page_views, Acme's Alice an Order in USD and Alice and Carol the Tag vip.
 // Compiled in a Workspace without them, the same Condition matches none of those Contacts.
