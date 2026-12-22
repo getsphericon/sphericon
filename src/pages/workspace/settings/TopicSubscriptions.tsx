@@ -124,7 +124,13 @@ function SubscriptionForm({
       <Text aria-live="polite">{statuses[save.isPending ? 'pending' : topic.state]}</Text>
       {incomplete && topic.active && <Text>{statuses.active}</Text>}
       {topic.issue && <Alert color="yellow">{issues[topic.issue]}</Alert>}
-      {topic.canActivate ? (
+      {!topic.offered && (
+        <Alert color="yellow">{t(($) => $.settings.topicSubscriptions.notOffered)}</Alert>
+      )}
+      {topic.offered && !topic.canActivate && (
+        <Text c="dimmed">{t(($) => $.settings.topicSubscriptions.unavailable)}</Text>
+      )}
+      {topic.canActivate && (
         <Group>
           <Button
             loading={save.isPending}
@@ -159,8 +165,6 @@ function SubscriptionForm({
             </SaveForm>
           </Modal>
         </Group>
-      ) : (
-        <Text c="dimmed">{t(($) => $.settings.topicSubscriptions.unavailable)}</Text>
       )}
       {topic.canRemove && (
         <Group>
@@ -170,9 +174,13 @@ function SubscriptionForm({
             onClick={() =>
               confirm({
                 title: removeLabel,
-                description: t(($) => $.settings.topicSubscriptions.removeDescription, {
-                  topic: topic.displayName,
-                }),
+                description: topic.offered
+                  ? t(($) => $.settings.topicSubscriptions.removeDescription, {
+                      topic: topic.displayName,
+                    })
+                  : t(($) => $.settings.topicSubscriptions.removeNotOfferedDescription, {
+                      topic: topic.displayName,
+                    }),
                 confirmLabel: removeLabel,
                 onConfirm: () =>
                   save.mutate({

@@ -108005,19 +108005,24 @@ func (s *TopicSubscription) encodeFields(e *jx.Encoder) {
 		e.FieldStart("canRemove")
 		e.Bool(s.CanRemove)
 	}
+	{
+		e.FieldStart("offered")
+		e.Bool(s.Offered)
+	}
 }
 
-var jsonFieldsNameOfTopicSubscription = [10]string{
-	0: "id",
-	1: "displayName",
-	2: "parametersSchema",
-	3: "parameters",
-	4: "state",
-	5: "active",
-	6: "desiredActive",
-	7: "issue",
-	8: "canActivate",
-	9: "canRemove",
+var jsonFieldsNameOfTopicSubscription = [11]string{
+	0:  "id",
+	1:  "displayName",
+	2:  "parametersSchema",
+	3:  "parameters",
+	4:  "state",
+	5:  "active",
+	6:  "desiredActive",
+	7:  "issue",
+	8:  "canActivate",
+	9:  "canRemove",
+	10: "offered",
 }
 
 // Decode decodes TopicSubscription from json.
@@ -108143,6 +108148,18 @@ func (s *TopicSubscription) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"canRemove\"")
 			}
+		case "offered":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.Offered = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"offered\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -108154,7 +108171,7 @@ func (s *TopicSubscription) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b01111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

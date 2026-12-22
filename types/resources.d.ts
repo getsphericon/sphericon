@@ -4234,6 +4234,10 @@ export default interface Resources {
           "settingNotFound": {
             "body": "The provider has nothing that matches the “{{field}}” setting. Create it at the provider or correct the setting. Messages already refused are not retried.",
             "title": "{{field}} not found"
+          },
+          "settingsOutdated": {
+            "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this integration. Edit it, fill in the settings and save.",
+            "title": "Set up again"
           }
         }
       },
@@ -4881,9 +4885,11 @@ export default interface Resources {
         "active": "Subscribed",
         "failed": "Subscription change failed",
         "inactive": "Not subscribed",
+        "notOffered": "The service no longer offers this subscription. It can only be removed.",
         "pending": "Subscription change pending",
         "remove": "Remove subscription",
         "removeDescription": "Stop receiving notifications for {{topic}}?",
+        "removeNotOfferedDescription": "Sphericon forgets the subscription of {{topic}} and refuses what arrives for it. The service may still hold the registration: remove it in the service’s own settings.",
         "retry": "Retry subscription change",
         "saveError": "Subscription change could not be saved",
         "saved": "Subscription settings saved",

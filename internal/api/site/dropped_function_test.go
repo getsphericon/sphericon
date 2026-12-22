@@ -29,54 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// everyScope is what the fixture token of every scope holds: a kind of import nothing declares takes
-// them all.
-var everyScope = []apitokens.Scope{
-	apitokens.ScopeAttentionRead,
-	apitokens.ScopeAuditRead,
-	apitokens.ScopeAutomationsPublish,
-	apitokens.ScopeAutomationsRead,
-	apitokens.ScopeAutomationsWrite,
-	apitokens.ScopeBroadcastsRead,
-	apitokens.ScopeBroadcastsSend,
-	apitokens.ScopeBroadcastsWrite,
-	apitokens.ScopeCapturedMessagesRead,
-	apitokens.ScopeCapturedMessagesWrite,
-	apitokens.ScopeConfirmationsSend,
-	apitokens.ScopeContactsErase,
-	apitokens.ScopeContactsExport,
-	apitokens.ScopeContactsImport,
-	apitokens.ScopeContactsRead,
-	apitokens.ScopeContactsWrite,
-	apitokens.ScopeCustomFieldsRead,
-	apitokens.ScopeCustomFieldsWrite,
-	apitokens.ScopeEmailsSend,
-	apitokens.ScopeEnrollmentsRead,
-	apitokens.ScopeEventsRead,
-	apitokens.ScopeEventsWrite,
-	apitokens.ScopeIntegrationsRead,
-	apitokens.ScopeIntegrationsWrite,
-	apitokens.ScopeMcpSend,
-	apitokens.ScopeMessagesRead,
-	apitokens.ScopeSegmentsRead,
-	apitokens.ScopeSegmentsWrite,
-	apitokens.ScopeSendingDomainsRead,
-	apitokens.ScopeSendingDomainsWrite,
-	apitokens.ScopeSuppressionsWrite,
-	apitokens.ScopeTemplatesRead,
-	apitokens.ScopeTemplatesWrite,
-	apitokens.ScopeTokensRead,
-	apitokens.ScopeTokensWrite,
-	apitokens.ScopeTopicsRead,
-	apitokens.ScopeTopicsWrite,
-	apitokens.ScopeTrackingDomainsRead,
-	apitokens.ScopeTrackingDomainsWrite,
-	apitokens.ScopeWebhooksRead,
-	apitokens.ScopeWebhooksRotate,
-	apitokens.ScopeWebhooksTest,
-	apitokens.ScopeWebhooksWrite,
-}
-
 // releasedDesk is the support desk that also sends email, as one release of its adapter declares it:
 // change is what that release does to the manifest.
 type releasedDesk struct {
@@ -340,7 +292,7 @@ func TestADroppedStreamAndTopicStopAlone(t *testing.T) {
 		resumed := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusConflict))
 		assert.Contains(t, resumed, "no longer offers")
 		// test writes: the external API's refusal of the start is the operation under test
-		_, err = d.env.ExternalScoped(t, everyScope...).StreamImportsStart(ctx,
+		_, err = d.env.ExternalScoped(t, apitokens.Scopes...).StreamImportsStart(ctx,
 			externalapi.StreamImportsStartParams{ConnectionID: externalapi.EntityID(d.connection), StreamID: "closures"})
 		started := testhelper.ExternalRefusal(t, err, http.StatusConflict).Detail.Or("")
 		assert.Contains(t, started, "no longer offers")
@@ -400,6 +352,45 @@ func TestASyncModeNoLongerOfferedStopsItsStreamAlone(t *testing.T) {
 		assert.Empty(t, offered)
 		done := readStreamImport(t, d.owner, d.streamAt("closures"))
 		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+	})
+}
+
+// The subscription of a dropped topic can be removed, though no adapter can end it at the service:
+// what still arrives for it is refused, and it no longer keeps the account from being deleted.
+func TestTheSubscriptionOfADroppedTopicCanBeRemoved(t *testing.T) {
+	inBothExecutions(t, func(t *testing.T, execution string) {
+		t.Helper()
+		d := setupDeskReleases(t, execution, nil)
+		ctx := t.Context()
+		at := siteapi.SiteConnectionsListTopicSubscriptionsParams{WorkspaceID: d.workspace, ConnectionID: d.connection}
+		target, signed := d.desk.Registration("ticket-closed", "closed-1", "user:export-subject", "7")
+		require.NotEmpty(t, target)
+		d.release(drops("closures", "ticket-closed"))
+
+		listed, err := d.owner.SiteConnectionsListTopicSubscriptions(ctx, at)
+		require.NoError(t, err)
+		offered := lo.SliceToMap(listed, func(s siteapi.SiteTopicSubscription) (string, bool) { return s.ID, s.Offered })
+		assert.Equal(t, map[string]bool{"ticket-closed": false, "ticket-private": true, "ticket-resolved": true}, offered)
+
+		removed, err := d.owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}},
+			siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: d.workspace, ConnectionID: d.connection, TopicID: "ticket-closed"})
+		require.NoError(t, err)
+		assert.Equal(t, siteapi.TopicSubscriptionStateInactive, removed.State)
+
+		left, err := d.owner.SiteConnectionsListTopicSubscriptions(ctx, at)
+		require.NoError(t, err)
+		ids := lo.Map(left, func(s siteapi.SiteTopicSubscription, _ int) string { return s.ID })
+		assert.ElementsMatch(t, []string{"ticket-private", "ticket-resolved"}, ids)
+		items := d.items(t)
+		assert.Equal(t, []stoppedFunction{d.stoppedStream("closures")}, items)
+		request := httptest.NewRequestWithContext(ctx, signed.GetMethod(), target, bytes.NewReader(signed.GetBody()))
+		for _, header := range signed.GetHeaders() {
+			for _, value := range header.GetValues() {
+				request.Header.Add(header.GetName(), string(value))
+			}
+		}
+		refused := d.env.Serve(request).Code
+		assert.Equal(t, http.StatusNotFound, refused)
 	})
 }
 

@@ -8250,6 +8250,7 @@ func (c *ConverterImpl) TopicSubscriptionToResource(source connections.TopicSubs
 	siteapiSiteTopicSubscription.Issue = optCheckIssue(c, source.Issue)
 	siteapiSiteTopicSubscription.CanActivate = source.CanActivate
 	siteapiSiteTopicSubscription.CanRemove = source.CanRemove
+	siteapiSiteTopicSubscription.Offered = source.Offered
 	return siteapiSiteTopicSubscription
 }
 func (c *ConverterImpl) TopicSubscriptionsToResource(source []connections.TopicSubscription) []site.SiteTopicSubscription {

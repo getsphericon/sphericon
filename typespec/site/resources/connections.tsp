@@ -679,6 +679,12 @@ model SiteTopicSubscription {
   issue?: ConnectionCheckIssue;
   canActivate: boolean;
   canRemove: boolean;
+
+  /**
+   * False when the service no longer offers the topic: it cannot be changed, only removed here,
+   * and the service may keep the registration it made.
+   */
+  offered: boolean;
 }
 
 model SiteTopicSubscriptionChange {

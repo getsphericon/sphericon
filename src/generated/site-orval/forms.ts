@@ -11763,7 +11763,8 @@ export const SiteTopicSubscription = zod.object({
   "desiredActive": zod.boolean(),
   "issue": ConnectionCheckIssue.exactOptional(),
   "canActivate": zod.boolean(),
-  "canRemove": zod.boolean()
+  "canRemove": zod.boolean(),
+  "offered": zod.boolean().describe('False when the service no longer offers the topic: it cannot be changed, only removed here,\nand the service may keep the registration it made.')
 }).describe('The desired settings and last confirmed state of a topic.');
 
 export type SiteTopicSubscription = zod.input<typeof SiteTopicSubscription>;

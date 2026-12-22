@@ -91,6 +91,7 @@ const activeOrderTopic: SiteTopicSubscription = {
   desiredActive: true,
   canActivate: true,
   canRemove: true,
+  offered: true,
 }
 
 const inactiveOrderTopic: SiteTopicSubscription = {
@@ -99,6 +100,7 @@ const inactiveOrderTopic: SiteTopicSubscription = {
   active: false,
   desiredActive: false,
   canRemove: false,
+  offered: true,
 }
 
 beforeEach(() => {
@@ -732,6 +734,7 @@ test('renders subscription settings and recovers from a failed topic change', as
     desiredActive: false,
     canActivate: true,
     canRemove: false,
+    offered: true,
   }
   const updated: SiteTopicSubscription = {
     ...subscription,
@@ -740,6 +743,7 @@ test('renders subscription settings and recovers from a failed topic change', as
     active: true,
     desiredActive: true,
     canRemove: true,
+    offered: true,
   }
   const nextResponse = inTurn<SiteTopicSubscription>(
     () => ({ ...updated, state: 'failed', active: false, issue: 'temporarilyUnavailable' }),
@@ -863,4 +867,24 @@ test("opens the order events page of the route's search", async () => {
   const { screen } = await openStore(store.providerId, '2')
   await expect.element(screen.getByText('order.refunded')).toBeVisible()
   expect(asked).toContain('2')
+})
+
+test('a subscription the service no longer offers can only be removed', async () => {
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace()]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([
+      { ...activeOrderTopic, offered: false, canActivate: false },
+    ]),
+  )
+  const { screen } = await openStore()
+  await expect
+    .element(
+      screen.getByText('The service no longer offers this subscription. It can only be removed.'),
+    )
+    .toBeVisible()
+  await screen.getByRole('button', { name: 'Remove subscription' }).click()
+  await expect.element(screen.getByText(/may still hold the registration/)).toBeVisible()
 })

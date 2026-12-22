@@ -39,6 +39,8 @@ type TopicSubscription struct {
 	Issue            CheckIssue
 	CanActivate      bool
 	CanRemove        bool
+	// Offered is false for a subscription of a topic the adapter no longer declares.
+	Offered bool
 }
 
 type TopicSubscriptionChange struct {
@@ -58,24 +60,28 @@ func (m *Module) TopicSubscriptions(ctx context.Context, s *ent.Scoped, id int64
 		return nil, err
 	}
 	items := make([]TopicSubscription, 0, len(definitions))
-	if len(definitions) == 0 {
-		return items, nil
-	}
 	saved, err := topicRows(ctx, s, id)
 	if err != nil {
 		return nil, err
 	}
 
 	var report *v1.CheckConnectionResponse
-	if binding, err := m.GetAccountBinding(ctx, s, id, false); err == nil {
-		report = m.checkBinding(ctx, binding)
+	ready := false
+	if len(definitions) > 0 {
+		if binding, err := m.GetAccountBinding(ctx, s, id, false); err == nil {
+			report = m.checkBinding(ctx, binding)
+		}
+		ready = m.topicReceptionReady(ctx, row) == nil
 	}
-	ready := m.topicReceptionReady(ctx, row) == nil
 	for _, definition := range definitions {
 		topic := definition.GetId()
 		available := !row.Managed && !row.Paused && ready &&
 			requireResourceAccess(report, report.GetSubscriptionTopics(), topic, fieldname.TopicID) == nil
 		items = append(items, topicSubscriptionView(definition, saved[topic], available, !row.Managed))
+		delete(saved, topic)
+	}
+	for _, topic := range slices.Sorted(maps.Keys(saved)) {
+		items = append(items, droppedSubscriptionView(topic, saved[topic], !row.Managed))
 	}
 	return items, nil
 }
@@ -85,7 +91,7 @@ func (m *Module) TopicSubscriptions(ctx context.Context, s *ent.Scoped, id int64
 func topicSubscriptionView(definition *v1.SubscriptionTopic, row *ent.ConnectionTopicSubscription, canActivate, canRemove bool) TopicSubscription {
 	view := TopicSubscription{
 		ID: definition.GetId(), DisplayName: definition.GetDisplayName(), ParametersSchema: definition.GetParametersSchemaJson(),
-		State: "inactive", CanActivate: canActivate,
+		State: "inactive", CanActivate: canActivate, Offered: true,
 	}
 	var parameters map[string]string
 	if row != nil {
@@ -95,6 +101,43 @@ func topicSubscriptionView(definition *v1.SubscriptionTopic, row *ent.Connection
 	}
 	view.Parameters = providercatalog.TopicParameters(definition.GetParametersSchemaJson(), parameters)
 	return view
+}
+
+// droppedSubscriptionView shows a subscription of a topic the adapter no longer declares, which has
+// no name but its id and can only be removed.
+func droppedSubscriptionView(topic string, row *ent.ConnectionTopicSubscription, canRemove bool) TopicSubscription {
+	return TopicSubscription{
+		ID: topic, DisplayName: topic, State: string(row.SubscriptionState), Active: row.Active,
+		DesiredActive: row.DesiredActive, Issue: CheckIssue(row.Issue), CanRemove: canRemove,
+	}
+}
+
+// removeDroppedTopic forgets the subscription of a topic the adapter no longer declares. No adapter
+// can be asked to end it, so the service may keep the registration: what it sends to the address
+// is refused from now on, and the Member removes it at the service. Without this the row would block
+// deleting and disconnecting the Connection for good.
+func (m *Module) removeDroppedTopic(ctx context.Context, s *ent.Scoped, id int64, topic string) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		// The locks of a change of an offered topic, in its order.
+		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("connection-topic:"+topic, id)); err != nil {
+			return err
+		}
+		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("workspace", ts.WorkspaceID())); err != nil {
+			return err
+		}
+		row, err := topicRow(ctx, ts, id, topic)
+		if err != nil || row == nil {
+			return err
+		}
+		row.DesiredActive = false
+		if err := updateTopicReconciliation(ctx, ts, row, nil, m.now()); err != nil {
+			return err
+		}
+		if err := ts.ConnectionTopicSubscription().DeleteOneID(row.ID).Exec(ctx); err != nil {
+			return err
+		}
+		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
+	})
 }
 
 func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange) (TopicSubscription, error) {
@@ -117,8 +160,14 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 		if err != nil {
 			return TopicSubscription{}, err
 		}
-		if saved != nil {
+		switch {
+		case saved != nil && change.Active:
 			return TopicSubscription{}, errTopicNotOffered
+		case saved != nil:
+			if err := m.removeDroppedTopic(ctx, s, id, topic); err != nil {
+				return TopicSubscription{}, err
+			}
+			return TopicSubscription{ID: topic, DisplayName: topic, State: "inactive"}, nil
 		}
 		return TopicSubscription{}, validation.RefuseField(fieldname.TopicID, "connections: unknown subscription topic", i18n.ErrorsProviderSetupUnsupported)
 	}

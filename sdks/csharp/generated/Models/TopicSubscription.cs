@@ -84,6 +84,12 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionCheckIssue?>("issue"); }
             set { BackingStore?.Set("issue", value); }
         }
+        /// <summary>False when the service no longer offers the topic: it cannot be changed, only removed here,and the service may keep the registration it made.</summary>
+        public bool? Offered
+        {
+            get { return BackingStore?.Get<bool?>("offered"); }
+            set { BackingStore?.Set("offered", value); }
+        }
         /// <summary>Write-only account settings. Field names come from the installed Provider manifest.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -155,6 +161,7 @@ namespace Sphericon.Generated.Models
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "issue", n => { Issue = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectionCheckIssue>(); } },
+                { "offered", n => { Offered = n.GetBoolValue(); } },
                 { "parameters", n => { Parameters = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionSettings>(global::Sphericon.Generated.Models.ConnectionSettings.CreateFromDiscriminatorValue); } },
                 { "parametersSchema", n => { ParametersSchema = n.GetStringValue(); } },
                 { "state", n => { State = n.GetEnumValue<global::Sphericon.Generated.Models.TopicSubscriptionState>(); } },
@@ -174,6 +181,7 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("displayName", DisplayName);
             writer.WriteStringValue("id", Id);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectionCheckIssue>("issue", Issue);
+            writer.WriteBoolValue("offered", Offered);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionSettings>("parameters", Parameters);
             writer.WriteStringValue("parametersSchema", ParametersSchema);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.TopicSubscriptionState>("state", State);

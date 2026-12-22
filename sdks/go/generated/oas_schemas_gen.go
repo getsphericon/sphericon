@@ -85477,6 +85477,9 @@ type TopicSubscription struct {
 	Issue            OptConnectionCheckIssue `json:"issue"`
 	CanActivate      bool                    `json:"canActivate"`
 	CanRemove        bool                    `json:"canRemove"`
+	// False when the service no longer offers the topic: it cannot be changed, only removed here, and the
+	// service may keep the registration it made.
+	Offered bool `json:"offered"`
 }
 
 // GetID returns the value of ID.
@@ -85529,6 +85532,11 @@ func (s *TopicSubscription) GetCanRemove() bool {
 	return s.CanRemove
 }
 
+// GetOffered returns the value of Offered.
+func (s *TopicSubscription) GetOffered() bool {
+	return s.Offered
+}
+
 // SetID sets the value of ID.
 func (s *TopicSubscription) SetID(val string) {
 	s.ID = val
@@ -85577,6 +85585,11 @@ func (s *TopicSubscription) SetCanActivate(val bool) {
 // SetCanRemove sets the value of CanRemove.
 func (s *TopicSubscription) SetCanRemove(val bool) {
 	s.CanRemove = val
+}
+
+// SetOffered sets the value of Offered.
+func (s *TopicSubscription) SetOffered(val bool) {
+	s.Offered = val
 }
 
 // Ref: #/components/schemas/TopicSubscriptionChange

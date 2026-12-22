@@ -5051,6 +5051,7 @@ func (c *ConverterImpl) TopicSubscriptionToResource(source connections.TopicSubs
 	externalapiTopicSubscription.Issue = optCheckIssue(c, source.Issue)
 	externalapiTopicSubscription.CanActivate = source.CanActivate
 	externalapiTopicSubscription.CanRemove = source.CanRemove
+	externalapiTopicSubscription.Offered = source.Offered
 	return externalapiTopicSubscription
 }
 func (c *ConverterImpl) TopicToResource(source *ent.Topic) external.TopicResource {

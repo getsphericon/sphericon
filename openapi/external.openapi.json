@@ -63915,7 +63915,8 @@
           "active",
           "desiredActive",
           "canActivate",
-          "canRemove"
+          "canRemove",
+          "offered"
         ],
         "properties": {
           "id": {
@@ -63947,6 +63948,10 @@
           },
           "canRemove": {
             "type": "boolean"
+          },
+          "offered": {
+            "type": "boolean",
+            "description": "False when the service no longer offers the topic: it cannot be changed, only removed here,\nand the service may keep the registration it made."
           }
         },
         "description": "The desired settings and last confirmed state of a topic.",
@@ -63960,7 +63965,8 @@
             "active": true,
             "desiredActive": true,
             "canActivate": true,
-            "canRemove": true
+            "canRemove": true,
+            "offered": true
           }
         ]
       },
