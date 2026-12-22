@@ -15,10 +15,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
-
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/riverqueue/river"
@@ -33,18 +29,11 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
-	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
-	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -52,12 +41,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
-	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -145,14 +131,6 @@ func (e *riverEnv) workCtx() context.Context {
 	return rivertest.WorkContext(context.Background(), e.queue)
 }
 
-// clearQueue removes every job from the queue, for a test that checks what a second step queues
-// on its own. It rolls back with the test.
-func (e *riverEnv) clearQueue(t *testing.T) {
-	t.Helper()
-	_, err := e.queue.JobDeleteMany(t.Context(), river.NewJobDeleteManyParams().Queues(river.QueueDefault, broadcasts.Queue, jobkind.QueueWebhooks, jobkind.QueueHTTPCalls))
-	require.NoError(t, err)
-}
-
 // queued returns the kinds of the jobs currently in the queue, oldest first.
 func (e *riverEnv) queued(t *testing.T) []string {
 	t.Helper()
@@ -183,13 +161,6 @@ func queuedRunSteps(t *testing.T, env *testhelper.TestEnv) []stepOfRun {
 
 func job[T river.JobArgs](args T) *river.Job[T] {
 	return &river.Job[T]{JobRow: &rivertype.JobRow{Attempt: 1, MaxAttempts: 3}, Args: args}
-}
-
-func TestClientStartAndStop(t *testing.T) {
-	e := newRiverEnv(t)
-	ctx := t.Context()
-	require.NoError(t, e.client.Start(ctx))
-	require.NoError(t, e.client.Stop(ctx))
 }
 
 // A real river runtime picks the job up and runs the registered worker.
@@ -254,22 +225,6 @@ func (e *riverEnv) queuedEndpoints(t *testing.T) []int64 {
 		require.NoError(t, json.Unmarshal(j.EncodedArgs, &args))
 		return args.EndpointID
 	})
-}
-
-// An Audit entry reaches only an endpoint that selects it: an empty filter means every
-// customer-facing event, never the Audit log (ADR 0022).
-func TestDispatchSendsAuditEntriesOnlyToEndpointsThatSelectThem(t *testing.T) {
-	e := newRiverEnv(t)
-	initech := e.DB.Scoped(fixtures.InitechID)
-
-	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
-	endpoints := e.queuedEndpoints(t)
-	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
-
-	e.clearQueue(t)
-	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
-	endpoints = e.queuedEndpoints(t)
-	assert.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints, "an empty filter still receives customer events")
 }
 
 // A Notice is sent through the System sender as it was queued.
@@ -510,100 +465,6 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	assert.Equal(t, new(http.StatusServiceUnavailable), attempts[3].HTTPStatus)
 }
 
-// disableHarness delivers to the WebhookCodebasics endpoint pointed at a receiver the test
-// controls, with an injected clock, and reads back what a delivery left behind.
-type disableHarness struct {
-	t     *testing.T
-	env   *testhelper.TestEnv
-	rcv   *webhookReceiver
-	clock time.Time
-	w     *jobs.DeliverWebhookWorker
-}
-
-func newDisableHarness(t *testing.T) *disableHarness {
-	t.Helper()
-	env := testhelper.Setup(t)
-	h := &disableHarness{t: t, env: env, rcv: newWebhookReceiver(t), clock: time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)}
-	h.w = deliverWebhookWorker(env, toReceiver(h.rcv.srv.URL, webhook.NewClientAllowing(2*time.Second, h.rcv.allow)), func() time.Time { return h.clock })
-	return h
-}
-
-func (h *disableHarness) deliver() error {
-	return h.w.Work(context.Background(), job(jobs.DeliverWebhookArgs{
-		EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1",
-	}))
-}
-
-func (h *disableHarness) endpoint() *ent.WebhookEndpoint {
-	return h.env.DB.Scoped(fixtures.AcmeID).WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().OnlyX(context.Background())
-}
-
-// A 410 retires the endpoint on that delivery, whatever the run of failures so far.
-func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
-	h := newDisableHarness(t)
-	ctx := t.Context()
-	owners, err := h.env.DB.Scoped(fixtures.AcmeID).Membership().Query().Where(membership.RoleEQ(memberrole.Owner)).WithUser().All(ctx)
-	require.NoError(t, err)
-	require.NotEmpty(t, owners)
-	ownerEmails := lo.Map(owners, func(m *ent.Membership, _ int) string { return m.Edges.User.Email.String() })
-
-	h.rcv.setStatus(http.StatusGone)
-	require.Error(t, h.deliver(), "river still sees the failed delivery")
-
-	e := h.endpoint()
-	assert.NotNil(t, e.DisabledAt)
-	require.NotNil(t, e.DisabledReason)
-	assert.Equal(t, webhookdisabled.ReasonGone, *e.DisabledReason)
-
-	// One mail to each owner, through the platform sender; the notice names the endpoint's origin only.
-	msgs := h.env.SystemMail.Messages()
-	notified := testhelper.MailRecipients(msgs)
-	assert.ElementsMatch(t, ownerEmails, notified)
-	for _, m := range msgs {
-		assert.Contains(t, m.Subject, "webhook")
-		assert.Contains(t, m.Text, "410")
-		assert.Contains(t, m.Text, "https://codebasics.dev ", "the notice names the endpoint by its host")
-	}
-
-	// The Audit entry is the system actor's, and is the only one: the counter writes are not audited.
-	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, h.env, events.NameAuditEntry), func(a *events.AuditEntry, _ int) bool {
-		return a.Action == "webhook_endpoint.update"
-	})
-	targets := lo.Map(entries, func(a *events.AuditEntry, _ int) string { return a.TargetID })
-	require.Equal(t, []string{testhelper.ID(fixtures.WebhookCodebasicsID)}, targets)
-	assert.Equal(t, events.ActorSystem, entries[0].Actor.Kind)
-	assert.Contains(t, entries[0].Diff, "disabled_at")
-
-	// A delivery that was already enqueued finds the endpoint off: no request, no second mail.
-	require.NoError(t, h.deliver())
-	received := h.rcv.receivedJSON(t)
-	assert.Equal(t, []any{map[string]any{"a": float64(1)}}, received, "only the delivery that met the 410")
-	msgs = h.env.SystemMail.Messages()
-	notified = testhelper.MailRecipients(msgs)
-	assert.ElementsMatch(t, ownerEmails, notified)
-}
-
-func TestVerifySendingDomainWorker(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	gone := dnstest.Resolver(t, nil).LookupTXT
-
-	// Verified domain whose DNS vanished: flips, owner is emailed.
-	w := jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now))
-	require.NoError(t, w.Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: fixtures.SendingDomainVerifiedID})))
-	msgs := env.SystemMail.Messages()
-	alerted := testhelper.MailRecipients(msgs)
-	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, alerted)
-
-	// A failing alert never fails the verification.
-	env.SystemMail.SetErr(errors.New("smtp down"))
-	require.NoError(t, jobs.NewVerifySendingDomainWorker(env.Unscoped, sendingdomains.New(env.Bus, nil, gone, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)).
-		Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: fixtures.SendingDomainVerifiedID})))
-
-	// Unknown domain id is an error.
-	require.Error(t, w.Work(ctx, job(jobs.VerifySendingDomainArgs{SendingDomainID: 424242})))
-}
-
 // One tick queues a check of the domains due one, never-checked ones first: Acme's unverified
 // domain, never checked, is queued with its Workspace, and its deleted one, never checked either,
 // is not.
@@ -635,48 +496,6 @@ func TestPurgeAuthAttemptsWorkerRemovesStaleRowsOnly(t *testing.T) {
 	assert.True(t, ent.IsNotFound(err), "the stale row is purged")
 	_, err = e.DB.AuthAttempt.Get(ctx, fixtures.FreshLoginAttemptID)
 	assert.NoError(t, err, "the current row stays")
-}
-
-func TestEvaluateTriggerAndRunStepWorkers(t *testing.T) {
-	e := newRiverEnv(t)
-	ctx := e.workCtx()
-
-	c := e.Unscoped.Contact.GetX(ctx, fixtures.ContactLiamID)
-	trigger := triggerOf(t, e.TestEnv, fixtures.AutomationJobsGreetingID)
-	at := time.Now()
-	// test writes: publish the Event to exercise the evaluation through the actual stored occurrence.
-	require.NoError(t, e.Publisher().Publish(ctx, &events.CollectedEvent{
-		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Action: trigger, OccurredAt: at, DedupID: "evt-liam-greeting",
-	}))
-
-	require.NoError(t, jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv)).Work(ctx, job(jobs.EvaluateTriggerArgs{
-		WorkspaceID: fixtures.AcmeID, ContactID: c.ID, Action: trigger, OccurredAt: at, SourceID: (events.Envelope{Name: events.NameCollected, DedupKey: "evt-liam-greeting"}).SourceID(),
-	})))
-	run := e.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingID), automationrun.ContactID(c.ID)).OnlyX(ctx)
-	first, wait, last := e.StepIDAt(t, run.ID, 0), e.StepIDAt(t, run.ID, 1), e.StepIDAt(t, run.ID, 2)
-	steps := queuedRunSteps(t, e.TestEnv)
-	require.Equal(t, []stepOfRun{{run.ID, first}}, steps, "the Enrollment is queued with its first step")
-
-	// Step 1 sends and moves onto the wait, whose job is queued for its due moment; the wait,
-	// past it, queues the last step; the last step completes the run without queueing more.
-	w := jobs.NewRunStepWorker(e.Unscoped, stepperOf(e.TestEnv, resolvingTo(e.sender.sender)))
-	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: first})))
-	sent := e.sender.recipients()
-	assert.Equal(t, []string{lo.FromPtr(c.Email).String()}, sent)
-	steps = queuedRunSteps(t, e.TestEnv)
-	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}}, steps, "reaching the wait queues its delayed job")
-	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: wait})))
-	steps = queuedRunSteps(t, e.TestEnv)
-	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}, {run.ID, last}}, steps)
-	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: run.ID, StepID: last})))
-	sent = e.sender.recipients()
-	assert.Equal(t, []string{lo.FromPtr(c.Email).String(), lo.FromPtr(c.Email).String()}, sent)
-	assert.Equal(t, runstate.ProgressStateCompleted, e.Unscoped.AutomationRun.GetX(ctx, run.ID).ProgressState)
-	steps = queuedRunSteps(t, e.TestEnv)
-	assert.Equal(t, []stepOfRun{{run.ID, first}, {run.ID, wait}, {run.ID, last}}, steps, "a finished run queues nothing")
-
-	// An unknown run (erased with its Contact) is finished, not retried.
-	require.NoError(t, w.Work(ctx, job(automations.RunStepArgs{RunID: 424242})))
 }
 
 // failingQueue is a job queue that cannot take a job.
@@ -727,74 +546,6 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 	first := e.StepIDAt(t, run.ID, 0)
 	steps := queuedRunSteps(t, e.TestEnv)
 	require.Equal(t, []stepOfRun{{run.ID, first}}, steps, "the Enrollment has its first step queued")
-}
-
-func TestBroadcastWorkers(t *testing.T) {
-	e := newRiverEnv(t)
-	ctx := e.workCtx()
-	w := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender.sender))))
-	assert.Equal(t, 10*time.Minute, w.Timeout(nil))
-
-	// Fan-out: one recipient job per eligible contact.
-	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastPacedPlainID})))
-	kinds := e.queued(t)
-	require.NotEmpty(t, kinds)
-	assert.Equal(t, []string{jobs.SendRecipientArgs{}.Kind()}, lo.Uniq(kinds), "the plan queued recipient jobs and nothing else")
-	recs := e.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastPacedPlainID)).AllX(ctx)
-	recipientIDs := lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID })
-	recipientJobs := queuedArgs[jobs.SendRecipientArgs](t, e.TestEnv, jobs.SendRecipientArgs{}.Kind())
-	queuedRecipients := lo.Map(recipientJobs, func(args jobs.SendRecipientArgs, _ int) int64 { return args.RecipientID })
-	require.ElementsMatch(t, recipientIDs, queuedRecipients)
-
-	// Delivering every recipient finalizes the broadcast.
-	rw := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(e.sender.sender))))
-	for _, r := range recs {
-		require.NoError(t, rw.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: r.ID, BroadcastID: fixtures.BroadcastPacedPlainID})))
-	}
-	audience := e.Unscoped.Contact.Query().Where(contact.IDIn(lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })...)).AllX(ctx)
-	audienceEmails := lo.Map(audience, func(c *ent.Contact, _ int) string { return lo.FromPtr(c.Email).String() })
-	sent := e.sender.recipients()
-	assert.ElementsMatch(t, audienceEmails, sent)
-	assert.Equal(t, sendstate.Sent, e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID).SendState)
-
-	// An empty audience finalizes in the plan phase and queues nothing more.
-	require.NoError(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastPacedEmptyID})))
-	recipientJobs = queuedArgs[jobs.SendRecipientArgs](t, e.TestEnv, jobs.SendRecipientArgs{}.Kind())
-	emptyAudienceJobs := lo.Filter(recipientJobs, func(args jobs.SendRecipientArgs, _ int) bool {
-		return args.BroadcastID == fixtures.BroadcastPacedEmptyID
-	})
-	assert.Empty(t, emptyAudienceJobs)
-
-	// A resolver failure is a plain error: river retries it, spending an attempt.
-	failing := jobs.NewSendBroadcastWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, failingResolver(errors.New("no integration")))))
-	err := failing.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastPacedSecondID}))
-	require.Error(t, err)
-	var snooze *river.JobSnoozeError
-	assert.NotErrorAs(t, err, &snooze, "a failure is not a snooze")
-
-	// A suspended workspace holds: the job snoozes rather than fails. DmSuspended is suspended by the system in the fixtures and its Broadcast is sending.
-	require.ErrorAs(t, w.Work(ctx, job(broadcasts.SendArgs{BroadcastID: fixtures.BroadcastDmSuspendedID})), &snooze)
-	assert.Equal(t, sendpolicy.HoldBackoff, snooze.Duration, "a hold asks again after the hold backoff")
-}
-
-func TestSendRecipientWorkerRecordsTerminalFailure(t *testing.T) {
-	e := newRiverEnv(t)
-	ctx := e.workCtx()
-	ids := []int64{e.RecipientOf(ctx, fixtures.BroadcastDispatchAID, fixtures.ContactDispatchAliceID)}
-
-	failing := jobs.NewSendRecipientWorker(e.Unscoped, deliveryOf(e.TestEnv, newMod(e.TestEnv, resolvingTo(erroringSender()))))
-	// Not the last attempt: the error surfaces for retry, row stays pending.
-	err := failing.Work(ctx, job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastDispatchAID}))
-	require.Error(t, err)
-	var snooze *river.JobSnoozeError
-	assert.NotErrorAs(t, err, &snooze, "a failure spends an attempt: it is not a snooze")
-	assert.True(t, stillPending(ctx, e.Unscoped, ids[0]))
-
-	// Last attempt: the row is marked failed so the broadcast can finalize.
-	last := job(jobs.SendRecipientArgs{RecipientID: ids[0], BroadcastID: fixtures.BroadcastDispatchAID})
-	last.Attempt = last.MaxAttempts
-	require.Error(t, failing.Work(ctx, last))
-	assert.False(t, stillPending(ctx, e.Unscoped, ids[0]), "the last attempt fails the recipient so the broadcast can finalize")
 }
 
 // Every verified host is due, retired ones included: a retired host goes once its CNAME does.

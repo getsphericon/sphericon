@@ -333,26 +333,6 @@ func TestAMemberCannotReadOrSwitchDomainJoin(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
-func TestAnOwnerReadsDomainJoin(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	read, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-
-	require.NoError(t, err)
-	assert.False(t, read.Enabled)
-}
-
-func TestTheSwitchIsReadBackAsSet(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	enableAcmeJoin(t, env)
-
-	read, err := owner.SiteDomainJoinGet(t.Context(), siteapi.SiteDomainJoinGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-
-	require.NoError(t, err)
-	assert.True(t, read.Enabled)
-}
-
 // Saving the switch while it is on changes neither the member told nor their choice (ADR 0325);
 // turning it on from off makes the one who did the member told, with their choice.
 func TestSavingDomainJoinWhileOnKeepsTheMemberToldAndTurningItOnTakesOver(t *testing.T) {

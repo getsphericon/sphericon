@@ -136,6 +136,20 @@ func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 			_, err := c.ConnectionsCreateCheck(ctx, externalapi.ConnectionsCreateCheckParams{ConnectionID: entityIDString(1)})
 			return err
 		}},
+		{"IntegrationsGet", []apitokens.Scope{apitokens.ScopeIntegrationsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: entityIDString(1)})
+			return err
+		}},
+		{"IntegrationsCreate", []apitokens.Scope{apitokens.ScopeIntegrationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "x", Config: smtpInput(entityIDString(1))}, externalapi.IntegrationsCreateParams{})
+			return err
+		}},
+		{"IntegrationsUpdate", []apitokens.Scope{apitokens.ScopeIntegrationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("x")}, externalapi.IntegrationsUpdateParams{IntegrationID: entityIDString(1)})
+			return err
+		}},
 		{"IntegrationsDelete", []apitokens.Scope{apitokens.ScopeIntegrationsRead}, func(ctx context.Context, c *externalapi.Client) error {
 			// test writes: a token without the scope is refused before anything is written
 			return c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(1)})

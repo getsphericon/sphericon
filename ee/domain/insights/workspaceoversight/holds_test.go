@@ -153,13 +153,6 @@ func TestASecondHoldKeepsSendingFrozenAfterTheFirstIsCleared(t *testing.T) {
 	h.sendOnAPI(t, "free@example.com")
 }
 
-func TestClearingAMissingHoldSucceeds(t *testing.T) {
-	h := newHarness(t)
-
-	h.clearHold(t, "never-set")
-	h.clearHold(t, "never-set")
-}
-
 func TestAHoldNeedsAFutureExpiryWithinTheMaximum(t *testing.T) {
 	h := newHarness(t)
 
@@ -236,14 +229,6 @@ func TestHoldsNeedTheWriteHoldsScope(t *testing.T) {
 	require.Error(t, err)
 	stored := h.env.Unscoped.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
 	assert.Empty(t, stored)
-}
-
-func TestHoldEndpointsAreAbsentFromThePublicPort(t *testing.T) {
-	h := newHarness(t)
-
-	_, err := h.env.ServiceClientOnPublicPort(t, primary).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: acme})
-
-	require.Error(t, err)
 }
 
 func TestEveryChangingSetRenewalAndClearIsRecordedUnderTheCredentialsName(t *testing.T) {

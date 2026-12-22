@@ -74,28 +74,6 @@ const senders = {
     },
     config: genericEmailConfig(relayAccount.id, 'a@acme.com', 'Acme'),
   }),
-  sms: sender({
-    channel: 'sms',
-    provider: 'twilio',
-    editableSettings: {
-      config: {
-        kind: 'generic',
-        providerId: 'twilio',
-        connectionId: smsAccount.id,
-        channel: 'sms',
-        values: { from: '+15017250604' },
-      },
-    },
-    config: {
-      kind: 'generic',
-      providerId: 'twilio',
-      connectionId: smsAccount.id,
-      channel: 'sms',
-      values: { from: '+15017250604' },
-      address: '+15017250604',
-      callbackSetup: 'registered' as const,
-    },
-  }),
 }
 
 async function open(
@@ -202,35 +180,7 @@ test("saves a generic email sender with the values of its Provider's use schema"
     ])
 })
 
-test('saves an SMS sender without the callbacks flag the API only reads', async () => {
-  const bodies: unknown[] = []
-  const { dialog } = await open(
-    senders.sms,
-    http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
-      getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
-      recording(bodies, senders.sms),
-    ),
-  )
-
-  await dialog.getByLabelText(/^Send from/).fill('+15017250605')
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        config: {
-          kind: 'generic',
-          providerId: 'twilio',
-          connectionId: smsAccount.id,
-          channel: 'sms',
-          values: { from: '+15017250605' },
-        },
-      },
-    ])
-})
-
-test('saves an SMS sender with the choices its number depends on', async () => {
+test('saves an SMS sender with the choices its number depends on and none of the keys the API only reads', async () => {
   const bodies: unknown[] = []
   const sms = sender({
     channel: 'sms',

@@ -77,6 +77,7 @@ test('counts minutes when under an hour and says almost done when due', async ()
 test('shows no estimate when the server has none (a hold)', async () => {
   const screen = await renderWithProviders(
     <BroadcastProgress
+      notYetDueCount={0}
       progress={{
         processedCount: 5,
         remainingCount: 5,
@@ -89,6 +90,7 @@ test('shows no estimate when the server has none (a hold)', async () => {
   await expect.element(screen.getByText('Sent 5 of 10')).toBeInTheDocument()
   await expect.element(screen.getByText(/remaining/)).not.toBeInTheDocument()
   await expect.element(screen.getByText(/Send cap|Provider limit/)).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/not yet due/)).not.toBeInTheDocument()
 })
 
 test('says the Recipients local time sets the estimate, and how many are not yet due', async () => {
@@ -111,21 +113,4 @@ test('says the Recipients local time sets the estimate, and how many are not yet
   await expect
     .element(screen.getByText('30 not yet due: their local time has not come'))
     .toBeInTheDocument()
-})
-
-test('shows no not-yet-due count when every Recipient is due', async () => {
-  const screen = await renderWithProviders(
-    <BroadcastProgress
-      notYetDueCount={0}
-      progress={{
-        processedCount: 70,
-        remainingCount: 30,
-        limitedBy: 'providerLimit',
-        estimatedCompletionAt: null,
-      }}
-    />,
-  )
-
-  await expect.element(screen.getByText('Sent 70 of 100')).toBeInTheDocument()
-  await expect.element(screen.getByText(/not yet due/)).not.toBeInTheDocument()
 })

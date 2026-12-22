@@ -304,7 +304,8 @@ func TestAFailedFreezeNoticeLeavesTheFreezeInPlace(t *testing.T) {
 	assert.True(t, isSuspended)
 }
 
-func TestASuspendedWorkspaceIsSkippedAndKeepsItsFirstActorAndReason(t *testing.T) {
+// Monarch is suspended and Bluth in its deletion window, both over the freeze limit.
+func TestASuspendedWorkspaceAndOneInItsDeletionWindowAreNotJudged(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	summary, err := detector(t, env).Run(t.Context(), at(unjudgedDay))
@@ -314,6 +315,8 @@ func TestASuspendedWorkspaceIsSkippedAndKeepsItsFirstActorAndReason(t *testing.T
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.MonarchID)
 	assert.Equal(t, suspensionactor.Staff, *ws.SuspendedByKind)
 	assert.Equal(t, "chargeback", *ws.SuspensionReason)
+	bluthSuspended := suspended(t, env, fixtures.BluthID)
+	assert.False(t, bluthSuspended)
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -374,27 +377,6 @@ func TestAfterAnUnsuspendOnlyNewerEventsCountUntilTheFloorIsMetAgain(t *testing.
 	refrozen, err := d.Run(t.Context(), now.Add(3*time.Hour)) // the 20th send is in
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.StrictID}, refrozen.Frozen)
-}
-
-func TestUnsuspendingRecordsTheClearance(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: the Unsuspend is the operation under test: it records the clearance the assertion reads
-	_, err := testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), fixtures.HooliID, suspension.StaffMember(1))
-	require.NoError(t, err)
-
-	assert.NotNil(t, env.DB.Workspace.GetX(t.Context(), fixtures.HooliID).ClearedAt)
-}
-
-func TestAWorkspaceInItsDeletionWindowIsNotJudged(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	summary, err := detector(t, env).Run(t.Context(), at(unjudgedDay))
-
-	require.NoError(t, err)
-	assert.Equal(t, outcomes{}, summary)
-	isSuspended := suspended(t, env, fixtures.BluthID)
-	assert.False(t, isSuspended)
-	assert.Empty(t, env.SystemMail.Messages())
 }
 
 // A job the tick queued judges its Workspace as it stands when the job runs: one suspended or in

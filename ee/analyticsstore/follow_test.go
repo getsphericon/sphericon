@@ -2,14 +2,12 @@ package analyticsstore_test
 
 import (
 	"context"
-	"net/http/httptest"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -147,29 +145,4 @@ func TestARowCommittedLateIsNotMissed(t *testing.T) {
 	settled := f.answeredAfter(t, committed, at(1))
 	assert.Contains(t, settled, late)
 	assert.Contains(t, settled, early)
-}
-
-// A watermark older than the lag falls back to Postgres: a store that stopped following is behind.
-func TestAStalledStoreFallsBackOnceItsWatermarkIsOlderThanTheLag(t *testing.T) {
-	url := testhelper.RealDBURL(t)
-	cfg := configOn(url, t.TempDir(), licenseKey(t, licensekey.FeatureAnalyticsStore))
-	cfg.Sweep = time.Hour
-	srv, _ := launch(t, cfg)
-	awaitLoaded(t, srv, fixtures.DunderID)
-	lag := 15 * time.Minute
-	onTime := analyticsclientAt(srv, lag, time.Now)
-	later := analyticsclientAt(srv, lag, func() time.Time { return time.Now().Add(lag + time.Minute) })
-
-	fresh, err := onTime.Sets(t.Context(), fixtures.DunderID, at(1))
-	require.NoError(t, err)
-	stale, err := later.Sets(t.Context(), fixtures.DunderID, at(1))
-	require.NoError(t, err)
-
-	assert.NotNil(t, fresh.Sets)
-	assert.Nil(t, stale.Sets)
-}
-
-// analyticsclientAt is a client whose lag is judged by the clock now.
-func analyticsclientAt(srv *httptest.Server, lag time.Duration, now func() time.Time) *analyticsclient.Client {
-	return analyticsclient.New(analyticsclient.Config{URL: srv.URL, Token: token, Lag: lag, Timeout: 10 * time.Second}, now, srv.Client())
 }

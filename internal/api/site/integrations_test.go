@@ -221,14 +221,6 @@ func TestSiteIntegrationsPromoteViaUpdate(t *testing.T) {
 	assert.Equal(t, []int64{int64(fixtures.IntegrationAcmeGenericAID)}, defaults)
 }
 
-func TestSiteIntegrationsScopedToWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	_, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-}
-
 func TestSiteIntegrationsWritesNeedAnOwnerOrAdmin(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

@@ -108,32 +108,6 @@ func (f connectionCheckTransport) RoundTrip(req *http.Request) (*http.Response, 
 	return f(req)
 }
 
-func TestSiteConnectionRejectsAnotherAccountWhenReplacingCredentials(t *testing.T) {
-	env := testhelper.Setup(t)
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	// test writes: try to change the account on the Connection being tested.
-	account, err := actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		ProviderID:    "vonage",
-		Name:          "SMS account",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "original-account", "apiSecret": "original-secret"},
-		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-
-	_, err = actor.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
-		Name:          "Other account",
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "other-account", "apiSecret": "other-secret"}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID})
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	row, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
-	require.NoError(t, err)
-	assert.Equal(t, account.ID, row.ID)
-	assert.Equal(t, account.Name, row.Name)
-	assert.Equal(t, account.ProviderID, row.ProviderID)
-	assert.Equal(t, account.SettingsVersion, row.SettingsVersion)
-}
-
 func checkRotationRegistry(t *testing.T) *providerexec.Registry {
 	t.Helper()
 	var revoked atomic.Bool

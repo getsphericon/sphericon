@@ -169,10 +169,14 @@ func TestSiteConnectionReplacesAuthorizationOnlyWhenTheProviderAcceptsIt(t *test
 	assert.Equal(t, []string{"rotated-secret", "wrong-secret", "rotated-secret"}, executor.checked)
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-		Name:          updated.Name,
+		Name:          "Other account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "another-account", "apiSecret": "another-secret"}),
 	}, update)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	kept, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams(update))
+	require.NoError(t, err)
+	assert.Equal(t, updated.Name, kept.Name)
+	assert.Equal(t, updated.SettingsVersion, kept.SettingsVersion)
 }
 
 func TestSiteConnectionIsUpdatedWhenTheCheckOfNewCredentialsDoesNotAnswer(t *testing.T) {

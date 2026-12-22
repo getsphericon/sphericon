@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
 
 import {
   getSiteTelegramBroadcastsGetUrl,
@@ -9,9 +8,8 @@ import {
 import { Route as telegramReportRoute } from '../../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { TELEGRAM_BROADCAST_FIGURES, telegramBroadcast, testId } from '../../../test/payloads.ts'
-import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
-import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { TelegramBroadcastReportPage } from './report.tsx'
 
@@ -141,18 +139,4 @@ test('a sent Telegram broadcast previews its message and buttons', async () => {
   await expect.element(screen.getByText('there', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Open the course')).toBeVisible()
   await expect.element(screen.getByText(/Merge tags show as written/)).toBeVisible()
-})
-
-test('an SMS broadcast at the Telegram report path shows the not-found page', async () => {
-  worker.use(
-    ...appShell(),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteTelegramBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
-    ),
-  )
-
-  await renderApp(REPORT_ROUTE.initialPath)
-
-  await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })

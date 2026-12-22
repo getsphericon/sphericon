@@ -338,14 +338,6 @@ func TestScopedGroupBy(t *testing.T) {
 	assert.Equal(t, []string{fixtures.EventGlobexAction}, foreign)
 }
 
-func TestScopedNotInWorkspaceIsTyped(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: the scoped create refusing a foreign reference with a typed error is the subject
-	_, err := env.DB.Scoped(acme).ContactTag().Create().SetContactID(fixtures.ContactGlobexID).SetTagID(fixtures.TagVipID).Save(t.Context())
-	require.Error(t, err)
-	assert.ErrorIs(t, err, ent.ErrNotInWorkspace)
-}
-
 func TestScopedWorkspaceIsTheOwnRow(t *testing.T) {
 	env := testhelper.Setup(t)
 

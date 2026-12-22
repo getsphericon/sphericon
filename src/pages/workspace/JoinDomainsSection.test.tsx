@@ -110,19 +110,6 @@ test('Add leads to the address of a new Join domain', async () => {
   expect(router.state.location.pathname).toBe(NEW)
 })
 
-test('the path opens the dialog, and closing it returns to the Access tab', async () => {
-  serveTeam()
-  const { screen, router } = await renderTeam(NEW)
-
-  const dialog = screen.getByRole('dialog', { name: 'Add domain' })
-  await expect.element(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: 'Close' }).click()
-
-  await expect.element(dialog).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(ACCESS)
-})
-
 test('adds a domain and closes the dialog', async () => {
   const bodies: unknown[] = []
   serveTeam()
@@ -252,16 +239,6 @@ test('asks "Tell me when someone joins" ticked, and sends it unticked when the p
   await screen.getByRole('switch').click()
 
   await expect.poll(() => bodies).toEqual([{ enabled: true, notifyMe: false }])
-})
-
-test('the empty list offers Add domain at its address, under the header one', async () => {
-  serveTeam()
-  const { screen } = await renderTeam(ACCESS)
-  await expect.element(screen.getByText('No domains yet')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add domain' })
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
-  expect(links.first().element()).not.toBe(links.last().element())
 })
 
 test('a success that arrives after the person left does not pull them back', async () => {

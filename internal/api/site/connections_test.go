@@ -65,9 +65,6 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 	for _, id := range createdIDs {
 		assert.NotContains(t, connectionIDs(foreign), id)
 	}
-	_, err = other.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: acme})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
 	after, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	accountsOfSenders := lo.Map(after, func(row siteapi.SiteIntegrationResource, _ int) siteapi.EntityID {

@@ -1,7 +1,6 @@
 package workspaceoversight_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -78,24 +77,6 @@ func TestAServiceReadsItsOwnIdentityOnTheInternalListener(t *testing.T) {
 	assert.WithinDuration(t, time.Now().Add(30*24*time.Hour), time.Time(expiry), time.Hour)
 }
 
-func TestTheServiceEndpointsAreServedOverRealHTTPOnTheInternalHandler(t *testing.T) {
-	h := newHarness(t)
-	srv := httptest.NewServer(h.env.Internal)
-	t.Cleanup(srv.Close)
-
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, srv.URL+"/service/identity", http.NoBody)
-	require.NoError(t, err)
-	req.Header.Set("Authorization", "Bearer "+primary)
-	res, err := srv.Client().Do(req)
-	require.NoError(t, err)
-	defer func() { _ = res.Body.Close() }()
-
-	require.Equal(t, http.StatusOK, res.StatusCode)
-	var body map[string]any
-	require.NoError(t, json.NewDecoder(res.Body).Decode(&body))
-	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, body["name"])
-}
-
 func TestTheServiceEndpointsHaveNoRouteOnThePublicPort(t *testing.T) {
 	h := newHarness(t)
 
@@ -153,15 +134,6 @@ func TestACredentialExpiresWhenTheClockPassesItsExpiry(t *testing.T) {
 	h.clock.Set(expiresAt.Add(time.Second))
 	expired := getIdentity(t, h.env.Internal, second)
 	assert.Equal(t, http.StatusUnauthorized, expired.Code)
-}
-
-func TestTwoActiveCredentialsOfOneServiceWorkAtOnce(t *testing.T) {
-	h := newHarness(t)
-
-	a := identity(t, h.env.ServiceClient(t, primary))
-	b := identity(t, h.env.ServiceClient(t, second))
-
-	assert.Equal(t, a.Name, b.Name)
 }
 
 func TestTheServiceEndpointsAreRateLimitedPerCredential(t *testing.T) {

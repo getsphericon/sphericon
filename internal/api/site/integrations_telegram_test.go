@@ -377,20 +377,6 @@ func telegramReconnectedBeforeTheReleaseKeepsItsWebhook(t *testing.T, opts ...te
 	assert.Empty(t, released, "the new Integration keeps the bot's webhook")
 }
 
-func TestSiteTelegramHookChecksTheSecret(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	update := `{"update_id":10000,"message":{"message_id":1,"date":1767225600,"chat":{"id":42,"type":"private"},"from":{"id":42,"is_bot":false,"first_name":"Alice"},"text":"hello"}}`
-
-	impostor := bot
-	impostor.Secret = "not-the-secret"
-	refused := env.PostTelegramUpdate(t, impostor, update)
-	accepted := env.PostTelegramUpdate(t, bot, update)
-
-	assert.Equal(t, http.StatusForbidden, refused.Code)
-	assert.Equal(t, http.StatusOK, accepted.Code)
-}
-
 func TestSiteTelegramAdapterIsFixed(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

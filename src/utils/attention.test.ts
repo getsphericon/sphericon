@@ -153,6 +153,15 @@ test.each<Row>([
       'That is over the warning limit. Clean your list and check the sending domain before your email provider acts on it.',
   },
   {
+    kind: 'deliverabilityWarning',
+    severity: 'degraded',
+    names: [''],
+    over: { abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05, count: 10, total: 200 } },
+    title: 'The bounce rate on a.test is 5% over the last 7 days (10 of 200)',
+    detail:
+      'That is over the warning limit. Clean your list and check the sending domain before your email provider acts on it.',
+  },
+  {
     kind: 'sendCapSpent',
     severity: 'degraded',
     names: [''],
@@ -386,15 +395,4 @@ test('items of a kind that carries its own figures, or whose objects are told ap
   ])
 
   expect(rows.map((row) => row.items.length)).toEqual([1, 1, 1, 1])
-})
-
-test('a deliverability warning says its metric, rate, domain and counts', async () => {
-  const { said } = await say([
-    {
-      ...attentionItem({ kind: 'deliverabilityWarning', severity: 'degraded' }),
-      abuse: { domain: 'a.test', metric: 'bounce', rate: 0.05, count: 10, total: 200 },
-    },
-  ])
-
-  expect(said?.title).toBe('The bounce rate on a.test is 5% over the last 7 days (10 of 200)')
 })

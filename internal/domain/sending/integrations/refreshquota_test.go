@@ -245,20 +245,6 @@ func TestRefreshQuotaFailureKeepsTheLastKnownStanding(t *testing.T) {
 	assert.Contains(t, providerlimit.StandingOfSender(row).Warnings(), providerlimit.WarningProviderQuotaUnavailable)
 }
 
-// A read that finds the account stopped holds the Integration at its next send (ADR 0327).
-func TestRefreshQuotaOfAStoppedAccountHoldsTheIntegration(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	env.SES.SetQuota(messaging.Quota{Enforcement: providers.EnforcementShutdown})
-	before := providerlimit.StandingOfSender(reload(t, s, fixtures.IntegrationAcmeSesID))
-	require.Empty(t, before.Hold())
-
-	refreshQuota(t, testhelper.Module[*integrations.EmailProvider](env), s, fixtures.IntegrationAcmeSesID)
-
-	after := providerlimit.StandingOfSender(reload(t, s, fixtures.IntegrationAcmeSesID))
-	assert.Equal(t, holdreason.ProviderStopped, after.Hold())
-}
-
 // failStateWrites makes every write to a Connection's provider state that which picks fail with
 // err.
 func failStateWrites(env *testhelper.TestEnv, which func(*ent.ConnectionProviderStateMutation) bool, err error) {

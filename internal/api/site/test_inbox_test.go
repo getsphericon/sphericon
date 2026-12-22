@@ -150,16 +150,6 @@ func TestSiteTestInboxIsCreatedWithoutCredentialsAndIsNotTheDefault(t *testing.T
 	assert.Equal(t, []int64{fixtures.IntegrationAcmeDefaultID}, defaults, "the existing default is untouched")
 }
 
-func TestSiteTestInboxCanBeChosenAsTheDefaultLikeAnyIntegration(t *testing.T) {
-	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-
-	makeDefault(t, jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), fixtures.IntegrationGlobexInboxID)
-
-	row := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationGlobexInboxID)
-	assert.True(t, row.IsDefault)
-}
-
 // The first sender of a Channel becomes its default, unless the Provider is a Built-in one: real
 // sends never go to the Test inbox by accident. Setting it as the default by hand works (ADR 0319).
 func TestSiteFirstSenderOfAWorkspaceIsNotTheDefaultWhenItIsABuiltInProviders(t *testing.T) {
@@ -295,7 +285,11 @@ func TestABroadcastThroughTheTestInboxWithoutAVerifiedDomainIsCaptured(t *testin
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
+	_, err := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
+	})
+	require.NoError(t, err, "the review refuses nothing for the unverified From")
+	_, err = jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
 	})
 	require.NoError(t, err)
@@ -340,22 +334,6 @@ func TestABroadcastThroughSMTPWithoutAVerifiedDomainIsRefusedAndNothingIsCapture
 	assert.Empty(t, captured)
 	row := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexPinnedSmtpID)
 	assert.Equal(t, sendstate.Draft, row.SendState)
-}
-
-// A Broadcast through the Test inbox is never refused for its From: the inbox keeps its mail and
-// takes any address (ADR 0233).
-func TestABroadcastThroughTheTestInboxIsNotRefusedForItsFrom(t *testing.T) {
-	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	id := idStr(fixtures.BroadcastGlobexPinnedInboxID)
-
-	_, reviewErr := jane.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: id})
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id)))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: id,
-	})
-
-	require.NoError(t, reviewErr)
-	require.NoError(t, err)
 }
 
 // InboxFirst's Test inbox as its default: its suppressed bounce@inboxfirst.test is not sent to, and once

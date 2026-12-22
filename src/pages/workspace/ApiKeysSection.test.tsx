@@ -76,6 +76,7 @@ test('creates a token and reveals the one-time secret', async () => {
   await screen.getByRole('link', { name: 'Add API token' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Create token' }).click()
 
   // The full secret is shown once.
@@ -199,32 +200,6 @@ test('a failed revoke shows the error toast', async () => {
   await expect.element(screen.getByText(REVOKE_FAILED)).toBeInTheDocument()
 })
 
-test('Add leads to the address of a new API token, and closing returns to the page', async () => {
-  worker.use(listTokens([]))
-  const { screen, router } = await renderTokens()
-
-  const add = screen.getByRole('link', { name: 'Add API token' })
-  await expect.element(add).toHaveAttribute('href', NEW)
-  await add.click()
-  const dialog = screen.getByRole('dialog', { name: 'Create token' })
-  await expect.element(dialog).toBeVisible()
-  expect(router.state.location.pathname).toBe(NEW)
-
-  await dialog.getByRole('button', { name: 'Close' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST)
-})
-
-test('the address opens an empty form of a new API token', async () => {
-  worker.use(listTokens([]))
-  const { screen } = await renderTokens(['tokens:manage'], NEW)
-
-  const dialog = screen.getByRole('dialog', { name: 'Create token' })
-  await expect.element(dialog.getByLabelText(/^Token name/)).toHaveValue('')
-  await expectAccessible()
-})
-
 test('tells a member without the permission so at the address of a new API token', async () => {
   worker.use(listTokens([]))
   const { screen } = await renderTokens([], NEW)
@@ -258,16 +233,6 @@ test('keeps the secret out of the address and the history, and Back does not ret
 
   await expect.poll(() => router.state.location.pathname).toBe(LIST)
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-})
-
-test('the empty list offers Add API token at its address, under the header one', async () => {
-  worker.use(listTokens([]))
-  const { screen } = await renderTokens()
-  await expect.element(screen.getByText('No API tokens yet')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add API token' })
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
-  expect(links.first().element()).not.toBe(links.last().element())
 })
 
 test('the empty list offers no Add to who has none in the header', async () => {

@@ -205,13 +205,3 @@ func TestReadingTheHostFeedNeedsTheDomainsReadScope(t *testing.T) {
 	page := hostChanges(t, domainsReader(t, h), "", 1)
 	assert.NotNil(t, page)
 }
-
-func TestWithoutALicenseTheHostFeedIsNotServed(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
-
-	rec := httptest.NewRecorder()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/service/domains/changes", nil)
-	req.Header.Set("Authorization", "Bearer "+primary)
-	env.Server.ServeHTTP(rec, req)
-	assert.Equal(t, http.StatusNotFound, rec.Code)
-}

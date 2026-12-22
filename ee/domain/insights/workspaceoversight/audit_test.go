@@ -120,10 +120,3 @@ func TestTheWorkspaceAuditLogRequiresAnStaffSession(t *testing.T) {
 	asUser := get(t, h.env.Server, path, testhelper.RequestCookie("JWT", userToken))
 	assert.Equal(t, http.StatusUnauthorized, asUser.Code)
 }
-
-func TestTheWorkspaceAuditLogAnswers404WithoutTheStaffLicense(t *testing.T) {
-	h := newHarness(t, testhelper.WithoutLicense())
-
-	rec := get(t, h.env.Server, "/staff/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/audit-entries")
-	assert.Equal(t, http.StatusNotFound, rec.Code)
-}

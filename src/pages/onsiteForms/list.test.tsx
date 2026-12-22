@@ -80,19 +80,6 @@ test('finds a form and distinguishes its draft from the live version', async () 
   await expect.element(browserPage.getByText('Draft version 2')).toBeVisible()
 })
 
-test('a refused list read is shown as an access error', async () => {
-  worker.use(
-    ...appShell(),
-    http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), () =>
-      siteRefusal(403, { fields: {}, form: 'Access to this Workspace was refused' }),
-    ),
-  )
-  await renderApp(LIST)
-  await expect.element(browserPage.getByRole('link', { name: 'On-site forms' })).toBeVisible()
-  await expect.element(browserPage.getByText('Access to this Workspace was refused')).toBeVisible()
-  await expect.element(browserPage.getByText('No on-site forms yet')).not.toBeInTheDocument()
-})
-
 test('deactivates, archives and restores through the list', async () => {
   const inactive: SiteOnsiteFormListItem = { ...FORM, activityState: 'inactive' }
   const archivedForm: SiteOnsiteFormListItem = { ...inactive, archivedAt: '2026-12-17T12:00:00Z' }

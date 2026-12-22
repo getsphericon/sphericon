@@ -22,16 +22,6 @@ const LIST_REQUEST = 'GET /site/workspaces/101/tags?page=1&pageSize=10'
 const VIP = { id: testId(1), name: 'vip', createdAt: '2026-01-01T00:00:00Z' }
 const TRIAL = { id: testId(2), name: 'trial', createdAt: '2026-01-02T00:00:00Z' }
 
-test('lists the workspace tags', async () => {
-  worker.use(getSiteTagsListMockHandler(page([VIP, TRIAL])))
-
-  const { screen } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('vip')).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText('trial')).toBeInTheDocument()
-})
-
 test('deleting a tag asks for confirmation, deletes it and refreshes the list', async () => {
   const deleted: string[] = []
   const listRequests: string[] = []
@@ -74,6 +64,8 @@ test('a tag opens the contacts that carry it', async () => {
   worker.use(getSiteTagsListMockHandler(page([VIP, TRIAL])))
 
   const { screen, router } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
+  await expect.element(screen.getByText('trial')).toBeInTheDocument()
+  await expectAccessible()
   await screen.getByText('vip').click()
 
   await expect

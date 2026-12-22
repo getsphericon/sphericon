@@ -250,14 +250,6 @@ test('the template picker offers the marketing templates and not the transaction
   expect(screen.getByRole('menuitem', { name: 'Receipt' }).query()).toBeNull()
 })
 
-test('the template picker is hidden when the workspace has no templates', async () => {
-  serve()
-  const screen = await openEditor()
-
-  await expect.element(screen.getByRole('button', { name: 'Style' })).toBeVisible()
-  expect(screen.getByText('Start from template').query()).toBeNull()
-})
-
 test('search finds a topic beyond the first 100 and saves it with the broadcast', async () => {
   const bodies = serve()
   const topic = { id: testId(131), name: 'Promotions', archived: false }

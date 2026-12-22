@@ -16,16 +16,6 @@ import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { AppNavbar } from './AppNavbar.tsx'
 
-test('an analytics report links in the default window outside the section, which the URL leaves out', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
-  await screen.getByText('Analytics', { exact: true }).click()
-
-  await expect
-    .element(screen.getByRole('link', { name: 'New people', exact: true }))
-    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: '1' }).initialPath)
-  await expectAccessible()
-})
-
 test("the overview's period does not ride into the analytics links", async () => {
   const { screen } = await renderWithRouter(
     <AppNavbar workspaceId="1" />,
@@ -36,6 +26,7 @@ test("the overview's period does not ride into the analytics links", async () =>
   await expect
     .element(screen.getByRole('link', { name: 'New people', exact: true }))
     .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: '1' }).initialPath)
+  await expectAccessible()
 })
 
 test('the analytics group is open on one of its reports, and keeps the chosen window', async () => {

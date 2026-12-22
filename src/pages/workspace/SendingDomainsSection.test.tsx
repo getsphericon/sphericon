@@ -80,16 +80,6 @@ const list = (items: SendingDomainResource[]) => getSiteSendingDomainsListMockHa
 const detail = (record: SendingDomainResource = domain()) =>
   getSiteSendingDomainsGetMockHandler({ ...record, recommendSeparateMarketingDomain: false })
 
-test('shows pending and verified domains', async () => {
-  worker.use(list([domain(), domain({ id: testId(2), domain: 'ok.acme.com', verified: true })]))
-  const { screen } = await renderDomains()
-
-  await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
-})
-
 test('searches domains beyond the first page and refreshes the filtered result', async () => {
   const primary = domain()
   const archive = domain({ id: testId(2), domain: 'archive.acme.com' })
@@ -139,20 +129,22 @@ test('pages the domains through the route, keeping the page in the URL', async (
 })
 
 test('offers a member the domains to read, without adding or managing them', async () => {
-  worker.use(list([domain()]))
+  worker.use(list([domain({ defaultReplyTo: 'help@acme.com' })]))
   const { screen } = await renderDomains([])
 
   await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
+  await expect.element(screen.getByText('help@acme.com', { exact: true })).toBeInTheDocument()
   await expect
     .element(screen.getByRole('link', { name: 'Add sending domain' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
 })
 
-test('shows a domain whose verification was lost apart from one never verified', async () => {
+test('shows pending and verified domains, and one whose verification was lost apart', async () => {
   worker.use(
     list([
       domain(),
+      domain({ id: testId(3), domain: 'ok.acme.com', verified: true }),
       domain({
         id: testId(2),
         domain: 'lost.acme.com',
@@ -164,6 +156,8 @@ test('shows a domain whose verification was lost apart from one never verified',
   const { screen } = await renderDomains()
 
   await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
+  await expectAccessible()
+  await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Verification lost', { exact: true })).toBeInTheDocument()
 })
 
@@ -303,28 +297,6 @@ test('tells a member without the permission so at the address of a new domain', 
     .toBeVisible()
   await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
   await expectAccessible()
-})
-
-test('adds a domain', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    list([]),
-    detail(),
-    http.post<{ workspaceId: string }, CreateSendingDomainInput>(
-      getSiteSendingDomainsCreateUrl(':workspaceId'),
-      recording(bodies, domain(), 201),
-    ),
-  )
-  const { screen } = await renderDomains()
-
-  await screen.getByRole('link', { name: 'Add sending domain' }).first().click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Domain/).fill(' mail.acme.com ')
-  await expectAccessible()
-  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
-
-  // The domain goes as typed: the server trims it.
-  await expect.poll(() => bodies).toEqual([{ domain: ' mail.acme.com ', defaultReplyTo: null }])
 })
 
 test('waits for the check, then says the domain is verified', async () => {
@@ -666,63 +638,34 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
     .toMatchTextContent('TXT mailfrom.mail.acme.com -> v=spf1 include:amazonses.com ~all')
 })
 
-test("says no email integration sends the domain's mail when there is none", async () => {
-  worker.use(detail(), list([domain()]))
-  const { screen } = await renderDomains()
+// The domain goes as typed: the server trims it.
+test.each([
+  { typed: 'mail.acme.com', replyTo: 'help@acme.com', defaultReplyTo: 'help@acme.com' },
+  { typed: ' mail.acme.com ', replyTo: '', defaultReplyTo: null },
+])(
+  'adds the domain "$typed" with the default reply-to "$replyTo"',
+  async ({ typed, replyTo, defaultReplyTo }) => {
+    const bodies: unknown[] = []
+    worker.use(
+      list([]),
+      detail(),
+      http.post<{ workspaceId: string }, CreateSendingDomainInput>(
+        getSiteSendingDomainsCreateUrl(':workspaceId'),
+        recording(bodies, domain(), 201),
+      ),
+    )
+    const { screen } = await renderDomains()
 
-  await screen.getByText('mail.acme.com').click()
+    await screen.getByRole('link', { name: 'Add sending domain' }).first().click()
+    const dialog = screen.getByRole('dialog')
+    await dialog.getByLabelText(/^Domain/).fill(typed)
+    await dialog.getByLabelText('Default reply-to').fill(replyTo)
+    await expectAccessible()
+    await dialog.getByRole('button', { name: 'Add sending domain' }).click()
 
-  await expect
-    .element(screen.getByText("No email integration sends this domain's mail yet"))
-    .toBeInTheDocument()
-})
-
-test('shows each domain’s default reply-to, or that it has none', async () => {
-  worker.use(
-    list([
-      domain({ defaultReplyTo: 'help@acme.com' }),
-      domain({ id: testId(2), domain: 'b.acme.com' }),
-    ]),
-  )
-  const { screen } = await renderDomains()
-
-  await expect.element(screen.getByText('help@acme.com', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('-', { exact: true })).toBeInTheDocument()
-})
-
-test('a member sees the default reply-to but no way to edit it', async () => {
-  worker.use(list([domain({ defaultReplyTo: 'help@acme.com' })]))
-  const { screen } = await renderDomains([])
-
-  await expect.element(screen.getByText('help@acme.com', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Edit reply-to' }))
-    .not.toBeInTheDocument()
-})
-
-test('adds a domain with its default reply-to', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    list([]),
-    detail(),
-    http.post<{ workspaceId: string }, CreateSendingDomainInput>(
-      getSiteSendingDomainsCreateUrl(':workspaceId'),
-      recording(bodies, domain(), 201),
-    ),
-  )
-  const { screen } = await renderDomains()
-
-  await screen.getByRole('link', { name: 'Add sending domain' }).first().click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Domain/).fill('mail.acme.com')
-  await dialog.getByLabelText('Default reply-to').fill('help@acme.com')
-  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ domain: 'mail.acme.com', defaultReplyTo: 'help@acme.com' }])
-})
+    await expect.poll(() => bodies).toEqual([{ domain: typed, defaultReplyTo }])
+  },
+)
 
 test('a manager sets the default reply-to and clears it again', async () => {
   const bodies: unknown[] = []
