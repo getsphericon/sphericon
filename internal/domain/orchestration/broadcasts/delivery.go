@@ -53,17 +53,11 @@ type Delivery struct {
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
-// send module, and the scheduler it hands a planned Broadcast's sends to.
-func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, now func() time.Time) *Delivery {
-	segs := segments.New(bus, now)
-	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(bus, now), segments: segs}
-}
-
-// UseEventSets makes the plan read the Event and Order tests of its audience's Condition from src
-// (ADR 0347); without it every test is read from Postgres. It returns the Delivery.
-func (d *Delivery) UseEventSets(src condition.EventSets) *Delivery {
-	d.audiences = d.audiences.useEventSets(src)
-	return d
+// send module, the scheduler it hands a planned Broadcast's sends to and the conditions module that
+// resolves its audience (ADR 0347: it reads the Event and Order tests from the sets it was made to).
+func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, conditions *condition.Module, now func() time.Time) *Delivery {
+	segs := segments.New(bus, conditions, now)
+	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(bus, conditions), segments: segs}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if

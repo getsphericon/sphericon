@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -165,7 +166,7 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 	sched := jobs.RecipientQueue{Client: testhelper.RiverClientOn(t, env.SQLDB)}
 	return &delivery{
 		now: now, t: t, env: env, box: box, res: res,
-		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched, now),
+		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched, condition.New(now), now),
 		s: env.DB.Scoped(workspaceID), broadcastID: broadcastID,
 	}
 }
@@ -181,7 +182,12 @@ func newFrozenDelivery(t *testing.T) *delivery {
 
 // broadcasts is the Broadcasts module over the delivery's Outbound send, whose clock it reads.
 func (d *delivery) broadcasts() *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, testhelper.Module[*providerlimit.Module](d.env), testhelper.Module[*knownhosts.Module](d.env), testhelper.Module[*reputation.Module](d.env), d.now)
+	return d.broadcastsOver(condition.New(d.now))
+}
+
+// broadcastsOver is broadcasts compiling its audiences with conditions.
+func (d *delivery) broadcastsOver(conditions *condition.Module) *broadcasts.Module {
+	return broadcasts.New(d.env.Bus, d.out, conditions, broadcasts.ArmingOwners{Limits: testhelper.Module[*providerlimit.Module](d.env), Hosts: testhelper.Module[*knownhosts.Module](d.env), Rates: testhelper.Module[*reputation.Module](d.env)}, d.now)
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's

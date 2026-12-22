@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -50,7 +51,7 @@ func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []int64{fixtures.MassiveAnnID}, idsOf(viaPostgres.Items))
 
-	m.UseEventSets(src)
+	m = segments.New(env.Bus, condition.NewReadingSets(time.Now, src), time.Now)
 	list, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: id, Page: pagination.Params{Page: 1, PageSize: 10}})
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.MassiveBobID}, idsOf(list.Items))
@@ -65,7 +66,7 @@ func TestASourceAnsweringNoneOrFailingLeavesTheContactsReadWhole(t *testing.T) {
 	ctx := t.Context()
 	ws := env.DB.Scoped(fixtures.MassiveID)
 	id := int64(fixtures.SegmentMassiveUnengagedID)
-	m := testhelper.Module[*segments.Module](env).UseEventSets(condition.CoreSets)
+	m := segments.New(env.Bus, condition.NewReadingSets(time.Now, condition.CoreSets), time.Now)
 
 	list, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: id, Page: pagination.Params{Page: 1, PageSize: 10}})
 	require.NoError(t, err)
@@ -73,7 +74,7 @@ func TestASourceAnsweringNoneOrFailingLeavesTheContactsReadWhole(t *testing.T) {
 	assert.Equal(t, 1, list.TotalItems)
 
 	boom := errors.New("the store is down")
-	m.UseEventSets(&plantedSets{err: boom})
+	m = segments.New(env.Bus, condition.NewReadingSets(time.Now, &plantedSets{err: boom}), time.Now)
 	_, err = m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: id, Page: pagination.Params{Page: 1, PageSize: 10}})
 	require.ErrorIs(t, err, boom)
 }

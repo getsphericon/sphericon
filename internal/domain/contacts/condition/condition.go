@@ -138,7 +138,7 @@ func (e boundError) Unwrap() error { return e.refusal }
 type Module struct {
 	now func() time.Time
 	// source is where the Event and Order tests of a Segment's Condition may be read from sets
-	// (UseSets); nil reads none.
+	// (WithSetsOf); nil reads none.
 	source EventSets
 	// tables are the sets WithSetsOf copied for one Condition, in the order its tests are met.
 	tables []string
@@ -146,6 +146,12 @@ type Module struct {
 
 // New builds the module over the Instance clock.
 func New(now func() time.Time) *Module { return &Module{now: now} }
+
+// NewReadingSets is New for a module that reads the Event and Order tests of a Condition from the sets
+// src answers (WithSetsOf), as the Analytics store does (ADR 0347); every other compile is New's.
+func NewReadingSets(now func() time.Time, src EventSets) *Module {
+	return &Module{now: now, source: src}
+}
 
 // sets is the sets a compiler of m reads from, nil when m holds none.
 func (m *Module) sets() *setReads {
