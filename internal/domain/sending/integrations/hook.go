@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -203,9 +204,11 @@ func secretFieldOf(takes []providercatalog.InboundAdapter) (string, error) {
 
 // hookCall holds the inputs for one provider hook operation.
 type hookCall struct {
-	module                   *Module
-	sender                   hooked
-	credentials, values      map[string]string
+	module              *Module
+	sender              hooked
+	credentials, values map[string]string
+	// version is the settings version of the credentials and values.
+	version                  uint32
 	action                   integrationv1.HookAction
 	key, previousKey, secret string
 	discardPending           bool
@@ -217,7 +220,7 @@ func (c hookCall) run(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, hookTimeout)
 	defer cancel()
 	req := &integrationv1.ConfigureHookRequest{
-		ProviderId: string(c.sender.provider), SettingsVersion: c.sender.use.Setup.Version, Credentials: c.credentials, Settings: c.values,
+		ProviderId: string(c.sender.provider), SettingsVersion: c.version, Credentials: c.credentials, Settings: c.values,
 		Capability: c.sender.capability, Action: c.action, Url: c.module.hookURL(c.key), Secret: c.secret, DiscardPending: c.discardPending,
 	}
 	if c.previousKey != "" {
@@ -295,14 +298,14 @@ func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, c connect
 	}
 	secret := c.settings.Values[h.secret]
 	call := hookCall{
-		module: m, sender: h, credentials: account.SendCredentials(), values: stored.Values,
+		module: m, sender: h, version: account.Version, credentials: account.SendCredentials(), values: stored.Values,
 		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: *c.key,
 		previousKey: previousKey, secret: secret, discardPending: previousKey == "",
 	}
 	if err := call.run(ctx); err != nil {
 		return nil, nil, err
 	}
-	return c.plaintext, func() { h.releaseKey(ctx, m, account.SendCredentials(), stored.Values, *c.key) }, nil
+	return c.plaintext, func() { h.releaseKey(ctx, m, account, stored.Values, *c.key) }, nil
 }
 
 // previousHookKey allows an account with one sender to replace its own archived
@@ -325,10 +328,10 @@ func (h hooked) previousHookKey(ctx context.Context, s *ent.Scoped, accountID in
 
 // releaseKey lets the Provider go of the hook of key, best effort: a failure is logged and never
 // blocks the write that let the sender go.
-func (h hooked) releaseKey(ctx context.Context, m *Module, creds, values map[string]string, key string) {
+func (h hooked) releaseKey(ctx context.Context, m *Module, account connections.SMSAccount, values map[string]string, key string) {
 	ctx = context.WithoutCancel(ctx)
 	call := hookCall{
-		module: m, sender: h, credentials: creds, values: values,
+		module: m, sender: h, version: account.Version, credentials: account.SendCredentials(), values: values,
 		action: integrationv1.HookAction_HOOK_ACTION_RELEASE, key: key,
 	}
 	if err := call.run(ctx); err != nil {
@@ -384,7 +387,7 @@ func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *en
 		return err
 	}
 	call := hookCall{
-		module: m, sender: h, credentials: account.SendCredentials(), values: values,
+		module: m, sender: h, version: account.Version, credentials: account.SendCredentials(), values: values,
 		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: row.IngestKey, secret: secret,
 	}
 	return call.run(ctx)
@@ -428,7 +431,7 @@ func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 		return nil, err
 	}
 	call := hookCall{
-		module: m, sender: h, credentials: account.SendCredentials(), values: values,
+		module: m, sender: h, version: account.Version, credentials: account.SendCredentials(), values: values,
 		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: key, previousKey: row.IngestKey, secret: secret,
 	}
 	return nil, call.run(ctx)
@@ -449,6 +452,6 @@ func (h hooked) release(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 	if err != nil {
 		return fmt.Errorf("open the config of integration %d: %w", row.ID, err)
 	}
-	h.releaseKey(ctx, m, account.SendCredentials(), values, row.IngestKey)
+	h.releaseKey(ctx, m, account, values, row.IngestKey)
 	return nil
 }

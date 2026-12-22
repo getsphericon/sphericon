@@ -23,7 +23,7 @@ func (m *Receiver) receiveDeliveryCallback(ctx context.Context, row *ent.Integra
 		return Answer{}, ErrNoHook
 	}
 	result, err := m.sms.Handle(ctx, smscallback.Provider{
-		ID: string(setup.Provider), Credentials: setup.Credentials, Settings: setup.Settings, Headers: setup.Headers,
+		ID: string(setup.Provider), Version: setup.Version, Credentials: setup.Credentials, Settings: setup.Settings, Headers: setup.Headers,
 	}, inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body})
 	if err != nil {
 		return Answer{}, m.refused(ctx, row, "", err)

@@ -92,7 +92,7 @@ func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 		draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
 	)
 	return &integrationv1.ProviderManifest{
-		ProviderId: FixtureSendingProviderID, DisplayName: "Fixture Sender", SettingsVersion: 1,
+		ProviderId: FixtureSendingProviderID, DisplayName: "Fixture Sender", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		Description:       "A made-up Provider that sends email, SMS and Telegram messages.",
 		DocumentationUrl:  "https://example.com/fixture-sender",
 		Maturity:          integrationv1.Maturity_MATURITY_STABLE,
@@ -126,7 +126,7 @@ type fixtureBuiltInProvider struct{}
 
 func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
-		ProviderId: FixtureBuiltInProviderID, DisplayName: "Fixture Built-in", SettingsVersion: 1, BuiltIn: true,
+		ProviderId: FixtureBuiltInProviderID, DisplayName: "Fixture Built-in", SettingsVersion: 1, SettingsVersionsRead: []uint32{1}, BuiltIn: true,
 		Description:       "A made-up Built-in provider: it has no account.",
 		Maturity:          integrationv1.Maturity_MATURITY_STABLE,
 		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_MANY,
@@ -275,7 +275,7 @@ func (p fixtureHookedProvider) InspectHook(_ context.Context, req *integrationv1
 func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
 	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
 	return &integrationv1.ProviderManifest{
-		ProviderId: FixtureHookedProviderID, DisplayName: "Fixture Hooked", SettingsVersion: 1,
+		ProviderId: FixtureHookedProviderID, DisplayName: "Fixture Hooked", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		Description:       "A made-up Provider that registers its senders' hook URLs.",
 		Maturity:          integrationv1.Maturity_MATURITY_STABLE,
 		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE,
@@ -351,7 +351,7 @@ func (p fixtureSMSHookProvider) InspectHook(_ context.Context, req *integrationv
 func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
 	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
 	return &integrationv1.ProviderManifest{
-		ProviderId: FixtureSMSHookProviderID, DisplayName: "Fixture SMS Hook", SettingsVersion: 1,
+		ProviderId: FixtureSMSHookProviderID, DisplayName: "Fixture SMS Hook", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		Description:       "A made-up SMS Provider that registers its senders' callbacks.",
 		Maturity:          integrationv1.Maturity_MATURITY_STABLE,
 		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_MANY,

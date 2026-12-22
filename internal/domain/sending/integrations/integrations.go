@@ -197,6 +197,11 @@ func (m *Module) createOnAccount(ctx context.Context, s *ent.Scoped, in CreateIn
 }
 
 func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
+	if account == nil {
+		if _, err := m.rewriteAccount(ctx, s, senderConnection(&in.Config)); err != nil {
+			return View{}, err
+		}
+	}
 	channel, plaintext, err := m.encode(ctx, s, in.Config)
 	if err != nil {
 		return View{}, err
@@ -340,6 +345,17 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 
 	// Validate and collect the changes up front so a refusal short-circuits before the
 	// transaction opens.
+	if cfg := in.Config.Ptr(); cfg != nil {
+		moved, err := m.rewriteAccount(ctx, s, cmp.Or(senderConnection(cfg), row.ConnectionID))
+		if err != nil {
+			return View{}, err
+		}
+		// The rewrite moved the revision of the sender the caller read.
+		if in.Revision != nil && slices.Contains(moved, id) {
+			in.Revision = new(*in.Revision + 1)
+		}
+	}
+
 	var name *string
 	if raw, ok := in.Name.Get(); ok {
 		n, err := validation.Name(raw)
@@ -413,6 +429,15 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		edit.afterCommit(ctx, s, updated)
 	}
 	return m.viewOf(ctx, s, updated)
+}
+
+// rewriteAccount brings the account a sender is about to be saved through to the version its
+// settings are written in (connections.Module.RewriteSettings); nil is a sender with no account.
+func (m *Module) rewriteAccount(ctx context.Context, s *ent.Scoped, connectionID *int64) ([]int64, error) {
+	if connectionID == nil {
+		return nil, nil
+	}
+	return m.connections.RewriteSettings(ctx, s, *connectionID, SenderSettingsWriter())
 }
 
 func (m *Module) editableRevision(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Integration, error) {

@@ -22,7 +22,9 @@ import (
 // Provider is what the executor verifies a callback with: the provider, its account's credentials and
 // settings, and the names of the headers that carry its signature.
 type Provider struct {
-	ID                    string
+	ID string
+	// Version is the settings version of Credentials.
+	Version               uint32
 	Credentials, Settings map[string]string
 	Headers               []string
 }
@@ -38,7 +40,7 @@ func New(executor providerexec.CallbackExecutor) *Handler { return &Handler{exec
 // Handle has the executor verify the request and reads its reply.
 func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (inboundfacts.Result, error) {
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: p.ID, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
+		ProviderId: p.ID, SettingsVersion: p.Version, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
 	}
 	req.Headers = Headers(in.Header, p.Headers)
 	reply, err := emailcallback.New(h.executor).Verify(ctx, req)

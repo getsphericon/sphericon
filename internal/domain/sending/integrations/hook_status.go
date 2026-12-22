@@ -118,16 +118,16 @@ func (m *Module) hookRequest(ctx context.Context, s *ent.Scoped, row *ent.Integr
 		return nil, HookManual, nil
 	}
 	req := &v1.ConfigureHookRequest{
-		ProviderId: string(cfg.ProviderID), SettingsVersion: use.Setup.Version, Settings: cfg.Values,
+		ProviderId: string(cfg.ProviderID), Settings: cfg.Values,
 		Capability: capabilityOf(row.Channel), Url: m.hookURL(row.IngestKey),
 	}
 	if row.Channel.SetsUpSMSAccount() {
 		account, err := m.connections.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
-		req.Credentials = account.SendCredentials()
+		req.Credentials, req.SettingsVersion = account.SendCredentials(), account.Version
 		return req, HookUnknown, err
 	}
 	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
-	req.Credentials = account.SendCredentials()
+	req.Credentials, req.SettingsVersion = account.SendCredentials(), account.Version
 	return req, HookUnknown, err
 }
 

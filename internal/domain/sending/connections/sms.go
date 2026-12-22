@@ -12,8 +12,10 @@ import (
 
 // SMSAccount provides the selected executor and settings for a Connection-backed sender.
 type SMSAccount struct {
-	ID            int64
-	Provider      providers.ID
+	ID       int64
+	Provider providers.ID
+	// Version is the settings version of Authorization, which may be another than the one Setup
+	// writes (ADR 0349).
 	Version       uint32
 	Setup         providercatalog.Setup
 	Authorization map[string]string
@@ -39,17 +41,18 @@ func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, forSend
 	if err != nil {
 		return SMSAccount{}, err
 	}
-	if row.SettingsVersion <= 0 || narrow.Uint32(int64(row.SettingsVersion)) != setup.Version {
+	version := narrow.Uint32(int64(row.SettingsVersion))
+	if row.SettingsVersion <= 0 || !setup.Reads(version) {
 		return SMSAccount{}, ErrNotFound
 	}
 	if setup.AccountFree {
-		return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: setup.Version, Setup: setup, sealed: row.AuthorizationEncrypted}, nil
+		return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, sealed: row.AuthorizationEncrypted}, nil
 	}
 	authorization, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
 	if err != nil {
 		return SMSAccount{}, err
 	}
-	return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: setup.Version, Setup: setup, Authorization: authorization, sealed: row.AuthorizationEncrypted}, nil
+	return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, Authorization: authorization, sealed: row.AuthorizationEncrypted}, nil
 }
 
 func (account SMSAccount) SendCredentials() map[string]string {
@@ -57,8 +60,11 @@ func (account SMSAccount) SendCredentials() map[string]string {
 		return nil
 	}
 	values := make(map[string]string)
+	// The schema describes the written version. Settings of another one go as they are saved, for the
+	// adapter to read.
+	written := account.Version == account.Setup.Version
 	for name, value := range account.Authorization {
-		if field, ok := account.Setup.Account.Properties[name]; ok && !field.CallbackOnly {
+		if field, ok := account.Setup.Account.Properties[name]; (ok || !written) && !field.CallbackOnly {
 			values[name] = value
 		}
 	}
@@ -71,14 +77,15 @@ func (account SMSAccount) CallbackCredentials() map[string]string {
 	}
 	// A field only callbacks read is what verifies them: without it every callback would be refused,
 	// so the account takes no delivery reports at all.
+	written := account.Version == account.Setup.Version
 	for name, field := range account.Setup.Account.Properties {
-		if field.CallbackOnly && account.Authorization[name] == "" {
+		if written && field.CallbackOnly && account.Authorization[name] == "" {
 			return nil
 		}
 	}
 	values := make(map[string]string)
 	for name, value := range account.Authorization {
-		if account.Setup.Account.Properties[name].Callback && value != "" {
+		if (!written || account.Setup.Account.Properties[name].Callback) && value != "" {
 			values[name] = value
 		}
 	}

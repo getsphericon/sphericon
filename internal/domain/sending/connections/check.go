@@ -118,7 +118,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 		return CheckReport{}, err
 	}
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
-		Credentials: auth.SendCredentials(), ExpectedHookURL: hook,
+		Version: auth.Version, Credentials: auth.SendCredentials(), ExpectedHookURL: hook,
 	})
 	return checkReport(report, auth.Setup.Capabilities, len(auth.CallbackCredentials()) != 0), nil
 }
@@ -128,7 +128,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 // cannot check says nothing.
 func (m *Module) SenderWarnings(ctx context.Context, auth SMSAccount, use map[string]string) []CheckWarning {
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
-		Credentials: auth.SendCredentials(), UseSettings: use,
+		Version: auth.Version, Credentials: auth.SendCredentials(), UseSettings: use,
 	})
 	return checkReport(report, nil, false).Warnings
 }
@@ -211,7 +211,7 @@ func (r CheckReport) RequireCapability(capability providercatalog.Capability, fi
 
 // CheckAuthorization checks the capabilities of the same authorization used to configure the sender.
 func (m *Module) CheckAuthorization(ctx context.Context, account SMSAccount) CheckReport {
-	report := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{Credentials: account.SendCredentials()})
+	report := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{Version: account.Version, Credentials: account.SendCredentials()})
 	return checkReport(report, account.Setup.Capabilities, len(account.CallbackCredentials()) != 0)
 }
 

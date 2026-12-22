@@ -329,16 +329,24 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	// A Connection stopped for its settings (ADR 0349) takes a new authorization in place of one
 	// that may not open or be of another version.
 	unusable := state.SettingsStoppedAt != nil
-	outdated := narrow.Int32(int64(setup.Version)) != current.SettingsVersion
-	if outdated && !unusable {
+	from := narrow.Uint32(int64(current.SettingsVersion))
+	outdated := setup.Version != from
+	if outdated && !unusable && !setup.Reads(from) {
 		return nil, errSettingsChanged
 	}
 	previous, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
 	if err != nil && !unusable {
 		return nil, fmt.Errorf("open Connection %d: %w", id, err)
 	}
+	// The edit is saved in the written version, so the values the Member does not change are
+	// translated to it.
+	if outdated && !unusable {
+		if previous, err = m.translateAccount(ctx, setup, from, previous); err != nil {
+			return nil, err
+		}
+	}
 	authorization := map[string]string{}
-	if !outdated {
+	if !outdated || !unusable {
 		maps.Copy(authorization, previous)
 	}
 	if unusable {
@@ -379,11 +387,31 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 
 	prepared := &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, version: narrow.Int32(int64(setup.Version))}
 	if outdated {
-		if prepared.senders, err = m.translateSenders(ctx, s, setup, id, narrow.Uint32(int64(current.SettingsVersion))); err != nil {
+		if prepared.senders, err = m.translateSenders(ctx, s, setup, id, from); err != nil {
 			return nil, err
 		}
 	}
 	return prepared, nil
+}
+
+// translateAccount is the settings of an account of version from in the version the setup writes.
+func (m *Module) translateAccount(ctx context.Context, setup providercatalog.Setup, from uint32, settings map[string]string) (map[string]string, error) {
+	manifest, err := m.manifestOf(ctx, setup.ProviderID)
+	if err != nil {
+		return nil, err
+	}
+	if manifest == nil {
+		return nil, errVerificationUnavailable
+	}
+	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
+	translated, fault, issue := check.translate(ctx, from, integrationv1.Capability_CAPABILITY_UNSPECIFIED, settings)
+	switch {
+	case issue != "":
+		return nil, errVerificationUnavailable
+	case fault != "":
+		return nil, errSettingsUnusable
+	}
+	return translated, nil
 }
 
 // translateSenders brings the senders of the account id from the version from to the one a new
@@ -394,17 +422,14 @@ func (m *Module) translateSenders(ctx context.Context, s *ent.Scoped, setup prov
 	if err != nil {
 		return nil, err
 	}
-	manifests, err := m.executor.ListProviders(ctx)
+	manifest, err := m.manifestOf(ctx, setup.ProviderID)
 	if err != nil {
 		return nil, err
 	}
-	i := slices.IndexFunc(manifests, func(manifest *integrationv1.ProviderManifest) bool {
-		return providercatalog.ManifestID(manifest) == setup.ProviderID
-	})
-	if i < 0 {
+	if manifest == nil {
 		return nil, errVerificationUnavailable
 	}
-	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifests[i], setup: setup}
+	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
 	var rewrites []senderRewrite
 	for _, row := range rows {
 		sealed, _, issue := check.use(ctx, from, row)

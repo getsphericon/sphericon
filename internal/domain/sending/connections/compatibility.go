@@ -56,7 +56,8 @@ func (c *Compatibility) check(ctx context.Context, executor providerexec.Executo
 	// A Built-in provider has no account and no Connection (ADR 0319), so a sending manifest without
 	// an account schema is no upgrade to wait for.
 	upgrade := setupKind == providercatalog.SetupUpgradeRequired && !candidate.GetBuiltIn()
-	if upgrade || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 {
+	if upgrade || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 ||
+		!providerexec.ReadsSettings(candidate, candidate.GetSettingsVersion()) {
 		return providerexecutor.UpgradeRequired
 	}
 	tx, err := c.client.Tx(ctx)
@@ -185,7 +186,7 @@ func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) 
 	from := narrow.Uint32(int64(row.SettingsVersion))
 	if c.kind == providercatalog.SetupOAuth || c.setup.AccountFree {
 		// Neither setup uses account settings. OAuth execution separately requires an access token.
-		if from != c.setup.Version {
+		if !providerexec.ReadsSettings(c.manifest, from) {
 			return stopped(providers.SettingsUnsupportedVersion)
 		}
 		if len(row.Edges.Integrations) != 0 {
@@ -296,7 +297,7 @@ func (c candidateSettings) translate(ctx context.Context, from uint32, capabilit
 		return settings, "", ""
 	}
 	migrator, ok := c.executor.(providerexec.SettingsMigrator)
-	if !ok || !slices.Contains(c.manifest.GetSettingsMigrationFrom(), from) {
+	if !ok || !providerexec.ReadsSettings(c.manifest, from) {
 		return nil, providers.SettingsUnsupportedVersion, ""
 	}
 	result, err := migrator.MigrateSettings(ctx, &v1.MigrateSettingsRequest{

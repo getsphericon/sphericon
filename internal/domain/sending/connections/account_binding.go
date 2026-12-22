@@ -6,6 +6,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -70,7 +71,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 			return AccountBinding{}, err
 		}
 		version := narrow.Uint32(int64(grant.SettingsVersion))
-		if setup.Manifest.GetSettingsVersion() != version {
+		if !providerexec.ReadsSettings(setup.Manifest, version) {
 			return AccountBinding{}, errSettingsChanged
 		}
 		return AccountBinding{ProviderID: grant.ProviderID, Version: version, AccountID: StableAccountID(grant),

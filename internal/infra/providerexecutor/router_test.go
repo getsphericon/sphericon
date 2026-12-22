@@ -92,7 +92,7 @@ func catalogNames(entries []*integrationv1.ProviderManifest) []string {
 
 func manifest(name string, version uint32, maturity integrationv1.Maturity) *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
-		ProviderId: "vonage", DisplayName: name, SettingsVersion: version, Maturity: maturity,
+		ProviderId: "vonage", DisplayName: name, SettingsVersion: version, SettingsVersionsRead: []uint32{version}, Maturity: maturity,
 		Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND},
 	}
 }
