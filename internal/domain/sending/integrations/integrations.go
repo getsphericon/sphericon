@@ -557,6 +557,9 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *e
 	if err := m.refuseGenericChange(row, *cfg.Generic); err != nil {
 		return nil, err
 	}
+	if plaintext, err = m.keepUnknown(ctx, row, *cfg.Generic, plaintext); err != nil {
+		return nil, err
+	}
 	enc, err := m.cipher.Encrypt(plaintext)
 	if err != nil {
 		return nil, err

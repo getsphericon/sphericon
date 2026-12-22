@@ -54,10 +54,9 @@ type Policy struct {
 	CheckCompatibility CompatibilityCheck
 }
 
-// CompatibilityCheck returns a catalog status when a selected candidate cannot be activated.
-// previous is the last accepted manifest, if known. It judges the manifest and the executor's reach
-// only; what it finds wrong with stored settings it records on their owner (ADR 0349).
-type CompatibilityCheck func(ctx context.Context, executor providerexec.Executor, previous, candidate *integrationv1.ProviderManifest) Status
+// CompatibilityCheck returns a catalog status when a selected candidate cannot be activated. It
+// judges the manifest itself: activating one reads and changes no stored settings (ADR 0349).
+type CompatibilityCheck func(candidate *integrationv1.ProviderManifest) Status
 
 // Observation pairs a manifest with its current execution restriction, if any.
 type Observation struct {
@@ -134,10 +133,6 @@ func (r *Router) Refresh(ctx context.Context) ([]*integrationv1.ProviderManifest
 		return nil, ctx.Err()
 	}
 
-	var current map[string]entry
-	if snapshot := r.current.Load(); snapshot != nil {
-		current = *snapshot
-	}
 	next := make(map[string]entry, len(r.history))
 	for id, old := range r.history {
 		source := r.selected(id)
@@ -158,7 +153,7 @@ func (r *Router) Refresh(ctx context.Context) ([]*integrationv1.ProviderManifest
 				}
 				continue
 			}
-			next[id] = r.activate(ctx, current, source, manifest)
+			next[id] = r.activate(ctx, source, manifest)
 		}
 	}
 	for id, observed := range next {
@@ -183,7 +178,7 @@ func (r *Router) Refresh(ctx context.Context) ([]*integrationv1.ProviderManifest
 	return manifests(next), nil
 }
 
-func (r *Router) activate(ctx context.Context, current map[string]entry, source string, manifest *integrationv1.ProviderManifest) entry {
+func (r *Router) activate(ctx context.Context, source string, manifest *integrationv1.ProviderManifest) entry {
 	id := manifest.GetProviderId()
 	candidate := entry{manifest: manifest, source: source}
 	if !r.permitted(id, manifest) {
@@ -191,17 +186,8 @@ func (r *Router) activate(ctx context.Context, current map[string]entry, source 
 		return candidate
 	}
 	old := r.history[id]
-	changed := old.Source != source || !proto.Equal(old.Manifest, manifest)
-	if check := r.policy.CheckCompatibility; check != nil && (changed || current == nil || current[id].status != "") {
-		// Stop admitting new work on the old snapshot before changing stored settings.
-		blocked := make(map[string]entry)
-		if live := r.current.Load(); live != nil {
-			blocked = maps.Clone(*live)
-		}
-		candidate.status = Unavailable
-		blocked[id] = candidate
-		r.current.Store(&blocked)
-		candidate.status = check(ctx, r.sources[source], old.Manifest, manifest)
+	if check := r.policy.CheckCompatibility; check != nil {
+		candidate.status = check(manifest)
 		r.logCompatibility(ctx, manifest, candidate.status)
 		if candidate.status != "" {
 			if old.Manifest != nil {
@@ -210,7 +196,7 @@ func (r *Router) activate(ctx context.Context, current map[string]entry, source 
 			return candidate
 		}
 	}
-	if changed {
+	if old.Source != source || !proto.Equal(old.Manifest, manifest) {
 		r.history[id] = cachedEntry{Source: source, Manifest: manifest}
 		r.cacheDirty = true
 	}

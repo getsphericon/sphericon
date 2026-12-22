@@ -19,6 +19,12 @@ const (
 // throttle carries its own, longer backoff.
 var errSaturated = errors.New("provider executor is busy")
 
+// NotHandedOver is whether a call reached no executor: the selected one cannot run the Provider now,
+// or is busy. It says nothing about what was asked.
+func NotHandedOver(err error) bool {
+	return errors.Is(err, errUnavailable) || errors.Is(err, errSaturated)
+}
+
 type accountKey struct {
 	provider string
 	identity [sha256.Size]byte

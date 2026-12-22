@@ -323,6 +323,22 @@ func (s *Schema) ValidateDependencies(values map[string]string, selectedField st
 	return dependencies, nil
 }
 
+// Known are the values of the properties the schema names. Stored settings are judged by them: a
+// release of the same settings version may have saved an optional field this one does not name, which
+// is no fault and is kept (ADR 0349). What a Member submits is validated whole.
+func (s *Schema) Known(values map[string]string) map[string]string {
+	known := maps.Clone(values)
+	maps.DeleteFunc(known, func(name, _ string) bool { _, declared := s.Properties[name]; return !declared })
+	return known
+}
+
+// Unknown are the values Known leaves out.
+func (s *Schema) Unknown(values map[string]string) map[string]string {
+	unknown := maps.Clone(values)
+	maps.DeleteFunc(unknown, func(name, _ string) bool { _, declared := s.Properties[name]; return declared })
+	return unknown
+}
+
 // Validate checks a complete set of settings and names each refused field without its value.
 func (s *Schema) Validate(values map[string]string) error {
 	refused := map[string][]string{}
