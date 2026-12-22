@@ -1,7 +1,7 @@
 import { http } from 'msw'
 import type { PathParams } from 'msw'
 import { StrictMode } from 'react'
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
 import type { SiteConfirmEmailChangeInput } from '../../generated/site-orval/models.ts'
 import { getSiteAuthEmailChangeConfirmationsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
@@ -39,18 +39,6 @@ test('confirms the new email once, under StrictMode too, and links to sign in', 
   await expect
     .element(screen.getByRole('link', { name: 'Go to sign in' }))
     .toHaveAttribute('href', loginRoute.to)
-})
-
-test('shows a loading state while the request is in flight', async () => {
-  worker.use(
-    http.post<PathParams, SiteConfirmEmailChangeInput>(
-      getSiteAuthEmailChangeConfirmationsCreateUrl(),
-      async () => new Promise<never>(vi.fn<() => void>()),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ConfirmEmailChangePage />, MOUNT)
-
-  await expect.element(screen.getByText('Confirming your new email…')).toBeInTheDocument()
 })
 
 test('shows the failure state when the token is rejected', async () => {

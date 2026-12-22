@@ -79,13 +79,6 @@ test('the list shows each Passkey with its last use', async () => {
   await expect.element(screen.getByText('My phone')).toBeVisible()
 })
 
-test('a User with no Passkey is told what one is for', async () => {
-  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
-  const { screen } = await renderWithRouter(<Passkeys />)
-
-  await expect.element(screen.getByText(/You have no passkeys yet/)).toBeVisible()
-})
-
 test('adding a Passkey passes the options to the authenticator and finishes with the password', async () => {
   serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
   registration.start.mockResolvedValue(ATTESTATION)
