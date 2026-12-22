@@ -227,6 +227,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewSendNotifyNoticeWorker(unscoped, systemSender))
 	river.AddWorker(workers, NewDeliverStaffInvitationWorker(deps.Staff))
 	river.AddWorker(workers, NewVerifySendingDomainWorker(unscoped, deps.SendingDomains))
+	river.AddWorker(workers, NewReadSendingDomainEnvelopeWorker(unscoped, deps.SendingDomains))
 	river.AddWorker(workers, NewRunSegmentErasureWorker(unscoped, deps.SegmentErasure))
 	river.AddWorker(workers, NewRecoverSegmentErasureWorker(unscoped, deps.SegmentErasure))
 	river.AddWorker(workers, NewRunContactImportWorker(unscoped, deps.ContactImports, now))

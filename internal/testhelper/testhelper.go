@@ -1064,6 +1064,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewRefreshConnectionQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.EmailProvider](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReleaseWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewVerifySendingDomainWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewReadSendingDomainEnvelopeWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewRunSegmentErasureWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contacterasure.UseCase](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewRunContactImportWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[app.Clock](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewSweepContactImportsWorker(do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[*ent.Unscoped](injector)))

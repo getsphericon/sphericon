@@ -486,6 +486,20 @@ func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	}
 }
 
+// A check of a domain queues a read of its envelope at each email Integration whose provider keeps
+// one: Globex's SES Integration, not its SMTP relay nor its Test inbox.
+func TestVerifySendingDomainWorkerQueuesAReadPerEnvelope(t *testing.T) {
+	e := newRiverEnv(t)
+	w := jobs.NewVerifySendingDomainWorker(e.Unscoped, testhelper.Module[*sendingdomains.Module](e.TestEnv))
+
+	require.NoError(t, w.Work(e.workCtx(), job(jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.GlobexID, SendingDomainID: fixtures.SendingDomainGlobexID})))
+
+	reads := queuedArgs[jobs.ReadSendingDomainEnvelopeArgs](t, e.TestEnv, jobs.ReadSendingDomainEnvelopeArgs{}.Kind())
+	assert.Equal(t, []jobs.ReadSendingDomainEnvelopeArgs{{
+		WorkspaceID: fixtures.GlobexID, SendingDomainID: fixtures.SendingDomainGlobexID, IntegrationID: fixtures.IntegrationGlobexSesNoTopicID,
+	}}, reads)
+}
+
 func TestPurgeAuthAttemptsWorkerRemovesStaleRowsOnly(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()

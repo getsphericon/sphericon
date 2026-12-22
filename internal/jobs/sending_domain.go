@@ -47,14 +47,57 @@ func NewVerifySendingDomainWorker(unscoped *ent.Unscoped, domains *sendingdomain
 	return &VerifySendingDomainWorker{ent: unscoped, domains: domains}
 }
 
-// Work reads the domain's Workspace by its id, before any scope exists, and checks it in that
-// Workspace's scope. An unknown id is an error.
+// Work reads the domain's Workspace by its id, before any scope exists, and checks its records in
+// that Workspace's scope. Each envelope is read by a job of its own, so that one the Provider has no
+// room for now waits alone (ADR 0351). An unknown id is an error.
 func (w *VerifySendingDomainWorker) Work(ctx context.Context, job *river.Job[VerifySendingDomainArgs]) error {
 	dom, err := w.ent.SendingDomain.Query().Where(sendingdomain.ID(job.Args.SendingDomainID)).Select(sendingdomain.FieldWorkspaceID).Only(ctx)
 	if err != nil {
 		return err
 	}
-	return w.domains.Recheck(ctx, w.ent.Scoped(dom.WorkspaceID), job.Args.SendingDomainID)
+	integrationIDs, err := w.domains.RecheckRecords(ctx, w.ent.Scoped(dom.WorkspaceID), job.Args.SendingDomainID)
+	if err != nil {
+		return err
+	}
+	return jobextension.QueueEach(ctx, integrationIDs, func(integrationID int64) river.JobArgs {
+		return ReadSendingDomainEnvelopeArgs{
+			WorkspaceID: dom.WorkspaceID, SendingDomainID: job.Args.SendingDomainID, IntegrationID: integrationID,
+		}
+	})
+}
+
+// --- the envelope of a Sending domain at one email Integration (ADR 0184) ---
+
+type ReadSendingDomainEnvelopeArgs struct {
+	jobkind.Workspace
+
+	SendingDomainID int64 `json:"sending_domain_id"`
+	IntegrationID   int64 `json:"integration_id"`
+}
+
+func (ReadSendingDomainEnvelopeArgs) Kind() string { return "sending_domain_envelope_read" }
+
+// InsertOpts queues one read of an envelope at a time (jobkind.QueuedOnce): a check that comes round
+// while the last read is put off queues none.
+func (ReadSendingDomainEnvelopeArgs) InsertOpts() river.InsertOpts {
+	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce()}
+}
+
+type ReadSendingDomainEnvelopeWorker struct {
+	river.WorkerDefaults[ReadSendingDomainEnvelopeArgs]
+
+	ent     *ent.Unscoped
+	domains *sendingdomains.Module
+}
+
+// NewReadSendingDomainEnvelopeWorker builds the worker that reads one envelope of a Sending domain.
+func NewReadSendingDomainEnvelopeWorker(unscoped *ent.Unscoped, domains *sendingdomains.Module) *ReadSendingDomainEnvelopeWorker {
+	return &ReadSendingDomainEnvelopeWorker{ent: unscoped, domains: domains}
+}
+
+// Work reads the envelope; a read held back for now puts the job off (providerShare).
+func (w *ReadSendingDomainEnvelopeWorker) Work(ctx context.Context, job *river.Job[ReadSendingDomainEnvelopeArgs]) error {
+	return w.domains.ReadEnvelope(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.SendingDomainID, job.Args.IntegrationID)
 }
 
 // --- periodic re-check of all domains (verified is a live property, ADR 0010) ---
