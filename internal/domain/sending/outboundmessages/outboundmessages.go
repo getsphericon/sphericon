@@ -974,27 +974,34 @@ func (m *Module) PreflightWith(ctx context.Context, s *ent.Scoped, ws *ent.Works
 }
 
 // MarkFailed gives up on a pending claim for good (a queue worker calls it when the
-// final retry is spent), recording cause. It is a no-op for a message that already
-// reached a final status. A live claim is another attempt that may still reach the provider, so
-// nothing is failed and the error is ErrInProgress: the caller waits out the lease and asks again.
-func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, cause error) error {
+// final retry is spent), recording cause, and returns what the message came to, as a Send of the key
+// would replay it: Failed, or Unconfirmed for one handed to the provider. A message that already
+// reached a final status keeps it, and a key no attempt claimed has no message and the zero Result.
+// A live claim is another attempt that may still reach the provider, so nothing is failed and the
+// error is ErrInProgress: the caller waits out the lease and asks again.
+func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, cause error) (Result, error) {
 	msg, err := m.find(ctx, s, key)
-	if err != nil || msg == nil || msg.DeliveryState != deliverystate.Pending {
-		return err
+	if err != nil || msg == nil {
+		return Result{}, err
+	}
+	if msg.DeliveryState != deliverystate.Pending {
+		return replayResult(msg), nil
 	}
 	// Never fail a message another attempt is working on: only a claim that was released
 	// (a definite provider failure) or whose lease has expired. The fence is the lease.
 	if msg.HandedOverAt != nil {
 		// Handed to the provider: whether it took the message is unknown, and failing it would make
 		// room under every cap for a message that may have gone out (ADR 0245).
-		err = m.unconfirmLapsed(ctx, s, msg)
-	} else {
-		err = m.failLapsed(ctx, s, msg, cause.Error())
+		return m.takeUnconfirmed(ctx, s, msg)
 	}
+	err = m.failLapsed(ctx, s, msg, cause.Error())
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return ErrInProgress // the lease is live, or the claim moved under us: look again later
+		return Result{}, ErrInProgress // the lease is live, or the claim moved under us: look again later
 	}
-	return err
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{Outcome: Failed, Failure: cause.Error(), MessageID: msg.ID}, nil
 }
 
 // leaseLive says whether the claim on msg is still within its lease: another attempt may be

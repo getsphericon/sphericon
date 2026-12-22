@@ -3,6 +3,7 @@ package outboundmessages
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math/rand/v2"
 	"time"
 
@@ -15,31 +16,63 @@ import (
 // not a failure and not a hold, just a race to wait out.
 const inProgressWait = 30 * time.Second
 
+// giveUpTimeout bounds the give-up of an attempt whose own time is up. It is shorter than the margin a
+// stopping job client leaves its cancelled jobs (jobs.StopTimeout).
+const giveUpTimeout = 3 * time.Second
+
 // SendQueued is one attempt of a job whose whole work is the send of req. A Hold, a Deferral and a
 // live claim of another attempt wait, spending no attempt; a decided message ends the job; any other
 // failure spends the attempt, and the one no attempt follows gives the message up (MarkFailed).
 func (m *Module) SendQueued(ctx context.Context, s *ent.Scoped, req Request, attempt jobrun.Attempt) jobrun.Outcome {
 	res, err := m.Send(ctx, s, req)
 	if err != nil {
-		return AfterFailure(err, attempt, FailureOutcome, func() error { return m.MarkFailed(ctx, s, req.Key, err) })
+		return m.AfterFailure(ctx, FailedAttempt{Err: err, Attempt: attempt, OutcomeOf: FailureOutcome, GiveUp: func(ctx context.Context) error {
+			_, gerr := m.MarkFailed(ctx, s, req.Key, err)
+			return gerr
+		}})
 	}
 	return jobrun.Outcome{Wait: res.Retry(0, m.now()).After}
 }
 
-// AfterFailure is what a job does after an attempt at a send that failed with err. outcomeOf reads an
-// error as an Outcome: FailureOutcome, or a caller's own that also knows its waits. An error that
-// waits, or that another attempt follows, is that Outcome. After any other the send is given up with
-// giveUp, whose own error is read with err: a give-up that meets a live claim (ErrInProgress) waits
-// out the lease instead of ending the job, which would leave the message pending for good.
-func AfterFailure(err error, attempt jobrun.Attempt, outcomeOf func(error) jobrun.Outcome, giveUp func() error) jobrun.Outcome {
-	out := outcomeOf(err)
-	if out.Err == nil || out.Wait > 0 || !attempt.Final(err) {
+// FailedAttempt is an attempt of a job that failed with Err, at a send or at a Step of an Automation.
+type FailedAttempt struct {
+	Err     error
+	Attempt jobrun.Attempt
+	// OutcomeOf reads an error as an Outcome: FailureOutcome, or a caller's own that also knows its waits.
+	OutcomeOf func(error) jobrun.Outcome
+	// GiveUp settles what the job leaves behind when no attempt follows. Its context is the attempt's, or
+	// one of giveUpTimeout when the attempt's time is up.
+	GiveUp func(context.Context) error
+}
+
+// AfterFailure is what a job does after the failed attempt f. An attempt whose ctx was cancelled was
+// interrupted, as a shutdown does, and is no failure: it yields, and the next run repeats it. An error
+// that waits, or that another attempt follows, is its Outcome. After any other the work is given up.
+// A give-up's own error is read with f.Err: one that meets a live claim (ErrInProgress) waits out the
+// lease instead of ending the job, which would leave the message pending for good. One that failed
+// spends the attempt, after a refusal too: the refusal is hidden from the job runner, which would end
+// the job at once (ADR 0107) with nothing settled.
+func (*Module) AfterFailure(ctx context.Context, f FailedAttempt) jobrun.Outcome {
+	if f.Err != nil && errors.Is(ctx.Err(), context.Canceled) {
+		return jobrun.Outcome{Err: f.Err, Yield: true}
+	}
+	out := f.OutcomeOf(f.Err)
+	if out.Err == nil || out.Wait > 0 || !f.Attempt.Final(f.Err) {
 		return out
 	}
-	if gerr := giveUp(); gerr != nil {
-		return outcomeOf(errors.Join(err, gerr))
+	if ctx.Err() != nil {
+		late, cancel := context.WithTimeout(context.WithoutCancel(ctx), giveUpTimeout)
+		defer cancel()
+		ctx = late
 	}
-	return out
+	gerr := f.GiveUp(ctx)
+	if gerr == nil {
+		return out
+	}
+	if waits := f.OutcomeOf(errors.Join(f.Err, gerr)); waits.Wait > 0 {
+		return waits
+	}
+	return jobrun.Outcome{Err: fmt.Errorf("give up after %q: %w", f.Err.Error(), gerr)}
 }
 
 // FailureOutcome reads an error of a send: a live claim (ErrInProgress) waits, and any other error

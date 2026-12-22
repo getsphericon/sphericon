@@ -112,7 +112,8 @@ func TestGenuineProviderFailureStillFailsTheMessage(t *testing.T) {
 	require.Error(t, err, "a real failure is still an error, not a Deferral")
 
 	c.Advance(time.Millisecond)
-	require.NoError(t, m.MarkFailed(ctx, acme(env), "bc:perm", err))
+	_, err = m.MarkFailed(ctx, acme(env), "bc:perm", err)
+	require.NoError(t, err)
 	failed := byKey(t, env, "bc:perm")
 	assert.Equal(t, deliverystate.Failed, failed.DeliveryState)
 }

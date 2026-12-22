@@ -1490,6 +1490,19 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Liam's: an attempt at its first email died after the message was handed to the provider
+# (OutboundMessageHandedOverLapsed), so whether it went out is unknown.
+- id: 7804 # fixture: AutomationRunJobsEmailsThenTagHandedOver
+  automation_id: 5568
+  version_id: 5568
+  contact_id: 100
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 
 # Quahog (workspace 92): Quinn's Enrollments in its HTTP Automations, on the HTTP step. The one in
 # AutomationQuahogHookEvent began on the http_demo Event and carries it.

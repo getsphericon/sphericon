@@ -373,12 +373,15 @@ func completeRun(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID
 	})
 }
 
-// failRun ends the Enrollment and records the safe failure category in the same transaction.
-func failRun(ctx context.Context, s *ent.Scoped, pub events.Publisher, runID int64, now time.Time, f failure) error {
+// failRun ends the Enrollment `failed` on the Step it stands on and records the safe failure category in
+// the same transaction. It is a compare-and-swap on that Step too, so a late failure of a Step never
+// ends an Enrollment that moved past it (lifecycle.ErrInvalidTransition).
+func failRun(ctx context.Context, s *ent.Scoped, pub events.Publisher, at runPosition, now time.Time, f failure) error {
 	if f.Kind == "" {
 		f.Kind = runstate.FailureKindExecution
 	}
-	return (runTransition{runID: runID, trigger: triggerFail}).move(ctx, s, pub, now, func(u *ent.AutomationRunScopedUpdate) {
+	return (runTransition{runID: at.runID, trigger: triggerFail}).move(ctx, s, pub, now, func(u *ent.AutomationRunScopedUpdate) {
+		u.Where(automationrun.CurrentStepID(at.step))
 		u.SetFailureKind(f.Kind)
 		if f.Status != 0 {
 			u.SetFailureStatus(f.Status)

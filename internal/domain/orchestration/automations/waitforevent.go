@@ -340,7 +340,7 @@ func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.Aut
 		}
 		holds, err := m.conditionHolds(ctx, s, run, at.index, w)
 		if errors.Is(err, condition.ErrInvalid) {
-			return m.fail(ctx, s, run.ID, fmt.Errorf("wait for event step %s: %w", at.step, err))
+			return m.fail(ctx, s, runPosition{runID: run.ID, step: at.step}, fmt.Errorf("wait for event step %s: %w", at.step, err))
 		}
 		if err != nil {
 			return err
@@ -443,7 +443,7 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 		holds, err := m.conditionHolds(ctx, s, run, index, w)
 		if errors.Is(err, condition.ErrInvalid) {
 			// The Enrollment fails, as at a Branch; the Event goes on to wake and enroll the others.
-			if err := quiet(m.failIn(ctx, s, run.ID, failure{})); err != nil {
+			if err := quiet(m.failIn(ctx, s, runPosition{runID: run.ID, step: st.ID}, failure{})); err != nil {
 				return err
 			}
 			continue

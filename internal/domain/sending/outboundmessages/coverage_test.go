@@ -210,7 +210,7 @@ func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
 	sender.onSend = func() {
 		during = env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey(key)).OnlyX(ctx)
 		_, retryErr = newModule(env).Send(ctx, s, req)
-		failErr = newModule(env).MarkFailed(ctx, s, key, errors.New("gave up"))
+		_, failErr = newModule(env).MarkFailed(ctx, s, key, errors.New("gave up"))
 	}
 	m := emailModule(env, senders{sender: sender}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), outboundmessages.Config{Lease: time.Hour}, time.Now)
 

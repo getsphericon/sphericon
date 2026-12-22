@@ -97,5 +97,5 @@ func (w *RunStepWorker) Work(ctx context.Context, job *river.Job[automations.Run
 	if err != nil || s == nil {
 		return err
 	}
-	return w.mod.Step(ctx, s, job.Args.RunID, job.Args.StepID)
+	return riverResult(w.mod.RunQueued(ctx, s, job.Args, attemptOf(job.JobRow)))
 }
