@@ -13,11 +13,8 @@ import (
 	"strings"
 )
 
-// ReadyLabel marks a ticket an agent may take; TriageLabel puts it back before the maintainer.
-const (
-	ReadyLabel  = "ready-for-agent"
-	TriageLabel = "needs-triage"
-)
+// ReadyLabel marks a ticket an agent may take.
+const ReadyLabel = "ready-for-agent"
 
 // LoadADRs reads every ADR of a directory.
 func LoadADRs(dir string) ([]ADR, error) {
@@ -40,22 +37,17 @@ func LoadADRs(dir string) ([]ADR, error) {
 	return adrs, nil
 }
 
-// Tracker reads and labels the issues of the repository through the gh CLI (GH_TOKEN in CI).
+// Tracker reads the issues of the repository through the gh CLI.
 type Tracker struct{}
 
 type ghIssue struct {
-	Number int       `json:"number"`
-	Title  string    `json:"title"`
-	Body   string    `json:"body"`
-	Labels []ghLabel `json:"labels"`
+	Number int    `json:"number"`
+	Title  string `json:"title"`
+	Body   string `json:"body"`
 }
 
 type ghLabel struct {
 	Name string `json:"name"`
-}
-
-func (g ghIssue) ready() bool {
-	return slices.ContainsFunc(g.Labels, func(l ghLabel) bool { return l.Name == ReadyLabel })
 }
 
 // Tickets returns how each issue stands, open, closed as completed or closed as not planned (a
@@ -168,7 +160,7 @@ func issueStates(ctx context.Context) (map[int]TicketState, error) {
 // Ready returns the open issues labelled ready-for-agent.
 func (t Tracker) Ready(ctx context.Context) ([]Issue, error) {
 	out, err := gh(ctx, "issue", "list", "--state", "open", "--label", ReadyLabel, "--limit", "10000",
-		"--json", "number,title,body,labels")
+		"--json", "number,title,body")
 	if err != nil {
 		return nil, err
 	}
@@ -187,18 +179,17 @@ func (t Tracker) Ready(ctx context.Context) ([]Issue, error) {
 	return issues, nil
 }
 
-// Issue returns one issue and whether it is labelled ready-for-agent.
-func (t Tracker) Issue(ctx context.Context, number int) (Issue, bool, error) {
-	out, err := gh(ctx, "issue", "view", strconv.Itoa(number), "--json", "number,title,body,labels")
+// Issue returns one issue.
+func (t Tracker) Issue(ctx context.Context, number int) (Issue, error) {
+	out, err := gh(ctx, "issue", "view", strconv.Itoa(number), "--json", "number,title,body")
 	if err != nil {
-		return Issue{}, false, err
+		return Issue{}, err
 	}
 	var g ghIssue
 	if err := json.Unmarshal([]byte(out), &g); err != nil {
-		return Issue{}, false, fmt.Errorf("gh issue view: %w", err)
+		return Issue{}, fmt.Errorf("gh issue view: %w", err)
 	}
-	issue, err := t.withBlockers(ctx, g)
-	return issue, g.ready(), err
+	return t.withBlockers(ctx, g)
 }
 
 // withBlockers adds the issue's parent, its sub-issues and the native blocking edges of the issue
@@ -252,16 +243,6 @@ func numbers(ctx context.Context, number int, endpoint string) ([]int, error) {
 		found = append(found, n)
 	}
 	return found, nil
-}
-
-// TakeBack moves an issue from ready-for-agent to needs-triage and says why.
-func (Tracker) TakeBack(ctx context.Context, number int, report Report) error {
-	n := strconv.Itoa(number)
-	if _, err := gh(ctx, "issue", "edit", n, "--remove-label", ReadyLabel, "--add-label", TriageLabel); err != nil {
-		return err
-	}
-	_, err := gh(ctx, "issue", "comment", n, "--body", Comment(report))
-	return err
 }
 
 func gh(ctx context.Context, args ...string) (string, error) {
