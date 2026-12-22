@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -2343,6 +2344,21 @@ func (_u *WorkspaceUpdate) AddConnectionImportStreams(v ...*ConnectionImportStre
 	return _u.AddConnectionImportStreamIDs(ids...)
 }
 
+// AddConnectionSyncRunIDs adds the "connection_sync_runs" edge to the ConnectionSyncRun entity by IDs.
+func (_u *WorkspaceUpdate) AddConnectionSyncRunIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddConnectionSyncRunIDs(ids...)
+	return _u
+}
+
+// AddConnectionSyncRuns adds the "connection_sync_runs" edges to the ConnectionSyncRun entity.
+func (_u *WorkspaceUpdate) AddConnectionSyncRuns(v ...*ConnectionSyncRun) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionSyncRunIDs(ids...)
+}
+
 // AddConnectionTopicSubscriptionIDs adds the "connection_topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
 func (_u *WorkspaceUpdate) AddConnectionTopicSubscriptionIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddConnectionTopicSubscriptionIDs(ids...)
@@ -4445,6 +4461,27 @@ func (_u *WorkspaceUpdate) RemoveConnectionImportStreams(v ...*ConnectionImportS
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionImportStreamIDs(ids...)
+}
+
+// ClearConnectionSyncRuns clears all "connection_sync_runs" edges to the ConnectionSyncRun entity.
+func (_u *WorkspaceUpdate) ClearConnectionSyncRuns() *WorkspaceUpdate {
+	_u.mutation.ClearConnectionSyncRuns()
+	return _u
+}
+
+// RemoveConnectionSyncRunIDs removes the "connection_sync_runs" edge to ConnectionSyncRun entities by IDs.
+func (_u *WorkspaceUpdate) RemoveConnectionSyncRunIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveConnectionSyncRunIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionSyncRuns removes "connection_sync_runs" edges to ConnectionSyncRun entities.
+func (_u *WorkspaceUpdate) RemoveConnectionSyncRuns(v ...*ConnectionSyncRun) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionSyncRunIDs(ids...)
 }
 
 // ClearConnectionTopicSubscriptions clears all "connection_topic_subscriptions" edges to the ConnectionTopicSubscription entity.
@@ -9234,6 +9271,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ConnectionSyncRunsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSyncRunsTable,
+			Columns: []string{workspace.ConnectionSyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionSyncRunsIDs(); len(nodes) > 0 && !_u.mutation.ConnectionSyncRunsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSyncRunsTable,
+			Columns: []string{workspace.ConnectionSyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionSyncRunsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSyncRunsTable,
+			Columns: []string{workspace.ConnectionSyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.ConnectionTopicSubscriptionsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -11702,6 +11784,21 @@ func (_u *WorkspaceUpdateOne) AddConnectionImportStreams(v ...*ConnectionImportS
 	return _u.AddConnectionImportStreamIDs(ids...)
 }
 
+// AddConnectionSyncRunIDs adds the "connection_sync_runs" edge to the ConnectionSyncRun entity by IDs.
+func (_u *WorkspaceUpdateOne) AddConnectionSyncRunIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddConnectionSyncRunIDs(ids...)
+	return _u
+}
+
+// AddConnectionSyncRuns adds the "connection_sync_runs" edges to the ConnectionSyncRun entity.
+func (_u *WorkspaceUpdateOne) AddConnectionSyncRuns(v ...*ConnectionSyncRun) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionSyncRunIDs(ids...)
+}
+
 // AddConnectionTopicSubscriptionIDs adds the "connection_topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
 func (_u *WorkspaceUpdateOne) AddConnectionTopicSubscriptionIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddConnectionTopicSubscriptionIDs(ids...)
@@ -13804,6 +13901,27 @@ func (_u *WorkspaceUpdateOne) RemoveConnectionImportStreams(v ...*ConnectionImpo
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionImportStreamIDs(ids...)
+}
+
+// ClearConnectionSyncRuns clears all "connection_sync_runs" edges to the ConnectionSyncRun entity.
+func (_u *WorkspaceUpdateOne) ClearConnectionSyncRuns() *WorkspaceUpdateOne {
+	_u.mutation.ClearConnectionSyncRuns()
+	return _u
+}
+
+// RemoveConnectionSyncRunIDs removes the "connection_sync_runs" edge to ConnectionSyncRun entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveConnectionSyncRunIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveConnectionSyncRunIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionSyncRuns removes "connection_sync_runs" edges to ConnectionSyncRun entities.
+func (_u *WorkspaceUpdateOne) RemoveConnectionSyncRuns(v ...*ConnectionSyncRun) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionSyncRunIDs(ids...)
 }
 
 // ClearConnectionTopicSubscriptions clears all "connection_topic_subscriptions" edges to the ConnectionTopicSubscription entity.
@@ -18616,6 +18734,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConnectionSyncRunsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSyncRunsTable,
+			Columns: []string{workspace.ConnectionSyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionSyncRunsIDs(); len(nodes) > 0 && !_u.mutation.ConnectionSyncRunsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSyncRunsTable,
+			Columns: []string{workspace.ConnectionSyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionSyncRunsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSyncRunsTable,
+			Columns: []string{workspace.ConnectionSyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

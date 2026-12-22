@@ -149,6 +149,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.StoreOrderDeliveriesRetryOperation:          {apitokens.ScopeIntegrationsWrite},
 	externalapi.StreamImportsCreatePreviewOperation:         {apitokens.ScopeIntegrationsWrite, apitokens.ScopeContactsImport},
 	externalapi.StreamImportsGetOperation:                   {apitokens.ScopeIntegrationsWrite},
+	externalapi.StreamImportsListSyncRunsOperation:          {apitokens.ScopeIntegrationsWrite},
 	externalapi.StreamImportsPauseOperation:                 {apitokens.ScopeIntegrationsWrite},
 	externalapi.StreamImportsResumeOperation:                {apitokens.ScopeIntegrationsWrite},
 	externalapi.StreamImportsStartOperation:                 {apitokens.ScopeIntegrationsWrite},

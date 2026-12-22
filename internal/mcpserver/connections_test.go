@@ -54,7 +54,7 @@ func TestMCPRunsImportsUnderTheAPIScopes(t *testing.T) {
 	}
 
 	for stream, scope := range map[string]string{testhelper.ImportStoreCustomers: "contacts:import", testhelper.ImportStoreEvents: "events:write"} {
-		for _, tool := range []string{"stream_imports_get", "stream_imports_start", "stream_imports_pause", "stream_imports_resume"} {
+		for _, tool := range []string{"stream_imports_get", "stream_imports_list_sync_runs", "stream_imports_start", "stream_imports_pause", "stream_imports_resume"} {
 			refused := call(t, manager, tool, at(stream))
 			require.True(t, refused.IsError, "%s %s: %s", tool, stream, refused.Text)
 			assert.Contains(t, refused.Text, scope, tool)
@@ -71,4 +71,7 @@ func TestMCPRunsImportsUnderTheAPIScopes(t *testing.T) {
 	done := call(t, manager, "stream_imports_get", at(testhelper.ImportStoreOrders))
 	require.False(t, done.IsError, done.Text)
 	assert.Contains(t, done.Text, `"state":"complete"`)
+	runs := call(t, manager, "stream_imports_list_sync_runs", at(testhelper.ImportStoreOrders))
+	require.False(t, runs.IsError, runs.Text)
+	assert.Contains(t, runs.Text, `"result":"succeeded"`)
 }

@@ -35,6 +35,14 @@ stream, whatever is left of its window. Nothing records when a run started or wh
 - **Each run is recorded.** A Sync run keeps its start, end, result, counts and a safe error code for 30
   days after it ends, as a receipt does ([[0215-facts-are-never-deleted-by-age]]). It holds no
   imported data and no credentials.
+  - An import's run lasts from a start to the import's end: its jobs, pauses and retries are that run,
+    and a resume of a failed import goes on in it. A new start or changed settings stop it.
+  - A reconciliation's run lasts until its window is read whole or a read fails. The failed run then
+    covers every retry until a read succeeds and begins the next. Of the reconciliations in a row that
+    found nothing only the newest is kept, so that a quiet stream does not pile up a run every few
+    minutes.
+  - The error code is a closed set of the app's own, each saying whether to retry, authorize again or
+    wait.
 
 What a record writes is unchanged: a value the source gives replaces the stored one
 ([[0072-identify-writes-a-contacts-core-attributes]]), and history arrives as Backfill.

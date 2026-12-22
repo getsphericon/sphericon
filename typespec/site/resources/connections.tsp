@@ -483,6 +483,16 @@ namespace SiteStreamImports {
     | StreamImport
     | SiteErrorResponse;
 
+  /** List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). */
+  @segment("sync-runs")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  op listSyncRuns(
+    ...ResourceParameters<SiteConnectionImportStream>,
+    ...PageQuery,
+  ): Page<SyncRun> | SiteErrorResponse;
+
   /** Preview the fields in a page of a stream of customers. */
   @action("import/previews")
   @post

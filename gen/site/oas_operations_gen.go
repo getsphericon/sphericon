@@ -291,6 +291,7 @@ const (
 	SiteSkippedEntriesListOperation                               OperationName = "SiteSkippedEntriesList"
 	SiteStreamImportsCreatePreviewOperation                       OperationName = "SiteStreamImportsCreatePreview"
 	SiteStreamImportsGetOperation                                 OperationName = "SiteStreamImportsGet"
+	SiteStreamImportsListSyncRunsOperation                        OperationName = "SiteStreamImportsListSyncRuns"
 	SiteStreamImportsPauseOperation                               OperationName = "SiteStreamImportsPause"
 	SiteStreamImportsResumeOperation                              OperationName = "SiteStreamImportsResume"
 	SiteStreamImportsStartOperation                               OperationName = "SiteStreamImportsStart"

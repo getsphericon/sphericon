@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
 
 var errImportUnavailable = validation.Unavailable("import stream unavailable", i18n.ErrorsConnectionVerificationUnavailable)
@@ -96,17 +97,28 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 			if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 				return err
 			}
-			if nextSettings.Mode == customerimportmode.Disabled && reader == v1.ImportReader_IMPORT_READER_CUSTOMERS {
-				// A disabled import of customers reads nothing, its changes included.
-				if err := writeReconciliation(ctx, lock.Scope(), id, streamID, nil, time.Time{}); err != nil {
-					return err
-				}
+			// A disabled import of customers reads nothing, its changes included.
+			disabled := nextSettings.Mode == customerimportmode.Disabled && reader == v1.ImportReader_IMPORT_READER_CUSTOMERS
+			if err := m.endChangedStream(ctx, lock.Scope(), ImportTarget{ConnectionID: id, StreamID: streamID}, disabled); err != nil {
+				return err
 			}
 		}
 		result = saved
 		return nil
 	})
 	return result, err
+}
+
+// endChangedStream stops the import's run of a stream whose settings changed, and ends the
+// reconciliation of one the change disabled.
+func (m *Module) endChangedStream(ctx context.Context, s *ent.Scoped, target ImportTarget, disabled bool) error {
+	if err := stopRun(ctx, s, target, syncrun.Import, m.now()); err != nil || !disabled {
+		return err
+	}
+	if err := writeReconciliation(ctx, s, target.ConnectionID, target.StreamID, nil, time.Time{}); err != nil {
+		return err
+	}
+	return stopRun(ctx, s, target, syncrun.Reconciliation, m.now())
 }
 
 func (m *Module) readImportConnection(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
@@ -218,6 +230,9 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 		ImportOptions{SyncMode: settings.SyncMode, Parameters: settings.Parameters}, step.next.Checkpoint, window)
 	if step.err == nil {
 		step.apply, step.err = prepare(ctx, step.access.account, settings, step.page)
+		if step.err != nil {
+			step.err = errors.Join(errRecordsRejected, step.err)
+		}
 	}
 	return nil
 }
@@ -271,6 +286,12 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 		progress = next.Progress
 		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: next, synced: next.Progress.Phase != importstream.Failed}); err != nil {
 			return err
+		}
+		// A page not applied keeps the run as it is: failPage records why.
+		if next.Progress.Phase != importstream.Failed {
+			if err := m.recordImportPage(ctx, ts, step.target, next.Progress); err != nil {
+				return err
+			}
 		}
 		if next.Progress.Phase != importstream.Complete {
 			return nil

@@ -69,6 +69,7 @@ func (Connection) Edges() []ent.Edge {
 		edge.To("integrations", Integration.Type).Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("limiter", ConnectionLimiter.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("import_streams", ConnectionImportStream.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("sync_runs", ConnectionSyncRun.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("topic_subscriptions", ConnectionTopicSubscription.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		// What the provider last said about the account (ADR 0327, ADR 0168) dies with it.
 		edge.To("provider_state", ConnectionProviderState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),

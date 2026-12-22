@@ -53,6 +53,9 @@ type Mutation struct {
 	import_streams                   map[int64]struct{}
 	removedimport_streams            map[int64]struct{}
 	clearedimport_streams            bool
+	sync_runs                        map[int64]struct{}
+	removedsync_runs                 map[int64]struct{}
+	clearedsync_runs                 bool
 	topic_subscriptions              map[int64]struct{}
 	removedtopic_subscriptions       map[int64]struct{}
 	clearedtopic_subscriptions       bool
@@ -849,6 +852,60 @@ func (m *Mutation) ResetImportStreams() {
 	m.removedimport_streams = nil
 }
 
+// AddSyncRunIDs adds the "sync_runs" edge to the ConnectionSyncRun entity by ids.
+func (m *Mutation) AddSyncRunIDs(ids ...int64) {
+	if m.sync_runs == nil {
+		m.sync_runs = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.sync_runs[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSyncRuns clears the "sync_runs" edge to the ConnectionSyncRun entity.
+func (m *Mutation) ClearSyncRuns() {
+	m.clearedsync_runs = true
+}
+
+// SyncRunsCleared reports if the "sync_runs" edge to the ConnectionSyncRun entity was cleared.
+func (m *Mutation) SyncRunsCleared() bool {
+	return m.clearedsync_runs
+}
+
+// RemoveSyncRunIDs removes the "sync_runs" edge to the ConnectionSyncRun entity by IDs.
+func (m *Mutation) RemoveSyncRunIDs(ids ...int64) {
+	if m.removedsync_runs == nil {
+		m.removedsync_runs = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.sync_runs, ids[i])
+		m.removedsync_runs[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSyncRuns returns the removed IDs of the "sync_runs" edge to the ConnectionSyncRun entity.
+func (m *Mutation) RemovedSyncRunsIDs() (ids []int64) {
+	for id := range m.removedsync_runs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SyncRunsIDs returns the "sync_runs" edge IDs in the mutation.
+func (m *Mutation) SyncRunsIDs() (ids []int64) {
+	for id := range m.sync_runs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSyncRuns resets all changes to the "sync_runs" edge.
+func (m *Mutation) ResetSyncRuns() {
+	m.sync_runs = nil
+	m.clearedsync_runs = false
+	m.removedsync_runs = nil
+}
+
 // AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by ids.
 func (m *Mutation) AddTopicSubscriptionIDs(ids ...int64) {
 	if m.topic_subscriptions == nil {
@@ -1446,7 +1503,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1461,6 +1518,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.import_streams != nil {
 		edges = append(edges, EdgeImportStreams)
+	}
+	if m.sync_runs != nil {
+		edges = append(edges, EdgeSyncRuns)
 	}
 	if m.topic_subscriptions != nil {
 		edges = append(edges, EdgeTopicSubscriptions)
@@ -1501,6 +1561,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeSyncRuns:
+		ids := make([]ent.Value, 0, len(m.sync_runs))
+		for id := range m.sync_runs {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeTopicSubscriptions:
 		ids := make([]ent.Value, 0, len(m.topic_subscriptions))
 		for id := range m.topic_subscriptions {
@@ -1517,7 +1583,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.removedstore_order_events != nil {
 		edges = append(edges, EdgeStoreOrderEvents)
 	}
@@ -1526,6 +1592,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedimport_streams != nil {
 		edges = append(edges, EdgeImportStreams)
+	}
+	if m.removedsync_runs != nil {
+		edges = append(edges, EdgeSyncRuns)
 	}
 	if m.removedtopic_subscriptions != nil {
 		edges = append(edges, EdgeTopicSubscriptions)
@@ -1555,6 +1624,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeSyncRuns:
+		ids := make([]ent.Value, 0, len(m.removedsync_runs))
+		for id := range m.removedsync_runs {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeTopicSubscriptions:
 		ids := make([]ent.Value, 0, len(m.removedtopic_subscriptions))
 		for id := range m.removedtopic_subscriptions {
@@ -1567,7 +1642,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1582,6 +1657,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedimport_streams {
 		edges = append(edges, EdgeImportStreams)
+	}
+	if m.clearedsync_runs {
+		edges = append(edges, EdgeSyncRuns)
 	}
 	if m.clearedtopic_subscriptions {
 		edges = append(edges, EdgeTopicSubscriptions)
@@ -1606,6 +1684,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedlimiter
 	case EdgeImportStreams:
 		return m.clearedimport_streams
+	case EdgeSyncRuns:
+		return m.clearedsync_runs
 	case EdgeTopicSubscriptions:
 		return m.clearedtopic_subscriptions
 	case EdgeProviderState:
@@ -1649,6 +1729,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeImportStreams:
 		m.ResetImportStreams()
+		return nil
+	case EdgeSyncRuns:
+		m.ResetSyncRuns()
 		return nil
 	case EdgeTopicSubscriptions:
 		m.ResetTopicSubscriptions()

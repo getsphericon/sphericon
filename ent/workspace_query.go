@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -223,6 +224,7 @@ type WorkspaceQuery struct {
 	withIntegrationProviderStates      *IntegrationProviderStateQuery
 	withConnectionProviderStates       *ConnectionProviderStateQuery
 	withConnectionImportStreams        *ConnectionImportStreamQuery
+	withConnectionSyncRuns             *ConnectionSyncRunQuery
 	withConnectionTopicSubscriptions   *ConnectionTopicSubscriptionQuery
 	withSendingDomainEnvelopes         *SendingDomainEnvelopeQuery
 	withWebhookAttempts                *WebhookAttemptQuery
@@ -2400,6 +2402,28 @@ func (_q *WorkspaceQuery) QueryConnectionImportStreams() *ConnectionImportStream
 	return query
 }
 
+// QueryConnectionSyncRuns chains the current query on the "connection_sync_runs" edge.
+func (_q *WorkspaceQuery) QueryConnectionSyncRuns() *ConnectionSyncRunQuery {
+	query := (&ConnectionSyncRunClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(connectionsyncrun.Table, connectionsyncrun.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionSyncRunsTable, workspace.ConnectionSyncRunsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryConnectionTopicSubscriptions chains the current query on the "connection_topic_subscriptions" edge.
 func (_q *WorkspaceQuery) QueryConnectionTopicSubscriptions() *ConnectionTopicSubscriptionQuery {
 	query := (&ConnectionTopicSubscriptionClient{config: _q.config}).Query()
@@ -2821,6 +2845,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withIntegrationProviderStates:      _q.withIntegrationProviderStates.Clone(),
 		withConnectionProviderStates:       _q.withConnectionProviderStates.Clone(),
 		withConnectionImportStreams:        _q.withConnectionImportStreams.Clone(),
+		withConnectionSyncRuns:             _q.withConnectionSyncRuns.Clone(),
 		withConnectionTopicSubscriptions:   _q.withConnectionTopicSubscriptions.Clone(),
 		withSendingDomainEnvelopes:         _q.withSendingDomainEnvelopes.Clone(),
 		withWebhookAttempts:                _q.withWebhookAttempts.Clone(),
@@ -3901,6 +3926,17 @@ func (_q *WorkspaceQuery) WithConnectionImportStreams(opts ...func(*ConnectionIm
 	return _q
 }
 
+// WithConnectionSyncRuns tells the query-builder to eager-load the nodes that are connected to
+// the "connection_sync_runs" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithConnectionSyncRuns(opts ...func(*ConnectionSyncRunQuery)) *WorkspaceQuery {
+	query := (&ConnectionSyncRunClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConnectionSyncRuns = query
+	return _q
+}
+
 // WithConnectionTopicSubscriptions tells the query-builder to eager-load the nodes that are connected to
 // the "connection_topic_subscriptions" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithConnectionTopicSubscriptions(opts ...func(*ConnectionTopicSubscriptionQuery)) *WorkspaceQuery {
@@ -4045,7 +4081,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [103]bool{
+		loadedTypes = [104]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4143,6 +4179,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withIntegrationProviderStates != nil,
 			_q.withConnectionProviderStates != nil,
 			_q.withConnectionImportStreams != nil,
+			_q.withConnectionSyncRuns != nil,
 			_q.withConnectionTopicSubscriptions != nil,
 			_q.withSendingDomainEnvelopes != nil,
 			_q.withWebhookAttempts != nil,
@@ -4902,6 +4939,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace) { n.Edges.ConnectionImportStreams = []*ConnectionImportStream{} },
 			func(n *Workspace, e *ConnectionImportStream) {
 				n.Edges.ConnectionImportStreams = append(n.Edges.ConnectionImportStreams, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withConnectionSyncRuns; query != nil {
+		if err := _q.loadConnectionSyncRuns(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ConnectionSyncRuns = []*ConnectionSyncRun{} },
+			func(n *Workspace, e *ConnectionSyncRun) {
+				n.Edges.ConnectionSyncRuns = append(n.Edges.ConnectionSyncRuns, e)
 			}); err != nil {
 			return nil, err
 		}
@@ -7855,6 +7901,36 @@ func (_q *WorkspaceQuery) loadConnectionImportStreams(ctx context.Context, query
 	}
 	query.Where(predicate.ConnectionImportStream(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.ConnectionImportStreamsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadConnectionSyncRuns(ctx context.Context, query *ConnectionSyncRunQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ConnectionSyncRun)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectionsyncrun.FieldWorkspaceID)
+	}
+	query.Where(predicate.ConnectionSyncRun(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ConnectionSyncRunsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

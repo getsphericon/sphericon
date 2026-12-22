@@ -9904,6 +9904,105 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/sync-runs": {
+      "get": {
+        "operationId": "SiteStreamImports_listSyncRuns",
+        "description": "List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteConnectionImportStreamKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteConnectionImportStreamKey.connectionId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteConnectionImportStreamKey.streamId"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SyncRun"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/connections/{connectionId}/order-events": {
       "get": {
         "operationId": "SiteConnections_listStoreOrderEvents",
@@ -59858,6 +59957,96 @@
         "type": "string",
         "enum": ["bounce", "soft_bounce_run", "complaint", "manual"],
         "description": "Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a\nsuppression: it is a separate, per-source opt-out."
+      },
+      "SyncRun": {
+        "type": "object",
+        "required": ["id", "kind", "result", "startedAt", "counts"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SyncRunKind"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SyncRunResult"
+          },
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "finishedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Left out while the run goes on."
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StreamImportProgress"
+          },
+          "error": {
+            "$ref": "#/components/schemas/SyncRunError",
+            "description": "The last failed read: of a failed run, or of a running one that waits to try again."
+          }
+        },
+        "description": "One execution of an Import stream (ADR 0350), kept for 30 days after it finished.",
+        "examples": [
+          {
+            "id": "0192f5a1-7c3e-7000-8000-000000000001",
+            "kind": "reconciliation",
+            "result": "failed",
+            "startedAt": "2026-01-02T10:00:00Z",
+            "finishedAt": "2026-01-02T10:00:05Z",
+            "counts": {
+              "created": 0,
+              "updated": 0,
+              "skipped": 0,
+              "processed": 0
+            },
+            "error": {
+              "code": "service_unavailable",
+              "action": "wait"
+            }
+          }
+        ]
+      },
+      "SyncRunAction": {
+        "type": "string",
+        "enum": ["retry", "authorize", "wait"],
+        "description": "What to do about a failure: try again, authorize the Connection again, or wait."
+      },
+      "SyncRunError": {
+        "type": "object",
+        "required": ["code", "action"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SyncRunErrorCode"
+          },
+          "action": {
+            "$ref": "#/components/schemas/SyncRunAction"
+          }
+        },
+        "description": "A safe reason of a failed read: it carries no text of the Provider."
+      },
+      "SyncRunErrorCode": {
+        "type": "string",
+        "enum": [
+          "authorization_rejected",
+          "permission_denied",
+          "setup_required",
+          "settings_rejected",
+          "records_rejected",
+          "stream_unsupported",
+          "service_unavailable"
+        ],
+        "description": "Why a read of a Sync run failed, from the app's own closed set."
+      },
+      "SyncRunKind": {
+        "type": "string",
+        "enum": ["import", "reconciliation"],
+        "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+      },
+      "SyncRunResult": {
+        "type": "string",
+        "enum": ["running", "paused", "succeeded", "failed", "stopped"],
+        "description": "Where a Sync run stands, or how it ended."
       },
       "SystemEventAction": {
         "type": "string",

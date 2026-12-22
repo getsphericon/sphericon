@@ -144,6 +144,7 @@ const (
 	StoreOrderDeliveriesRetryOperation          OperationName = "StoreOrderDeliveriesRetry"
 	StreamImportsCreatePreviewOperation         OperationName = "StreamImportsCreatePreview"
 	StreamImportsGetOperation                   OperationName = "StreamImportsGet"
+	StreamImportsListSyncRunsOperation          OperationName = "StreamImportsListSyncRuns"
 	StreamImportsPauseOperation                 OperationName = "StreamImportsPause"
 	StreamImportsResumeOperation                OperationName = "StreamImportsResume"
 	StreamImportsStartOperation                 OperationName = "StreamImportsStart"

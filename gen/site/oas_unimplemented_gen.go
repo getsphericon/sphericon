@@ -2935,6 +2935,15 @@ func (UnimplementedHandler) SiteStreamImportsGet(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteStreamImportsListSyncRuns implements SiteStreamImports_listSyncRuns operation.
+//
+// List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/sync-runs
+func (UnimplementedHandler) SiteStreamImportsListSyncRuns(ctx context.Context, params SiteStreamImportsListSyncRunsParams) (r *SiteStreamImportsListSyncRunsOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteStreamImportsPause implements SiteStreamImports_pause operation.
 //
 // Stop reading until resumed; the position is kept. Pausing an import that does not run changes

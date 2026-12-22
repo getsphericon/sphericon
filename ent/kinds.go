@@ -46,6 +46,7 @@ var Kinds = map[string]Kind{
 	"ConnectionImportStream":        {Table: "connection_import_streams", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ConnectionLimiter":             {Table: "connection_limiters", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ConnectionProviderState":       {Table: "connection_provider_state", Kind: schema.Kind{WorkspaceOwned: true}},
+	"ConnectionSyncRun":             {Table: "connection_sync_runs", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ConnectionTopicSubscription":   {Table: "connection_topic_subscriptions", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ConsentRecord":                 {Table: "consent_records", Kind: schema.Kind{}},
 	"ConsentStamp":                  {Table: "consent_stamps", Kind: schema.Kind{WorkspaceOwned: true}},

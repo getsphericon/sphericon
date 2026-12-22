@@ -20382,6 +20382,82 @@ export const SuppressionOrigin = {
 } as const;
 
 /**
+ * What started a Sync run: a Member's import, or the schedule's reconciliation.
+ */
+export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
+
+
+export const SyncRunKind = {
+  import: 'import',
+  reconciliation: 'reconciliation',
+} as const;
+
+/**
+ * Where a Sync run stands, or how it ended.
+ */
+export type SyncRunResult = typeof SyncRunResult[keyof typeof SyncRunResult];
+
+
+export const SyncRunResult = {
+  running: 'running',
+  paused: 'paused',
+  succeeded: 'succeeded',
+  failed: 'failed',
+  stopped: 'stopped',
+} as const;
+
+/**
+ * Why a read of a Sync run failed, from the app's own closed set.
+ */
+export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
+
+
+export const SyncRunErrorCode = {
+  authorization_rejected: 'authorization_rejected',
+  permission_denied: 'permission_denied',
+  setup_required: 'setup_required',
+  settings_rejected: 'settings_rejected',
+  records_rejected: 'records_rejected',
+  stream_unsupported: 'stream_unsupported',
+  service_unavailable: 'service_unavailable',
+} as const;
+
+/**
+ * What to do about a failure: try again, authorize the Connection again, or wait.
+ */
+export type SyncRunAction = typeof SyncRunAction[keyof typeof SyncRunAction];
+
+
+export const SyncRunAction = {
+  retry: 'retry',
+  authorize: 'authorize',
+  wait: 'wait',
+} as const;
+
+/**
+ * A safe reason of a failed read: it carries no text of the Provider.
+ */
+export interface SyncRunError {
+  code: SyncRunErrorCode;
+  action: SyncRunAction;
+}
+
+/**
+ * One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
+ */
+export interface SyncRun {
+  id: EntityId;
+  kind: SyncRunKind;
+  result: SyncRunResult;
+  startedAt: Timestamp;
+  /** Left out while the run goes on. */
+  finishedAt?: Timestamp;
+  counts: StreamImportProgress;
+  /** The last failed read: of a failed run, or of a running one that waits to try again. */
+  error?: SyncRunError;
+}
+
+/**
  * The Channel the content is for
  */
 export type TelegramBroadcastContentChannel = typeof TelegramBroadcastContentChannel[keyof typeof TelegramBroadcastContentChannel];
@@ -21284,6 +21360,36 @@ export type SiteCapturedMessagesListParams = {
 export type SiteCapturedMessagesList200 = {
   /** List of items */
   items: SiteCapturedMessageSummary[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteStreamImportsListSyncRunsParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteStreamImportsListSyncRuns200 = {
+  /** List of items */
+  items: SyncRun[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

@@ -4644,6 +4644,29 @@ func HasConnectionImportStreamsWith(preds ...predicate.ConnectionImportStream) p
 	})
 }
 
+// HasConnectionSyncRuns applies the HasEdge predicate on the "connection_sync_runs" edge.
+func HasConnectionSyncRuns() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ConnectionSyncRunsTable, ConnectionSyncRunsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConnectionSyncRunsWith applies the HasEdge predicate on the "connection_sync_runs" edge with a given conditions (other predicates).
+func HasConnectionSyncRunsWith(preds ...predicate.ConnectionSyncRun) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newConnectionSyncRunsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasConnectionTopicSubscriptions applies the HasEdge predicate on the "connection_topic_subscriptions" edge.
 func HasConnectionTopicSubscriptions() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

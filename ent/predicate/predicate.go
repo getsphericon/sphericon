@@ -75,6 +75,9 @@ type ConnectionLimiter func(*sql.Selector)
 // ConnectionProviderState is the predicate function for connectionproviderstate builders.
 type ConnectionProviderState func(*sql.Selector)
 
+// ConnectionSyncRun is the predicate function for connectionsyncrun builders.
+type ConnectionSyncRun func(*sql.Selector)
+
 // ConnectionTopicSubscription is the predicate function for connectiontopicsubscription builders.
 type ConnectionTopicSubscription func(*sql.Selector)
 

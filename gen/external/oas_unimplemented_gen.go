@@ -1512,6 +1512,17 @@ func (UnimplementedHandler) StreamImportsGet(ctx context.Context, params StreamI
 	return r, ht.ErrNotImplemented
 }
 
+// StreamImportsListSyncRuns implements StreamImports_listSyncRuns operation.
+//
+// List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). A run
+// is removed 30 days after it finished. A stream of customers also takes `contacts:import` and a
+// stream of Events `events:write`.
+//
+// GET /connections/{connectionId}/import-streams/{streamId}/sync-runs
+func (UnimplementedHandler) StreamImportsListSyncRuns(ctx context.Context, params StreamImportsListSyncRunsParams) (r *SyncRunPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StreamImportsPause implements StreamImports_pause operation.
 //
 // Stop reading until resumed; the position is kept. Pausing an import that does not run changes

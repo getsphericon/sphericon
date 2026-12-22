@@ -5,6 +5,7 @@ namespace Sphericon\Generated\Connections\Item\ImportStreams\Item;
 use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Sphericon\Generated\Connections\Item\ImportStreams\Item\Import\ImportRequestBuilder;
+use Sphericon\Generated\Connections\Item\ImportStreams\Item\SyncRuns\SyncRunsRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /connections/{connectionId}/import-streams/{streamId}
@@ -16,6 +17,13 @@ class WithStreamItemRequestBuilder extends BaseRequestBuilder
     */
     public function import(): ImportRequestBuilder {
         return new ImportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The syncRuns property
+    */
+    public function syncRuns(): SyncRunsRequestBuilder {
+        return new SyncRunsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

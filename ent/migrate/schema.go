@@ -1450,6 +1450,56 @@ var (
 			},
 		},
 	}
+	// ConnectionSyncRunsColumns holds the columns for the "connection_sync_runs" table.
+	ConnectionSyncRunsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "stream_id", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"import", "reconciliation"}},
+		{Name: "result", Type: field.TypeEnum, Enums: []string{"running", "paused", "succeeded", "failed", "stopped"}},
+		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "records_rejected", "stream_unsupported", "service_unavailable"}},
+		{Name: "created", Type: field.TypeInt64, Default: 0},
+		{Name: "updated", Type: field.TypeInt64, Default: 0},
+		{Name: "skipped", Type: field.TypeInt64, Default: 0},
+		{Name: "processed", Type: field.TypeInt64, Default: 0},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionSyncRunsTable holds the schema information for the "connection_sync_runs" table.
+	ConnectionSyncRunsTable = &schema.Table{
+		Name:       "connection_sync_runs",
+		Columns:    ConnectionSyncRunsColumns,
+		PrimaryKey: []*schema.Column{ConnectionSyncRunsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_sync_runs_connections_sync_runs",
+				Columns:    []*schema.Column{ConnectionSyncRunsColumns[13]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_sync_runs_workspaces_connection_sync_runs",
+				Columns:    []*schema.Column{ConnectionSyncRunsColumns[14]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectionsyncrun_workspace_id_connection_id_stream_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionSyncRunsColumns[14], ConnectionSyncRunsColumns[13], ConnectionSyncRunsColumns[3], ConnectionSyncRunsColumns[0]},
+			},
+			{
+				Name:    "connectionsyncrun_finished_at",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionSyncRunsColumns[12]},
+			},
+		},
+	}
 	// ConnectionTopicSubscriptionsColumns holds the columns for the "connection_topic_subscriptions" table.
 	ConnectionTopicSubscriptionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6469,6 +6519,7 @@ var (
 		ConnectionImportStreamsTable,
 		ConnectionLimitersTable,
 		ConnectionProviderStateTable,
+		ConnectionSyncRunsTable,
 		ConnectionTopicSubscriptionsTable,
 		ConsentRecordsTable,
 		ConsentStampsTable,
@@ -6702,6 +6753,11 @@ func init() {
 	ConnectionProviderStateTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConnectionProviderStateTable.Annotation = &entsql.Annotation{
 		Table: "connection_provider_state",
+	}
+	ConnectionSyncRunsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionSyncRunsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ConnectionSyncRunsTable.Annotation = &entsql.Annotation{
+		Table: "connection_sync_runs",
 	}
 	ConnectionTopicSubscriptionsTable.ForeignKeys[0].RefTable = ConnectionsTable
 	ConnectionTopicSubscriptionsTable.ForeignKeys[1].RefTable = WorkspacesTable

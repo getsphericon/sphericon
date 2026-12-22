@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
 
@@ -238,7 +239,7 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("workspace", ts.WorkspaceID())); err != nil {
 			return err
 		}
-		state, err = recordTopicAnswer(ctx, ts, sent, issue, providerfeatures.ReconciledStreams(account.definition))
+		state, err = recordTopicAnswer(ctx, ts, sent, issue, providerfeatures.ReconciledStreams(account.definition), m.now())
 		if err != nil {
 			return err
 		}
@@ -250,14 +251,14 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 // recordTopicAnswer records the Provider's answer to the change sent carries, and returns what is
 // then kept of the subscription. What the Provider confirmed holds even when a later change waits
 // for its turn.
-func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, issue CheckIssue, streams []*v1.ImportStream) (*ent.ConnectionTopicSubscription, error) {
+func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, issue CheckIssue, streams []*v1.ImportStream, now time.Time) (*ent.ConnectionTopicSubscription, error) {
 	current, err := topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
 	if err != nil || current == nil {
 		return nil, err
 	}
 	if issue == "" {
 		if current.Active != sent.DesiredActive {
-			if err := updateTopicReconciliation(ctx, s, sent, streams); err != nil {
+			if err := updateTopicReconciliation(ctx, s, sent, streams, now); err != nil {
 				return nil, err
 			}
 		}
@@ -291,7 +292,7 @@ func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionT
 
 // updateTopicReconciliation starts the reconciliation of the reconciled streams a topic keeps live once
 // it is subscribed, and ends that of every stream of it once it is not.
-func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, streams []*v1.ImportStream) error {
+func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, streams []*v1.ImportStream, now time.Time) error {
 	id, topic := sent.ConnectionID, sent.TopicID
 	if sent.DesiredActive {
 		for _, stream := range streams {
@@ -299,6 +300,9 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 				continue
 			}
 			window := importstream.Reconciliation{Topic: topic, From: sent.RegisteredAt}
+			if err := stopRun(ctx, s, ImportTarget{ConnectionID: id, StreamID: stream.GetId()}, syncrun.Reconciliation, now); err != nil {
+				return err
+			}
 			if err := writeReconciliation(ctx, s, id, stream.GetId(), &window, sent.RegisteredAt.Add(reconciliationDelay)); err != nil {
 				return err
 			}
@@ -314,6 +318,9 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 			continue
 		}
 		if err := writeReconciliation(ctx, s, id, streamID, nil, time.Time{}); err != nil {
+			return err
+		}
+		if err := stopRun(ctx, s, ImportTarget{ConnectionID: id, StreamID: streamID}, syncrun.Reconciliation, now); err != nil {
 			return err
 		}
 	}

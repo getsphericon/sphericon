@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -2115,6 +2116,21 @@ func (_c *WorkspaceCreate) AddConnectionImportStreams(v ...*ConnectionImportStre
 	return _c.AddConnectionImportStreamIDs(ids...)
 }
 
+// AddConnectionSyncRunIDs adds the "connection_sync_runs" edge to the ConnectionSyncRun entity by IDs.
+func (_c *WorkspaceCreate) AddConnectionSyncRunIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddConnectionSyncRunIDs(ids...)
+	return _c
+}
+
+// AddConnectionSyncRuns adds the "connection_sync_runs" edges to the ConnectionSyncRun entity.
+func (_c *WorkspaceCreate) AddConnectionSyncRuns(v ...*ConnectionSyncRun) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddConnectionSyncRunIDs(ids...)
+}
+
 // AddConnectionTopicSubscriptionIDs adds the "connection_topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
 func (_c *WorkspaceCreate) AddConnectionTopicSubscriptionIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddConnectionTopicSubscriptionIDs(ids...)
@@ -4165,6 +4181,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionSyncRunsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSyncRunsTable,
+			Columns: []string{workspace.ConnectionSyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

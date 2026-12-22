@@ -132,6 +132,11 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 				// weak assert: the recovered orders count once each.
 				assert.Equal(t, want*900, revenue.Current.Total-initial.Current.Total)
 			}
+			runs := syncRuns(t, owner, streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"})
+			assert.Equal(t, []ran{
+				reconciliationRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{Processed: 2}),
+				importRun(siteapi.SyncRunResultSucceeded, siteapi.StreamImportProgress{}),
+			}, ranOf(runs), "the two pages of the window are one run")
 		})
 	}
 }

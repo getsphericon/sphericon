@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .import_.import_request_builder import ImportRequestBuilder
+    from .sync_runs.sync_runs_request_builder import SyncRunsRequestBuilder
 
 class WithStreamItemRequestBuilder(BaseRequestBuilder):
     """
@@ -29,5 +30,14 @@ class WithStreamItemRequestBuilder(BaseRequestBuilder):
         from .import_.import_request_builder import ImportRequestBuilder
 
         return ImportRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def sync_runs(self) -> SyncRunsRequestBuilder:
+        """
+        The syncRuns property
+        """
+        from .sync_runs.sync_runs_request_builder import SyncRunsRequestBuilder
+
+        return SyncRunsRequestBuilder(self.request_adapter, self.path_parameters)
     
 
