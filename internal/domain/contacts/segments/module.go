@@ -75,6 +75,13 @@ func New(bus *events.Bus, now func() time.Time) *Module {
 	return &Module{bus: bus, now: now, conditions: condition.New(now)}
 }
 
+// UseEventSets makes the module read the Event and Order tests of a Preview or Count from src
+// (ADR 0347); without it every test is read from Postgres. It returns the module.
+func (s *Module) UseEventSets(src condition.EventSets) *Module {
+	s.conditions = s.conditions.UseSets(src)
+	return s
+}
+
 // CreateInput is a new Segment. A nil Condition is the empty group: no tests yet, every Contact.
 type CreateInput struct {
 	Name      string
@@ -168,11 +175,28 @@ type Counts struct {
 // out for unknown engagement, and the recipients of a Broadcast on the Channel the input names. A
 // Condition that does not compile is ErrInvalidCondition.
 func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (Counts, error) {
+	// One transaction, so the sets the port answers (ADR 0347) live in it, and the counts read one
+	// snapshot.
+	var res Counts
+	err := s.bus.WithinSnapshotTx(ctx, ws, func(ts *ent.Scoped) error {
+		var err error
+		res, err = s.preview(ctx, ts, in)
+		return err
+	})
+	return res, err
+}
+
+// preview is Preview in the transaction of ws.
+func (s *Module) preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (Counts, error) {
 	cond := conditiontree.Segment{Group: conditiontree.Empty()}
 	if in.Condition != nil {
 		cond = *in.Condition
 	}
-	pred, err := s.conditions.Compile(ctx, ws, cond)
+	conditions, err := s.conditions.WithSetsOf(ctx, ws, cond)
+	if err != nil {
+		return Counts{}, refused(err)
+	}
+	pred, err := conditions.Compile(ctx, ws, cond)
 	if err != nil {
 		return Counts{}, refused(err)
 	}
@@ -182,7 +206,7 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	}
 	res := Counts{Count: count}
 	if condition.CanBeUnknown(cond.Group) {
-		leftOut, err := s.conditions.LeftOut(ctx, ws, cond)
+		leftOut, err := conditions.LeftOut(ctx, ws, cond)
 		if err != nil {
 			return Counts{}, refused(err)
 		}
