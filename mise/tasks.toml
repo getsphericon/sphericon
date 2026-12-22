@@ -480,7 +480,9 @@ extends = "test-db"
 dir = "{{config_root}}/ee/analyticsstore"
 env = { CGO_ENABLED = "1" }
 usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
-run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
+# -timeout: the module's tests, each on a database and a store of its own, take close to go test's
+# default 10m on a CI runner and ran out of it. A -timeout after `--` wins.
+run = 'eval "set -- $usage_go_test_args"; heavy -- go test -timeout 20m "$@"'
 
 ["test:mutation"]
 description = "Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic decides what is sent; pass other package directories after `--`. A mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches those packages"
