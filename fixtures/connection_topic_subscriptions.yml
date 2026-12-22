@@ -33,3 +33,16 @@
   callback_encrypted: '{{ encrypt "{\"Key\":\"fixture-erased-order-key\",\"URL\":\"https://app.example.com/hooks/events/985001/fixture-erased-order-key\"}" }}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# The Workspace isolation test: a row of Globex, on the store it keeps for that test.
+- id: 985003
+  workspace_id: 2
+  connection_id: 985003
+  topic_id: orders
+  desired_active: true
+  active: false
+  subscription_state: failed
+  issue: temporarily_unavailable
+  registered_at: '{{daysAgo 1}}'
+  callback_encrypted: '{{ encrypt "{\"Key\":\"fixture-globex-order-key\",\"URL\":\"https://app.example.com/hooks/events/985003/fixture-globex-order-key\"}" }}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

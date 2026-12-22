@@ -9,3 +9,24 @@
   finished_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# The Workspace isolation test: a row of Acme, on its deleted Connection, and one of Globex.
+- id: 985008
+  workspace_id: 1
+  connection_id: 985008
+  stream_id: customers
+  kind: import
+  result: succeeded
+  started_at: '{{daysAgo 1}}'
+  finished_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 985003
+  workspace_id: 2
+  connection_id: 985003
+  stream_id: customers
+  kind: import
+  result: succeeded
+  started_at: '{{daysAgo 1}}'
+  finished_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
