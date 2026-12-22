@@ -17,8 +17,11 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/analyticsstore"
 	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
 func main() {
@@ -49,6 +52,20 @@ func run() error {
 	if addr == "" {
 		addr = ":8090"
 	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	// The metrics go through the app's own telemetry: Prometheus on the opt-in listener of
+	// SPHERICON_METRICS_ADDR (ADR 0018), and OTLP where OTEL_CONFIG_FILE says. Set up before the
+	// store, whose instruments register on the global provider.
+	flush, err := telemetry.Setup(ctx, &config.Config{OtelServiceName: envOr("OTEL_SERVICE_NAME", "sphericon-analytics-store")}, "production", telemetry.BuildInfo{})
+	if err != nil {
+		return err
+	}
+	defer func() { cleanup.Report("flush telemetry", flush(context.WithoutCancel(ctx))) }()
+	metrics := telemetry.NewMetricsServer(os.Getenv("SPHERICON_METRICS_ADDR"))
+	if err := metrics.Listen(ctx); err != nil {
+		return err
+	}
 	store, err := analyticsstore.New(analyticsstore.Config{
 		DatabaseURL:  os.Getenv("SPHERICON_DATABASE_URL"),
 		Dir:          envOr("SPHERICON_ANALYTICS_STORE_DIR", "/data"),
@@ -62,10 +79,9 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	srv := &http.Server{Addr: addr, Handler: store.Handler(), ReadHeaderTimeout: 10 * time.Second}
-	errs := make(chan error, 2)
+	errs := make(chan error, 3)
+	go func() { errs <- metrics.Serve() }()
 	go func() { errs <- store.Run(ctx) }()
 	go func() { errs <- srv.ListenAndServe() }()
 	select {
@@ -75,7 +91,7 @@ func run() error {
 	stop()
 	shutdown, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	return errors.Join(err, srv.Shutdown(shutdown))
+	return errors.Join(err, srv.Shutdown(shutdown), metrics.Shutdown(shutdown))
 }
 
 func envOr(name, fallback string) string {

@@ -39,8 +39,26 @@ type files struct {
 	db  *sql.DB
 	dir string
 
+	// met records rebuilds; set once by New, before any file opens.
+	met *metrics
+
 	mu       sync.Mutex
 	attached map[int64]bool
+}
+
+// openCount is how many Workspace files are attached.
+func (f *files) openCount() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return len(f.attached)
+}
+
+// memoryBytes is the memory DuckDB holds.
+func (f *files) memoryBytes(ctx context.Context) (int64, error) {
+	var total sql.NullInt64
+	// raw sql: DuckDB's own table function.
+	err := f.db.QueryRowContext(ctx, "SELECT sum(memory_usage_bytes)::BIGINT FROM duckdb_memory()").Scan(&total)
+	return total.Int64, err
 }
 
 func openFiles(dir, limit string, threads int) (*files, error) {
@@ -99,6 +117,7 @@ func (f *files) open(ctx context.Context, ws int64) (meta, error) {
 		if err := f.drop(ctx, ws); err != nil {
 			return meta{}, err
 		}
+		f.met.rebuilt(ctx)
 		if m, err = f.attach(ctx, ws); err != nil {
 			return meta{}, err
 		}

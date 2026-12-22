@@ -33,6 +33,9 @@ type event struct {
 // below the horizon, in batches, each committed with its new cursor. The first pass is the Workspace's
 // load from the beginning of its history. It returns the watermark the file ends as of.
 func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
+	started := s.now()
+	rows := 0
+	defer func() { s.met.pass(ctx, s.now().Sub(started), rows) }()
 	m, err := s.files.open(ctx, ws)
 	if err != nil {
 		return meta{}, err
@@ -50,6 +53,7 @@ func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
 		if len(batch) == 0 {
 			break
 		}
+		rows += len(batch)
 		last := batch[len(batch)-1]
 		m.CursorXID, m.CursorID = last.xid, last.id
 		if err := s.write(ctx, ws, m.Loaded, batch, m); err != nil {
