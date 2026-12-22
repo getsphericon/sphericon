@@ -95,6 +95,7 @@ func (d *grantDesk) authorize(ctx context.Context, actor *siteapi.Client, worksp
 	if err != nil {
 		return nil, err
 	}
+	// test writes: the exchange of the code is the operation under test.
 	return actor.SiteConnectionsCreateOAuthAttemptCompletion(ctx,
 		&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: shopifyCallback(d.t, shopifyFixtureShop, target.Query().Get("state"))},
 		siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
@@ -108,6 +109,7 @@ func (d *grantDesk) connect() {
 }
 
 func (d *grantDesk) check(ctx context.Context) (siteapi.ConnectionCheckState, error) {
+	// test writes: the check refreshes the grant, which is the operation under test.
 	report, err := d.owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme(), ConnectionID: d.account})
 	if err != nil {
 		return "", err
