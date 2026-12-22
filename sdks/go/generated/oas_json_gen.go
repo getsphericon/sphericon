@@ -4669,6 +4669,12 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionEventSourceKeyUpdate
 	case AuditActionEventSourceKeyDelete:
 		*s = AuditActionEventSourceKeyDelete
+	case AuditActionIntegrationKeyRotationCreate:
+		*s = AuditActionIntegrationKeyRotationCreate
+	case AuditActionIntegrationKeyRotationUpdate:
+		*s = AuditActionIntegrationKeyRotationUpdate
+	case AuditActionIntegrationKeyRotationDelete:
+		*s = AuditActionIntegrationKeyRotationDelete
 	case AuditActionAutomationCreate:
 		*s = AuditActionAutomationCreate
 	case AuditActionAutomationUpdate:
