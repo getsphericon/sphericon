@@ -82868,34 +82868,48 @@ func (s *SiteOnsiteFormCreateInput) SetRevision(val jx.Raw) {
 // Ref: #/components/schemas/SiteOnsiteFormDefinition
 type SiteOnsiteFormDefinition struct {
 	// The ordered capture and success blocks and copied theme in Puck Data.
-	Content  jx.Raw                 `json:"content"`
+	Content jx.Raw `json:"content"`
+	// Condition (AND): whom the form shows to; the server decides it.
 	Audience SiteOnsiteFormAudience `json:"audience"`
 	// The Segment selected for a membership or exclusion audience. A published version reads the Segment's
 	// version it pinned at Publish, not its latest.
-	SegmentID     OptEntityID              `json:"segmentId"`
-	DelaySeconds  OptInt32                 `json:"delaySeconds"`
-	URLInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
-	URLExclude    OptSiteOnsiteFormURLRule `json:"urlExclude"`
-	Device        OptSiteOnsiteFormDevice  `json:"device"`
-	Visitor       OptFormVisitKind         `json:"visitor"`
-	EntryCampaign OptFormEntryCampaign     `json:"entryCampaign"`
+	SegmentID OptEntityID `json:"segmentId"`
+	// Trigger (OR): seconds after the page load.
+	DelaySeconds OptInt32 `json:"delaySeconds"`
+	// Condition (AND): the page URL must match.
+	URLInclude OptSiteOnsiteFormURLRule `json:"urlInclude"`
+	// Condition (AND): the page URL must not match.
+	URLExclude OptSiteOnsiteFormURLRule `json:"urlExclude"`
+	// Condition (AND): the device type.
+	Device OptSiteOnsiteFormDevice `json:"device"`
+	// Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted.
+	Visitor OptFormVisitKind `json:"visitor"`
+	// Condition (AND): the UTM values the visit began with. Checked under Tracker consent granted.
+	EntryCampaign OptFormEntryCampaign `json:"entryCampaign"`
+	// Condition (AND): the referrer the visit began with. Checked under Tracker consent granted.
 	EntryReferrer OptSiteOnsiteFormURLRule `json:"entryReferrer"`
-	// Wait for an explicit site request to show the form.
+	// Wait for an explicit site request to show the form, which then ignores the other triggers.
 	Manual OptBool `json:"manual"`
 	// Open a popup directly on touch devices. The default shows its teaser first.
-	ShowPopupDirectly OptBool   `json:"showPopupDirectly"`
-	ScrollPercent     OptInt32  `json:"scrollPercent"`
-	ExitIntent        OptBool   `json:"exitIntent"`
-	ClickSelector     OptString `json:"clickSelector"`
-	MinPages          OptInt32  `json:"minPages"`
-	Event             OptString `json:"event"`
+	ShowPopupDirectly OptBool `json:"showPopupDirectly"`
+	// Trigger (OR): the scroll depth reached, in percent of the page.
+	ScrollPercent OptInt32 `json:"scrollPercent"`
+	// Trigger (OR): exit intent, which fires on a desktop only.
+	ExitIntent OptBool `json:"exitIntent"`
+	// Show the form on a click on a matching element, which then ignores the other triggers.
+	ClickSelector OptString `json:"clickSelector"`
+	// Condition (AND): pages seen in the visit. Checked under Tracker consent granted.
+	MinPages OptInt32 `json:"minPages"`
+	// Trigger (OR): an Event the tracker records on the page. Never fires without Tracker consent.
+	Event OptString `json:"event"`
 	// The data-sphericon-placement name reserved by the site for an embedded form.
 	Placement      OptString                       `json:"placement"`
 	Priority       OptSiteOnsiteFormPriority       `json:"priority"`
 	CloseFrequency OptSiteOnsiteFormCloseFrequency `json:"closeFrequency"`
 	// Days to wait when closeFrequency is afterDays. Defaults to seven days.
 	CloseFrequencyDays OptInt32 `json:"closeFrequencyDays"`
-	// Start and end of display. ISO dates or times without an offset use the Workspace zone.
+	// Condition (AND): start and end of display. ISO dates or times without an offset use the Workspace
+	// zone.
 	Schedule OptFormScheduleInput `json:"schedule"`
 }
 
@@ -83285,34 +83299,48 @@ func (s *SiteOnsiteFormDevice) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SiteOnsiteFormEditableDefinition
 type SiteOnsiteFormEditableDefinition struct {
 	// The ordered capture and success blocks and copied theme in Puck Data.
-	Content  jx.Raw                 `json:"content"`
+	Content jx.Raw `json:"content"`
+	// Condition (AND): whom the form shows to; the server decides it.
 	Audience SiteOnsiteFormAudience `json:"audience"`
 	// The Segment selected for a membership or exclusion audience. A published version reads the Segment's
 	// version it pinned at Publish, not its latest.
-	SegmentID     OptEntityID                        `json:"segmentId"`
-	DelaySeconds  OptInt32                           `json:"delaySeconds"`
-	URLInclude    OptSiteOnsiteFormReadURLRule       `json:"urlInclude"`
-	URLExclude    OptSiteOnsiteFormReadURLRule       `json:"urlExclude"`
-	Device        OptSiteOnsiteFormDevice            `json:"device"`
-	Visitor       OptFormVisitKind                   `json:"visitor"`
+	SegmentID OptEntityID `json:"segmentId"`
+	// Trigger (OR): seconds after the page load.
+	DelaySeconds OptInt32 `json:"delaySeconds"`
+	// Condition (AND): the page URL must match.
+	URLInclude OptSiteOnsiteFormReadURLRule `json:"urlInclude"`
+	// Condition (AND): the page URL must not match.
+	URLExclude OptSiteOnsiteFormReadURLRule `json:"urlExclude"`
+	// Condition (AND): the device type.
+	Device OptSiteOnsiteFormDevice `json:"device"`
+	// Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted.
+	Visitor OptFormVisitKind `json:"visitor"`
+	// Condition (AND): the UTM values the visit began with. Checked under Tracker consent granted.
 	EntryCampaign OptSiteOnsiteFormReadEntryCampaign `json:"entryCampaign"`
-	EntryReferrer OptSiteOnsiteFormReadURLRule       `json:"entryReferrer"`
-	// Wait for an explicit site request to show the form.
+	// Condition (AND): the referrer the visit began with. Checked under Tracker consent granted.
+	EntryReferrer OptSiteOnsiteFormReadURLRule `json:"entryReferrer"`
+	// Wait for an explicit site request to show the form, which then ignores the other triggers.
 	Manual OptBool `json:"manual"`
 	// Open a popup directly on touch devices. The default shows its teaser first.
-	ShowPopupDirectly OptBool   `json:"showPopupDirectly"`
-	ScrollPercent     OptInt32  `json:"scrollPercent"`
-	ExitIntent        OptBool   `json:"exitIntent"`
-	ClickSelector     OptString `json:"clickSelector"`
-	MinPages          OptInt32  `json:"minPages"`
-	Event             OptString `json:"event"`
+	ShowPopupDirectly OptBool `json:"showPopupDirectly"`
+	// Trigger (OR): the scroll depth reached, in percent of the page.
+	ScrollPercent OptInt32 `json:"scrollPercent"`
+	// Trigger (OR): exit intent, which fires on a desktop only.
+	ExitIntent OptBool `json:"exitIntent"`
+	// Show the form on a click on a matching element, which then ignores the other triggers.
+	ClickSelector OptString `json:"clickSelector"`
+	// Condition (AND): pages seen in the visit. Checked under Tracker consent granted.
+	MinPages OptInt32 `json:"minPages"`
+	// Trigger (OR): an Event the tracker records on the page. Never fires without Tracker consent.
+	Event OptString `json:"event"`
 	// The data-sphericon-placement name reserved by the site for an embedded form.
 	Placement      OptString                       `json:"placement"`
 	Priority       OptSiteOnsiteFormPriority       `json:"priority"`
 	CloseFrequency OptSiteOnsiteFormCloseFrequency `json:"closeFrequency"`
 	// Days to wait when closeFrequency is afterDays. Defaults to seven days.
 	CloseFrequencyDays OptInt32 `json:"closeFrequencyDays"`
-	// Start and end of display. ISO dates or times without an offset use the Workspace zone.
+	// Condition (AND): start and end of display. ISO dates or times without an offset use the Workspace
+	// zone.
 	Schedule OptSiteOnsiteFormReadSchedule `json:"schedule"`
 	// The version of the selected Segment this published version pinned at Publish, which the audience
 	// reads (ADR 0316). Null in a draft, which pins when it is published, and when the audience names no

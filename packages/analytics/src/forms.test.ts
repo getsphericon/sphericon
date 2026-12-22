@@ -27,7 +27,7 @@ test('loads the published popup with tracking denied and keeps its answers when 
             version: publishedVersion,
             audience: 'everyone',
             format: 'popup',
-            rules: { visitor: 'returning', minPages: 3, event: 'offer_seen' },
+            rules: { visitor: 'returning', minPages: 3 },
           },
         ],
       },

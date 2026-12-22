@@ -704,29 +704,36 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0,
-            "maximum": 86400
+            "maximum": 86400,
+            "description": "Trigger (OR): seconds after the page load."
           },
           "urlInclude": {
-            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule",
+            "description": "Condition (AND): the page URL must match."
           },
           "urlExclude": {
-            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule",
+            "description": "Condition (AND): the page URL must not match."
           },
           "device": {
-            "$ref": "#/components/schemas/SiteOnsiteFormDevice"
+            "$ref": "#/components/schemas/SiteOnsiteFormDevice",
+            "description": "Condition (AND): the device type."
           },
           "visitor": {
-            "$ref": "#/components/schemas/FormVisitKind"
+            "$ref": "#/components/schemas/FormVisitKind",
+            "description": "Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted."
           },
           "entryCampaign": {
-            "$ref": "#/components/schemas/FormEntryCampaign"
+            "$ref": "#/components/schemas/FormEntryCampaign",
+            "description": "Condition (AND): the UTM values the visit began with. Checked under Tracker consent granted."
           },
           "entryReferrer": {
-            "$ref": "#/components/schemas/SiteOnsiteFormURLRule"
+            "$ref": "#/components/schemas/SiteOnsiteFormURLRule",
+            "description": "Condition (AND): the referrer the visit began with. Checked under Tracker consent granted."
           },
           "manual": {
             "type": "boolean",
-            "description": "Wait for an explicit site request to show the form."
+            "description": "Wait for an explicit site request to show the form, which then ignores the other triggers."
           },
           "showPopupDirectly": {
             "type": "boolean",
@@ -736,21 +743,26 @@
             "type": "integer",
             "format": "int32",
             "minimum": 0,
-            "maximum": 100
+            "maximum": 100,
+            "description": "Trigger (OR): the scroll depth reached, in percent of the page."
           },
           "exitIntent": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Trigger (OR): exit intent, which fires on a desktop only."
           },
           "clickSelector": {
-            "type": "string"
+            "type": "string",
+            "description": "Show the form on a click on a matching element, which then ignores the other triggers."
           },
           "minPages": {
             "type": "integer",
             "format": "int32",
-            "minimum": 0
+            "minimum": 0,
+            "description": "Condition (AND): pages seen in the visit. Checked under Tracker consent granted."
           },
           "event": {
-            "type": "string"
+            "type": "string",
+            "description": "Trigger (OR): an Event the tracker records on the page. Never fires without Tracker consent."
           },
           "placement": {
             "type": "string",
@@ -769,7 +781,7 @@
             "description": "Days to wait when closeFrequency is afterDays. Defaults to seven days."
           }
         },
-        "description": "Public display rules. Conditions from Segments and Visitor attributes stay private."
+        "description": "Public display rules. Conditions from Segments and Visitor attributes stay private.\nThe triggers are combined with OR: the first that fires shows the form, and a form with no\ntrigger shows as soon as its conditions hold. The conditions are combined with AND: a trigger\nshows the form only while they all hold. An embedded form ignores the triggers."
       },
       "FormEntryCampaign": {
         "type": "object",
@@ -1293,14 +1305,15 @@
             "$ref": "#/components/schemas/Timestamp"
           },
           "audience": {
-            "$ref": "#/components/schemas/FormPublicAudience"
+            "$ref": "#/components/schemas/FormPublicAudience",
+            "description": "Condition (AND): whom the form shows to; the server decides it."
           },
           "rules": {
             "$ref": "#/components/schemas/FormDisplayRules"
           },
           "startsAt": {
             "$ref": "#/components/schemas/Timestamp",
-            "description": "The display window resolved in the Workspace zone."
+            "description": "Condition (AND): the display window resolved in the Workspace zone."
           },
           "endsAt": {
             "$ref": "#/components/schemas/Timestamp"

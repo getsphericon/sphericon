@@ -27,6 +27,7 @@ model OnsiteFormDefinition<URLRule, EntryCampaign, Schedule> {
   /** The ordered capture and success blocks and copied theme in Puck Data. */
   content: unknown;
 
+  /** Condition (AND): whom the form shows to; the server decides it. */
   audience: SiteOnsiteFormAudience;
 
   /** The Segment selected for a membership or exclusion audience. A published version reads the
@@ -35,7 +36,7 @@ model OnsiteFormDefinition<URLRule, EntryCampaign, Schedule> {
 
   ...FormDisplayRulesOf<URLRule, EntryCampaign>;
 
-  /** Start and end of display. ISO dates or times without an offset use the Workspace zone. */
+  /** Condition (AND): start and end of display. ISO dates or times without an offset use the Workspace zone. */
   schedule?: Schedule;
 }
 

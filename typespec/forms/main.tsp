@@ -20,7 +20,10 @@ enum FormPublicAudience {
   personalized,
 }
 
-/** Public display rules. Conditions from Segments and Visitor attributes stay private. */
+/** Public display rules. Conditions from Segments and Visitor attributes stay private.
+ * The triggers are combined with OR: the first that fires shows the form, and a form with no
+ * trigger shows as soon as its conditions hold. The conditions are combined with AND: a trigger
+ * shows the form only while they all hold. An embedded form ignores the triggers. */
 model FormDisplayRules is FormDisplayRulesOf<
   SiteOnsiteFormURLRule,
   FormEntryCampaign
@@ -31,10 +34,13 @@ model PublishedForm {
   version: EntityId;
   format: SiteOnsiteFormFormat;
   publishedAt: Timestamp;
+
+  /** Condition (AND): whom the form shows to; the server decides it. */
   audience: FormPublicAudience;
+
   rules: FormDisplayRules;
 
-  /** The display window resolved in the Workspace zone. */
+  /** Condition (AND): the display window resolved in the Workspace zone. */
   startsAt?: Timestamp;
 
   endsAt?: Timestamp;
