@@ -103,11 +103,11 @@ func (h *Handlers) SiteIntegrationsConfigureHook(ctx context.Context, req *sitea
 // SiteIntegrationsCreateKeyRotation gives the integration a new hook key; the previous hook URL
 // keeps accepting callbacks for 24 hours (ADR 0344). Owners and admins only.
 func (h *Handlers) SiteIntegrationsCreateKeyRotation(ctx context.Context, params siteapi.SiteIntegrationsCreateKeyRotationParams) (*siteapi.SiteIntegrationKeyRotationResponse, error) {
-	v, rotation, err := h.SenderAttention.RotateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID))
+	rotation, err := h.SenderAttention.RotateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
 	}
-	res, err := h.senderResource(v, true)
+	res, err := h.senderResource(rotation.View, true)
 	if err != nil {
 		return nil, err
 	}

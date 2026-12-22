@@ -67,7 +67,7 @@ func NewReceiver(client *ent.Unscoped, integ *integrations.Ingest, interpretatio
 // failure, and the provider retries. A valid request that carries nothing to record is no error.
 func (m *Receiver) Receive(ctx context.Context, in Callback) (Answer, error) {
 	receivedAt := m.now()
-	row, err := m.integ.ByIngestKey(ctx, m.client, in.Key, receivedAt)
+	row, err := m.integ.ByIngestKey(ctx, m.client, in.Key)
 	if errors.Is(err, integrations.ErrNotFound) {
 		return Answer{}, ErrNoHook
 	}

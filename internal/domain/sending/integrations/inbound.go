@@ -31,13 +31,13 @@ import (
 // Integration is found, since it still reads the callbacks of mail sent through it (ADR 0049). The
 // key names the Workspace before any scope exists, so this reads on the raw client and uses it for
 // nothing else (docs/architecture/workspace-scoping.md, Workspace scoping). An unknown key is ErrNotFound.
-func (m *Ingest) ByIngestKey(ctx context.Context, c *ent.Unscoped, key string, now time.Time) (*ent.Integration, error) {
+func (m *Ingest) ByIngestKey(ctx context.Context, c *ent.Unscoped, key string) (*ent.Integration, error) {
 	row, err := c.Integration.Query().
 		Where(
 			integration.Or(
 				integration.IngestKey(key),
 				// The key a rotation replaced reads callbacks until its overlap ends (ADR 0344).
-				integration.And(integration.PreviousIngestKey(key), integration.PreviousIngestKeyExpiresAtGT(now)),
+				integration.And(integration.PreviousIngestKey(key), integration.PreviousIngestKeyExpiresAtGT(m.now())),
 			),
 			integration.HasWorkspaceWith(workspaces.Live()),
 		).
@@ -120,6 +120,8 @@ var errKeyRotationInProgress = validation.Conflict("integrations: a key rotation
 
 // KeyRotation is a rotation of an Integration's hook key and its overlap.
 type KeyRotation struct {
+	// View is the Integration after the rotation.
+	View View
 	// StartedAt is when the new key took over.
 	StartedAt time.Time
 	// PreviousKeyExpiresAt is when the previous hook URL stops reading callbacks.
@@ -136,7 +138,7 @@ type KeyRotation struct {
 // callbacks the app registered) is pointed at the new URL first, as it was before the overlap; its
 // refusal refuses the rotation and the old key stays. A deleted Integration keeps its key: it is
 // ErrNotFound, as an unknown id is.
-func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (View, KeyRotation, error) {
+func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRotation, error) {
 	key := credentials.GenerateIngestKey()
 	var row *ent.Integration
 	var rotation KeyRotation
@@ -173,8 +175,8 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (View, 
 		return err
 	})
 	if err != nil {
-		return View{}, KeyRotation{}, db.NotFoundAs(err, ErrNotFound)
+		return KeyRotation{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	view, err := m.viewOf(ctx, s, row)
-	return view, rotation, err
+	rotation.View, err = m.viewOf(ctx, s, row)
+	return rotation, err
 }

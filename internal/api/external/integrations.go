@@ -80,11 +80,11 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 // at once and the previous hook URL keeps accepting callbacks for 24 hours. Hidden from MCP, because
 // it moves a working URL and needs a person.
 func (h *Handlers) IntegrationKeyRotationsCreate(ctx context.Context, params externalapi.IntegrationKeyRotationsCreateParams) (*externalapi.IntegrationKeyRotation, error) {
-	v, rotation, err := h.Integrations.RotateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
+	rotation, err := h.Integrations.RotateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v)
+	res, err := mapper.IntegrationToResource(rotation.View)
 	if err != nil {
 		return nil, err
 	}
