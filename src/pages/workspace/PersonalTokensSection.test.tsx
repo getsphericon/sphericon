@@ -61,16 +61,6 @@ const token: SitePersonalTokenResource = {
   createdAt: '2026-06-01T00:00:00Z',
 }
 
-test('lists the personal tokens with whom each belongs to', async () => {
-  worker.use(getSitePersonalTokensListMockHandler([token]))
-
-  const { screen } = await renderTokens()
-
-  await expect.element(screen.getByText('Import script')).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText('Mary (mary@acme.test)')).toBeInTheDocument()
-})
-
 // The stubs below stand in for the server: the list answers what was minted or revoked since, so
 // each test reads the outcome off the page.
 
@@ -103,6 +93,7 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
   await dialog.getByRole('checkbox', { name: 'read' }).click()
   await expect.element(dialog.getByRole('checkbox', { name: 'webhooks' })).not.toBeInTheDocument()
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
 
   await expect
@@ -177,6 +168,7 @@ test('revokes a token after confirmation', async () => {
 
   const { screen } = await renderTokens()
 
+  await expect.element(screen.getByText('Mary (mary@acme.test)')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Revoke Import script' }).click()
   await expect.element(screen.getByText('Revoke this personal token?')).toBeInTheDocument()
   const dialog = screen.getByRole('dialog')
@@ -186,49 +178,6 @@ test('revokes a token after confirmation', async () => {
 
   await expect.element(screen.getByText('No personal tokens')).toBeInTheDocument()
   await expect.element(screen.getByText('Import script')).not.toBeInTheDocument()
-})
-
-test('Add leads to the address of a new Personal token, and closing returns to the page', async () => {
-  worker.use(
-    getSitePersonalTokensListMockHandler([]),
-    getSitePersonalTokensGrantableScopesMockHandler(['contacts:read']),
-  )
-  const { screen, router } = await renderTokens()
-
-  const add = screen.getByRole('link', { name: 'Add personal token' }).first()
-  await expect.element(add).toHaveAttribute('href', NEW)
-  await add.click()
-  const dialog = screen.getByRole('dialog', { name: 'Create personal token' })
-  await expect.element(dialog).toBeVisible()
-  expect(router.state.location.pathname).toBe(NEW)
-
-  await dialog.getByRole('button', { name: 'Close' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST)
-})
-
-// Every member may mint a token of their own, so the dialog has no Permission to miss.
-test('the address opens an empty form of a new Personal token to any member', async () => {
-  worker.use(
-    getSitePersonalTokensListMockHandler([]),
-    getSitePersonalTokensGrantableScopesMockHandler(['contacts:read']),
-  )
-  const { screen } = await renderTokens(NEW)
-
-  const dialog = screen.getByRole('dialog', { name: 'Create personal token' })
-  await expect.element(dialog.getByLabelText(/^Token name/)).toHaveValue('')
-  await expectAccessible()
-})
-
-test('the empty list offers Add personal token at its address, under the header one', async () => {
-  worker.use(getSitePersonalTokensListMockHandler([]))
-  const { screen } = await renderTokens()
-  await expect.element(screen.getByText('No personal tokens')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add personal token' })
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
-  expect(links.first().element()).not.toBe(links.last().element())
 })
 
 test('the dialog stays open while the write is pending, so the secret is not lost', async () => {

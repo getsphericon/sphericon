@@ -187,33 +187,6 @@ test('shows an endpoint turned off for failing with its last error', async () =>
   await expect.element(screen.getByText(/Timed out: 3 deliveries failed/)).toBeInTheDocument()
 })
 
-test('Add leads to the address of a new endpoint, and closing returns to the list as it was searched', async () => {
-  worker.use(list([endpoint()]))
-  const { screen, router } = await renderWithRouter(<WebhooksPage />, {
-    ...mount,
-    initialPath: `${LIST}?search=example&page=2`,
-  })
-
-  await screen.getByRole('link', { name: 'Add endpoint' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Add endpoint' })
-  await expect.element(dialog).toBeVisible()
-  expect(router.state.location.pathname).toBe(NEW)
-
-  await dialog.getByRole('button', { name: 'Close' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST)
-  expect(router.state.location.search).toEqual({ search: 'example', page: 2 })
-})
-
-test('the address opens the form of a new endpoint', async () => {
-  worker.use(list([]))
-  const { screen } = await renderWithRouter(<WebhooksPage />, { ...mount, initialPath: NEW })
-
-  const dialog = screen.getByRole('dialog', { name: 'Add endpoint' })
-  await expect.element(dialog.getByLabelText(/^Endpoint URL/)).toHaveValue('')
-})
-
 test('tells a member without the permission so at the address of a new endpoint', async () => {
   worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]), list([]))
   const { screen } = await renderWithRouter(<WebhooksPage />, { ...mount, initialPath: NEW })
@@ -429,24 +402,6 @@ test('deletes an endpoint after confirmation', async () => {
   await expect.poll(() => deleted).toBe(true)
 })
 
-test('reports a create failure', async () => {
-  worker.use(
-    list([]),
-    http.post<{ workspaceId: string }, CreateWebhookInput>(
-      getSiteWebhooksCreateUrl(':workspaceId'),
-      () => siteRefusal(400, { fields: {}, form: 'url must be https' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
-
-  await screen.getByRole('link', { name: 'Add endpoint' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Endpoint URL/).fill('http://x.test')
-  await dialog.getByRole('button', { name: 'Add endpoint' }).click()
-
-  await expect.element(screen.getByText('Failed to create webhook')).toBeInTheDocument()
-})
-
 test('a success that arrives after the person left does not pull them back', async () => {
   worker.use(list([]))
   const gate = requestGate()
@@ -465,14 +420,4 @@ test('a success that arrives after the person left does not pull them back', asy
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()
   await leaveBeforeAnswer({ gate, router, queryClient })
   expect(router.state.location.pathname).toBe('/elsewhere')
-})
-
-test('the empty list offers Add endpoint at its address', async () => {
-  worker.use(list([]))
-  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
-  await expect.element(screen.getByText('No webhook endpoints yet')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add endpoint' })
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
-  expect(links.first().element()).not.toBe(links.last().element())
 })

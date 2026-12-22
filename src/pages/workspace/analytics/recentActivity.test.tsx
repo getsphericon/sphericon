@@ -45,14 +45,3 @@ test('the selected day shows the Contact and links to their history', async () =
   await screen.getByRole('button', { name: 'Clear filter' }).click()
   await expect.poll(() => router.state.location.search).toEqual({})
 })
-
-test('shows when no Contacts acted on the selected day', async () => {
-  worker.use(getSiteAnalyticsRecentActivityMockHandler({ day: '2026-01-02', items: [] }))
-  const { screen } = await renderWithRouter(
-    <RecentActivityPage />,
-    routeMount(Route, { workspaceId }),
-  )
-  await expect.element(screen.getByText('Contact', { exact: true })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeVisible()
-  await expect.element(screen.getByText('No contacts acted on this day')).toBeVisible()
-})

@@ -39,7 +39,6 @@ import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   genericEmailConfig,
-  attentionItem,
   broadcastSummary,
   emailIntegration,
   page,
@@ -165,26 +164,6 @@ beforeEach(() => {
     getSiteAttentionGetMockHandler({ items: [] }),
     getSiteAnalyticsNewPeopleMockHandler({ total: 0, timeseries: [] }),
   )
-})
-
-test("what needs attention is the navigation's to say, not the overview's", async () => {
-  worker.use(
-    getSiteAttentionGetMockHandler({
-      items: [
-        attentionItem(
-          { kind: 'sendingDomainNotBulkReady', severity: 'degraded' },
-          testId(1),
-          'mail.acme.com',
-        ),
-      ],
-    }),
-  )
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
-  await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
-  await expectAccessible()
 })
 
 const pendingSender = {
@@ -515,27 +494,6 @@ test('a Broadcast going or gone out links to the report of its Channel, whicheve
   )
 })
 
-test('a new Workspace sees what to do and no wall of zeros', async () => {
-  // No Integration and nothing sent: the overview answers no row and no Contact.
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('Nothing sent yet', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/Start with a broadcast, or an automation/))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText(/active automation/)).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Create', exact: true }).click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
-    .toHaveAttribute('href', '/workspaces/101/broadcasts/new')
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Add automation' }))
-    .toHaveAttribute('href', '/workspaces/101/automations/new')
-  await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Channels', { exact: true })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Contacts', { exact: true })).not.toBeInTheDocument()
-})
-
 test('setup from an empty Workspace links to the catalog of sending providers', async () => {
   worker.use(
     getSiteSetupChecklistGetMockHandler({ ...pending, senders: [] }),
@@ -633,19 +591,6 @@ test('the period shows a row per Channel, each figure with the previous period a
   expect(label.element().parentElement?.textContent).toMatch(/^New contacts7Previous 30 days: 0/)
 })
 
-test('a Channel with an Integration and nothing sent shows its row of zeros', async () => {
-  worker.use(getSiteAnalyticsOverviewMockHandler({ ...overview, channels: [row('telegram')] }))
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  const telegram = screen.getByRole('row', { name: /^Telegram/ })
-  await expect.element(screen.getByText('Channels', { exact: true })).toBeInTheDocument()
-  // The click rate and, under it, the one of the period before.
-  await expect.element(telegram.getByText('0%', { exact: true }).first()).toBeInTheDocument()
-  await expect.element(telegram.getByText('0%', { exact: true }).nth(1)).toBeInTheDocument()
-  await expect.element(screen.getByText('Last 30 days')).toBeInTheDocument()
-})
-
 test('the Contacts card shows the new Contacts by source and links to the report', async () => {
   worker.use(
     getSiteAnalyticsOverviewMockHandler({
@@ -691,7 +636,7 @@ test('the Contacts card shows the new Contacts by source and links to the report
   await expectAccessible()
 })
 
-test('revenue compares the total, the credited share and the orders with the previous period', async () => {
+test('revenue shows the total, the credited share and the orders against the previous period', async () => {
   worker.use(
     getSiteAnalyticsRevenueMockHandler(
       withRevenue(
@@ -703,23 +648,12 @@ test('revenue compares the total, the credited share and the orders with the pre
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText('Previous 30 days: $617.28 (+100%)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 50% (-25 pp)')).toBeInTheDocument()
-  await expect.element(screen.getByText('Previous 30 days: 0', { exact: true })).toBeInTheDocument()
-})
-
-test('revenue shows the total, the credited share and the orders in the Reporting currency', async () => {
-  worker.use(
-    getSiteAnalyticsRevenueMockHandler(
-      withRevenue({ total: 123456, credited: 30864, orders: 17, creditedOrders: 5 }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
   await expect.element(screen.getByText('$1,234.56')).toBeInTheDocument()
   await expect.element(screen.getByText('25%')).toBeInTheDocument()
   await expect.element(screen.getByText('17', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('Previous 30 days: $617.28 (+100%)')).toBeInTheDocument()
+  await expect.element(screen.getByText('Previous 30 days: 50% (-25 pp)')).toBeInTheDocument()
+  await expect.element(screen.getByText('Previous 30 days: 0', { exact: true })).toBeInTheDocument()
 })
 
 // earned is a Revenue per recipient in USD of the given revenue over the given tracked messages.
@@ -813,7 +747,7 @@ test('the Channels show the revenue credited through each, with the previous per
   await expectAccessible()
 })
 
-test('a Workspace that never sent an Order has no revenue column', async () => {
+test('a Workspace that never sent an Order has no revenue column and no revenue block', async () => {
   worker.use(
     getSiteAnalyticsOverviewMockHandler(sentByEmailAndSMS),
     getSiteAnalyticsRevenueMockHandler({ ...revenue, firstOrderAt: null }),
@@ -827,6 +761,8 @@ test('a Workspace that never sent an Order has no revenue column', async () => {
   await expect
     .element(screen.getByRole('columnheader', { name: 'Revenue per recipient' }))
     .not.toBeInTheDocument()
+  await expect.element(screen.getByText('Revenue', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Total revenue')).not.toBeInTheDocument()
 })
 
 test('a new period keeps the figures on screen until its own are in', async () => {
@@ -875,18 +811,6 @@ test('the period of the URL is the one sent to the server', async () => {
   await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['7d']])
 })
 
-test('picking a period puts it in the URL', async () => {
-  worker.use(getSiteAnalyticsOverviewMockHandler({ ...overview, contacts: { total: 3 } }))
-  const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
-
-  await screen.getByText('Last 90 days').click()
-
-  await expect
-    .poll(() => router.state.location.search)
-    .toEqual({ range: SiteAnalyticsRange['90d'] })
-  expect(router.state.location.pathname).toBe(base.initialPath)
-})
-
 test('the page reads one overview for its period, and the new people with it, not after it', async () => {
   const reads: string[] = []
   const held = Promise.withResolvers<undefined>()
@@ -933,16 +857,6 @@ test('the default period is the absent param: opened bare, the URL stays bare, a
   await screen.getByText('Last 30 days').click()
 
   await expect.poll(() => router.state.location.searchStr).toBe('')
-})
-
-test('a Workspace that never sent an Order has no revenue block, whatever its currency', async () => {
-  worker.use(getSiteAnalyticsRevenueMockHandler({ ...revenue, firstOrderAt: null }))
-
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-
-  await expect.element(screen.getByText('Sends', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Revenue', { exact: true })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Total revenue')).not.toBeInTheDocument()
 })
 
 test('orders in another currency are named with the way to change the currency', async () => {

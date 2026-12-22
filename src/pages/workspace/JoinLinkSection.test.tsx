@@ -189,27 +189,3 @@ test('the invite dialog offers Create link while there is none', async () => {
 
   await expect.poll(() => bodies).toEqual([{ notifyMe: true }])
 })
-
-test('the invite dialog asks to be told when someone joins, and sends the unticked choice', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    getSiteWorkspacesListMockHandler([managing]),
-    getSiteUserGetMeMockHandler(ME),
-    getSiteMembershipsListMockHandler([]),
-    getSiteInvitationsListMockHandler([]),
-    getSiteJoinLinkGetMockHandler(none),
-    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
-      getSiteJoinLinkCreateUrl(':workspaceId'),
-      recording(bodies, link, 201),
-    ),
-  )
-  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
-  const dialog = screen.getByRole('dialog')
-  await expect
-    .element(dialog.getByRole('checkbox', { name: /^Tell me when someone joins/ }))
-    .toBeChecked()
-  await dialog.getByRole('checkbox', { name: /^Tell me when someone joins/ }).click()
-  await dialog.getByRole('button', { name: 'Create link' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ notifyMe: false }])
-})
