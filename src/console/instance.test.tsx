@@ -602,11 +602,18 @@ test("pages the Instance audit log by the route's search, and an action change r
   await expect.element(screen.getByRole('heading', { name: 'Instance activity' })).toBeVisible()
   expect(asked).toContainEqual(['2', '25', null])
 
+  // The router scrolls to the top as it reports the page rendered, which may come after the page's rows:
+  // the filter leaves the screen then, and a list opened before it hides. It scrolls before it tells a
+  // later subscriber.
+  const rendered: unknown[] = []
+  router.subscribe('onRendered', ({ toLocation }) => {
+    rendered.push(toLocation.search)
+  })
+
   await screen.getByRole('button', { name: 'Next page' }).click()
 
-  await expect.poll(() => router.state.location.search).toEqual({ page: 3 })
-  // The router scrolls to the top once the page renders, which would close a list opened before it.
   await expect.element(screen.getByText('ops-3@example.com')).toBeVisible()
+  await expect.poll(() => rendered).toContainEqual({ page: 3 })
   expect(asked).toContainEqual(['3', '25', null])
 
   await screen.getByRole('combobox', { name: 'Action' }).click()
