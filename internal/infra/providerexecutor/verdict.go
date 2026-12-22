@@ -1,0 +1,74 @@
+package providerexecutor
+
+import (
+	"context"
+	"errors"
+
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+// sent reads what a send said about the service. A send that ended in an error has an unknown
+// outcome, which counts as a failure of the service (ADR 0245).
+func sent(response any, err error) verdict {
+	if err != nil {
+		return failed
+	}
+	reply, ok := response.(interface {
+		GetOutcome() integrationv1.SendOutcome
+		GetDiagnostic() integrationv1.Diagnostic
+	})
+	if !ok {
+		return unknown
+	}
+	switch reply.GetOutcome() {
+	case integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED:
+		return answered
+	case integrationv1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
+		return failed
+	case integrationv1.SendOutcome_SEND_OUTCOME_REFUSED:
+	}
+	return refusalVerdict(reply.GetDiagnostic())
+}
+
+// refusalVerdict tells an unavailable service from a refusal the service answered with, a throttle
+// included, and from one made before anything reached it.
+func refusalVerdict(diagnostic integrationv1.Diagnostic) verdict {
+	switch diagnostic {
+	case integrationv1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE, integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_TRANSPORT,
+		integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, integrationv1.Diagnostic_DIAGNOSTIC_NOT_CONNECTED:
+		return failed
+	case integrationv1.Diagnostic_DIAGNOSTIC_UNSUPPORTED_PROVIDER, integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
+		integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED, integrationv1.Diagnostic_DIAGNOSTIC_INVALID_REQUEST,
+		integrationv1.Diagnostic_DIAGNOSTIC_INVALID_UTF8, integrationv1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS,
+		integrationv1.Diagnostic_DIAGNOSTIC_NON_PUBLIC_ADDRESS:
+		return unknown
+	default:
+		return answered
+	}
+}
+
+// replied reads what any other operation said about the service: it counts a timeout and an
+// unavailable answer, not another error, which may be the request's own.
+func replied(response any, err error) verdict {
+	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) || status.Code(err) == codes.Unavailable {
+			return failed
+		}
+		return unknown
+	}
+	if reply, ok := response.(interface {
+		GetIssue() integrationv1.CheckIssue
+	}); ok {
+		switch reply.GetIssue() {
+		case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+			return failed
+		case integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
+			return unknown
+		case integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED, integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
+			integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED, integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
+		}
+	}
+	return answered
+}

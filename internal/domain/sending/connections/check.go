@@ -268,7 +268,7 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 	report := m.catalog.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
 		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
-	})
+	}).Report
 	result := checkReport(report, manifest.GetCapabilities(), false)
 	addResourceChecks(&result, report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {

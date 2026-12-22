@@ -29,6 +29,17 @@ type hookedDesk struct {
 
 	// betweenPages, when set, runs on each read past the first page; its error is the read's.
 	betweenPages func() error
+	// down answers every account check as an outage.
+	down   atomic.Bool
+	checks atomic.Int32
+}
+
+func (d *hookedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	d.checks.Add(1)
+	if d.down.Load() {
+		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+	}
+	return d.LifecycleSupportDesk.CheckConnection(ctx, req)
 }
 
 func (d *hookedDesk) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
