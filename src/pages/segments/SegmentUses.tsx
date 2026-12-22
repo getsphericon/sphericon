@@ -11,7 +11,7 @@ import {
   getSiteSegmentUsesListSuspenseQueryOptions,
   getSiteSegmentUsesListQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import { Route as onsiteFormRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
+import { Route as onsiteFormRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 
 // Where the use is read: a Broadcast's report, an On-site form's page.

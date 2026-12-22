@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { getSiteSkippedEntriesListUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
+import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'

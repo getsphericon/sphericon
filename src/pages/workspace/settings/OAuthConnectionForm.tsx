@@ -73,10 +73,6 @@ export function OAuthConnectionForm({
   })
   const start = useSiteConnectionsCreateOAuthAttempt({
     mutation: {
-      onSuccess: ({ authorizationUrl }, { data }) => {
-        onRedirect?.(authorizationUrl, { name: data.name, account: data.account })
-        window.location.assign(authorizationUrl)
-      },
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -88,16 +84,25 @@ export function OAuthConnectionForm({
   async function submit(name: string, values: Record<string, string>) {
     const account = values[accountName] ?? ''
     const settings = omit(values, [accountName])
-    await start.mutateAsync({
-      workspaceId,
-      data: {
-        name,
-        account,
-        providerId,
-        ...(connectionId && { connectionId }),
-        ...(Object.keys(settings).length > 0 && { settings }),
+    // A callback of the call: a form that is gone does not send the person to the Provider.
+    await start.mutateAsync(
+      {
+        workspaceId,
+        data: {
+          name,
+          account,
+          providerId,
+          ...(connectionId && { connectionId }),
+          ...(Object.keys(settings).length > 0 && { settings }),
+        },
       },
-    })
+      {
+        onSuccess: ({ authorizationUrl }, { data }) => {
+          onRedirect?.(authorizationUrl, { name: data.name, account: data.account })
+          window.location.assign(authorizationUrl)
+        },
+      },
+    )
   }
   return (
     <>
@@ -140,7 +145,11 @@ export function OAuthConnectionForm({
         </Stack>
       </SaveForm>
       <form.AppForm>
-        <form.LeaveGuard message={t(($) => $.leave.message)} pending={start.isPending} />
+        {/* Once started, the page leaves for the Provider with what was typed. */}
+        <form.LeaveGuard
+          message={t(($) => $.leave.message)}
+          pending={start.isPending || start.isSuccess}
+        />
       </form.AppForm>
     </>
   )

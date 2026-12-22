@@ -14,15 +14,13 @@ import {
 import { getSiteMembershipsListMockHandler } from '../../generated/site-orval/site-memberships/site-memberships.msw.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
+import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { JoinLinkSection } from './JoinLinkSection.tsx'
-import { TeamPage } from './settings/team.tsx'
 
 const WORKSPACE_ID = '101'
 
@@ -148,10 +146,7 @@ test('the Access tab holds the Join link for who manages members', async () => {
     getSiteInvitationsListMockHandler([]),
     getSiteJoinLinkGetMockHandler(link),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    withSearch(routeMount(teamRoute, { workspaceId: managing.id }), { tab: 'access' }),
-  )
+  const { screen } = await renderTeam(`${TEAM}/access`)
 
   await expect.element(screen.getByRole('heading', { name: 'Join link' })).toBeVisible()
   await expect
@@ -164,14 +159,10 @@ test('the invite dialog shows the Join link to copy below the addresses', async 
     getSiteWorkspacesListMockHandler([managing]),
     getSiteUserGetMeMockHandler(ME),
     getSiteMembershipsListMockHandler([]),
+    getSiteInvitationsListMockHandler([]),
     getSiteJoinLinkGetMockHandler(link),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: managing.id }),
-  )
-
-  await screen.getByRole('button', { name: 'Invite member' }).click()
+  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
 
   const dialog = screen.getByRole('dialog')
   await expect
@@ -186,18 +177,14 @@ test('the invite dialog offers Create link while there is none', async () => {
     getSiteWorkspacesListMockHandler([managing]),
     getSiteUserGetMeMockHandler(ME),
     getSiteMembershipsListMockHandler([]),
+    getSiteInvitationsListMockHandler([]),
     getSiteJoinLinkGetMockHandler(none),
     http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
       getSiteJoinLinkCreateUrl(':workspaceId'),
       recording(bodies, link, 201),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: managing.id }),
-  )
-
-  await screen.getByRole('button', { name: 'Invite member' }).click()
+  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
   await screen.getByRole('dialog').getByRole('button', { name: 'Create link' }).click()
 
   await expect.poll(() => bodies).toEqual([{ notifyMe: true }])
@@ -209,18 +196,14 @@ test('the invite dialog asks to be told when someone joins, and sends the untick
     getSiteWorkspacesListMockHandler([managing]),
     getSiteUserGetMeMockHandler(ME),
     getSiteMembershipsListMockHandler([]),
+    getSiteInvitationsListMockHandler([]),
     getSiteJoinLinkGetMockHandler(none),
     http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
       getSiteJoinLinkCreateUrl(':workspaceId'),
       recording(bodies, link, 201),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: managing.id }),
-  )
-
-  await screen.getByRole('button', { name: 'Invite member' }).click()
+  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
   const dialog = screen.getByRole('dialog')
   await expect
     .element(dialog.getByRole('checkbox', { name: /^Tell me when someone joins/ }))

@@ -6,7 +6,7 @@ import {
   getSiteBroadcastsArchiveUrl,
   getSiteBroadcastsUnarchiveUrl,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { requestTarget } from '../../test/recording.ts'

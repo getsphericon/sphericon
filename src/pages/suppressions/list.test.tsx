@@ -12,23 +12,35 @@ import {
   getSiteSuppressionsListUrl,
 } from '../../generated/site-orval/site-suppressions/site-suppressions.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
+import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions.tsx'
+import { Route as newSuppressionRoute } from '../../routes/workspaces/$workspaceId/suppressions/new.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
-import { SuppressionsListPage } from './list.tsx'
+import { NewSuppressionModal, SuppressionsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(suppressionsRoute, { workspaceId: '101' })
+const LIST = '/workspaces/101/suppressions'
+const NEW = `${LIST}/new`
+
+const renderSuppressions = async (initialPath = LIST) =>
+  renderWithRouter(<SuppressionsListPage />, {
+    ...LIST_ROUTE,
+    initialPath,
+    destinations: [{ route: newSuppressionRoute, ui: <NewSuppressionModal /> }],
+  })
 
 // The header's Add suppression, first of the two an empty list shows: its state repeats it.
 const addSuppression = (screen: Screen) =>
-  screen.getByRole('button', { name: 'Add suppression' }).first()
+  screen.getByRole('link', { name: 'Add suppression' }).first()
 
 // The signed-in User holds suppressions:manage, so adding and lifting are offered.
 beforeEach(() => {
@@ -68,7 +80,7 @@ test('lists suppressed addresses with their reason', async () => {
       suppression({ id: testId(4), destination: 'full@example.com', reason: 'soft_bounce_run' }),
     ]),
   )
-  const { screen, router } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderSuppressions()
 
   await expect
     .element(screen.getByRole('link', { name: 'bounced@example.com' }))
@@ -101,7 +113,7 @@ test('names the Channel of each suppressed destination', async () => {
       }),
     ]),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   // Each row names its Channel in a cell of its own.
   const channelOf = (row: RegExp, channel: string) =>
@@ -120,11 +132,96 @@ test('a number erased with its Contact shows as an erased number, never as its h
       suppression({ id: testId(2), channel: 'sms', destination: hash, reason: 'manual' }),
     ]),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await expect.element(screen.getByText('+14155550132')).toBeInTheDocument()
   await expect.element(screen.getByText('Erased number')).toBeInTheDocument()
   expect(screen.getByText(hash).query()).toBeNull()
+})
+
+test('Add, in the header and in the empty list, leads to the address of a new suppression', async () => {
+  worker.use(list([]))
+  const { screen, router } = await renderSuppressions(`${LIST}?page=2`)
+  await expect.element(screen.getByText('No suppressed addresses')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add suppression' })
+  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
+  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
+  await links.last().click()
+
+  await expect.element(screen.getByRole('dialog', { name: 'Suppress' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(NEW)
+  expect(router.state.location.search).toMatchObject({ page: 2 })
+})
+
+test('closing returns to the list as it was searched', async () => {
+  worker.use(list([suppression()]))
+  const { screen, router } = await renderSuppressions(`${NEW}?search=bounced&page=2`)
+  const dialog = screen.getByRole('dialog', { name: 'Suppress' })
+  await expect.element(dialog).toBeVisible()
+
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST)
+  expect(router.state.location.search).toEqual({ search: 'bounced', page: 2 })
+})
+
+test('a suppressed destination closes the dialog on the first page, the sent form out of history', async () => {
+  worker.use(
+    list([suppression()]),
+    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
+      getSiteSuppressionsCreateUrl(':workspaceId'),
+      recording([], suppression({ reason: 'manual' }), 201),
+    ),
+  )
+  const { screen, router } = await renderSuppressions('/workspaces/101')
+  router.history.push(`${LIST}?page=2`)
+  await addSuppression(screen).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Email address/).fill('blocked@example.com')
+  await dialog.getByRole('button', { name: 'Suppress' }).click()
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST)
+  expect(router.state.location.search).toEqual({})
+
+  router.history.back()
+
+  await expect.poll(() => router.state.location.search).toEqual({ page: 2 })
+  expect(router.state.location.pathname).toBe(LIST)
+})
+
+test('tells a member without the permission so at the address of a new suppression', async () => {
+  worker.use(
+    list([suppression()]),
+    getSiteWorkspacesListMockHandler([workspacePayload({ permissions: [], role: 'member' })]),
+  )
+  const { screen } = await renderSuppressions(NEW)
+
+  const dialog = screen.getByRole('dialog', { name: 'Suppress' })
+  await expect
+    .element(dialog.getByText('An Owner or Admin of this Workspace can give it', { exact: false }))
+    .toBeVisible()
+  await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('a refused destination keeps the dialog open with the error under its field', async () => {
+  worker.use(
+    list([]),
+    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
+      getSiteSuppressionsCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: { destination: 'Already suppressed' } }),
+    ),
+  )
+  const { screen, router } = await renderSuppressions(NEW)
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Email address/).fill('x@example.com')
+  await dialog.getByRole('button', { name: 'Suppress' }).click()
+
+  await expect.element(dialog.getByText('Already suppressed')).toBeVisible()
+  expect(router.state.location.pathname).toBe(NEW)
 })
 
 test('adds a suppression', async () => {
@@ -136,7 +233,7 @@ test('adds a suppression', async () => {
       recording(bodies, suppression({ reason: 'manual' }), 201),
     ),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
@@ -158,7 +255,7 @@ test('adds a Telegram suppression by the user id', async () => {
       recording(bodies, suppression({ channel: 'telegram', reason: 'manual' }), 201),
     ),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
@@ -179,7 +276,7 @@ test('adds an SMS suppression by the phone number', async () => {
       recording(bodies, suppression({ channel: 'sms', reason: 'manual' }), 201),
     ),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
@@ -202,7 +299,7 @@ test('lifts a suppression after confirmation', async () => {
       },
     ),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Lift' }).click()
@@ -228,7 +325,7 @@ test('the Lifted chip lists the lifted suppressions, without a lift action', asy
       return HttpResponse.json({ items, page: 1, pageSize: 20, totalItems: 1, totalPages: 1 })
     }),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await expect.element(screen.getByText('bounced@example.com')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Lifted', exact: true }).click()
@@ -244,7 +341,7 @@ test('shows an error alert when the list fails to load', async () => {
       siteRefusal(500, { fields: {}, form: 'boom' }),
     ),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await expect
     .element(screen.getByRole('alert').getByText('Failed to load suppression list'))
@@ -265,7 +362,7 @@ test('requests the next page when paginating', async () => {
       })
     }),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await expect.element(screen.getByText('bounced@example.com')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Next page' }).click()
@@ -281,7 +378,7 @@ test('reports a create failure', async () => {
       () => siteRefusal(400, { fields: {}, form: 'bad address' }),
     ),
   )
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
@@ -293,7 +390,24 @@ test('reports a create failure', async () => {
 
 test('an empty workspace has no suppressed addresses', async () => {
   worker.use(list([]))
-  const { screen } = await renderWithRouter(<SuppressionsListPage />, LIST_ROUTE)
+  const { screen } = await renderSuppressions()
 
   await expect.element(screen.getByText('No suppressed addresses')).toBeInTheDocument()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(list([]))
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteSuppressionsCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json(suppression(), { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderSuppressions(NEW)
+  const dialog = screen.getByRole('dialog', { name: 'Suppress' })
+  await dialog.getByLabelText(/^Email/).fill('ann@example.com')
+  await dialog.getByRole('button', { name: 'Suppress' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

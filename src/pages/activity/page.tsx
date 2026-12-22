@@ -19,7 +19,7 @@ import {
 } from '../../generated/site-orval/site-events/site-events.ts'
 import { useSortedEventActions } from '../../hooks/useEventActionLabel.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
-import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
+import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { eventsListParams } from '../../utils/listParams.ts'

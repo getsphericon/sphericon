@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
+import { Outlet } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
-import { useState } from 'react'
+import type { ReactElement } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -27,9 +28,11 @@ import {
   getSiteContactsUpdateUrl,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
-import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as newContactRoute } from '../../routes/workspaces/$workspaceId/contacts/new.tsx'
+import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import {
   channelConsent,
   contactConsent,
@@ -44,14 +47,13 @@ import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactCreateModal, ContactEditPage } from './resource.tsx'
+import { ContactEditPage, NewContactModal } from './resource.tsx'
 
 // The form's tags field suggests the workspace's existing tags.
 beforeEach(() => {
   worker.use(getSiteTagsListMockHandler(page([{ id: testId(1), name: 'vip', ...TIMESTAMPS }])))
 })
 
-const CREATE_ROUTE = routeMount(contactsRoute, { workspaceId: '101' })
 const LIST_REQUEST = 'GET /site/workspaces/101/contacts'
 
 // Stands in for the contacts list screen: an active list query, so invalidation after a save
@@ -76,9 +78,13 @@ const BLANK_BODY = {
   tags: [],
 }
 
-function CreateContact() {
-  const [opened, setOpened] = useState(true)
-  return <ContactCreateModal opened={opened} onClose={() => setOpened(false)} />
+// The new Contact's dialog at its address, over `list`.
+async function renderNewContact(list: ReactElement = <Outlet />) {
+  return renderWithRouter(list, {
+    ...routeMount(contactsRoute, { workspaceId: '101' }),
+    initialPath: '/workspaces/101/contacts/new',
+    destinations: [{ route: newContactRoute, ui: <NewContactModal /> }],
+  })
 }
 
 test('creating a contact sends the form with its tags, refreshes the list and closes the modal', async () => {
@@ -95,12 +101,11 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
     }),
   )
 
-  const { screen } = await renderWithRouter(
+  const { screen } = await renderNewContact(
     <>
       <ListProbe />
-      <CreateContact />
+      <Outlet />
     </>,
-    CREATE_ROUTE,
   )
   await expect.poll(() => requests).toEqual([LIST_REQUEST])
   // The profile is edited on the Contact's page, not asked for here.
@@ -130,10 +135,7 @@ test('a Contact on an internationalized domain is sent as typed', async () => {
       recording(bodies, { id: testId(42), email: 'ada@xn--e1afmkfd.xn--p1ai', firstName: '' }, 201),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <ContactCreateModal opened onClose={vi.fn<() => void>()} />,
-    CREATE_ROUTE,
-  )
+  const { screen } = await renderNewContact()
 
   await screen.getByLabelText('Email').fill('ada@пример.рф')
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -149,10 +151,7 @@ test('a refused email address shows under its field and the modal stays open', a
     ),
   )
 
-  const { screen } = await renderWithRouter(
-    <ContactCreateModal opened onClose={vi.fn<() => void>()} />,
-    CREATE_ROUTE,
-  )
+  const { screen } = await renderNewContact()
 
   await screen.getByLabelText('Email').fill('not-an-email')
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -557,4 +556,19 @@ test.each([
   await expect
     .poll(() => screen.getByText(/new number does not inherit it/).query() !== null)
     .toBe(false)
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteContactsCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json({}, { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderNewContact()
+  await screen.getByLabelText('Email').fill('ann@example.com')
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

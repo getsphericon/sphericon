@@ -11,7 +11,7 @@ import { shownError } from '../../forms/fieldState.ts'
 import { NotifyStepInput as zNotifyStepInput } from '../../generated/site-orval/forms.ts'
 import { SetFieldValueKind } from '../../generated/site-orval/models.ts'
 import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
-import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
+import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
 import { maxItemsOf } from '../../utils/bounds.ts'
 import {
   awaitedEvent,

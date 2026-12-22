@@ -8,7 +8,7 @@ import type {
   SiteIntegrationResource,
 } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { Route as sendingProvidersRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as catalogRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { InlineHint } from '../InlineHint.tsx'
@@ -49,7 +49,6 @@ export function EditorSenderSetup({
   const readiness = progress?.senders.find(({ id }) => id === sender?.id)
   const pendingDNS = readiness?.status === 'pendingDns'
   const canContinue = pendingDNS || readiness?.needsPostalAddress || readiness?.needsConsent
-  const params = { workspaceId }
   const newTab = { target: '_blank', rel: 'noreferrer' } as const
 
   if (!canManage) {
@@ -83,9 +82,8 @@ export function EditorSenderSetup({
           {...newTab}
           size="compact-sm"
           variant="subtle"
-          to={sendingProvidersRoute.to}
-          params={params}
-          search={{ setup: channel }}
+          to={catalogRoute.to}
+          params={{ workspaceId, channel }}
         >
           <NewTabLabel>{t(($) => $.settings.sendingProviders.setupSender)}</NewTabLabel>
         </ButtonLink>

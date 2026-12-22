@@ -1,38 +1,34 @@
-import { Badge, Modal, SimpleGrid, Stack, Title } from '@mantine/core'
-import { useSuspenseQueries } from '@tanstack/react-query'
+import { Badge, SimpleGrid, Stack, Title } from '@mantine/core'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import type {
-  SiteProviderCatalogEntry,
-  SiteWorkspaceResource,
-} from '../../../generated/site-orval/models.ts'
+import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
-import { Route as contactImportRoute } from '../../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
-import { Route as formsRoute } from '../../../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
-import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/backend.tsx'
-import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
-import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/mobile.tsx'
-import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { Route as contactImportRoute } from '../../../routes/workspaces/$workspaceId/contacts_/imports/new.tsx'
+import { Route as formsRoute } from '../../../routes/workspaces/$workspaceId/onsite-forms.tsx'
+import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
+import { Route as newSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
+import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/backend.tsx'
+import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
+import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
+import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { dataSourceKind, dataSourceLink } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
+import { workspaceOptions } from '../../../utils/workspace.ts'
 import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
 
-export function DataSourceCatalog({
-  workspace,
-  opened,
-  onClose,
-}: {
-  workspace: SiteWorkspaceResource
-  opened: boolean
-  onClose: () => void
-}) {
+// The catalog of Data sources over their list, at an address of its own (ADR 0348). It only picks:
+// a choice opens that source's page.
+export function DataSourceCatalogModal() {
   const { t } = useTranslation()
-  const workspaceId = workspace.id
+  const { workspaceId } = newSourceRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   const params = { workspaceId }
   const builtInGroups = [
     {
@@ -85,44 +81,45 @@ export function DataSourceCatalog({
   ] as const
 
   return (
-    <Modal size="xl" opened={opened} onClose={onClose} title={t(($) => $.settings.dataSources.add)}>
-      <Stack>
-        {builtInGroups.map(({ title, choices }) => (
-          <SourceGroup key={title} title={title}>
-            {choices.map(({ source, ...choice }) => {
-              const disabled = 'disabled' in choice && choice.disabled
-              return (
-                <ChoiceLink
-                  key={source}
-                  {...choice}
-                  params={params}
-                  disabled={disabled}
-                  {...(!disabled && { onClick: onClose })}
-                  logo={<OwnSourceLogo source={source} />}
-                  badge={
-                    disabled ? (
-                      <Badge color="gray" variant="light">
-                        {t(($) => $.settings.dataSources.csvImportPermission)}
-                      </Badge>
-                    ) : undefined
-                  }
-                />
-              )
-            })}
-          </SourceGroup>
-        ))}
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.settings.providerCatalog.loadError)}
-        >
-          <ProviderSources workspaceId={workspaceId} onClose={onClose} />
-        </QueryBoundary>
-      </Stack>
-    </Modal>
+    <RoutedDialog list={listRoute.to} size="xl" title={t(($) => $.settings.dataSources.add)}>
+      {() => (
+        <Stack>
+          {builtInGroups.map(({ title, choices }) => (
+            <SourceGroup key={title} title={title}>
+              {choices.map(({ source, ...choice }) => {
+                const disabled = 'disabled' in choice && choice.disabled
+                return (
+                  <ChoiceLink
+                    key={source}
+                    {...choice}
+                    params={params}
+                    disabled={disabled}
+                    logo={<OwnSourceLogo source={source} />}
+                    badge={
+                      disabled ? (
+                        <Badge color="gray" variant="light">
+                          {t(($) => $.settings.dataSources.csvImportPermission)}
+                        </Badge>
+                      ) : undefined
+                    }
+                  />
+                )
+              })}
+            </SourceGroup>
+          ))}
+          <QueryBoundary
+            fallback={<BlockSkeleton />}
+            errorTitle={t(($) => $.settings.providerCatalog.loadError)}
+          >
+            <ProviderSources workspaceId={workspaceId} />
+          </QueryBoundary>
+        </Stack>
+      )}
+    </RoutedDialog>
   )
 }
 
-function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
+function ProviderSources({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
 
   const [{ data: catalog }, { data: summaries }] = useSuspenseQueries({
@@ -154,7 +151,6 @@ function ProviderSources({ workspaceId, onClose }: { workspaceId: string; onClos
           <ChoiceLink
             key={entry.providerId}
             {...dataSourceLink(workspaceId, entry.providerId)}
-            onClick={onClose}
             logo={<DataSourceLogo entry={entry} workspaceId={workspaceId} kind={kind} />}
             name={entry.displayName}
             description={

@@ -32,17 +32,15 @@ import {
 } from '../../generated/site-orval/site-memberships/site-memberships.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as teamRoute } from '../../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
+import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { InvitationsSection } from './InvitationsSection.tsx'
 import { MembersSection } from './MembersSection.tsx'
-import { TeamPage } from './settings/team.tsx'
 
 // The Workspace as the signed-in User sees it: managing the members needs members:manage and
 // resetting a Second factor second_factor:manage.
@@ -95,24 +93,40 @@ const members = () => [
 ]
 const invites = (items: SiteInvitationResource[]) => getSiteInvitationsListMockHandler(items)
 
-test('switches between members and pending invitations on the team page', async () => {
+test('each tab is a link to its path, and switching keeps to it', async () => {
   worker.use(getSiteWorkspacesListMockHandler([workspace]), ...members(), invites([invitation]))
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: workspace.id }),
-  )
+  const { screen, router } = await renderTeam()
 
   await expect.element(screen.getByText(member.email)).toBeVisible()
   await expectAccessible()
+  await expect.element(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('href', TEAM)
+  await expect
+    .element(screen.getByRole('tab', { name: 'Access' }))
+    .toHaveAttribute('href', `${TEAM}/access`)
+  await expect
+    .element(screen.getByRole('tab', { name: 'Pending invitations' }))
+    .toHaveAttribute('href', `${TEAM}/invitations`)
   await screen.getByRole('tab', { name: 'Pending invitations' }).click()
   await expect.element(screen.getByText(invitation.email)).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Invite member' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(`${TEAM}/invitations`)
+  await expect.element(screen.getByRole('link', { name: 'Invite member' })).toBeVisible()
   await expect
-    .element(screen.getByRole('tabpanel').getByRole('button', { name: 'Invite member' }))
+    .element(screen.getByRole('tabpanel').getByRole('link', { name: 'Invite member' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByText(member.email)).not.toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Members' }).click()
   await expect.element(screen.getByText(member.email)).toBeVisible()
+  expect(router.state.location.pathname).toBe(TEAM)
+})
+
+test('the path of the Invitations opens their tab', async () => {
+  worker.use(getSiteWorkspacesListMockHandler([workspace]), ...members(), invites([invitation]))
+  const { screen } = await renderTeam(`${TEAM}/invitations`)
+
+  await expect.element(screen.getByText(invitation.email)).toBeVisible()
+  await expect
+    .element(screen.getByRole('tab', { name: 'Pending invitations' }))
+    .toHaveAttribute('aria-selected', 'true')
 })
 
 test('shows the Join domains on the Access tab to who manages them', async () => {
@@ -122,13 +136,11 @@ test('shows the Join domains on the Access tab to who manages them', async () =>
     getSiteDomainJoinGetMockHandler({ enabled: false, notifyMe: true, revision: 1 }),
     getSiteJoinDomainsListMockHandler([]),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: workspace.id }),
-  )
+  const { screen, router } = await renderTeam()
 
   await screen.getByRole('tab', { name: 'Access' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(`${TEAM}/access`)
 })
 
 test('opens the Access tab from a link to it', async () => {
@@ -138,10 +150,7 @@ test('opens the Access tab from a link to it', async () => {
     getSiteDomainJoinGetMockHandler({ enabled: false, notifyMe: true, revision: 1 }),
     getSiteJoinDomainsListMockHandler([]),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    withSearch(routeMount(teamRoute, { workspaceId: workspace.id }), { tab: 'access' }),
-  )
+  const { screen } = await renderTeam(`${TEAM}/access`)
 
   await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeVisible()
   await expect
@@ -149,27 +158,64 @@ test('opens the Access tab from a link to it', async () => {
     .toHaveAttribute('aria-selected', 'true')
 })
 
-test('shows no Access tab to who manages neither members nor Join domains', async () => {
+test('who manages no way in sees no Access tab, and reads why at its address', async () => {
   worker.use(getSiteWorkspacesListMockHandler([workspaceWith([])]), ...members())
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    withSearch(routeMount(teamRoute, { workspaceId: workspace.id }), { tab: 'access' }),
-  )
+  const { screen } = await renderTeam(`${TEAM}/access`)
 
-  await expect.element(screen.getByText(member.email)).toBeVisible()
+  await expect
+    .element(screen.getByText(/do not have permission to manage how people join/))
+    .toBeVisible()
+  await expect.element(screen.getByRole('tab', { name: 'Members' })).toBeVisible()
   await expect.element(screen.getByRole('tab', { name: 'Access' })).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('hides the invite action without permission to manage members', async () => {
   worker.use(getSiteWorkspacesListMockHandler([workspaceWith([])]), ...members())
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: workspace.id }),
-  )
+  const { screen } = await renderTeam()
   await expect.element(screen.getByText(member.email)).toBeVisible()
-  await expect
-    .element(screen.getByRole('button', { name: 'Invite member' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Invite member' })).not.toBeInTheDocument()
+})
+
+test.each([TEAM, `${TEAM}/invitations`])(
+  'Invite on %s leads to the dialog over the Invitations',
+  async (from) => {
+    worker.use(getSiteWorkspacesListMockHandler([workspace]), ...members(), invites([invitation]))
+    const { screen, router } = await renderTeam(from)
+
+    const invite = screen.getByRole('link', { name: 'Invite member' })
+    await expect.element(invite).toHaveAttribute('href', `${TEAM}/invitations/new`)
+    await invite.click()
+
+    await expect.element(screen.getByRole('dialog', { name: 'Invite' })).toBeVisible()
+    expect(router.state.location.pathname).toBe(`${TEAM}/invitations/new`)
+  },
+)
+
+test('the path of a new Invitation opens the dialog, and closing it stays on the Invitations', async () => {
+  worker.use(getSiteWorkspacesListMockHandler([workspace]), ...members(), invites([invitation]))
+  const { screen, router } = await renderTeam(`${TEAM}/invitations/new`)
+
+  const dialog = screen.getByRole('dialog', { name: 'Invite' })
+  await expect.element(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(screen.getByText(invitation.email)).toBeVisible()
+  expect(router.state.location.pathname).toBe(`${TEAM}/invitations`)
+})
+
+test('says why at the path of a new Invitation without permission to manage members', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspaceWith(['join_domains:manage'])]),
+    ...members(),
+    invites([]),
+  )
+  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
+
+  const dialog = screen.getByRole('dialog', { name: 'Invite' })
+  await expect.element(dialog.getByText(/do not have permission to add this/)).toBeVisible()
+  await expect.element(dialog.getByLabelText(/^Email addresses/)).not.toBeInTheDocument()
 })
 
 test('labels how a member got in', async () => {
@@ -189,9 +235,11 @@ test('labels how a member got in', async () => {
 
 test('invites several addresses and reveals each invite link and the skipped addresses', async () => {
   const bodies: unknown[] = []
+  let listed: SiteInvitationResource[] = []
   worker.use(
     ...members(),
     getSiteWorkspacesListMockHandler([workspace]),
+    getSiteInvitationsListMockHandler(() => listed),
     http.post<{ workspaceId: string }, SiteCreateInvitationInput>(
       getSiteInvitationsCreateUrl(':workspaceId'),
       recording(
@@ -213,13 +261,10 @@ test('invites several addresses and reveals each invite link and the skipped add
       ),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: workspace.id }),
-  )
+  const { screen, router } = await renderTeam(`${TEAM}/invitations/new`)
 
-  await screen.getByRole('button', { name: 'Invite member' }).click()
   const dialog = screen.getByRole('dialog')
+  listed = [invitation]
   await dialog
     .getByLabelText(/^Email addresses/)
     .fill(' new@example.com, other@example.com\nann@example.com  new@example.com ')
@@ -243,28 +288,29 @@ test('invites several addresses and reveals each invite link and the skipped add
     },
   ])
 
-  // Closing the modal drops the links.
+  // Closing the modal drops the links, and the new Invitation is in the list; none is in the address.
+  expect(router.state.location.pathname).toBe(`${TEAM}/invitations/new`)
+  expect(router.state.location.searchStr).toBe('')
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect
     .element(screen.getByRole('textbox', { name: 'new@example.com' }))
     .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('cell', { name: 'new@example.com' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(`${TEAM}/invitations`)
 })
 
 test('shows a refused address on the field', async () => {
   worker.use(
     ...members(),
+    invites([]),
     getSiteWorkspacesListMockHandler([workspace]),
     http.post<{ workspaceId: string }, SiteCreateInvitationInput>(
       getSiteInvitationsCreateUrl(':workspaceId'),
       () => siteRefusal(400, { fields: { 'emails[1]': 'is not a valid email address' } }),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: workspace.id }),
-  )
+  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
 
-  await screen.getByRole('button', { name: 'Invite member' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email addresses/).fill('ok@example.com nope')
   await dialog.getByRole('button', { name: 'Invite' }).click()
@@ -276,18 +322,15 @@ test('shows an address over the length cap on the field without asking the serve
   const bodies: unknown[] = []
   worker.use(
     ...members(),
+    invites([]),
     getSiteWorkspacesListMockHandler([workspace]),
     http.post<{ workspaceId: string }, SiteCreateInvitationInput>(
       getSiteInvitationsCreateUrl(':workspaceId'),
       recording(bodies, { invitations: [], skipped: [] }, 201),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: workspace.id }),
-  )
+  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
 
-  await screen.getByRole('button', { name: 'Invite member' }).click()
   const dialog = screen.getByRole('dialog')
   const field = dialog.getByLabelText(/^Email addresses/)
   await field.fill(`ok@example.com ${'a'.repeat(321)}@example.com`)
@@ -302,18 +345,15 @@ test('refuses an empty address field without asking the server', async () => {
   const bodies: unknown[] = []
   worker.use(
     ...members(),
+    invites([]),
     getSiteWorkspacesListMockHandler([workspace]),
     http.post<{ workspaceId: string }, SiteCreateInvitationInput>(
       getSiteInvitationsCreateUrl(':workspaceId'),
       recording(bodies, { invitations: [], skipped: [] }, 201),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <TeamPage />,
-    routeMount(teamRoute, { workspaceId: workspace.id }),
-  )
+  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
 
-  await screen.getByRole('button', { name: 'Invite member' }).click()
   const dialog = screen.getByRole('dialog')
   const field = dialog.getByLabelText(/^Email addresses/)
   await field.fill(' , \n ')

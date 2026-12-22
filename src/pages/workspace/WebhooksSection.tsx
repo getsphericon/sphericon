@@ -31,8 +31,10 @@ import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { EmptyAddLink } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
@@ -79,6 +81,7 @@ import {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
 import { Route as webhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { actionFilter } from '../../utils/actionFilter.ts'
@@ -467,7 +470,18 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
       searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.table.searchUrl)} />}
       loadErrorTitle={t(($) => $.settings.webhooks.loadError)}
       collection={t(($) => $.settings.nav.webhooks)}
-      empty={{ title: t(($) => $.settings.webhooks.empty) }}
+      empty={{
+        title: t(($) => $.settings.webhooks.empty),
+        // Whoever sees the table may add: the page renders it for no one else.
+        action: (
+          <EmptyAddLink
+            label={t(($) => $.settings.webhooks.create)}
+            to={newRoute.to}
+            params={{ workspaceId }}
+            search
+          />
+        ),
+      }}
       rowClick={{ link: webhookDetail }}
       columns={[
         {
@@ -655,15 +669,7 @@ export function WebhookActions({
   )
 }
 
-export function WebhooksSection({
-  workspaceId,
-  createOpened,
-  closeCreate,
-}: {
-  workspaceId: string
-  createOpened: boolean
-  closeCreate: () => void
-}) {
+export function WebhooksSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
 
   return (
@@ -674,15 +680,24 @@ export function WebhooksSection({
       >
         <WebhooksTable workspaceId={workspaceId} />
       </QueryBoundary>
-
-      <Modal
-        opened={createOpened}
-        onClose={closeCreate}
-        title={t(($) => $.settings.webhooks.create)}
-      >
-        <WebhookForm workspaceId={workspaceId} onDone={closeCreate} />
-      </Modal>
     </Stack>
+  )
+}
+
+// NewWebhookModal is the form of a new endpoint over the list, at an address of its own
+// (ADR 0348).
+export function NewWebhookModal() {
+  const { t } = useTranslation()
+  const { workspaceId } = newRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  return (
+    <RoutedDialog
+      list={listRoute.to}
+      title={t(($) => $.settings.webhooks.create)}
+      allowed={can(workspace, 'webhooks:manage')}
+    >
+      {(close) => <WebhookForm workspaceId={workspaceId} onDone={() => close({ replace: true })} />}
+    </RoutedDialog>
   )
 }
 
@@ -727,7 +742,6 @@ function LoadedWebhookForm({
   })
   const mutation = useSiteWebhooksCreate({
     mutation: {
-      onSuccess: onDone,
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -738,7 +752,6 @@ function LoadedWebhookForm({
   })
   const update = useSiteWebhooksUpdate({
     mutation: {
-      onSuccess: onDone,
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -751,10 +764,14 @@ function LoadedWebhookForm({
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(values: WebhookValues) {
     const body = values
+    // Not run once the form is gone (docs/architecture/frontend.md, "A routed dialog").
     if (record) {
-      await update.mutateAsync({ workspaceId, webhookId: record.id, data: body })
+      await update.mutateAsync(
+        { workspaceId, webhookId: record.id, data: body },
+        { onSuccess: onDone },
+      )
     } else {
-      await mutation.mutateAsync({ workspaceId, data: body })
+      await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: onDone })
     }
   }
 
@@ -778,6 +795,9 @@ function LoadedWebhookForm({
           {record ? t(($) => $.actions.save) : t(($) => $.settings.webhooks.create)}
         </Button>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

@@ -24,7 +24,7 @@ import {
   getSiteWorkspacesGetMockHandler,
   getSiteWorkspacesGetTrackerConsentMockHandler,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
