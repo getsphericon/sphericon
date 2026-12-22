@@ -209,6 +209,7 @@ func (c *ConverterImpl) Submission(source forms.FormSubmitInput) onsiteforms.Sub
 	onsiteformsSubmission.Permission = submittedPermission(source.Permission)
 	onsiteformsSubmission.Device = submittedDevice(c, source.Device)
 	onsiteformsSubmission.Context = c.ResponseContext(source.Context.Value)
+	onsiteformsSubmission.Honeypot = optionalString(source.Honeypot)
 	return onsiteformsSubmission
 }
 func (c *ConverterImpl) formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(source forms.FormEntryCampaign) onsiteformdef.EntryCampaign {

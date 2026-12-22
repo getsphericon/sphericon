@@ -128,6 +128,12 @@ model FormSubmitInput {
 
   /** Page context collected only with Tracker consent. */
   context?: FormResponseContext;
+
+  /**
+   * The value of the form's hidden field, which a person never sees and leaves empty. A submit that
+   * fills it gets the answer of an accepted one and records nothing but the form's spam count.
+   */
+  honeypot?: string;
 }
 
 /** The current Tracker policy and published display rules. */

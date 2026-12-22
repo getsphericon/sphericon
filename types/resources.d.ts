@@ -3125,6 +3125,7 @@ export default interface Resources {
       "saveDraft": "Save draft",
       "saveError": "Failed to save on-site form",
       "saved": "On-site form draft saved",
+      "spam": "onsiteForms.spam",
       "status": "Status",
       "step": "Step",
       "submit": "Sign up",

@@ -2033,9 +2033,15 @@ func (s *FormSubmitInput) encodeFields(e *jx.Encoder) {
 			s.Context.Encode(e)
 		}
 	}
+	{
+		if s.Honeypot.Set {
+			e.FieldStart("honeypot")
+			s.Honeypot.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfFormSubmitInput = [12]string{
+var jsonFieldsNameOfFormSubmitInput = [13]string{
 	0:  "key",
 	1:  "id",
 	2:  "version",
@@ -2048,6 +2054,7 @@ var jsonFieldsNameOfFormSubmitInput = [12]string{
 	9:  "permission",
 	10: "device",
 	11: "context",
+	12: "honeypot",
 }
 
 // Decode decodes FormSubmitInput from json.
@@ -2182,6 +2189,16 @@ func (s *FormSubmitInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"context\"")
+			}
+		case "honeypot":
+			if err := func() error {
+				s.Honeypot.Reset()
+				if err := s.Honeypot.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"honeypot\"")
 			}
 		default:
 			return d.Skip()

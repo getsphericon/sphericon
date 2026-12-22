@@ -44624,6 +44624,9 @@ type OnsiteFormFigures struct {
 	NewContacts int64      `json:"newContacts"`
 	// New double opt-in Confirmations from this form, counted on the day the email was confirmed.
 	EmailConfirmations int64 `json:"emailConfirmations"`
+	// Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are not
+	// submits and take no part in the submit rate.
+	Spam int64 `json:"spam"`
 }
 
 // GetViews returns the value of Views.
@@ -44661,6 +44664,11 @@ func (s *OnsiteFormFigures) GetEmailConfirmations() int64 {
 	return s.EmailConfirmations
 }
 
+// GetSpam returns the value of Spam.
+func (s *OnsiteFormFigures) GetSpam() int64 {
+	return s.Spam
+}
+
 // SetViews sets the value of Views.
 func (s *OnsiteFormFigures) SetViews(val int64) {
 	s.Views = val
@@ -44694,6 +44702,11 @@ func (s *OnsiteFormFigures) SetNewContacts(val int64) {
 // SetEmailConfirmations sets the value of EmailConfirmations.
 func (s *OnsiteFormFigures) SetEmailConfirmations(val int64) {
 	s.EmailConfirmations = val
+}
+
+// SetSpam sets the value of Spam.
+func (s *OnsiteFormFigures) SetSpam(val int64) {
+	s.Spam = val
 }
 
 // Ref: #/components/schemas/OnsiteFormReport
@@ -44735,6 +44748,9 @@ type OnsiteFormReportDay struct {
 	NewContacts int64      `json:"newContacts"`
 	// New double opt-in Confirmations from this form, counted on the day the email was confirmed.
 	EmailConfirmations int64 `json:"emailConfirmations"`
+	// Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are not
+	// submits and take no part in the submit rate.
+	Spam int64 `json:"spam"`
 	// The Report day, YYYY-MM-DD in the Workspace time zone.
 	Day string `json:"day"`
 }
@@ -44772,6 +44788,11 @@ func (s *OnsiteFormReportDay) GetNewContacts() int64 {
 // GetEmailConfirmations returns the value of EmailConfirmations.
 func (s *OnsiteFormReportDay) GetEmailConfirmations() int64 {
 	return s.EmailConfirmations
+}
+
+// GetSpam returns the value of Spam.
+func (s *OnsiteFormReportDay) GetSpam() int64 {
+	return s.Spam
 }
 
 // GetDay returns the value of Day.
@@ -44812,6 +44833,11 @@ func (s *OnsiteFormReportDay) SetNewContacts(val int64) {
 // SetEmailConfirmations sets the value of EmailConfirmations.
 func (s *OnsiteFormReportDay) SetEmailConfirmations(val int64) {
 	s.EmailConfirmations = val
+}
+
+// SetSpam sets the value of Spam.
+func (s *OnsiteFormReportDay) SetSpam(val int64) {
+	s.Spam = val
 }
 
 // SetDay sets the value of Day.

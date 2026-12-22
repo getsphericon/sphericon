@@ -37,6 +37,8 @@ func (OnsiteFormDailyFigures) Fields() []ent.Field {
 		field.Int64("submits").NonNegative(),
 		field.Int64("new_contacts").NonNegative(),
 		field.Int64("email_confirmations").NonNegative().Default(0),
+		// Form submits a bot check caught (ADR 0315); they are no part of submits.
+		field.Int64("spam").NonNegative().Default(0),
 	}
 }
 

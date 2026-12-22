@@ -6456,7 +6456,8 @@ export const OnsiteFormFigures = zod.object({
   "submitRate": zod.union([zod.number(),zod.null()]).describe('Submits divided by recorded views, or null when there are no recorded views.'),
   "submits": zod.int(),
   "newContacts": zod.int(),
-  "emailConfirmations": zod.int().describe('New double opt-in Confirmations from this form, counted on the day the email was confirmed.')
+  "emailConfirmations": zod.int().describe('New double opt-in Confirmations from this form, counted on the day the email was confirmed.'),
+  "spam": zod.int().describe('Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are\nnot submits and take no part in the submit rate.')
 });
 
 export type OnsiteFormFigures = zod.input<typeof OnsiteFormFigures>;
@@ -6470,6 +6471,7 @@ export const OnsiteFormReportDay = zod.object({
   "submits": zod.int(),
   "newContacts": zod.int(),
   "emailConfirmations": zod.int().describe('New double opt-in Confirmations from this form, counted on the day the email was confirmed.'),
+  "spam": zod.int().describe('Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are\nnot submits and take no part in the submit rate.'),
   "day": zod.string().describe('The Report day, YYYY-MM-DD in the Workspace time zone.')
 });
 

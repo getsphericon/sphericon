@@ -346,6 +346,7 @@ type Converter interface {
 	// goverter:map Figures.Submits Submits
 	// goverter:map Figures.NewContacts NewContacts
 	// goverter:map Figures.EmailConfirmations EmailConfirmations
+	// goverter:map Figures.Spam Spam
 	OnsiteFormReportDay(source onsiteforms.ReportDay) siteapi.OnsiteFormReportDay
 
 	PostalCountries(source []postaladdress.Country) []siteapi.PostalAddressCountry

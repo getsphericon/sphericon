@@ -909,6 +909,9 @@ type FormSubmitInput struct {
 	Device        OptSiteOnsiteFormDevice `json:"device"`
 	// Page context collected only with Tracker consent.
 	Context OptFormResponseContext `json:"context"`
+	// The value of the form's hidden field, which a person never sees and leaves empty. A submit that
+	// fills it gets the answer of an accepted one and records nothing but the form's spam count.
+	Honeypot OptString `json:"honeypot"`
 }
 
 // GetKey returns the value of Key.
@@ -971,6 +974,11 @@ func (s *FormSubmitInput) GetContext() OptFormResponseContext {
 	return s.Context
 }
 
+// GetHoneypot returns the value of Honeypot.
+func (s *FormSubmitInput) GetHoneypot() OptString {
+	return s.Honeypot
+}
+
 // SetKey sets the value of Key.
 func (s *FormSubmitInput) SetKey(val string) {
 	s.Key = val
@@ -1029,6 +1037,11 @@ func (s *FormSubmitInput) SetDevice(val OptSiteOnsiteFormDevice) {
 // SetContext sets the value of Context.
 func (s *FormSubmitInput) SetContext(val OptFormResponseContext) {
 	s.Context = val
+}
+
+// SetHoneypot sets the value of Honeypot.
+func (s *FormSubmitInput) SetHoneypot(val OptString) {
+	s.Honeypot = val
 }
 
 // Whether this is the Visitor's first visit to this site and Workspace.

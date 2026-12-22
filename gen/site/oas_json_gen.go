@@ -73596,9 +73596,13 @@ func (s *OnsiteFormFigures) encodeFields(e *jx.Encoder) {
 		e.FieldStart("emailConfirmations")
 		e.Int64(s.EmailConfirmations)
 	}
+	{
+		e.FieldStart("spam")
+		e.Int64(s.Spam)
+	}
 }
 
-var jsonFieldsNameOfOnsiteFormFigures = [7]string{
+var jsonFieldsNameOfOnsiteFormFigures = [8]string{
 	0: "views",
 	1: "closes",
 	2: "clicks",
@@ -73606,6 +73610,7 @@ var jsonFieldsNameOfOnsiteFormFigures = [7]string{
 	4: "submits",
 	5: "newContacts",
 	6: "emailConfirmations",
+	7: "spam",
 }
 
 // Decode decodes OnsiteFormFigures from json.
@@ -73699,6 +73704,18 @@ func (s *OnsiteFormFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"emailConfirmations\"")
 			}
+		case "spam":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Int64()
+				s.Spam = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"spam\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -73709,7 +73726,7 @@ func (s *OnsiteFormFigures) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -73914,12 +73931,16 @@ func (s *OnsiteFormReportDay) encodeFields(e *jx.Encoder) {
 		e.Int64(s.EmailConfirmations)
 	}
 	{
+		e.FieldStart("spam")
+		e.Int64(s.Spam)
+	}
+	{
 		e.FieldStart("day")
 		e.Str(s.Day)
 	}
 }
 
-var jsonFieldsNameOfOnsiteFormReportDay = [8]string{
+var jsonFieldsNameOfOnsiteFormReportDay = [9]string{
 	0: "views",
 	1: "closes",
 	2: "clicks",
@@ -73927,7 +73948,8 @@ var jsonFieldsNameOfOnsiteFormReportDay = [8]string{
 	4: "submits",
 	5: "newContacts",
 	6: "emailConfirmations",
-	7: "day",
+	7: "spam",
+	8: "day",
 }
 
 // Decode decodes OnsiteFormReportDay from json.
@@ -73935,7 +73957,7 @@ func (s *OnsiteFormReportDay) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode OnsiteFormReportDay to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -74021,8 +74043,20 @@ func (s *OnsiteFormReportDay) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"emailConfirmations\"")
 			}
-		case "day":
+		case "spam":
 			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				v, err := d.Int64()
+				s.Spam = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"spam\"")
+			}
+		case "day":
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
 				s.Day = string(v)
@@ -74042,8 +74076,9 @@ func (s *OnsiteFormReportDay) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

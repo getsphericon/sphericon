@@ -152,6 +152,20 @@ func (_c *OnsiteFormDailyFiguresCreate) SetNillableEmailConfirmations(v *int64) 
 	return _c
 }
 
+// SetSpam sets the "spam" field.
+func (_c *OnsiteFormDailyFiguresCreate) SetSpam(v int64) *OnsiteFormDailyFiguresCreate {
+	_c.mutation.SetSpam(v)
+	return _c
+}
+
+// SetNillableSpam sets the "spam" field if the given value is not nil.
+func (_c *OnsiteFormDailyFiguresCreate) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresCreate {
+	if v != nil {
+		_c.SetSpam(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *OnsiteFormDailyFiguresCreate) SetID(v int64) *OnsiteFormDailyFiguresCreate {
 	_c.mutation.SetID(v)
@@ -231,6 +245,10 @@ func (_c *OnsiteFormDailyFiguresCreate) defaults() {
 	if _, ok := _c.mutation.EmailConfirmations(); !ok {
 		v := onsiteformdailyfigures.DefaultEmailConfirmations
 		_c.mutation.SetEmailConfirmations(v)
+	}
+	if _, ok := _c.mutation.Spam(); !ok {
+		v := onsiteformdailyfigures.DefaultSpam
+		_c.mutation.SetSpam(v)
 	}
 }
 
@@ -315,6 +333,14 @@ func (_c *OnsiteFormDailyFiguresCreate) check() error {
 			return &ValidationError{Name: "email_confirmations", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormDailyFigures.email_confirmations": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.Spam(); !ok {
+		return &ValidationError{Name: "spam", err: errors.New(`ent: missing required field "OnsiteFormDailyFigures.spam"`)}
+	}
+	if v, ok := _c.mutation.Spam(); ok {
+		if err := onsiteformdailyfigures.SpamValidator(v); err != nil {
+			return &ValidationError{Name: "spam", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormDailyFigures.spam": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "OnsiteFormDailyFigures.workspace"`)}
 	}
@@ -396,6 +422,10 @@ func (_c *OnsiteFormDailyFiguresCreate) createSpec() (*OnsiteFormDailyFigures, *
 	if value, ok := _c.mutation.EmailConfirmations(); ok {
 		_spec.SetField(onsiteformdailyfigures.FieldEmailConfirmations, field.TypeInt64, value)
 		_node.EmailConfirmations = value
+	}
+	if value, ok := _c.mutation.Spam(); ok {
+		_spec.SetField(onsiteformdailyfigures.FieldSpam, field.TypeInt64, value)
+		_node.Spam = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -620,6 +650,24 @@ func (u *OnsiteFormDailyFiguresUpsert) AddEmailConfirmations(v int64) *OnsiteFor
 	return u
 }
 
+// SetSpam sets the "spam" field.
+func (u *OnsiteFormDailyFiguresUpsert) SetSpam(v int64) *OnsiteFormDailyFiguresUpsert {
+	u.Set(onsiteformdailyfigures.FieldSpam, v)
+	return u
+}
+
+// UpdateSpam sets the "spam" field to the value that was provided on create.
+func (u *OnsiteFormDailyFiguresUpsert) UpdateSpam() *OnsiteFormDailyFiguresUpsert {
+	u.SetExcluded(onsiteformdailyfigures.FieldSpam)
+	return u
+}
+
+// AddSpam adds v to the "spam" field.
+func (u *OnsiteFormDailyFiguresUpsert) AddSpam(v int64) *OnsiteFormDailyFiguresUpsert {
+	u.Add(onsiteformdailyfigures.FieldSpam, v)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -823,6 +871,27 @@ func (u *OnsiteFormDailyFiguresUpsertOne) AddEmailConfirmations(v int64) *Onsite
 func (u *OnsiteFormDailyFiguresUpsertOne) UpdateEmailConfirmations() *OnsiteFormDailyFiguresUpsertOne {
 	return u.Update(func(s *OnsiteFormDailyFiguresUpsert) {
 		s.UpdateEmailConfirmations()
+	})
+}
+
+// SetSpam sets the "spam" field.
+func (u *OnsiteFormDailyFiguresUpsertOne) SetSpam(v int64) *OnsiteFormDailyFiguresUpsertOne {
+	return u.Update(func(s *OnsiteFormDailyFiguresUpsert) {
+		s.SetSpam(v)
+	})
+}
+
+// AddSpam adds v to the "spam" field.
+func (u *OnsiteFormDailyFiguresUpsertOne) AddSpam(v int64) *OnsiteFormDailyFiguresUpsertOne {
+	return u.Update(func(s *OnsiteFormDailyFiguresUpsert) {
+		s.AddSpam(v)
+	})
+}
+
+// UpdateSpam sets the "spam" field to the value that was provided on create.
+func (u *OnsiteFormDailyFiguresUpsertOne) UpdateSpam() *OnsiteFormDailyFiguresUpsertOne {
+	return u.Update(func(s *OnsiteFormDailyFiguresUpsert) {
+		s.UpdateSpam()
 	})
 }
 
@@ -1195,6 +1264,27 @@ func (u *OnsiteFormDailyFiguresUpsertBulk) AddEmailConfirmations(v int64) *Onsit
 func (u *OnsiteFormDailyFiguresUpsertBulk) UpdateEmailConfirmations() *OnsiteFormDailyFiguresUpsertBulk {
 	return u.Update(func(s *OnsiteFormDailyFiguresUpsert) {
 		s.UpdateEmailConfirmations()
+	})
+}
+
+// SetSpam sets the "spam" field.
+func (u *OnsiteFormDailyFiguresUpsertBulk) SetSpam(v int64) *OnsiteFormDailyFiguresUpsertBulk {
+	return u.Update(func(s *OnsiteFormDailyFiguresUpsert) {
+		s.SetSpam(v)
+	})
+}
+
+// AddSpam adds v to the "spam" field.
+func (u *OnsiteFormDailyFiguresUpsertBulk) AddSpam(v int64) *OnsiteFormDailyFiguresUpsertBulk {
+	return u.Update(func(s *OnsiteFormDailyFiguresUpsert) {
+		s.AddSpam(v)
+	})
+}
+
+// UpdateSpam sets the "spam" field to the value that was provided on create.
+func (u *OnsiteFormDailyFiguresUpsertBulk) UpdateSpam() *OnsiteFormDailyFiguresUpsertBulk {
+	return u.Update(func(s *OnsiteFormDailyFiguresUpsert) {
+		s.UpdateSpam()
 	})
 }
 

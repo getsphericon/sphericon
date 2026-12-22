@@ -70846,6 +70846,24 @@ func (x *OnsiteFormDailyFiguresScopedCreate) SetNillableEmailConfirmations(v *in
 
 const RoleOf_OnsiteFormDailyFiguresScopedCreate_SetNillableEmailConfirmations = RoleStep
 
+// SetSpam sets the "spam" field.
+func (x *OnsiteFormDailyFiguresScopedCreate) SetSpam(v int64) *OnsiteFormDailyFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyFiguresCreate) { b.SetSpam(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedCreate_SetSpam = RoleStep
+
+// SetNillableSpam sets the "spam" field if the given value is not nil.
+func (x *OnsiteFormDailyFiguresScopedCreate) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresScopedCreate {
+	if v != nil {
+		x.SetSpam(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedCreate_SetNillableSpam = RoleStep
+
 // SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
 func (x *OnsiteFormDailyFiguresScopedCreate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormDailyFiguresScopedCreate {
 	x.set = append(x.set, func(b *OnsiteFormDailyFiguresCreate) { b.SetOnsiteForm(v) })
@@ -71126,6 +71144,30 @@ func (u *OnsiteFormDailyFiguresScopedUpsert) UpdateEmailConfirmations() *OnsiteF
 }
 
 const RoleOf_OnsiteFormDailyFiguresScopedUpsert_UpdateEmailConfirmations = RoleStep
+
+// SetSpam sets the "spam" field.
+func (u *OnsiteFormDailyFiguresScopedUpsert) SetSpam(v int64) *OnsiteFormDailyFiguresScopedUpsert {
+	u.u.Set(onsiteformdailyfigures.FieldSpam, v)
+	return u
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpsert_SetSpam = RoleStep
+
+// AddSpam adds v to the "spam" field.
+func (u *OnsiteFormDailyFiguresScopedUpsert) AddSpam(v int64) *OnsiteFormDailyFiguresScopedUpsert {
+	u.u.Add(onsiteformdailyfigures.FieldSpam, v)
+	return u
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpsert_AddSpam = RoleStep
+
+// UpdateSpam sets the "spam" field to the value that was provided on create.
+func (u *OnsiteFormDailyFiguresScopedUpsert) UpdateSpam() *OnsiteFormDailyFiguresScopedUpsert {
+	u.u.SetExcluded(onsiteformdailyfigures.FieldSpam)
+	return u
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpsert_UpdateSpam = RoleStep
 
 // OnsiteFormDailyFiguresScopedUpsertOne is the "upsert" of one OnsiteFormDailyFigures: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -71466,6 +71508,32 @@ func (x *OnsiteFormDailyFiguresScopedUpdateOne) AddEmailConfirmations(v int64) *
 
 const RoleOf_OnsiteFormDailyFiguresScopedUpdateOne_AddEmailConfirmations = RoleStep
 
+// SetSpam sets the "spam" field.
+func (x *OnsiteFormDailyFiguresScopedUpdateOne) SetSpam(v int64) *OnsiteFormDailyFiguresScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormDailyFiguresUpdateOne) { b.SetSpam(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpdateOne_SetSpam = RoleStep
+
+// SetNillableSpam sets the "spam" field if the given value is not nil.
+func (x *OnsiteFormDailyFiguresScopedUpdateOne) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresScopedUpdateOne {
+	if v != nil {
+		x.SetSpam(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpdateOne_SetNillableSpam = RoleStep
+
+// AddSpam adds value to the "spam" field.
+func (x *OnsiteFormDailyFiguresScopedUpdateOne) AddSpam(v int64) *OnsiteFormDailyFiguresScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormDailyFiguresUpdateOne) { b.AddSpam(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpdateOne_AddSpam = RoleStep
+
 // Save updates the OnsiteFormDailyFigures.
 func (x *OnsiteFormDailyFiguresScopedUpdateOne) Save(ctx context.Context) (*OnsiteFormDailyFigures, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -71711,6 +71779,32 @@ func (x *OnsiteFormDailyFiguresScopedUpdate) AddEmailConfirmations(v int64) *Ons
 }
 
 const RoleOf_OnsiteFormDailyFiguresScopedUpdate_AddEmailConfirmations = RoleStep
+
+// SetSpam sets the "spam" field.
+func (x *OnsiteFormDailyFiguresScopedUpdate) SetSpam(v int64) *OnsiteFormDailyFiguresScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormDailyFiguresUpdate) { b.SetSpam(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpdate_SetSpam = RoleStep
+
+// SetNillableSpam sets the "spam" field if the given value is not nil.
+func (x *OnsiteFormDailyFiguresScopedUpdate) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresScopedUpdate {
+	if v != nil {
+		x.SetSpam(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpdate_SetNillableSpam = RoleStep
+
+// AddSpam adds value to the "spam" field.
+func (x *OnsiteFormDailyFiguresScopedUpdate) AddSpam(v int64) *OnsiteFormDailyFiguresScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormDailyFiguresUpdate) { b.AddSpam(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyFiguresScopedUpdate_AddSpam = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *OnsiteFormDailyFiguresScopedUpdate) build(s *Scoped) *OnsiteFormDailyFiguresUpdate {

@@ -138,6 +138,16 @@ export function FormView({
           ))}
           {status === 'closed' && <p role="alert">This form is no longer accepting submissions.</p>}
           {status === 'failed' && <p role="alert">The form could not be submitted. Try again.</p>}
+          {/* The honeypot (ADR 0315): a person never meets it, so a filled one marks a bot. It stays
+              last, so the dialog never gives it the focus. */}
+          <input
+            class="form-honeypot"
+            name="honeypot"
+            type="text"
+            aria-hidden="true"
+            tabIndex={-1}
+            autocomplete="off"
+          />
         </form>
       )}
       <button type="button" onClick={close}>

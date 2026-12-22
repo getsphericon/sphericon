@@ -3836,6 +3836,7 @@ var (
 		{Name: "submits", Type: field.TypeInt64},
 		{Name: "new_contacts", Type: field.TypeInt64},
 		{Name: "email_confirmations", Type: field.TypeInt64, Default: 0},
+		{Name: "spam", Type: field.TypeInt64, Default: 0},
 		{Name: "onsite_form_id", Type: field.TypeInt64},
 		{Name: "version_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -3848,19 +3849,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "onsite_form_daily_figures_onsite_forms_onsite_form",
-				Columns:    []*schema.Column{OnsiteFormDailyFiguresColumns[11]},
+				Columns:    []*schema.Column{OnsiteFormDailyFiguresColumns[12]},
 				RefColumns: []*schema.Column{OnsiteFormsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "onsite_form_daily_figures_onsite_form_versions_version",
-				Columns:    []*schema.Column{OnsiteFormDailyFiguresColumns[12]},
+				Columns:    []*schema.Column{OnsiteFormDailyFiguresColumns[13]},
 				RefColumns: []*schema.Column{OnsiteFormVersionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "onsite_form_daily_figures_workspaces_onsite_form_daily_figures",
-				Columns:    []*schema.Column{OnsiteFormDailyFiguresColumns[13]},
+				Columns:    []*schema.Column{OnsiteFormDailyFiguresColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3869,17 +3870,17 @@ var (
 			{
 				Name:    "onsite_form_daily_figures_bucket",
 				Unique:  true,
-				Columns: []*schema.Column{OnsiteFormDailyFiguresColumns[13], OnsiteFormDailyFiguresColumns[11], OnsiteFormDailyFiguresColumns[3], OnsiteFormDailyFiguresColumns[12], OnsiteFormDailyFiguresColumns[4]},
+				Columns: []*schema.Column{OnsiteFormDailyFiguresColumns[14], OnsiteFormDailyFiguresColumns[12], OnsiteFormDailyFiguresColumns[3], OnsiteFormDailyFiguresColumns[13], OnsiteFormDailyFiguresColumns[4]},
 			},
 			{
 				Name:    "onsiteformdailyfigures_workspace_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{OnsiteFormDailyFiguresColumns[13], OnsiteFormDailyFiguresColumns[12]},
+				Columns: []*schema.Column{OnsiteFormDailyFiguresColumns[14], OnsiteFormDailyFiguresColumns[13]},
 			},
 			{
 				Name:    "onsiteformdailyfigures_workspace_id_onsite_form_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{OnsiteFormDailyFiguresColumns[13], OnsiteFormDailyFiguresColumns[11], OnsiteFormDailyFiguresColumns[12]},
+				Columns: []*schema.Column{OnsiteFormDailyFiguresColumns[14], OnsiteFormDailyFiguresColumns[12], OnsiteFormDailyFiguresColumns[13]},
 			},
 		},
 	}

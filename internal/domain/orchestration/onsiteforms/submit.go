@@ -59,6 +59,8 @@ type Submission struct {
 	Permission    *bool
 	Device        onsiteformdef.FigureDevice
 	Context       ResponseContext
+	// Honeypot is the value of the hidden field a person never sees.
+	Honeypot string
 }
 
 type Submissions struct {
@@ -81,6 +83,10 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	}
 	if !m.verifyProof(s, in.Filling, in.Proof) {
 		return ErrProof
+	}
+	// The proof comes first: it is refused, while a caught submit is answered as accepted (ADR 0315).
+	if caughtAsBot(in) {
+		return m.recordSpam(ctx, s, in)
 	}
 	filling := submittedFilling{module: m, input: in, admission: m.contacts.EmailAdmission(ctx, in.Email)}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
@@ -116,6 +122,29 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 			err := (figureBucket{form: form.ID, version: version.ID, device: in.Device}).recordIn(ctx, l.Scope(), now, figures)
 			return err == nil, err
 		})
+	})
+}
+
+// caughtAsBot is the bot checks of a Form submit whose proof holds.
+func caughtAsBot(in Submission) bool {
+	return in.Honeypot != ""
+}
+
+// recordSpam counts a caught filling once in the daily figures and writes nothing else. A closed
+// version is refused as to anyone, so the answer tells a bot nothing.
+func (m *Submissions) recordSpam(ctx context.Context, s *ent.Scoped, in Submission) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		now := m.now()
+		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
+		if err != nil {
+			return err
+		}
+		// The solved proof of one filling can be sent again at no cost, so the filling counts once.
+		first, err := m.bus.ClaimReceiptIn(ctx, l.Scope(), "onsite_form.spam", in.FillingID)
+		if err != nil || !first {
+			return err
+		}
+		return (figureBucket{form: form.ID, version: version.ID, device: in.Device}).recordIn(ctx, l.Scope(), now, Figures{Spam: 1})
 	})
 }
 

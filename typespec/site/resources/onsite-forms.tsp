@@ -165,6 +165,12 @@ model OnsiteFormFigures {
 
   /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
   emailConfirmations: int64;
+
+  /**
+   * Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are
+   * not submits and take no part in the submit rate.
+   */
+  spam: int64;
 }
 
 model OnsiteFormReportDay {

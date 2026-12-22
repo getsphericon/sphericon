@@ -116,6 +116,11 @@ func EmailConfirmations(v int64) predicate.OnsiteFormDailyFigures {
 	return predicate.OnsiteFormDailyFigures(sql.FieldEQ(FieldEmailConfirmations, v))
 }
 
+// Spam applies equality check predicate on the "spam" field. It's identical to SpamEQ.
+func Spam(v int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldEQ(FieldSpam, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.OnsiteFormDailyFigures {
 	return predicate.OnsiteFormDailyFigures(sql.FieldEQ(FieldCreatedAt, v))
@@ -589,6 +594,46 @@ func EmailConfirmationsLT(v int64) predicate.OnsiteFormDailyFigures {
 // EmailConfirmationsLTE applies the LTE predicate on the "email_confirmations" field.
 func EmailConfirmationsLTE(v int64) predicate.OnsiteFormDailyFigures {
 	return predicate.OnsiteFormDailyFigures(sql.FieldLTE(FieldEmailConfirmations, v))
+}
+
+// SpamEQ applies the EQ predicate on the "spam" field.
+func SpamEQ(v int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldEQ(FieldSpam, v))
+}
+
+// SpamNEQ applies the NEQ predicate on the "spam" field.
+func SpamNEQ(v int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldNEQ(FieldSpam, v))
+}
+
+// SpamIn applies the In predicate on the "spam" field.
+func SpamIn(vs ...int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldIn(FieldSpam, vs...))
+}
+
+// SpamNotIn applies the NotIn predicate on the "spam" field.
+func SpamNotIn(vs ...int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldNotIn(FieldSpam, vs...))
+}
+
+// SpamGT applies the GT predicate on the "spam" field.
+func SpamGT(v int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldGT(FieldSpam, v))
+}
+
+// SpamGTE applies the GTE predicate on the "spam" field.
+func SpamGTE(v int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldGTE(FieldSpam, v))
+}
+
+// SpamLT applies the LT predicate on the "spam" field.
+func SpamLT(v int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldLT(FieldSpam, v))
+}
+
+// SpamLTE applies the LTE predicate on the "spam" field.
+func SpamLTE(v int64) predicate.OnsiteFormDailyFigures {
+	return predicate.OnsiteFormDailyFigures(sql.FieldLTE(FieldSpam, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

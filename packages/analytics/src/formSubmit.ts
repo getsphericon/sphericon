@@ -26,6 +26,20 @@ export class FormClosedError extends Error {}
 // The server refused the email as typed; the message says why, for the visitor to fix it.
 export class FormEmailRefusedError extends Error {}
 
+// What the form's fields hold, as the submit carries them; an empty honeypot is left out.
+function answerFields(answers: FormData, reviewedEmail: string | undefined) {
+  const email = answers.get('email')
+  const firstName = answers.get('firstName')
+  const honeypot = answers.get('honeypot')
+  return {
+    ...(answers.has('permission') && { permission: true }),
+    ...(typeof email === 'string' && { email }),
+    ...(reviewedEmail === email && { reviewedEmail }),
+    ...(typeof firstName === 'string' && { firstName }),
+    ...(typeof honeypot === 'string' && honeypot && { honeypot }),
+  }
+}
+
 export async function submitForm(
   { origin, key, id, version, device, getVisitorId, getResponseContext }: LiveFormSubmission,
   submissionId: string,
@@ -45,21 +59,16 @@ export async function submitForm(
   const proof = { algorithm, salt, challenge: hash, signature, number: solution.number }
   const visitorId = getVisitorId?.()
   const context = visitorId ? getResponseContext?.() : undefined
-  const email = answers.get('email')
-  const firstName = answers.get('firstName')
   const body: FormSubmitInput = {
     key,
     id,
     version,
     submissionId,
     proof,
-    ...(answers.has('permission') && { permission: true }),
     ...(visitorId && { visitorId }),
     ...(device && { device }),
     ...(context && { context }),
-    ...(typeof email === 'string' && { email }),
-    ...(reviewedEmail === email && { reviewedEmail }),
-    ...(typeof firstName === 'string' && { firstName }),
+    ...answerFields(answers, reviewedEmail),
   }
   const response = await client.formSubmissionCreate(body)
   if (response.status === 410) {

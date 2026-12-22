@@ -54,6 +54,7 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
   const submits = t(($) => $.onsiteForms.submits)
   const newContacts = t(($) => $.onsiteForms.newContacts)
   const emailConfirmations = t(($) => $.onsiteForms.emailConfirmations)
+  const spam = t(($) => $.onsiteForms.spam)
 
   return (
     <Stack>
@@ -63,6 +64,7 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
       <SimpleGrid cols={{ base: 2, sm: 3 }}>
         <StatCard label={views} value={data.totals.views} />
         <StatCard label={submits} value={data.totals.submits} />
+        <StatCard label={spam} value={data.totals.spam} />
         <StatCard label={submitRate} value={data.totals.submitRate ?? unavailable} percent />
         <StatCard label={closes} value={data.totals.closes} />
         <StatCard label={clicks} value={data.totals.clicks} />
@@ -87,6 +89,7 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
           { name: 'submits', label: submits, color: 'blue.6' },
           { name: 'newContacts', label: newContacts, color: 'teal.6' },
           { name: 'emailConfirmations', label: emailConfirmations, color: 'green.8' },
+          { name: 'spam', label: spam, color: 'red.6' },
         ]}
       />
       <Stack component="figure" aria-label={submitRate} m={0}>
@@ -104,7 +107,7 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
       </Stack>
       <details>
         <summary>{t(($) => $.onsiteForms.dailyCounts)}</summary>
-        <Table.ScrollContainer minWidth={610}>
+        <Table.ScrollContainer minWidth={680}>
           <Table>
             <Table.Thead>
               <Table.Tr>
@@ -114,6 +117,7 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
                 <Table.Th scope="col">{clicks}</Table.Th>
                 <Table.Th>{submitRate}</Table.Th>
                 <Table.Th>{submits}</Table.Th>
+                <Table.Th scope="col">{spam}</Table.Th>
                 <Table.Th>{newContacts}</Table.Th>
                 <Table.Th scope="col">{emailConfirmations}</Table.Th>
               </Table.Tr>
@@ -129,6 +133,7 @@ function Report({ workspaceId, id }: { workspaceId: string; id: string }) {
                     {day.submitRate === null ? unavailable : formatPercent(day.submitRate)}
                   </Table.Td>
                   <Table.Td>{formatNumber(day.submits)}</Table.Td>
+                  <Table.Td>{formatNumber(day.spam)}</Table.Td>
                   <Table.Td>{formatNumber(day.newContacts)}</Table.Td>
                   <Table.Td>{formatNumber(day.emailConfirmations)}</Table.Td>
                 </Table.Tr>

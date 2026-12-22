@@ -42,6 +42,8 @@ const (
 	FieldNewContacts = "new_contacts"
 	// FieldEmailConfirmations holds the string denoting the email_confirmations field in the database.
 	FieldEmailConfirmations = "email_confirmations"
+	// FieldSpam holds the string denoting the spam field in the database.
+	FieldSpam = "spam"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeOnsiteForm holds the string denoting the onsite_form edge name in mutations.
@@ -89,6 +91,7 @@ var Columns = []string{
 	FieldSubmits,
 	FieldNewContacts,
 	FieldEmailConfirmations,
+	FieldSpam,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -130,6 +133,10 @@ var (
 	DefaultEmailConfirmations int64
 	// EmailConfirmationsValidator is a validator for the "email_confirmations" field. It is called by the builders before save.
 	EmailConfirmationsValidator func(int64) error
+	// DefaultSpam holds the default value on creation for the "spam" field.
+	DefaultSpam int64
+	// SpamValidator is a validator for the "spam" field. It is called by the builders before save.
+	SpamValidator func(int64) error
 )
 
 // DeviceValidator is a validator for the "device" field enum values. It is called by the builders before save.
@@ -213,6 +220,11 @@ func ByNewContacts(opts ...sql.OrderTermOption) OrderOption {
 // ByEmailConfirmations orders the results by the email_confirmations field.
 func ByEmailConfirmations(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmailConfirmations, opts...).ToFunc()
+}
+
+// BySpam orders the results by the spam field.
+func BySpam(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSpam, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

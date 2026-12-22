@@ -19,6 +19,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/contact"
+	entvisitor "github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -77,6 +79,56 @@ func TestAFormSubmissionStartsItsPublishedAutomationOnce(t *testing.T) {
 		lo.Map(enrollments.Items, func(enrollment siteapi.EnrollmentResource, _ int) siteapi.EntityID {
 			return enrollment.ContactID
 		}))
+}
+
+func TestFormHostAnswersASubmitWithTheHoneypotFilledAsAcceptedAndCountsItAsSpam(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
+	key := fixtures.SqConfirmerCollectKey
+	version := displayedFormVersion(t, env, key, id)
+	require.NotEmpty(t, version)
+	const email, visitor = "bot-typed@example.com", "honeypot-bot-device"
+	answers := func() map[string]any {
+		return map[string]any{"email": email, "visitorId": visitor, "permission": true, "honeypot": "https://example.com"}
+	}
+	totals := func() siteapi.OnsiteFormFigures {
+		t.Helper()
+		report, err := owner.SiteOnsiteFormReportsGet(ctx, siteapi.SiteOnsiteFormReportsGetParams{WorkspaceID: workspace, OnsiteFormID: id})
+		require.NoError(t, err)
+		return report.Totals
+	}
+
+	caught := submitFormAnswers(t, env, id, version, key, "honeypot-filling-first", answers(), false)
+	require.Equal(t, http.StatusOK, caught.Code, caught.Body.String())
+	assert.JSONEq(t, `{"outcome":"accepted"}`, caught.Body.String())
+
+	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	created, err := s.Contact().Query().Where(contact.Email(email)).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, created)
+	seen, err := s.Visitor().Query().Where(entvisitor.VisitorID(visitor)).Exist(ctx)
+	require.NoError(t, err)
+	assert.False(t, seen)
+	submitted := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
+	assert.Empty(t, submitted)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+	assert.Empty(t, env.CustomerMail.Messages())
+	assert.Equal(t, siteapi.OnsiteFormFigures{Spam: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(nil)}, totals())
+
+	// A filling counts once however often its proof is sent again, and each new filling adds one.
+	replayed := submitFormAnswers(t, env, id, version, key, "honeypot-filling-first", answers(), false)
+	require.Equal(t, http.StatusOK, replayed.Code, replayed.Body.String())
+	second := submitFormAnswers(t, env, id, version, key, "honeypot-filling-second", answers(), false)
+	require.Equal(t, http.StatusOK, second.Code, second.Body.String())
+	assert.EqualValues(t, 2, totals().Spam)
+
+	// The proof comes first: a submit without one stays refused and counts nothing.
+	refused := submitFormAnswers(t, env, id, version, key, "honeypot-filling-no-proof", answers(), true)
+	require.Equal(t, http.StatusBadRequest, refused.Code, refused.Body.String())
+	assert.EqualValues(t, 2, totals().Spam)
 }
 
 func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
