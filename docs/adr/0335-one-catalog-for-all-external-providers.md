@@ -5,6 +5,9 @@ build: [3430, 3431, 3432, 3433, 3434, 3435, 3436, 3437, 3438, 3439, 3440, 3441, 
 
 # One catalog for all external Providers
 
+> **Amended by [[0349-an-adapter-reads-older-settings-and-a-fault-stops-one-connection]]:** from 1.0 the
+> app speaks the current and the previous protocol version, so executors are upgraded after it.
+
 Amends [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] and
 [[0319-the-app-has-no-code-for-a-particular-provider]].
 

@@ -1,27 +1,25 @@
-# One finished rotation of an Integration's hook key (ADR 0344) for the entity checks that need a row
-# of every Workspace-owned entity: Acme and Globex, and InRazedAll (erase). previous_ingest_key is
-# unique over the table, like an ingest_key.
-- id: 1
-  integration_id: 1
-  previous_ingest_key: omik_test_rotatedacmedefault
-  started_at: '{{daysAgo 30}}'
-  previous_key_expires_at: '{{daysAgo 29}}'
+# Each row's overlap is over, so the previous key is refused and the Integration can rotate again.
+- id: 1 # fixture: IntegrationKeyRotationAcmeGenericB
+  integration_id: 4
   workspace_id: 1
-  created_at: '{{daysAgo 30}}'
-  updated_at: '{{daysAgo 30}}'
-- id: 2
+  previous_ingest_key: omik_test_rotated_integrationacmegenericb
+  started_at: '{{daysAgo 3}}'
+  previous_key_expires_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 2 # fixture: IntegrationKeyRotationGlobex
   integration_id: 900
-  previous_ingest_key: omik_test_rotatedglobex
-  started_at: '{{daysAgo 30}}'
-  previous_key_expires_at: '{{daysAgo 29}}'
   workspace_id: 2
-  created_at: '{{daysAgo 30}}'
-  updated_at: '{{daysAgo 30}}'
-- id: 3
-  integration_id: 985000
-  previous_ingest_key: omik_test_rotatedrazedall
-  started_at: '{{daysAgo 60}}'
-  previous_key_expires_at: '{{daysAgo 59}}'
+  previous_ingest_key: omik_test_rotated_integrationglobex
+  started_at: '{{daysAgo 3}}'
+  previous_key_expires_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985000
+  integration_id: 985003
   workspace_id: 985000
-  created_at: '{{daysAgo 60}}'
-  updated_at: '{{daysAgo 60}}'
+  previous_ingest_key: omik_test_rotated_inrazedall
+  started_at: '{{daysAgo 3}}'
+  previous_key_expires_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

@@ -65,6 +65,9 @@ class AuditAction extends Enum {
     public const EVENT_SOURCE_KEY_CREATE = "event_source_key.create";
     public const EVENT_SOURCE_KEY_UPDATE = "event_source_key.update";
     public const EVENT_SOURCE_KEY_DELETE = "event_source_key.delete";
+    public const INTEGRATION_KEY_ROTATION_CREATE = "integration_key_rotation.create";
+    public const INTEGRATION_KEY_ROTATION_UPDATE = "integration_key_rotation.update";
+    public const INTEGRATION_KEY_ROTATION_DELETE = "integration_key_rotation.delete";
     public const AUTOMATION_CREATE = "automation.create";
     public const AUTOMATION_UPDATE = "automation.update";
     public const AUTOMATION_DELETE = "automation.delete";
@@ -100,9 +103,6 @@ class AuditAction extends Enum {
     public const INTEGRATION_UPDATE = "integration.update";
     public const INTEGRATION_DELETE = "integration.delete";
     public const INTEGRATION_DISCARD = "integration.discard";
-    public const INTEGRATION_KEY_ROTATION_CREATE = "integration_key_rotation.create";
-    public const INTEGRATION_KEY_ROTATION_UPDATE = "integration_key_rotation.update";
-    public const INTEGRATION_KEY_ROTATION_DELETE = "integration_key_rotation.delete";
     public const JOIN_DOMAIN_CREATE = "join_domain.create";
     public const JOIN_DOMAIN_UPDATE = "join_domain.update";
     public const JOIN_DOMAIN_DELETE = "join_domain.delete";

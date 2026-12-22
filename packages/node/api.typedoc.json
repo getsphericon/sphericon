@@ -192168,7 +192168,7 @@
 							"defaultValue": "'audit_log.export'"
 						},
 						{
-							"id": 6069,
+							"id": 6072,
 							"name": "automationarchive",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192182,7 +192182,7 @@
 							"defaultValue": "'automation.archive'"
 						},
 						{
-							"id": 6066,
+							"id": 6069,
 							"name": "automationcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192196,7 +192196,7 @@
 							"defaultValue": "'automation.create'"
 						},
 						{
-							"id": 6073,
+							"id": 6076,
 							"name": "automationdeactivate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192210,7 +192210,7 @@
 							"defaultValue": "'automation.deactivate'"
 						},
 						{
-							"id": 6068,
+							"id": 6071,
 							"name": "automationdelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192224,7 +192224,7 @@
 							"defaultValue": "'automation.delete'"
 						},
 						{
-							"id": 6071,
+							"id": 6074,
 							"name": "automationpublish",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192238,7 +192238,7 @@
 							"defaultValue": "'automation.publish'"
 						},
 						{
-							"id": 6072,
+							"id": 6075,
 							"name": "automationrevert",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192252,7 +192252,7 @@
 							"defaultValue": "'automation.revert'"
 						},
 						{
-							"id": 6070,
+							"id": 6073,
 							"name": "automationunarchive",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192266,7 +192266,7 @@
 							"defaultValue": "'automation.unarchive'"
 						},
 						{
-							"id": 6067,
+							"id": 6070,
 							"name": "automationupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192280,7 +192280,7 @@
 							"defaultValue": "'automation.update'"
 						},
 						{
-							"id": 6074,
+							"id": 6077,
 							"name": "brand_kitcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192294,7 +192294,7 @@
 							"defaultValue": "'brand_kit.create'"
 						},
 						{
-							"id": 6076,
+							"id": 6079,
 							"name": "brand_kitdelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192308,7 +192308,7 @@
 							"defaultValue": "'brand_kit.delete'"
 						},
 						{
-							"id": 6075,
+							"id": 6078,
 							"name": "brand_kitupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192322,7 +192322,7 @@
 							"defaultValue": "'brand_kit.update'"
 						},
 						{
-							"id": 6080,
+							"id": 6083,
 							"name": "broadcastarchive",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192336,7 +192336,7 @@
 							"defaultValue": "'broadcast.archive'"
 						},
 						{
-							"id": 6077,
+							"id": 6080,
 							"name": "broadcastcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192350,7 +192350,7 @@
 							"defaultValue": "'broadcast.create'"
 						},
 						{
-							"id": 6079,
+							"id": 6082,
 							"name": "broadcastdelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192364,7 +192364,7 @@
 							"defaultValue": "'broadcast.delete'"
 						},
 						{
-							"id": 6081,
+							"id": 6084,
 							"name": "broadcastunarchive",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192378,7 +192378,7 @@
 							"defaultValue": "'broadcast.unarchive'"
 						},
 						{
-							"id": 6078,
+							"id": 6081,
 							"name": "broadcastupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192476,7 +192476,7 @@
 							"defaultValue": "'connection.setup_failed'"
 						},
 						{
-							"id": 6082,
+							"id": 6085,
 							"name": "contactcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192490,7 +192490,7 @@
 							"defaultValue": "'contact.create'"
 						},
 						{
-							"id": 6084,
+							"id": 6087,
 							"name": "contactdelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192532,7 +192532,7 @@
 							"defaultValue": "'contact.import'"
 						},
 						{
-							"id": 6083,
+							"id": 6086,
 							"name": "contactupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192546,7 +192546,7 @@
 							"defaultValue": "'contact.update'"
 						},
 						{
-							"id": 6085,
+							"id": 6088,
 							"name": "custom_fieldcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192560,7 +192560,7 @@
 							"defaultValue": "'custom_field.create'"
 						},
 						{
-							"id": 6087,
+							"id": 6090,
 							"name": "custom_fielddelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192574,7 +192574,7 @@
 							"defaultValue": "'custom_field.delete'"
 						},
 						{
-							"id": 6086,
+							"id": 6089,
 							"name": "custom_fieldupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192742,7 +192742,7 @@
 							"defaultValue": "'event_source.update'"
 						},
 						{
-							"id": 6091,
+							"id": 6094,
 							"name": "holdcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192756,7 +192756,7 @@
 							"defaultValue": "'hold.create'"
 						},
 						{
-							"id": 6093,
+							"id": 6096,
 							"name": "holddelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192770,7 +192770,7 @@
 							"defaultValue": "'hold.delete'"
 						},
 						{
-							"id": 6092,
+							"id": 6095,
 							"name": "holdupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192784,7 +192784,7 @@
 							"defaultValue": "'hold.update'"
 						},
 						{
-							"id": 6094,
+							"id": 6097,
 							"name": "identity_secretcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192798,7 +192798,7 @@
 							"defaultValue": "'identity_secret.create'"
 						},
 						{
-							"id": 6096,
+							"id": 6099,
 							"name": "identity_secretdelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192812,7 +192812,7 @@
 							"defaultValue": "'identity_secret.delete'"
 						},
 						{
-							"id": 6095,
+							"id": 6098,
 							"name": "identity_secretupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192826,7 +192826,7 @@
 							"defaultValue": "'identity_secret.update'"
 						},
 						{
-							"id": 6101,
+							"id": 6066,
 							"name": "integration_key_rotationcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192840,7 +192840,7 @@
 							"defaultValue": "'integration_key_rotation.create'"
 						},
 						{
-							"id": 6103,
+							"id": 6068,
 							"name": "integration_key_rotationdelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192854,7 +192854,7 @@
 							"defaultValue": "'integration_key_rotation.delete'"
 						},
 						{
-							"id": 6102,
+							"id": 6067,
 							"name": "integration_key_rotationupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192868,7 +192868,7 @@
 							"defaultValue": "'integration_key_rotation.update'"
 						},
 						{
-							"id": 6097,
+							"id": 6100,
 							"name": "integrationcreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192882,7 +192882,7 @@
 							"defaultValue": "'integration.create'"
 						},
 						{
-							"id": 6099,
+							"id": 6102,
 							"name": "integrationdelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192896,7 +192896,7 @@
 							"defaultValue": "'integration.delete'"
 						},
 						{
-							"id": 6100,
+							"id": 6103,
 							"name": "integrationdiscard",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192910,7 +192910,7 @@
 							"defaultValue": "'integration.discard'"
 						},
 						{
-							"id": 6098,
+							"id": 6101,
 							"name": "integrationupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -193512,7 +193512,7 @@
 							"defaultValue": "'tag.update'"
 						},
 						{
-							"id": 6088,
+							"id": 6091,
 							"name": "templatecreate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -193526,7 +193526,7 @@
 							"defaultValue": "'template.create'"
 						},
 						{
-							"id": 6090,
+							"id": 6093,
 							"name": "templatedelete",
 							"variant": "declaration",
 							"kind": 1024,
@@ -193540,7 +193540,7 @@
 							"defaultValue": "'template.delete'"
 						},
 						{
-							"id": 6089,
+							"id": 6092,
 							"name": "templateupdate",
 							"variant": "declaration",
 							"kind": 1024,
@@ -194066,36 +194066,36 @@
 								6054,
 								6053,
 								6050,
-								6069,
-								6066,
-								6073,
-								6068,
-								6071,
 								6072,
-								6070,
-								6067,
-								6074,
+								6069,
 								6076,
+								6071,
+								6074,
 								6075,
-								6080,
+								6073,
+								6070,
 								6077,
 								6079,
-								6081,
 								6078,
+								6083,
+								6080,
+								6082,
+								6084,
+								6081,
 								6011,
 								6006,
 								6010,
 								6009,
 								6008,
 								6007,
-								6082,
-								6084,
-								6048,
-								6046,
-								6083,
 								6085,
 								6087,
+								6048,
+								6046,
 								6086,
+								6088,
+								6090,
+								6089,
 								6060,
 								6058,
 								6062,
@@ -194107,19 +194107,19 @@
 								6055,
 								6057,
 								6056,
-								6091,
-								6093,
-								6092,
 								6094,
 								6096,
 								6095,
-								6101,
-								6103,
-								6102,
 								6097,
 								6099,
-								6100,
 								6098,
+								6066,
+								6068,
+								6067,
+								6100,
+								6102,
+								6103,
+								6101,
 								6021,
 								6020,
 								6022,
@@ -194162,9 +194162,9 @@
 								6131,
 								6133,
 								6132,
-								6088,
-								6090,
-								6089,
+								6091,
+								6093,
+								6092,
 								6137,
 								6134,
 								6136,
@@ -279730,192 +279730,192 @@
 		"6066": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationcreate"
+			"qualifiedName": "__object.integration_key_rotationcreate"
 		},
 		"6067": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationupdate"
+			"qualifiedName": "__object.integration_key_rotationupdate"
 		},
 		"6068": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationdelete"
+			"qualifiedName": "__object.integration_key_rotationdelete"
 		},
 		"6069": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationarchive"
+			"qualifiedName": "__object.automationcreate"
 		},
 		"6070": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationunarchive"
+			"qualifiedName": "__object.automationupdate"
 		},
 		"6071": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationpublish"
+			"qualifiedName": "__object.automationdelete"
 		},
 		"6072": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationrevert"
+			"qualifiedName": "__object.automationarchive"
 		},
 		"6073": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationdeactivate"
+			"qualifiedName": "__object.automationunarchive"
 		},
 		"6074": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.brand_kitcreate"
+			"qualifiedName": "__object.automationpublish"
 		},
 		"6075": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.brand_kitupdate"
+			"qualifiedName": "__object.automationrevert"
 		},
 		"6076": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.brand_kitdelete"
+			"qualifiedName": "__object.automationdeactivate"
 		},
 		"6077": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.broadcastcreate"
+			"qualifiedName": "__object.brand_kitcreate"
 		},
 		"6078": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.broadcastupdate"
+			"qualifiedName": "__object.brand_kitupdate"
 		},
 		"6079": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.broadcastdelete"
+			"qualifiedName": "__object.brand_kitdelete"
 		},
 		"6080": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.broadcastarchive"
+			"qualifiedName": "__object.broadcastcreate"
 		},
 		"6081": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.broadcastunarchive"
+			"qualifiedName": "__object.broadcastupdate"
 		},
 		"6082": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.contactcreate"
+			"qualifiedName": "__object.broadcastdelete"
 		},
 		"6083": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.contactupdate"
+			"qualifiedName": "__object.broadcastarchive"
 		},
 		"6084": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.contactdelete"
+			"qualifiedName": "__object.broadcastunarchive"
 		},
 		"6085": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.custom_fieldcreate"
+			"qualifiedName": "__object.contactcreate"
 		},
 		"6086": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.custom_fieldupdate"
+			"qualifiedName": "__object.contactupdate"
 		},
 		"6087": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.custom_fielddelete"
+			"qualifiedName": "__object.contactdelete"
 		},
 		"6088": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.templatecreate"
+			"qualifiedName": "__object.custom_fieldcreate"
 		},
 		"6089": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.templateupdate"
+			"qualifiedName": "__object.custom_fieldupdate"
 		},
 		"6090": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.templatedelete"
+			"qualifiedName": "__object.custom_fielddelete"
 		},
 		"6091": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.holdcreate"
+			"qualifiedName": "__object.templatecreate"
 		},
 		"6092": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.holdupdate"
+			"qualifiedName": "__object.templateupdate"
 		},
 		"6093": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.holddelete"
+			"qualifiedName": "__object.templatedelete"
 		},
 		"6094": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.identity_secretcreate"
+			"qualifiedName": "__object.holdcreate"
 		},
 		"6095": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.identity_secretupdate"
+			"qualifiedName": "__object.holdupdate"
 		},
 		"6096": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.identity_secretdelete"
+			"qualifiedName": "__object.holddelete"
 		},
 		"6097": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integrationcreate"
+			"qualifiedName": "__object.identity_secretcreate"
 		},
 		"6098": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integrationupdate"
+			"qualifiedName": "__object.identity_secretupdate"
 		},
 		"6099": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integrationdelete"
+			"qualifiedName": "__object.identity_secretdelete"
 		},
 		"6100": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integrationdiscard"
+			"qualifiedName": "__object.integrationcreate"
 		},
 		"6101": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integration_key_rotationcreate"
+			"qualifiedName": "__object.integrationupdate"
 		},
 		"6102": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integration_key_rotationupdate"
+			"qualifiedName": "__object.integrationdelete"
 		},
 		"6103": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integration_key_rotationdelete"
+			"qualifiedName": "__object.integrationdiscard"
 		},
 		"6104": {
 			"packageName": "@sphericon/node",

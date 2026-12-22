@@ -1497,6 +1497,11 @@ orders as separate streams.
 An import of external records into a Workspace that can continue from saved progress and reconcile
 later changes. A historical import is a Backfill by default.
 
+**Sync run**:
+One execution of an **Import stream**, a historical import or a reconciliation of later changes, with
+its result and counts.
+_Avoid_: Sync job, import (for one execution)
+
 **Business event**:
 An occurrence reported directly by a service, such as a store receiving an order or a support
 desk closing a ticket. It can identify a Contact and record an Event independently of a **Data sync**.

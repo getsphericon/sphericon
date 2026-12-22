@@ -181,6 +181,9 @@ enum AuditAction {
   eventSourceKeyCreate: "event_source_key.create",
   eventSourceKeyUpdate: "event_source_key.update",
   eventSourceKeyDelete: "event_source_key.delete",
+  integrationKeyRotationCreate: "integration_key_rotation.create",
+  integrationKeyRotationUpdate: "integration_key_rotation.update",
+  integrationKeyRotationDelete: "integration_key_rotation.delete",
 
   /** Created an automation */
   automationCreate: "automation.create",
@@ -286,15 +289,6 @@ enum AuditAction {
 
   /** Deleted an integration for good (it stays as history) */
   integrationDiscard: "integration.discard",
-
-  /** Created an integration key rotation */
-  integrationKeyRotationCreate: "integration_key_rotation.create",
-
-  /** Changed an integration key rotation */
-  integrationKeyRotationUpdate: "integration_key_rotation.update",
-
-  /** Deleted an integration key rotation */
-  integrationKeyRotationDelete: "integration_key_rotation.delete",
 
   /** Created a join domain */
   joinDomainCreate: "join_domain.create",

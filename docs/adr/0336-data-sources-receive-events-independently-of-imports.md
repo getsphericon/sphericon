@@ -6,6 +6,10 @@ terms: [Import stream]
 
 # Data sources receive events independently of imports
 
+> **Amended by [[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]:**
+> each subscription and Import stream has a row of its own, an import runs in the background, and its
+> runs are recorded.
+
 Amends [[0294-direct-business-events-and-imports-share-a-connection]] and
 [[0295-event-sources-use-platform-adapters]]. Extends
 [[0335-one-catalog-for-all-external-providers]].
