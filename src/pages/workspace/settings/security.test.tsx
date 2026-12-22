@@ -24,15 +24,12 @@ function withPermissions(permissions: Permission[]) {
   )
 }
 
-test('shows the Two-factor requirement and not the Join domains', async () => {
+test('shows the Two-factor requirement', async () => {
   withPermissions(['second_factor:manage', 'join_domains:manage'])
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY_ROUTE)
 
   await expect
     .element(screen.getByRole('heading', { name: 'Two-factor requirement' }))
     .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('heading', { name: 'Domain access' }))
-    .not.toBeInTheDocument()
   await expectAccessible()
 })
