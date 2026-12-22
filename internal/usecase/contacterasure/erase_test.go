@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -577,4 +578,22 @@ func TestAnErasureClearsTheEnrollmentOfAMessageFoundByItsAddressOnly(t *testing.
 
 	m := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageErasableAnonymousID)
 	assert.Nil(t, m.AutomationRunID)
+}
+
+// An Erasure leaves one removal for the Analytics store, naming the erased Contact (ADR 0347), and an
+// Erasure that finds nothing leaves none.
+func TestAnErasureLeavesARemovalOfTheContactForTheAnalyticsStore(t *testing.T) {
+	env := testhelper.Setup(t)
+	removals := func() []*ent.AnalyticsRemoval {
+		return env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.WorkspaceID(fixtures.InitechID)).AllX(t.Context())
+	}
+	refused := erase(t, env, fixtures.InitechID, contacterasure.Identifier{ContactID: 999999})
+	require.ErrorIs(t, refused, contacterasure.ErrContactNotFound)
+	before := removals()
+	assert.Empty(t, before)
+
+	eraseErasable(t, env)
+
+	contacts := lo.Map(removals(), func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.ContactID })
+	assert.Equal(t, []*int64{lo.ToPtr(int64(fixtures.ContactErasableID))}, contacts)
 }

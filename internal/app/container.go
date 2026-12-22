@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/userlogin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
@@ -607,6 +608,7 @@ var infraPackage = do.Package(
 			HTTPStepExecution:     do.MustInvoke[*automations.HTTPStepExecution](i),
 			Automations:           do.MustInvoke[*automations.Module](i),
 			FrequencyCaps:         do.MustInvoke[*frequencycap.Module](i),
+			AnalyticsStore:        do.MustInvoke[*analyticsstore.Module](i),
 			JoinDomains:           do.MustInvoke[*joindomains.Module](i),
 			Integrations:          do.MustInvoke[*integrations.Module](i),
 			EmailProvider:         do.MustInvoke[*integrations.EmailProvider](i),
@@ -1158,6 +1160,10 @@ var sendingPackage = do.Package(
 	// at the Instance clock.
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
 		return providerlimit.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// The Analytics store's removals and safe horizon (ADR 0347).
+	do.Lazy(func(i do.Injector) (*analyticsstore.Module, error) {
+		return analyticsstore.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Frequency cap (ADR 0137, ADR 0178): the lock and the count every marketing claim is written
 	// under.

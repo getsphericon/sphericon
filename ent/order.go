@@ -29,6 +29,8 @@ type Order struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// WrittenXid holds the value of the "written_xid" field.
+	WrittenXid uint64 `json:"written_xid,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// OrderID holds the value of the "order_id" field.
@@ -155,7 +157,7 @@ func (*Order) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
 		case order.FieldLines:
 			values[i] = new([]byte)
-		case order.FieldID, order.FieldWorkspaceID, order.FieldContactID, order.FieldBroadcastID, order.FieldAutomationID, order.FieldCreditedMessageID, order.FieldCreditedVersionID:
+		case order.FieldID, order.FieldWrittenXid, order.FieldWorkspaceID, order.FieldContactID, order.FieldBroadcastID, order.FieldAutomationID, order.FieldCreditedMessageID, order.FieldCreditedVersionID:
 			values[i] = new(sql.NullInt64)
 		case order.FieldOrderID, order.FieldOriginKey, order.FieldCurrency, order.FieldCreditedChannel:
 			values[i] = new(sql.NullString)
@@ -193,6 +195,12 @@ func (_m *Order) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
+			}
+		case order.FieldWrittenXid:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field written_xid", values[i])
+			} else if value.Valid {
+				_m.WrittenXid = uint64(value.Int64)
 			}
 		case order.FieldWorkspaceID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -360,6 +368,9 @@ func (_m *Order) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("written_xid=")
+	builder.WriteString(fmt.Sprintf("%v", _m.WrittenXid))
 	builder.WriteString(", ")
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))

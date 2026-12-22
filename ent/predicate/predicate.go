@@ -9,6 +9,9 @@ import (
 // APIToken is the predicate function for apitoken builders.
 type APIToken func(*sql.Selector)
 
+// AnalyticsRemoval is the predicate function for analyticsremoval builders.
+type AnalyticsRemoval func(*sql.Selector)
+
 // AttentionBaseline is the predicate function for attentionbaseline builders.
 type AttentionBaseline func(*sql.Selector)
 

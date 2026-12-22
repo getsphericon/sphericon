@@ -42,6 +42,27 @@ func (_u *EventUpdate) SetUpdatedAt(v time.Time) *EventUpdate {
 	return _u
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_u *EventUpdate) SetWrittenXid(v uint64) *EventUpdate {
+	_u.mutation.ResetWrittenXid()
+	_u.mutation.SetWrittenXid(v)
+	return _u
+}
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (_u *EventUpdate) SetNillableWrittenXid(v *uint64) *EventUpdate {
+	if v != nil {
+		_u.SetWrittenXid(*v)
+	}
+	return _u
+}
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (_u *EventUpdate) AddWrittenXid(v int64) *EventUpdate {
+	_u.mutation.AddWrittenXid(v)
+	return _u
+}
+
 // SetSourceID sets the "source_id" field.
 func (_u *EventUpdate) SetSourceID(v string) *EventUpdate {
 	_u.mutation.SetSourceID(v)
@@ -433,6 +454,12 @@ func (_u *EventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(event.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.WrittenXid(); ok {
+		_spec.SetField(event.FieldWrittenXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedWrittenXid(); ok {
+		_spec.AddField(event.FieldWrittenXid, field.TypeUint64, value)
+	}
 	if value, ok := _u.mutation.SourceID(); ok {
 		_spec.SetField(event.FieldSourceID, field.TypeString, value)
 	}
@@ -660,6 +687,27 @@ type EventUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EventUpdateOne) SetUpdatedAt(v time.Time) *EventUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (_u *EventUpdateOne) SetWrittenXid(v uint64) *EventUpdateOne {
+	_u.mutation.ResetWrittenXid()
+	_u.mutation.SetWrittenXid(v)
+	return _u
+}
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (_u *EventUpdateOne) SetNillableWrittenXid(v *uint64) *EventUpdateOne {
+	if v != nil {
+		_u.SetWrittenXid(*v)
+	}
+	return _u
+}
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (_u *EventUpdateOne) AddWrittenXid(v int64) *EventUpdateOne {
+	_u.mutation.AddWrittenXid(v)
 	return _u
 }
 
@@ -1083,6 +1131,12 @@ func (_u *EventUpdateOne) sqlSave(ctx context.Context) (_node *Event, err error)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(event.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.WrittenXid(); ok {
+		_spec.SetField(event.FieldWrittenXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedWrittenXid(); ok {
+		_spec.AddField(event.FieldWrittenXid, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.SourceID(); ok {
 		_spec.SetField(event.FieldSourceID, field.TypeString, value)

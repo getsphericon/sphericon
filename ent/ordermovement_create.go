@@ -51,6 +51,12 @@ func (_c *OrderMovementCreate) SetNillableUpdatedAt(v *time.Time) *OrderMovement
 	return _c
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_c *OrderMovementCreate) SetWrittenXid(v uint64) *OrderMovementCreate {
+	_c.mutation.SetWrittenXid(v)
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *OrderMovementCreate) SetWorkspaceID(v int64) *OrderMovementCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -229,6 +235,10 @@ func (_c *OrderMovementCreate) createSpec() (*OrderMovement, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(ordermovement.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.WrittenXid(); ok {
+		_spec.SetField(ordermovement.FieldWrittenXid, field.TypeUint64, value)
+		_node.WrittenXid = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(ordermovement.FieldKind, field.TypeEnum, value)
