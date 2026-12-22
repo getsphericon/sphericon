@@ -16,8 +16,8 @@ import (
 // not a failure and not a hold, just a race to wait out.
 const inProgressWait = 30 * time.Second
 
-// giveUpTimeout bounds the writes of a give-up, which outlive the attempt's own context. It is
-// shorter than the margin a stopping job client leaves its cancelled jobs (jobs.StopTimeout).
+// giveUpTimeout bounds the give-up of an attempt whose own time is up. It is shorter than the margin a
+// stopping job client leaves its cancelled jobs (jobs.StopTimeout).
 const giveUpTimeout = 3 * time.Second
 
 // SendQueued is one attempt of a job whose whole work is the send of req. A Hold, a Deferral and a
@@ -40,8 +40,8 @@ type FailedAttempt struct {
 	Attempt jobrun.Attempt
 	// OutcomeOf reads an error as an Outcome: FailureOutcome, or a caller's own that also knows its waits.
 	OutcomeOf func(error) jobrun.Outcome
-	// GiveUp settles what the job leaves behind when no attempt follows. Its context outlives the
-	// attempt's, whose time may be up.
+	// GiveUp settles what the job leaves behind when no attempt follows. Its context is the attempt's, or
+	// one of giveUpTimeout when the attempt's time is up.
 	GiveUp func(context.Context) error
 }
 
@@ -60,8 +60,11 @@ func (*Module) AfterFailure(ctx context.Context, f FailedAttempt) jobrun.Outcome
 	if out.Err == nil || out.Wait > 0 || !f.Attempt.Final(f.Err) {
 		return out
 	}
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), giveUpTimeout)
-	defer cancel()
+	if ctx.Err() != nil {
+		late, cancel := context.WithTimeout(context.WithoutCancel(ctx), giveUpTimeout)
+		defer cancel()
+		ctx = late
+	}
 	gerr := f.GiveUp(ctx)
 	if gerr == nil {
 		return out
