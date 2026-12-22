@@ -2,9 +2,8 @@ package site_test
 
 import (
 	"context"
+	"net/http"
 	"testing"
-
-	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -12,6 +11,7 @@ import (
 
 // Each operation declares its session in the contract, so a caller without one is refused.
 func TestSiteOperationsRefuseAnAnonymousCaller(t *testing.T) {
+	env := testhelper.Setup(t)
 	for name, call := range map[string]func(context.Context, *siteapi.Client) error{
 		"SiteAnalyticsEmailReport": func(ctx context.Context, c *siteapi.Client) error {
 			_, err := c.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: acme()})
@@ -98,11 +98,11 @@ func TestSiteOperationsRefuseAnAnonymousCaller(t *testing.T) {
 			return err
 		},
 		"SiteContactsList": func(ctx context.Context, c *siteapi.Client) error {
-			_, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{})
+			_, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{WorkspaceID: acme()})
 			return err
 		},
 		"SiteSegmentsList": func(ctx context.Context, c *siteapi.Client) error {
-			_, err := c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{})
+			_, err := c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceID: acme()})
 			return err
 		},
 		"SiteSetupChecklistDismiss": func(ctx context.Context, c *siteapi.Client) error {
@@ -113,11 +113,9 @@ func TestSiteOperationsRefuseAnAnonymousCaller(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-
 			err := call(t.Context(), env.SiteAnonymous(t))
 
-			require.Error(t, err)
+			testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
 		})
 	}
 }
