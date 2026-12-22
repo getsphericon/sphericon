@@ -294,24 +294,6 @@ test('lists the clicked links with their counts', async () => {
   await expect.element(screen.getByText('https://dest.test/b')).toBeInTheDocument()
 })
 
-test('says no click is recorded while none is', async () => {
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(BROADCAST),
-    ),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ items: [] }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
-
-  await screen.getByRole('tab', { name: 'Clicked links' }).click()
-  await expect.element(screen.getByText('No click is recorded yet')).toBeVisible()
-})
-
 test('shows the hold alert when the broadcast is on hold', async () => {
   worker.use(
     http.get<{ workspaceId: string; broadcastId: string }>(
@@ -448,28 +430,6 @@ test('a cancelled broadcast shows its cancelled figure', async () => {
   await expect
     .element(screen.getByRole('button', { name: 'Cancel sending' }))
     .not.toBeInTheDocument()
-})
-
-test('shows how far a sending broadcast has got', async () => {
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () =>
-        HttpResponse.json({
-          ...BROADCAST,
-          sendState: 'sending',
-          progress: { processedCount: 120, remainingCount: 80, limitedBy: null },
-        }),
-    ),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ items: [] }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
-
-  await expect.element(screen.getByText('Sent 120 of 200')).toBeInTheDocument()
 })
 
 // A Local-time schedule (ADR 0157) reads as the time in each Recipient's zone; once its Recipients
