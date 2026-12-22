@@ -506,6 +506,13 @@ func storeDefaultSendCap(txDB *sql.DB, perDay int) error {
 // the database, ten times a rolled-back test, so only such a test takes it.
 func Committed() Option { return func(s *setup) { s.database = RealDBURL } }
 
+// CommittedOn is Committed over the database at url, a clone the test made with RealDBURL, for a
+// test whose other process (the Analytics store, ADR 0347) reads the same database through its own
+// connection.
+func CommittedOn(url string) Option {
+	return func(s *setup) { s.database = func(*testing.T) string { return url } }
+}
+
 // WithFixtureDataset loads an opt-in fixture dataset in a database of the test's own.
 func WithFixtureDataset(ctx context.Context, name string) Option {
 	return func(s *setup) {

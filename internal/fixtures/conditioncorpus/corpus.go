@@ -6,13 +6,10 @@
 package conditioncorpus
 
 import (
-	"context"
 	"encoding/json"
 	"math"
 	"slices"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -294,33 +291,4 @@ func unknownEngagement() []Case {
 			Condition: segment(eventLeaf(opened, "atMost", 0, 90)), Matched: ids(fixtures.TrackOffNinaID, fixtures.TrackOffNoelID),
 		},
 	}
-}
-
-// Postgres is the source NewPostgres makes.
-type Postgres struct {
-	m     *condition.Module
-	s     *ent.Scoped
-	Asked [][]condition.SetTest
-}
-
-// NewPostgres is a source of the port that answers each test from Postgres, by the correlated
-// subqueries of m over the Workspace of s: the set path proven equal to the compiler's own before any
-// store exists. It records what it was asked in Asked.
-func NewPostgres(m *condition.Module, s *ent.Scoped) *Postgres { return &Postgres{m: m, s: s} }
-
-// Sets answers every test of one call.
-func (p *Postgres) Sets(ctx context.Context, _ int64, tests []condition.SetTest) (condition.SetAnswer, error) {
-	p.Asked = append(p.Asked, tests)
-	sets := make([][]int64, len(tests))
-	for i, t := range tests {
-		got, err := p.m.Contacts(ctx, p.s, t)
-		if err != nil {
-			return condition.SetAnswer{}, err
-		}
-		if got == nil {
-			got = []int64{}
-		}
-		sets[i] = got
-	}
-	return condition.SetAnswer{Sets: sets}, nil
 }

@@ -48,9 +48,17 @@ var streams = []stream{
 // below the horizon, per table in batches, each committed with its new cursor. The first pass is the
 // Workspace's load from the beginning of its history. It returns the watermark the file ends as of.
 func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
-	m, err := s.files.open(ctx, ws)
+	started := s.now()
+	rows := 0
+	defer func() { s.met.pass(ctx, s.now().Sub(started), rows) }()
+	m, lease, err := s.files.open(ctx, ws)
 	if err != nil {
 		return meta{}, err
+	}
+	defer lease.release()
+	if !m.Loaded {
+		// A file made again is loading, whatever it was: its Workspace is answered by Postgres.
+		s.setState(ws, m)
 	}
 	readAt := s.now()
 	horizon, err := postgres.SafeHorizon(ctx, s.pg)
@@ -58,16 +66,21 @@ func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
 		return meta{}, err
 	}
 	for _, st := range streams {
+		// A file loaded once replaces the rows it holds by their ids, and so does a load that was cut
+		// short and resumes: a row loaded before the cut may have been updated since, and appending its
+		// new state would count it twice. A load that starts from the beginning appends only.
+		replace := m.Loaded || st.cursor(&m).XID > 0
 		for {
-			rows, err := st.read(s, ctx, ws, *st.cursor(&m), horizon)
+			batch, err := st.read(s, ctx, ws, *st.cursor(&m), horizon)
 			if err != nil {
 				return meta{}, err
 			}
-			if rows.len() == 0 {
+			if batch.len() == 0 {
 				break
 			}
-			*st.cursor(&m) = rows.last()
-			if err := s.write(ctx, ws, m.Loaded, rows, m); err != nil {
+			rows += batch.len()
+			*st.cursor(&m) = batch.last()
+			if err := s.write(ctx, ws, replace, batch, m); err != nil {
 				return meta{}, err
 			}
 		}

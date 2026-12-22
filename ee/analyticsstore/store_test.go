@@ -23,10 +23,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition/conditioncorpus"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/fixtures/conditioncorpus"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
@@ -35,20 +36,20 @@ const token = "store-token"
 
 func configFor(t *testing.T, key string) analyticsstore.Config {
 	t.Helper()
-	cfg := configSweeping(key, testhelper.RealDBURL(t), time.Hour)
-	cfg.Dir = t.TempDir()
-	return cfg
+	return configOn(testhelper.RealDBURL(t), t.TempDir(), key)
 }
 
-func configSweeping(key, databaseURL string, sweep time.Duration) analyticsstore.Config {
+// configOn is the config of a store reading the database at url into dir.
+func configOn(url, dir, key string) analyticsstore.Config {
 	return analyticsstore.Config{
-		DatabaseURL:  databaseURL,
+		DatabaseURL:  url,
+		Dir:          dir,
 		Token:        token,
 		LicenseKey:   key,
 		VerifyingKey: licensekey.VerifyingKey(true),
 		MemoryLimit:  "512MB",
 		Threads:      2,
-		Sweep:        sweep,
+		Sweep:        time.Hour,
 	}
 }
 
@@ -69,15 +70,12 @@ func startStore(t *testing.T) *httptest.Server {
 // startCountingStore is startStore that also counts the tests POSTed to it.
 func startCountingStore(t *testing.T) (*httptest.Server, *atomic.Int64) {
 	t.Helper()
-	return startStoreOn(t, testhelper.RealDBURL(t), time.Hour)
+	return launch(t, configFor(t, licenseKey(t, licensekey.FeatureAnalyticsStore)))
 }
 
-// startStoreOn is startCountingStore over the database at databaseURL, with a pass over every
-// Workspace each sweep.
-func startStoreOn(t *testing.T, databaseURL string, sweep time.Duration) (*httptest.Server, *atomic.Int64) {
+// launch runs the store of cfg and serves its API, counting the tests POSTed to it.
+func launch(t *testing.T, cfg analyticsstore.Config) (*httptest.Server, *atomic.Int64) {
 	t.Helper()
-	cfg := configSweeping(licenseKey(t, licensekey.FeatureAnalyticsStore), databaseURL, sweep)
-	cfg.Dir = t.TempDir()
 	store, err := analyticsstore.New(cfg)
 	require.NoError(t, err)
 	ctx, cancel := context.WithCancel(context.Background())
@@ -303,6 +301,39 @@ func TestASegmentPreviewReadsItsEventCountFromTheStore(t *testing.T) {
 	assert.Positive(t, asked.Load(), "the Event count was read from the store")
 }
 
+// The store exports how far behind it is, what its passes load and cost, and what it holds open,
+// with no Workspace in a label (ADR 0018).
+func TestTheStoreExportsItsLoadAndItsLag(t *testing.T) {
+	metricstest.StartMetrics(t)
+	testhelper.Setup(t)
+	srv := startStore(t)
+	cases := conditioncorpus.Cases()
+	awaitLoaded(t, srv, lo.Uniq(lo.Map(cases, func(c conditioncorpus.Case, _ int) int64 { return c.Workspace }))...)
+
+	scrape := metricstest.ScrapeMetrics(t)
+	value := scrape.Reader(t)
+
+	assert.Positive(t, value("analytics_store_rows_loaded_total", nil), "the Events of the fixtures were loaded")
+	assert.Positive(t, value("analytics_store_pass_duration_seconds", nil), "a pass was timed")
+	assert.Positive(t, value("analytics_store_workspaces_loaded", nil))
+	assert.Positive(t, value("analytics_store_files_open", nil))
+	assert.Less(t, value("analytics_store_watermark_age_seconds", nil), time.Hour.Seconds())
+	assert.Positive(t, value("analytics_store_memory_bytes", nil))
+	assert.InDelta(t, 0, value("analytics_store_rebuilds_total", nil), 0)
+	assert.InDelta(t, 0, value("analytics_store_rewrites_total", nil), 0)
+	workspaceLabels := scrape.LabelValues(t, "workspace")
+	assert.Empty(t, workspaceLabels)
+}
+
+// startSweeping runs a licensed store over the database at url that passes over every Workspace
+// every 200 ms, so a test sees what it commits soon.
+func startSweeping(t *testing.T, url string) (*httptest.Server, *atomic.Int64) {
+	t.Helper()
+	cfg := configOn(url, t.TempDir(), licenseKey(t, licensekey.FeatureAnalyticsStore))
+	cfg.Sweep = 200 * time.Millisecond
+	return launch(t, cfg)
+}
+
 // revenueAtLeast is an Order revenue test of at least amount in USD, over all time.
 func revenueAtLeast(amount int64) condition.SetTest {
 	return condition.SetTest{Order: &condition.OrderSetTest{
@@ -332,7 +363,7 @@ func awaitSet(t *testing.T, c *analyticsclient.Client, ws int64, test condition.
 // A refund recorded as an Order movement changes the revenue answer once the store has loaded it.
 func TestARefundMovementChangesTheRevenueOnceLoaded(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	srv, _ := startStoreOn(t, env.DatabaseURL, 200*time.Millisecond)
+	srv, _ := startSweeping(t, env.DatabaseURL)
 	const ws = fixtures.SegLinesSkuID
 	awaitLoaded(t, srv, ws)
 	c := clientOf(srv, time.Hour)
@@ -354,7 +385,7 @@ func TestARefundMovementChangesTheRevenueOnceLoaded(t *testing.T) {
 // An Order whose lines change is answered by its new lines only.
 func TestAnOrderWhoseLinesChangeIsAnsweredByItsNewLinesOnly(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	srv, _ := startStoreOn(t, env.DatabaseURL, 200*time.Millisecond)
+	srv, _ := startSweeping(t, env.DatabaseURL)
 	const ws = fixtures.SegLinesSkuID
 	awaitLoaded(t, srv, ws)
 	c := clientOf(srv, time.Hour)

@@ -247,7 +247,7 @@ there), so the grants that were once "only this function of the package" are now
 `Chats.PruneStartTokens` (`bindings`, the Instance-wide purge of lapsed and used Start tokens, ADR
 0076), `Module.Sweep` and `Module.expire` (`contactimports`, the expiry of abandoned uploads and old
 reports, ADR 0138), `Module.ActiveErasures` (`segments`, the Instance-wide recovery sweep for
-Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Module.Purge` of `capturedmessages` (the Test inbox's
+Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Module.Prune` and `Module.Horizon` of `analyticsstore` (ADR 0347: the removals of every Workspace and the database's safe horizon, which the job runner passes its `*ent.Unscoped`; `RecordContact` and `RecordWorkspace` take the erasure transaction's through `Bus.UnscopedIn`), `Module.Purge` of `capturedmessages` (the Test inbox's
 retention, which holds no `*ent.Unscoped` of its own) and `PruneAttempts` of the bus,
 `Module.DueForQuotaRefresh` of `connections` (through `integrations`) and `ByIngestKey` of `integrations` (an ingest key
 names an Integration and its Workspace before any scope exists), `SecretSweeps` of `automations`,

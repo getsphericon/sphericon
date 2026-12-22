@@ -48,6 +48,31 @@
         }
       }
     },
+    "analyticsStore": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "image": {
+          "type": "object",
+          "required": ["repository"],
+          "properties": {
+            "repository": { "type": "string", "minLength": 1 },
+            "tag": { "type": "string" }
+          }
+        },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "lag": { "type": "string", "pattern": "^([0-9]+(\\.[0-9]+)?(ns|us|ms|s|m|h))+$" },
+        "memoryLimit": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)? ?[KMGT]i?B$" },
+        "threads": { "type": "integer", "minimum": 0 },
+        "persistence": {
+          "type": "object",
+          "properties": {
+            "size": { "type": "string", "minLength": 1 },
+            "storageClass": { "type": "string" }
+          }
+        }
+      }
+    },
     "ingress": {
       "type": "object",
       "properties": {
