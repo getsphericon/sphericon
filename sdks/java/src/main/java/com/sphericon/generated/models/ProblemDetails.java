@@ -98,13 +98,12 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(15);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
         deserializerMap.put("code", (n) -> { this.setCode(n.getEnumValue(ProblemCode::forValue)); });
         deserializerMap.put("debug", (n) -> { this.setDebug(n.getObjectValue(ProblemDebug::createFromDiscriminatorValue)); });
         deserializerMap.put("detail", (n) -> { this.setDetail(n.getStringValue()); });
         deserializerMap.put("errors", (n) -> { this.setErrors(n.getCollectionOfObjectValues(FieldProblem::createFromDiscriminatorValue)); });
         deserializerMap.put("instance", (n) -> { this.setInstance(n.getStringValue()); });
-        deserializerMap.put("keyRotation", (n) -> { this.setKeyRotation(n.getObjectValue(KeyRotationRefusal::createFromDiscriminatorValue)); });
         deserializerMap.put("nextRequestAt", (n) -> { this.setNextRequestAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("retryAfter", (n) -> { this.setRetryAfter(n.getIntegerValue()); });
         deserializerMap.put("servedVersions", (n) -> { this.setServedVersions(n.getCollectionOfEnumValues(ApiVersion::forValue)); });
@@ -123,14 +122,6 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
     @jakarta.annotation.Nullable
     public String getInstance() {
         return this.backingStore.get("instance");
-    }
-    /**
-     * Gets the keyRotation property value. The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted
-     * @return a {@link KeyRotationRefusal}
-     */
-    @jakarta.annotation.Nullable
-    public KeyRotationRefusal getKeyRotation() {
-        return this.backingStore.get("keyRotation");
     }
     /**
      * The primary error message.
@@ -224,7 +215,6 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
         writer.writeStringValue("detail", this.getDetail());
         writer.writeCollectionOfObjectValues("errors", this.getErrors());
         writer.writeStringValue("instance", this.getInstance());
-        writer.writeObjectValue("keyRotation", this.getKeyRotation());
         writer.writeOffsetDateTimeValue("nextRequestAt", this.getNextRequestAt());
         writer.writeIntegerValue("retryAfter", this.getRetryAfter());
         writer.writeCollectionOfEnumValues("servedVersions", this.getServedVersions());
@@ -285,13 +275,6 @@ public class ProblemDetails extends ApiException implements AdditionalDataHolder
      */
     public void setInstance(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("instance", value);
-    }
-    /**
-     * Sets the keyRotation property value. The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted
-     * @param value Value to set for the keyRotation property.
-     */
-    public void setKeyRotation(@jakarta.annotation.Nullable final KeyRotationRefusal value) {
-        this.backingStore.set("keyRotation", value);
     }
     /**
      * Sets the nextRequestAt property value. When the next request of the kind a 429 refused will be accepted; sent only by the Sign-upaddress wait of a verification mail request (ADR 0223)

@@ -18,7 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/email-broadcasts/{broadcastId}/unschedule")
             end
 
-            # Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+            # Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of broadcast_summary
             def post(request_configuration = nil)
@@ -29,7 +29,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::BroadcastSummary.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+            # Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_post_request_information(request_configuration = nil)

@@ -54,6 +54,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -3934,15 +3935,6 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetInboundSettingsEncrypted(src.InboundSettingsEncrypted)
 				}
 				b.SetIngestKey(src.IngestKey + "-replanted")
-				if src.PreviousIngestKey != nil {
-					b.SetPreviousIngestKey(*src.PreviousIngestKey + "-replanted")
-				}
-				if src.KeyRotatedAt != nil {
-					b.SetKeyRotatedAt(*src.KeyRotatedAt)
-				}
-				if src.PreviousIngestKeyExpiresAt != nil {
-					b.SetPreviousIngestKeyExpiresAt(*src.PreviousIngestKeyExpiresAt)
-				}
 				b.SetEnabled(src.Enabled)
 				b.SetIsDefault(src.IsDefault)
 				switch via {
@@ -4004,7 +3996,66 @@ func ScopedEntities() []*ScopedEntity {
 						return s.Integration().UpdateOneID(id).AddEnvelopeIDs(target).Exec(ctx)
 					},
 				},
+				{
+					Name: "key_rotations", Target: "IntegrationKeyRotation", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Integration().UpdateOneID(id).AddKeyRotationIDs(target).Exec(ctx)
+					},
+				},
 			},
+		},
+		{
+			Kind:           Kinds["IntegrationKeyRotation"],
+			Name:           "IntegrationKeyRotation",
+			Wrapper:        reflect.TypeFor[*IntegrationKeyRotationScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*IntegrationKeyRotationUpdate](), reflect.TypeFor[*IntegrationKeyRotationUpdateOne](), reflect.TypeFor[*IntegrationKeyRotationScopedUpdateOne]()},
+			AuditActions:   []string{"integration_key_rotation.create", "integration_key_rotation.update", "integration_key_rotation.delete"},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.IntegrationKeyRotation.Query().Where(integrationkeyrotation.WorkspaceID(ws)).Order(Asc(integrationkeyrotation.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.IntegrationKeyRotation().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.IntegrationKeyRotation().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.IntegrationKeyRotation().Update().Where(integrationkeyrotation.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.IntegrationKeyRotation().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.IntegrationKeyRotation().Delete().Where(integrationkeyrotation.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.IntegrationKeyRotation.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.IntegrationKeyRotation().Create()
+				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
+				b.SetPreviousIngestKey(src.PreviousIngestKey + "-replanted")
+				b.SetStartedAt(src.StartedAt)
+				b.SetPreviousKeyExpiresAt(src.PreviousKeyExpiresAt)
+				switch via {
+				case ReplantBulk:
+					created, err := s.IntegrationKeyRotation().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
 		},
 		{
 			Kind:           Kinds["IntegrationProviderState"],

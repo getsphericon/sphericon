@@ -19,6 +19,8 @@ class IntegrationKeyRotation(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # The id of the rotation, as `keyRotationId`
+    id: Optional[str] = None
     # The Integration under its new key: its `hookUrl` is the one to paste into the provider
     integration: Optional[IntegrationResource] = None
     # Until when the previous hook URL keeps accepting callbacks
@@ -47,6 +49,7 @@ class IntegrationKeyRotation(AdditionalDataHolder, BackedModel, Parsable):
         from .integration_resource import IntegrationResource
 
         fields: dict[str, Callable[[Any], None]] = {
+            "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "integration": lambda n : setattr(self, 'integration', n.get_object_value(IntegrationResource)),
             "previousKeyExpiresAt": lambda n : setattr(self, 'previous_key_expires_at', n.get_datetime_value()),
             "startedAt": lambda n : setattr(self, 'started_at', n.get_datetime_value()),
@@ -61,6 +64,7 @@ class IntegrationKeyRotation(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_str_value("id", self.id)
         writer.write_object_value("integration", self.integration)
         writer.write_datetime_value("previousKeyExpiresAt", self.previous_key_expires_at)
         writer.write_datetime_value("startedAt", self.started_at)

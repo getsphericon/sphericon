@@ -10,7 +10,6 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 if TYPE_CHECKING:
     from .api_version import ApiVersion
     from .field_problem import FieldProblem
-    from .key_rotation_refusal import KeyRotationRefusal
     from .problem_code import ProblemCode
     from .problem_debug import ProblemDebug
     from .sole_owned_workspace import SoleOwnedWorkspace
@@ -36,8 +35,6 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
     errors: Optional[list[FieldProblem]] = None
     # A URI reference that identifies the specific occurrence
     instance: Optional[str] = None
-    # The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted
-    key_rotation: Optional[KeyRotationRefusal] = None
     # When the next request of the kind a 429 refused will be accepted; sent only by the Sign-upaddress wait of a verification mail request (ADR 0223)
     next_request_at: Optional[datetime.datetime] = None
     # Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait
@@ -75,7 +72,6 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         """
         from .api_version import ApiVersion
         from .field_problem import FieldProblem
-        from .key_rotation_refusal import KeyRotationRefusal
         from .problem_code import ProblemCode
         from .problem_debug import ProblemDebug
         from .sole_owned_workspace import SoleOwnedWorkspace
@@ -83,7 +79,6 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
 
         from .api_version import ApiVersion
         from .field_problem import FieldProblem
-        from .key_rotation_refusal import KeyRotationRefusal
         from .problem_code import ProblemCode
         from .problem_debug import ProblemDebug
         from .sole_owned_workspace import SoleOwnedWorkspace
@@ -95,7 +90,6 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
             "detail": lambda n : setattr(self, 'detail', n.get_str_value()),
             "errors": lambda n : setattr(self, 'errors', n.get_collection_of_object_values(FieldProblem)),
             "instance": lambda n : setattr(self, 'instance', n.get_str_value()),
-            "keyRotation": lambda n : setattr(self, 'key_rotation', n.get_object_value(KeyRotationRefusal)),
             "nextRequestAt": lambda n : setattr(self, 'next_request_at', n.get_datetime_value()),
             "retryAfter": lambda n : setattr(self, 'retry_after', n.get_int_value()),
             "servedVersions": lambda n : setattr(self, 'served_versions', n.get_collection_of_enum_values(ApiVersion)),
@@ -121,7 +115,6 @@ class ProblemDetails(APIError, AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("detail", self.detail)
         writer.write_collection_of_object_values("errors", self.errors)
         writer.write_str_value("instance", self.instance)
-        writer.write_object_value("keyRotation", self.key_rotation)
         writer.write_datetime_value("nextRequestAt", self.next_request_at)
         writer.write_int_value("retryAfter", self.retry_after)
         writer.write_collection_of_enum_values("servedVersions", self.served_versions)

@@ -65,11 +65,20 @@ public class IntegrationKeyRotation implements AdditionalDataHolder, BackedModel
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("integration", (n) -> { this.setIntegration(n.getObjectValue(IntegrationResource::createFromDiscriminatorValue)); });
         deserializerMap.put("previousKeyExpiresAt", (n) -> { this.setPreviousKeyExpiresAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("startedAt", (n) -> { this.setStartedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
+    }
+    /**
+     * Gets the id property value. The id of the rotation, as `keyRotationId`
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getId() {
+        return this.backingStore.get("id");
     }
     /**
      * Gets the integration property value. The Integration under its new key: its `hookUrl` is the one to paste into the provider
@@ -101,6 +110,7 @@ public class IntegrationKeyRotation implements AdditionalDataHolder, BackedModel
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeStringValue("id", this.getId());
         writer.writeObjectValue("integration", this.getIntegration());
         writer.writeOffsetDateTimeValue("previousKeyExpiresAt", this.getPreviousKeyExpiresAt());
         writer.writeOffsetDateTimeValue("startedAt", this.getStartedAt());
@@ -120,6 +130,13 @@ public class IntegrationKeyRotation implements AdditionalDataHolder, BackedModel
     public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
         Objects.requireNonNull(value);
         this.backingStore = value;
+    }
+    /**
+     * Sets the id property value. The id of the rotation, as `keyRotationId`
+     * @param value Value to set for the id property.
+     */
+    public void setId(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("id", value);
     }
     /**
      * Sets the integration property value. The Integration under its new key: its `hookUrl` is the one to paste into the provider

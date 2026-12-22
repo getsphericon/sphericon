@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -62,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -161,6 +163,7 @@ type WorkspaceQuery struct {
 	withEventSources                   *EventSourceQuery
 	withEventSourceInputs              *EventSourceInputQuery
 	withEventSourceKeys                *EventSourceKeyQuery
+	withIntegrationKeyRotations        *IntegrationKeyRotationQuery
 	withEventSourceIdentifies          *EventSourceIdentifyQuery
 	withKnownHosts                     *KnownHostQuery
 	withConnectionLimiters             *ConnectionLimiterQuery
@@ -183,6 +186,7 @@ type WorkspaceQuery struct {
 	withAutomationSkippedEntries       *AutomationSkippedEntryQuery
 	withNotifies                       *NotifyQuery
 	withAutomationOccurrenceCursors    *AutomationOccurrenceCursorQuery
+	withAutomationSegmentObservations  *AutomationSegmentObservationQuery
 	withEmailTemplates                 *EmailTemplateQuery
 	withEmailTemplateAuthors           *EmailTemplateAuthorQuery
 	withEmailTemplateTransactionalUses *EmailTemplateTransactionalUseQuery
@@ -1096,6 +1100,28 @@ func (_q *WorkspaceQuery) QueryEventSourceKeys() *EventSourceKeyQuery {
 	return query
 }
 
+// QueryIntegrationKeyRotations chains the current query on the "integration_key_rotations" edge.
+func (_q *WorkspaceQuery) QueryIntegrationKeyRotations() *IntegrationKeyRotationQuery {
+	query := (&IntegrationKeyRotationClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(integrationkeyrotation.Table, integrationkeyrotation.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IntegrationKeyRotationsTable, workspace.IntegrationKeyRotationsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryEventSourceIdentifies chains the current query on the "event_source_identifies" edge.
 func (_q *WorkspaceQuery) QueryEventSourceIdentifies() *EventSourceIdentifyQuery {
 	query := (&EventSourceIdentifyClient{config: _q.config}).Query()
@@ -1573,6 +1599,28 @@ func (_q *WorkspaceQuery) QueryAutomationOccurrenceCursors() *AutomationOccurren
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(automationoccurrencecursor.Table, automationoccurrencecursor.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationOccurrenceCursorsTable, workspace.AutomationOccurrenceCursorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAutomationSegmentObservations chains the current query on the "automation_segment_observations" edge.
+func (_q *WorkspaceQuery) QueryAutomationSegmentObservations() *AutomationSegmentObservationQuery {
+	query := (&AutomationSegmentObservationClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(automationsegmentobservation.Table, automationsegmentobservation.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationSegmentObservationsTable, workspace.AutomationSegmentObservationsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2690,6 +2738,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withEventSources:                   _q.withEventSources.Clone(),
 		withEventSourceInputs:              _q.withEventSourceInputs.Clone(),
 		withEventSourceKeys:                _q.withEventSourceKeys.Clone(),
+		withIntegrationKeyRotations:        _q.withIntegrationKeyRotations.Clone(),
 		withEventSourceIdentifies:          _q.withEventSourceIdentifies.Clone(),
 		withKnownHosts:                     _q.withKnownHosts.Clone(),
 		withConnectionLimiters:             _q.withConnectionLimiters.Clone(),
@@ -2712,6 +2761,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withAutomationSkippedEntries:       _q.withAutomationSkippedEntries.Clone(),
 		withNotifies:                       _q.withNotifies.Clone(),
 		withAutomationOccurrenceCursors:    _q.withAutomationOccurrenceCursors.Clone(),
+		withAutomationSegmentObservations:  _q.withAutomationSegmentObservations.Clone(),
 		withEmailTemplates:                 _q.withEmailTemplates.Clone(),
 		withEmailTemplateAuthors:           _q.withEmailTemplateAuthors.Clone(),
 		withEmailTemplateTransactionalUses: _q.withEmailTemplateTransactionalUses.Clone(),
@@ -3177,6 +3227,17 @@ func (_q *WorkspaceQuery) WithEventSourceKeys(opts ...func(*EventSourceKeyQuery)
 	return _q
 }
 
+// WithIntegrationKeyRotations tells the query-builder to eager-load the nodes that are connected to
+// the "integration_key_rotations" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithIntegrationKeyRotations(opts ...func(*IntegrationKeyRotationQuery)) *WorkspaceQuery {
+	query := (&IntegrationKeyRotationClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withIntegrationKeyRotations = query
+	return _q
+}
+
 // WithEventSourceIdentifies tells the query-builder to eager-load the nodes that are connected to
 // the "event_source_identifies" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithEventSourceIdentifies(opts ...func(*EventSourceIdentifyQuery)) *WorkspaceQuery {
@@ -3416,6 +3477,17 @@ func (_q *WorkspaceQuery) WithAutomationOccurrenceCursors(opts ...func(*Automati
 		opt(query)
 	}
 	_q.withAutomationOccurrenceCursors = query
+	return _q
+}
+
+// WithAutomationSegmentObservations tells the query-builder to eager-load the nodes that are connected to
+// the "automation_segment_observations" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithAutomationSegmentObservations(opts ...func(*AutomationSegmentObservationQuery)) *WorkspaceQuery {
+	query := (&AutomationSegmentObservationClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAutomationSegmentObservations = query
 	return _q
 }
 
@@ -3937,7 +4009,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [100]bool{
+		loadedTypes = [102]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3976,6 +4048,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withEventSources != nil,
 			_q.withEventSourceInputs != nil,
 			_q.withEventSourceKeys != nil,
+			_q.withIntegrationKeyRotations != nil,
 			_q.withEventSourceIdentifies != nil,
 			_q.withKnownHosts != nil,
 			_q.withConnectionLimiters != nil,
@@ -3998,6 +4071,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withAutomationSkippedEntries != nil,
 			_q.withNotifies != nil,
 			_q.withAutomationOccurrenceCursors != nil,
+			_q.withAutomationSegmentObservations != nil,
 			_q.withEmailTemplates != nil,
 			_q.withEmailTemplateAuthors != nil,
 			_q.withEmailTemplateTransactionalUses != nil,
@@ -4336,6 +4410,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
+	if query := _q.withIntegrationKeyRotations; query != nil {
+		if err := _q.loadIntegrationKeyRotations(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.IntegrationKeyRotations = []*IntegrationKeyRotation{} },
+			func(n *Workspace, e *IntegrationKeyRotation) {
+				n.Edges.IntegrationKeyRotations = append(n.Edges.IntegrationKeyRotations, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withEventSourceIdentifies; query != nil {
 		if err := _q.loadEventSourceIdentifies(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.EventSourceIdentifies = []*EventSourceIdentify{} },
@@ -4506,6 +4589,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace) { n.Edges.AutomationOccurrenceCursors = []*AutomationOccurrenceCursor{} },
 			func(n *Workspace, e *AutomationOccurrenceCursor) {
 				n.Edges.AutomationOccurrenceCursors = append(n.Edges.AutomationOccurrenceCursors, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAutomationSegmentObservations; query != nil {
+		if err := _q.loadAutomationSegmentObservations(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.AutomationSegmentObservations = []*AutomationSegmentObservation{} },
+			func(n *Workspace, e *AutomationSegmentObservation) {
+				n.Edges.AutomationSegmentObservations = append(n.Edges.AutomationSegmentObservations, e)
 			}); err != nil {
 			return nil, err
 		}
@@ -5962,6 +6054,36 @@ func (_q *WorkspaceQuery) loadEventSourceKeys(ctx context.Context, query *EventS
 	}
 	return nil
 }
+func (_q *WorkspaceQuery) loadIntegrationKeyRotations(ctx context.Context, query *IntegrationKeyRotationQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *IntegrationKeyRotation)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(integrationkeyrotation.FieldWorkspaceID)
+	}
+	query.Where(predicate.IntegrationKeyRotation(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.IntegrationKeyRotationsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *WorkspaceQuery) loadEventSourceIdentifies(ctx context.Context, query *EventSourceIdentifyQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *EventSourceIdentify)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -6607,6 +6729,36 @@ func (_q *WorkspaceQuery) loadAutomationOccurrenceCursors(ctx context.Context, q
 	}
 	query.Where(predicate.AutomationOccurrenceCursor(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.AutomationOccurrenceCursorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadAutomationSegmentObservations(ctx context.Context, query *AutomationSegmentObservationQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *AutomationSegmentObservation)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(automationsegmentobservation.FieldWorkspaceID)
+	}
+	query.Where(predicate.AutomationSegmentObservation(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.AutomationSegmentObservationsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

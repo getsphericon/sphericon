@@ -178,6 +178,9 @@ type Mutation struct {
 	event_source_keys                        map[int64]struct{}
 	removedevent_source_keys                 map[int64]struct{}
 	clearedevent_source_keys                 bool
+	integration_key_rotations                map[int64]struct{}
+	removedintegration_key_rotations         map[int64]struct{}
+	clearedintegration_key_rotations         bool
 	event_source_identifies                  map[int64]struct{}
 	removedevent_source_identifies           map[int64]struct{}
 	clearedevent_source_identifies           bool
@@ -244,6 +247,9 @@ type Mutation struct {
 	automation_occurrence_cursors            map[int64]struct{}
 	removedautomation_occurrence_cursors     map[int64]struct{}
 	clearedautomation_occurrence_cursors     bool
+	automation_segment_observations          map[int64]struct{}
+	removedautomation_segment_observations   map[int64]struct{}
+	clearedautomation_segment_observations   bool
 	email_templates                          map[int64]struct{}
 	removedemail_templates                   map[int64]struct{}
 	clearedemail_templates                   bool
@@ -3657,6 +3663,60 @@ func (m *Mutation) ResetEventSourceKeys() {
 	m.removedevent_source_keys = nil
 }
 
+// AddIntegrationKeyRotationIDs adds the "integration_key_rotations" edge to the IntegrationKeyRotation entity by ids.
+func (m *Mutation) AddIntegrationKeyRotationIDs(ids ...int64) {
+	if m.integration_key_rotations == nil {
+		m.integration_key_rotations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.integration_key_rotations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearIntegrationKeyRotations clears the "integration_key_rotations" edge to the IntegrationKeyRotation entity.
+func (m *Mutation) ClearIntegrationKeyRotations() {
+	m.clearedintegration_key_rotations = true
+}
+
+// IntegrationKeyRotationsCleared reports if the "integration_key_rotations" edge to the IntegrationKeyRotation entity was cleared.
+func (m *Mutation) IntegrationKeyRotationsCleared() bool {
+	return m.clearedintegration_key_rotations
+}
+
+// RemoveIntegrationKeyRotationIDs removes the "integration_key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (m *Mutation) RemoveIntegrationKeyRotationIDs(ids ...int64) {
+	if m.removedintegration_key_rotations == nil {
+		m.removedintegration_key_rotations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.integration_key_rotations, ids[i])
+		m.removedintegration_key_rotations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedIntegrationKeyRotations returns the removed IDs of the "integration_key_rotations" edge to the IntegrationKeyRotation entity.
+func (m *Mutation) RemovedIntegrationKeyRotationsIDs() (ids []int64) {
+	for id := range m.removedintegration_key_rotations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// IntegrationKeyRotationsIDs returns the "integration_key_rotations" edge IDs in the mutation.
+func (m *Mutation) IntegrationKeyRotationsIDs() (ids []int64) {
+	for id := range m.integration_key_rotations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetIntegrationKeyRotations resets all changes to the "integration_key_rotations" edge.
+func (m *Mutation) ResetIntegrationKeyRotations() {
+	m.integration_key_rotations = nil
+	m.clearedintegration_key_rotations = false
+	m.removedintegration_key_rotations = nil
+}
+
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by ids.
 func (m *Mutation) AddEventSourceIdentifyIDs(ids ...int64) {
 	if m.event_source_identifies == nil {
@@ -4843,6 +4903,60 @@ func (m *Mutation) ResetAutomationOccurrenceCursors() {
 	m.automation_occurrence_cursors = nil
 	m.clearedautomation_occurrence_cursors = false
 	m.removedautomation_occurrence_cursors = nil
+}
+
+// AddAutomationSegmentObservationIDs adds the "automation_segment_observations" edge to the AutomationSegmentObservation entity by ids.
+func (m *Mutation) AddAutomationSegmentObservationIDs(ids ...int64) {
+	if m.automation_segment_observations == nil {
+		m.automation_segment_observations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.automation_segment_observations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAutomationSegmentObservations clears the "automation_segment_observations" edge to the AutomationSegmentObservation entity.
+func (m *Mutation) ClearAutomationSegmentObservations() {
+	m.clearedautomation_segment_observations = true
+}
+
+// AutomationSegmentObservationsCleared reports if the "automation_segment_observations" edge to the AutomationSegmentObservation entity was cleared.
+func (m *Mutation) AutomationSegmentObservationsCleared() bool {
+	return m.clearedautomation_segment_observations
+}
+
+// RemoveAutomationSegmentObservationIDs removes the "automation_segment_observations" edge to the AutomationSegmentObservation entity by IDs.
+func (m *Mutation) RemoveAutomationSegmentObservationIDs(ids ...int64) {
+	if m.removedautomation_segment_observations == nil {
+		m.removedautomation_segment_observations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.automation_segment_observations, ids[i])
+		m.removedautomation_segment_observations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAutomationSegmentObservations returns the removed IDs of the "automation_segment_observations" edge to the AutomationSegmentObservation entity.
+func (m *Mutation) RemovedAutomationSegmentObservationsIDs() (ids []int64) {
+	for id := range m.removedautomation_segment_observations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AutomationSegmentObservationsIDs returns the "automation_segment_observations" edge IDs in the mutation.
+func (m *Mutation) AutomationSegmentObservationsIDs() (ids []int64) {
+	for id := range m.automation_segment_observations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAutomationSegmentObservations resets all changes to the "automation_segment_observations" edge.
+func (m *Mutation) ResetAutomationSegmentObservations() {
+	m.automation_segment_observations = nil
+	m.clearedautomation_segment_observations = false
+	m.removedautomation_segment_observations = nil
 }
 
 // AddEmailTemplateIDs adds the "email_templates" edge to the EmailTemplate entity by ids.
@@ -7963,7 +8077,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 101)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8075,6 +8189,9 @@ func (m *Mutation) AddedEdges() []string {
 	if m.event_source_keys != nil {
 		edges = append(edges, EdgeEventSourceKeys)
 	}
+	if m.integration_key_rotations != nil {
+		edges = append(edges, EdgeIntegrationKeyRotations)
+	}
 	if m.event_source_identifies != nil {
 		edges = append(edges, EdgeEventSourceIdentifies)
 	}
@@ -8140,6 +8257,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.automation_occurrence_cursors != nil {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
+	}
+	if m.automation_segment_observations != nil {
+		edges = append(edges, EdgeAutomationSegmentObservations)
 	}
 	if m.email_templates != nil {
 		edges = append(edges, EdgeEmailTemplates)
@@ -8488,6 +8608,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeIntegrationKeyRotations:
+		ids := make([]ent.Value, 0, len(m.integration_key_rotations))
+		for id := range m.integration_key_rotations {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEventSourceIdentifies:
 		ids := make([]ent.Value, 0, len(m.event_source_identifies))
 		for id := range m.event_source_identifies {
@@ -8617,6 +8743,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 	case EdgeAutomationOccurrenceCursors:
 		ids := make([]ent.Value, 0, len(m.automation_occurrence_cursors))
 		for id := range m.automation_occurrence_cursors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeAutomationSegmentObservations:
+		ids := make([]ent.Value, 0, len(m.automation_segment_observations))
+		for id := range m.automation_segment_observations {
 			ids = append(ids, id)
 		}
 		return ids
@@ -8862,7 +8994,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 101)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8971,6 +9103,9 @@ func (m *Mutation) RemovedEdges() []string {
 	if m.removedevent_source_keys != nil {
 		edges = append(edges, EdgeEventSourceKeys)
 	}
+	if m.removedintegration_key_rotations != nil {
+		edges = append(edges, EdgeIntegrationKeyRotations)
+	}
 	if m.removedevent_source_identifies != nil {
 		edges = append(edges, EdgeEventSourceIdentifies)
 	}
@@ -9036,6 +9171,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedautomation_occurrence_cursors != nil {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
+	}
+	if m.removedautomation_segment_observations != nil {
+		edges = append(edges, EdgeAutomationSegmentObservations)
 	}
 	if m.removedemail_templates != nil {
 		edges = append(edges, EdgeEmailTemplates)
@@ -9374,6 +9512,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeIntegrationKeyRotations:
+		ids := make([]ent.Value, 0, len(m.removedintegration_key_rotations))
+		for id := range m.removedintegration_key_rotations {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEventSourceIdentifies:
 		ids := make([]ent.Value, 0, len(m.removedevent_source_identifies))
 		for id := range m.removedevent_source_identifies {
@@ -9503,6 +9647,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	case EdgeAutomationOccurrenceCursors:
 		ids := make([]ent.Value, 0, len(m.removedautomation_occurrence_cursors))
 		for id := range m.removedautomation_occurrence_cursors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeAutomationSegmentObservations:
+		ids := make([]ent.Value, 0, len(m.removedautomation_segment_observations))
+		for id := range m.removedautomation_segment_observations {
 			ids = append(ids, id)
 		}
 		return ids
@@ -9740,7 +9890,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 101)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9852,6 +10002,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedevent_source_keys {
 		edges = append(edges, EdgeEventSourceKeys)
 	}
+	if m.clearedintegration_key_rotations {
+		edges = append(edges, EdgeIntegrationKeyRotations)
+	}
 	if m.clearedevent_source_identifies {
 		edges = append(edges, EdgeEventSourceIdentifies)
 	}
@@ -9917,6 +10070,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation_occurrence_cursors {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
+	}
+	if m.clearedautomation_segment_observations {
+		edges = append(edges, EdgeAutomationSegmentObservations)
 	}
 	if m.clearedemail_templates {
 		edges = append(edges, EdgeEmailTemplates)
@@ -10119,6 +10275,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedevent_source_inputs
 	case EdgeEventSourceKeys:
 		return m.clearedevent_source_keys
+	case EdgeIntegrationKeyRotations:
+		return m.clearedintegration_key_rotations
 	case EdgeEventSourceIdentifies:
 		return m.clearedevent_source_identifies
 	case EdgeKnownHosts:
@@ -10163,6 +10321,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearednotifies
 	case EdgeAutomationOccurrenceCursors:
 		return m.clearedautomation_occurrence_cursors
+	case EdgeAutomationSegmentObservations:
+		return m.clearedautomation_segment_observations
 	case EdgeEmailTemplates:
 		return m.clearedemail_templates
 	case EdgeEmailTemplateAuthors:
@@ -10379,6 +10539,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeEventSourceKeys:
 		m.ResetEventSourceKeys()
 		return nil
+	case EdgeIntegrationKeyRotations:
+		m.ResetIntegrationKeyRotations()
+		return nil
 	case EdgeEventSourceIdentifies:
 		m.ResetEventSourceIdentifies()
 		return nil
@@ -10444,6 +10607,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAutomationOccurrenceCursors:
 		m.ResetAutomationOccurrenceCursors()
+		return nil
+	case EdgeAutomationSegmentObservations:
+		m.ResetAutomationSegmentObservations()
 		return nil
 	case EdgeEmailTemplates:
 		m.ResetEmailTemplates()

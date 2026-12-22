@@ -112,6 +112,7 @@ func (h *Handlers) SiteIntegrationsCreateKeyRotation(ctx context.Context, params
 		return nil, err
 	}
 	return &siteapi.SiteIntegrationKeyRotationResponse{
+		ID:                   resources.EntityID(rotation.ID),
 		StartedAt:            siteapi.Timestamp(rotation.StartedAt),
 		PreviousKeyExpiresAt: siteapi.Timestamp(rotation.PreviousKeyExpiresAt),
 		Integration:          *res,

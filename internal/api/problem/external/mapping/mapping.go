@@ -22,7 +22,6 @@ import (
 // goverter:extend entityID
 // goverter:extend optTimestamp
 // goverter:extend optDebug
-// goverter:extend optKeyRotation
 // goverter:extend optNonEmpty
 // goverter:extend optNonZero
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewOptStringFromPtr
@@ -69,15 +68,6 @@ func optTimestamp(at *time.Time) externalapi.OptTimestamp {
 
 func optDebug(c Converter, debug *response.Diagnostics) externalapi.OptProblemDebug {
 	return convert.OptVia[externalapi.OptProblemDebug](debug, c.Debug)
-}
-
-func optKeyRotation(rotation *response.KeyRotation) externalapi.OptKeyRotationRefusal {
-	return convert.OptVia[externalapi.OptKeyRotationRefusal](rotation, func(r response.KeyRotation) externalapi.KeyRotationRefusal {
-		return externalapi.KeyRotationRefusal{
-			StartedAt:            externalapi.Timestamp(r.StartedAt),
-			PreviousKeyExpiresAt: externalapi.Timestamp(r.PreviousKeyExpiresAt),
-		}
-	})
 }
 
 // servedVersions names the versions a request may ask for, only to one that asked for another.

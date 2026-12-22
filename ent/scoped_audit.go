@@ -743,25 +743,21 @@ var auditSensitiveIntegration = map[string]bool{
 	"config_encrypted":           true,
 	"inbound_settings_encrypted": true,
 	"ingest_key":                 true,
-	"previous_ingest_key":        true,
 }
 
 // auditFields maps every audited field of the Integration to its value.
 func (e *Integration) auditFields() map[string]any {
 	return map[string]any{
-		"discarded_at":                   derefAudit(e.DiscardedAt),
-		"name":                           e.Name,
-		"channel":                        e.Channel,
-		"config_encrypted":               e.ConfigEncrypted,
-		"connection_id":                  derefAudit(e.ConnectionID),
-		"inbound_adapter":                derefAudit(e.InboundAdapter),
-		"inbound_settings_encrypted":     e.InboundSettingsEncrypted,
-		"ingest_key":                     e.IngestKey,
-		"previous_ingest_key":            derefAudit(e.PreviousIngestKey),
-		"key_rotated_at":                 derefAudit(e.KeyRotatedAt),
-		"previous_ingest_key_expires_at": derefAudit(e.PreviousIngestKeyExpiresAt),
-		"enabled":                        e.Enabled,
-		"is_default":                     e.IsDefault,
+		"discarded_at":               derefAudit(e.DiscardedAt),
+		"name":                       e.Name,
+		"channel":                    e.Channel,
+		"config_encrypted":           e.ConfigEncrypted,
+		"connection_id":              derefAudit(e.ConnectionID),
+		"inbound_adapter":            derefAudit(e.InboundAdapter),
+		"inbound_settings_encrypted": e.InboundSettingsEncrypted,
+		"ingest_key":                 e.IngestKey,
+		"enabled":                    e.Enabled,
+		"is_default":                 e.IsDefault,
 	}
 }
 
@@ -786,6 +782,44 @@ func auditChangeIntegration(verb string, before, after *Integration) (change Aud
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))
+	return change, changed
+}
+
+// auditSensitiveIntegrationKeyRotation lists the IntegrationKeyRotation fields whose values never reach the Audit log.
+var auditSensitiveIntegrationKeyRotation = map[string]bool{
+	"previous_ingest_key": true,
+}
+
+// auditFields maps every audited field of the IntegrationKeyRotation to its value.
+func (e *IntegrationKeyRotation) auditFields() map[string]any {
+	return map[string]any{
+		"integration_id":          e.IntegrationID,
+		"previous_ingest_key":     e.PreviousIngestKey,
+		"started_at":              e.StartedAt,
+		"previous_key_expires_at": e.PreviousKeyExpiresAt,
+	}
+}
+
+// auditChangeIntegrationKeyRotation describes a IntegrationKeyRotation create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeIntegrationKeyRotation(verb string, before, after *IntegrationKeyRotation) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     "integration_key_rotation." + verb,
+		TargetType: "integration_key_rotation",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveIntegrationKeyRotation),
+	}
+	changed = len(change.Diff) > 0
 	return change, changed
 }
 

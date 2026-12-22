@@ -174,6 +174,9 @@ type InstanceState func(*sql.Selector)
 // Integration is the predicate function for integration builders.
 type Integration func(*sql.Selector)
 
+// IntegrationKeyRotation is the predicate function for integrationkeyrotation builders.
+type IntegrationKeyRotation func(*sql.Selector)
+
 // IntegrationProviderState is the predicate function for integrationproviderstate builders.
 type IntegrationProviderState func(*sql.Selector)
 

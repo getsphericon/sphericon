@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
@@ -186,66 +187,6 @@ func (_u *IntegrationUpdate) SetNillableIngestKey(v *string) *IntegrationUpdate 
 	return _u
 }
 
-// SetPreviousIngestKey sets the "previous_ingest_key" field.
-func (_u *IntegrationUpdate) SetPreviousIngestKey(v string) *IntegrationUpdate {
-	_u.mutation.SetPreviousIngestKey(v)
-	return _u
-}
-
-// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillablePreviousIngestKey(v *string) *IntegrationUpdate {
-	if v != nil {
-		_u.SetPreviousIngestKey(*v)
-	}
-	return _u
-}
-
-// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
-func (_u *IntegrationUpdate) ClearPreviousIngestKey() *IntegrationUpdate {
-	_u.mutation.ClearPreviousIngestKey()
-	return _u
-}
-
-// SetKeyRotatedAt sets the "key_rotated_at" field.
-func (_u *IntegrationUpdate) SetKeyRotatedAt(v time.Time) *IntegrationUpdate {
-	_u.mutation.SetKeyRotatedAt(v)
-	return _u
-}
-
-// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableKeyRotatedAt(v *time.Time) *IntegrationUpdate {
-	if v != nil {
-		_u.SetKeyRotatedAt(*v)
-	}
-	return _u
-}
-
-// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
-func (_u *IntegrationUpdate) ClearKeyRotatedAt() *IntegrationUpdate {
-	_u.mutation.ClearKeyRotatedAt()
-	return _u
-}
-
-// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
-func (_u *IntegrationUpdate) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationUpdate {
-	_u.mutation.SetPreviousIngestKeyExpiresAt(v)
-	return _u
-}
-
-// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationUpdate {
-	if v != nil {
-		_u.SetPreviousIngestKeyExpiresAt(*v)
-	}
-	return _u
-}
-
-// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
-func (_u *IntegrationUpdate) ClearPreviousIngestKeyExpiresAt() *IntegrationUpdate {
-	_u.mutation.ClearPreviousIngestKeyExpiresAt()
-	return _u
-}
-
 // SetEnabled sets the "enabled" field.
 func (_u *IntegrationUpdate) SetEnabled(v bool) *IntegrationUpdate {
 	_u.mutation.SetEnabled(v)
@@ -373,6 +314,21 @@ func (_u *IntegrationUpdate) AddEnvelopes(v ...*SendingDomainEnvelope) *Integrat
 	return _u.AddEnvelopeIDs(ids...)
 }
 
+// AddKeyRotationIDs adds the "key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (_u *IntegrationUpdate) AddKeyRotationIDs(ids ...int64) *IntegrationUpdate {
+	_u.mutation.AddKeyRotationIDs(ids...)
+	return _u
+}
+
+// AddKeyRotations adds the "key_rotations" edges to the IntegrationKeyRotation entity.
+func (_u *IntegrationUpdate) AddKeyRotations(v ...*IntegrationKeyRotation) *IntegrationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddKeyRotationIDs(ids...)
+}
+
 // Mutation returns the IntegrationMutation object of the builder.
 func (_u *IntegrationUpdate) Mutation() *IntegrationMutation {
 	return _u.mutation
@@ -495,6 +451,27 @@ func (_u *IntegrationUpdate) RemoveEnvelopes(v ...*SendingDomainEnvelope) *Integ
 	return _u.RemoveEnvelopeIDs(ids...)
 }
 
+// ClearKeyRotations clears all "key_rotations" edges to the IntegrationKeyRotation entity.
+func (_u *IntegrationUpdate) ClearKeyRotations() *IntegrationUpdate {
+	_u.mutation.ClearKeyRotations()
+	return _u
+}
+
+// RemoveKeyRotationIDs removes the "key_rotations" edge to IntegrationKeyRotation entities by IDs.
+func (_u *IntegrationUpdate) RemoveKeyRotationIDs(ids ...int64) *IntegrationUpdate {
+	_u.mutation.RemoveKeyRotationIDs(ids...)
+	return _u
+}
+
+// RemoveKeyRotations removes "key_rotations" edges to IntegrationKeyRotation entities.
+func (_u *IntegrationUpdate) RemoveKeyRotations(v ...*IntegrationKeyRotation) *IntegrationUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveKeyRotationIDs(ids...)
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *IntegrationUpdate) Save(ctx context.Context) (int, error) {
 	_u.defaults()
@@ -607,24 +584,6 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.IngestKey(); ok {
 		_spec.SetField(integration.FieldIngestKey, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.PreviousIngestKey(); ok {
-		_spec.SetField(integration.FieldPreviousIngestKey, field.TypeString, value)
-	}
-	if _u.mutation.PreviousIngestKeyCleared() {
-		_spec.ClearField(integration.FieldPreviousIngestKey, field.TypeString)
-	}
-	if value, ok := _u.mutation.KeyRotatedAt(); ok {
-		_spec.SetField(integration.FieldKeyRotatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.KeyRotatedAtCleared() {
-		_spec.ClearField(integration.FieldKeyRotatedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.PreviousIngestKeyExpiresAt(); ok {
-		_spec.SetField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime, value)
-	}
-	if _u.mutation.PreviousIngestKeyExpiresAtCleared() {
-		_spec.ClearField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Enabled(); ok {
 		_spec.SetField(integration.FieldEnabled, field.TypeBool, value)
@@ -908,6 +867,51 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(sendingdomainenvelope.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.KeyRotationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.KeyRotationsTable,
+			Columns: []string{integration.KeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedKeyRotationsIDs(); len(nodes) > 0 && !_u.mutation.KeyRotationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.KeyRotationsTable,
+			Columns: []string{integration.KeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.KeyRotationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.KeyRotationsTable,
+			Columns: []string{integration.KeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1086,66 +1090,6 @@ func (_u *IntegrationUpdateOne) SetNillableIngestKey(v *string) *IntegrationUpda
 	return _u
 }
 
-// SetPreviousIngestKey sets the "previous_ingest_key" field.
-func (_u *IntegrationUpdateOne) SetPreviousIngestKey(v string) *IntegrationUpdateOne {
-	_u.mutation.SetPreviousIngestKey(v)
-	return _u
-}
-
-// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillablePreviousIngestKey(v *string) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetPreviousIngestKey(*v)
-	}
-	return _u
-}
-
-// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
-func (_u *IntegrationUpdateOne) ClearPreviousIngestKey() *IntegrationUpdateOne {
-	_u.mutation.ClearPreviousIngestKey()
-	return _u
-}
-
-// SetKeyRotatedAt sets the "key_rotated_at" field.
-func (_u *IntegrationUpdateOne) SetKeyRotatedAt(v time.Time) *IntegrationUpdateOne {
-	_u.mutation.SetKeyRotatedAt(v)
-	return _u
-}
-
-// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableKeyRotatedAt(v *time.Time) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetKeyRotatedAt(*v)
-	}
-	return _u
-}
-
-// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
-func (_u *IntegrationUpdateOne) ClearKeyRotatedAt() *IntegrationUpdateOne {
-	_u.mutation.ClearKeyRotatedAt()
-	return _u
-}
-
-// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
-func (_u *IntegrationUpdateOne) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationUpdateOne {
-	_u.mutation.SetPreviousIngestKeyExpiresAt(v)
-	return _u
-}
-
-// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetPreviousIngestKeyExpiresAt(*v)
-	}
-	return _u
-}
-
-// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
-func (_u *IntegrationUpdateOne) ClearPreviousIngestKeyExpiresAt() *IntegrationUpdateOne {
-	_u.mutation.ClearPreviousIngestKeyExpiresAt()
-	return _u
-}
-
 // SetEnabled sets the "enabled" field.
 func (_u *IntegrationUpdateOne) SetEnabled(v bool) *IntegrationUpdateOne {
 	_u.mutation.SetEnabled(v)
@@ -1273,6 +1217,21 @@ func (_u *IntegrationUpdateOne) AddEnvelopes(v ...*SendingDomainEnvelope) *Integ
 	return _u.AddEnvelopeIDs(ids...)
 }
 
+// AddKeyRotationIDs adds the "key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (_u *IntegrationUpdateOne) AddKeyRotationIDs(ids ...int64) *IntegrationUpdateOne {
+	_u.mutation.AddKeyRotationIDs(ids...)
+	return _u
+}
+
+// AddKeyRotations adds the "key_rotations" edges to the IntegrationKeyRotation entity.
+func (_u *IntegrationUpdateOne) AddKeyRotations(v ...*IntegrationKeyRotation) *IntegrationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddKeyRotationIDs(ids...)
+}
+
 // Mutation returns the IntegrationMutation object of the builder.
 func (_u *IntegrationUpdateOne) Mutation() *IntegrationMutation {
 	return _u.mutation
@@ -1393,6 +1352,27 @@ func (_u *IntegrationUpdateOne) RemoveEnvelopes(v ...*SendingDomainEnvelope) *In
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEnvelopeIDs(ids...)
+}
+
+// ClearKeyRotations clears all "key_rotations" edges to the IntegrationKeyRotation entity.
+func (_u *IntegrationUpdateOne) ClearKeyRotations() *IntegrationUpdateOne {
+	_u.mutation.ClearKeyRotations()
+	return _u
+}
+
+// RemoveKeyRotationIDs removes the "key_rotations" edge to IntegrationKeyRotation entities by IDs.
+func (_u *IntegrationUpdateOne) RemoveKeyRotationIDs(ids ...int64) *IntegrationUpdateOne {
+	_u.mutation.RemoveKeyRotationIDs(ids...)
+	return _u
+}
+
+// RemoveKeyRotations removes "key_rotations" edges to IntegrationKeyRotation entities.
+func (_u *IntegrationUpdateOne) RemoveKeyRotations(v ...*IntegrationKeyRotation) *IntegrationUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveKeyRotationIDs(ids...)
 }
 
 // Where appends a list predicates to the IntegrationUpdate builder.
@@ -1537,24 +1517,6 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 	}
 	if value, ok := _u.mutation.IngestKey(); ok {
 		_spec.SetField(integration.FieldIngestKey, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.PreviousIngestKey(); ok {
-		_spec.SetField(integration.FieldPreviousIngestKey, field.TypeString, value)
-	}
-	if _u.mutation.PreviousIngestKeyCleared() {
-		_spec.ClearField(integration.FieldPreviousIngestKey, field.TypeString)
-	}
-	if value, ok := _u.mutation.KeyRotatedAt(); ok {
-		_spec.SetField(integration.FieldKeyRotatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.KeyRotatedAtCleared() {
-		_spec.ClearField(integration.FieldKeyRotatedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.PreviousIngestKeyExpiresAt(); ok {
-		_spec.SetField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime, value)
-	}
-	if _u.mutation.PreviousIngestKeyExpiresAtCleared() {
-		_spec.ClearField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Enabled(); ok {
 		_spec.SetField(integration.FieldEnabled, field.TypeBool, value)
@@ -1838,6 +1800,51 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(sendingdomainenvelope.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.KeyRotationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.KeyRotationsTable,
+			Columns: []string{integration.KeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedKeyRotationsIDs(); len(nodes) > 0 && !_u.mutation.KeyRotationsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.KeyRotationsTable,
+			Columns: []string{integration.KeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.KeyRotationsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   integration.KeyRotationsTable,
+			Columns: []string{integration.KeyRotationsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(integrationkeyrotation.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

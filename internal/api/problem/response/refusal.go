@@ -53,10 +53,6 @@ func Refusal(err error) (Failure, bool) {
 		if notLiftable, ok := errors.AsType[*unsubscribes.NotLiftableError](err); ok && notLiftable.Via != "" {
 			p.Via = string(notLiftable.Via)
 		}
-		// A refused Key rotation names the one whose overlap still runs (ADR 0344).
-		if overlap, ok := errors.AsType[*validation.OverlapError](err); ok {
-			p.KeyRotation = &KeyRotation{StartedAt: overlap.StartedAt, PreviousKeyExpiresAt: overlap.PreviousKeyExpiresAt}
-		}
 		return p, true
 	}
 	return Failure{}, false
