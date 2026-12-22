@@ -264,6 +264,17 @@ model SiteImportStream {
   parametersSchema: string;
   syncModes: string[];
   reader: "customers" | "orders" | "events";
+
+  /** How the stream's later changes are read again; absent of a stream a Member imports again by hand. */
+  reconciliation?: SiteStreamReconciliation;
+}
+
+model SiteStreamReconciliation {
+  /** The time between two reads of the changes. */
+  everyMinutes: int32;
+
+  /** Whether the reads go on while the live topic of the stream is subscribed, rather than after an import. */
+  whileSubscribed: boolean;
 }
 
 model SiteDataSourceDefinition {

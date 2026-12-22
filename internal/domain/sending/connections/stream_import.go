@@ -257,6 +257,9 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 			return err
 		}
 		next.Progress.Phase, next.Progress.Failures = importstream.InProgress, 0
+		if next.Progress.StartedAt == nil {
+			next.Progress.StartedAt = new(m.now())
+		}
 		next.Revision++
 		if err := m.saveStreamIn(ctx, lock, id, access.account, streamUpdate{id: streamID, state: next}); err != nil {
 			return err
@@ -298,7 +301,7 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 type WorkStreamInput struct {
 	Target    ImportTarget
 	Prepare   func(v1.ImportReader) PrepareImportEffects
-	Reconcile func(liveSince time.Time) PrepareImportEffects
+	Reconcile func(reader v1.ImportReader, liveSince time.Time) PrepareImportEffects
 	Until     time.Time
 }
 
@@ -350,8 +353,8 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 	if err != nil {
 		return m.failPage(ctx, s, in.Target, saved.Revision, err)
 	}
-	step, err := m.readStep(ctx, s, row, importStep{target: in.Target, access: access, saved: saved, next: saved}, in.Prepare(access.stream.GetReader()))
-	if err != nil {
+	step := &importStep{target: in.Target, access: access, saved: saved, next: saved}
+	if err := m.readStep(ctx, s, row, step, in.Prepare(access.stream.GetReader())); err != nil {
 		return true, jobrun.Outcome{Err: err}
 	}
 	if step.err != nil {

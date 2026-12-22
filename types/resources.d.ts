@@ -4782,6 +4782,17 @@ export default interface Resources {
         "ordersNotice": "Import paid orders available to this connection without triggering Automations.",
         "pause": "Pause import",
         "preview": "Preview fields",
+        "reconciliation": {
+          "afterImport": {
+            "hours": "Once an import finishes, changes are read again every hour." | "Once an import finishes, changes are read again every {{count, number}} hours.",
+            "minutes": "Once an import finishes, changes are read again every minute." | "Once an import finishes, changes are read again every {{count, number}} minutes."
+          },
+          "byHand": "Later changes are not read by themselves. Import again to get them.",
+          "whileSubscribed": {
+            "hours": "While live events are on, changes are read again every hour." | "While live events are on, changes are read again every {{count, number}} hours.",
+            "minutes": "While live events are on, changes are read again every minute." | "While live events are on, changes are read again every {{count, number}} minutes."
+          }
+        },
         "resume": "Resume import",
         "save": "Save import settings",
         "saved": "Import settings saved",

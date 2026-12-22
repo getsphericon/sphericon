@@ -238,7 +238,7 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("workspace", ts.WorkspaceID())); err != nil {
 			return err
 		}
-		state, err = recordTopicAnswer(ctx, ts, sent, issue, providerfeatures.ReconciledOrderStreams(account.definition))
+		state, err = recordTopicAnswer(ctx, ts, sent, issue, providerfeatures.ReconciledStreams(account.definition))
 		if err != nil {
 			return err
 		}
@@ -250,14 +250,14 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 // recordTopicAnswer records the Provider's answer to the change sent carries, and returns what is
 // then kept of the subscription. What the Provider confirmed holds even when a later change waits
 // for its turn.
-func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, issue CheckIssue, orderStreams []*v1.ImportStream) (*ent.ConnectionTopicSubscription, error) {
+func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, issue CheckIssue, streams []*v1.ImportStream) (*ent.ConnectionTopicSubscription, error) {
 	current, err := topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
 	if err != nil || current == nil {
 		return nil, err
 	}
 	if issue == "" {
 		if current.Active != sent.DesiredActive {
-			if err := updateTopicReconciliation(ctx, s, sent, orderStreams); err != nil {
+			if err := updateTopicReconciliation(ctx, s, sent, streams); err != nil {
 				return nil, err
 			}
 		}
@@ -289,12 +289,12 @@ func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionT
 	return topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
 }
 
-// updateTopicReconciliation starts the reconciliation of the order streams a topic keeps live once
+// updateTopicReconciliation starts the reconciliation of the reconciled streams a topic keeps live once
 // it is subscribed, and ends that of every stream of it once it is not.
-func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, orderStreams []*v1.ImportStream) error {
+func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, streams []*v1.ImportStream) error {
 	id, topic := sent.ConnectionID, sent.TopicID
 	if sent.DesiredActive {
-		for _, stream := range orderStreams {
+		for _, stream := range streams {
 			if stream.GetLiveTopicId() != topic {
 				continue
 			}
@@ -309,8 +309,8 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 	if err != nil {
 		return err
 	}
-	for streamID, window := range windows {
-		if window.Topic != topic {
+	for streamID := range windows {
+		if windows[streamID].Topic != topic {
 			continue
 		}
 		if err := writeReconciliation(ctx, s, id, streamID, nil, time.Time{}); err != nil {

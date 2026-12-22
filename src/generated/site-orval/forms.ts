@@ -9125,12 +9125,21 @@ export const SiteSubscriptionTopic = zod.object({
 export type SiteSubscriptionTopic = zod.input<typeof SiteSubscriptionTopic>;
 export type SiteSubscriptionTopicOutput = zod.output<typeof SiteSubscriptionTopic>;
 
+export const SiteStreamReconciliation = zod.object({
+  "everyMinutes": zod.int().describe('The time between two reads of the changes.'),
+  "whileSubscribed": zod.boolean().describe('Whether the reads go on while the live topic of the stream is subscribed, rather than after an import.')
+});
+
+export type SiteStreamReconciliation = zod.input<typeof SiteStreamReconciliation>;
+export type SiteStreamReconciliationOutput = zod.output<typeof SiteStreamReconciliation>;
+
 export const SiteImportStream = zod.object({
   "id": zod.string(),
   "displayName": zod.string(),
   "parametersSchema": zod.string(),
   "syncModes": zod.array(zod.string()),
-  "reader": zod.enum(['customers', 'orders', 'events'])
+  "reader": zod.enum(['customers', 'orders', 'events']),
+  "reconciliation": SiteStreamReconciliation.exactOptional().describe('How the stream\'s later changes are read again; absent of a stream a Member imports again by hand.')
 });
 
 export type SiteImportStream = zod.input<typeof SiteImportStream>;

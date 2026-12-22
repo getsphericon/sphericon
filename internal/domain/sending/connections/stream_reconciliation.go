@@ -22,13 +22,22 @@ import (
 // back over it, so that a change a service lists late is not missed.
 const reconciliationDelay = 2 * time.Minute
 
+// errReconciliationApply marks a page whose records could not be applied: its window is read again
+// after a wait.
+var errReconciliationApply = errors.New("connections: a reconciliation's page was not applied")
+
 // reconciliationRead is one page of a stream's window: what it is read with, checked again before it
 // is applied.
 type reconciliationRead struct {
 	target  ImportTarget
 	binding AccountBinding
 	stream  *v1.ImportStream
-	live    *ent.ConnectionTopicSubscription
+	// settings are the stream's saved ones: what a customer's fields are selected by.
+	settings importstream.Settings
+	// live is the subscription that keeps the stream live, nil of a stream with no live topic.
+	live *ent.ConnectionTopicSubscription
+	// liveSince is from when what occurred is live (ADR 0044).
+	liveSince time.Time
 	// saved is the window the stream held when the page was asked for, next what its commit keeps.
 	saved, next importstream.Reconciliation
 	due         time.Time
@@ -47,12 +56,12 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, in WorkStream
 	case !ok:
 		return true, jobrun.Outcome{}
 	}
-	page, apply, err := m.readWindow(ctx, &read, in.Reconcile(read.live.RegisteredAt))
+	page, apply, err := m.readWindow(ctx, &read, in.Reconcile(read.stream.GetReader(), read.liveSince))
 	if err != nil {
 		return m.failReconciliation(ctx, s, read, err)
 	}
 	complete, err := m.commitReconciliation(ctx, s, read, page, apply)
-	if errors.Is(err, errOrderImportUnavailable) {
+	if errors.Is(err, errReconciliationApply) {
 		return m.failReconciliation(ctx, s, read, err)
 	}
 	if err != nil {
@@ -71,30 +80,32 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 	}
 	read.saved, read.next, read.due = *stored.Reconciliation, *stored.Reconciliation, *stored.ReconcileAt
 	row, err := readConnection(ctx, s, target.ConnectionID, nil)
-	if err != nil || !SyncsOrders(row, true) || read.saved.From.IsZero() {
+	if err != nil || !Reconcilable(row, true) || read.saved.From.IsZero() {
 		return read, false, err
 	}
 	read.binding, err = m.GetAccountBinding(ctx, s, target.ConnectionID, true)
 	if err != nil {
 		return read, false, err
 	}
-	streams := providerfeatures.ReconciledOrderStreams(read.binding.definition)
+	streams := providerfeatures.ReconciledStreams(read.binding.definition)
 	index := slices.IndexFunc(streams, func(stream *v1.ImportStream) bool { return stream.GetId() == target.StreamID })
 	if index < 0 {
 		return read, false, nil
 	}
 	read.stream = streams[index]
-	read.live, err = topicRow(ctx, s, target.ConnectionID, read.stream.GetLiveTopicId())
-	if err != nil {
-		return read, false, err
+	if topic := read.stream.GetLiveTopicId(); topic != "" {
+		read.live, err = topicRow(ctx, s, target.ConnectionID, topic)
+		if err != nil || read.live == nil || !Reconcilable(row, read.live.Active) {
+			return read, false, err
+		}
+		read.liveSince = read.live.RegisteredAt
+	} else if read.saved.Since != nil {
+		read.liveSince = *read.saved.Since
 	}
-	if read.live == nil || !SyncsOrders(row, read.live.Active) {
-		return read, false, nil
-	}
+	read.settings = streamState(stored).Settings
 	if read.next.Until.IsZero() {
 		read.next.Until = m.now().UTC().Add(-reconciliationDelay).Truncate(time.Second)
-		settings := streamState(stored).Settings
-		read.next.SyncMode, read.next.Parameters = settings.SyncMode, settings.Parameters
+		read.next.SyncMode, read.next.Parameters = read.settings.SyncMode, read.settings.Parameters
 		if read.next.SyncMode == "" && len(read.stream.GetSyncModes()) != 0 {
 			read.next.SyncMode = read.stream.GetSyncModes()[0]
 		}
@@ -116,7 +127,9 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead, prepa
 	if err != nil {
 		return nil, nil, err
 	}
-	apply, err := prepare(ctx, read.binding, importstream.Settings{SyncMode: next.SyncMode, Parameters: next.Parameters}, page)
+	settings := read.settings
+	settings.SyncMode, settings.Parameters = next.SyncMode, next.Parameters
+	apply, err := prepare(ctx, read.binding, settings, page)
 	return page, apply, err
 }
 
@@ -140,7 +153,11 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read r
 		if err != nil {
 			return err
 		}
-		live, err := topicRow(ctx, ts, id, read.stream.GetLiveTopicId())
+		live, err := m.liveUnchanged(ctx, ts, current, read)
+		if err != nil {
+			return err
+		}
+		stored, err := readStreamState(ctx, ts, id, streamID)
 		if err != nil {
 			return err
 		}
@@ -149,20 +166,20 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read r
 			return err
 		}
 		fresh, reconciled := windows[streamID]
-		if held || live == nil || live.ID != read.live.ID || !SyncsOrders(current, live.Active) ||
+		if held || !live || stored.Settings.Mode != read.settings.Mode || !slices.Equal(stored.Settings.Fields, read.settings.Fields) ||
 			binding.ProviderID != current.ProviderID || int64(binding.Version) != int64(current.SettingsVersion) ||
 			binding.sealed != current.AuthorizationEncrypted || !reconciled || !sameReconciliation(read.saved, fresh) {
 			return nil
 		}
 		var counts importstream.Progress
 		if err := apply(ctx, ts, &counts); err != nil {
-			return err
+			return errors.Join(errReconciliationApply, err)
 		}
 		next, due := read.next, read.due
 		next.Checkpoint, next.Failures = page.GetCheckpoint(), 0
 		if complete = page.GetComplete(); complete {
-			// Due again at the next sweep.
-			next, due = importstream.Reconciliation{Topic: next.Topic, From: next.Until.Add(-reconciliationDelay)}, m.now()
+			next = importstream.Reconciliation{Topic: next.Topic, Since: next.Since, From: next.Until.Add(-reconciliationDelay)}
+			due = m.now().Add(providerfeatures.ReconciliationInterval(read.stream))
 		}
 		if err := writeReconciliation(ctx, ts, id, streamID, &next, due); err != nil {
 			return err
@@ -170,6 +187,32 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read r
 		return ts.Connection().UpdateOneID(id).SetLastStoreSyncAt(m.now()).Exec(ctx)
 	})
 	return complete, err
+}
+
+// liveUnchanged says whether the read's account may still be reconciled: a stream kept live by a
+// subscription still has the one the page was asked under.
+func (m *Module) liveUnchanged(ctx context.Context, s *ent.Scoped, current *ent.Connection, read reconciliationRead) (bool, error) {
+	if read.live == nil {
+		return Reconcilable(current, true), nil
+	}
+	live, err := topicRow(ctx, s, current.ID, read.stream.GetLiveTopicId())
+	if err != nil || live == nil {
+		return false, err
+	}
+	return live.ID == read.live.ID && Reconcilable(current, live.Active), nil
+}
+
+// startReconciliation makes a stream with no live topic due for reconciliation once its import has
+// read it to the end (ADR 0350). The first window reads from before the run started, so that no
+// change falls between the two. A stream kept live by a subscription is reconciled from the
+// subscription on (updateTopicReconciliation).
+func (m *Module) startReconciliation(ctx context.Context, s *ent.Scoped, target ImportTarget, stream *v1.ImportStream, startedAt *time.Time) error {
+	if !stream.GetReadsChanges() || stream.GetLiveTopicId() != "" || startedAt == nil {
+		return nil
+	}
+	since := startedAt.UTC().Truncate(time.Second)
+	window := importstream.Reconciliation{Since: &since, From: since.Add(-reconciliationDelay)}
+	return writeReconciliation(ctx, s, target.ConnectionID, target.StreamID, &window, m.now().Add(providerfeatures.ReconciliationInterval(stream)))
 }
 
 // failReconciliation puts off a window whose page was not read, for longer with every failure in a

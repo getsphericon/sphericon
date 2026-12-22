@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -1938,10 +1939,20 @@ func dataSourceOut(definition *v1.DataSourceDefinition) siteapi.OptSiteDataSourc
 		}
 		out.ImportStreams = append(out.ImportStreams, siteapi.SiteImportStream{
 			ID: stream.GetId(), DisplayName: stream.GetDisplayName(), ParametersSchema: stream.GetParametersSchemaJson(),
-			SyncModes: stream.GetSyncModes(), Reader: reader,
+			SyncModes: stream.GetSyncModes(), Reader: reader, Reconciliation: reconciliationOut(stream),
 		})
 	}
 	return siteapi.NewOptSiteDataSourceDefinition(out)
+}
+
+func reconciliationOut(stream *v1.ImportStream) siteapi.OptSiteStreamReconciliation {
+	if !stream.GetReadsChanges() {
+		return siteapi.OptSiteStreamReconciliation{}
+	}
+	return siteapi.NewOptSiteStreamReconciliation(siteapi.SiteStreamReconciliation{
+		EveryMinutes:    narrow.Int32(int64(providerfeatures.ReconciliationInterval(stream) / time.Minute)),
+		WhileSubscribed: stream.GetLiveTopicId() != "",
+	})
 }
 
 func setupKindOut(c Converter, entry providercatalog.Entry) siteapi.ProviderSetupKind {
