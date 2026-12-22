@@ -40,3 +40,12 @@
   body: '{"a":1}'
   webhook_endpoint_id: 910005
   workspace_id: 1
+# The foreign row of the Globex workspace (workspace isolation test): a delivery of its endpoint.
+- id: 900 # fixture: WebhookDeliveryGlobex
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  delivery_id: 'msg_globex'
+  event_type: 'email.opened'
+  body: '{"a":1}'
+  webhook_endpoint_id: 900
+  workspace_id: 2

@@ -332,23 +332,7 @@ func (s *Client) securityBearerAuth(ctx context.Context, operationName Operation
 	req.Header.Set("Authorization", "Bearer "+t.Token)
 	return nil
 }
-func (s *WebhookClient) securityBearerAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
-	t, err := s.sec.BearerAuth(ctx, operationName)
-	if err != nil {
-		return errors.Wrap(err, "security source \"BearerAuth\"")
-	}
-	req.Header.Set("Authorization", "Bearer "+t.Token)
-	return nil
-}
 func (s *Client) securityBootstrapTokenAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
-	t, err := s.sec.BootstrapTokenAuth(ctx, operationName)
-	if err != nil {
-		return errors.Wrap(err, "security source \"BootstrapTokenAuth\"")
-	}
-	req.Header.Set("X-Bootstrap-Token", t.APIKey)
-	return nil
-}
-func (s *WebhookClient) securityBootstrapTokenAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
 	t, err := s.sec.BootstrapTokenAuth(ctx, operationName)
 	if err != nil {
 		return errors.Wrap(err, "security source \"BootstrapTokenAuth\"")

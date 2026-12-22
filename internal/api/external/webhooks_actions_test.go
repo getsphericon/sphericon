@@ -71,7 +71,7 @@ func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndSignsWithBothDurin
 	rotation, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRotate).WebhookSecretRotationsCreate(ctx, params)
 	require.NoError(t, err)
 	assert.NotEqual(t, endpoint.Secret, rotation.Secret)
-	assert.Equal(t, started, time.Time(rotation.StartedAt))
+	assert.True(t, started.Equal(time.Time(rotation.StartedAt)))
 	assert.True(t, started.Add(24*time.Hour).Equal(time.Time(rotation.PreviousSecretExpiresAt)))
 
 	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
