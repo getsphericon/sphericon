@@ -32,9 +32,14 @@ const token = "store-token"
 
 func configFor(t *testing.T, key string) analyticsstore.Config {
 	t.Helper()
+	return configOn(testhelper.RealDBURL(t), t.TempDir(), key)
+}
+
+// configOn is the config of a store reading the database at url into dir.
+func configOn(url, dir, key string) analyticsstore.Config {
 	return analyticsstore.Config{
-		DatabaseURL:  testhelper.RealDBURL(t),
-		Dir:          t.TempDir(),
+		DatabaseURL:  url,
+		Dir:          dir,
 		Token:        token,
 		LicenseKey:   key,
 		VerifyingKey: licensekey.VerifyingKey(true),
@@ -61,7 +66,13 @@ func startStore(t *testing.T) *httptest.Server {
 // startCountingStore is startStore that also counts the tests POSTed to it.
 func startCountingStore(t *testing.T) (*httptest.Server, *atomic.Int64) {
 	t.Helper()
-	store, err := analyticsstore.New(configFor(t, licenseKey(t, licensekey.FeatureAnalyticsStore)))
+	return launch(t, configFor(t, licenseKey(t, licensekey.FeatureAnalyticsStore)))
+}
+
+// launch runs the store of cfg and serves its API, counting the tests POSTed to it.
+func launch(t *testing.T, cfg analyticsstore.Config) (*httptest.Server, *atomic.Int64) {
+	t.Helper()
+	store, err := analyticsstore.New(cfg)
 	require.NoError(t, err)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
