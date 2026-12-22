@@ -20,7 +20,7 @@
     </resources>
   </build>
   <properties>
-    <kiota.version>1.10.5</kiota.version>
+    <kiota.version>1.11.1</kiota.version>
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>

@@ -2,7 +2,7 @@
   "descriptionHash": "24D57CF1EA8CA76D65E2250B896F989528CF26532556154568D571A0F4F9A6D5E3DA3C06478E8DF26E5F17A6A8D8BE595E95B959E25A834BB5A2452BC4A90AD0",
   "descriptionLocation": "../../../tmp/kiota/external.openapi.json",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.39.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "ApiClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "Sphericon\\Generated",
