@@ -785,7 +785,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		riverClient:   RiverClientOn(t, txDB),
 		injector:      injector,
 		committed:     st.database != nil,
-		DatabaseURL:   databaseURL(st, cfg),
+		DatabaseURL:   databaseURL(st, &cfg),
 		SystemMail:    systemMail,
 		CustomerMail:  customerMail,
 		SES:           fakeSES,
@@ -1173,7 +1173,7 @@ func offlineProviderOptions(t *testing.T, botURL, smsURL string) string {
 }
 
 // databaseURL is the URL of a committed env's own database, empty for a rolled-back one.
-func databaseURL(st *setup, cfg config.Config) string {
+func databaseURL(st *setup, cfg *config.Config) string {
 	if st.database == nil {
 		return ""
 	}

@@ -76,7 +76,10 @@ func clickLeaf(channel, op string, times, withinDays int) leaf {
 	return l
 }
 
-func orderTest(test leaf) leaf { return leaf{kind: "order", "test": test} }
+// testKey is the key of an order leaf's stored test.
+const testKey = "test"
+
+func orderTest(test leaf) leaf { return leaf{kind: "order", testKey: test} }
 
 func orderCount(op string, times, withinDays int) leaf {
 	t := leaf{"measure": "count", operator: op, "times": times}
@@ -94,7 +97,9 @@ func orderLast(when leaf) leaf { return orderTest(leaf{"measure": "last", "when"
 
 // withLine narrows an order leaf to the Orders that have a line the filter holds on.
 func withLine(l leaf, filter conditiontree.Group) leaf {
-	l["test"].(leaf)["line"] = filter
+	if t, ok := l[testKey].(leaf); ok {
+		t["line"] = filter
+	}
 	return l
 }
 
