@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -143,34 +142,68 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 	if manifest.GetSettingsVersion() != attempt.Version {
 		return nil, errSettingsChanged
 	}
-	var row *ent.Connection
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		var err error
-		row, err = m.reserveOAuthAccount(ctx, ts, attempt, manifest)
-		if err != nil {
-			return err
-		}
-		exchange := &v1.OAuthExchange{
-			State: state, RedirectUri: app.RedirectURI, CodeVerifier: attempt.Verifier, CallbackQuery: callbackQuery,
-		}
-		response, err := m.catalog.OAuth(ctx, oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
-			&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_Exchange{Exchange: exchange}}))
-		if err != nil {
-			return err
-		}
+	exchange := &v1.OAuthExchange{
+		State: state, RedirectUri: app.RedirectURI, CodeVerifier: attempt.Verifier, CallbackQuery: callbackQuery,
+	}
+	request := oauthRequest(attempt.ProviderID, attempt.Version, attempt.Account, app,
+		&v1.OAuthRequest{Settings: attempt.Settings, Operation: &v1.OAuthRequest_Exchange{Exchange: exchange}})
+	if attempt.ConnectionID == 0 {
+		return m.connectOAuthAccount(ctx, s, attempt, request)
+	}
+	leased, _, err := m.leaseGrant(ctx, s, attempt.ConnectionID, func(ctx context.Context, ts *ent.Scoped, row *ent.Connection) (bool, error) {
+		return true, mayAuthorize(ctx, ts, row, attempt, manifest)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, pub events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error {
 		sealed, err := m.sealOAuthTokens(response, attempt.Settings)
 		if err != nil {
 			return err
 		}
-		row, err = ts.Connection().UpdateOneID(row.ID).SetAuthorizationEncrypted(sealed).
-			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).Save(ctx)
-		if err != nil || attempt.ConnectionID == 0 {
+		err = ts.Connection().UpdateOneID(current.ID).SetAuthorizationEncrypted(sealed).
+			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).Exec(ctx)
+		if err != nil {
 			return err
 		}
-		if err := m.RenewCredentials(ctx, ts, row.ID); err != nil {
+		if err := m.RenewCredentials(ctx, ts, current.ID); err != nil {
 			return err
 		}
-		return recordOAuthChange(ctx, ts, pub, row)
+		return recordOAuthChange(ctx, ts, pub, current)
+	})
+}
+
+// errAccountFree rolls back the trial of connectOAuthAccount.
+var errAccountFree = errors.New("connections: the external account is free")
+
+// connectOAuthAccount connects a new account with the tokens request brings. Another Workspace may
+// have the account, which only its unique index knows, and new tokens could end those it holds: the
+// Connection is made once on a transaction that is rolled back before the Provider is asked, and for
+// good after.
+func (m *Module) connectOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, request *v1.OAuthRequest) (*ent.Connection, error) {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		if _, err := createOAuthAccount(ctx, ts, attempt, ""); err != nil {
+			return err
+		}
+		return errAccountFree
+	})
+	if !errors.Is(err, errAccountFree) {
+		return nil, err
+	}
+	response, err := m.askGrant(ctx, request)
+	if err != nil {
+		return nil, err
+	}
+	sealed, err := m.sealOAuthTokens(response, attempt.Settings)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
+	defer cancel()
+	var row *ent.Connection
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		row, err = createOAuthAccount(ctx, ts, attempt, sealed)
+		return err
 	})
 	return row, err
 }
@@ -208,36 +241,31 @@ func (m *Module) claimOAuthAttempt(ctx context.Context, s *ent.Scoped, callbackQ
 	return attempt, state, nil
 }
 
-func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, manifest *v1.ProviderManifest) (*ent.Connection, error) {
-	if attempt.ConnectionID != 0 {
-		if err := m.lockOAuthAccount(ctx, s, attempt.ConnectionID); err != nil {
-			return nil, err
-		}
-		row, err := readOAuthAccount(ctx, s, attempt.ConnectionID)
-		if err != nil {
-			return nil, err
-		}
-		if !row.CanChangeAuthorization {
-			return nil, errManagedAction
-		}
-		if row.ProviderID != attempt.ProviderID || *row.ExternalAccount != attempt.Account {
-			return nil, errDifferentAccount
-		}
-		state, err := readState(ctx, s, row.ID)
-		if err != nil {
-			return nil, err
-		}
-		if !providerexec.ReadsSettings(manifest, narrow.Uint32(int64(row.SettingsVersion))) && state.SettingsStoppedAt == nil {
-			return nil, errSettingsChanged
-		}
-		return row, nil
+// mayAuthorize refuses an attempt that is not of the account of row, or that row may not take.
+func mayAuthorize(ctx context.Context, s *ent.Scoped, row *ent.Connection, attempt oauthAttempt, manifest *v1.ProviderManifest) error {
+	if !row.CanChangeAuthorization {
+		return errManagedAction
 	}
+	if row.ProviderID != attempt.ProviderID || *row.ExternalAccount != attempt.Account {
+		return errDifferentAccount
+	}
+	state, err := readState(ctx, s, row.ID)
+	if err != nil {
+		return err
+	}
+	if !providerexec.ReadsSettings(manifest, narrow.Uint32(int64(row.SettingsVersion))) && state.SettingsStoppedAt == nil {
+		return errSettingsChanged
+	}
+	return nil
+}
+
+func createOAuthAccount(ctx context.Context, s *ent.Scoped, attempt oauthAttempt, sealed string) (*ent.Connection, error) {
 	var row *ent.Connection
 	err := oauthConstraints.Write(ctx, s, func() error {
 		var err error
 		row, err = s.Connection().Create().
 			SetProviderID(attempt.ProviderID).SetName(attempt.Name).
-			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).SetExternalAccount(attempt.Account).SetAuthorizationEncrypted("").
+			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).SetExternalAccount(attempt.Account).SetAuthorizationEncrypted(sealed).
 			SetManaged(false).SetCanChangeAuthorization(true).SetCanSetPause(true).SetCanDelete(true).Save(ctx)
 		if err != nil {
 			return err
@@ -272,10 +300,6 @@ func recordOAuthChange(ctx context.Context, s *ent.Scoped, pub events.Publisher,
 	})
 }
 
-func (m *Module) lockOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.LockIn(ctx, s, postgres.WorkspaceKey("connection-oauth", id))
-}
-
 func readOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
 	row, err := s.Connection().Query().Where(connection.ID(id), connection.ExternalAccountNotNil()).Only(ctx)
 	if ent.IsNotFound(err) {
@@ -285,9 +309,6 @@ func readOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connec
 }
 
 func (m *Module) sealOAuthTokens(response *v1.OAuthResponse, settings map[string]string) (string, error) {
-	if err := oauthIssue(response.GetIssue()); err != nil {
-		return "", err
-	}
 	tokens := response.GetTokens()
 	// Guard duration conversion and reject incomplete adapter responses.
 	const maxSeconds = int64((10 * 365 * 24 * time.Hour) / time.Second)
@@ -341,23 +362,61 @@ func (m *Module) oauthMetadata(row *ent.Connection) (*OAuthMetadata, error) {
 	return metadata, nil
 }
 
+// currentOAuth reads the grant of an OAuth account, refreshed first when its access token is about to
+// expire. One refresh serves everyone who needs it: the others wait for it.
 func (m *Module) currentOAuth(ctx context.Context, s *ent.Scoped, id int64, requireActive bool) (*ent.Connection, oauthAuthorization, error) {
 	row, auth, err := m.readOAuth(ctx, s, id, requireActive)
-	if err != nil || auth.ExpiresAt.After(m.now().Add(refreshSkew)) {
+	if err != nil || m.unexpired(auth) {
 		return row, auth, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if err := m.lockOAuthAccount(ctx, ts, id); err != nil {
-			return err
+	if !auth.RefreshExpiresAt.After(m.now()) {
+		return nil, oauthAuthorization{}, errOAuthRequired
+	}
+	config, err := m.catalog.OAuthSetup(ctx, row.ProviderID)
+	if err != nil {
+		return nil, oauthAuthorization{}, err
+	}
+	if !providerexec.ReadsSettings(config.Manifest, narrow.Uint32(int64(row.SettingsVersion))) {
+		return nil, oauthAuthorization{}, errSettingsChanged
+	}
+	row, leased, err := m.leaseGrant(ctx, s, id, func(_ context.Context, _ *ent.Scoped, current *ent.Connection) (bool, error) {
+		if requireActive && current.Paused {
+			return false, ErrNotFound
 		}
-		row, auth, err = m.readOAuth(ctx, ts, id, requireActive)
-		if err != nil || auth.ExpiresAt.After(m.now().Add(refreshSkew)) {
-			return err
-		}
-		auth, err = m.refreshOAuth(ctx, ts, row, auth)
-		return err
+		var err error
+		auth, err = m.openOAuth(current.AuthorizationEncrypted)
+		return !m.unexpired(auth), err
 	})
+	if err != nil || !leased {
+		return row, auth, err
+	}
+	request := oauthRequest(row.ProviderID, narrow.Uint32(int64(row.SettingsVersion)), *row.ExternalAccount, config.App,
+		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}}})
+	row, err = m.changeGrant(ctx, s, row, request, func(ctx context.Context, ts *ent.Scoped, _ events.Publisher, current *ent.Connection, response *v1.OAuthResponse) error {
+		// The settings as they are now: a rewrite for a newer adapter may have replaced them meanwhile.
+		kept, err := m.openOAuth(current.AuthorizationEncrypted)
+		if err != nil {
+			return err
+		}
+		sealed, err := m.sealOAuthTokens(response, kept.Settings)
+		if err != nil {
+			return err
+		}
+		return ts.Connection().UpdateOneID(current.ID).SetAuthorizationEncrypted(sealed).Exec(ctx)
+	})
+	if errors.Is(err, errReplacementRejected) {
+		err = errOAuthRequired
+	}
+	if err != nil {
+		return nil, oauthAuthorization{}, err
+	}
+	auth, err = m.openOAuth(row.AuthorizationEncrypted)
 	return row, auth, err
+}
+
+// unexpired tells whether the access token still serves the call it is read for.
+func (m *Module) unexpired(auth oauthAuthorization) bool {
+	return auth.ExpiresAt.After(m.now().Add(refreshSkew))
 }
 
 func (m *Module) readOAuth(ctx context.Context, s *ent.Scoped, id int64, requireActive bool) (*ent.Connection, oauthAuthorization, error) {
@@ -379,84 +438,55 @@ func (m *Module) openOAuth(sealed string) (oauthAuthorization, error) {
 	return secrets.OpenJSON[oauthAuthorization](m.cipher, sealed)
 }
 
-func (m *Module) refreshOAuth(ctx context.Context, s *ent.Scoped, row *ent.Connection, auth oauthAuthorization) (oauthAuthorization, error) {
-	if !auth.RefreshExpiresAt.After(m.now()) {
-		return oauthAuthorization{}, errOAuthRequired
-	}
-	config, err := m.catalog.OAuthSetup(ctx, row.ProviderID)
-	manifest, app := config.Manifest, config.App
-	if err != nil {
-		return oauthAuthorization{}, err
-	}
-	if !providerexec.ReadsSettings(manifest, narrow.Uint32(int64(row.SettingsVersion))) {
-		return oauthAuthorization{}, errSettingsChanged
-	}
-	response, err := m.catalog.OAuth(ctx, oauthRequest(row.ProviderID, narrow.Uint32(int64(row.SettingsVersion)), *row.ExternalAccount, app,
-		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: auth.RefreshToken}}}))
-	if err != nil {
-		return oauthAuthorization{}, err
-	}
-	sealed, err := m.sealOAuthTokens(response, auth.Settings)
-	if errors.Is(err, errReplacementRejected) {
-		return oauthAuthorization{}, errOAuthRequired
-	}
-	if err != nil {
-		return oauthAuthorization{}, err
-	}
-	if err := s.Connection().UpdateOneID(row.ID).SetAuthorizationEncrypted(sealed).Exec(ctx); err != nil {
-		return oauthAuthorization{}, err
-	}
-	row.AuthorizationEncrypted = sealed
-	return m.openOAuth(sealed)
-}
-
 // RevokeOAuth removes provider access while retaining the Connection's identity for reauthorization.
 func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		if err := m.lockOAuthAccount(ctx, ts, id); err != nil {
-			return err
+	row, err := readOAuthAccount(ctx, s, id)
+	if err != nil {
+		return err
+	}
+	if held, err := mayRevoke(ctx, s, row); err != nil || !held {
+		return err
+	}
+	// A refresh of its own first: its tokens stay when the revocation then fails.
+	if _, _, err := m.currentOAuth(ctx, s, id, false); err != nil {
+		return err
+	}
+	var auth oauthAuthorization
+	leased, held, err := m.leaseGrant(ctx, s, id, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection) (bool, error) {
+		held, err := mayRevoke(ctx, ts, current)
+		if err != nil || !held {
+			return false, err
 		}
-		row, err := readOAuthAccount(ctx, ts, id)
-		if err != nil {
-			return err
-		}
-		if !row.CanChangeAuthorization {
-			return errManagedAction
-		}
-		subscribed, err := topicSubscriptionsInUse(ctx, ts, id)
-		if err != nil {
-			return err
-		}
-		if subscribed {
-			return errInUse
-		}
-		if row.AuthorizationEncrypted == "" {
-			return nil
-		}
-		auth, err := m.openOAuth(row.AuthorizationEncrypted)
-		if err != nil {
-			return err
-		}
-		if !auth.ExpiresAt.After(m.now().Add(refreshSkew)) {
-			auth, err = m.refreshOAuth(ctx, ts, row, auth)
-			if err != nil {
-				return err
-			}
-		}
-		request := oauthRequest(row.ProviderID, narrow.Uint32(int64(row.SettingsVersion)), *row.ExternalAccount, providercatalog.OAuthApp{},
-			&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Revoke{Revoke: &v1.OAuthRevoke{AccessToken: auth.AccessToken}}})
-		response, err := m.catalog.OAuth(ctx, request)
-		if err != nil {
-			return err
-		}
-		if err := oauthIssue(response.GetIssue()); err != nil {
-			return err
-		}
+		auth, err = m.openOAuth(current.AuthorizationEncrypted)
+		return true, err
+	})
+	if err != nil || !held {
+		return err
+	}
+	request := oauthRequest(leased.ProviderID, narrow.Uint32(int64(leased.SettingsVersion)), *leased.ExternalAccount, providercatalog.OAuthApp{},
+		&v1.OAuthRequest{Settings: auth.Settings, Operation: &v1.OAuthRequest_Revoke{Revoke: &v1.OAuthRevoke{AccessToken: auth.AccessToken}}})
+	_, err = m.changeGrant(ctx, s, leased, request, func(ctx context.Context, ts *ent.Scoped, pub events.Publisher, current *ent.Connection, _ *v1.OAuthResponse) error {
 		if err := ts.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
 			return err
 		}
-		return recordOAuthChange(ctx, ts, pub, row)
+		return recordOAuthChange(ctx, ts, pub, current)
 	})
+	return err
+}
+
+// mayRevoke refuses the revocation of a grant that must stay, and tells whether there is one.
+func mayRevoke(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+	if !row.CanChangeAuthorization {
+		return false, errManagedAction
+	}
+	subscribed, err := topicSubscriptionsInUse(ctx, s, row.ID)
+	if err != nil {
+		return false, err
+	}
+	if subscribed {
+		return false, errInUse
+	}
+	return row.AuthorizationEncrypted != "", nil
 }
 
 func pkceChallenge(verifier string) string {

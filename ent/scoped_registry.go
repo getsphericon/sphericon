@@ -1915,6 +1915,12 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetLastStoreSyncAt(*src.LastStoreSyncAt)
 				}
 				b.SetAuthorizationEncrypted(src.AuthorizationEncrypted)
+				if !reflect.ValueOf(src.GrantOperation).IsZero() {
+					b.SetGrantOperation(src.GrantOperation)
+				}
+				if src.GrantLeaseEndsAt != nil {
+					b.SetGrantLeaseEndsAt(*src.GrantLeaseEndsAt)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.Connection().CreateBulk(b).Save(ctx)

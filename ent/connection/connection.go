@@ -54,6 +54,10 @@ const (
 	FieldLastStoreSyncAt = "last_store_sync_at"
 	// FieldAuthorizationEncrypted holds the string denoting the authorization_encrypted field in the database.
 	FieldAuthorizationEncrypted = "authorization_encrypted"
+	// FieldGrantOperation holds the string denoting the grant_operation field in the database.
+	FieldGrantOperation = "grant_operation"
+	// FieldGrantLeaseEndsAt holds the string denoting the grant_lease_ends_at field in the database.
+	FieldGrantLeaseEndsAt = "grant_lease_ends_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeStoreOrderEvents holds the string denoting the store_order_events edge name in mutations.
@@ -153,6 +157,8 @@ var Columns = []string{
 	FieldReceptionVerificationEncrypted,
 	FieldLastStoreSyncAt,
 	FieldAuthorizationEncrypted,
+	FieldGrantOperation,
+	FieldGrantLeaseEndsAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -292,6 +298,16 @@ func ByLastStoreSyncAt(opts ...sql.OrderTermOption) OrderOption {
 // ByAuthorizationEncrypted orders the results by the authorization_encrypted field.
 func ByAuthorizationEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAuthorizationEncrypted, opts...).ToFunc()
+}
+
+// ByGrantOperation orders the results by the grant_operation field.
+func ByGrantOperation(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGrantOperation, opts...).ToFunc()
+}
+
+// ByGrantLeaseEndsAt orders the results by the grant_lease_ends_at field.
+func ByGrantLeaseEndsAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldGrantLeaseEndsAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

@@ -1322,6 +1322,8 @@ var (
 		{Name: "reception_verification_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
 		{Name: "authorization_encrypted", Type: field.TypeString},
+		{Name: "grant_operation", Type: field.TypeString, Nullable: true},
+		{Name: "grant_lease_ends_at", Type: field.TypeTime, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// ConnectionsTable holds the schema information for the "connections" table.
@@ -1332,7 +1334,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[20]},
+				Columns:    []*schema.Column{ConnectionsColumns[22]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1341,7 +1343,7 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[20], ConnectionsColumns[4], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[22], ConnectionsColumns[4], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",

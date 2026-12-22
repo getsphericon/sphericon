@@ -32,8 +32,8 @@ import (
 // process stopped) frees the subscription and one that still runs is never raced.
 const topicLease = time.Minute
 
-// topicRecordTimeout bounds the write of the Provider's answer, which outlives the request.
-const topicRecordTimeout = 5 * time.Second
+// answerRecordTimeout bounds the write of a Provider's answer, which outlives the request.
+const answerRecordTimeout = 5 * time.Second
 
 var errTopicChangeInProgress = validation.Conflict("connections: another change of the subscription is in progress", i18n.ErrorsSubscriptionChangeInProgress)
 
@@ -225,10 +225,7 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 	var state *ent.ConnectionTopicSubscription
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		if err := m.lockOAuthAccount(ctx, ts, id); err != nil {
-			return err
-		}
-		row, err := readConnection(ctx, ts, id, nil)
+		row, err := lockConnection(ctx, ts, id)
 		if err != nil {
 			return err
 		}
@@ -236,7 +233,8 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 			if row.Paused {
 				return ErrNotFound
 			}
-			if row.AuthorizationEncrypted != account.sealed {
+			// A subscription started while the grant is revoked would outlive what can end it.
+			if m.grantInFlight(row) || row.AuthorizationEncrypted != account.sealed {
 				return errVerificationUnavailable
 			}
 			if err := m.topicReceptionReady(ctx, row); err != nil {
@@ -305,7 +303,7 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, acco
 	if err != nil {
 		return nil, err
 	}
-	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), topicRecordTimeout)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
 	var state *ent.ConnectionTopicSubscription
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {

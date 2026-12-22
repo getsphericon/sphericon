@@ -237,6 +237,34 @@ func (_c *ConnectionCreate) SetAuthorizationEncrypted(v string) *ConnectionCreat
 	return _c
 }
 
+// SetGrantOperation sets the "grant_operation" field.
+func (_c *ConnectionCreate) SetGrantOperation(v string) *ConnectionCreate {
+	_c.mutation.SetGrantOperation(v)
+	return _c
+}
+
+// SetNillableGrantOperation sets the "grant_operation" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableGrantOperation(v *string) *ConnectionCreate {
+	if v != nil {
+		_c.SetGrantOperation(*v)
+	}
+	return _c
+}
+
+// SetGrantLeaseEndsAt sets the "grant_lease_ends_at" field.
+func (_c *ConnectionCreate) SetGrantLeaseEndsAt(v time.Time) *ConnectionCreate {
+	_c.mutation.SetGrantLeaseEndsAt(v)
+	return _c
+}
+
+// SetNillableGrantLeaseEndsAt sets the "grant_lease_ends_at" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableGrantLeaseEndsAt(v *time.Time) *ConnectionCreate {
+	if v != nil {
+		_c.SetGrantLeaseEndsAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *ConnectionCreate) SetID(v int64) *ConnectionCreate {
 	_c.mutation.SetID(v)
@@ -583,6 +611,14 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AuthorizationEncrypted(); ok {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
 		_node.AuthorizationEncrypted = value
+	}
+	if value, ok := _c.mutation.GrantOperation(); ok {
+		_spec.SetField(connection.FieldGrantOperation, field.TypeString, value)
+		_node.GrantOperation = value
+	}
+	if value, ok := _c.mutation.GrantLeaseEndsAt(); ok {
+		_spec.SetField(connection.FieldGrantLeaseEndsAt, field.TypeTime, value)
+		_node.GrantLeaseEndsAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
