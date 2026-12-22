@@ -116,7 +116,7 @@ type Invoker interface {
 	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsCreate invokes Automations_create operation.
 	//
-	// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+	// Create a resource.
 	//
 	// POST /automations
 	AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams, options ...RequestOption) (*AutomationResourceHeaders, error)
@@ -195,7 +195,8 @@ type Invoker interface {
 	AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsUpdate invokes Automations_update operation.
 	//
-	// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+	// Update an automation: its name, and its definition written to the draft. 409 when the automation is
+	// archived. Needs the automations:write scope.
 	//
 	// PATCH /automations/{automationId}
 	AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
@@ -2500,7 +2501,7 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 
 // AutomationsCreate invokes Automations_create operation.
 //
-// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+// Create a resource.
 //
 // POST /automations
 func (c *Client) AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams, options ...RequestOption) (*AutomationResourceHeaders, error) {
@@ -4132,7 +4133,8 @@ func (c *Client) sendAutomationsUnarchive(ctx context.Context, params Automation
 
 // AutomationsUpdate invokes Automations_update operation.
 //
-// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+// Update an automation: its name, and its definition written to the draft. 409 when the automation is
+// archived. Needs the automations:write scope.
 //
 // PATCH /automations/{automationId}
 func (c *Client) AutomationsUpdate(ctx context.Context, request *UpdateAutomationInput, params AutomationsUpdateParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {

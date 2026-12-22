@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes DateTrigger, EventTrigger, SegmentTrigger
+ * Composed type wrapper for classes DateTrigger, EventTrigger
 */
 class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -41,8 +41,6 @@ class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Parsable
                 $result->setDateTrigger(new DateTrigger());
             } else if ('event' === $mappingValue) {
                 $result->setEventTrigger(new EventTrigger());
-            } else if ('segment' === $mappingValue) {
-                $result->setSegmentTrigger(new SegmentTrigger());
             }
         }
         return $result;
@@ -89,22 +87,8 @@ class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Parsable
             return $this->getDateTrigger()->getFieldDeserializers();
         } else if ($this->getEventTrigger() !== null) {
             return $this->getEventTrigger()->getFieldDeserializers();
-        } else if ($this->getSegmentTrigger() !== null) {
-            return $this->getSegmentTrigger()->getFieldDeserializers();
         }
         return [];
-    }
-
-    /**
-     * Gets the SegmentTrigger property value. Composed type representation for type SegmentTrigger
-     * @return SegmentTrigger|null
-    */
-    public function getSegmentTrigger(): ?SegmentTrigger {
-        $val = $this->getBackingStore()->get('segmentTrigger');
-        if (is_null($val) || $val instanceof SegmentTrigger) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentTrigger'");
     }
 
     /**
@@ -116,8 +100,6 @@ class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Parsable
             $writer->writeObjectValue(null, $this->getDateTrigger());
         } else if ($this->getEventTrigger() !== null) {
             $writer->writeObjectValue(null, $this->getEventTrigger());
-        } else if ($this->getSegmentTrigger() !== null) {
-            $writer->writeObjectValue(null, $this->getSegmentTrigger());
         }
     }
 
@@ -143,14 +125,6 @@ class AutomationTrigger implements BackedModel, ComposedTypeWrapper, Parsable
     */
     public function setEventTrigger(?EventTrigger $value): void {
         $this->getBackingStore()->set('eventTrigger', $value);
-    }
-
-    /**
-     * Sets the SegmentTrigger property value. Composed type representation for type SegmentTrigger
-     * @param SegmentTrigger|null $value Value to set for the SegmentTrigger property.
-    */
-    public function setSegmentTrigger(?SegmentTrigger $value): void {
-        $this->getBackingStore()->set('segmentTrigger', $value);
     }
 
 }

@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -171,8 +170,6 @@ type Client struct {
 	AutomationOccurrenceCursor *AutomationOccurrenceCursorClient
 	// AutomationRun is the client for interacting with the AutomationRun builders.
 	AutomationRun *AutomationRunClient
-	// AutomationSegmentObservation is the client for interacting with the AutomationSegmentObservation builders.
-	AutomationSegmentObservation *AutomationSegmentObservationClient
 	// AutomationSkippedEntry is the client for interacting with the AutomationSkippedEntry builders.
 	AutomationSkippedEntry *AutomationSkippedEntryClient
 	// AutomationStepRecord is the client for interacting with the AutomationStepRecord builders.
@@ -431,7 +428,6 @@ func (c *Client) init() {
 	c.AutomationAuthor = NewAutomationAuthorClient(c.config)
 	c.AutomationOccurrenceCursor = NewAutomationOccurrenceCursorClient(c.config)
 	c.AutomationRun = NewAutomationRunClient(c.config)
-	c.AutomationSegmentObservation = NewAutomationSegmentObservationClient(c.config)
 	c.AutomationSkippedEntry = NewAutomationSkippedEntryClient(c.config)
 	c.AutomationStepRecord = NewAutomationStepRecordClient(c.config)
 	c.AutomationVersion = NewAutomationVersionClient(c.config)
@@ -652,7 +648,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AutomationAuthor:              NewAutomationAuthorClient(cfg),
 		AutomationOccurrenceCursor:    NewAutomationOccurrenceCursorClient(cfg),
 		AutomationRun:                 NewAutomationRunClient(cfg),
-		AutomationSegmentObservation:  NewAutomationSegmentObservationClient(cfg),
 		AutomationSkippedEntry:        NewAutomationSkippedEntryClient(cfg),
 		AutomationStepRecord:          NewAutomationStepRecordClient(cfg),
 		AutomationVersion:             NewAutomationVersionClient(cfg),
@@ -800,7 +795,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AutomationAuthor:              NewAutomationAuthorClient(cfg),
 		AutomationOccurrenceCursor:    NewAutomationOccurrenceCursorClient(cfg),
 		AutomationRun:                 NewAutomationRunClient(cfg),
-		AutomationSegmentObservation:  NewAutomationSegmentObservationClient(cfg),
 		AutomationSkippedEntry:        NewAutomationSkippedEntryClient(cfg),
 		AutomationStepRecord:          NewAutomationStepRecordClient(cfg),
 		AutomationVersion:             NewAutomationVersionClient(cfg),
@@ -951,11 +945,11 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.APIToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
 		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
-		c.AutomationRun, c.AutomationSegmentObservation, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.CapturedMessage,
-		c.Confirmation, c.Connection, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
+		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
+		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.Connection,
+		c.ConnectionLimiter, c.ConnectionProviderState, c.ConsentRecord,
+		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
@@ -992,11 +986,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.APIToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
 		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
-		c.AutomationRun, c.AutomationSegmentObservation, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.CapturedMessage,
-		c.Confirmation, c.Connection, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
+		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
+		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.Connection,
+		c.ConnectionLimiter, c.ConnectionProviderState, c.ConsentRecord,
+		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
@@ -1048,8 +1042,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AutomationOccurrenceCursor.mutate(ctx, m)
 	case *AutomationRunMutation:
 		return c.AutomationRun.mutate(ctx, m)
-	case *AutomationSegmentObservationMutation:
-		return c.AutomationSegmentObservation.mutate(ctx, m)
 	case *AutomationSkippedEntryMutation:
 		return c.AutomationSkippedEntry.mutate(ctx, m)
 	case *AutomationStepRecordMutation:
@@ -2890,187 +2882,6 @@ func (c *AutomationRunClient) mutate(ctx context.Context, m *AutomationRunMutati
 	}
 }
 
-// AutomationSegmentObservationClient is a client for the AutomationSegmentObservation schema.
-type AutomationSegmentObservationClient struct {
-	config
-}
-
-// NewAutomationSegmentObservationClient returns a client for the AutomationSegmentObservation from the given config.
-func NewAutomationSegmentObservationClient(c config) *AutomationSegmentObservationClient {
-	return &AutomationSegmentObservationClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `automationsegmentobservation.Hooks(f(g(h())))`.
-func (c *AutomationSegmentObservationClient) Use(hooks ...Hook) {
-	c.hooks.AutomationSegmentObservation = append(c.hooks.AutomationSegmentObservation, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `automationsegmentobservation.Intercept(f(g(h())))`.
-func (c *AutomationSegmentObservationClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AutomationSegmentObservation = append(c.inters.AutomationSegmentObservation, interceptors...)
-}
-
-// Create returns a builder for creating a AutomationSegmentObservation entity.
-func (c *AutomationSegmentObservationClient) Create() *AutomationSegmentObservationCreate {
-	mutation := newAutomationSegmentObservationMutation(c.config, OpCreate)
-	return &AutomationSegmentObservationCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AutomationSegmentObservation entities.
-func (c *AutomationSegmentObservationClient) CreateBulk(builders ...*AutomationSegmentObservationCreate) *AutomationSegmentObservationCreateBulk {
-	return &AutomationSegmentObservationCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AutomationSegmentObservationClient) MapCreateBulk(slice any, setFunc func(*AutomationSegmentObservationCreate, int)) *AutomationSegmentObservationCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AutomationSegmentObservationCreateBulk{err: fmt.Errorf("calling to AutomationSegmentObservationClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AutomationSegmentObservationCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AutomationSegmentObservationCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AutomationSegmentObservation.
-func (c *AutomationSegmentObservationClient) Update() *AutomationSegmentObservationUpdate {
-	mutation := newAutomationSegmentObservationMutation(c.config, OpUpdate)
-	return &AutomationSegmentObservationUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AutomationSegmentObservationClient) UpdateOne(_m *AutomationSegmentObservation) *AutomationSegmentObservationUpdateOne {
-	mutation := newAutomationSegmentObservationMutation(c.config, OpUpdateOne, withAutomationSegmentObservation(_m))
-	return &AutomationSegmentObservationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AutomationSegmentObservationClient) UpdateOneID(id int64) *AutomationSegmentObservationUpdateOne {
-	mutation := newAutomationSegmentObservationMutation(c.config, OpUpdateOne, withAutomationSegmentObservationID(id))
-	return &AutomationSegmentObservationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AutomationSegmentObservation.
-func (c *AutomationSegmentObservationClient) Delete() *AutomationSegmentObservationDelete {
-	mutation := newAutomationSegmentObservationMutation(c.config, OpDelete)
-	return &AutomationSegmentObservationDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AutomationSegmentObservationClient) DeleteOne(_m *AutomationSegmentObservation) *AutomationSegmentObservationDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AutomationSegmentObservationClient) DeleteOneID(id int64) *AutomationSegmentObservationDeleteOne {
-	builder := c.Delete().Where(automationsegmentobservation.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.SetOp(OpDeleteOne)
-	return &AutomationSegmentObservationDeleteOne{builder}
-}
-
-// Query returns a query builder for AutomationSegmentObservation.
-func (c *AutomationSegmentObservationClient) Query() *AutomationSegmentObservationQuery {
-	return &AutomationSegmentObservationQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAutomationSegmentObservation},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AutomationSegmentObservation entity by its id.
-func (c *AutomationSegmentObservationClient) Get(ctx context.Context, id int64) (*AutomationSegmentObservation, error) {
-	return c.Query().Where(automationsegmentobservation.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AutomationSegmentObservationClient) GetX(ctx context.Context, id int64) *AutomationSegmentObservation {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a AutomationSegmentObservation.
-func (c *AutomationSegmentObservationClient) QueryWorkspace(_m *AutomationSegmentObservation) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationsegmentobservation.Table, automationsegmentobservation.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, automationsegmentobservation.WorkspaceTable, automationsegmentobservation.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryCursor queries the cursor edge of a AutomationSegmentObservation.
-func (c *AutomationSegmentObservationClient) QueryCursor(_m *AutomationSegmentObservation) *AutomationOccurrenceCursorQuery {
-	query := (&AutomationOccurrenceCursorClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationsegmentobservation.Table, automationsegmentobservation.FieldID, id),
-			sqlgraph.To(automationoccurrencecursor.Table, automationoccurrencecursor.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, automationsegmentobservation.CursorTable, automationsegmentobservation.CursorColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryContact queries the contact edge of a AutomationSegmentObservation.
-func (c *AutomationSegmentObservationClient) QueryContact(_m *AutomationSegmentObservation) *ContactQuery {
-	query := (&ContactClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationsegmentobservation.Table, automationsegmentobservation.FieldID, id),
-			sqlgraph.To(contact.Table, contact.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, automationsegmentobservation.ContactTable, automationsegmentobservation.ContactColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *AutomationSegmentObservationClient) Hooks() []Hook {
-	return c.hooks.AutomationSegmentObservation
-}
-
-// Interceptors returns the client interceptors.
-func (c *AutomationSegmentObservationClient) Interceptors() []Interceptor {
-	return c.inters.AutomationSegmentObservation
-}
-
-func (c *AutomationSegmentObservationClient) mutate(ctx context.Context, m *AutomationSegmentObservationMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AutomationSegmentObservationCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AutomationSegmentObservationUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AutomationSegmentObservationUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AutomationSegmentObservationDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown AutomationSegmentObservation mutation op: %q", m.Op())
-	}
-}
-
 // AutomationSkippedEntryClient is a client for the AutomationSkippedEntry schema.
 type AutomationSkippedEntryClient struct {
 	config
@@ -3598,22 +3409,6 @@ func (c *AutomationVersionClient) QueryRuns(_m *AutomationVersion) *AutomationRu
 			sqlgraph.From(automationversion.Table, automationversion.FieldID, id),
 			sqlgraph.To(automationrun.Table, automationrun.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, automationversion.RunsTable, automationversion.RunsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryTriggerSegment queries the trigger_segment edge of a AutomationVersion.
-func (c *AutomationVersionClient) QueryTriggerSegment(_m *AutomationVersion) *SegmentQuery {
-	query := (&SegmentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(automationversion.Table, automationversion.FieldID, id),
-			sqlgraph.To(segment.Table, segment.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, automationversion.TriggerSegmentTable, automationversion.TriggerSegmentColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -24314,22 +24109,6 @@ func (c *WorkspaceClient) QueryAutomationOccurrenceCursors(_m *Workspace) *Autom
 	return query
 }
 
-// QueryAutomationSegmentObservations queries the automation_segment_observations edge of a Workspace.
-func (c *WorkspaceClient) QueryAutomationSegmentObservations(_m *Workspace) *AutomationSegmentObservationQuery {
-	query := (&AutomationSegmentObservationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(automationsegmentobservation.Table, automationsegmentobservation.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AutomationSegmentObservationsTable, workspace.AutomationSegmentObservationsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryEmailTemplates queries the email_templates edge of a Workspace.
 func (c *WorkspaceClient) QueryEmailTemplates(_m *Workspace) *EmailTemplateQuery {
 	query := (&EmailTemplateClient{config: c.config}).Query()
@@ -25149,13 +24928,12 @@ type (
 	hooks struct {
 		APIToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
-		AutomationSegmentObservation, AutomationSkippedEntry, AutomationStepRecord,
-		AutomationVersion, Binding, BrandKit, Broadcast, BroadcastAuthor,
-		BroadcastRecipient, CapturedMessage, Confirmation, Connection,
-		ConnectionLimiter, ConnectionProviderState, ConsentRecord, ConsentStamp,
-		Contact, ContactDate, ContactImport, ContactImportChunk,
-		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
-		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
+		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
+		Confirmation, Connection, ConnectionLimiter, ConnectionProviderState,
+		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
@@ -25179,13 +24957,12 @@ type (
 	inters struct {
 		APIToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
-		AutomationSegmentObservation, AutomationSkippedEntry, AutomationStepRecord,
-		AutomationVersion, Binding, BrandKit, Broadcast, BroadcastAuthor,
-		BroadcastRecipient, CapturedMessage, Confirmation, Connection,
-		ConnectionLimiter, ConnectionProviderState, ConsentRecord, ConsentStamp,
-		Contact, ContactDate, ContactImport, ContactImportChunk,
-		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
-		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
+		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
+		Confirmation, Connection, ConnectionLimiter, ConnectionProviderState,
+		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,

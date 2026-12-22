@@ -21,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -210,7 +209,6 @@ func checkColumn(t, c string) error {
 			automationauthor.Table:              automationauthor.ValidColumn,
 			automationoccurrencecursor.Table:    automationoccurrencecursor.ValidColumn,
 			automationrun.Table:                 automationrun.ValidColumn,
-			automationsegmentobservation.Table:  automationsegmentobservation.ValidColumn,
 			automationskippedentry.Table:        automationskippedentry.ValidColumn,
 			automationsteprecord.Table:          automationsteprecord.ValidColumn,
 			automationversion.Table:             automationversion.ValidColumn,

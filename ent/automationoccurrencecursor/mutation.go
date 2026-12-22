@@ -18,8 +18,6 @@ type Mutation struct {
 	typ                   string
 	created_at            *time.Time
 	updated_at            *time.Time
-	segment_observed_at   *time.Time
-	segment_gap_at        *time.Time
 	span_started_at       *time.Time
 	decided_through_at    *time.Time
 	workspace_zone        *string
@@ -101,70 +99,6 @@ func (m *Mutation) WorkspaceID() (r int64, exists bool) {
 // ResetWorkspaceID resets all changes to the "workspace_id" field.
 func (m *Mutation) ResetWorkspaceID() {
 	m.workspace = nil
-}
-
-// SetSegmentObservedAt sets the "segment_observed_at" field.
-func (m *Mutation) SetSegmentObservedAt(t time.Time) {
-	m.segment_observed_at = &t
-}
-
-// SegmentObservedAt returns the value of the "segment_observed_at" field in the mutation.
-func (m *Mutation) SegmentObservedAt() (r time.Time, exists bool) {
-	v := m.segment_observed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
-func (m *Mutation) ClearSegmentObservedAt() {
-	m.segment_observed_at = nil
-	m.clearedFields[FieldSegmentObservedAt] = struct{}{}
-}
-
-// SegmentObservedAtCleared returns if the "segment_observed_at" field was cleared in this mutation.
-func (m *Mutation) SegmentObservedAtCleared() bool {
-	_, ok := m.clearedFields[FieldSegmentObservedAt]
-	return ok
-}
-
-// ResetSegmentObservedAt resets all changes to the "segment_observed_at" field.
-func (m *Mutation) ResetSegmentObservedAt() {
-	m.segment_observed_at = nil
-	delete(m.clearedFields, FieldSegmentObservedAt)
-}
-
-// SetSegmentGapAt sets the "segment_gap_at" field.
-func (m *Mutation) SetSegmentGapAt(t time.Time) {
-	m.segment_gap_at = &t
-}
-
-// SegmentGapAt returns the value of the "segment_gap_at" field in the mutation.
-func (m *Mutation) SegmentGapAt() (r time.Time, exists bool) {
-	v := m.segment_gap_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
-func (m *Mutation) ClearSegmentGapAt() {
-	m.segment_gap_at = nil
-	m.clearedFields[FieldSegmentGapAt] = struct{}{}
-}
-
-// SegmentGapAtCleared returns if the "segment_gap_at" field was cleared in this mutation.
-func (m *Mutation) SegmentGapAtCleared() bool {
-	_, ok := m.clearedFields[FieldSegmentGapAt]
-	return ok
-}
-
-// ResetSegmentGapAt resets all changes to the "segment_gap_at" field.
-func (m *Mutation) ResetSegmentGapAt() {
-	m.segment_gap_at = nil
-	delete(m.clearedFields, FieldSegmentGapAt)
 }
 
 // SetAutomationID sets the "automation_id" field.
@@ -376,7 +310,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -385,12 +319,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.workspace != nil {
 		fields = append(fields, FieldWorkspaceID)
-	}
-	if m.segment_observed_at != nil {
-		fields = append(fields, FieldSegmentObservedAt)
-	}
-	if m.segment_gap_at != nil {
-		fields = append(fields, FieldSegmentGapAt)
 	}
 	if m.automation != nil {
 		fields = append(fields, FieldAutomationID)
@@ -421,10 +349,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
-	case FieldSegmentObservedAt:
-		return m.SegmentObservedAt()
-	case FieldSegmentGapAt:
-		return m.SegmentGapAt()
 	case FieldAutomationID:
 		return m.AutomationID()
 	case FieldSpanStartedAt:
@@ -471,20 +395,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetWorkspaceID(v)
-		return nil
-	case FieldSegmentObservedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSegmentObservedAt(v)
-		return nil
-	case FieldSegmentGapAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSegmentGapAt(v)
 		return nil
 	case FieldAutomationID:
 		v, ok := value.(int64)
@@ -554,12 +464,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(FieldSegmentObservedAt) {
-		fields = append(fields, FieldSegmentObservedAt)
-	}
-	if m.FieldCleared(FieldSegmentGapAt) {
-		fields = append(fields, FieldSegmentGapAt)
-	}
 	if m.FieldCleared(FieldWorkspaceZone) {
 		fields = append(fields, FieldWorkspaceZone)
 	}
@@ -580,12 +484,6 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
-	case FieldSegmentObservedAt:
-		m.ClearSegmentObservedAt()
-		return nil
-	case FieldSegmentGapAt:
-		m.ClearSegmentGapAt()
-		return nil
 	case FieldWorkspaceZone:
 		m.ClearWorkspaceZone()
 		return nil
@@ -608,12 +506,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
-		return nil
-	case FieldSegmentObservedAt:
-		m.ResetSegmentObservedAt()
-		return nil
-	case FieldSegmentGapAt:
-		m.ResetSegmentGapAt()
 		return nil
 	case FieldAutomationID:
 		m.ResetAutomationID()

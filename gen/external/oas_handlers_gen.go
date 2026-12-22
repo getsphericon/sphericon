@@ -901,7 +901,7 @@ func (s *Server) handleAutomationsArchiveRequest(args [1]string, argsEscaped boo
 
 // handleAutomationsCreateRequest handles Automations_create operation.
 //
-// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+// Create a resource.
 //
 // POST /automations
 func (s *Server) handleAutomationsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -2827,7 +2827,8 @@ func (s *Server) handleAutomationsUnarchiveRequest(args [1]string, argsEscaped b
 
 // handleAutomationsUpdateRequest handles Automations_update operation.
 //
-// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+// Update an automation: its name, and its definition written to the draft. 409 when the automation is
+// archived. Needs the automations:write scope.
 //
 // PATCH /automations/{automationId}
 func (s *Server) handleAutomationsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

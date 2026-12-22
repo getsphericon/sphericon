@@ -36,8 +36,6 @@ function savedTargetMessage(
       return isStep
         ? t(($) => $.automations.enrollmentTarget.archived)
         : t(($) => $.automations.enrollmentTarget.archivedRule)
-    case 'segmentEntry':
-      return t(($) => $.automations.enrollmentTarget.segmentEntry)
     case 'dateTrigger':
       return t(($) => $.automations.enrollmentTarget.dateTrigger)
     case null:

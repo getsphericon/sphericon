@@ -458,9 +458,6 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.SegmentEntryCleared() {
-		_spec.ClearField(automationrun.FieldSegmentEntry, field.TypeJSON)
-	}
 	if value, ok := _u.mutation.ProgressState(); ok {
 		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)
 	}
@@ -1141,9 +1138,6 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.SegmentEntryCleared() {
-		_spec.ClearField(automationrun.FieldSegmentEntry, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.ProgressState(); ok {
 		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)

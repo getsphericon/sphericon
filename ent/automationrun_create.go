@@ -23,7 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationRunCreate is the builder for creating a AutomationRun entity.
@@ -65,12 +64,6 @@ func (_c *AutomationRunCreate) SetNillableUpdatedAt(v *time.Time) *AutomationRun
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *AutomationRunCreate) SetWorkspaceID(v int64) *AutomationRunCreate {
 	_c.mutation.SetWorkspaceID(v)
-	return _c
-}
-
-// SetSegmentEntry sets the "segment_entry" field.
-func (_c *AutomationRunCreate) SetSegmentEntry(v *segmenttrigger.Entry) *AutomationRunCreate {
-	_c.mutation.SetSegmentEntry(v)
 	return _c
 }
 
@@ -587,10 +580,6 @@ func (_c *AutomationRunCreate) createSpec() (*AutomationRun, *sqlgraph.CreateSpe
 		_spec.SetField(automationrun.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if value, ok := _c.mutation.SegmentEntry(); ok {
-		_spec.SetField(automationrun.FieldSegmentEntry, field.TypeJSON, value)
-		_node.SegmentEntry = value
-	}
 	if value, ok := _c.mutation.ProgressState(); ok {
 		_spec.SetField(automationrun.FieldProgressState, field.TypeEnum, value)
 		_node.ProgressState = value
@@ -1088,9 +1077,6 @@ func (u *AutomationRunUpsertOne) UpdateNewValues() *AutomationRunUpsertOne {
 		}
 		if _, exists := u.create.mutation.WorkspaceID(); exists {
 			s.SetIgnore(automationrun.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.SegmentEntry(); exists {
-			s.SetIgnore(automationrun.FieldSegmentEntry)
 		}
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(automationrun.FieldAutomationID)
@@ -1608,9 +1594,6 @@ func (u *AutomationRunUpsertBulk) UpdateNewValues() *AutomationRunUpsertBulk {
 			}
 			if _, exists := b.mutation.WorkspaceID(); exists {
 				s.SetIgnore(automationrun.FieldWorkspaceID)
-			}
-			if _, exists := b.mutation.SegmentEntry(); exists {
-				s.SetIgnore(automationrun.FieldSegmentEntry)
 			}
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(automationrun.FieldAutomationID)

@@ -88,7 +88,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::AutomationResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+          # Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
           # @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the liveversion's, and only publishing makes the draft live.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of automation_resource
@@ -120,7 +120,7 @@ module Sphericon
             request_info
           end
 
-          # Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+          # Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
           # @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the liveversion's, and only publishing makes the draft live.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information

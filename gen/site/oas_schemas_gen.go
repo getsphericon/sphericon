@@ -8557,10 +8557,9 @@ func (s *AutomationTriggerInput) SetOneOf(val AutomationTriggerInputSum) {
 // AutomationTriggerInputSum represents sum type.
 type AutomationTriggerInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                AutomationTriggerInputSumType
-	EventTriggerInput   EventTriggerInput
-	DateTriggerInput    DateTriggerInput
-	SegmentTriggerInput SegmentTriggerInput
+	Type              AutomationTriggerInputSumType
+	EventTriggerInput EventTriggerInput
+	DateTriggerInput  DateTriggerInput
 }
 
 // AutomationTriggerInputSumType is oneOf type of AutomationTriggerInputSum.
@@ -8568,9 +8567,8 @@ type AutomationTriggerInputSumType string
 
 // Possible values for AutomationTriggerInputSumType.
 const (
-	EventTriggerInputAutomationTriggerInputSum   AutomationTriggerInputSumType = "event"
-	DateTriggerInputAutomationTriggerInputSum    AutomationTriggerInputSumType = "date"
-	SegmentTriggerInputAutomationTriggerInputSum AutomationTriggerInputSumType = "segment"
+	EventTriggerInputAutomationTriggerInputSum AutomationTriggerInputSumType = "event"
+	DateTriggerInputAutomationTriggerInputSum  AutomationTriggerInputSumType = "date"
 )
 
 // IsEventTriggerInput reports whether AutomationTriggerInputSum is EventTriggerInput.
@@ -8581,11 +8579,6 @@ func (s AutomationTriggerInputSum) IsEventTriggerInput() bool {
 // IsDateTriggerInput reports whether AutomationTriggerInputSum is DateTriggerInput.
 func (s AutomationTriggerInputSum) IsDateTriggerInput() bool {
 	return s.Type == DateTriggerInputAutomationTriggerInputSum
-}
-
-// IsSegmentTriggerInput reports whether AutomationTriggerInputSum is SegmentTriggerInput.
-func (s AutomationTriggerInputSum) IsSegmentTriggerInput() bool {
-	return s.Type == SegmentTriggerInputAutomationTriggerInputSum
 }
 
 // SetEventTriggerInput sets AutomationTriggerInputSum to EventTriggerInput.
@@ -8630,34 +8623,12 @@ func NewDateTriggerInputAutomationTriggerInputSum(v DateTriggerInput) Automation
 	return s
 }
 
-// SetSegmentTriggerInput sets AutomationTriggerInputSum to SegmentTriggerInput.
-func (s *AutomationTriggerInputSum) SetSegmentTriggerInput(v SegmentTriggerInput) {
-	s.Type = SegmentTriggerInputAutomationTriggerInputSum
-	s.SegmentTriggerInput = v
-}
-
-// GetSegmentTriggerInput returns SegmentTriggerInput and true boolean if AutomationTriggerInputSum is SegmentTriggerInput.
-func (s AutomationTriggerInputSum) GetSegmentTriggerInput() (v SegmentTriggerInput, ok bool) {
-	if !s.IsSegmentTriggerInput() {
-		return v, false
-	}
-	return s.SegmentTriggerInput, true
-}
-
-// NewSegmentTriggerInputAutomationTriggerInputSum returns new AutomationTriggerInputSum from SegmentTriggerInput.
-func NewSegmentTriggerInputAutomationTriggerInputSum(v SegmentTriggerInput) AutomationTriggerInputSum {
-	var s AutomationTriggerInputSum
-	s.SetSegmentTriggerInput(v)
-	return s
-}
-
 // AutomationTriggerSum represents sum type.
 type AutomationTriggerSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type           AutomationTriggerSumType
-	EventTrigger   EventTrigger
-	DateTrigger    DateTrigger
-	SegmentTrigger SegmentTrigger
+	Type         AutomationTriggerSumType
+	EventTrigger EventTrigger
+	DateTrigger  DateTrigger
 }
 
 // AutomationTriggerSumType is oneOf type of AutomationTriggerSum.
@@ -8665,9 +8636,8 @@ type AutomationTriggerSumType string
 
 // Possible values for AutomationTriggerSumType.
 const (
-	EventTriggerAutomationTriggerSum   AutomationTriggerSumType = "event"
-	DateTriggerAutomationTriggerSum    AutomationTriggerSumType = "date"
-	SegmentTriggerAutomationTriggerSum AutomationTriggerSumType = "segment"
+	EventTriggerAutomationTriggerSum AutomationTriggerSumType = "event"
+	DateTriggerAutomationTriggerSum  AutomationTriggerSumType = "date"
 )
 
 // IsEventTrigger reports whether AutomationTriggerSum is EventTrigger.
@@ -8677,11 +8647,6 @@ func (s AutomationTriggerSum) IsEventTrigger() bool {
 
 // IsDateTrigger reports whether AutomationTriggerSum is DateTrigger.
 func (s AutomationTriggerSum) IsDateTrigger() bool { return s.Type == DateTriggerAutomationTriggerSum }
-
-// IsSegmentTrigger reports whether AutomationTriggerSum is SegmentTrigger.
-func (s AutomationTriggerSum) IsSegmentTrigger() bool {
-	return s.Type == SegmentTriggerAutomationTriggerSum
-}
 
 // SetEventTrigger sets AutomationTriggerSum to EventTrigger.
 func (s *AutomationTriggerSum) SetEventTrigger(v EventTrigger) {
@@ -8722,27 +8687,6 @@ func (s AutomationTriggerSum) GetDateTrigger() (v DateTrigger, ok bool) {
 func NewDateTriggerAutomationTriggerSum(v DateTrigger) AutomationTriggerSum {
 	var s AutomationTriggerSum
 	s.SetDateTrigger(v)
-	return s
-}
-
-// SetSegmentTrigger sets AutomationTriggerSum to SegmentTrigger.
-func (s *AutomationTriggerSum) SetSegmentTrigger(v SegmentTrigger) {
-	s.Type = SegmentTriggerAutomationTriggerSum
-	s.SegmentTrigger = v
-}
-
-// GetSegmentTrigger returns SegmentTrigger and true boolean if AutomationTriggerSum is SegmentTrigger.
-func (s AutomationTriggerSum) GetSegmentTrigger() (v SegmentTrigger, ok bool) {
-	if !s.IsSegmentTrigger() {
-		return v, false
-	}
-	return s.SegmentTrigger, true
-}
-
-// NewSegmentTriggerAutomationTriggerSum returns new AutomationTriggerSum from SegmentTrigger.
-func NewSegmentTriggerAutomationTriggerSum(v SegmentTrigger) AutomationTriggerSum {
-	var s AutomationTriggerSum
-	s.SetSegmentTrigger(v)
 	return s
 }
 
@@ -29781,8 +29725,6 @@ type EnrollmentResource struct {
 	// anniversary, or the once date's one occurrence; absent for an Enrollment an Event or a rule's enroll
 	// action began.
 	Occurrence OptEnrollmentOccurrence `json:"occurrence"`
-	// The Segment version and observation that started this Enrollment (ADR 0316).
-	SegmentEntry OptSegmentEnrollmentEntry `json:"segmentEntry"`
 	// Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step
 	// it ended on once it ended; absent only for a version of no Steps.
 	CurrentStepID OptStepID `json:"currentStepId"`
@@ -29856,11 +29798,6 @@ func (s *EnrollmentResource) GetKeyValue() OptString {
 // GetOccurrence returns the value of Occurrence.
 func (s *EnrollmentResource) GetOccurrence() OptEnrollmentOccurrence {
 	return s.Occurrence
-}
-
-// GetSegmentEntry returns the value of SegmentEntry.
-func (s *EnrollmentResource) GetSegmentEntry() OptSegmentEnrollmentEntry {
-	return s.SegmentEntry
 }
 
 // GetCurrentStepID returns the value of CurrentStepID.
@@ -29963,11 +29900,6 @@ func (s *EnrollmentResource) SetOccurrence(val OptEnrollmentOccurrence) {
 	s.Occurrence = val
 }
 
-// SetSegmentEntry sets the value of SegmentEntry.
-func (s *EnrollmentResource) SetSegmentEntry(val OptSegmentEnrollmentEntry) {
-	s.SegmentEntry = val
-}
-
 // SetCurrentStepID sets the value of CurrentStepID.
 func (s *EnrollmentResource) SetCurrentStepID(val OptStepID) {
 	s.CurrentStepID = val
@@ -30055,10 +29987,9 @@ func (s *EnrollmentTarget) SetName(val Name) {
 type EnrollmentTargetUnavailableReason string
 
 const (
-	EnrollmentTargetUnavailableReasonSelf         EnrollmentTargetUnavailableReason = "self"
-	EnrollmentTargetUnavailableReasonArchived     EnrollmentTargetUnavailableReason = "archived"
-	EnrollmentTargetUnavailableReasonSegmentEntry EnrollmentTargetUnavailableReason = "segmentEntry"
-	EnrollmentTargetUnavailableReasonDateTrigger  EnrollmentTargetUnavailableReason = "dateTrigger"
+	EnrollmentTargetUnavailableReasonSelf        EnrollmentTargetUnavailableReason = "self"
+	EnrollmentTargetUnavailableReasonArchived    EnrollmentTargetUnavailableReason = "archived"
+	EnrollmentTargetUnavailableReasonDateTrigger EnrollmentTargetUnavailableReason = "dateTrigger"
 )
 
 // AllValues returns all EnrollmentTargetUnavailableReason values.
@@ -30066,7 +29997,6 @@ func (EnrollmentTargetUnavailableReason) AllValues() []EnrollmentTargetUnavailab
 	return []EnrollmentTargetUnavailableReason{
 		EnrollmentTargetUnavailableReasonSelf,
 		EnrollmentTargetUnavailableReasonArchived,
-		EnrollmentTargetUnavailableReasonSegmentEntry,
 		EnrollmentTargetUnavailableReasonDateTrigger,
 	}
 }
@@ -30077,8 +30007,6 @@ func (s EnrollmentTargetUnavailableReason) MarshalText() ([]byte, error) {
 	case EnrollmentTargetUnavailableReasonSelf:
 		return []byte(s), nil
 	case EnrollmentTargetUnavailableReasonArchived:
-		return []byte(s), nil
-	case EnrollmentTargetUnavailableReasonSegmentEntry:
 		return []byte(s), nil
 	case EnrollmentTargetUnavailableReasonDateTrigger:
 		return []byte(s), nil
@@ -30095,9 +30023,6 @@ func (s *EnrollmentTargetUnavailableReason) UnmarshalText(data []byte) error {
 		return nil
 	case EnrollmentTargetUnavailableReasonArchived:
 		*s = EnrollmentTargetUnavailableReasonArchived
-		return nil
-	case EnrollmentTargetUnavailableReasonSegmentEntry:
-		*s = EnrollmentTargetUnavailableReasonSegmentEntry
 		return nil
 	case EnrollmentTargetUnavailableReasonDateTrigger:
 		*s = EnrollmentTargetUnavailableReasonDateTrigger
@@ -51870,136 +51795,6 @@ func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
 	return &v
 }
 
-// NewOptSegmentEnrollmentEntry returns new OptSegmentEnrollmentEntry with value set to v.
-func NewOptSegmentEnrollmentEntry(v SegmentEnrollmentEntry) OptSegmentEnrollmentEntry {
-	return OptSegmentEnrollmentEntry{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSegmentEnrollmentEntry is optional SegmentEnrollmentEntry.
-type OptSegmentEnrollmentEntry struct {
-	Value SegmentEnrollmentEntry
-	Set   bool
-}
-
-// IsSet returns true if OptSegmentEnrollmentEntry was set.
-func (o OptSegmentEnrollmentEntry) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSegmentEnrollmentEntry) Reset() {
-	var v SegmentEnrollmentEntry
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSegmentEnrollmentEntry) SetTo(v SegmentEnrollmentEntry) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSegmentEnrollmentEntry) Get() (v SegmentEnrollmentEntry, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSegmentEnrollmentEntry) Or(d SegmentEnrollmentEntry) SegmentEnrollmentEntry {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSegmentEnrollmentEntryFromPtr returns new OptSegmentEnrollmentEntry with value set to *v.
-//
-// A nil v is not set.
-func NewOptSegmentEnrollmentEntryFromPtr(v *SegmentEnrollmentEntry) OptSegmentEnrollmentEntry {
-	if v == nil {
-		return OptSegmentEnrollmentEntry{}
-	}
-	return NewOptSegmentEnrollmentEntry(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSegmentEnrollmentEntry) Ptr() *SegmentEnrollmentEntry {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSegmentObservation returns new OptSegmentObservation with value set to v.
-func NewOptSegmentObservation(v SegmentObservation) OptSegmentObservation {
-	return OptSegmentObservation{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSegmentObservation is optional SegmentObservation.
-type OptSegmentObservation struct {
-	Value SegmentObservation
-	Set   bool
-}
-
-// IsSet returns true if OptSegmentObservation was set.
-func (o OptSegmentObservation) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSegmentObservation) Reset() {
-	var v SegmentObservation
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSegmentObservation) SetTo(v SegmentObservation) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSegmentObservation) Get() (v SegmentObservation, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSegmentObservation) Or(d SegmentObservation) SegmentObservation {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSegmentObservationFromPtr returns new OptSegmentObservation with value set to *v.
-//
-// A nil v is not set.
-func NewOptSegmentObservationFromPtr(v *SegmentObservation) OptSegmentObservation {
-	if v == nil {
-		return OptSegmentObservation{}
-	}
-	return NewOptSegmentObservation(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSegmentObservation) Ptr() *SegmentObservation {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSenderAttachmentSettings returns new OptSenderAttachmentSettings with value set to v.
 func NewOptSenderAttachmentSettings(v SenderAttachmentSettings) OptSenderAttachmentSettings {
 	return OptSenderAttachmentSettings{
@@ -65769,79 +65564,8 @@ func NewOrderLeafSegmentConditionNodeSum(v OrderLeaf) SegmentConditionNodeSum {
 	return s
 }
 
-// The observation that started an Enrollment or produced a recorded skip, with the version of the
-// Segment it was observed on (ADR 0316).
-// Ref: #/components/schemas/SegmentEnrollmentEntry
-type SegmentEnrollmentEntry struct {
-	// The number of the Segment version the Trigger had pinned when the entry was observed.
-	Version    VersionNumber `json:"version"`
-	ObservedAt Timestamp     `json:"observedAt"`
-}
-
-// GetVersion returns the value of Version.
-func (s *SegmentEnrollmentEntry) GetVersion() VersionNumber {
-	return s.Version
-}
-
-// GetObservedAt returns the value of ObservedAt.
-func (s *SegmentEnrollmentEntry) GetObservedAt() Timestamp {
-	return s.ObservedAt
-}
-
-// SetVersion sets the value of Version.
-func (s *SegmentEnrollmentEntry) SetVersion(val VersionNumber) {
-	s.Version = val
-}
-
-// SetObservedAt sets the value of ObservedAt.
-func (s *SegmentEnrollmentEntry) SetObservedAt(val Timestamp) {
-	s.ObservedAt = val
-}
-
-// Observation of the current Segment Trigger. Present while that Trigger is active.
-// Ref: #/components/schemas/SegmentObservation
-type SegmentObservation struct {
-	// When this active observation started.
-	StartedAt Timestamp `json:"startedAt"`
-	// Last completed observation. Unset while the initial baseline is being established.
-	ObservedAt OptTimestamp `json:"observedAt"`
-	// The most recent reset after an observation gap longer than 24 hours.
-	GapAt OptTimestamp `json:"gapAt"`
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *SegmentObservation) GetStartedAt() Timestamp {
-	return s.StartedAt
-}
-
-// GetObservedAt returns the value of ObservedAt.
-func (s *SegmentObservation) GetObservedAt() OptTimestamp {
-	return s.ObservedAt
-}
-
-// GetGapAt returns the value of GapAt.
-func (s *SegmentObservation) GetGapAt() OptTimestamp {
-	return s.GapAt
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *SegmentObservation) SetStartedAt(val Timestamp) {
-	s.StartedAt = val
-}
-
-// SetObservedAt sets the value of ObservedAt.
-func (s *SegmentObservation) SetObservedAt(val OptTimestamp) {
-	s.ObservedAt = val
-}
-
-// SetGapAt sets the value of GapAt.
-func (s *SegmentObservation) SetGapAt(val OptTimestamp) {
-	s.GapAt = val
-}
-
-// A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment
-// entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps
-// no copy of it.
+// A segment as a use of it names it (ADR 0316): a broadcast's audience or an on-site form's. Read live
+// from the segment, so a rename or a new version shows at once; the use keeps no copy of it.
 // Ref: #/components/schemas/SegmentRef
 type SegmentRef struct {
 	// Unique identifier of the segment.
@@ -65895,203 +65619,18 @@ func (s *SegmentRef) SetVersion(val VersionNumber) {
 	s.Version = val
 }
 
-// A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no
-// copy of the segment: the live version observes the segment version it pinned at Publish, and a draft
-// follows the segment's latest version.
-// Ref: #/components/schemas/SegmentTrigger
-type SegmentTrigger struct {
-	Kind SegmentTriggerKind `json:"kind"`
-	// The segment the trigger observes, by its live reference.
-	Segment SegmentRef `json:"segment"`
-	// The number of the segment version the live version pinned at Publish, the one whose condition
-	// decides who enters; null in a draft, which follows the latest version. A newer version of the
-	// segment than this one is adopted by publishing the draft.
-	SegmentVersion NilVersionNumber   `json:"segmentVersion"`
-	EntryPolicy    EntryPolicy        `json:"entryPolicy"`
-	CooldownHours  EntryCooldownHours `json:"cooldownHours"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SegmentTrigger) GetKind() SegmentTriggerKind {
-	return s.Kind
-}
-
-// GetSegment returns the value of Segment.
-func (s *SegmentTrigger) GetSegment() SegmentRef {
-	return s.Segment
-}
-
-// GetSegmentVersion returns the value of SegmentVersion.
-func (s *SegmentTrigger) GetSegmentVersion() NilVersionNumber {
-	return s.SegmentVersion
-}
-
-// GetEntryPolicy returns the value of EntryPolicy.
-func (s *SegmentTrigger) GetEntryPolicy() EntryPolicy {
-	return s.EntryPolicy
-}
-
-// GetCooldownHours returns the value of CooldownHours.
-func (s *SegmentTrigger) GetCooldownHours() EntryCooldownHours {
-	return s.CooldownHours
-}
-
-// SetKind sets the value of Kind.
-func (s *SegmentTrigger) SetKind(val SegmentTriggerKind) {
-	s.Kind = val
-}
-
-// SetSegment sets the value of Segment.
-func (s *SegmentTrigger) SetSegment(val SegmentRef) {
-	s.Segment = val
-}
-
-// SetSegmentVersion sets the value of SegmentVersion.
-func (s *SegmentTrigger) SetSegmentVersion(val NilVersionNumber) {
-	s.SegmentVersion = val
-}
-
-// SetEntryPolicy sets the value of EntryPolicy.
-func (s *SegmentTrigger) SetEntryPolicy(val EntryPolicy) {
-	s.EntryPolicy = val
-}
-
-// SetCooldownHours sets the value of CooldownHours.
-func (s *SegmentTrigger) SetCooldownHours(val EntryCooldownHours) {
-	s.CooldownHours = val
-}
-
-// Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and
-// refuses an archived segment unless the live version already pins its version (ADR 0326).
-// Ref: #/components/schemas/SegmentTriggerInput
-type SegmentTriggerInput struct {
-	Kind          SegmentTriggerInputKind `json:"kind"`
-	SegmentID     EntityID                `json:"segmentId"`
-	EntryPolicy   OptEntryPolicy          `json:"entryPolicy"`
-	CooldownHours OptEntryCooldownHours   `json:"cooldownHours"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SegmentTriggerInput) GetKind() SegmentTriggerInputKind {
-	return s.Kind
-}
-
-// GetSegmentID returns the value of SegmentID.
-func (s *SegmentTriggerInput) GetSegmentID() EntityID {
-	return s.SegmentID
-}
-
-// GetEntryPolicy returns the value of EntryPolicy.
-func (s *SegmentTriggerInput) GetEntryPolicy() OptEntryPolicy {
-	return s.EntryPolicy
-}
-
-// GetCooldownHours returns the value of CooldownHours.
-func (s *SegmentTriggerInput) GetCooldownHours() OptEntryCooldownHours {
-	return s.CooldownHours
-}
-
-// SetKind sets the value of Kind.
-func (s *SegmentTriggerInput) SetKind(val SegmentTriggerInputKind) {
-	s.Kind = val
-}
-
-// SetSegmentID sets the value of SegmentID.
-func (s *SegmentTriggerInput) SetSegmentID(val EntityID) {
-	s.SegmentID = val
-}
-
-// SetEntryPolicy sets the value of EntryPolicy.
-func (s *SegmentTriggerInput) SetEntryPolicy(val OptEntryPolicy) {
-	s.EntryPolicy = val
-}
-
-// SetCooldownHours sets the value of CooldownHours.
-func (s *SegmentTriggerInput) SetCooldownHours(val OptEntryCooldownHours) {
-	s.CooldownHours = val
-}
-
-type SegmentTriggerInputKind string
-
-const (
-	SegmentTriggerInputKindSegment SegmentTriggerInputKind = "segment"
-)
-
-// AllValues returns all SegmentTriggerInputKind values.
-func (SegmentTriggerInputKind) AllValues() []SegmentTriggerInputKind {
-	return []SegmentTriggerInputKind{
-		SegmentTriggerInputKindSegment,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SegmentTriggerInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SegmentTriggerInputKindSegment:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SegmentTriggerInputKind) UnmarshalText(data []byte) error {
-	switch SegmentTriggerInputKind(data) {
-	case SegmentTriggerInputKindSegment:
-		*s = SegmentTriggerInputKindSegment
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SegmentTriggerKind string
-
-const (
-	SegmentTriggerKindSegment SegmentTriggerKind = "segment"
-)
-
-// AllValues returns all SegmentTriggerKind values.
-func (SegmentTriggerKind) AllValues() []SegmentTriggerKind {
-	return []SegmentTriggerKind{
-		SegmentTriggerKindSegment,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SegmentTriggerKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SegmentTriggerKindSegment:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SegmentTriggerKind) UnmarshalText(data []byte) error {
-	switch SegmentTriggerKind(data) {
-	case SegmentTriggerKindSegment:
-		*s = SegmentTriggerKindSegment
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is
 // disarmed or adopts a newer one.
 // Ref: #/components/schemas/SegmentUse
 type SegmentUse struct {
-	// The id of the broadcast, automation or on-site form, by its kind.
+	// The id of the broadcast or on-site form, by its kind.
 	ID EntityID `json:"id"`
-	// What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live
-	// version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in
-	// or outside the segment. No other kind is a use.
+	// What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose
+	// audience is in or outside the segment. No other kind is a use.
 	Kind UsedByKind `json:"kind"`
-	// The name of the broadcast, automation or on-site form.
+	// The name of the broadcast or on-site form.
 	Name Name `json:"name"`
-	// The channel of a broadcast; null for an automation and an on-site form.
+	// The channel of a broadcast; null for an on-site form.
 	Channel NilBroadcastChannel `json:"channel"`
 	// The number of the segment version the use pinned.
 	SegmentVersion VersionNumber `json:"segmentVersion"`
@@ -66147,9 +65686,9 @@ func (s *SegmentUse) SetSegmentVersion(val VersionNumber) {
 	s.SegmentVersion = val
 }
 
-// Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live
-// version pins it and the published on-site forms, each with the version it pinned. A sent broadcast,
-// an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+// Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site
+// forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed.
+// Ordered by kind, then id.
 // Ref: #/components/schemas/SegmentUseList
 type SegmentUseList struct {
 	Items []SegmentUse `json:"items"`
@@ -72872,8 +72411,6 @@ type SiteAutomationResource struct {
 	PublicationDecision SitePublicationDecision `json:"publicationDecision"`
 	// What it does now: the version new enrollments begin on; null until first published.
 	Live NilAutomationVersion `json:"live"`
-	// Observation progress and the most recent gap for a live Segment Trigger.
-	SegmentObservation OptSegmentObservation `json:"segmentObservation"`
 	// Unpublished changes, the one version above live; null when there are none.
 	Draft NilAutomationVersion `json:"draft"`
 	// When the automation was archived; null while it is kept.
@@ -72934,11 +72471,6 @@ func (s *SiteAutomationResource) GetPublicationDecision() SitePublicationDecisio
 // GetLive returns the value of Live.
 func (s *SiteAutomationResource) GetLive() NilAutomationVersion {
 	return s.Live
-}
-
-// GetSegmentObservation returns the value of SegmentObservation.
-func (s *SiteAutomationResource) GetSegmentObservation() OptSegmentObservation {
-	return s.SegmentObservation
 }
 
 // GetDraft returns the value of Draft.
@@ -73019,11 +72551,6 @@ func (s *SiteAutomationResource) SetPublicationDecision(val SitePublicationDecis
 // SetLive sets the value of Live.
 func (s *SiteAutomationResource) SetLive(val NilAutomationVersion) {
 	s.Live = val
-}
-
-// SetSegmentObservation sets the value of SegmentObservation.
-func (s *SiteAutomationResource) SetSegmentObservation(val OptSegmentObservation) {
-	s.SegmentObservation = val
 }
 
 // SetDraft sets the value of Draft.
@@ -95317,8 +94844,6 @@ type SiteUpdateAutomationInput struct {
 	PublicationDecision jx.Raw `json:"publicationDecision"`
 	// The resource's `live` as read: taken and ignored.
 	Live jx.Raw `json:"live"`
-	// The resource's `segmentObservation` as read: taken and ignored.
-	SegmentObservation jx.Raw `json:"segmentObservation"`
 	// The resource's `draft` as read: taken and ignored.
 	Draft jx.Raw `json:"draft"`
 	// The resource's `archivedAt` as read: taken and ignored.
@@ -95392,11 +94917,6 @@ func (s *SiteUpdateAutomationInput) GetPublicationDecision() jx.Raw {
 // GetLive returns the value of Live.
 func (s *SiteUpdateAutomationInput) GetLive() jx.Raw {
 	return s.Live
-}
-
-// GetSegmentObservation returns the value of SegmentObservation.
-func (s *SiteUpdateAutomationInput) GetSegmentObservation() jx.Raw {
-	return s.SegmentObservation
 }
 
 // GetDraft returns the value of Draft.
@@ -95497,11 +95017,6 @@ func (s *SiteUpdateAutomationInput) SetPublicationDecision(val jx.Raw) {
 // SetLive sets the value of Live.
 func (s *SiteUpdateAutomationInput) SetLive(val jx.Raw) {
 	s.Live = val
-}
-
-// SetSegmentObservation sets the value of SegmentObservation.
-func (s *SiteUpdateAutomationInput) SetSegmentObservation(val jx.Raw) {
-	s.SegmentObservation = val
 }
 
 // SetDraft sets the value of Draft.

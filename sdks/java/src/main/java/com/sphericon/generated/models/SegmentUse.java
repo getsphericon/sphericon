@@ -59,7 +59,7 @@ public class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore;
     }
     /**
-     * Gets the channel property value. The channel of a broadcast; null for an automation and an on-site form
+     * Gets the channel property value. The channel of a broadcast; null for an on-site form
      * @return a {@link BroadcastChannel}
      */
     @jakarta.annotation.Nullable
@@ -81,7 +81,7 @@ public class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable {
         return deserializerMap;
     }
     /**
-     * Gets the id property value. The id of the broadcast, automation or on-site form, by its kind
+     * Gets the id property value. The id of the broadcast or on-site form, by its kind
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -89,7 +89,7 @@ public class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("id");
     }
     /**
-     * Gets the kind property value. What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
+     * Gets the kind property value. What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
      * @return a {@link UsedByKind}
      */
     @jakarta.annotation.Nullable
@@ -97,7 +97,7 @@ public class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("kind");
     }
     /**
-     * Gets the name property value. The name of the broadcast, automation or on-site form
+     * Gets the name property value. The name of the broadcast or on-site form
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -141,28 +141,28 @@ public class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable {
         this.backingStore = value;
     }
     /**
-     * Sets the channel property value. The channel of a broadcast; null for an automation and an on-site form
+     * Sets the channel property value. The channel of a broadcast; null for an on-site form
      * @param value Value to set for the channel property.
      */
     public void setChannel(@jakarta.annotation.Nullable final BroadcastChannel value) {
         this.backingStore.set("channel", value);
     }
     /**
-     * Sets the id property value. The id of the broadcast, automation or on-site form, by its kind
+     * Sets the id property value. The id of the broadcast or on-site form, by its kind
      * @param value Value to set for the id property.
      */
     public void setId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("id", value);
     }
     /**
-     * Sets the kind property value. What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
+     * Sets the kind property value. What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
      * @param value Value to set for the kind property.
      */
     public void setKind(@jakarta.annotation.Nullable final UsedByKind value) {
         this.backingStore.set("kind", value);
     }
     /**
-     * Sets the name property value. The name of the broadcast, automation or on-site form
+     * Sets the name property value. The name of the broadcast or on-site form
      * @param value Value to set for the name property.
      */
     public void setName(@jakarta.annotation.Nullable final String value) {

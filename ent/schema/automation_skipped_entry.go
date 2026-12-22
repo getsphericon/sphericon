@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationSkippedEntry is an entry into an Automation that its entry checks refused (ADR 0127):
@@ -34,7 +33,6 @@ func (AutomationSkippedEntry) Mixin() []ent.Mixin {
 func (AutomationSkippedEntry) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		field.JSON("segment_entry", &segmenttrigger.Entry{}).Optional().Immutable(),
 		field.Int64("automation_id").
 			Immutable(),
 		// The skipped entry dies with its Contact (ON DELETE CASCADE; Erasure deletes it).

@@ -35,46 +35,6 @@ func (_u *AutomationOccurrenceCursorUpdate) SetUpdatedAt(v time.Time) *Automatio
 	return _u
 }
 
-// SetSegmentObservedAt sets the "segment_observed_at" field.
-func (_u *AutomationOccurrenceCursorUpdate) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorUpdate {
-	_u.mutation.SetSegmentObservedAt(v)
-	return _u
-}
-
-// SetNillableSegmentObservedAt sets the "segment_observed_at" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableSegmentObservedAt(v *time.Time) *AutomationOccurrenceCursorUpdate {
-	if v != nil {
-		_u.SetSegmentObservedAt(*v)
-	}
-	return _u
-}
-
-// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
-func (_u *AutomationOccurrenceCursorUpdate) ClearSegmentObservedAt() *AutomationOccurrenceCursorUpdate {
-	_u.mutation.ClearSegmentObservedAt()
-	return _u
-}
-
-// SetSegmentGapAt sets the "segment_gap_at" field.
-func (_u *AutomationOccurrenceCursorUpdate) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorUpdate {
-	_u.mutation.SetSegmentGapAt(v)
-	return _u
-}
-
-// SetNillableSegmentGapAt sets the "segment_gap_at" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdate) SetNillableSegmentGapAt(v *time.Time) *AutomationOccurrenceCursorUpdate {
-	if v != nil {
-		_u.SetSegmentGapAt(*v)
-	}
-	return _u
-}
-
-// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
-func (_u *AutomationOccurrenceCursorUpdate) ClearSegmentGapAt() *AutomationOccurrenceCursorUpdate {
-	_u.mutation.ClearSegmentGapAt()
-	return _u
-}
-
 // SetSpanStartedAt sets the "span_started_at" field.
 func (_u *AutomationOccurrenceCursorUpdate) SetSpanStartedAt(v time.Time) *AutomationOccurrenceCursorUpdate {
 	_u.mutation.SetSpanStartedAt(v)
@@ -216,18 +176,6 @@ func (_u *AutomationOccurrenceCursorUpdate) sqlSave(ctx context.Context) (_node 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.SegmentObservedAt(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSegmentObservedAt, field.TypeTime, value)
-	}
-	if _u.mutation.SegmentObservedAtCleared() {
-		_spec.ClearField(automationoccurrencecursor.FieldSegmentObservedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.SegmentGapAt(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSegmentGapAt, field.TypeTime, value)
-	}
-	if _u.mutation.SegmentGapAtCleared() {
-		_spec.ClearField(automationoccurrencecursor.FieldSegmentGapAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.SpanStartedAt(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldSpanStartedAt, field.TypeTime, value)
 	}
@@ -271,46 +219,6 @@ type AutomationOccurrenceCursorUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *AutomationOccurrenceCursorUpdateOne) SetUpdatedAt(v time.Time) *AutomationOccurrenceCursorUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
-	return _u
-}
-
-// SetSegmentObservedAt sets the "segment_observed_at" field.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorUpdateOne {
-	_u.mutation.SetSegmentObservedAt(v)
-	return _u
-}
-
-// SetNillableSegmentObservedAt sets the "segment_observed_at" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableSegmentObservedAt(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
-	if v != nil {
-		_u.SetSegmentObservedAt(*v)
-	}
-	return _u
-}
-
-// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
-func (_u *AutomationOccurrenceCursorUpdateOne) ClearSegmentObservedAt() *AutomationOccurrenceCursorUpdateOne {
-	_u.mutation.ClearSegmentObservedAt()
-	return _u
-}
-
-// SetSegmentGapAt sets the "segment_gap_at" field.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorUpdateOne {
-	_u.mutation.SetSegmentGapAt(v)
-	return _u
-}
-
-// SetNillableSegmentGapAt sets the "segment_gap_at" field if the given value is not nil.
-func (_u *AutomationOccurrenceCursorUpdateOne) SetNillableSegmentGapAt(v *time.Time) *AutomationOccurrenceCursorUpdateOne {
-	if v != nil {
-		_u.SetSegmentGapAt(*v)
-	}
-	return _u
-}
-
-// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
-func (_u *AutomationOccurrenceCursorUpdateOne) ClearSegmentGapAt() *AutomationOccurrenceCursorUpdateOne {
-	_u.mutation.ClearSegmentGapAt()
 	return _u
 }
 
@@ -484,18 +392,6 @@ func (_u *AutomationOccurrenceCursorUpdateOne) sqlSave(ctx context.Context) (_no
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.SegmentObservedAt(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSegmentObservedAt, field.TypeTime, value)
-	}
-	if _u.mutation.SegmentObservedAtCleared() {
-		_spec.ClearField(automationoccurrencecursor.FieldSegmentObservedAt, field.TypeTime)
-	}
-	if value, ok := _u.mutation.SegmentGapAt(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSegmentGapAt, field.TypeTime, value)
-	}
-	if _u.mutation.SegmentGapAtCleared() {
-		_spec.ClearField(automationoccurrencecursor.FieldSegmentGapAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SpanStartedAt(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldSpanStartedAt, field.TypeTime, value)

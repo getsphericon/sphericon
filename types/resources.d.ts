@@ -665,7 +665,6 @@ export default interface Resources {
         "more": "Load more",
         "readFailed": "Could not check the saved automation.",
         "retry": "Retry loading automations",
-        "segmentEntry": "This automation starts on segment entry. Choose another target.",
         "self": "An automation cannot enroll contacts in itself. Choose another target."
       },
       "enrollmentTimeline": "Enrollment timeline",
@@ -910,21 +909,6 @@ export default interface Resources {
         "skippedSendLocked": "Skipped: the date was set by an agent that may not send"
       },
       "searchPlaceholder": "Search by name",
-      "segment": {
-        "archived": "The segment is archived",
-        "cellNewer": "version {{version}}, a newer one is available",
-        "cellVersion": "version {{version}}",
-        "entry": "Segment entry · version {{version}} · {{at}}",
-        "follows": "Follows the latest version of the segment; publishing pins it",
-        "gap": "Segment observation reset after a gap on {{at}}.",
-        "initializing": "Establishing the Segment baseline",
-        "label": "Segment",
-        "livePinned": "The live version observes {{name}} at version {{version}}",
-        "newer": "The segment has a newer version ({{version}}). Publishing the draft adopts it.",
-        "pinned": "Observing version {{version}} of the segment, pinned at Publish",
-        "required": "Select a segment",
-        "unavailable": "The segment could not be read"
-      },
       "sendBeforeWaitWarning": {
         "message": "This Step can send before a Wait. Add a Wait before it if Contacts need time to act.",
         "reviewStep": "Review {{step}}"
@@ -1017,8 +1001,7 @@ export default interface Resources {
       "triggerHint": "The event that enrolls a contact into this automation",
       "triggerKind": {
         "date": "A date",
-        "event": "An event",
-        "segment": "Segment entry"
+        "event": "An event"
       },
       "triggerKindLabel": "Enroll on",
       "triggerLabel": "Trigger event",
@@ -3671,7 +3654,6 @@ export default interface Resources {
         "kind": "Used as",
         "name": "Name",
         "notice": "{{uses, list}} stays on version {{version}}" | "{{uses, list}} stay on version {{version}}",
-        "noticeAutomations": "{{count, number}} automation" | "{{count, number}} automations",
         "noticeBroadcasts": "{{count, number}} broadcast" | "{{count, number}} broadcasts",
         "noticeForms": "{{count, number}} on-site form" | "{{count, number}} on-site forms",
         "noticeTitle": "Saving a changed condition makes version {{next}}",

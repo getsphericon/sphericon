@@ -65,9 +65,6 @@ model SiteAutomationResource {
   /** What it does now: the version new enrollments begin on; null until first published */
   live: AutomationVersion | null;
 
-  /** Observation progress and the most recent gap for a live Segment Trigger. */
-  segmentObservation?: SegmentObservation;
-
   /** Unpublished changes, the one version above live; null when there are none */
   draft: AutomationVersion | null;
 
@@ -325,7 +322,6 @@ model EnrollmentTarget {
 enum EnrollmentTargetUnavailableReason {
   self,
   archived,
-  segmentEntry,
   dateTrigger,
 }
 

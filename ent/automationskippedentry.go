@@ -3,7 +3,6 @@
 package ent
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -18,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationSkippedEntry is the model entity for the AutomationSkippedEntry schema.
@@ -32,8 +30,6 @@ type AutomationSkippedEntry struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
-	// SegmentEntry holds the value of the "segment_entry" field.
-	SegmentEntry *segmenttrigger.Entry `json:"segment_entry,omitempty"`
 	// AutomationID holds the value of the "automation_id" field.
 	AutomationID int64 `json:"automation_id,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
@@ -139,8 +135,6 @@ func (*AutomationSkippedEntry) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case automationskippedentry.FieldEnrollingStepID:
 			values[i] = &sql.NullScanner{S: new(automationstep.ID)}
-		case automationskippedentry.FieldSegmentEntry:
-			values[i] = new([]byte)
 		case automationskippedentry.FieldID, automationskippedentry.FieldWorkspaceID, automationskippedentry.FieldAutomationID, automationskippedentry.FieldContactID, automationskippedentry.FieldTriggerVersionID, automationskippedentry.FieldFiringID, automationskippedentry.FieldEnrollingRunID, automationskippedentry.FieldOccurrence:
 			values[i] = new(sql.NullInt64)
 		case automationskippedentry.FieldSourceID, automationskippedentry.FieldReason:
@@ -185,14 +179,6 @@ func (_m *AutomationSkippedEntry) assignValues(columns []string, values []any) e
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value.Valid {
 				_m.WorkspaceID = value.Int64
-			}
-		case automationskippedentry.FieldSegmentEntry:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field segment_entry", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.SegmentEntry); err != nil {
-					return fmt.Errorf("unmarshal field segment_entry: %w", err)
-				}
 			}
 		case automationskippedentry.FieldAutomationID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -329,9 +315,6 @@ func (_m *AutomationSkippedEntry) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
-	builder.WriteString(", ")
-	builder.WriteString("segment_entry=")
-	builder.WriteString(fmt.Sprintf("%v", _m.SegmentEntry))
 	builder.WriteString(", ")
 	builder.WriteString("automation_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AutomationID))

@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// A segment as a use of it names it (ADR 0316): a broadcast&apos;s audience or an automation&apos;s Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+    /// A segment as a use of it names it (ADR 0316): a broadcast&apos;s audience or an on-site form&apos;s. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class SegmentRef : IAdditionalDataHolder, IBackedModel, IParsable
