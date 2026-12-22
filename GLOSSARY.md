@@ -1812,8 +1812,9 @@ _Avoid_: Token (for these), API key
 **Key rotation**:
 Replacing a credential the app checks or signs with, an **Event source input**'s Key, an
 Integration's hook key or a **Webhook endpoint**'s signing secret, with a new one while the previous one
-keeps working for a stated overlap, so the other side can switch over without a gap. A rotation has its
-own record: when it started, and until when the previous credential still works.
+keeps working for a stated overlap, so the other side can switch over without a gap. A rotation records
+when it started and until when the previous credential still works, in a row of its own or on the
+credential's owner.
 _Avoid_: Regenerate, reset
 
 **Staff member**:
