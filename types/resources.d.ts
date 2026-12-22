@@ -3913,23 +3913,6 @@ export default interface Resources {
       "copied": "Copied",
       "copy": "Copy",
       "copyValue": "Copy {{value}}",
-      "customerImport": {
-        "all": "Include all supported fields, including newly available fields",
-        "complete": "Import complete",
-        "disabled": "Disabled",
-        "error": "Customer import failed",
-        "load": "Preview fields",
-        "manual": "Include selected fields",
-        "mode": "Field selection",
-        "more": "Preview next page",
-        "notice": "Customers are imported as contacts. Importing customers does not grant marketing consent.",
-        "retry": "Retry customer import",
-        "run": "Run customer import",
-        "save": "Save import settings",
-        "saved": "Customer import settings saved",
-        "summary": "Created {{created}}, updated {{updated}}, skipped {{skipped}}.",
-        "syncMode": "Sync mode"
-      },
       "danger": {
         "confirmButton": "Delete workspace",
         "confirmLabel": "Type {{name}} to confirm",
@@ -4033,14 +4016,6 @@ export default interface Resources {
         "track": "Track: every recipient is tracked unless they refused"
       },
       "errorTitle": "Failed to update workspace",
-      "eventImport": {
-        "error": "Event import failed",
-        "notice": "Import past events for existing contacts to use in segments. History does not start automations or send webhooks.",
-        "retry": "Retry event import",
-        "run": "Run event import",
-        "summary": "Recorded {{recorded}}, skipped {{skipped}}.",
-        "unavailable": "This account cannot run this import now."
-      },
       "eventSources": {
         "actions": "Source actions",
         "addConnection": "Add connection",
@@ -4378,16 +4353,6 @@ export default interface Resources {
         "retryError": "Could not retry the delivery",
         "retryHistory": "Reload deliveries",
         "title": "settings.orderEvents.title"
-      },
-      "orderImport": {
-        "complete": "Import complete",
-        "description": "Import paid orders available to this connection without triggering Automations.",
-        "error": "Order import interrupted",
-        "pause": "Pause import",
-        "processed": "{{count, number}} order processed" | "{{count, number}} orders processed",
-        "resume": "Resume import",
-        "retryStatus": "Retry loading import progress",
-        "start": "Start import"
       },
       "personalTokens": {
         "add": "Add personal token",
@@ -4787,6 +4752,35 @@ export default interface Resources {
         "setupUnavailable": "Store authorization is unavailable.",
         "topicCallbackVerification": "Sphericon verifies callbacks from {{provider}} and matches each event to the authorized account.",
         "waitingOrders": "{{count, number}} order delivery is waiting for the connection to resume." | "{{count, number}} order deliveries are waiting for the connection to resume."
+      },
+      "streamImport": {
+        "all": "Include all supported fields, including newly available fields",
+        "customers": "Created {{created}}, updated {{updated}}, skipped {{skipped}}.",
+        "customersNotice": "Customers are imported as contacts. Importing customers does not grant marketing consent.",
+        "disabled": "Disabled",
+        "error": "Import unavailable",
+        "events": "Recorded {{recorded}}, skipped {{skipped}}.",
+        "eventsNotice": "Import past events for existing contacts to use in segments. History does not start automations or send webhooks.",
+        "manual": "Include selected fields",
+        "mode": "Field selection",
+        "more": "Preview next page",
+        "orders": "{{count, number}} order processed" | "{{count, number}} orders processed",
+        "ordersNotice": "Import paid orders available to this connection without triggering Automations.",
+        "pause": "Pause import",
+        "preview": "Preview fields",
+        "resume": "Resume import",
+        "save": "Save import settings",
+        "saved": "Import settings saved",
+        "start": "Start import",
+        "state": {
+          "complete": "Import complete",
+          "failed": "Import stopped after repeated failures. Resume it to continue from the last saved page.",
+          "idle": "settings.streamImport.state.idle",
+          "paused": "Import paused",
+          "running": "Import running. You can leave this page."
+        },
+        "syncMode": "Sync mode",
+        "unavailable": "This account cannot run this import now."
       },
       "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
       "testEventTitle": "Send a test event",

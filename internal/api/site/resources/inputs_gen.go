@@ -849,22 +849,6 @@ func (c *InputsImpl) CustomerImportMode(source site.CustomerImportMode) customer
 	}
 	return customerimportmodeMode
 }
-func (c *InputsImpl) CustomerImportSettings(source *site.SetCustomerImportInput) connections.CustomerImportSettings {
-	var connectionsCustomerImportSettings connections.CustomerImportSettings
-	if source != nil {
-		connectionsCustomerImportSettings.Mode = c.CustomerImportMode((*source).Mode)
-		if (*source).Fields != nil {
-			connectionsCustomerImportSettings.Fields = make([]string, len((*source).Fields))
-			for i := 0; i < len((*source).Fields); i++ {
-				connectionsCustomerImportSettings.Fields[i] = (*source).Fields[i]
-			}
-		}
-		connectionsCustomerImportSettings.SyncMode = (*source).SyncMode
-		connectionsCustomerImportSettings.Parameters = c.siteapiImportStreamParametersToMapStringString((*source).Parameters)
-		// connectionsCustomerImportSettings.Progress: ignore
-	}
-	return connectionsCustomerImportSettings
-}
 func (c *InputsImpl) CustomerPreview(source *site.CustomerImportPageInput) connections.CustomerPreviewInput {
 	var connectionsCustomerPreviewInput connections.CustomerPreviewInput
 	if source != nil {

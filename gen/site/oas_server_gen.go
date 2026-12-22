@@ -625,12 +625,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections
 	SiteConnectionsCreate(ctx context.Context, req *SiteCreateConnectionInput, params SiteConnectionsCreateParams) (*ConnectionResource, error)
-	// SiteConnectionsCreateCustomerImportPreview implements SiteConnections_createCustomerImportPreview operation.
-	//
-	// Preview the fields in a page from the connected store.
-	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/previews
-	SiteConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsCreateCustomerImportPreviewParams) (*CustomerImportPreview, error)
 	// SiteConnectionsCreateOAuthAttempt implements SiteConnections_createOAuthAttempt operation.
 	//
 	// Start authorizing a Provider account: answers where to send the browser.
@@ -674,24 +668,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (*ConnectionDetails, error)
-	// SiteConnectionsGetCustomerImport implements SiteConnections_getCustomerImport operation.
-	//
-	// Read the saved import mode and the fields selected for manual import.
-	//
-	// GET /workspaces/{workspaceId}/connections/{connectionId}/customer-import
-	SiteConnectionsGetCustomerImport(ctx context.Context, params SiteConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
-	// SiteConnectionsGetEventImport implements SiteConnections_getEventImport operation.
-	//
-	// Read the saved configuration and progress of a historical Event stream.
-	//
-	// GET /workspaces/{workspaceId}/connections/{connectionId}/event-import
-	SiteConnectionsGetEventImport(ctx context.Context, params SiteConnectionsGetEventImportParams) (*EventImportSettings, error)
-	// SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
-	//
-	// Read the saved progress of this store's historical order import.
-	//
-	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
-	SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (*OrderImportProgress, error)
 	// SiteConnectionsGetReception implements SiteConnections_getReception operation.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/reception
@@ -763,24 +739,6 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
 	SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error
-	// SiteConnectionsRunCustomerImport implements SiteConnections_runCustomerImport operation.
-	//
-	// Import one page of customers using the saved configuration.
-	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
-	SiteConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params SiteConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
-	// SiteConnectionsRunEventImport implements SiteConnections_runEventImport operation.
-	//
-	// Import one page of historical Events using the saved configuration.
-	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/event-import/run
-	SiteConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params SiteConnectionsRunEventImportParams) (*EventImportProgress, error)
-	// SiteConnectionsRunOrderImport implements SiteConnections_runOrderImport operation.
-	//
-	// Import the next page of historical orders, resuming at the saved checkpoint.
-	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
-	SiteConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params SiteConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// SiteConnectionsSenderOptions implements SiteConnections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -794,19 +752,6 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}
 	SiteConnectionsUpdate(ctx context.Context, req *SiteUpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)
-	// SiteConnectionsUpdateCustomerImport implements SiteConnections_updateCustomerImport operation.
-	//
-	// Save the import mode and the fields selected for manual import. The answer reads back what was
-	// saved.
-	//
-	// PUT /workspaces/{workspaceId}/connections/{connectionId}/customer-import
-	SiteConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
-	// SiteConnectionsUpdateEventImport implements SiteConnections_updateEventImport operation.
-	//
-	// Save the configuration of a historical Event stream.
-	//
-	// PUT /workspaces/{workspaceId}/connections/{connectionId}/event-import
-	SiteConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params SiteConnectionsUpdateEventImportParams) (*EventImportSettings, error)
 	// SiteContactConsentsGet implements SiteContactConsents_get operation.
 	//
 	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the
@@ -2118,6 +2063,46 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/skipped-entries
 	SiteSkippedEntriesList(ctx context.Context, params SiteSkippedEntriesListParams) (*SiteSkippedEntriesListOK, error)
+	// SiteStreamImportsCreatePreview implements SiteStreamImports_createPreview operation.
+	//
+	// Preview the fields in a page of a stream of customers.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/previews
+	SiteStreamImportsCreatePreview(ctx context.Context, req *CustomerImportPageInput, params SiteStreamImportsCreatePreviewParams) (*CustomerImportPreview, error)
+	// SiteStreamImportsGet implements SiteStreamImports_get operation.
+	//
+	// Read the saved configuration of an import and the progress of its run, whoever started it.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import
+	SiteStreamImportsGet(ctx context.Context, params SiteStreamImportsGetParams) (*StreamImport, error)
+	// SiteStreamImportsPause implements SiteStreamImports_pause operation.
+	//
+	// Stop reading until resumed; the position is kept. Pausing an import that does not run changes
+	// nothing. A stream of customers also takes Contact import permission.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/pause
+	SiteStreamImportsPause(ctx context.Context, params SiteStreamImportsPauseParams) (*StreamImport, error)
+	// SiteStreamImportsResume implements SiteStreamImports_resume operation.
+	//
+	// Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A
+	// stream of customers also takes Contact import permission.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/resume
+	SiteStreamImportsResume(ctx context.Context, params SiteStreamImportsResumeParams) (*StreamImport, error)
+	// SiteStreamImportsStart implements SiteStreamImports_start operation.
+	//
+	// Start a run from the beginning with the saved configuration. Refused while one runs. A stream of
+	// customers also takes Contact import permission.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/start
+	SiteStreamImportsStart(ctx context.Context, params SiteStreamImportsStartParams) (*StreamImport, error)
+	// SiteStreamImportsUpdate implements SiteStreamImports_update operation.
+	//
+	// Save what the import reads. Changed settings stop a run and forget its position. A stream of
+	// customers also takes Contact import permission.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import
+	SiteStreamImportsUpdate(ctx context.Context, req *SetStreamImportInput, params SiteStreamImportsUpdateParams) (*StreamImport, error)
 	// SiteSuppressionsCreate implements SiteSuppressions_create operation.
 	//
 	// Manually suppress an address (reason = manual; idempotent per address). Owners and admins only.

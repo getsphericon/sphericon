@@ -578,6 +578,8 @@ var infraPackage = do.Package(
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
 			StoreOrderSync:        do.MustInvoke[*connections.OrderSync](i),
+			CustomerImport:        do.MustInvoke[*customerimport.UseCase](i),
+			EventImport:           do.MustInvoke[*eventimport.UseCase](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			RuleHTTPExecution:     do.MustInvoke[*rules.HTTPExecution](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.Hand](i),

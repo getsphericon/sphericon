@@ -42,6 +42,7 @@ import {
   ProviderSetupStep,
   SenderWarningCode,
   StoreOrderEventOutcome,
+  StreamImportState,
   TopicSubscriptionState
 } from '../models.ts';
 import type {
@@ -50,20 +51,11 @@ import type {
   ConnectionOptionsInput,
   ConnectionOptionsPage,
   ConnectionResource,
-  CustomerImportPage,
   CustomerImportPageInput,
   CustomerImportPreview,
-  CustomerImportSettings,
-  EventImportProgress,
-  EventImportSettings,
-  OrderImportProgress,
   PreviewAccountOptionsInput,
   PreviewSenderOptionsInput,
-  RunCustomerImportInput,
-  RunEventImportInput,
-  RunOrderImportInput,
-  SetCustomerImportInput,
-  SetEventImportInput,
+  SetStreamImportInput,
   SiteCompleteConnectionOAuthInput,
   SiteConnectionDependencies,
   SiteConnectionOAuthRedirect,
@@ -75,7 +67,8 @@ import type {
   SiteStartConnectionOAuthInput,
   SiteTopicSubscription,
   SiteTopicSubscriptionChange,
-  SiteUpdateConnectionInput
+  SiteUpdateConnectionInput,
+  StreamImport
 } from '../models.ts';
 
 
@@ -93,41 +86,33 @@ export const getSiteConnectionsUpdateResponseMock = (overrideResponse: Partial<E
 
 export const getSiteConnectionsCheckResponseMock = (overrideResponse: Partial<Extract<ConnectionCheck, object>> = {}): ConnectionCheck => ({access: faker.helpers.arrayElement(Object.values(ConnectionCheckState)), ...(faker.datatype.boolean() ? {issue: faker.helpers.arrayElement(Object.values(ConnectionCheckIssue))} : {}), permissions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({permission: faker.string.alpha({length: {min: 10, max: 20}}), availability: faker.helpers.arrayElement(Object.values(ConnectionCheckState))})), features: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({capability: faker.helpers.arrayElement(Object.values(ProviderCapability)), availability: faker.helpers.arrayElement(Object.values(ConnectionCheckState)), ...(faker.datatype.boolean() ? {issue: faker.helpers.arrayElement(Object.values(ConnectionCheckIssue))} : {}), ...(faker.datatype.boolean() ? {hookState: faker.helpers.arrayElement(Object.values(ConnectionHookState))} : {})})), ...(faker.datatype.boolean() ? {importStreams: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), availability: faker.helpers.arrayElement(Object.values(ConnectionCheckState)), ...(faker.datatype.boolean() ? {issue: faker.helpers.arrayElement(Object.values(ConnectionCheckIssue))} : {})}))} : {}), ...(faker.datatype.boolean() ? {subscriptionTopics: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), availability: faker.helpers.arrayElement(Object.values(ConnectionCheckState)), ...(faker.datatype.boolean() ? {issue: faker.helpers.arrayElement(Object.values(ConnectionCheckIssue))} : {})}))} : {}), warnings: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.helpers.arrayElement(Object.values(SenderWarningCode)), property: faker.string.alpha({length: {min: 10, max: 20}})})), ...(faker.datatype.boolean() ? {accountBalance: {amount: faker.number.float({fractionDigits: 2}), currency: faker.string.alpha({length: {min: 10, max: 20}})}} : {}), ...overrideResponse})
 
-export const getSiteConnectionsGetCustomerImportResponseMock = (overrideResponse: Partial<Extract<CustomerImportSettings, object>> = {}): CustomerImportSettings => ({mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
-        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
-      }, progress: {started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int()}, ...overrideResponse})
+export const getSiteConnectionsDependenciesResponseMock = (overrideResponse: Partial<Extract<SiteConnectionDependencies, object>> = {}): SiteConnectionDependencies => ({senders: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}})})), topicSubscriptions: faker.datatype.boolean(), deleteBlockedBy: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ConnectionDeleteBlocker)),null,]), ...overrideResponse})
 
-export const getSiteConnectionsUpdateCustomerImportResponseMock = (overrideResponse: Partial<Extract<CustomerImportSettings, object>> = {}): CustomerImportSettings => ({mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
+export const getSiteStreamImportsGetResponseMock = (overrideResponse: Partial<Extract<StreamImport, object>> = {}): StreamImport => ({state: faker.helpers.arrayElement(Object.values(StreamImportState)), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
-      }, progress: {started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int()}, ...overrideResponse})
+      }, mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), progress: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...overrideResponse})
 
-export const getSiteConnectionsCreateCustomerImportPreviewResponseMock = (overrideResponse: Partial<Extract<CustomerImportPreview, object>> = {}): CustomerImportPreview => ({settings: {mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
+export const getSiteStreamImportsUpdateResponseMock = (overrideResponse: Partial<Extract<StreamImport, object>> = {}): StreamImport => ({state: faker.helpers.arrayElement(Object.values(StreamImportState)), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
+        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
+      }, mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), progress: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...overrideResponse})
+
+export const getSiteStreamImportsPauseResponseMock = (overrideResponse: Partial<Extract<StreamImport, object>> = {}): StreamImport => ({state: faker.helpers.arrayElement(Object.values(StreamImportState)), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
+        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
+      }, mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), progress: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...overrideResponse})
+
+export const getSiteStreamImportsCreatePreviewResponseMock = (overrideResponse: Partial<Extract<CustomerImportPreview, object>> = {}): CustomerImportPreview => ({settings: {mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       }, progress: {started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int()}}, fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({key: faker.string.alpha({length: {min: 10, max: 20}}), example: faker.string.alpha({length: {min: 10, max: 20}})})), nextPageToken: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getSiteConnectionsRunCustomerImportResponseMock = (overrideResponse: Partial<Extract<CustomerImportPage, object>> = {}): CustomerImportPage => ({started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), ...overrideResponse})
-
-export const getSiteConnectionsDependenciesResponseMock = (overrideResponse: Partial<Extract<SiteConnectionDependencies, object>> = {}): SiteConnectionDependencies => ({senders: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}})})), topicSubscriptions: faker.datatype.boolean(), deleteBlockedBy: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ConnectionDeleteBlocker)),null,]), ...overrideResponse})
-
-export const getSiteConnectionsGetEventImportResponseMock = (overrideResponse: Partial<Extract<EventImportSettings, object>> = {}): EventImportSettings => ({syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
+export const getSiteStreamImportsResumeResponseMock = (overrideResponse: Partial<Extract<StreamImport, object>> = {}): StreamImport => ({state: faker.helpers.arrayElement(Object.values(StreamImportState)), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
-      }, progress: {started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), recorded: faker.number.int(), skipped: faker.number.int()}, ...overrideResponse})
+      }, mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), progress: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...overrideResponse})
 
-export const getSiteConnectionsUpdateEventImportResponseMock = (overrideResponse: Partial<Extract<EventImportSettings, object>> = {}): EventImportSettings => ({syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
+export const getSiteStreamImportsStartResponseMock = (overrideResponse: Partial<Extract<StreamImport, object>> = {}): StreamImport => ({state: faker.helpers.arrayElement(Object.values(StreamImportState)), syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
-      }, progress: {started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), recorded: faker.number.int(), skipped: faker.number.int()}, ...overrideResponse})
-
-export const getSiteConnectionsRunEventImportResponseMock = (overrideResponse: Partial<Extract<EventImportProgress, object>> = {}): EventImportProgress => ({started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), recorded: faker.number.int(), skipped: faker.number.int(), ...overrideResponse})
+      }, mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), progress: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...overrideResponse})
 
 export const getSiteConnectionsListStoreOrderEventsResponseMock = (overrideResponse: Partial<Extract<SiteConnectionsListStoreOrderEvents200, object>> = {}): SiteConnectionsListStoreOrderEvents200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), outcome: faker.helpers.arrayElement(Object.values(StoreOrderEventOutcome)), ...(faker.datatype.boolean() ? {operations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(BusinessOperationKind)), outcome: faker.helpers.arrayElement(Object.values(BusinessOperationOutcome)), ...(faker.datatype.boolean() ? {reason: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {propertiesAsOf: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})}))} : {}), receivedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {acknowledgedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...(faker.datatype.boolean() ? {acknowledgedBy: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
-
-export const getSiteConnectionsGetOrderImportResponseMock = (overrideResponse: Partial<Extract<OrderImportProgress, object>> = {}): OrderImportProgress => ({syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
-        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
-      }, started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), processed: faker.number.int(), ...overrideResponse})
-
-export const getSiteConnectionsRunOrderImportResponseMock = (overrideResponse: Partial<Extract<OrderImportProgress, object>> = {}): OrderImportProgress => ({syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
-        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
-      }, started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), processed: faker.number.int(), ...overrideResponse})
 
 export const getSiteConnectionsPauseResponseMock = (overrideResponse: Partial<Extract<ConnectionResource, object>> = {}): ConnectionResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), settingsVersion: faker.number.int(), paused: faker.datatype.boolean(), managed: faker.datatype.boolean(), canChangeAuthorization: faker.datatype.boolean(), canSetPause: faker.datatype.boolean(), canDelete: faker.datatype.boolean(), maxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), maxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), providerLimit: {perSecond: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, perDay: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, sentLast24h: faker.number.int(), warnings: faker.helpers.arrayElements(Object.values(ProviderLimitWarning))}, standing: {reportedMaxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), reportedMaxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), enforcement: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderEnforcement)),null,]), sandbox: faker.datatype.boolean(), quotaCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), quotaUnavailableSince: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), refusedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), warnings: faker.helpers.arrayElements(Object.values(ConnectionStandingWarning))}, ...overrideResponse})
 
@@ -266,54 +251,6 @@ export const getSiteConnectionsCheckMockHandler = (overrideResponse?: Connection
   }, options)
 }
 
-export const getSiteConnectionsGetCustomerImportMockHandler = (overrideResponse?: CustomerImportSettings | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<CustomerImportSettings> | CustomerImportSettings), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/customer-import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsGetCustomerImportResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getSiteConnectionsUpdateCustomerImportMockHandler = (overrideResponse?: CustomerImportSettings | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SetCustomerImportInput>>[0]) => Promise<CustomerImportSettings> | CustomerImportSettings), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; connectionId: string }, SetCustomerImportInput>('*/site/workspaces/:workspaceId/connections/:connectionId/customer-import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SetCustomerImportInput>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsUpdateCustomerImportResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getSiteConnectionsCreateCustomerImportPreviewMockHandler = (overrideResponse?: CustomerImportPreview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, CustomerImportPageInput>>[0]) => Promise<CustomerImportPreview> | CustomerImportPreview), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string }, CustomerImportPageInput>('*/site/workspaces/:workspaceId/connections/:connectionId/customer-import/previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, CustomerImportPageInput>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsCreateCustomerImportPreviewResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getSiteConnectionsRunCustomerImportMockHandler = (overrideResponse?: CustomerImportPage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, RunCustomerImportInput>>[0]) => Promise<CustomerImportPage> | CustomerImportPage), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string }, RunCustomerImportInput>('*/site/workspaces/:workspaceId/connections/:connectionId/customer-import/run', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, RunCustomerImportInput>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsRunCustomerImportResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
 export const getSiteConnectionsDependenciesMockHandler = (overrideResponse?: SiteConnectionDependencies | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConnectionDependencies> | SiteConnectionDependencies), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/dependencies', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
@@ -326,37 +263,73 @@ export const getSiteConnectionsDependenciesMockHandler = (overrideResponse?: Sit
   }, options)
 }
 
-export const getSiteConnectionsGetEventImportMockHandler = (overrideResponse?: EventImportSettings | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<EventImportSettings> | EventImportSettings), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/event-import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+export const getSiteStreamImportsGetMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsGetEventImportResponseMock(),
+    : getSiteStreamImportsGetResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getSiteConnectionsUpdateEventImportMockHandler = (overrideResponse?: EventImportSettings | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SetEventImportInput>>[0]) => Promise<EventImportSettings> | EventImportSettings), options?: RequestHandlerOptions) => {
-  return http.put<{ workspaceId: string; connectionId: string }, SetEventImportInput>('*/site/workspaces/:workspaceId/connections/:connectionId/event-import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SetEventImportInput>>[0]) => {
+export const getSiteStreamImportsUpdateMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, SetStreamImportInput>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
+  return http.put<{ workspaceId: string; connectionId: string; streamId: string }, SetStreamImportInput>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, SetStreamImportInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsUpdateEventImportResponseMock(),
+    : getSiteStreamImportsUpdateResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getSiteConnectionsRunEventImportMockHandler = (overrideResponse?: EventImportProgress | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, RunEventImportInput>>[0]) => Promise<EventImportProgress> | EventImportProgress), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string }, RunEventImportInput>('*/site/workspaces/:workspaceId/connections/:connectionId/event-import/run', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, RunEventImportInput>>[0]) => {
+export const getSiteStreamImportsPauseMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/pause', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsRunEventImportResponseMock(),
+    : getSiteStreamImportsPauseResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteStreamImportsCreatePreviewMockHandler = (overrideResponse?: CustomerImportPreview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, CustomerImportPageInput>>[0]) => Promise<CustomerImportPreview> | CustomerImportPreview), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; connectionId: string; streamId: string }, CustomerImportPageInput>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }, CustomerImportPageInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteStreamImportsCreatePreviewResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteStreamImportsResumeMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/resume', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteStreamImportsResumeResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteStreamImportsStartMockHandler = (overrideResponse?: StreamImport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => Promise<StreamImport> | StreamImport), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; connectionId: string; streamId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/import-streams/:streamId/import/start', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string; streamId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteStreamImportsStartResponseMock(),
       { status: 200
       })
   }, options)
@@ -369,30 +342,6 @@ export const getSiteConnectionsListStoreOrderEventsMockHandler = (overrideRespon
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getSiteConnectionsListStoreOrderEventsResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getSiteConnectionsGetOrderImportMockHandler = (overrideResponse?: OrderImportProgress | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<OrderImportProgress> | OrderImportProgress), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/order-import', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsGetOrderImportResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getSiteConnectionsRunOrderImportMockHandler = (overrideResponse?: OrderImportProgress | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, RunOrderImportInput>>[0]) => Promise<OrderImportProgress> | OrderImportProgress), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; connectionId: string }, RunOrderImportInput>('*/site/workspaces/:workspaceId/connections/:connectionId/order-import/run', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, RunOrderImportInput>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsRunOrderImportResponseMock(),
       { status: 200
       })
   }, options)
@@ -570,17 +519,14 @@ export const getSiteConnectionsMock = () => [
   getSiteConnectionsDeleteMockHandler(),
   getSiteConnectionsDeleteAuthorizationMockHandler(),
   getSiteConnectionsCheckMockHandler(),
-  getSiteConnectionsGetCustomerImportMockHandler(),
-  getSiteConnectionsUpdateCustomerImportMockHandler(),
-  getSiteConnectionsCreateCustomerImportPreviewMockHandler(),
-  getSiteConnectionsRunCustomerImportMockHandler(),
   getSiteConnectionsDependenciesMockHandler(),
-  getSiteConnectionsGetEventImportMockHandler(),
-  getSiteConnectionsUpdateEventImportMockHandler(),
-  getSiteConnectionsRunEventImportMockHandler(),
+  getSiteStreamImportsGetMockHandler(),
+  getSiteStreamImportsUpdateMockHandler(),
+  getSiteStreamImportsPauseMockHandler(),
+  getSiteStreamImportsCreatePreviewMockHandler(),
+  getSiteStreamImportsResumeMockHandler(),
+  getSiteStreamImportsStartMockHandler(),
   getSiteConnectionsListStoreOrderEventsMockHandler(),
-  getSiteConnectionsGetOrderImportMockHandler(),
-  getSiteConnectionsRunOrderImportMockHandler(),
   getSiteConnectionsPauseMockHandler(),
   getSiteConnectionsGetReceptionMockHandler(),
   getSiteConnectionsPutReceptionMockHandler(),

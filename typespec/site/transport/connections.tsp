@@ -452,30 +452,11 @@ model CustomerImportSettings {
   progress: CustomerImportPage;
 }
 
-@example(#{
-  mode: CustomerImportMode.all,
-  fields: #[],
-  syncMode: "all",
-  parameters: #{},
-})
-model SetCustomerImportInput {
-  mode: CustomerImportMode;
-  fields: string[];
-  syncMode: string;
-  parameters: ImportStreamParameters;
-}
-
 @example(#{ syncMode: "all", parameters: #{} })
 model CustomerImportPageInput {
   syncMode: string;
   parameters: ImportStreamParameters;
   pageToken?: string;
-}
-
-@example(#{})
-model RunCustomerImportInput {
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
 }
 
 model CustomerImportField {
@@ -528,33 +509,71 @@ model CustomerImportPage {
   skipped: int64;
 }
 
-@example(#{ syncMode: "backfill", parameters: #{} })
-model RunOrderImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
+/** Where a stream's import stands. */
+enum StreamImportState {
+  /** Never started, or its settings changed since. */
+  idle,
 
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
+  running,
+
+  /** Paused by a Member, or waiting for its paused Connection. */
+  paused,
+
+  complete,
+
+  /** Stopped by a failure that did not pass; it resumes from the last committed page. */
+  failed,
 }
 
-/** Saved progress for a Connection's historical order import. */
+/** What the run has applied up to its last committed page. */
+model StreamImportProgress {
+  /** Contacts created, or Events recorded. */
+  created: int64;
+
+  /** Contacts updated. */
+  updated: int64;
+
+  /** Records left out. */
+  skipped: int64;
+
+  /** Order operations processed. */
+  processed: int64;
+}
+
+/** The saved configuration and the run of one Import stream. */
 @example(#{
-  started: true,
-  complete: false,
-  failed: false,
-  processed: 100,
-  syncMode: "backfill",
+  state: StreamImportState.running,
+  syncMode: "all",
   parameters: #{},
+  mode: CustomerImportMode.all,
+  fields: #[],
+  progress: #{ created: 10, updated: 2, skipped: 1, processed: 0 },
 })
-model OrderImportProgress {
-  /** The saved sync mode. Empty before a run is started. */
+model StreamImport {
+  state: StreamImportState;
+
+  /** The saved sync mode. Empty before the configuration is saved. */
   syncMode: string;
 
   parameters: ImportStreamParameters;
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  processed: int64;
+
+  /** Which fields a stream of customers takes; `disabled` for other streams until they are saved. */
+  mode: CustomerImportMode;
+
+  fields: string[];
+  progress: StreamImportProgress;
+}
+
+@example(#{ syncMode: "all", parameters: #{} })
+model SetStreamImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+
+  /** Required for a stream of customers. */
+  mode?: CustomerImportMode;
+
+  /** The fields of the `manual` mode. */
+  fields?: string[];
 }
 
 /** Outcome of one verified store order delivery. */
@@ -644,31 +663,3 @@ const exampleConnection: ConnectionResource = #{
     warnings: #[],
   },
 };
-
-/** Saved configuration and progress of a historical Event stream. */
-model EventImportSettings {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: EventImportProgress;
-}
-
-/** A source-declared historical Event stream configuration. */
-model SetEventImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-}
-
-/** Run one page from the saved position. */
-model RunEventImportInput {
-  @doc("Start a new run if the previous run completed.")
-  restart?: boolean;
-}
-
-/** Progress committed for a single historical Event stream. */
-model EventImportProgress {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  recorded: int64;
-  skipped: int64;
-}

@@ -104,18 +104,18 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 			}, siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
 			require.NoError(t, err)
 			for _, stream := range []string{"orders", "other-orders"} {
-				run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: stream}
+				run := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: stream}
 				// test writes: the stream declares a required parameter for its custom sync mode.
-				_, err = owner.SiteConnectionsRunOrderImport(ctx, &siteapi.RunOrderImportInput{
+				_, err = owner.SiteStreamImportsUpdate(ctx, &siteapi.SetStreamImportInput{
 					SyncMode: "window", Parameters: siteapi.ImportStreamParameters{},
-				}, run)
+				}, siteapi.SiteStreamImportsUpdateParams(run))
 				testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 				// test writes: finish the empty historical run with the configuration used to reconcile.
-				saved, err := owner.SiteConnectionsRunOrderImport(ctx, &siteapi.RunOrderImportInput{
+				saveStreamImport(t, owner, run, &siteapi.SetStreamImportInput{
 					SyncMode: "window", Parameters: siteapi.ImportStreamParameters{"region": "west"},
-				}, run)
-				require.NoError(t, err)
-				assert.True(t, saved.Complete)
+				})
+				saved := runStreamImport(t, env, owner, run)
+				assert.Equal(t, siteapi.StreamImportStateComplete, saved.State)
 				assert.Equal(t, "window", saved.SyncMode)
 				assert.Equal(t, siteapi.ImportStreamParameters{"region": "west"}, saved.Parameters)
 			}

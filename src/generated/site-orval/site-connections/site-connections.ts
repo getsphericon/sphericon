@@ -34,35 +34,17 @@ import type {
   ConnectionOptionsInput,
   ConnectionOptionsPage,
   ConnectionResource,
-  CustomerImportPage,
   CustomerImportPageInput,
   CustomerImportPreview,
-  CustomerImportSettings,
   EntityId,
-  EventImportProgress,
-  EventImportSettings,
-  OrderImportProgress,
   PreviewAccountOptionsInput,
   PreviewSenderOptionsInput,
-  RunCustomerImportInput,
-  RunEventImportInput,
-  RunOrderImportInput,
-  SetCustomerImportInput,
-  SetEventImportInput,
+  SetStreamImportInput,
   SiteCompleteConnectionOAuthInput,
   SiteConnectionDependencies,
   SiteConnectionOAuthRedirect,
-  SiteConnectionsCreateCustomerImportPreviewParams,
-  SiteConnectionsGetCustomerImportParams,
-  SiteConnectionsGetEventImportParams,
-  SiteConnectionsGetOrderImportParams,
   SiteConnectionsListStoreOrderEvents200,
   SiteConnectionsListStoreOrderEventsParams,
-  SiteConnectionsRunCustomerImportParams,
-  SiteConnectionsRunEventImportParams,
-  SiteConnectionsRunOrderImportParams,
-  SiteConnectionsUpdateCustomerImportParams,
-  SiteConnectionsUpdateEventImportParams,
   SiteCreateConnectionInput,
   SiteError,
   SiteProviderCatalogEntry,
@@ -71,7 +53,8 @@ import type {
   SiteStartConnectionOAuthInput,
   SiteTopicSubscription,
   SiteTopicSubscriptionChange,
-  SiteUpdateConnectionInput
+  SiteUpdateConnectionInput,
+  StreamImport
 } from '../models.ts';
 
 
@@ -1326,568 +1309,7 @@ export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeo
 
 
 
-export const getSiteConnectionsGetCustomerImportUrl = (workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import`
-}
-
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const siteConnectionsGetCustomerImport = async (workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: RequestInit): Promise<CustomerImportSettings> => {
-
-  const res = await fetch(getSiteConnectionsGetCustomerImportUrl(workspaceId,connectionId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: CustomerImportSettings, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: CustomerImportSettings = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-
-
-export const getSiteConnectionsGetCustomerImportQueryKey = (workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsGetCustomerImportParams,) => {
-    const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, globalThis.Error & { info?: SiteError; status?: number }>;
-    }
-
-
-export const getSiteConnectionsGetCustomerImportQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetCustomerImportQueryKey(workspaceId,connectionId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>> = ({ signal }) => siteConnectionsGetCustomerImport(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-}
-
-export type SiteConnectionsGetCustomerImportQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>>
-export type SiteConnectionsGetCustomerImportQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>,
-          TError,
-          Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>,
-          TError,
-          Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetCustomerImport<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> } {
-
-  const queryOptions = getSiteConnectionsGetCustomerImportQueryOptions(workspaceId,connectionId,params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSiteConnectionsGetCustomerImportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetCustomerImportQueryKey(workspaceId,connectionId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>> = ({ signal }) => siteConnectionsGetCustomerImport(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
-}
-
-export type SiteConnectionsGetCustomerImportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>>
-export type SiteConnectionsGetCustomerImportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> }
-/**
- * Read the saved import mode and the fields selected for manual import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetCustomerImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetCustomerImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> } {
-
-  const queryOptions = getSiteConnectionsGetCustomerImportSuspenseQueryOptions(workspaceId,connectionId,params,options)
-
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSiteConnectionsUpdateCustomerImportUrl = (workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsUpdateCustomerImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import`
-}
-
-/**
- * Save the import mode and the fields selected for manual import. The answer reads back what was saved.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const siteConnectionsUpdateCustomerImport = async (workspaceId: string,
-    connectionId: string,
-    setCustomerImportInput: SetCustomerImportInput,
-    params: SiteConnectionsUpdateCustomerImportParams, options?: RequestInit): Promise<CustomerImportSettings> => {
-
-  const res = await fetch(getSiteConnectionsUpdateCustomerImportUrl(workspaceId,connectionId,params),
-  {
-    ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(setCustomerImportInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: CustomerImportSettings, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: CustomerImportSettings = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-
-
-export const getSiteConnectionsUpdateCustomerImportMutationKey = () => ['siteConnectionsUpdateCustomerImport'] as const;
-
-export const getSiteConnectionsUpdateCustomerImportMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsUpdateCustomerImport>>, TError,SiteConnectionsUpdateCustomerImportMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsUpdateCustomerImport>>, TError,SiteConnectionsUpdateCustomerImportMutationVariables, TContext> => {
-
-const mutationKey = getSiteConnectionsUpdateCustomerImportMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteConnectionsUpdateCustomerImport>>, SiteConnectionsUpdateCustomerImportMutationVariables> = (props) => {
-          const {workspaceId,connectionId,data,params} = props ?? {};
-
-          return  siteConnectionsUpdateCustomerImport(workspaceId,connectionId,data,params,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SiteConnectionsUpdateCustomerImportMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsUpdateCustomerImport>>>
-    export type SiteConnectionsUpdateCustomerImportMutationBody = SetCustomerImportInput
-    export type SiteConnectionsUpdateCustomerImportMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsUpdateCustomerImportMutationVariables = {
-/**
-   * The Workspace id: its short opaque public address and the route key for nested
-   * workspace resources (ADR 0043)
-   */
-workspaceId: string;connectionId: string;data: SetCustomerImportInput;params: SiteConnectionsUpdateCustomerImportParams}
-
-    /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
-export const useSiteConnectionsUpdateCustomerImport = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsUpdateCustomerImport>>, TError,SiteConnectionsUpdateCustomerImportMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteConnectionsUpdateCustomerImport>>,
-        TError,
-        SiteConnectionsUpdateCustomerImportMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSiteConnectionsUpdateCustomerImportMutationOptions(options), queryClient);
-    }
-    export const getSiteConnectionsCreateCustomerImportPreviewUrl = (workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsCreateCustomerImportPreviewParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import/previews?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import/previews`
-}
-
-/**
- * Preview the fields in a page from the connected store.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const siteConnectionsCreateCustomerImportPreview = async (workspaceId: string,
-    connectionId: string,
-    customerImportPageInput: CustomerImportPageInput,
-    params: SiteConnectionsCreateCustomerImportPreviewParams, options?: RequestInit): Promise<CustomerImportPreview> => {
-
-  const res = await fetch(getSiteConnectionsCreateCustomerImportPreviewUrl(workspaceId,connectionId,params),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(customerImportPageInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: CustomerImportPreview, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: CustomerImportPreview = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-
-
-export const getSiteConnectionsCreateCustomerImportPreviewMutationKey = () => ['siteConnectionsCreateCustomerImportPreview'] as const;
-
-export const getSiteConnectionsCreateCustomerImportPreviewMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsCreateCustomerImportPreview>>, TError,SiteConnectionsCreateCustomerImportPreviewMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsCreateCustomerImportPreview>>, TError,SiteConnectionsCreateCustomerImportPreviewMutationVariables, TContext> => {
-
-const mutationKey = getSiteConnectionsCreateCustomerImportPreviewMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteConnectionsCreateCustomerImportPreview>>, SiteConnectionsCreateCustomerImportPreviewMutationVariables> = (props) => {
-          const {workspaceId,connectionId,data,params} = props ?? {};
-
-          return  siteConnectionsCreateCustomerImportPreview(workspaceId,connectionId,data,params,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SiteConnectionsCreateCustomerImportPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsCreateCustomerImportPreview>>>
-    export type SiteConnectionsCreateCustomerImportPreviewMutationBody = CustomerImportPageInput
-    export type SiteConnectionsCreateCustomerImportPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsCreateCustomerImportPreviewMutationVariables = {
-/**
-   * The Workspace id: its short opaque public address and the route key for nested
-   * workspace resources (ADR 0043)
-   */
-workspaceId: string;connectionId: string;data: CustomerImportPageInput;params: SiteConnectionsCreateCustomerImportPreviewParams}
-
-    /** Preview the fields in a page from the connected store. */
-export const useSiteConnectionsCreateCustomerImportPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsCreateCustomerImportPreview>>, TError,SiteConnectionsCreateCustomerImportPreviewMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteConnectionsCreateCustomerImportPreview>>,
-        TError,
-        SiteConnectionsCreateCustomerImportPreviewMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSiteConnectionsCreateCustomerImportPreviewMutationOptions(options), queryClient);
-    }
-    export const getSiteConnectionsRunCustomerImportUrl = (workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsRunCustomerImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import/run?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/customer-import/run`
-}
-
-/**
- * Import one page of customers using the saved configuration.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const siteConnectionsRunCustomerImport = async (workspaceId: string,
-    connectionId: string,
-    runCustomerImportInput: RunCustomerImportInput,
-    params: SiteConnectionsRunCustomerImportParams, options?: RequestInit): Promise<CustomerImportPage> => {
-
-  const res = await fetch(getSiteConnectionsRunCustomerImportUrl(workspaceId,connectionId,params),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(runCustomerImportInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: CustomerImportPage, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: CustomerImportPage = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-
-
-export const getSiteConnectionsRunCustomerImportMutationKey = () => ['siteConnectionsRunCustomerImport'] as const;
-
-export const getSiteConnectionsRunCustomerImportMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunCustomerImport>>, TError,SiteConnectionsRunCustomerImportMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunCustomerImport>>, TError,SiteConnectionsRunCustomerImportMutationVariables, TContext> => {
-
-const mutationKey = getSiteConnectionsRunCustomerImportMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteConnectionsRunCustomerImport>>, SiteConnectionsRunCustomerImportMutationVariables> = (props) => {
-          const {workspaceId,connectionId,data,params} = props ?? {};
-
-          return  siteConnectionsRunCustomerImport(workspaceId,connectionId,data,params,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SiteConnectionsRunCustomerImportMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsRunCustomerImport>>>
-    export type SiteConnectionsRunCustomerImportMutationBody = RunCustomerImportInput
-    export type SiteConnectionsRunCustomerImportMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsRunCustomerImportMutationVariables = {
-/**
-   * The Workspace id: its short opaque public address and the route key for nested
-   * workspace resources (ADR 0043)
-   */
-workspaceId: string;connectionId: string;data: RunCustomerImportInput;params: SiteConnectionsRunCustomerImportParams}
-
-    /** Import one page of customers using the saved configuration. */
-export const useSiteConnectionsRunCustomerImport = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunCustomerImport>>, TError,SiteConnectionsRunCustomerImportMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteConnectionsRunCustomerImport>>,
-        TError,
-        SiteConnectionsRunCustomerImportMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSiteConnectionsRunCustomerImportMutationOptions(options), queryClient);
-    }
-    export const getSiteConnectionsDependenciesUrl = (workspaceId: string,
+export const getSiteConnectionsDependenciesUrl = (workspaceId: string,
     connectionId: string,) => {
 
 
@@ -2107,33 +1529,27 @@ export function useSiteConnectionsDependenciesSuspense<TData = Awaited<ReturnTyp
 
 
 
-export const getSiteConnectionsGetEventImportUrl = (workspaceId: string,
+export const getSiteStreamImportsGetUrl = (workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams,) => {
-  const normalizedParams = new URLSearchParams();
+    streamId: string,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/event-import?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/event-import`
+  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
 }
 
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export const siteConnectionsGetEventImport = async (workspaceId: string,
+export const siteStreamImportsGet = async (workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: RequestInit): Promise<EventImportSettings> => {
+    streamId: string, options?: RequestInit): Promise<StreamImport> => {
 
-  const res = await fetch(getSiteConnectionsGetEventImportUrl(workspaceId,connectionId,params),
+  const res = await fetch(getSiteStreamImportsGetUrl(workspaceId,connectionId,streamId),
   {
     ...options,
     method: 'GET'
@@ -2146,7 +1562,7 @@ export const siteConnectionsGetEventImport = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: EventImportSettings, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: StreamImport, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -2155,7 +1571,7 @@ export const siteConnectionsGetEventImport = async (workspaceId: string,
     }
     throw err;
   }
-  const data: EventImportSettings = body ? JSON.parse(body) : {}
+  const data: StreamImport = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -2163,100 +1579,104 @@ export const siteConnectionsGetEventImport = async (workspaceId: string,
 
 
 
-export const getSiteConnectionsGetEventImportQueryKey = (workspaceId: string,
+export const getSiteStreamImportsGetQueryKey = (workspaceId: string,
     connectionId: string,
-    params?: SiteConnectionsGetEventImportParams,) => {
+    streamId: string,) => {
     const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/event-import`, ...(params ? [params] : [])
+    `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
 
-export const getSiteConnectionsGetEventImportQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+export const getSiteStreamImportsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>>, fetch?: RequestInit}
+    streamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetEventImportQueryKey(workspaceId,connectionId,params);
+  const queryKey =  queryOptions?.queryKey ?? getSiteStreamImportsGetQueryKey(workspaceId,connectionId,streamId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>> = ({ signal }) => siteConnectionsGetEventImport(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteStreamImportsGet>>> = ({ signal }) => siteStreamImportsGet(workspaceId,connectionId,streamId, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined && streamId !== null && streamId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> }
 }
 
-export type SiteConnectionsGetEventImportQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>>
-export type SiteConnectionsGetEventImportQueryError = globalThis.Error & { info?: SiteError; status?: number }
+export type SiteStreamImportsGetQueryResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsGet>>>
+export type SiteStreamImportsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export function useSiteConnectionsGetEventImport<TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+export function useSiteStreamImportsGet<TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>> & Pick<
+    streamId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteConnectionsGetEventImport>>,
+          Awaited<ReturnType<typeof siteStreamImportsGet>>,
           TError,
-          Awaited<ReturnType<typeof siteConnectionsGetEventImport>>
+          Awaited<ReturnType<typeof siteStreamImportsGet>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> }
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export function useSiteConnectionsGetEventImport<TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+export function useSiteStreamImportsGet<TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>> & Pick<
+    streamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteConnectionsGetEventImport>>,
+          Awaited<ReturnType<typeof siteStreamImportsGet>>,
           TError,
-          Awaited<ReturnType<typeof siteConnectionsGetEventImport>>
+          Awaited<ReturnType<typeof siteStreamImportsGet>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> }
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export function useSiteConnectionsGetEventImport<TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+export function useSiteStreamImportsGet<TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>>, fetch?: RequestInit}
+    streamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> }
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export function useSiteConnectionsGetEventImport<TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+export function useSiteStreamImportsGet<TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>>, fetch?: RequestInit}
+    streamId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> } {
 
-  const queryOptions = getSiteConnectionsGetEventImportQueryOptions(workspaceId,connectionId,params,options)
+  const queryOptions = getSiteStreamImportsGetQueryOptions(workspaceId,connectionId,streamId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2266,78 +1686,82 @@ export function useSiteConnectionsGetEventImport<TData = Awaited<ReturnType<type
 
 
 
-export const getSiteConnectionsGetEventImportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+export const getSiteStreamImportsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>>, fetch?: RequestInit}
+    streamId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetEventImportQueryKey(workspaceId,connectionId,params);
+  const queryKey =  queryOptions?.queryKey ?? getSiteStreamImportsGetQueryKey(workspaceId,connectionId,streamId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>> = ({ signal }) => siteConnectionsGetEventImport(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteStreamImportsGet>>> = ({ signal }) => siteStreamImportsGet(workspaceId,connectionId,streamId, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
-export type SiteConnectionsGetEventImportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>>
-export type SiteConnectionsGetEventImportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+export type SiteStreamImportsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsGet>>>
+export type SiteStreamImportsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export function useSiteConnectionsGetEventImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+export function useSiteStreamImportsGetSuspense<TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>>, fetch?: RequestInit}
+    streamId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> }
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export function useSiteConnectionsGetEventImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+export function useSiteStreamImportsGetSuspense<TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>>, fetch?: RequestInit}
+    streamId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> }
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export function useSiteConnectionsGetEventImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+export function useSiteStreamImportsGetSuspense<TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>>, fetch?: RequestInit}
+    streamId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> }
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export function useSiteConnectionsGetEventImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+export function useSiteStreamImportsGetSuspense<TData = Awaited<ReturnType<typeof siteStreamImportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsGetEventImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError, TData>>, fetch?: RequestInit}
+    streamId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> } {
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> } {
 
-  const queryOptions = getSiteConnectionsGetEventImportSuspenseQueryOptions(workspaceId,connectionId,params,options)
+  const queryOptions = getSiteStreamImportsGetSuspenseQueryOptions(workspaceId,connectionId,streamId,options)
 
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetEventImport>>, TError> };
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2347,39 +1771,33 @@ export function useSiteConnectionsGetEventImportSuspense<TData = Awaited<ReturnT
 
 
 
-export const getSiteConnectionsUpdateEventImportUrl = (workspaceId: string,
+export const getSiteStreamImportsUpdateUrl = (workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsUpdateEventImportParams,) => {
-  const normalizedParams = new URLSearchParams();
+    streamId: string,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/event-import?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/event-import`
+  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import`
 }
 
 /**
- * Save the configuration of a historical Event stream.
+ * Save what the import reads. Changed settings stop a run and forget its position. A stream of customers also takes Contact import permission.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export const siteConnectionsUpdateEventImport = async (workspaceId: string,
+export const siteStreamImportsUpdate = async (workspaceId: string,
     connectionId: string,
-    setEventImportInput: SetEventImportInput,
-    params: SiteConnectionsUpdateEventImportParams, options?: RequestInit): Promise<EventImportSettings> => {
+    streamId: string,
+    setStreamImportInput: SetStreamImportInput, options?: RequestInit): Promise<StreamImport> => {
 
-  const res = await fetch(getSiteConnectionsUpdateEventImportUrl(workspaceId,connectionId,params),
+  const res = await fetch(getSiteStreamImportsUpdateUrl(workspaceId,connectionId,streamId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(setEventImportInput)
+    body: JSON.stringify(setStreamImportInput)
   }
 )
 
@@ -2387,7 +1805,7 @@ export const siteConnectionsUpdateEventImport = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: EventImportSettings, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: StreamImport, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -2396,7 +1814,7 @@ export const siteConnectionsUpdateEventImport = async (workspaceId: string,
     }
     throw err;
   }
-  const data: EventImportSettings = body ? JSON.parse(body) : {}
+  const data: StreamImport = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -2404,13 +1822,13 @@ export const siteConnectionsUpdateEventImport = async (workspaceId: string,
 
 
 
-export const getSiteConnectionsUpdateEventImportMutationKey = () => ['siteConnectionsUpdateEventImport'] as const;
+export const getSiteStreamImportsUpdateMutationKey = () => ['siteStreamImportsUpdate'] as const;
 
-export const getSiteConnectionsUpdateEventImportMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsUpdateEventImport>>, TError,SiteConnectionsUpdateEventImportMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsUpdateEventImport>>, TError,SiteConnectionsUpdateEventImportMutationVariables, TContext> => {
+export const getSiteStreamImportsUpdateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsUpdate>>, TError,SiteStreamImportsUpdateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsUpdate>>, TError,SiteStreamImportsUpdateMutationVariables, TContext> => {
 
-const mutationKey = getSiteConnectionsUpdateEventImportMutationKey();
+const mutationKey = getSiteStreamImportsUpdateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2420,10 +1838,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteConnectionsUpdateEventImport>>, SiteConnectionsUpdateEventImportMutationVariables> = (props) => {
-          const {workspaceId,connectionId,data,params} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteStreamImportsUpdate>>, SiteStreamImportsUpdateMutationVariables> = (props) => {
+          const {workspaceId,connectionId,streamId,data} = props ?? {};
 
-          return  siteConnectionsUpdateEventImport(workspaceId,connectionId,data,params,fetchOptions)
+          return  siteStreamImportsUpdate(workspaceId,connectionId,streamId,data,fetchOptions)
         }
 
 
@@ -2433,60 +1851,158 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteConnectionsUpdateEventImportMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsUpdateEventImport>>>
-    export type SiteConnectionsUpdateEventImportMutationBody = SetEventImportInput
-    export type SiteConnectionsUpdateEventImportMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsUpdateEventImportMutationVariables = {
+    export type SiteStreamImportsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsUpdate>>>
+    export type SiteStreamImportsUpdateMutationBody = SetStreamImportInput
+    export type SiteStreamImportsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteStreamImportsUpdateMutationVariables = {
 /**
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
    */
-workspaceId: string;connectionId: string;data: SetEventImportInput;params: SiteConnectionsUpdateEventImportParams}
+workspaceId: string;connectionId: string;
+/** Stable Import stream identifier declared by the Data source. */
+streamId: string;data: SetStreamImportInput}
 
-    /** Save the configuration of a historical Event stream. */
-export const useSiteConnectionsUpdateEventImport = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsUpdateEventImport>>, TError,SiteConnectionsUpdateEventImportMutationVariables, TContext>, fetch?: RequestInit}
+    /** Save what the import reads. Changed settings stop a run and forget its position. A stream of customers also takes Contact import permission. */
+export const useSiteStreamImportsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsUpdate>>, TError,SiteStreamImportsUpdateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteConnectionsUpdateEventImport>>,
+        Awaited<ReturnType<typeof siteStreamImportsUpdate>>,
         TError,
-        SiteConnectionsUpdateEventImportMutationVariables,
+        SiteStreamImportsUpdateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteConnectionsUpdateEventImportMutationOptions(options), queryClient);
+      return useMutation(getSiteStreamImportsUpdateMutationOptions(options), queryClient);
     }
-    export const getSiteConnectionsRunEventImportUrl = (workspaceId: string,
+    export const getSiteStreamImportsPauseUrl = (workspaceId: string,
     connectionId: string,
-    params: SiteConnectionsRunEventImportParams,) => {
-  const normalizedParams = new URLSearchParams();
+    streamId: string,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/event-import/run?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/event-import/run`
+  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/pause`
 }
 
 /**
- * Import one page of historical Events using the saved configuration.
+ * Stop reading until resumed; the position is kept. Pausing an import that does not run changes nothing. A stream of customers also takes Contact import permission.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
  */
-export const siteConnectionsRunEventImport = async (workspaceId: string,
+export const siteStreamImportsPause = async (workspaceId: string,
     connectionId: string,
-    runEventImportInput: RunEventImportInput,
-    params: SiteConnectionsRunEventImportParams, options?: RequestInit): Promise<EventImportProgress> => {
+    streamId: string, options?: RequestInit): Promise<StreamImport> => {
 
-  const res = await fetch(getSiteConnectionsRunEventImportUrl(workspaceId,connectionId,params),
+  const res = await fetch(getSiteStreamImportsPauseUrl(workspaceId,connectionId,streamId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: StreamImport, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: StreamImport = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteStreamImportsPauseMutationKey = () => ['siteStreamImportsPause'] as const;
+
+export const getSiteStreamImportsPauseMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsPause>>, TError,SiteStreamImportsPauseMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsPause>>, TError,SiteStreamImportsPauseMutationVariables, TContext> => {
+
+const mutationKey = getSiteStreamImportsPauseMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteStreamImportsPause>>, SiteStreamImportsPauseMutationVariables> = (props) => {
+          const {workspaceId,connectionId,streamId} = props ?? {};
+
+          return  siteStreamImportsPause(workspaceId,connectionId,streamId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteStreamImportsPauseMutationResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsPause>>>
+
+    export type SiteStreamImportsPauseMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteStreamImportsPauseMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;
+/** Stable Import stream identifier declared by the Data source. */
+streamId: string}
+
+    /** Stop reading until resumed; the position is kept. Pausing an import that does not run changes nothing. A stream of customers also takes Contact import permission. */
+export const useSiteStreamImportsPause = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsPause>>, TError,SiteStreamImportsPauseMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteStreamImportsPause>>,
+        TError,
+        SiteStreamImportsPauseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteStreamImportsPauseMutationOptions(options), queryClient);
+    }
+    export const getSiteStreamImportsCreatePreviewUrl = (workspaceId: string,
+    connectionId: string,
+    streamId: string,) => {
+
+
+
+
+  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/previews`
+}
+
+/**
+ * Preview the fields in a page of a stream of customers.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export const siteStreamImportsCreatePreview = async (workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    customerImportPageInput: CustomerImportPageInput, options?: RequestInit): Promise<CustomerImportPreview> => {
+
+  const res = await fetch(getSiteStreamImportsCreatePreviewUrl(workspaceId,connectionId,streamId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(runEventImportInput)
+    body: JSON.stringify(customerImportPageInput)
   }
 )
 
@@ -2494,7 +2010,7 @@ export const siteConnectionsRunEventImport = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: EventImportProgress, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: CustomerImportPreview, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -2503,7 +2019,7 @@ export const siteConnectionsRunEventImport = async (workspaceId: string,
     }
     throw err;
   }
-  const data: EventImportProgress = body ? JSON.parse(body) : {}
+  const data: CustomerImportPreview = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -2511,13 +2027,13 @@ export const siteConnectionsRunEventImport = async (workspaceId: string,
 
 
 
-export const getSiteConnectionsRunEventImportMutationKey = () => ['siteConnectionsRunEventImport'] as const;
+export const getSiteStreamImportsCreatePreviewMutationKey = () => ['siteStreamImportsCreatePreview'] as const;
 
-export const getSiteConnectionsRunEventImportMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunEventImport>>, TError,SiteConnectionsRunEventImportMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunEventImport>>, TError,SiteConnectionsRunEventImportMutationVariables, TContext> => {
+export const getSiteStreamImportsCreatePreviewMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsCreatePreview>>, TError,SiteStreamImportsCreatePreviewMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsCreatePreview>>, TError,SiteStreamImportsCreatePreviewMutationVariables, TContext> => {
 
-const mutationKey = getSiteConnectionsRunEventImportMutationKey();
+const mutationKey = getSiteStreamImportsCreatePreviewMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2527,10 +2043,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteConnectionsRunEventImport>>, SiteConnectionsRunEventImportMutationVariables> = (props) => {
-          const {workspaceId,connectionId,data,params} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteStreamImportsCreatePreview>>, SiteStreamImportsCreatePreviewMutationVariables> = (props) => {
+          const {workspaceId,connectionId,streamId,data} = props ?? {};
 
-          return  siteConnectionsRunEventImport(workspaceId,connectionId,data,params,fetchOptions)
+          return  siteStreamImportsCreatePreview(workspaceId,connectionId,streamId,data,fetchOptions)
         }
 
 
@@ -2540,26 +2056,232 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteConnectionsRunEventImportMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsRunEventImport>>>
-    export type SiteConnectionsRunEventImportMutationBody = RunEventImportInput
-    export type SiteConnectionsRunEventImportMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsRunEventImportMutationVariables = {
+    export type SiteStreamImportsCreatePreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsCreatePreview>>>
+    export type SiteStreamImportsCreatePreviewMutationBody = CustomerImportPageInput
+    export type SiteStreamImportsCreatePreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteStreamImportsCreatePreviewMutationVariables = {
 /**
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
    */
-workspaceId: string;connectionId: string;data: RunEventImportInput;params: SiteConnectionsRunEventImportParams}
+workspaceId: string;connectionId: string;
+/** Stable Import stream identifier declared by the Data source. */
+streamId: string;data: CustomerImportPageInput}
 
-    /** Import one page of historical Events using the saved configuration. */
-export const useSiteConnectionsRunEventImport = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunEventImport>>, TError,SiteConnectionsRunEventImportMutationVariables, TContext>, fetch?: RequestInit}
+    /** Preview the fields in a page of a stream of customers. */
+export const useSiteStreamImportsCreatePreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsCreatePreview>>, TError,SiteStreamImportsCreatePreviewMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteConnectionsRunEventImport>>,
+        Awaited<ReturnType<typeof siteStreamImportsCreatePreview>>,
         TError,
-        SiteConnectionsRunEventImportMutationVariables,
+        SiteStreamImportsCreatePreviewMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteConnectionsRunEventImportMutationOptions(options), queryClient);
+      return useMutation(getSiteStreamImportsCreatePreviewMutationOptions(options), queryClient);
+    }
+    export const getSiteStreamImportsResumeUrl = (workspaceId: string,
+    connectionId: string,
+    streamId: string,) => {
+
+
+
+
+  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/resume`
+}
+
+/**
+ * Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A stream of customers also takes Contact import permission.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export const siteStreamImportsResume = async (workspaceId: string,
+    connectionId: string,
+    streamId: string, options?: RequestInit): Promise<StreamImport> => {
+
+  const res = await fetch(getSiteStreamImportsResumeUrl(workspaceId,connectionId,streamId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: StreamImport, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: StreamImport = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteStreamImportsResumeMutationKey = () => ['siteStreamImportsResume'] as const;
+
+export const getSiteStreamImportsResumeMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsResume>>, TError,SiteStreamImportsResumeMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsResume>>, TError,SiteStreamImportsResumeMutationVariables, TContext> => {
+
+const mutationKey = getSiteStreamImportsResumeMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteStreamImportsResume>>, SiteStreamImportsResumeMutationVariables> = (props) => {
+          const {workspaceId,connectionId,streamId} = props ?? {};
+
+          return  siteStreamImportsResume(workspaceId,connectionId,streamId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteStreamImportsResumeMutationResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsResume>>>
+
+    export type SiteStreamImportsResumeMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteStreamImportsResumeMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;
+/** Stable Import stream identifier declared by the Data source. */
+streamId: string}
+
+    /** Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A stream of customers also takes Contact import permission. */
+export const useSiteStreamImportsResume = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsResume>>, TError,SiteStreamImportsResumeMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteStreamImportsResume>>,
+        TError,
+        SiteStreamImportsResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteStreamImportsResumeMutationOptions(options), queryClient);
+    }
+    export const getSiteStreamImportsStartUrl = (workspaceId: string,
+    connectionId: string,
+    streamId: string,) => {
+
+
+
+
+  return `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/import/start`
+}
+
+/**
+ * Start a run from the beginning with the saved configuration. Refused while one runs. A stream of customers also takes Contact import permission.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export const siteStreamImportsStart = async (workspaceId: string,
+    connectionId: string,
+    streamId: string, options?: RequestInit): Promise<StreamImport> => {
+
+  const res = await fetch(getSiteStreamImportsStartUrl(workspaceId,connectionId,streamId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: StreamImport, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: StreamImport = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteStreamImportsStartMutationKey = () => ['siteStreamImportsStart'] as const;
+
+export const getSiteStreamImportsStartMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsStart>>, TError,SiteStreamImportsStartMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsStart>>, TError,SiteStreamImportsStartMutationVariables, TContext> => {
+
+const mutationKey = getSiteStreamImportsStartMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteStreamImportsStart>>, SiteStreamImportsStartMutationVariables> = (props) => {
+          const {workspaceId,connectionId,streamId} = props ?? {};
+
+          return  siteStreamImportsStart(workspaceId,connectionId,streamId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteStreamImportsStartMutationResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsStart>>>
+
+    export type SiteStreamImportsStartMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteStreamImportsStartMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;
+/** Stable Import stream identifier declared by the Data source. */
+streamId: string}
+
+    /** Start a run from the beginning with the saved configuration. Refused while one runs. A stream of customers also takes Contact import permission. */
+export const useSiteStreamImportsStart = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteStreamImportsStart>>, TError,SiteStreamImportsStartMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteStreamImportsStart>>,
+        TError,
+        SiteStreamImportsStartMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteStreamImportsStartMutationOptions(options), queryClient);
     }
     export const getSiteConnectionsListStoreOrderEventsUrl = (workspaceId: string,
     connectionId: string,
@@ -2801,354 +2523,7 @@ export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<R
 
 
 
-export const getSiteConnectionsGetOrderImportUrl = (workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/order-import?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/order-import`
-}
-
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const siteConnectionsGetOrderImport = async (workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: RequestInit): Promise<OrderImportProgress> => {
-
-  const res = await fetch(getSiteConnectionsGetOrderImportUrl(workspaceId,connectionId,params),
-  {
-    ...options,
-    method: 'GET'
-
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: OrderImportProgress, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: OrderImportProgress = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-
-
-export const getSiteConnectionsGetOrderImportQueryKey = (workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsGetOrderImportParams,) => {
-    const queryKey = [
-    `/site/workspaces/${workspaceId}/connections/${connectionId}/order-import`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, globalThis.Error & { info?: SiteError; status?: number }>;
-    }
-
-
-export const getSiteConnectionsGetOrderImportQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetOrderImportQueryKey(workspaceId,connectionId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>> = ({ signal }) => siteConnectionsGetOrderImport(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-}
-
-export type SiteConnectionsGetOrderImportQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>>
-export type SiteConnectionsGetOrderImportQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>,
-          TError,
-          Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>,
-          TError,
-          Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>
-        > , 'initialData'
-      >, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetOrderImport<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> } {
-
-  const queryOptions = getSiteConnectionsGetOrderImportQueryOptions(workspaceId,connectionId,params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSiteConnectionsGetOrderImportSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsGetOrderImportQueryKey(workspaceId,connectionId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>> = ({ signal }) => siteConnectionsGetOrderImport(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
-}
-
-export type SiteConnectionsGetOrderImportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>>
-export type SiteConnectionsGetOrderImportSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> }
-/**
- * Read the saved progress of this store's historical order import.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsGetOrderImportSuspense<TData = Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsGetOrderImportParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> } {
-
-  const queryOptions = getSiteConnectionsGetOrderImportSuspenseQueryOptions(workspaceId,connectionId,params,options)
-
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSiteConnectionsRunOrderImportUrl = (workspaceId: string,
-    connectionId: string,
-    params: SiteConnectionsRunOrderImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/order-import/run?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/order-import/run`
-}
-
-/**
- * Import the next page of historical orders, resuming at the saved checkpoint.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const siteConnectionsRunOrderImport = async (workspaceId: string,
-    connectionId: string,
-    runOrderImportInput: RunOrderImportInput,
-    params: SiteConnectionsRunOrderImportParams, options?: RequestInit): Promise<OrderImportProgress> => {
-
-  const res = await fetch(getSiteConnectionsRunOrderImportUrl(workspaceId,connectionId,params),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(runOrderImportInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: OrderImportProgress, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: OrderImportProgress = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-
-
-export const getSiteConnectionsRunOrderImportMutationKey = () => ['siteConnectionsRunOrderImport'] as const;
-
-export const getSiteConnectionsRunOrderImportMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunOrderImport>>, TError,SiteConnectionsRunOrderImportMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunOrderImport>>, TError,SiteConnectionsRunOrderImportMutationVariables, TContext> => {
-
-const mutationKey = getSiteConnectionsRunOrderImportMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteConnectionsRunOrderImport>>, SiteConnectionsRunOrderImportMutationVariables> = (props) => {
-          const {workspaceId,connectionId,data,params} = props ?? {};
-
-          return  siteConnectionsRunOrderImport(workspaceId,connectionId,data,params,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SiteConnectionsRunOrderImportMutationResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsRunOrderImport>>>
-    export type SiteConnectionsRunOrderImportMutationBody = RunOrderImportInput
-    export type SiteConnectionsRunOrderImportMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConnectionsRunOrderImportMutationVariables = {
-/**
-   * The Workspace id: its short opaque public address and the route key for nested
-   * workspace resources (ADR 0043)
-   */
-workspaceId: string;connectionId: string;data: RunOrderImportInput;params: SiteConnectionsRunOrderImportParams}
-
-    /** Import the next page of historical orders, resuming at the saved checkpoint. */
-export const useSiteConnectionsRunOrderImport = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRunOrderImport>>, TError,SiteConnectionsRunOrderImportMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteConnectionsRunOrderImport>>,
-        TError,
-        SiteConnectionsRunOrderImportMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSiteConnectionsRunOrderImportMutationOptions(options), queryClient);
-    }
-    export const getSiteConnectionsPauseUrl = (workspaceId: string,
+export const getSiteConnectionsPauseUrl = (workspaceId: string,
     connectionId: string,) => {
 
 
