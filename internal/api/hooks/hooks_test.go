@@ -286,6 +286,7 @@ func TestRotatingTheKeyKeepsThePreviousURLForItsOverlap(t *testing.T) {
 	assert.True(t, hookClock.Add(24*time.Hour).Equal(time.Time(got.PreviousKeyExpiresAt)))
 
 	clock.Set(hookClock.Add(time.Hour))
+	// test writes: a rotation inside the overlap is refused, which is what is under test
 	_, err = c.IntegrationKeyRotationsCreate(t.Context(), params)
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	require.True(t, refused.KeyRotation.Set)
@@ -304,6 +305,7 @@ func TestRotatingTheKeyKeepsThePreviousURLForItsOverlap(t *testing.T) {
 	assert.Equal(t, http.StatusNotFound, status3)
 	status4 := postFeedback(t, env, newKey, secretA, body).Code
 	assert.Equal(t, http.StatusOK, status4)
+	// test writes: a rotation after the overlap is allowed again, which is what is under test
 	_, err = c.IntegrationKeyRotationsCreate(t.Context(), params)
 	require.NoError(t, err, "a rotation is allowed again once the overlap has ended")
 }

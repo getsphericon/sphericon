@@ -117,65 +117,65 @@ func sharedOperationsOf(c *externalapi.Client, channel externalapi.BroadcastChan
 	case externalapi.BroadcastChannelSMS:
 		return sharedOperations{
 			setSegment: func(ctx context.Context, in *externalapi.SetBroadcastSegmentInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.SMSBroadcastsSetSegment(ctx, in, externalapi.SMSBroadcastsSetSegmentParams{IfMatch: etag, BroadcastID: id})
+				return c.SMSBroadcastsSetSegment(ctx, in, externalapi.SMSBroadcastsSetSegmentParams{IfMatch: etag, BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 			review: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastReview, error) {
 				return c.SMSBroadcastsReview(ctx, externalapi.SMSBroadcastsReviewParams{BroadcastID: id})
 			},
 			schedule: func(ctx context.Context, in *externalapi.ScheduleBroadcastInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.SMSBroadcastsSchedule(ctx, in, externalapi.SMSBroadcastsScheduleParams{IfMatch: etag, BroadcastID: id})
+				return c.SMSBroadcastsSchedule(ctx, in, externalapi.SMSBroadcastsScheduleParams{IfMatch: etag, BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 			unschedule: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.SMSBroadcastsUnschedule(ctx, externalapi.SMSBroadcastsUnscheduleParams{BroadcastID: id})
+				return c.SMSBroadcastsUnschedule(ctx, externalapi.SMSBroadcastsUnscheduleParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 			archive: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.SMSBroadcastsArchive(ctx, externalapi.SMSBroadcastsArchiveParams{BroadcastID: id})
+				return c.SMSBroadcastsArchive(ctx, externalapi.SMSBroadcastsArchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 			unarchive: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.SMSBroadcastsUnarchive(ctx, externalapi.SMSBroadcastsUnarchiveParams{BroadcastID: id})
+				return c.SMSBroadcastsUnarchive(ctx, externalapi.SMSBroadcastsUnarchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 		}
 	case externalapi.BroadcastChannelTelegram:
 		return sharedOperations{
 			setSegment: func(ctx context.Context, in *externalapi.SetBroadcastSegmentInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.TelegramBroadcastsSetSegment(ctx, in, externalapi.TelegramBroadcastsSetSegmentParams{IfMatch: etag, BroadcastID: id})
+				return c.TelegramBroadcastsSetSegment(ctx, in, externalapi.TelegramBroadcastsSetSegmentParams{IfMatch: etag, BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 			review: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastReview, error) {
 				return c.TelegramBroadcastsReview(ctx, externalapi.TelegramBroadcastsReviewParams{BroadcastID: id})
 			},
 			schedule: func(ctx context.Context, in *externalapi.ScheduleBroadcastInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.TelegramBroadcastsSchedule(ctx, in, externalapi.TelegramBroadcastsScheduleParams{IfMatch: etag, BroadcastID: id})
+				return c.TelegramBroadcastsSchedule(ctx, in, externalapi.TelegramBroadcastsScheduleParams{IfMatch: etag, BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 			unschedule: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.TelegramBroadcastsUnschedule(ctx, externalapi.TelegramBroadcastsUnscheduleParams{BroadcastID: id})
+				return c.TelegramBroadcastsUnschedule(ctx, externalapi.TelegramBroadcastsUnscheduleParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 			archive: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.TelegramBroadcastsArchive(ctx, externalapi.TelegramBroadcastsArchiveParams{BroadcastID: id})
+				return c.TelegramBroadcastsArchive(ctx, externalapi.TelegramBroadcastsArchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 			unarchive: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-				return c.TelegramBroadcastsUnarchive(ctx, externalapi.TelegramBroadcastsUnarchiveParams{BroadcastID: id})
+				return c.TelegramBroadcastsUnarchive(ctx, externalapi.TelegramBroadcastsUnarchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 			},
 		}
 	case externalapi.BroadcastChannelEmail:
 	}
 	return sharedOperations{
 		setSegment: func(ctx context.Context, in *externalapi.SetBroadcastSegmentInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-			return c.EmailBroadcastsSetSegment(ctx, in, externalapi.EmailBroadcastsSetSegmentParams{IfMatch: etag, BroadcastID: id})
+			return c.EmailBroadcastsSetSegment(ctx, in, externalapi.EmailBroadcastsSetSegmentParams{IfMatch: etag, BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 		},
 		review: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastReview, error) {
 			return c.EmailBroadcastsReview(ctx, externalapi.EmailBroadcastsReviewParams{BroadcastID: id})
 		},
 		schedule: func(ctx context.Context, in *externalapi.ScheduleBroadcastInput, etag string, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-			return c.EmailBroadcastsSchedule(ctx, in, externalapi.EmailBroadcastsScheduleParams{IfMatch: etag, BroadcastID: id})
+			return c.EmailBroadcastsSchedule(ctx, in, externalapi.EmailBroadcastsScheduleParams{IfMatch: etag, BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 		},
 		unschedule: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-			return c.EmailBroadcastsUnschedule(ctx, externalapi.EmailBroadcastsUnscheduleParams{BroadcastID: id})
+			return c.EmailBroadcastsUnschedule(ctx, externalapi.EmailBroadcastsUnscheduleParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 		},
 		archive: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-			return c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: id})
+			return c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 		},
 		unarchive: func(ctx context.Context, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-			return c.EmailBroadcastsUnarchive(ctx, externalapi.EmailBroadcastsUnarchiveParams{BroadcastID: id})
+			return c.EmailBroadcastsUnarchive(ctx, externalapi.EmailBroadcastsUnarchiveParams{BroadcastID: id}) // test writes: the write is what every caller of this operation checks
 		},
 	}
 }
