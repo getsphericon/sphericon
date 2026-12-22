@@ -6129,6 +6129,33 @@
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 
+# A quantity past 2^53, where a double no longer tells one whole number from the next (ADR 0347): the
+# Postgres path compares numbers exactly, so the store must as well.
+- id: 5544
+  contact_id: 5558
+  action: ledger_entry
+  properties: '{"balance":9007199254740993}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+
+# Page views of two Dunder Contacts for the store's erasure tests (ADR 0347): one carries a value the
+# test looks for in the store's files after the Erasure, and the other stays in every answer.
+- id: 5545
+  contact_id: 5558
+  action: page.viewed
+  properties: '{"secret":"erased-marker-5f3a9c1e7b"}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5546
+  contact_id: 5557
+  action: page.viewed
+  properties: '{}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+
 # Dunder purchase Events for the Segment list filter and its action and time window.
 - id: 5527
   contact_id: 5556

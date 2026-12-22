@@ -76,7 +76,8 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "workspace_id", Type: field.TypeInt64},
-		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"contact", "workspace", "event", "order", "order_movement"}},
+		{Name: "subject_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// AnalyticsRemovalsTable holds the schema information for the "analytics_removals" table.
 	AnalyticsRemovalsTable = &schema.Table{

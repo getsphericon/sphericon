@@ -3,9 +3,11 @@
 package analyticsremoval
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
 const (
@@ -21,8 +23,10 @@ const (
 	FieldWrittenXid = "written_xid"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
-	// FieldContactID holds the string denoting the contact_id field in the database.
-	FieldContactID = "contact_id"
+	// FieldKind holds the string denoting the kind field in the database.
+	FieldKind = "kind"
+	// FieldSubjectID holds the string denoting the subject_id field in the database.
+	FieldSubjectID = "subject_id"
 	// Table holds the table name of the analyticsremoval in the database.
 	Table = "analytics_removals"
 )
@@ -34,7 +38,8 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWrittenXid,
 	FieldWorkspaceID,
-	FieldContactID,
+	FieldKind,
+	FieldSubjectID,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -55,6 +60,16 @@ var (
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
 )
+
+// KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
+func KindValidator(k analyticsremovalkind.Kind) error {
+	switch k {
+	case "contact", "workspace", "event", "order", "order_movement":
+		return nil
+	default:
+		return fmt.Errorf("analyticsremoval: invalid enum value for kind field: %q", k)
+	}
+}
 
 // OrderOption defines the ordering options for the AnalyticsRemoval queries.
 type OrderOption func(*sql.Selector)
@@ -84,7 +99,12 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkspaceID, opts...).ToFunc()
 }
 
-// ByContactID orders the results by the contact_id field.
-func ByContactID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldContactID, opts...).ToFunc()
+// ByKind orders the results by the kind field.
+func ByKind(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldKind, opts...).ToFunc()
+}
+
+// BySubjectID orders the results by the subject_id field.
+func BySubjectID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSubjectID, opts...).ToFunc()
 }

@@ -195,6 +195,43 @@ func (t *Tx) BeforeCommit(key any, mk func() PreCommit) PreCommit {
 	return w
 }
 
+// InTransaction runs fn in the transaction m runs in or ctx joins (WithTx); with none, in one it opens
+// on m's client for it, the context joined to it, and commits when fn returns. A hook that must write
+// beside a mutation in one transaction, whether or not its caller began one, takes it so.
+func InTransaction(ctx context.Context, m ent.Mutation, fn func(context.Context) (ent.Value, error)) (ent.Value, error) {
+	if _, ok := Of(m); ok {
+		return fn(ctx)
+	}
+	if _, ok := Joined(ctx); ok {
+		return fn(ctx)
+	}
+	cm, ok := m.(interface{ Client() *ent.Client })
+	if !ok {
+		return nil, fmt.Errorf("the %s write has no client to open a transaction on", m.Type())
+	}
+	entTx, err := cm.Client().Tx(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("opening the transaction of a %s write: %w", m.Type(), err)
+	}
+	tx, ok := entTx.Underlying().(*Tx)
+	if !ok {
+		return nil, errors.Join(fmt.Errorf("the %s write's client runs on another driver", m.Type()), entTx.Rollback())
+	}
+	// a panic between the transaction and its commit rolls it back too
+	committed := false
+	defer func() {
+		if !committed {
+			_ = entTx.Rollback()
+		}
+	}()
+	v, err := fn(WithTx(ctx, tx))
+	if err != nil {
+		return nil, err
+	}
+	committed = true
+	return v, entTx.Commit()
+}
+
 // XID is the id of the transaction, `pg_current_xact_id()` (`xid8`, which never wraps), read once
 // when first asked and kept: a transaction that writes many rows asks the database once (ADR 0251).
 func (t *Tx) XID(ctx context.Context) (uint64, error) {

@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -111,21 +113,11 @@ func (s *Store) ids(ctx context.Context, query string, args ...any) ([]int64, er
 
 // contacts reads the Workspace's Contact ids from Postgres, ascending.
 func (s *Store) contacts(ctx context.Context, ws int64) ([]int64, error) {
-	// raw sql: the store reads the Workspace's Contact ids over its own read-only connection, with no ent client.
-	rows, err := s.pg.QueryContext(ctx, "SELECT id FROM contacts WHERE workspace_id = $1 ORDER BY id", ws)
+	ids, err := s.unscoped.Contact.Query().Where(contact.WorkspaceID(ws)).Order(ent.Asc(contact.FieldID)).IDs(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("read the Contacts of Workspace %d: %w", ws, err)
 	}
-	defer func() { _ = rows.Close() }()
-	ids := []int64{}
-	for rows.Next() {
-		var id int64
-		if err := rows.Scan(&id); err != nil {
-			return nil, err
-		}
-		ids = append(ids, id)
-	}
-	return ids, rows.Err()
+	return ids, nil
 }
 
 // without is the ascending ids of all that are not in drop, which is ascending too.

@@ -1,0 +1,31 @@
+// Package analyticsremovalkind names what a removal the Analytics store applies to its copy removes
+// (ADR 0347). It is a leaf, so the ent schema can type a column with it.
+package analyticsremovalkind
+
+import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+
+// Kind is what a removal removes: the subject id of the row names the one erased or deleted.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new kind is added by adding
+// its constant, then following the lint errors.
+type Kind string
+
+const (
+	// Contact is an erased Contact: its Events and Orders leave the copy, whether Postgres deleted or
+	// anonymized them.
+	Contact Kind = "contact"
+	// Workspace is a Workspace's final erasure: its whole file goes. It names no subject.
+	Workspace Kind = "workspace"
+	// Event is an Event deleted in Postgres.
+	Event Kind = "event"
+	// Order is an Order deleted in Postgres, with its lines and Movements.
+	Order Kind = "order"
+	// OrderMovement is an Order movement deleted in Postgres, as a restatement of its Order deletes
+	// the ones it makes again.
+	OrderMovement Kind = "order_movement"
+)
+
+var order = closedset.Order[Kind]{Contact: 0, Workspace: 1, Event: 2, Order: 3, OrderMovement: 4}
+
+// Values is every kind, as an ent enum column takes them.
+func (Kind) Values() []string { return order.Values() }

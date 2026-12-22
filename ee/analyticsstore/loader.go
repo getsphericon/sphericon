@@ -4,12 +4,11 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
 // batchSize is how many rows one DuckDB transaction commits with the cursor. The writer paces
@@ -31,11 +30,11 @@ type batch interface {
 	insert(ctx context.Context, tx *sql.Tx, alias string) error
 }
 
-// stream is one table the loader copies: where its cursor is kept and how a batch of it is read.
+// stream is one table the loader copies: where its cursor is kept and how a chunk of it is read.
 type stream struct {
 	name   string
 	cursor func(m *meta) *cursor
-	read   func(s *Store, ctx context.Context, ws int64, from cursor, horizon uint64) (batch, error)
+	read   func(s *Store, ctx context.Context, workspaces []int64, own func(int64) cursor, from cursor, horizon uint64) (chunk, error)
 }
 
 var streams = []stream{
@@ -44,79 +43,51 @@ var streams = []stream{
 	{"Order movements", func(m *meta) *cursor { return &m.Movements }, (*Store).readMovements},
 }
 
-// pass brings the Workspace's file up to the safe horizon: the Events written after its cursor and
-// below the horizon, in batches, each committed with its new cursor. The first pass is the Workspace's
-// load from the beginning of its history. The removals below the horizon are applied before the rows,
-// and a file whose deleted bytes have waited long enough or grown past the threshold is then
-// rewritten. It returns the watermark the file ends as of.
-func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
-	m, err := s.load(ctx, ws)
-	if err != nil || !s.rewriteDue(m) {
-		return m, err
-	}
-	return s.files.rewrite(ctx, ws)
+// chunk is the next rows of one table after a cursor and below the horizon, in the order of the
+// loader's index, over several Workspaces: rows is how many were read, last the cursor of the last,
+// and parts the rows each Workspace still has to load, those at or before its own cursor left out.
+type chunk struct {
+	parts map[int64]batch
+	rows  int
+	last  cursor
 }
 
-func (s *Store) load(ctx context.Context, ws int64) (meta, error) {
-	started := s.now()
-	rows := 0
-	defer func() { s.met.pass(ctx, s.now().Sub(started), rows) }()
-	m, lease, err := s.files.open(ctx, ws)
-	if err != nil {
-		return meta{}, err
+// before is whether a row's cursor is at or before another, in the order of the loader's index.
+func (c cursor) before(o cursor) bool { return c.XID < o.XID || (c.XID == o.XID && c.ID <= o.ID) }
+
+// chunkOf groups the rows read, in order, by their Workspace, leaving out those a Workspace has loaded
+// already, and wraps each Workspace's in its batch.
+func chunkOf[R any](rows []R, ws func(R) int64, at func(R) cursor, own func(int64) cursor, wrap func([]R) batch) chunk {
+	c := chunk{parts: map[int64]batch{}, rows: len(rows)}
+	if len(rows) == 0 {
+		return c
 	}
-	defer lease.release()
-	if !m.Loaded {
-		// A file made again is loading, whatever it was: its Workspace is answered by Postgres.
-		s.setState(ws, m)
-	}
-	readAt := s.now()
-	horizon, err := postgres.SafeHorizon(ctx, s.pg)
-	if err != nil {
-		return meta{}, err
-	}
-	if m, err = s.applyRemovals(ctx, ws, m, horizon); err != nil {
-		return meta{}, err
-	}
-	// A file loaded once replaces the rows it holds by their ids, and so does a load that was cut
-	// short and resumes: a row loaded before the cut may have been updated since, and appending its
-	// new state would count it twice. A load that starts from the beginning appends only.
-	for _, st := range streams {
-		replace := m.Loaded || st.cursor(&m).XID > 0
-		for {
-			batch, err := st.read(s, ctx, ws, *st.cursor(&m), horizon)
-			if err != nil {
-				return meta{}, err
-			}
-			if batch.len() == 0 {
-				break
-			}
-			rows += batch.len()
-			*st.cursor(&m) = batch.last()
-			if err := s.write(ctx, ws, replace, batch, m); err != nil {
-				return meta{}, err
-			}
+	c.last = at(rows[len(rows)-1])
+	by := map[int64][]R{}
+	for _, r := range rows {
+		if !at(r).before(own(ws(r))) {
+			by[ws(r)] = append(by[ws(r)], r)
 		}
 	}
-	m.Horizon, m.ReadAt, m.Loaded = horizon, readAt, true
-	if err := s.write(ctx, ws, true, nil, m); err != nil {
-		return meta{}, err
+	for w, rs := range by {
+		c.parts[w] = wrap(rs)
 	}
-	return m, nil
+	return c
 }
 
-// query reads one table's batch after the cursor and below the horizon, leaving the columns to scan.
-func (s *Store) query(ctx context.Context, table, columns string, ws int64, from cursor, horizon uint64) (*sql.Rows, error) {
+// query reads one table's rows of the Workspaces after the cursor and below the horizon, leaving the
+// columns to scan after the Workspace.
+func (s *Store) query(ctx context.Context, table, columns string, workspaces []int64, from cursor, horizon uint64) (*sql.Rows, error) {
 	// raw sql: the loader reads xid8, which ent maps to a number but cannot compare as a row with
-	// the cursor; the statement is led by the index (workspace_id, written_xid, id).
+	// the cursor; the statement is led by the index (written_xid, id).
 	rows, err := s.pg.QueryContext(ctx, `
-		SELECT `+columns+`, written_xid::text
+		SELECT workspace_id, `+columns+`, written_xid::text
 		FROM `+table+`
-		WHERE workspace_id = $1 AND (written_xid, id) > ($2::text::xid8, $3::bigint) AND written_xid < $4::text::xid8
+		WHERE workspace_id = ANY($1::bigint[]) AND (written_xid, id) > ($2::text::xid8, $3::bigint) AND written_xid < $4::text::xid8
 		ORDER BY written_xid, id LIMIT $5`,
-		ws, strconv.FormatUint(from.XID, 10), from.ID, strconv.FormatUint(horizon, 10), batchSize)
+		workspaces, strconv.FormatUint(from.XID, 10), from.ID, strconv.FormatUint(horizon, 10), batchSize)
 	if err != nil {
-		return nil, fmt.Errorf("read %s of Workspace %d: %w", table, ws, err)
+		return nil, fmt.Errorf("read %s of %d Workspaces: %w", table, len(workspaces), err)
 	}
 	return rows, nil
 }
@@ -124,6 +95,7 @@ func (s *Store) query(ctx context.Context, table, columns string, ws int64, from
 func parseXID(xid string) (uint64, error) { return strconv.ParseUint(xid, 10, 64) }
 
 type event struct {
+	ws         int64
 	id         int64
 	contactID  sql.NullInt64
 	action     string
@@ -150,28 +122,33 @@ func (b eventRows) insert(ctx context.Context, tx *sql.Tx, alias string) error {
 	})
 }
 
-func (s *Store) readEvents(ctx context.Context, ws int64, from cursor, horizon uint64) (batch, error) {
-	rows, err := s.query(ctx, "events", "id, contact_id, action, occurred_at, machine, source_id, properties::text", ws, from, horizon)
+func (s *Store) readEvents(ctx context.Context, workspaces []int64, own func(int64) cursor, from cursor, horizon uint64) (chunk, error) {
+	rows, err := s.query(ctx, "events", "id, contact_id, action, occurred_at, machine, source_id, properties::text", workspaces, from, horizon)
 	if err != nil {
-		return nil, err
+		return chunk{}, err
 	}
 	defer func() { _ = rows.Close() }()
-	var out eventRows
+	var out []event
 	for rows.Next() {
 		var e event
 		var xid string
-		if err := rows.Scan(&e.id, &e.contactID, &e.action, &e.occurredAt, &e.machine, &e.sourceID, &e.properties, &xid); err != nil {
-			return nil, err
+		if err := rows.Scan(&e.ws, &e.id, &e.contactID, &e.action, &e.occurredAt, &e.machine, &e.sourceID, &e.properties, &xid); err != nil {
+			return chunk{}, err
 		}
 		if e.xid, err = parseXID(xid); err != nil {
-			return nil, err
+			return chunk{}, err
 		}
 		out = append(out, e)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return chunk{}, err
+	}
+	return chunkOf(out, func(e event) int64 { return e.ws }, func(e event) cursor { return cursor{e.xid, e.id} }, own,
+		func(rs []event) batch { return eventRows(rs) }), nil
 }
 
 type order struct {
+	ws        int64
 	id        int64
 	contactID sql.NullInt64
 	currency  string
@@ -212,27 +189,31 @@ func (b orderRows) insert(ctx context.Context, tx *sql.Tx, alias string) error {
 	return insertRows(ctx, tx, alias+".order_lines", 2, len(lines), func(i int) []any { return []any{lines[i].order, lines[i].json} })
 }
 
-func (s *Store) readOrders(ctx context.Context, ws int64, from cursor, horizon uint64) (batch, error) {
-	rows, err := s.query(ctx, "orders", "id, contact_id, currency, lines::text", ws, from, horizon)
+func (s *Store) readOrders(ctx context.Context, workspaces []int64, own func(int64) cursor, from cursor, horizon uint64) (chunk, error) {
+	rows, err := s.query(ctx, "orders", "id, contact_id, currency, lines::text", workspaces, from, horizon)
 	if err != nil {
-		return nil, err
+		return chunk{}, err
 	}
 	defer func() { _ = rows.Close() }()
-	var out orderRows
+	var out []order
 	for rows.Next() {
 		var o order
 		var lines sql.NullString
 		var xid string
-		if err := rows.Scan(&o.id, &o.contactID, &o.currency, &lines, &xid); err != nil {
-			return nil, err
+		if err := rows.Scan(&o.ws, &o.id, &o.contactID, &o.currency, &lines, &xid); err != nil {
+			return chunk{}, err
 		}
 		if o.xid, err = parseXID(xid); err != nil {
-			return nil, err
+			return chunk{}, err
 		}
 		o.lines = splitLines(lines.String)
 		out = append(out, o)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return chunk{}, err
+	}
+	return chunkOf(out, func(o order) int64 { return o.ws }, func(o order) cursor { return cursor{o.xid, o.id} }, own,
+		func(rs []order) batch { return orderRows(rs) }), nil
 }
 
 // splitLines is the elements of a JSON list, each as its own JSON text; text that is no list has none.
@@ -249,6 +230,7 @@ func splitLines(list string) []string {
 }
 
 type movement struct {
+	ws         int64
 	id         int64
 	orderID    int64
 	kind       string
@@ -273,25 +255,29 @@ func (b movementRows) insert(ctx context.Context, tx *sql.Tx, alias string) erro
 	})
 }
 
-func (s *Store) readMovements(ctx context.Context, ws int64, from cursor, horizon uint64) (batch, error) {
-	rows, err := s.query(ctx, "order_movements", "id, order_id, kind, amount, occurred_at", ws, from, horizon)
+func (s *Store) readMovements(ctx context.Context, workspaces []int64, own func(int64) cursor, from cursor, horizon uint64) (chunk, error) {
+	rows, err := s.query(ctx, "order_movements", "id, order_id, kind, amount, occurred_at", workspaces, from, horizon)
 	if err != nil {
-		return nil, err
+		return chunk{}, err
 	}
 	defer func() { _ = rows.Close() }()
-	var out movementRows
+	var out []movement
 	for rows.Next() {
 		var m movement
 		var xid string
-		if err := rows.Scan(&m.id, &m.orderID, &m.kind, &m.amount, &m.occurredAt, &xid); err != nil {
-			return nil, err
+		if err := rows.Scan(&m.ws, &m.id, &m.orderID, &m.kind, &m.amount, &m.occurredAt, &xid); err != nil {
+			return chunk{}, err
 		}
 		if m.xid, err = parseXID(xid); err != nil {
-			return nil, err
+			return chunk{}, err
 		}
 		out = append(out, m)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return chunk{}, err
+	}
+	return chunkOf(out, func(m movement) int64 { return m.ws }, func(m movement) cursor { return cursor{m.xid, m.id} }, own,
+		func(rs []movement) batch { return movementRows(rs) }), nil
 }
 
 // deleteIDs removes the rows of table whose column is one of the n ids.
@@ -328,9 +314,21 @@ func insertRows(ctx context.Context, tx *sql.Tx, table string, width, n int, row
 	return nil
 }
 
-// write commits the batch and the watermark m in one DuckDB transaction. A file that has been loaded
-// once replaces the rows it holds by their ids, and a load appends only.
-func (s *Store) write(ctx context.Context, ws int64, replace bool, rows batch, m meta) error {
+// errFileChanged is a file that is no longer as the loader left it: it was made again, and its
+// Workspace is loading from the beginning.
+var errFileChanged = errors.New("the file is not as the loader left it")
+
+// write commits the batch and the watermark next in one DuckDB transaction, to the file as prev left
+// it. A file that has been loaded once replaces the rows it holds by their ids, and a load appends only.
+func (s *Store) write(ctx context.Context, ws int64, replace bool, rows batch, prev, next meta) error {
+	file, l, err := s.files.open(ctx, ws)
+	if err != nil {
+		return err
+	}
+	defer l.release()
+	if !prev.sameProgress(file) {
+		return errFileChanged
+	}
 	tx, err := s.files.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
@@ -347,7 +345,7 @@ func (s *Store) write(ctx context.Context, ws int64, replace bool, rows batch, m
 			return err
 		}
 	}
-	if err := setMeta(ctx, tx, ws, m); err != nil {
+	if err := setMeta(ctx, tx, ws, next); err != nil {
 		return err
 	}
 	return tx.Commit()

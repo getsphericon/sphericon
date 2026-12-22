@@ -81,6 +81,10 @@ const (
 	AllowanceOwnerName = "Allowance owner"
 	// AllowanceOwnerPassword is from fixtures/users.
 	AllowanceOwnerPassword = "password"
+	// AnalyticsRemovalExpiredID is from fixtures/analytics_removals.
+	AnalyticsRemovalExpiredID = 1
+	// AnalyticsRemovalRetainedID is from fixtures/analytics_removals.
+	AnalyticsRemovalRetainedID = 2
 	// AnchorTokenID is from fixtures/api_tokens.
 	AnchorTokenID = 1
 	// AnchorTokenName is from fixtures/api_tokens.
