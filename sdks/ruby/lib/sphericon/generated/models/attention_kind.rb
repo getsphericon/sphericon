@@ -9,6 +9,7 @@ module Sphericon
         SendingDomainEnvelopeBroken: "sendingDomainEnvelopeBroken",
         ConnectionProviderStopped: "connectionProviderStopped",
         ConnectionProviderRefused: "connectionProviderRefused",
+        ConnectionSettingsUnusable: "connectionSettingsUnusable",
         BroadcastHeld: "broadcastHeld",
         AutomationCannotSend: "automationCannotSend",
         DeliverabilityWarning: "deliverabilityWarning",

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -16,8 +17,10 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -273,6 +276,48 @@ func TestSiteStreamImportFollowsItsConnectionsPause(t *testing.T) {
 	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamImportArgs{})
 	now6 := d.read(t, d.owner)
 	assert.Equal(t, siteapi.StreamImportStateComplete, now6.State)
+	d.assertRecordedOnce(t)
+}
+
+// A Connection whose settings cannot be read stops alone (ADR 0349): its run waits, as a paused
+// Connection's does, and goes on once the settings read again.
+func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
+	d := setupDeskImport(t, "embedded")
+	ctx := context.WithoutCancel(t.Context())
+	keyset, err := secrets.GenerateKeysetBase64()
+	require.NoError(t, err)
+	lost, err := secrets.NewCipher(keyset)
+	require.NoError(t, err)
+	// test writes: the startup check of an Instance, with the key the settings open for or another.
+	judge := func(cipher *secrets.Cipher) {
+		check := connections.NewCompatibility(d.env.Unscoped, cipher, time.Now, integrations.SenderSettingsWriter())
+		assert.Empty(t, check(ctx, providerexec.NewRegistry(), nil, d.desk.Manifest()))
+	}
+	d.desk.betweenPages = func() error {
+		d.desk.betweenPages = nil
+		judge(lost)
+		return nil
+	}
+	_, err = d.start(ctx, d.owner)
+	require.NoError(t, err)
+	d.work(t)
+	waiting := d.read(t, d.owner)
+	assert.Equal(t, siteapi.StreamImportStatePaused, waiting.State)
+	assert.EqualValues(t, 1, waiting.Progress.Created)
+	_, err = d.start(ctx, d.owner)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	_, err = d.resume(ctx, d.owner)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
+	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamImportArgs{})
+	held := d.read(t, d.owner)
+	assert.Equal(t, waiting, held)
+
+	judge(d.env.Cipher)
+	d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
+	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamImportArgs{})
+	done := d.read(t, d.owner)
+	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
 	d.assertRecordedOnce(t)
 }
 

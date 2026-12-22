@@ -354,6 +354,7 @@ enum MessageOutcomeReason {
   ...SkippedReason,
   invalid_content,
   provider_refused,
+  settings_unusable,
   retries_exhausted,
   recipient_failed,
   provider_answer_unknown,

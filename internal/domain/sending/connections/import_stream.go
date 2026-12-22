@@ -297,7 +297,11 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step importStep,
 			progress = actual.Progress
 			return nil
 		}
-		if current.Paused || current.AuthorizationEncrypted != binding.sealed ||
+		held, err := importHeld(ctx, ts, current)
+		if err != nil {
+			return err
+		}
+		if held || current.AuthorizationEncrypted != binding.sealed ||
 			current.ProviderID != binding.ProviderID || int64(current.SettingsVersion) != int64(binding.Version) {
 			return errImportUnavailable
 		}

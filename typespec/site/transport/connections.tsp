@@ -117,6 +117,21 @@ enum ConnectionStandingWarning {
   providerSandbox,
 }
 
+/** Why the app cannot use a Connection's stored settings (ADR 0349). */
+enum ConnectionSettingsFault {
+  /** The stored settings do not open. */
+  unreadable,
+
+  /** The settings are of a version the adapter does not read. */
+  unsupportedVersion,
+
+  /** The settings fail the adapter's schema. */
+  invalid,
+
+  /** They use a topic or an Import stream the adapter no longer offers. */
+  notOffered,
+}
+
 /** What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it. */
 model ConnectionStanding {
   /** The most messages per second the provider reports the account allows; null when it reports none. */
@@ -140,7 +155,13 @@ model ConnectionStanding {
   /** When a send found the provider refusing the Connection's credentials; null while none has. */
   refusedAt: Timestamp | null;
 
-  /** Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none. */
+  /** Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can. */
+  settingsFault: ConnectionSettingsFault | null;
+
+  /** Since when the app cannot use the stored settings; null while it can. */
+  settingsStoppedAt: Timestamp | null;
+
+  /** Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none. */
   hold: HoldReason | null;
 
   /** What is worth flagging about the account; empty when nothing is. */
@@ -306,8 +327,6 @@ enum ProviderSetup {
   executorUnconfigured,
   restricted,
   retired,
-  authorizationRequired,
-  settingsIncompatible,
 }
 
 /** Account checks are independent of stored activation state. */
@@ -659,6 +678,8 @@ const exampleConnection: ConnectionResource = #{
     quotaCheckedAt: null,
     quotaUnavailableSince: null,
     refusedAt: null,
+    settingsFault: null,
+    settingsStoppedAt: null,
     hold: null,
     warnings: #[],
   },

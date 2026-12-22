@@ -919,7 +919,7 @@ var (
 		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces", "content_refused"}},
+		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "settings_unusable", "provider_stopped", "provider_refused", "high_bounces", "content_refused"}},
 		{Name: "bounce_held_at", Type: field.TypeTime, Nullable: true},
 		{Name: "bounces_accepted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "content_held_at", Type: field.TypeTime, Nullable: true},
@@ -1416,6 +1416,8 @@ var (
 		{Name: "provider_enforcement", Type: field.TypeEnum, Nullable: true, Enums: []string{"probation", "shutdown"}},
 		{Name: "provider_sandbox", Type: field.TypeBool},
 		{Name: "provider_refused_at", Type: field.TypeTime, Nullable: true},
+		{Name: "settings_fault", Type: field.TypeEnum, Nullable: true, Enums: []string{"unreadable", "unsupportedVersion", "invalid", "notOffered"}},
+		{Name: "settings_stopped_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_quota_checked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_quota_failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64, Unique: true},
@@ -1429,13 +1431,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_provider_state_connections_provider_state",
-				Columns:    []*schema.Column{ConnectionProviderStateColumns[10]},
+				Columns:    []*schema.Column{ConnectionProviderStateColumns[12]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_provider_state_workspaces_connection_provider_states",
-				Columns:    []*schema.Column{ConnectionProviderStateColumns[11]},
+				Columns:    []*schema.Column{ConnectionProviderStateColumns[13]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1444,7 +1446,7 @@ var (
 			{
 				Name:    "connectionproviderstate_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionProviderStateColumns[11], ConnectionProviderStateColumns[10]},
+				Columns: []*schema.Column{ConnectionProviderStateColumns[13], ConnectionProviderStateColumns[12]},
 			},
 		},
 	}

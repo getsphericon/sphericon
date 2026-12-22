@@ -568,6 +568,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindConnectionProviderSandbox
 	case needsattentionreport.KindConnectionProviderStopped:
 		siteapiAttentionKind = site.AttentionKindConnectionProviderStopped
+	case needsattentionreport.KindConnectionSettingsUnusable:
+		siteapiAttentionKind = site.AttentionKindConnectionSettingsUnusable
 	case needsattentionreport.KindConsentStatementMissing:
 		siteapiAttentionKind = site.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
@@ -4019,6 +4021,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.Hold
 		siteapiHoldReason = site.HoldReasonProviderRefused
 	case holdreason.ProviderStopped:
 		siteapiHoldReason = site.HoldReasonProviderStopped
+	case holdreason.SettingsUnusable:
+		siteapiHoldReason = site.HoldReasonSettingsUnusable
 	case holdreason.StaffHold:
 		siteapiHoldReason = site.HoldReasonStaffHold
 	case holdreason.UnverifiedDomain:
@@ -6006,8 +6010,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 	switch source {
 	case providercatalog.SetupAccountSchema:
 		siteapiProviderSetup = site.ProviderSetupAccountSchema
-	case providercatalog.SetupAuthorizationRequired:
-		siteapiProviderSetup = site.ProviderSetupAuthorizationRequired
 	case providercatalog.SetupEventSource:
 		siteapiProviderSetup = site.ProviderSetupEventSource
 	case providercatalog.SetupExecutorUnavailable:
@@ -6024,8 +6026,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		siteapiProviderSetup = site.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
 		siteapiProviderSetup = site.ProviderSetupRetired
-	case providercatalog.SetupSettingsIncompatible:
-		siteapiProviderSetup = site.ProviderSetupSettingsIncompatible
 	case providercatalog.SetupUnavailable:
 		siteapiProviderSetup = site.ProviderSetupUnavailable
 	case providercatalog.SetupUnsupportedProvider:

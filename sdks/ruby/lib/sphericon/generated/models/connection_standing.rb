@@ -32,7 +32,7 @@ module Sphericon
           @backing_store.set("enforcement", value)
         end
 
-        # Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.
+        # Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.
         def hold
           @backing_store.get("hold")
         end
@@ -95,6 +95,24 @@ module Sphericon
           @backing_store.set("sandbox", value)
         end
 
+        # Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.
+        def settings_fault
+          @backing_store.get("settingsFault")
+        end
+
+        def settings_fault=(value)
+          @backing_store.set("settingsFault", value)
+        end
+
+        # Since when the app cannot use the stored settings; null while it can.
+        def settings_stopped_at
+          @backing_store.get("settingsStoppedAt")
+        end
+
+        def settings_stopped_at=(value)
+          @backing_store.set("settingsStoppedAt", value)
+        end
+
         # What is worth flagging about the account; empty when nothing is.
         def warnings
           @backing_store.get("warnings")
@@ -132,6 +150,8 @@ module Sphericon
             "reportedMaxPerDay" => ->(n) { @backing_store.set("reportedMaxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionStandingReportedMaxPerDay.create_from_discriminator_value(pn) })) },
             "reportedMaxPerSecond" => ->(n) { @backing_store.set("reportedMaxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionStandingReportedMaxPerSecond.create_from_discriminator_value(pn) })) },
             "sandbox" => ->(n) { @backing_store.set("sandbox", n.get_boolean_value) },
+            "settingsFault" => ->(n) { @backing_store.set("settingsFault", n.get_enum_value(Sphericon::Generated::Models::ConnectionSettingsFault)) },
+            "settingsStoppedAt" => ->(n) { @backing_store.set("settingsStoppedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "warnings" => ->(n) { @backing_store.set("warnings", n.get_collection_of_enum_values(Sphericon::Generated::Models::ConnectionStandingWarning)) }
           }
         end
@@ -150,6 +170,8 @@ module Sphericon
           writer.write_object_value("reportedMaxPerDay", @backing_store.get("reportedMaxPerDay"))
           writer.write_object_value("reportedMaxPerSecond", @backing_store.get("reportedMaxPerSecond"))
           writer.write_boolean_value("sandbox", @backing_store.get("sandbox"))
+          writer.write_enum_value("settingsFault", @backing_store.get("settingsFault"))
+          writer.write_object_value("settingsStoppedAt", @backing_store.get("settingsStoppedAt"))
           writer.write_collection_of_enum_values("warnings", @backing_store.get("warnings"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end

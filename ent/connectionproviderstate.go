@@ -38,6 +38,10 @@ type ConnectionProviderState struct {
 	ProviderSandbox bool `json:"provider_sandbox,omitempty"`
 	// ProviderRefusedAt holds the value of the "provider_refused_at" field.
 	ProviderRefusedAt *time.Time `json:"provider_refused_at,omitempty"`
+	// SettingsFault holds the value of the "settings_fault" field.
+	SettingsFault *providers.SettingsFault `json:"settings_fault,omitempty"`
+	// SettingsStoppedAt holds the value of the "settings_stopped_at" field.
+	SettingsStoppedAt *time.Time `json:"settings_stopped_at,omitempty"`
 	// ProviderQuotaCheckedAt holds the value of the "provider_quota_checked_at" field.
 	ProviderQuotaCheckedAt *time.Time `json:"provider_quota_checked_at,omitempty"`
 	// ProviderQuotaFailedAt holds the value of the "provider_quota_failed_at" field.
@@ -90,9 +94,9 @@ func (*ConnectionProviderState) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case connectionproviderstate.FieldID, connectionproviderstate.FieldWorkspaceID, connectionproviderstate.FieldConnectionID, connectionproviderstate.FieldProviderMaxPerSecond, connectionproviderstate.FieldProviderMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case connectionproviderstate.FieldProviderEnforcement:
+		case connectionproviderstate.FieldProviderEnforcement, connectionproviderstate.FieldSettingsFault:
 			values[i] = new(sql.NullString)
-		case connectionproviderstate.FieldCreatedAt, connectionproviderstate.FieldUpdatedAt, connectionproviderstate.FieldProviderRefusedAt, connectionproviderstate.FieldProviderQuotaCheckedAt, connectionproviderstate.FieldProviderQuotaFailedAt:
+		case connectionproviderstate.FieldCreatedAt, connectionproviderstate.FieldUpdatedAt, connectionproviderstate.FieldProviderRefusedAt, connectionproviderstate.FieldSettingsStoppedAt, connectionproviderstate.FieldProviderQuotaCheckedAt, connectionproviderstate.FieldProviderQuotaFailedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -172,6 +176,20 @@ func (_m *ConnectionProviderState) assignValues(columns []string, values []any) 
 			} else if value.Valid {
 				_m.ProviderRefusedAt = new(time.Time)
 				*_m.ProviderRefusedAt = value.Time
+			}
+		case connectionproviderstate.FieldSettingsFault:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field settings_fault", values[i])
+			} else if value.Valid {
+				_m.SettingsFault = new(providers.SettingsFault)
+				*_m.SettingsFault = providers.SettingsFault(value.String)
+			}
+		case connectionproviderstate.FieldSettingsStoppedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field settings_stopped_at", values[i])
+			} else if value.Valid {
+				_m.SettingsStoppedAt = new(time.Time)
+				*_m.SettingsStoppedAt = value.Time
 			}
 		case connectionproviderstate.FieldProviderQuotaCheckedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -265,6 +283,16 @@ func (_m *ConnectionProviderState) String() string {
 	builder.WriteString(", ")
 	if v := _m.ProviderRefusedAt; v != nil {
 		builder.WriteString("provider_refused_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.SettingsFault; v != nil {
+		builder.WriteString("settings_fault=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.SettingsStoppedAt; v != nil {
+		builder.WriteString("settings_stopped_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

@@ -269,6 +269,7 @@ export const AttentionKind = {
   sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
   connectionProviderStopped: 'connectionProviderStopped',
   connectionProviderRefused: 'connectionProviderRefused',
+  connectionSettingsUnusable: 'connectionSettingsUnusable',
   broadcastHeld: 'broadcastHeld',
   automationCannotSend: 'automationCannotSend',
   deliverabilityWarning: 'deliverabilityWarning',
@@ -6624,6 +6625,19 @@ export const ProviderEnforcement = {
 } as const;
 
 /**
+ * Why the app cannot use a Connection's stored settings (ADR 0349).
+ */
+export type ConnectionSettingsFault = typeof ConnectionSettingsFault[keyof typeof ConnectionSettingsFault];
+
+
+export const ConnectionSettingsFault = {
+  unreadable: 'unreadable',
+  unsupportedVersion: 'unsupportedVersion',
+  invalid: 'invalid',
+  notOffered: 'notOffered',
+} as const;
+
+/**
  * Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
  * status and its remaining recipients send once it lifts, and an Automation's email steps wait.
  */
@@ -6639,6 +6653,7 @@ export const HoldReason = {
   unverified_domain: 'unverified_domain',
   provider_stopped: 'provider_stopped',
   provider_refused: 'provider_refused',
+  settings_unusable: 'settings_unusable',
   high_bounces: 'high_bounces',
   content_refused: 'content_refused',
 } as const;
@@ -6674,7 +6689,11 @@ export interface ConnectionStanding {
   quotaUnavailableSince: Timestamp | null;
   /** When a send found the provider refusing the Connection's credentials; null while none has. */
   refusedAt: Timestamp | null;
-  /** Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none. */
+  /** Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can. */
+  settingsFault: ConnectionSettingsFault | null;
+  /** Since when the app cannot use the stored settings; null while it can. */
+  settingsStoppedAt: Timestamp | null;
+  /** Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none. */
   hold: HoldReason | null;
   /** What is worth flagging about the account; empty when nothing is. */
   warnings: ConnectionStandingWarning[];
@@ -10549,6 +10568,7 @@ export const MessageOutcomeReason = {
   frequency_cap: 'frequency_cap',
   invalid_content: 'invalid_content',
   provider_refused: 'provider_refused',
+  settings_unusable: 'settings_unusable',
   retries_exhausted: 'retries_exhausted',
   recipient_failed: 'recipient_failed',
   provider_answer_unknown: 'provider_answer_unknown',
@@ -11216,8 +11236,6 @@ export const ProviderSetup = {
   executorUnconfigured: 'executorUnconfigured',
   restricted: 'restricted',
   retired: 'retired',
-  authorizationRequired: 'authorizationRequired',
-  settingsIncompatible: 'settingsIncompatible',
 } as const;
 
 /**

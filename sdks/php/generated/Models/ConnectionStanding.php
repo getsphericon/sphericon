@@ -86,12 +86,14 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
             'reportedMaxPerDay' => fn(ParseNode $n) => $o->setReportedMaxPerDay($n->getObjectValue([ConnectionStanding_reportedMaxPerDay::class, 'createFromDiscriminatorValue'])),
             'reportedMaxPerSecond' => fn(ParseNode $n) => $o->setReportedMaxPerSecond($n->getObjectValue([ConnectionStanding_reportedMaxPerSecond::class, 'createFromDiscriminatorValue'])),
             'sandbox' => fn(ParseNode $n) => $o->setSandbox($n->getBooleanValue()),
+            'settingsFault' => fn(ParseNode $n) => $o->setSettingsFault($n->getEnumValue(ConnectionSettingsFault::class)),
+            'settingsStoppedAt' => fn(ParseNode $n) => $o->setSettingsStoppedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'warnings' => fn(ParseNode $n) => $o->setWarnings($n->getCollectionOfEnumValues(ConnectionStandingWarning::class)),
         ];
     }
 
     /**
-     * Gets the hold property value. Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.
+     * Gets the hold property value. Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.
      * @return HoldReason|null
     */
     public function getHold(): ?HoldReason {
@@ -175,6 +177,30 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the settingsFault property value. Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.
+     * @return ConnectionSettingsFault|null
+    */
+    public function getSettingsFault(): ?ConnectionSettingsFault {
+        $val = $this->getBackingStore()->get('settingsFault');
+        if (is_null($val) || $val instanceof ConnectionSettingsFault) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'settingsFault'");
+    }
+
+    /**
+     * Gets the settingsStoppedAt property value. Since when the app cannot use the stored settings; null while it can.
+     * @return Timestamp|null
+    */
+    public function getSettingsStoppedAt(): ?Timestamp {
+        $val = $this->getBackingStore()->get('settingsStoppedAt');
+        if (is_null($val) || $val instanceof Timestamp) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'settingsStoppedAt'");
+    }
+
+    /**
      * Gets the warnings property value. What is worth flagging about the account; empty when nothing is.
      * @return array<ConnectionStandingWarning>|null
     */
@@ -201,6 +227,8 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('reportedMaxPerDay', $this->getReportedMaxPerDay());
         $writer->writeObjectValue('reportedMaxPerSecond', $this->getReportedMaxPerSecond());
         $writer->writeBooleanValue('sandbox', $this->getSandbox());
+        $writer->writeEnumValue('settingsFault', $this->getSettingsFault());
+        $writer->writeObjectValue('settingsStoppedAt', $this->getSettingsStoppedAt());
         $writer->writeCollectionOfEnumValues('warnings', $this->getWarnings());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
@@ -230,7 +258,7 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the hold property value. Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.
+     * Sets the hold property value. Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.
      * @param HoldReason|null $value Value to set for the hold property.
     */
     public function setHold(?HoldReason $value): void {
@@ -283,6 +311,22 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setSandbox(?bool $value): void {
         $this->getBackingStore()->set('sandbox', $value);
+    }
+
+    /**
+     * Sets the settingsFault property value. Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.
+     * @param ConnectionSettingsFault|null $value Value to set for the settingsFault property.
+    */
+    public function setSettingsFault(?ConnectionSettingsFault $value): void {
+        $this->getBackingStore()->set('settingsFault', $value);
+    }
+
+    /**
+     * Sets the settingsStoppedAt property value. Since when the app cannot use the stored settings; null while it can.
+     * @param Timestamp|null $value Value to set for the settingsStoppedAt property.
+    */
+    public function setSettingsStoppedAt(?Timestamp $value): void {
+        $this->getBackingStore()->set('settingsStoppedAt', $value);
     }
 
     /**

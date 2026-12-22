@@ -447,7 +447,7 @@ var infraPackage = do.Package(
 		return secrets.NewCipher(do.MustInvoke[*config.Config](i).EncryptionKey)
 	}),
 	do.Lazy(func(i do.Injector) (providerexec.Executor, error) {
-		compatibility := connections.NewCompatibility(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*secrets.Cipher](i), integrations.SenderSettingsWriter())
+		compatibility := connections.NewCompatibility(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*secrets.Cipher](i), time.Now, integrations.SenderSettingsWriter())
 		return newProviderExecutor(do.MustInvoke[*config.Config](i), compatibility, do.MustInvoke[EmbeddedProviders](i))
 	}),
 	// The workspace→sender resolver.

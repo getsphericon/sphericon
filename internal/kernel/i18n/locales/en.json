@@ -202,6 +202,7 @@
   "errors.connection_replacement_rejected": "The provider refused access with these credentials. Check the replacement credentials for the same account and try again.",
   "errors.connection_verification_unavailable": "The provider could not verify the replacement credentials. Try again later.",
   "errors.connection_settings_changed": "The Connection settings have changed. Try again.",
+  "errors.connection_settings_unusable": "The settings of this Connection can't be used. Authorize it again.",
   "errors.connection_oauth_callback": "This authorization attempt is invalid or has expired. Start again.",
   "errors.connection_oauth_account_taken": "This provider account already has a Connection.",
   "errors.customer_import_disabled": "Activate the customer import before running it.",

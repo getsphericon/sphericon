@@ -125,6 +125,34 @@ func (_c *ConnectionProviderStateCreate) SetNillableProviderRefusedAt(v *time.Ti
 	return _c
 }
 
+// SetSettingsFault sets the "settings_fault" field.
+func (_c *ConnectionProviderStateCreate) SetSettingsFault(v providers.SettingsFault) *ConnectionProviderStateCreate {
+	_c.mutation.SetSettingsFault(v)
+	return _c
+}
+
+// SetNillableSettingsFault sets the "settings_fault" field if the given value is not nil.
+func (_c *ConnectionProviderStateCreate) SetNillableSettingsFault(v *providers.SettingsFault) *ConnectionProviderStateCreate {
+	if v != nil {
+		_c.SetSettingsFault(*v)
+	}
+	return _c
+}
+
+// SetSettingsStoppedAt sets the "settings_stopped_at" field.
+func (_c *ConnectionProviderStateCreate) SetSettingsStoppedAt(v time.Time) *ConnectionProviderStateCreate {
+	_c.mutation.SetSettingsStoppedAt(v)
+	return _c
+}
+
+// SetNillableSettingsStoppedAt sets the "settings_stopped_at" field if the given value is not nil.
+func (_c *ConnectionProviderStateCreate) SetNillableSettingsStoppedAt(v *time.Time) *ConnectionProviderStateCreate {
+	if v != nil {
+		_c.SetSettingsStoppedAt(*v)
+	}
+	return _c
+}
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (_c *ConnectionProviderStateCreate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateCreate {
 	_c.mutation.SetProviderQuotaCheckedAt(v)
@@ -236,6 +264,11 @@ func (_c *ConnectionProviderStateCreate) check() error {
 	if _, ok := _c.mutation.ProviderSandbox(); !ok {
 		return &ValidationError{Name: "provider_sandbox", err: errors.New(`ent: missing required field "ConnectionProviderState.provider_sandbox"`)}
 	}
+	if v, ok := _c.mutation.SettingsFault(); ok {
+		if err := connectionproviderstate.SettingsFaultValidator(v); err != nil {
+			return &ValidationError{Name: "settings_fault", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.settings_fault": %w`, err)}
+		}
+	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "ConnectionProviderState.workspace"`)}
 	}
@@ -301,6 +334,14 @@ func (_c *ConnectionProviderStateCreate) createSpec() (*ConnectionProviderState,
 	if value, ok := _c.mutation.ProviderRefusedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderRefusedAt, field.TypeTime, value)
 		_node.ProviderRefusedAt = &value
+	}
+	if value, ok := _c.mutation.SettingsFault(); ok {
+		_spec.SetField(connectionproviderstate.FieldSettingsFault, field.TypeEnum, value)
+		_node.SettingsFault = &value
+	}
+	if value, ok := _c.mutation.SettingsStoppedAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime, value)
+		_node.SettingsStoppedAt = &value
 	}
 	if value, ok := _c.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)

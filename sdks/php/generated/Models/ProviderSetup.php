@@ -17,6 +17,4 @@ class ProviderSetup extends Enum {
     public const EXECUTOR_UNCONFIGURED = "executorUnconfigured";
     public const RESTRICTED = "restricted";
     public const RETIRED = "retired";
-    public const AUTHORIZATION_REQUIRED = "authorizationRequired";
-    public const SETTINGS_INCOMPATIBLE = "settingsIncompatible";
 }

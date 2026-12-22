@@ -144,7 +144,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'connectionSettingsUnusable', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -3904,7 +3904,12 @@ export const ProviderEnforcement = zod.enum(['probation', 'shutdown']).describe(
 export type ProviderEnforcement = zod.input<typeof ProviderEnforcement>;
 export type ProviderEnforcementOutput = zod.output<typeof ProviderEnforcement>;
 
-export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'no_connection', 'unverified_domain', 'provider_stopped', 'provider_refused', 'high_bounces', 'content_refused']).describe('Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation\'s email steps wait.');
+export const ConnectionSettingsFault = zod.enum(['unreadable', 'unsupportedVersion', 'invalid', 'notOffered']).describe('Why the app cannot use a Connection\'s stored settings (ADR 0349).');
+
+export type ConnectionSettingsFault = zod.input<typeof ConnectionSettingsFault>;
+export type ConnectionSettingsFaultOutput = zod.output<typeof ConnectionSettingsFault>;
+
+export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'no_connection', 'unverified_domain', 'provider_stopped', 'provider_refused', 'settings_unusable', 'high_bounces', 'content_refused']).describe('Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation\'s email steps wait.');
 
 export type HoldReason = zod.input<typeof HoldReason>;
 export type HoldReasonOutput = zod.output<typeof HoldReason>;
@@ -3922,7 +3927,9 @@ export const ConnectionStanding = zod.object({
   "quotaCheckedAt": zod.union([Timestamp,zod.null()]).describe('When the quota was last read, successfully or not; null before the first read.'),
   "quotaUnavailableSince": zod.union([Timestamp,zod.null()]).describe('When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.'),
   "refusedAt": zod.union([Timestamp,zod.null()]).describe('When a send found the provider refusing the Connection\'s credentials; null while none has.'),
-  "hold": zod.union([HoldReason,zod.null()]).describe('Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.'),
+  "settingsFault": zod.union([ConnectionSettingsFault,zod.null()]).describe('Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.'),
+  "settingsStoppedAt": zod.union([Timestamp,zod.null()]).describe('Since when the app cannot use the stored settings; null while it can.'),
+  "hold": zod.union([HoldReason,zod.null()]).describe('Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.'),
   "warnings": zod.array(ConnectionStandingWarning).describe('What is worth flagging about the account; empty when nothing is.')
 }).describe('What the provider says about a Connection\'s account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it.');
 
@@ -6325,7 +6332,7 @@ export const MessageDeliveredHistoryEvent = zod.object({
 export type MessageDeliveredHistoryEvent = zod.input<typeof MessageDeliveredHistoryEvent>;
 export type MessageDeliveredHistoryEventOutput = zod.output<typeof MessageDeliveredHistoryEvent>;
 
-export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
+export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'settings_unusable', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
 
 export type MessageOutcomeReason = zod.input<typeof MessageOutcomeReason>;
 export type MessageOutcomeReasonOutput = zod.output<typeof MessageOutcomeReason>;
@@ -6748,7 +6755,7 @@ export const ProviderCategory = zod.enum(['messaging', 'sms', 'email', 'chat', '
 export type ProviderCategory = zod.input<typeof ProviderCategory>;
 export type ProviderCategoryOutput = zod.output<typeof ProviderCategory>;
 
-export const ProviderSetup = zod.enum(['oauth', 'oauthNotConfigured', 'accountSchema', 'eventSource', 'guideOnly', 'unsupportedProvider', 'unavailable', 'upgradeRequired', 'executorUnavailable', 'executorUnconfigured', 'restricted', 'retired', 'authorizationRequired', 'settingsIncompatible']).describe('How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter\'s manifest or its executor holds it back.');
+export const ProviderSetup = zod.enum(['oauth', 'oauthNotConfigured', 'accountSchema', 'eventSource', 'guideOnly', 'unsupportedProvider', 'unavailable', 'upgradeRequired', 'executorUnavailable', 'executorUnconfigured', 'restricted', 'retired']).describe('How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter\'s manifest or its executor holds it back.');
 
 export type ProviderSetup = zod.input<typeof ProviderSetup>;
 export type ProviderSetupOutput = zod.output<typeof ProviderSetup>;

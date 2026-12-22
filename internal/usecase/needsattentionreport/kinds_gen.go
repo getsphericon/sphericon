@@ -11,6 +11,7 @@ const (
 	KindSendingDomainEnvelopeBroken         Kind = "sendingDomainEnvelopeBroken"
 	KindConnectionProviderStopped           Kind = "connectionProviderStopped"
 	KindConnectionProviderRefused           Kind = "connectionProviderRefused"
+	KindConnectionSettingsUnusable          Kind = "connectionSettingsUnusable"
 	KindBroadcastHeld                       Kind = "broadcastHeld"
 	KindAutomationCannotSend                Kind = "automationCannotSend"
 	KindDeliverabilityWarning               Kind = "deliverabilityWarning"

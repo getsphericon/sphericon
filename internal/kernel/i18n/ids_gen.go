@@ -219,6 +219,7 @@ var (
 	ErrorsConnectionReplacementRejected                   = ID{key: "errors.connection_replacement_rejected"}
 	ErrorsConnectionSenderRequired                        = ID{key: "errors.connection_sender_required"}
 	ErrorsConnectionSettingsChanged                       = ID{key: "errors.connection_settings_changed"}
+	ErrorsConnectionSettingsUnusable                      = ID{key: "errors.connection_settings_unusable"}
 	ErrorsConnectionVerificationUnavailable               = ID{key: "errors.connection_verification_unavailable"}
 	ErrorsConsentBrandEmpty                               = ID{key: "errors.consent_brand_empty"}
 	ErrorsConsentSourceEmpty                              = ID{key: "errors.consent_source_empty"}

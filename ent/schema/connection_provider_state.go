@@ -67,6 +67,17 @@ func (ConnectionProviderState) Fields() []ent.Field {
 			Annotations(Machine()).
 			Optional().
 			Nillable(),
+		// Why the app cannot use the Connection's stored settings (ADR 0349), and since when: it holds
+		// every Integration through the Connection (settings_unusable) until a new authorization, or
+		// until a later manifest reads them. Both are nil while they are usable.
+		field.Enum("settings_fault").
+			GoType(providers.SettingsFault("")).
+			Optional().
+			Nillable(),
+		field.Time("settings_stopped_at").
+			Annotations(Machine()).
+			Optional().
+			Nillable(),
 		// When the quota was last looked up, successfully or not.
 		field.Time("provider_quota_checked_at").
 			Annotations(Attribute(reasonLatest)).

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -69,11 +70,23 @@ type StreamImport struct {
 	Progress   importstream.Progress
 }
 
-// streamImport shows the state of a stream of row: a run of a paused Connection waits, so it shows
-// as paused.
-func streamImport(row *ent.Connection, state importstream.State) StreamImport {
+// importHeld says whether the runs of row's streams wait: the Connection is paused, or stopped by
+// settings the app cannot use (ADR 0349).
+func importHeld(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+	if row.Paused {
+		return true, nil
+	}
+	state, err := readState(ctx, s, row.ID)
+	if err != nil {
+		return false, err
+	}
+	return settingsStandingOf(state) == settingsStopped, nil
+}
+
+// streamImport shows where the run of a stream stands: a held run waits, so it shows as paused.
+func streamImport(state importstream.State, held bool) StreamImport {
 	phase := state.Progress.Phase
-	if phase == importstream.InProgress && row.Paused {
+	if phase == importstream.InProgress && held {
 		phase = importstream.Paused
 	}
 	return StreamImport{
@@ -88,7 +101,11 @@ func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, target Imp
 	if err != nil {
 		return StreamImport{}, err
 	}
-	return streamImport(row, state), nil
+	held, err := importHeld(ctx, s, row)
+	if err != nil {
+		return StreamImport{}, err
+	}
+	return streamImport(state, held), nil
 }
 
 // StreamReader is what the stream reads, as its Provider declares it.
@@ -238,7 +255,7 @@ type WorkImportInput struct {
 // WorkStreamImport reads the running import of a stream page by page until it ends, is paused or the
 // try's time is up, when the job yields and its next try goes on. A read that fails is tried again
 // after a growing wait, from the last committed page, and fails the run after importFailureLimit in a
-// row. A try of a Connection that is paused or gone ends at once: the sweep queues it again
+// row. A try of a Connection that is held or gone ends at once: the sweep queues it again
 // (ImportsDue).
 func (m *Module) WorkStreamImport(ctx context.Context, s *ent.Scoped, in WorkImportInput) jobrun.Outcome {
 	for {
@@ -265,7 +282,11 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkImportInput
 	if err != nil {
 		return true, jobrun.Outcome{Err: err}
 	}
-	if saved.Progress.Phase != importstream.InProgress || row.Paused {
+	held, err := importHeld(ctx, s, row)
+	if err != nil {
+		return true, jobrun.Outcome{Err: err}
+	}
+	if saved.Progress.Phase != importstream.InProgress || held {
 		return true, jobrun.Outcome{}
 	}
 	access, err := m.requireImportStream(ctx, s, id, streamID)
@@ -329,13 +350,14 @@ type DueImport struct {
 	StreamID     string
 }
 
-// ImportsDue lists, across Workspaces, the running imports of the kept, unpaused Connections of the
+// ImportsDue lists, across Workspaces, the running imports of the kept, unheld Connections of the
 // live Workspaces: those the periodic sweep queues a job for, one whose job waits or works already
 // getting none beside it.
 func (m *Module) ImportsDue(ctx context.Context, u *ent.Unscoped) ([]DueImport, error) {
 	rows, err := u.ConnectionImportStream.Query().
 		Where(running(), connectionimportstream.HasConnectionWith(
 			connection.Paused(false), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live()),
+			connection.HasProviderStateWith(connectionproviderstate.SettingsStoppedAtIsNil()),
 		)).
 		Order(ent.Asc(connectionimportstream.FieldID)).
 		Select(connectionimportstream.FieldID, connectionimportstream.FieldWorkspaceID, connectionimportstream.FieldConnectionID,

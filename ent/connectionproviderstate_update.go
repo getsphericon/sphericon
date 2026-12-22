@@ -144,6 +144,46 @@ func (_u *ConnectionProviderStateUpdate) ClearProviderRefusedAt() *ConnectionPro
 	return _u
 }
 
+// SetSettingsFault sets the "settings_fault" field.
+func (_u *ConnectionProviderStateUpdate) SetSettingsFault(v providers.SettingsFault) *ConnectionProviderStateUpdate {
+	_u.mutation.SetSettingsFault(v)
+	return _u
+}
+
+// SetNillableSettingsFault sets the "settings_fault" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableSettingsFault(v *providers.SettingsFault) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetSettingsFault(*v)
+	}
+	return _u
+}
+
+// ClearSettingsFault clears the value of the "settings_fault" field.
+func (_u *ConnectionProviderStateUpdate) ClearSettingsFault() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearSettingsFault()
+	return _u
+}
+
+// SetSettingsStoppedAt sets the "settings_stopped_at" field.
+func (_u *ConnectionProviderStateUpdate) SetSettingsStoppedAt(v time.Time) *ConnectionProviderStateUpdate {
+	_u.mutation.SetSettingsStoppedAt(v)
+	return _u
+}
+
+// SetNillableSettingsStoppedAt sets the "settings_stopped_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdate) SetNillableSettingsStoppedAt(v *time.Time) *ConnectionProviderStateUpdate {
+	if v != nil {
+		_u.SetSettingsStoppedAt(*v)
+	}
+	return _u
+}
+
+// ClearSettingsStoppedAt clears the value of the "settings_stopped_at" field.
+func (_u *ConnectionProviderStateUpdate) ClearSettingsStoppedAt() *ConnectionProviderStateUpdate {
+	_u.mutation.ClearSettingsStoppedAt()
+	return _u
+}
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (_u *ConnectionProviderStateUpdate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateUpdate {
 	_u.mutation.SetProviderQuotaCheckedAt(v)
@@ -232,6 +272,11 @@ func (_u *ConnectionProviderStateUpdate) check() error {
 			return &ValidationError{Name: "provider_enforcement", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.provider_enforcement": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SettingsFault(); ok {
+		if err := connectionproviderstate.SettingsFaultValidator(v); err != nil {
+			return &ValidationError{Name: "settings_fault", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.settings_fault": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "ConnectionProviderState.workspace"`)
 	}
@@ -294,6 +339,18 @@ func (_u *ConnectionProviderStateUpdate) sqlSave(ctx context.Context) (_node int
 	}
 	if _u.mutation.ProviderRefusedAtCleared() {
 		_spec.ClearField(connectionproviderstate.FieldProviderRefusedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SettingsFault(); ok {
+		_spec.SetField(connectionproviderstate.FieldSettingsFault, field.TypeEnum, value)
+	}
+	if _u.mutation.SettingsFaultCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSettingsFault, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.SettingsStoppedAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SettingsStoppedAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)
@@ -443,6 +500,46 @@ func (_u *ConnectionProviderStateUpdateOne) ClearProviderRefusedAt() *Connection
 	return _u
 }
 
+// SetSettingsFault sets the "settings_fault" field.
+func (_u *ConnectionProviderStateUpdateOne) SetSettingsFault(v providers.SettingsFault) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetSettingsFault(v)
+	return _u
+}
+
+// SetNillableSettingsFault sets the "settings_fault" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableSettingsFault(v *providers.SettingsFault) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetSettingsFault(*v)
+	}
+	return _u
+}
+
+// ClearSettingsFault clears the value of the "settings_fault" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearSettingsFault() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearSettingsFault()
+	return _u
+}
+
+// SetSettingsStoppedAt sets the "settings_stopped_at" field.
+func (_u *ConnectionProviderStateUpdateOne) SetSettingsStoppedAt(v time.Time) *ConnectionProviderStateUpdateOne {
+	_u.mutation.SetSettingsStoppedAt(v)
+	return _u
+}
+
+// SetNillableSettingsStoppedAt sets the "settings_stopped_at" field if the given value is not nil.
+func (_u *ConnectionProviderStateUpdateOne) SetNillableSettingsStoppedAt(v *time.Time) *ConnectionProviderStateUpdateOne {
+	if v != nil {
+		_u.SetSettingsStoppedAt(*v)
+	}
+	return _u
+}
+
+// ClearSettingsStoppedAt clears the value of the "settings_stopped_at" field.
+func (_u *ConnectionProviderStateUpdateOne) ClearSettingsStoppedAt() *ConnectionProviderStateUpdateOne {
+	_u.mutation.ClearSettingsStoppedAt()
+	return _u
+}
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (_u *ConnectionProviderStateUpdateOne) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateUpdateOne {
 	_u.mutation.SetProviderQuotaCheckedAt(v)
@@ -544,6 +641,11 @@ func (_u *ConnectionProviderStateUpdateOne) check() error {
 			return &ValidationError{Name: "provider_enforcement", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.provider_enforcement": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SettingsFault(); ok {
+		if err := connectionproviderstate.SettingsFaultValidator(v); err != nil {
+			return &ValidationError{Name: "settings_fault", err: fmt.Errorf(`ent: validator failed for field "ConnectionProviderState.settings_fault": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "ConnectionProviderState.workspace"`)
 	}
@@ -623,6 +725,18 @@ func (_u *ConnectionProviderStateUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if _u.mutation.ProviderRefusedAtCleared() {
 		_spec.ClearField(connectionproviderstate.FieldProviderRefusedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SettingsFault(); ok {
+		_spec.SetField(connectionproviderstate.FieldSettingsFault, field.TypeEnum, value)
+	}
+	if _u.mutation.SettingsFaultCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSettingsFault, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.SettingsStoppedAt(); ok {
+		_spec.SetField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SettingsStoppedAtCleared() {
+		_spec.ClearField(connectionproviderstate.FieldSettingsStoppedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ProviderQuotaCheckedAt(); ok {
 		_spec.SetField(connectionproviderstate.FieldProviderQuotaCheckedAt, field.TypeTime, value)

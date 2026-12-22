@@ -12,6 +12,7 @@ public enum AttentionKind implements ValuedEnum {
     SendingDomainEnvelopeBroken("sendingDomainEnvelopeBroken"),
     ConnectionProviderStopped("connectionProviderStopped"),
     ConnectionProviderRefused("connectionProviderRefused"),
+    ConnectionSettingsUnusable("connectionSettingsUnusable"),
     BroadcastHeld("broadcastHeld"),
     AutomationCannotSend("automationCannotSend"),
     DeliverabilityWarning("deliverabilityWarning"),
@@ -46,6 +47,7 @@ public enum AttentionKind implements ValuedEnum {
             case "sendingDomainEnvelopeBroken": return SendingDomainEnvelopeBroken;
             case "connectionProviderStopped": return ConnectionProviderStopped;
             case "connectionProviderRefused": return ConnectionProviderRefused;
+            case "connectionSettingsUnusable": return ConnectionSettingsUnusable;
             case "broadcastHeld": return BroadcastHeld;
             case "automationCannotSend": return AutomationCannotSend;
             case "deliverabilityWarning": return DeliverabilityWarning;
