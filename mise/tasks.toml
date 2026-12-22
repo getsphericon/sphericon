@@ -86,6 +86,9 @@ description = "Migrate, start the dev stack, show where to find each service and
 depends = ["db:migrate"]
 run = [
   "node mise/scripts/check-dev-ports.ts",
+  # pitchfork knows a checkout's daemons once they are registered: before its first start, status and
+  # logs answer "no matching project daemons".
+  "mise daemons register",
   # A stack that is not running starts with empty logs, so the errors pane and `errors --once`
   # show this run only; one already running keeps its own.
   "mise daemons status --group stack | grep -q 'Status: running' || mise daemons logs --group stack --clear",
