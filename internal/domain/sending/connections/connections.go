@@ -517,7 +517,7 @@ func checkProviderLimit(perSecond, perDay *int) error {
 var metadataFields = []string{
 	connection.FieldID, connection.FieldName, connection.FieldProviderID, connection.FieldSettingsVersion,
 	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
-	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldTopicSubscriptionsEncrypted,
+	connection.FieldCanSetPause, connection.FieldCanDelete,
 	connection.FieldMaxPerSecond, connection.FieldMaxPerDay,
 	connection.FieldCreatedAt,
 }
@@ -583,11 +583,14 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 	if err != nil {
 		return Dependencies{}, err
 	}
-	hasTopicSubscriptions := topicSubscriptionsInUse(current)
+	subscribed, err := topicSubscriptionsInUse(ctx, s, id)
+	if err != nil {
+		return Dependencies{}, err
+	}
 	return Dependencies{
 		Senders:            rows,
-		TopicSubscriptions: hasTopicSubscriptions,
-		DeleteBlockedBy:    deleteBlocker(current, len(rows) > 0),
+		TopicSubscriptions: subscribed,
+		DeleteBlockedBy:    deleteBlocker(current, subscribed, len(rows) > 0),
 	}, nil
 }
 
@@ -607,7 +610,11 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err != nil {
 			return err
 		}
-		switch deleteBlocker(current, used) {
+		subscribed, err := topicSubscriptionsInUse(ctx, scope, id)
+		if err != nil {
+			return err
+		}
+		switch deleteBlocker(current, subscribed, used) {
 		case DeleteBlockerManaged:
 			return errManagedAction
 		case DeleteBlockerTopicSubscriptions, DeleteBlockerSenders:
@@ -626,21 +633,17 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 	})
 }
 
-func deleteBlocker(current *ent.Connection, hasSenders bool) DeleteBlocker {
+func deleteBlocker(current *ent.Connection, subscribed, hasSenders bool) DeleteBlocker {
 	switch {
 	case !current.CanDelete:
 		return DeleteBlockerManaged
-	case topicSubscriptionsInUse(current):
+	case subscribed:
 		return DeleteBlockerTopicSubscriptions
 	case hasSenders:
 		return DeleteBlockerSenders
 	default:
 		return ""
 	}
-}
-
-func topicSubscriptionsInUse(current *ent.Connection) bool {
-	return current.TopicSubscriptionsEncrypted != ""
 }
 
 func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {

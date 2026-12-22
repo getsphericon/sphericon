@@ -297,6 +297,8 @@ const (
 	EdgeConnectionProviderStates = "connection_provider_states"
 	// EdgeConnectionImportStreams holds the string denoting the connection_import_streams edge name in mutations.
 	EdgeConnectionImportStreams = "connection_import_streams"
+	// EdgeConnectionTopicSubscriptions holds the string denoting the connection_topic_subscriptions edge name in mutations.
+	EdgeConnectionTopicSubscriptions = "connection_topic_subscriptions"
 	// EdgeSendingDomainEnvelopes holds the string denoting the sending_domain_envelopes edge name in mutations.
 	EdgeSendingDomainEnvelopes = "sending_domain_envelopes"
 	// EdgeWebhookAttempts holds the string denoting the webhook_attempts edge name in mutations.
@@ -988,6 +990,13 @@ const (
 	ConnectionImportStreamsInverseTable = "connection_import_streams"
 	// ConnectionImportStreamsColumn is the table column denoting the connection_import_streams relation/edge.
 	ConnectionImportStreamsColumn = "workspace_id"
+	// ConnectionTopicSubscriptionsTable is the table that holds the connection_topic_subscriptions relation/edge.
+	ConnectionTopicSubscriptionsTable = "connection_topic_subscriptions"
+	// ConnectionTopicSubscriptionsInverseTable is the table name for the ConnectionTopicSubscription entity.
+	// It exists in this package in order to avoid circular dependency with the "connectiontopicsubscription" package.
+	ConnectionTopicSubscriptionsInverseTable = "connection_topic_subscriptions"
+	// ConnectionTopicSubscriptionsColumn is the table column denoting the connection_topic_subscriptions relation/edge.
+	ConnectionTopicSubscriptionsColumn = "workspace_id"
 	// SendingDomainEnvelopesTable is the table that holds the sending_domain_envelopes relation/edge.
 	SendingDomainEnvelopesTable = "sending_domain_envelopes"
 	// SendingDomainEnvelopesInverseTable is the table name for the SendingDomainEnvelope entity.
@@ -2730,6 +2739,20 @@ func ByConnectionImportStreams(term sql.OrderTerm, terms ...sql.OrderTerm) Order
 	}
 }
 
+// ByConnectionTopicSubscriptionsCount orders the results by connection_topic_subscriptions count.
+func ByConnectionTopicSubscriptionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionTopicSubscriptionsStep(), opts...)
+	}
+}
+
+// ByConnectionTopicSubscriptions orders the results by connection_topic_subscriptions terms.
+func ByConnectionTopicSubscriptions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionTopicSubscriptionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingDomainEnvelopesCount orders the results by sending_domain_envelopes count.
 func BySendingDomainEnvelopesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3464,6 +3487,13 @@ func newConnectionImportStreamsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionImportStreamsTable, ConnectionImportStreamsColumn),
 	)
 }
+func newConnectionTopicSubscriptionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionTopicSubscriptionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionTopicSubscriptionsTable, ConnectionTopicSubscriptionsColumn),
+	)
+}
 func newSendingDomainEnvelopesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3890,6 +3920,10 @@ const (
 	ReadsOf_HasConnectionImportStreamsWith        = "ConnectionImportStream"
 	ReadsOf_ByConnectionImportStreamsCount        = "ConnectionImportStream"
 	ReadsOf_ByConnectionImportStreams             = "ConnectionImportStream"
+	ReadsOf_HasConnectionTopicSubscriptions       = "ConnectionTopicSubscription"
+	ReadsOf_HasConnectionTopicSubscriptionsWith   = "ConnectionTopicSubscription"
+	ReadsOf_ByConnectionTopicSubscriptionsCount   = "ConnectionTopicSubscription"
+	ReadsOf_ByConnectionTopicSubscriptions        = "ConnectionTopicSubscription"
 	ReadsOf_HasSendingDomainEnvelopes             = "SendingDomainEnvelope"
 	ReadsOf_HasSendingDomainEnvelopesWith         = "SendingDomainEnvelope"
 	ReadsOf_BySendingDomainEnvelopesCount         = "SendingDomainEnvelope"

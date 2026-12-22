@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -659,6 +660,29 @@ func init() {
 	connectionproviderstate.DefaultUpdatedAt = connectionproviderstateDescUpdatedAt.Default.(func() time.Time)
 	// connectionproviderstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connectionproviderstate.UpdateDefaultUpdatedAt = connectionproviderstateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	connectiontopicsubscriptionMixin := schema.ConnectionTopicSubscription{}.Mixin()
+	connectiontopicsubscriptionMixinFields0 := connectiontopicsubscriptionMixin[0].Fields()
+	_ = connectiontopicsubscriptionMixinFields0
+	connectiontopicsubscriptionFields := schema.ConnectionTopicSubscription{}.Fields()
+	_ = connectiontopicsubscriptionFields
+	// connectiontopicsubscriptionDescCreatedAt is the schema descriptor for created_at field.
+	connectiontopicsubscriptionDescCreatedAt := connectiontopicsubscriptionMixinFields0[0].Descriptor()
+	// connectiontopicsubscription.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectiontopicsubscription.DefaultCreatedAt = connectiontopicsubscriptionDescCreatedAt.Default.(func() time.Time)
+	// connectiontopicsubscriptionDescUpdatedAt is the schema descriptor for updated_at field.
+	connectiontopicsubscriptionDescUpdatedAt := connectiontopicsubscriptionMixinFields0[1].Descriptor()
+	// connectiontopicsubscription.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectiontopicsubscription.DefaultUpdatedAt = connectiontopicsubscriptionDescUpdatedAt.Default.(func() time.Time)
+	// connectiontopicsubscription.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectiontopicsubscription.UpdateDefaultUpdatedAt = connectiontopicsubscriptionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// connectiontopicsubscriptionDescTopicID is the schema descriptor for topic_id field.
+	connectiontopicsubscriptionDescTopicID := connectiontopicsubscriptionFields[2].Descriptor()
+	// connectiontopicsubscription.TopicIDValidator is a validator for the "topic_id" field. It is called by the builders before save.
+	connectiontopicsubscription.TopicIDValidator = connectiontopicsubscriptionDescTopicID.Validators[0].(func(string) error)
+	// connectiontopicsubscriptionDescActive is the schema descriptor for active field.
+	connectiontopicsubscriptionDescActive := connectiontopicsubscriptionFields[5].Descriptor()
+	// connectiontopicsubscription.DefaultActive holds the default value on creation for the active field.
+	connectiontopicsubscription.DefaultActive = connectiontopicsubscriptionDescActive.Default.(bool)
 	consentrecordMixin := schema.ConsentRecord{}.Mixin()
 	consentrecordMixinFields0 := consentrecordMixin[0].Fields()
 	_ = consentrecordMixinFields0
