@@ -1,0 +1,217 @@
+package external_test
+
+import (
+	"context"
+	"net/http"
+	"testing"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// scopeRefusal is an operation and a token's scopes that do not reach it.
+type scopeRefusal struct {
+	operation string
+	scopes    []apitokens.Scope
+	call      func(context.Context, *externalapi.Client) error
+}
+
+func audienceScopeRefusals(t *testing.T) []scopeRefusal {
+	t.Helper()
+	return []scopeRefusal{
+		{"AttentionGet", []apitokens.Scope{apitokens.ScopeContactsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.AttentionGet(ctx)
+			return err
+		}},
+		{"ContactsList", []apitokens.Scope{apitokens.ScopeContactsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.ContactsList(ctx, externalapi.ContactsListParams{})
+			return err
+		}},
+		{"ConfirmationRequestsCreate", []apitokens.Scope{apitokens.ScopeContactsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.ConfirmationRequestsCreate(ctx, externalapi.ConfirmationRequestsCreateParams{ContactID: entityIDString(1)})
+			return err
+		}},
+		{"TagsApply", []apitokens.Scope{apitokens.ScopeContactsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactID: entityIDString(1)})
+			return err
+		}},
+		{"TagsRemove", []apitokens.Scope{apitokens.ScopeContactsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			return c.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(1), TagID: entityIDString(1)})
+		}},
+		{"TagsList", []apitokens.Scope{apitokens.ScopeContactsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.TagsList(ctx, externalapi.TagsListParams{})
+			return err
+		}},
+		{"EventsCreate", []apitokens.Scope{apitokens.ScopeEventsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			return testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{SubjectID: "s", Action: "a"}}})
+		}},
+		{"EventActionsList", []apitokens.Scope{apitokens.ScopeEventsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EventActionsList(ctx)
+			return err
+		}},
+	}
+}
+
+func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
+	t.Helper()
+	return []scopeRefusal{
+		{"EmailsSend", []apitokens.Scope{apitokens.ScopeContactsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{TemplateID: entityIDString(1), Destination: "x@example.com"}, externalapi.EmailsSendParams{})
+			return err
+		}},
+		{"SegmentsList", []apitokens.Scope{apitokens.ScopeContactsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
+			return err
+		}},
+		{"SegmentsPreview", []apitokens.Scope{apitokens.ScopeContactsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{})
+			return err
+		}},
+		{"SegmentsGet", []apitokens.Scope{apitokens.ScopeSegmentsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentID: entityIDString(1)})
+			return err
+		}},
+		{"SegmentsCreate", []apitokens.Scope{apitokens.ScopeSegmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{Name: "x", Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)}, externalapi.SegmentsCreateParams{})
+			return err
+		}},
+		{"SegmentsUpdate", []apitokens.Scope{apitokens.ScopeSegmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{}, externalapi.SegmentsUpdateParams{SegmentID: entityIDString(1), IfMatch: testhelper.ETag(int64(1))})
+			return err
+		}},
+		{"SegmentsArchive", []apitokens.Scope{apitokens.ScopeSegmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{SegmentID: entityIDString(1)})
+			return err
+		}},
+		{"TopicsList", []apitokens.Scope{apitokens.ScopeTopicsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.TopicsList(ctx, externalapi.TopicsListParams{})
+			return err
+		}},
+		{"TopicsGet", []apitokens.Scope{apitokens.ScopeTopicsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.TopicsGet(ctx, externalapi.TopicsGetParams{TopicID: entityIDString(1)})
+			return err
+		}},
+		{"TopicsCreate", []apitokens.Scope{apitokens.ScopeTopicsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "x"}, externalapi.TopicsCreateParams{})
+			return err
+		}},
+		{"TopicsUpdate", []apitokens.Scope{apitokens.ScopeTopicsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{}, externalapi.TopicsUpdateParams{TopicID: entityIDString(1), IfMatch: testhelper.ETag(int64(1))})
+			return err
+		}},
+		{"TopicsArchive", []apitokens.Scope{apitokens.ScopeTopicsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicID: entityIDString(1)})
+			return err
+		}},
+		{"TopicsUnarchive", []apitokens.Scope{apitokens.ScopeTopicsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicID: entityIDString(1)})
+			return err
+		}},
+		{"EmailBroadcastsArchive", []apitokens.Scope{apitokens.ScopeBroadcastsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: entityIDString(1)})
+			return err
+		}},
+		{"EmailBroadcastsUnarchive", []apitokens.Scope{apitokens.ScopeBroadcastsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.EmailBroadcastsUnarchive(ctx, externalapi.EmailBroadcastsUnarchiveParams{BroadcastID: entityIDString(1)})
+			return err
+		}},
+		{"ConnectionsCreateCheck", []apitokens.Scope{apitokens.ScopeIntegrationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.ConnectionsCreateCheck(ctx, externalapi.ConnectionsCreateCheckParams{ConnectionID: entityIDString(1)})
+			return err
+		}},
+		{"IntegrationsDelete", []apitokens.Scope{apitokens.ScopeIntegrationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			return c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(1)})
+		}},
+		{"RulesDelete", []apitokens.Scope{apitokens.ScopeAutomationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			return c.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleID: entityIDString(1)})
+		}},
+		{"EnrollmentsList", []apitokens.Scope{apitokens.ScopeAutomationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(1)})
+			return err
+		}},
+		{"EnrollmentsGet", []apitokens.Scope{apitokens.ScopeAutomationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(1)})
+			return err
+		}},
+		{"CapturedMessagesList", []apitokens.Scope{apitokens.ScopeCapturedMessagesWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.CapturedMessagesList(ctx, externalapi.CapturedMessagesListParams{})
+			return err
+		}},
+		{"CapturedMessagesGet", []apitokens.Scope{apitokens.ScopeCapturedMessagesWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.CapturedMessagesGet(ctx, externalapi.CapturedMessagesGetParams{CapturedMessageID: entityIDString(1)})
+			return err
+		}},
+		{"CapturedMessagesDelete", []apitokens.Scope{apitokens.ScopeCapturedMessagesRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			return c.CapturedMessagesDelete(ctx, externalapi.CapturedMessagesDeleteParams{CapturedMessageID: entityIDString(1)})
+		}},
+		{"CapturedMessagesDeleteAll", []apitokens.Scope{apitokens.ScopeCapturedMessagesRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			return c.CapturedMessagesDeleteAll(ctx)
+		}},
+		{"TrackingDomainsCreate", []apitokens.Scope{apitokens.ScopeTrackingDomainsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.TrackingDomainsCreate(ctx, &externalapi.SetTrackingDomainInput{Host: "links.acme.com"}, externalapi.TrackingDomainsCreateParams{})
+			return err
+		}},
+		{"TrackingDomainsList", []apitokens.Scope{apitokens.ScopeTrackingDomainsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.TrackingDomainsList(ctx)
+			return err
+		}},
+		{"SendingDomainsGet", []apitokens.Scope{apitokens.ScopeSendingDomainsWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{SendingDomainID: entityIDString(1)})
+			return err
+		}},
+		{"SendingDomainsCreate", []apitokens.Scope{apitokens.ScopeSendingDomainsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: "x.example.com"}, externalapi.SendingDomainsCreateParams{})
+			return err
+		}},
+		{"SendingDomainsUpdate", []apitokens.Scope{apitokens.ScopeSendingDomainsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{}, externalapi.SendingDomainsUpdateParams{SendingDomainID: entityIDString(1)})
+			return err
+		}},
+		{"SendingDomainsVerify", []apitokens.Scope{apitokens.ScopeSendingDomainsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainID: entityIDString(1)})
+			return err
+		}},
+		{"SendingDomainsDelete", []apitokens.Scope{apitokens.ScopeSendingDomainsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			return c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainID: entityIDString(1)})
+		}},
+	}
+}
+
+// Each operation declares the scope it needs in the contract: a token that holds another one, the
+// other half of the same resource included, is refused.
+func TestExternalOperationsRefuseATokenWithoutTheirScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	for _, tc := range append(audienceScopeRefusals(t), deliveryScopeRefusals(t)...) {
+		t.Run(tc.operation, func(t *testing.T) {
+			err := tc.call(t.Context(), env.ExternalScoped(t, tc.scopes...))
+
+			testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+		})
+	}
+}

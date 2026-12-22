@@ -193,26 +193,3 @@ func TestExternalBroadcastMergePatchKeepsAbsentAndClearsNull(t *testing.T) {
 	assert.Equal(t, "Renamed", after["name"])
 	assert.Equal(t, before["segmentId"], after["segmentId"], "an absent field is kept")
 }
-
-// A Channel is no segment under /broadcasts, and a Broadcast is neither created nor updated there
-// (ADR 0330): the Channel's own address does that.
-func TestExternalBroadcastsHasNoChannelPathAndNoCreateOrUpdate(t *testing.T) {
-	env := testhelper.Setup(t)
-	bearer := env.ScopedBearer(t, broadcastWrite...)
-	id := strconv.FormatInt(fixtures.BroadcastDraftID, 10)
-	headers := map[string]string{"Content-Type": jsonType, "If-Match": `"1"`}
-	paths := []struct{ method, path string }{
-		{http.MethodPost, ""}, {http.MethodPatch, "/" + id}, {http.MethodPut, "/" + id},
-		{http.MethodPost, "/email"}, {http.MethodPost, "/sms"}, {http.MethodPost, "/telegram"},
-		{http.MethodGet, "/email/" + id}, {http.MethodPut, "/email/" + id},
-		{http.MethodGet, "/sms/" + id}, {http.MethodGet, "/telegram/" + id},
-		{http.MethodPost, "/email/" + id + "/test-send"}, {http.MethodPost, "/" + id + "/test-send"},
-		{http.MethodPost, "/" + id + "/segment"},
-	}
-
-	for _, p := range paths {
-		rec := send(t, env, bearer, p.method, "/api/broadcasts"+p.path, `{}`, headers)
-
-		assert.Contains(t, []int{http.StatusNotFound, http.StatusMethodNotAllowed}, rec.Code, "%s %s: %s", p.method, p.path, rec.Body.String())
-	}
-}

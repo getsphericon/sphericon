@@ -116,26 +116,6 @@ func TestSiteLogoutClearsTheSessionCookie(t *testing.T) {
 	assert.Equal(t, "/", cookie.Path)
 }
 
-// The only route that mints a session is the site login: the library's own
-// routes are gone, and they must not fall through to the SPA shell either.
-func TestTheLibraryAuthAndAvatarRoutesAreGone(t *testing.T) {
-	env := testhelper.Setup(t)
-	for _, c := range []struct{ method, path string }{
-		{http.MethodPost, "/auth/direct/login"},
-		{http.MethodGet, "/auth/direct/login?user=a&passwd=b"},
-		{http.MethodGet, "/auth/logout"},
-		{http.MethodGet, "/auth/list"},
-		{http.MethodGet, "/avatar/whatever.image"},
-	} {
-		body := strings.NewReader(loginBody(fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
-		req := httptest.NewRequestWithContext(t.Context(), c.method, c.path, body)
-		req.Header.Set("Content-Type", "application/json")
-		rec := env.Serve(req)
-		assert.Equal(t, http.StatusNotFound, rec.Code, c.path)
-		assert.Empty(t, rec.Result().Cookies(), c.path)
-	}
-}
-
 func TestSiteLoginRefusesAUserWithoutAPassword(t *testing.T) {
 	env := testhelper.Setup(t)
 

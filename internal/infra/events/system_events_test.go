@@ -29,4 +29,5 @@ func TestEverySystemEventIsTheContracts(t *testing.T) {
 		assert.True(t, capability.Allows(systemevent.UseHistory, nil), action)
 		assert.True(t, capability.Allows(systemevent.UseWebhook, nil), action)
 	}
+	assert.False(t, registry.KeptOnErasure("purchase"), "a customer's own action is deleted on a Contact's Erasure")
 }

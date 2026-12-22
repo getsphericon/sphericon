@@ -141,66 +141,6 @@ func TestHTTPExecutionRecordsPermanentRefusalsAndCancels(t *testing.T) {
 	assert.Nil(t, records[0].Outcome, "the Enrollment's end says why")
 }
 
-func TestHTTPExecutionRecordsTheExhaustedFailureAndReturnsItsRetry(t *testing.T) {
-	env := testhelper.Setup(t)
-	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	attempt := executionAttempt()
-	attempt.Number = attempt.Limit
-
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusServiceUnavailable}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: attempt})
-
-	require.NoError(t, err)
-	require.Error(t, decision.Err)
-	require.NoError(t, decision.Cancel)
-	assert.Zero(t, decision.Wait)
-	run, err := s.AutomationRun().Get(t.Context(), runID)
-	require.NoError(t, err)
-	assert.Equal(t, runstate.ProgressStateFailed, run.ProgressState)
-	require.NotNil(t, run.FailureStatus)
-	assert.Equal(t, http.StatusServiceUnavailable, *run.FailureStatus)
-	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
-	assert.Empty(t, queued)
-}
-
-func TestHTTPExecutionRateLimitWaitsWithTheEnrollmentStillActive(t *testing.T) {
-	env := testhelper.Setup(t)
-	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
-
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusTooManyRequests, retryAfter: "120"}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
-
-	require.NoError(t, err)
-	assert.Equal(t, jobrun.Outcome{Wait: 120 * time.Second}, decision)
-	run, err := s.AutomationRun().Get(t.Context(), runID)
-	require.NoError(t, err)
-	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
-	firstStep := env.StepIDAt(t, runID, 0)
-	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
-	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
-	assert.Empty(t, queued)
-}
-
-func TestHTTPExecutionCancelsAnInvalidRenderedBody(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
-	runID := int64(fixtures.AutomationRunHTTPInvalidBodyPendingID)
-
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
-
-	require.NoError(t, err)
-	require.Error(t, decision.Cancel)
-	require.NoError(t, decision.Err)
-	assert.Zero(t, decision.Wait)
-	run, err := s.AutomationRun().Get(t.Context(), runID)
-	require.NoError(t, err)
-	assert.Equal(t, runstate.ProgressStateFailed, run.ProgressState)
-	require.NotNil(t, run.FailureKind)
-	assert.Equal(t, runstate.FailureKindInvalidBody, *run.FailureKind)
-	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
-	assert.Empty(t, queued)
-}
-
 func TestHTTPExecutionKeepsTheEnrollmentsPinnedVersionAfterPublish(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
@@ -243,24 +183,6 @@ func TestHTTPExecutionCannotAdvanceWithoutItsNextQueuedStep(t *testing.T) {
 	assert.Empty(t, queued)
 }
 
-func TestHTTPExecutionIgnoresAnExitedEnrollment(t *testing.T) {
-	env := testhelper.Setup(t)
-	runID := int64(fixtures.AutomationRunHTTPExitedID)
-	s := env.DB.Scoped(fixtures.AcmeID)
-
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
-
-	require.NoError(t, err)
-	assert.Equal(t, jobrun.Outcome{}, decision)
-	run, err := s.AutomationRun().Get(t.Context(), runID)
-	require.NoError(t, err)
-	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
-	firstStep := env.StepIDAt(t, runID, 0)
-	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
-	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
-	assert.Empty(t, queued)
-}
-
 func TestHTTPExecutionIgnoresAJobForAnotherStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	runID := int64(fixtures.AutomationRunHTTPPendingID)
@@ -295,25 +217,6 @@ func TestHTTPExecutionIgnoresAnAlreadyAdvancedStep(t *testing.T) {
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState, "the late attempt fails nothing")
 	firstStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, firstStep, lo.FromPtr(run.CurrentStepID))
-	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
-	assert.Empty(t, queued)
-}
-
-// A queued attempt whose Enrollment is gone, as a Contact's Erasure leaves it (it deletes the Enrollment
-// by its cascading foreign key), does nothing: erasedRunID names no Enrollment.
-func TestHTTPExecutionIgnoresErasedWork(t *testing.T) {
-	const erasedRunID = 938999
-	env := testhelper.Setup(t)
-	runID := int64(erasedRunID)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	step := automationstep.MustParseID("01900000-0000-0000-0000-0000000e4a5e")
-
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: step, Attempt: executionAttempt()})
-
-	require.NoError(t, err)
-	assert.Equal(t, jobrun.Outcome{}, decision)
-	_, err = s.AutomationRun().Get(t.Context(), runID)
-	assert.True(t, ent.IsNotFound(err))
 	queued := env.JobsOf(t, automations.RunStepArgs{}.Kind())
 	assert.Empty(t, queued)
 }

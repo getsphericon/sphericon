@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -40,18 +39,4 @@ func TestMCPWritesAndReadsBackARulesSetField(t *testing.T) {
 	} {
 		assert.True(t, create(action).IsError, name)
 	}
-}
-
-// An agent spells a Rule's enroll Action `enroll`: the earlier spelling `enroll_automation` is
-// refused, and `enroll` is taken.
-func TestMCPRefusesTheEarlierSpellingOfARulesEnrollAction(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	create := func(kind string) toolReply {
-		return call(t, s, "rules_create", map[string]any{"name": "Agent's enroll", "triggerEvents": []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "plan_chosen"}}},
-			"actions": []any{map[string]any{"type": kind, "automationId": testhelper.ID(fixtures.AutomationJobsGreetingID)}}})
-	}
-
-	assert.True(t, create("enroll_automation").IsError, "the earlier spelling")
-	assert.False(t, create("enroll").IsError, "the spelling of the contract")
 }

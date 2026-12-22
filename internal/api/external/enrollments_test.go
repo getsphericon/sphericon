@@ -78,19 +78,6 @@ func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
-func TestExternalEnrollmentsNeedTheirOwnScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	denied := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-
-	_, err := denied.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationNotifySlackID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = denied.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentID: entityIDString(fixtures.AutomationRunHTTPFailedID),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}
-
 // An Enrollment of a date Trigger carries the occurrence it was made for (ADR 0126): its
 // anniversary year (fixture Birthday greeting: Alice's for 2026). One an Event began carries none.
 func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {

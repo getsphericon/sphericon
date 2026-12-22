@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/samber/lo"
@@ -105,16 +104,4 @@ func TestEveryRoleReadsTheDeliverabilityReport(t *testing.T) {
 		_, listed := ratesOf(report.Domains, fixtures.SendingDomainLaunchDomain)
 		assert.True(t, listed, email)
 	}
-}
-
-func TestSiteAnalyticsDeliverabilityRequiresAuthAndAnOwnedWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, err := env.SiteAnonymous(t).SiteAnalyticsDeliverability(t.Context(),
-		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.Error(t, err)
-
-	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
-		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

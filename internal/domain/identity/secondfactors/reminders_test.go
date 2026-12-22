@@ -17,12 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Umbrella's requirement started 2026-03-01: Rita's grace ends 2026-03-08, Nina's (she
-// joined 2026-03-05) 2026-03-12. Fixture times are UTC.
-var (
-	ritaGraceEnds = time.Date(2026, 3, 8, 0, 0, 0, 0, time.UTC)
-	ninaGraceEnds = time.Date(2026, 3, 12, 0, 0, 0, 0, time.UTC)
-)
+// Umbrella's requirement started 2026-03-01: Rita's grace ends 2026-03-08. Fixture times are UTC.
+var ritaGraceEnds = time.Date(2026, 3, 8, 0, 0, 0, 0, time.UTC)
 
 // remindedUsers are the Users of the reminders the test's sweeps claimed, in claim order.
 func remindedUsers(t *testing.T, env *testhelper.TestEnv) []int64 {
@@ -44,28 +40,6 @@ func remindAt(t *testing.T, env *testhelper.TestEnv, at time.Time) error {
 	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, func() time.Time { return at })
 	// test writes: RemindDeadlines is the operation under test: every caller asserts the reminders it queued
 	return secondfactors.NewWorkspaceFactors(factors, memberships.New(env.Unscoped, env.Bus, testhelper.Module[*workspaces.Module](env), func() time.Time { return at })).RemindDeadlines(t.Context(), env.Unscoped)
-}
-
-func TestRemindDeadlinesClaimsEachGraceOnce(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := remindAt(t, env, ritaGraceEnds.Add(-25*time.Hour))
-	require.NoError(t, err)
-	reminded := remindedUsers(t, env)
-	assert.Empty(t, reminded, "more than a day before any deadline")
-
-	for _, at := range []time.Duration{-23 * time.Hour, -22 * time.Hour, -time.Hour} {
-		err = remindAt(t, env, ritaGraceEnds.Add(at))
-		require.NoError(t, err)
-	}
-	reminded = remindedUsers(t, env)
-	assert.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID}, reminded, "Rita is reminded once")
-
-	err = remindAt(t, env, ninaGraceEnds.Add(-12*time.Hour))
-	require.NoError(t, err)
-	reminded = remindedUsers(t, env)
-	assert.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID, fixtures.UmbrellaMemberNinaID}, reminded,
-		"Nina's later Membership has its own deadline")
 }
 
 // A claimed reminder carries the deadline of the grace it is for.

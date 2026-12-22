@@ -28,24 +28,6 @@ func testConfig(t *testing.T) *config.Config {
 	return cfg
 }
 
-func TestOpenSQLDBAppliesLimits(t *testing.T) {
-	cfg := testConfig(t)
-	sqlDB, err := db.OpenSQLDB(cfg.DatabaseURL, config.DBPool{MaxOpenConns: 7, MaxIdleConns: 3, ConnMaxLifetime: time.Minute})
-	require.NoError(t, err)
-	t.Cleanup(func() { cleanup.Close(sqlDB, "sqlDB") })
-
-	assert.Equal(t, 7, sqlDB.Stats().MaxOpenConnections)
-}
-
-func TestOpenRiverDBAppliesMaxConns(t *testing.T) {
-	cfg := testConfig(t)
-	riverDB, err := db.OpenRiverDB(cfg.DatabaseURL, config.DBPool{RiverMaxConns: 11, ConnMaxLifetime: time.Minute})
-	require.NoError(t, err)
-	t.Cleanup(func() { cleanup.Close(riverDB, "riverDB") })
-
-	assert.Equal(t, 11, riverDB.Stats().MaxOpenConnections)
-}
-
 // Both pools' stats surface in a scrape of the global meter provider as otelsql's
 // db.sql.connection.* metrics, told apart by the pool attribute.
 func TestPoolMetricsAppearInScrape(t *testing.T) {

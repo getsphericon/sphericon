@@ -108,33 +108,6 @@ func TestExternalNoRouteDeletesATopic(t *testing.T) {
 	assertListed(t, c, false, fixtures.TopicPromotionsName)
 }
 
-// A token without topics:write cannot write, and one without topics:read cannot read.
-func TestExternalTopicsScopes(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	id := entityIDString(fixtures.TopicPromotionsID)
-
-	ro := env.ExternalScoped(t, apitokens.ScopeTopicsRead)
-	_, err := ro.TopicsCreate(ctx, &externalapi.CreateTopicInput{Name: "x"}, externalapi.TopicsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.TopicsUpdate(ctx, &externalapi.UpdateTopicInput{}, externalapi.TopicsUpdateParams{TopicID: id, IfMatch: testhelper.ETag(1)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.TopicsArchive(ctx, externalapi.TopicsArchiveParams{TopicID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.TopicsUnarchive(ctx, externalapi.TopicsUnarchiveParams{TopicID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	wo := env.ExternalScoped(t, apitokens.ScopeTopicsWrite)
-	_, err = wo.TopicsList(ctx, externalapi.TopicsListParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = wo.TopicsGet(ctx, externalapi.TopicsGetParams{TopicID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	other := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
-	_, err = other.TopicsList(ctx, externalapi.TopicsListParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}
-
 // Another Workspace's Topic is not found: not listed, read, renamed, archived or restored.
 func TestExternalATopicOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)

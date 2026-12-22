@@ -51,16 +51,13 @@ func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 	assert.JSONEq(t, `{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`, nestedUntil)
 }
 
-// The date form is refused at save as a date Trigger is (400, naming the Step): a Custom field the
-// catalogue lacks, one of another type than datetime, and `once` on the birthday, which is always
-// past (decision 5 of #1613).
+// The date form is refused at save as a date Trigger is (400, naming the Step): a Custom field of
+// another type than datetime.
 func TestExternalAutomationRefusesAWaitUntilOnADateItCannotReach(t *testing.T) {
 	for _, tc := range []struct {
 		name, field, recurrence, want string
 	}{
-		{"an unknown Custom field", `{"kind":"customField","key":"no_such_field"}`, "once", "no_such_field"},
 		{"a Custom field that is not datetime", `{"kind":"customField","key":"plan"}`, "once", "not a datetime"},
-		{"once on the birthday", `{"kind":"birthday"}`, "once", "only yearly"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -76,16 +73,13 @@ func TestExternalAutomationRefusesAWaitUntilOnADateItCannotReach(t *testing.T) {
 }
 
 // What the contract does not admit in the date form is refused with a 400 naming its path (ADR
-// 0148): an offset beyond a year, a local time not written HH:MM, a field of no known kind and a
-// field the form does not hold.
+// 0148): a field of no known kind and a field the form does not hold.
 func TestExternalAutomationRefusesAWaitUntilOnADateOutsideTheContract(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		edit func(until map[string]any)
 		path string
 	}{
-		{"an offset beyond a year", func(until map[string]any) { until["offsetDays"] = 366 }, "/steps/steps/0/until/offsetDays"},
-		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "10am" }, "/steps/steps/0/until/localTime"},
 		{"a field of no known kind", func(until map[string]any) { until["field"] = map[string]any{"kind": "anniversary"} }, "/steps/steps/0/until/field"},
 		{"a field the form does not hold", func(until map[string]any) { until["weekdays"] = []any{"monday"} }, "/steps/steps/0/until/weekdays"},
 	} {

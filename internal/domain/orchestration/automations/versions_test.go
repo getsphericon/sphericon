@@ -207,13 +207,3 @@ func TestPublishRefusesADraftWhoseIntegrationIsArchived(t *testing.T) {
 	assert.Equal(t, []*int64{nil}, stepIntegrations(live), "the live version still sends through the default")
 	assert.NotNil(t, draft, "the draft stays")
 }
-
-// The fixture Automation whose steps were edited with Enrollments on the first version.
-func TestFixtureAutomationHasEnrollmentsOnTwoVersions(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	versions := versionsOf(t, env, fixtures.AutomationOnboardingDripID)
-	assert.Equal(t, []int{1, 2}, versions)
-	assert.EqualValues(t, fixtures.AutomationOnboardingDripVersion1ID, env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunOnboardingOnVersion1ID).VersionID)
-	assert.EqualValues(t, fixtures.AutomationOnboardingDripVersion2ID, env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunOnboardingOnVersion2ID).VersionID)
-}

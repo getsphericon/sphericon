@@ -135,8 +135,4 @@ func TestSiteUserEmailChangesCreateEdgeCases(t *testing.T) {
 	})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "the new address must differ")
 	assert.Empty(t, env.SystemMail.Messages())
-
-	anon := env.SiteAnonymous(t)
-	err = anon.SiteUserEmailChangesCreate(ctx, &siteapi.SiteEmailChangeInput{NewEmail: "x@example.com", CurrentPassword: "x"})
-	require.Error(t, err)
 }

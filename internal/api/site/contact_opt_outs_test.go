@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"testing"
 
@@ -185,15 +184,4 @@ func TestAMemberRecordsAnSMSAndATelegramOptOutFromTheContactsPage(t *testing.T) 
 	assert.Equal(t, siteapi.ChannelStateOptedOut, telegram.State)
 	assert.True(t, lo.ContainsBy(telegram.OptOuts, manualOptOut(sendingsource.Everything())), "%+v", telegram.OptOuts)
 	assert.False(t, messaged.Eligible)
-}
-
-// The SMS opt-out operation the page used before is gone: the one operation records every Channel's.
-func TestTheSMSOptOutOperationIsGone(t *testing.T) {
-	env := testhelper.Setup(t)
-	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	path := fmt.Sprintf("/site/workspaces/%d/contacts/%d/sms-opt-outs", fixtures.AcmeID, fixtures.ContactTexterID)
-
-	rec := sendWithSession(t, env, http.MethodPost, path, token, "")
-
-	assert.Equal(t, http.StatusNotFound, rec.Code)
 }

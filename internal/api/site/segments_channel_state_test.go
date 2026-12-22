@@ -125,14 +125,3 @@ func TestAChannelStateTestRefusesWhatTheContractDoesNotHold(t *testing.T) {
 	testhelper.SiteRefusal(t, unknownState, http.StatusBadRequest)
 	testhelper.SiteRefusal(t, unknownChannel, http.StatusBadRequest)
 }
-
-// The `sms` and `telegram` leaves are gone from the grammar: a tree that holds one is refused.
-func TestASegmentRefusesTheRemovedSmsAndTelegramLeaves(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	sms := refusedVantage(t, env, `{"kind":"sms","operator":"has"}`)
-	telegram := refusedVantage(t, env, `{"kind":"telegram","operator":"has"}`)
-
-	testhelper.SiteRefusal(t, sms, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, telegram, http.StatusBadRequest)
-}

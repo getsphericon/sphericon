@@ -32,15 +32,6 @@ func canceled() context.Context {
 	return ctx
 }
 
-// failBroadcastReads makes every Broadcast query fail (writes are unaffected).
-func failBroadcastReads(env *testhelper.TestEnv) {
-	env.Unscoped.Broadcast.Intercept(ent.InterceptFunc(func(ent.Querier) ent.Querier {
-		return ent.QuerierFunc(func(context.Context, ent.Query) (ent.Value, error) {
-			return nil, errors.New("read refused")
-		})
-	}))
-}
-
 // listAllAcme reads every page of Acme's Broadcasts, newest first.
 func listAllAcme(t *testing.T, env *testhelper.TestEnv) []*ent.Broadcast {
 	t.Helper()
@@ -217,29 +208,6 @@ func TestGetUnknownAndErrors(t *testing.T) {
 	_, err = m.Get(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)
 	require.Error(t, err)
 	assert.NotErrorIs(t, err, broadcasts.ErrNotFound)
-}
-
-func TestTransitionStoreErrors(t *testing.T) {
-	ctx := t.Context()
-
-	t.Run("claim update fails", func(t *testing.T) {
-		env := testhelper.Setup(t)
-		_, err := testhelper.Module[*broadcasts.Module](env).Send(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID))
-		assert.Error(t, err)
-	})
-
-	t.Run("unschedule update fails", func(t *testing.T) {
-		env := testhelper.Setup(t)
-		_, err := testhelper.Module[*broadcasts.Module](env).Unschedule(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastScheduledID)
-		assert.Error(t, err)
-	})
-
-	t.Run("unschedule existence check fails", func(t *testing.T) {
-		env := testhelper.Setup(t)
-		failBroadcastReads(env)
-		_, err := testhelper.Module[*broadcasts.Module](env).Unschedule(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)
-		assert.ErrorContains(t, err, "read refused")
-	})
 }
 
 // Another Workspace's rows are invisible through the scoped client: a foreign

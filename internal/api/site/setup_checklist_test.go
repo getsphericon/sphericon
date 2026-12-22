@@ -36,15 +36,6 @@ func readSetupChecklist(t *testing.T, c *siteapi.Client, workspaceID siteapi.Ent
 	return out
 }
 
-func TestSiteSetupChecklistRequiresAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, err := env.SiteAnonymous(t).SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.Error(t, err)
-	err = env.SiteAnonymous(t).SiteSetupChecklistDismiss(t.Context(), siteapi.SiteSetupChecklistDismissParams{WorkspaceID: acme()})
-	require.Error(t, err)
-}
-
 func TestSiteSetupChecklistHidesAForeignWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

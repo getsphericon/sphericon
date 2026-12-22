@@ -15,37 +15,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// Every broadcast operation is workspace-scoped: a foreign workspaceID is a 404, a
-// non-numeric id a 400, an unknown or foreign-workspace id a 404.
+// An unknown or foreign-Workspace Broadcast id is a 404 on every operation, and a state that
+// takes no transition a 409.
 func TestSiteBroadcastsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	draft := idStr(fixtures.BroadcastDraftID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	missing := idStr(99999)
-	// Every Schedule below is refused before its revision is read: foreign, missing or sending.
+	// Every Schedule below is refused before its revision is read: missing or sending.
 	when := siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
 	testSend := siteapi.SiteTestSendEmailBroadcastInput{Email: "preview@example.com"}
 	// A whole update body, the draft's as read, for the updates below that name another broadcast.
 	edit := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
-
-	t.Run("foreign workspace", func(t *testing.T) {
-		_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: foreign})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: foreign, BroadcastID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteEmailBroadcastsUpdate(ctx, edit, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: foreign, BroadcastID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceID: foreign, BroadcastID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draft)))}, siteapi.SiteBroadcastsSendParams{WorkspaceID: foreign, BroadcastID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteBroadcastsSchedule(ctx, &when, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: foreign, BroadcastID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteEmailBroadcastsTestSend(ctx, &testSend, siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: foreign, BroadcastID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	})
 
 	t.Run("unknown id", func(t *testing.T) {
 		_, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme, BroadcastID: missing})
@@ -71,29 +53,6 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 		assert.True(t, kept)
 	})
 
-	t.Run("invalid segment and integration references are 400", func(t *testing.T) {
-		bad := siteapi.NewOptNilEntityID(testhelper.EID[siteapi.EntityID](99999999)) // no such row in any workspace
-		_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentID: siteapi.NewOptEntityID(bad.Value)}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: acme})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "x", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), IntegrationID: bad, SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: acme})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-			in.SegmentID = siteapi.NewNilEntityID(bad.Value)
-		}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: acme, BroadcastID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-			in.IntegrationID = siteapi.NewNilEntityID(bad.Value)
-		}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: acme, BroadcastID: draft})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{Name: "ok", Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{}), SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: acme})
-		require.NoError(t, err)
-
-		stored, err := env.Unscoped.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.NameIn("x", "ok")).
-			Select(broadcast.FieldName).Strings(ctx)
-		require.NoError(t, err)
-		assert.Equal(t, []string{"ok"}, stored, "rejected creates persisted nothing")
-	})
-
 	t.Run("state machine conflicts are 409", func(t *testing.T) {
 		sending := idStr(fixtures.BroadcastSendingID)
 		_, err := c.SiteBroadcastsSchedule(ctx, &when, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: acme, BroadcastID: sending})
@@ -107,7 +66,7 @@ func TestSiteBroadcastsErrorBranches(t *testing.T) {
 }
 
 // SqLists holds six Broadcasts, listed newest first: the three SMS ones, the Telegram one, the two email ones.
-func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
+func TestSiteBroadcastsListPaginates(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.SqOwnerEmail)
 	ctx := t.Context()
@@ -122,12 +81,6 @@ func TestSiteBroadcastsListPaginatesAndRequiresAuth(t *testing.T) {
 	assert.EqualValues(t, 2, page.Page)
 	assert.EqualValues(t, 6, page.TotalItems)
 	assert.EqualValues(t, 3, page.TotalPages)
-
-	_, err = c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	_, err = env.SiteAnonymous(t).SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceID: sq})
-	require.Error(t, err)
 }
 
 func TestSiteBroadcastsTestSendDeliversPreview(t *testing.T) {

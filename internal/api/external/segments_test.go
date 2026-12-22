@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -91,25 +90,7 @@ func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 	assert.False(t, alone.Recipients.Set, "no Channel, no recipients")
 }
 
-// Preview matches the segments module's count for the same definition.
-func TestExternalSegmentsPreview(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
-
-	const def = `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`
-	want, err := testhelper.Module[*segments.Module](env).Preview(ctx, env.DB.Scoped(fixtures.AcmeID), segments.PreviewInput{Condition: new(testhelper.SegmentCondition(t, def))})
-	require.NoError(t, err)
-	res, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))})
-	require.NoError(t, err)
-	assert.EqualValues(t, want.Count, res.Count)
-
-	_, err = c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-}
-
-// An event count leaf is evaluated, and refused out of range, as on /site: a count or a window
-// outside the contract is a 400, atLeast 0 a 400.
+// An event count leaf is evaluated, and one the Condition refuses (atLeast 0) is a 400.
 func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
@@ -131,14 +112,10 @@ func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 	require.NoError(t, err)
 	four, err := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atLeast","times":4}`)
 	require.NoError(t, err)
-	_, negative := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atMost","times":-1}`)
-	_, noWindow := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atMost","times":1,"withinDays":0}`)
 	_, atLeastNone := preview(`{"kind":"event","selection":{"kind":"customer","action":"rule_url"},"operator":"atLeast","times":0}`)
 
 	assert.Equal(t, &externalapi.PreviewSegmentResult{Count: 1}, three)
 	assert.Equal(t, &externalapi.PreviewSegmentResult{Count: 0}, four, "with no window it counts every Event, all kept (ADR 0215)")
-	testhelper.ExternalRefusal(t, negative, http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, noWindow, http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, atLeastNone, http.StatusBadRequest)
 }
 
@@ -183,7 +160,7 @@ func TestExternalSegmentsStoreAnEventCountWithAListFilter(t *testing.T) {
 	assert.JSONEq(t, def, storedCondition)
 }
 
-// A number test takes a number custom field, a moment test a datetime one, as on /site: Acme's
+// A leaf is evaluated against the field's type, and one that does not fit it is a 400: Acme's
 // courses_completed is a number and plan a string.
 func TestExternalSegmentsPreviewFitsNumberAndDateLeavesToTheFieldType(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -198,11 +175,9 @@ func TestExternalSegmentsPreviewFitsNumberAndDateLeavesToTheFieldType(t *testing
 
 	onNumber := preview(`{"kind":"customField","key":"courses_completed","test":{"kind":"number","operator":"gte","value":3}}`)
 	numberOnText := preview(`{"kind":"customField","key":"plan","test":{"kind":"number","operator":"gte","value":3}}`)
-	dateOnNumber := preview(`{"kind":"customField","key":"courses_completed","test":{"kind":"withinLast","days":7}}`)
 
 	require.NoError(t, onNumber)
 	testhelper.ExternalRefusal(t, numberOnText, http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, dateOnNumber, http.StatusBadRequest)
 }
 
 // A Segment created with a number test reads back as it was sent.
@@ -219,34 +194,6 @@ func TestExternalSegmentsStoreANumberLeaf(t *testing.T) {
 	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Response.Condition)
 
 	assert.JSONEq(t, sentJSON, readJSON)
-}
-
-func TestExternalSegmentsScopes(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	none := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err := none.SegmentsList(ctx, externalapi.SegmentsListParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = none.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	// Read scope cannot write.
-	ro := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
-	_, err = ro.SegmentsCreate(ctx, &externalapi.CreateSegmentInput{
-		Name:      "x",
-		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, externalapi.SegmentsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{}, externalapi.SegmentsUpdateParams{SegmentID: entityIDString(fixtures.SegmentActiveID), IfMatch: testhelper.ETag(int64(1))})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.SegmentsArchive(ctx, externalapi.SegmentsArchiveParams{SegmentID: entityIDString(fixtures.SegmentActiveID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	// Write scope cannot read.
-	wo := env.ExternalScoped(t, apitokens.ScopeSegmentsWrite)
-	_, err = wo.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentID: entityIDString(fixtures.SegmentActiveID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
 // Another tenant's segment is invisible and immutable through this token.

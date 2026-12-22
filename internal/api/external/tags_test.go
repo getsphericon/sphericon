@@ -129,21 +129,6 @@ func TestExternalTagsApplyAndRemove(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
-func TestExternalTagsRequireScopes(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	readOnly := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err := readOnly.TagsApply(ctx, &externalapi.ApplyTagInput{Name: "x"}, externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactAliceID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	err = readOnly.TagsRemove(ctx, externalapi.TagsRemoveParams{ContactID: entityIDString(fixtures.ContactAliceID), TagID: tagIDNamed(ctx, t, readOnly, "vip")})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	writeOnly := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	_, err = writeOnly.TagsList(ctx, externalapi.TagsListParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}
-
 func TestExternalTagsApplyRefusesAForeignContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)

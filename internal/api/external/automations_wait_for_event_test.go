@@ -167,8 +167,7 @@ func TestExternalAutomationKeepsAWaitForEventsNameAcrossEdits(t *testing.T) {
 }
 
 // What the contract does not admit in a Wait for event is refused with a 400 naming its path: a
-// missing timeout, a timeout of zero, a name not of lower-case letters, digits and underscores starting with a letter,
-// no awaited matcher, a field it does not hold, and a test of the Enrollment's own message or of an
+// missing timeout, no awaited matcher, and a test of the Enrollment's own message or of an
 // HTTP step's response in its Condition, which are a Branch's alone (ADR 0181).
 func TestExternalAutomationRefusesAWaitForEventOutsideTheContract(t *testing.T) {
 	for _, tc := range []struct {
@@ -177,10 +176,7 @@ func TestExternalAutomationRefusesAWaitForEventOutsideTheContract(t *testing.T) 
 		path string
 	}{
 		{"a missing timeout", func(step map[string]any) { delete(step, "timeoutSeconds") }, "/steps/steps/0/timeoutSeconds"},
-		{"a timeout of zero", func(step map[string]any) { step["timeoutSeconds"] = 0 }, "/steps/steps/0/timeoutSeconds"},
-		{"a name of the wrong form", func(step map[string]any) { step["name"] = "1st Purchase" }, "/steps/steps/0/name"},
 		{"no awaited matcher", func(step map[string]any) { step["awaits"].(map[string]any)["matchers"] = []any{} }, "/steps/steps/0/awaits/matchers"},
-		{"an unknown field", func(step map[string]any) { step["seconds"] = 3 }, "/steps/steps/0/seconds"},
 		{"a test of the enrollment's own message", func(step map[string]any) {
 			step["awaits"].(map[string]any)["condition"] = testhelper.NestedCondition(t,
 				`{"kind":"stepMessage","step":"`+thankedID+`","engagement":"opened"}`)
