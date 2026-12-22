@@ -26,6 +26,7 @@ import (
 // heldDesk is the support desk that can keep back its answer about one topic.
 type heldDesk struct {
 	*integrationstest.ManagedSupportDesk
+
 	held atomic.Pointer[heldAnswer]
 }
 
@@ -69,12 +70,14 @@ func newSubscriptionDesk(t *testing.T, mode string, opts ...testhelper.Option) *
 	execution := subscriptionExecution(t, desk, mode)
 	env := testhelper.Setup(t, append([]testhelper.Option{execution}, opts...)...)
 	d := &subscriptionDesk{t: t, env: env, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), desk: desk}
+	// test writes: an account of the desk with reception configured is what the subscriptions need.
 	row, err := d.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: "Ticket notifications", ProviderID: integrationstest.SupportDeskProviderID,
 		Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	d.connection = row.ID
+	// test writes: subscribing asks for the reception's verification settings.
 	_, err = d.owner.SiteConnectionsPutReception(t.Context(),
 		&siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": subscriptionReceptionSecret}, ConsentQuestions: siteapi.ConnectionSettings{}},
 		siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
@@ -97,6 +100,7 @@ func (d *subscriptionDesk) set(ctx context.Context, topic string, active bool) (
 	if active && topic == "ticket-closed" {
 		parameters["queue"] = "general"
 	}
+	// test writes: changing a subscription is the operation under test.
 	return d.owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: active, Parameters: parameters},
 		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: d.connection, TopicID: topic})
 }
@@ -194,7 +198,7 @@ func TestSiteTwoSubscriptionsChangedAtTheSameTimeBothHold(t *testing.T) {
 func TestSiteChangesOfOneSubscriptionReachTheProviderInOrder(t *testing.T) {
 	d := newSubscriptionDesk(t, "embedded", testhelper.Committed())
 	removed := make(chan error, 1)
-	d.overlap("ticket-closed", true, func(release func()) {
+	d.overlap("ticket-closed", true, func(func()) {
 		go func() {
 			_, err := d.set(d.t.Context(), "ticket-closed", false)
 			removed <- err

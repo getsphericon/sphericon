@@ -191,12 +191,16 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 				SetOperation(operation).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).SetCallbackEncrypted(sealed).Save(ctx)
 			return err
 		}
-		update := ts.ConnectionTopicSubscription().UpdateOneID(state.ID).SetDesiredActive(change.Active).
-			SetSubscriptionState(topicstate.Pending).SetOperation(operation).ClearIssue()
-		if change.Active {
-			update.SetParameters(change.Parameters)
+		err = moveSubscription(ctx, ts, state, triggerAsk, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
+			update.SetDesiredActive(change.Active).SetOperation(operation).ClearIssue()
+			if change.Active {
+				update.SetParameters(change.Parameters)
+			}
+		})
+		if err != nil {
+			return err
 		}
-		state, err = update.Save(ctx)
+		state, err = topicRow(ctx, ts, id, topic)
 		return err
 	})
 	return state, err
@@ -241,31 +245,44 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 
 // recordTopicAnswer records the Provider's answer to the change sent carries, and returns what is
 // then kept of the subscription. What the Provider confirmed holds even when a later change waits
-// for its turn, which alone settles the state.
+// for its turn.
 func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, issue CheckIssue, orderStreams []*v1.ImportStream) (*ent.ConnectionTopicSubscription, error) {
 	current, err := topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
 	if err != nil || current == nil {
 		return nil, err
 	}
-	update := s.ConnectionTopicSubscription().UpdateOneID(current.ID)
 	if issue == "" {
 		if current.Active != sent.DesiredActive {
 			if err := updateTopicReconciliation(ctx, s, sent, orderStreams); err != nil {
 				return nil, err
 			}
 		}
-		update.SetActive(sent.DesiredActive)
+		if err := s.ConnectionTopicSubscription().UpdateOneID(current.ID).SetActive(sent.DesiredActive).Exec(ctx); err != nil {
+			return nil, err
+		}
 	}
-	switch {
-	case current.Operation != sent.Operation:
-	case issue != "":
-		update.SetSubscriptionState(topicstate.Failed).SetIssue(string(issue)).ClearOperation()
-	case sent.DesiredActive:
-		update.SetSubscriptionState(topicstate.Active).ClearIssue().ClearOperation()
-	default:
-		return nil, s.ConnectionTopicSubscription().DeleteOneID(current.ID).Exec(ctx)
+	// A later change waits for its turn and settles the state itself.
+	if current.Operation == sent.Operation {
+		if issue == "" && !sent.DesiredActive {
+			return nil, s.ConnectionTopicSubscription().DeleteOneID(current.ID).Exec(ctx)
+		}
+		trigger := triggerConfirm
+		if issue != "" {
+			trigger = triggerFail
+		}
+		err := moveSubscription(ctx, s, current, trigger, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
+			update.ClearOperation()
+			if issue == "" {
+				update.ClearIssue()
+			} else {
+				update.SetIssue(string(issue))
+			}
+		})
+		if err != nil {
+			return nil, err
+		}
 	}
-	return update.Save(ctx)
+	return topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
 }
 
 // updateTopicReconciliation starts the reconciliation of the order streams a topic keeps live once
