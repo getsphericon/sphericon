@@ -20,7 +20,7 @@ import (
 
 // format is the version of a file's layout. A file of another version is deleted and loaded again,
 // as a file DuckDB cannot read is (ADR 0347).
-const format = 2
+const format = 3
 
 var memoryLimit = regexp.MustCompile(`^[0-9]+(\.[0-9]+)? ?[KMGT]i?B$`)
 
@@ -29,9 +29,8 @@ type meta struct {
 	// Horizon is the safe horizon the file holds every row below, and ReadAt the moment it was read.
 	Horizon uint64
 	ReadAt  time.Time
-	// CursorXID and CursorID are the last row loaded, in the order of the loader's index.
-	CursorXID uint64
-	CursorID  int64
+	// Events, Orders and Movements are the last row loaded of each table, in the order of the loader's index.
+	Events, Orders, Movements cursor
 	// Loaded is whether the history was loaded to its end once: until then the Workspace is loading.
 	Loaded bool
 	// RemovalXID and RemovalID are the last removal applied, in the order of the removals' index.
@@ -115,6 +114,12 @@ func (f *files) path(ws int64) string {
 	return filepath.Join(f.dir, "workspace_"+strconv.FormatInt(ws, 10)+".duckdb")
 }
 
+// cursor is the last row a table's loader read: its transaction and its id.
+type cursor struct {
+	XID uint64
+	ID  int64
+}
+
 // alias is the name the Workspace's file is attached as: its id, so it is never user text.
 func alias(ws int64) string { return "ws_" + strconv.FormatInt(ws, 10) }
 
@@ -124,8 +129,15 @@ CREATE TABLE IF NOT EXISTS %[1]s.events (
 	machine BOOLEAN NOT NULL, source_id VARCHAR, properties VARCHAR);
 CREATE TABLE IF NOT EXISTS %[1]s.meta (
 	format INTEGER NOT NULL, horizon UBIGINT NOT NULL, read_at TIMESTAMPTZ NOT NULL,
-	cursor_xid UBIGINT NOT NULL, cursor_id BIGINT NOT NULL, loaded BOOLEAN NOT NULL,
-	removal_xid UBIGINT NOT NULL, removal_id BIGINT NOT NULL, deleted BIGINT NOT NULL, rewritten_at TIMESTAMPTZ NOT NULL);`
+	events_xid UBIGINT NOT NULL, events_id BIGINT NOT NULL,
+	orders_xid UBIGINT NOT NULL, orders_id BIGINT NOT NULL,
+	movements_xid UBIGINT NOT NULL, movements_id BIGINT NOT NULL, loaded BOOLEAN NOT NULL,
+	removal_xid UBIGINT NOT NULL, removal_id BIGINT NOT NULL, deleted BIGINT NOT NULL, rewritten_at TIMESTAMPTZ NOT NULL);
+-- An Order's lines are one row each, kept as the JSON the line is, so a line filter reads them.
+CREATE TABLE IF NOT EXISTS %[1]s.orders (id BIGINT NOT NULL, contact_id BIGINT, currency VARCHAR NOT NULL);
+CREATE TABLE IF NOT EXISTS %[1]s.order_lines (order_id BIGINT NOT NULL, line VARCHAR NOT NULL);
+CREATE TABLE IF NOT EXISTS %[1]s.order_movements (
+	id BIGINT NOT NULL, order_id BIGINT NOT NULL, kind VARCHAR NOT NULL, amount BIGINT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL);`
 
 // lease is the right to use an attached file: it stays attached until released.
 type lease struct {
@@ -290,7 +302,7 @@ func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 	m, err := f.meta(ctx, ws)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
-		_, err = f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, 0, to_timestamp(0), 0, 0, false, 0, 0, 0, ?)", alias(ws)), format, f.now())
+		_, err = f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, 0, to_timestamp(0), 0, 0, 0, 0, 0, 0, false, 0, 0, 0, ?)", alias(ws)), format, f.now())
 		return meta{ReadAt: time.Unix(0, 0), RewrittenAt: f.now()}, err
 	case err != nil:
 		return meta{}, err
@@ -303,8 +315,8 @@ func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 func (f *files) meta(ctx context.Context, ws int64) (meta, error) {
 	var m meta
 	var version int
-	err := f.db.QueryRowContext(ctx, fmt.Sprintf("SELECT format, horizon, read_at, cursor_xid, cursor_id, loaded, removal_xid, removal_id, deleted, rewritten_at FROM %s.meta", alias(ws))).
-		Scan(&version, &m.Horizon, &m.ReadAt, &m.CursorXID, &m.CursorID, &m.Loaded, &m.RemovalXID, &m.RemovalID, &m.Deleted, &m.RewrittenAt)
+	err := f.db.QueryRowContext(ctx, fmt.Sprintf("SELECT format, horizon, read_at, events_xid, events_id, orders_xid, orders_id, movements_xid, movements_id, loaded, removal_xid, removal_id, deleted, rewritten_at FROM %s.meta", alias(ws))).
+		Scan(&version, &m.Horizon, &m.ReadAt, &m.Events.XID, &m.Events.ID, &m.Orders.XID, &m.Orders.ID, &m.Movements.XID, &m.Movements.ID, &m.Loaded, &m.RemovalXID, &m.RemovalID, &m.Deleted, &m.RewrittenAt)
 	if err != nil {
 		return meta{}, err
 	}
@@ -369,12 +381,14 @@ func (f *files) rewrite(ctx context.Context, ws int64) (meta, error) {
 				return fmt.Errorf("create the new tables of Workspace %d: %w", ws, err)
 			}
 		}
-		if _, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.events SELECT * FROM %s.events", tmp, alias(ws))); err != nil {
-			return fmt.Errorf("copy the Events of Workspace %d: %w", ws, err)
+		for _, table := range []string{"events", "orders", "order_lines", "order_movements"} {
+			if _, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %[1]s.%[3]s SELECT * FROM %[2]s.%[3]s", tmp, alias(ws), table)); err != nil {
+				return fmt.Errorf("copy %s of Workspace %d: %w", table, ws, err)
+			}
 		}
 		m.Deleted, m.RewrittenAt = 0, f.now()
-		_, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", tmp),
-			format, m.Horizon, m.ReadAt, m.CursorXID, m.CursorID, m.Loaded, m.RemovalXID, m.RemovalID, m.Deleted, m.RewrittenAt)
+		_, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", tmp),
+			format, m.Horizon, m.ReadAt, m.Events.XID, m.Events.ID, m.Orders.XID, m.Orders.ID, m.Movements.XID, m.Movements.ID, m.Loaded, m.RemovalXID, m.RemovalID, m.Deleted, m.RewrittenAt)
 		return err
 	}()
 	if built != nil {

@@ -3,6 +3,7 @@ package analyticsstore_test
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -14,10 +15,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	insights "github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
 const marker = "erased-marker-5f3a9c1e7b"
@@ -158,4 +162,46 @@ func TestAWorkspacesFinalErasureRemovesItsFile(t *testing.T) {
 	a, err := e.client.Sets(t.Context(), fixtures.DunderID, at(1))
 	require.NoError(t, err)
 	assert.Nil(t, a.Sets, "the store no longer answers the Workspace")
+}
+
+// An erased Contact's Orders leave every Order answer once the removal is applied, and another
+// Contact's stay.
+func TestAnErasedContactsOrdersLeaveEveryOrderAnswer(t *testing.T) {
+	f := follow(t)
+	erased, kept := f.newContact(t, "erased-orders@example.com"), f.newContact(t, "kept-orders@example.com")
+	written := time.Now()
+	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
+		for i, c := range []int64{erased, kept} {
+			// test writes: the Orders the store loads and the Erasure removes
+			o, err := ts.Order().Create().SetOrderID(fmt.Sprintf("ER-%d", i)).SetContactID(c).SetCurrency("USD").Save(t.Context())
+			if err != nil {
+				return err
+			}
+			if err := ts.OrderMovement().Create().SetOrderID(o.ID).SetKind(orderfactkind.Completed).SetCurrency("USD").SetAmount(1000).
+				SetOccurredAt(time.Now()).Exec(t.Context()); err != nil {
+				return err
+			}
+		}
+		return nil
+	}))
+	orders := []condition.SetTest{{Order: &condition.OrderSetTest{Measure: conditiontree.MeasureCount, Operator: conditiontree.AtLeast, Times: 1}}}
+	revenue := []condition.SetTest{{Order: &condition.OrderSetTest{Measure: conditiontree.MeasureRevenue, Operator: conditiontree.AtLeast, Amount: 1000, Currency: "USD"}}}
+	loaded := f.answeredAfter(t, written, orders)
+	require.Subset(t, loaded, []int64{erased, kept})
+
+	moment := time.Now()
+	module := insights.New(f.env.Bus, time.Now)
+	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: the Erasure's effect on the Contact, which leaves its Orders with no Contact
+		if err := ts.Contact().DeleteOneID(erased).Exec(t.Context()); err != nil {
+			return err
+		}
+		return module.RecordContact(t.Context(), ts, erased)
+	}))
+
+	for name, tests := range map[string][]condition.SetTest{"count": orders, "revenue": revenue} {
+		got := f.answeredAfter(t, moment, tests)
+		assert.NotContains(t, got, erased, name)
+		assert.Contains(t, got, kept, name)
+	}
 }

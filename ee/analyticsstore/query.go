@@ -16,10 +16,10 @@ import (
 // errUnsupported is a test the store does not answer yet; the app answers the read from Postgres.
 var errUnsupported = errors.New("the store does not answer this test yet")
 
-// supported is whether the store answers t: an Event count of an action, with its channels, its
-// window and its property filter.
+// supported is whether the store answers t: an Event test or an Order test. A line filter it cannot
+// read is refused as the test is answered.
 func supported(t condition.SetTest) bool {
-	return t.Event != nil && t.Order == nil
+	return (t.Event != nil) != (t.Order != nil)
 }
 
 // answer is the sorted Contact ids that pass t over the Workspace's file. The Events are the file's;
@@ -28,6 +28,9 @@ func supported(t condition.SetTest) bool {
 func (s *Store) answer(ctx context.Context, ws int64, t condition.SetTest) ([]int64, error) {
 	if !supported(t) {
 		return nil, errUnsupported
+	}
+	if t.Order != nil {
+		return s.answerOrder(ctx, ws, *t.Order)
 	}
 	e := t.Event
 	atMost := e.Operator == conditiontree.AtMost

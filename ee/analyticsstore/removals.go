@@ -40,7 +40,7 @@ func (s *Store) rewriteDue(m meta) bool {
 	return m.Deleted >= int64(rows) || !s.now().Before(m.RewrittenAt.Add(after))
 }
 
-// applyRemovals deletes the Events of each Contact erased below the horizon from the file, in batches,
+// applyRemovals deletes the Events and Orders of each Contact erased below the horizon from the file, in batches,
 // each committed with the removals' cursor. A Contact's Events are deleted by their Contact, whether
 // Postgres deleted them or anonymized them (an anonymized Event no longer names the Contact, and its
 // new state is loaded after).
@@ -64,15 +64,28 @@ func (s *Store) applyRemovals(ctx context.Context, ws int64, m meta, horizon uin
 			return meta{}, err
 		}
 		// raw sql: DuckDB; the ids are numbers read from Postgres.
-		res, err := tx.ExecContext(ctx, "DELETE FROM "+alias(ws)+".events WHERE contact_id IN ("+strings.Join(ids, ",")+")")
-		if err != nil {
-			_ = tx.Rollback()
-			return meta{}, fmt.Errorf("apply the removals of Workspace %d: %w", ws, err)
-		}
-		deleted, err := res.RowsAffected()
-		if err != nil {
-			_ = tx.Rollback()
-			return meta{}, err
+		in, a := strings.Join(ids, ","), alias(ws)
+		// An Order of an erased Contact leaves with its lines and Movements: Postgres keeps the Order
+		// with no Contact, which no test counts.
+		orders := "SELECT id FROM " + a + ".orders WHERE contact_id IN (" + in + ")"
+		var deleted int64
+		for _, stmt := range []string{
+			"DELETE FROM " + a + ".order_lines WHERE order_id IN (" + orders + ")",
+			"DELETE FROM " + a + ".order_movements WHERE order_id IN (" + orders + ")",
+			"DELETE FROM " + a + ".orders WHERE contact_id IN (" + in + ")",
+			"DELETE FROM " + a + ".events WHERE contact_id IN (" + in + ")",
+		} {
+			res, err := tx.ExecContext(ctx, stmt)
+			if err != nil {
+				_ = tx.Rollback()
+				return meta{}, fmt.Errorf("apply the removals of Workspace %d: %w", ws, err)
+			}
+			n, err := res.RowsAffected()
+			if err != nil {
+				_ = tx.Rollback()
+				return meta{}, err
+			}
+			deleted += n
 		}
 		m.Deleted += deleted
 		if err := setMeta(ctx, tx, ws, m); err != nil {
