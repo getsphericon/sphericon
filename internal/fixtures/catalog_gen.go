@@ -17309,6 +17309,14 @@ const (
 	SxCursorTokenIntegrationsPrefix = "sc0000909456"
 	// SxCursorTokenIntegrationsSecret is from fixtures/api_tokens.
 	SxCursorTokenIntegrationsSecret = "scoped-token-secret-00000000000000909456"
+	// SxCursorTokenIntegrationsWriteID is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteID = 909464
+	// SxCursorTokenIntegrationsWriteName is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteName = "scoped integrations:write"
+	// SxCursorTokenIntegrationsWritePrefix is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWritePrefix = "sc0000909464"
+	// SxCursorTokenIntegrationsWriteSecret is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteSecret = "scoped-token-secret-00000000000000909464"
 	// SxCursorTokenSegmentsID is from fixtures/api_tokens.
 	SxCursorTokenSegmentsID = 909458
 	// SxCursorTokenSegmentsName is from fixtures/api_tokens.

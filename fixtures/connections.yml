@@ -3043,10 +3043,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: active
-  order_subscription_url: https://app.example.com/hooks/orders/944150/fixture-sxcursor-order-key
-  order_subscription_since: '{{daysAgo 5}}'
   provider_id: shopify
   external_account: sxcursor.myshopify.com
   settings_version: 1

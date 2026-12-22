@@ -93,7 +93,6 @@ import (
 // goverter:extend buttonsPtrIn
 // goverter:extend buttonsPatch
 // goverter:extend stringIn
-// goverter:extend limitIn
 // goverter:extend emailIn
 // goverter:extend signingSecretIn
 // goverter:extend stringPtrIn
@@ -565,9 +564,6 @@ func maxPerSecondPatch(o externalapi.OptNilMaxPerSecond) patch.Field[int] { retu
 func maxPerDayPatch(o externalapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func stringIn(o externalapi.OptString) string                             { return o.Or("") }
 
-// limitIn is the most items a page of a list read by cursor holds, 0 (the module's default) when
-// the request leaves it out.
-func limitIn(o externalapi.OptInt32) int                    { return int(o.Or(0)) }
 func emailIn(o externalapi.OptEmailAddress) string          { return string(o.Or("")) }
 func signingSecretIn(o externalapi.OptSigningSecret) string { return string(o.Or("")) }
 func stringPtrIn(o externalapi.OptString) *string           { return o.Ptr() }

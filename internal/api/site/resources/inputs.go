@@ -1756,9 +1756,6 @@ func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingcall.Call {
 
 func trackingOutcomeIn(o siteapi.OptSiteTrackingOutcome) string { return string(o.Or("")) }
 
-// limitIn is a page's size, 0 when the request names none.
-func limitIn(o siteapi.OptInt32) int { return int(o.Or(0)) }
-
 func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Field[postaladdress.Address] {
 	return convert.Patch(in).Map(c.PostalAddress)
 }

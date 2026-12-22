@@ -476,8 +476,7 @@ func TestMCPListToolsPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead,
 		apitokens.ScopeTemplatesRead, apitokens.ScopeTopicsRead, apitokens.ScopeCapturedMessagesRead,
-		apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead, apitokens.ScopeIntegrationsRead,
-		apitokens.ScopeSendingDomainsRead, apitokens.ScopeWebhooksRead))
+		apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead))
 	tools := listedTools(t, s)
 
 	for _, name := range []string{"segment_versions_list", "captured_messages_list"} {
@@ -492,7 +491,7 @@ func TestMCPListToolsPageByNumber(t *testing.T) {
 			assert.NotContains(t, properties, `"limit"`)
 		})
 	}
-	for _, name := range []string{"tags_list", "segments_list", "templates_list", "topics_list", "automations_list", "rules_list", "broadcasts_list", "connections_list", "integrations_list", "sending_domains_list", "webhooks_list"} {
+	for _, name := range []string{"tags_list", "segments_list", "templates_list", "topics_list", "automations_list", "rules_list", "broadcasts_list"} {
 		assertListToolPagesByNumber(t, s, tools, name, nil)
 	}
 
@@ -1093,7 +1092,23 @@ func TestMCPConnectionStoreOrderEventsPageByNumber(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
 	require.NotEmpty(t, page.Items)
-	assert.Equal(t, testhelper.EID[externalapi.EntityID](fixtures.SxCursorOrderEventBID), page.Items[0]["id"], "the second of three, newest first")
+	assert.Equal(t, testhelper.ID(fixtures.SxCursorOrderEventBID), page.Items[0]["id"], "the second of three, newest first")
 	assert.Equal(t, 3, page.TotalItems)
 	assert.Equal(t, 3, page.TotalPages)
+}
+
+// The setup lists page by number over MCP too (ADR 0342), each read with the one scope it needs.
+func TestMCPSetupListToolsPageByNumber(t *testing.T) {
+	env := testhelper.Setup(t)
+	for name, scope := range map[string]apitokens.Scope{
+		"connections_list":     apitokens.ScopeIntegrationsRead,
+		"integrations_list":    apitokens.ScopeIntegrationsRead,
+		"sending_domains_list": apitokens.ScopeSendingDomainsRead,
+		"webhooks_list":        apitokens.ScopeWebhooksRead,
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := env.MCPClient(t, env.ScopedBearer(t, scope))
+			assertListToolPagesByNumber(t, s, listedTools(t, s), name, nil)
+		})
+	}
 }

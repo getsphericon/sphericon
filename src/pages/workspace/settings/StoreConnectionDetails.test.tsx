@@ -900,9 +900,8 @@ const eventsPage = (page: number, kind: string) => () =>
 
 test("pages a store's order events by number, the page in the URL, with the total", async () => {
   const asked: (string | null)[][] = []
-  // The first page is asked without a page, the second with its number.
   const answers = new Map<string | null, () => Response>([
-    [null, eventsPage(1, 'order.paid')],
+    ['1', eventsPage(1, 'order.paid')],
     ['2', eventsPage(2, 'order.refunded')],
   ])
   worker.use(
@@ -918,6 +917,7 @@ test("pages a store's order events by number, the page in the URL, with the tota
       failed: false,
       processed: 12,
     }),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     http.get<{ workspaceId: string; connectionId: string }>(
       getSiteConnectionsListStoreOrderEventsUrl(':workspaceId', ':connectionId'),
       ({ request }) => {
@@ -953,6 +953,7 @@ test("opens the order events page of the route's search", async () => {
       failed: false,
       processed: 12,
     }),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     http.get<{ workspaceId: string; connectionId: string }>(
       getSiteConnectionsListStoreOrderEventsUrl(':workspaceId', ':connectionId'),
       ({ request }) => {

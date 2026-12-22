@@ -14,6 +14,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -106,7 +107,7 @@ func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {
 		return lo.Map(items, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
 	}
 	var paged []int64
-	for page := int32(1); page <= int32(len(kept)); page++ {
+	for page := int32(1); page <= narrow.Int32(len(kept)); page++ {
 		got, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(1)})
 		require.NoError(t, err)
 		paged = append(paged, idsOf(got.Items)...)
