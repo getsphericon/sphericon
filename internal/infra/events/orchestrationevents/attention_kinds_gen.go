@@ -10,6 +10,7 @@ const (
 	AttentionSendingDomainEnvelopeBroken         AttentionKind = "sendingDomainEnvelopeBroken"
 	AttentionConnectionProviderStopped           AttentionKind = "connectionProviderStopped"
 	AttentionConnectionProviderRefused           AttentionKind = "connectionProviderRefused"
+	AttentionConnectionSettingsUnusable          AttentionKind = "connectionSettingsUnusable"
 	AttentionBroadcastHeld                       AttentionKind = "broadcastHeld"
 	AttentionAutomationCannotSend                AttentionKind = "automationCannotSend"
 	AttentionDeliverabilityWarning               AttentionKind = "deliverabilityWarning"
@@ -40,6 +41,7 @@ var AttentionKinds = []AttentionKind{
 	AttentionSendingDomainEnvelopeBroken,
 	AttentionConnectionProviderStopped,
 	AttentionConnectionProviderRefused,
+	AttentionConnectionSettingsUnusable,
 	AttentionBroadcastHeld,
 	AttentionAutomationCannotSend,
 	AttentionDeliverabilityWarning,

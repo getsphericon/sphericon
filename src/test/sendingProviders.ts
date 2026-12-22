@@ -60,6 +60,12 @@ export const madeUpBuiltInProvider: SiteProviderCatalogEntry = siteProvider({
 })
 
 // An account whose credentials the provider refused: it holds every sender through it.
+export const unreadableStanding = standing({
+  settingsFault: 'unreadable',
+  settingsStoppedAt: '2026-03-01T12:00:00Z',
+  hold: 'settings_unusable',
+})
+
 export const refusedStanding = standing({
   refusedAt: '2026-03-01T12:00:00Z',
   hold: 'provider_refused',

@@ -36,6 +36,9 @@ const (
 	NoConnection Reason = "no_connection"
 	// UnverifiedDomain: an email's From is on no verified Sending domain of the Workspace.
 	UnverifiedDomain Reason = "unverified_domain"
+	// SettingsUnusable: the app cannot use the stored settings of the sender's Connection (ADR 0349);
+	// it lifts when the Connection gets a new authorization.
+	SettingsUnusable Reason = "settings_unusable"
 	// ProviderStopped: the provider has stopped the account behind the Integration (ADR 0067); it
 	// lifts when a quota read finds it sending again.
 	ProviderStopped Reason = "provider_stopped"
@@ -55,14 +58,14 @@ const (
 // order is every reason, Workspace-level first.
 var order = closedset.Order[Reason]{
 	WorkspaceSuspended: 0, WorkspacePendingDeletion: 1, StaffHold: 2,
-	NoIntegration: 3, NoConnection: 4, UnverifiedDomain: 5, ProviderStopped: 6, ProviderRefused: 7, HighBounces: 8, ContentRefused: 9,
+	NoIntegration: 3, NoConnection: 4, UnverifiedDomain: 5, SettingsUnusable: 6, ProviderStopped: 7, ProviderRefused: 8, HighBounces: 9, ContentRefused: 10,
 }
 
 // source says of every reason whether it is source-level (a member fixes it on what sends) rather
 // than Workspace-level.
 var source = map[Reason]bool{
 	WorkspaceSuspended: false, WorkspacePendingDeletion: false, StaffHold: false,
-	NoIntegration: true, NoConnection: true, UnverifiedDomain: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true, ContentRefused: true,
+	NoIntegration: true, NoConnection: true, UnverifiedDomain: true, SettingsUnusable: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true, ContentRefused: true,
 }
 
 // Values is every reason, as an ent enum column takes them.

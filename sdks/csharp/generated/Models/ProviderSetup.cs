@@ -55,13 +55,5 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Retired,
         #pragma warning restore CS1591
-        [EnumMember(Value = "authorizationRequired")]
-        #pragma warning disable CS1591
-        AuthorizationRequired,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "settingsIncompatible")]
-        #pragma warning disable CS1591
-        SettingsIncompatible,
-        #pragma warning restore CS1591
     }
 }

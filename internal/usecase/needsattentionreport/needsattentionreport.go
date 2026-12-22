@@ -143,7 +143,7 @@ func severitiesOf(kind Kind) []Severity {
 	switch kind {
 	case KindSendingDomainEnvelopeBroken:
 		return lo.Uniq(lo.Values(severityOnMXFailure))
-	case KindSendingDomainVerificationLost, KindConnectionProviderStopped, KindConnectionProviderRefused,
+	case KindSendingDomainVerificationLost, KindConnectionSettingsUnusable, KindConnectionProviderStopped, KindConnectionProviderRefused,
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing, KindConsentStatementMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
@@ -255,7 +255,7 @@ func (m *UseCase) readers() []reader {
 	return []reader{
 		{m.domainsLost, []Kind{KindSendingDomainVerificationLost}},
 		{m.brokenEnvelopes, []Kind{KindSendingDomainEnvelopeBroken}},
-		{m.connectionStandings, []Kind{KindConnectionProviderRefused, KindConnectionProviderStopped,
+		{m.connectionStandings, []Kind{KindConnectionSettingsUnusable, KindConnectionProviderRefused, KindConnectionProviderStopped,
 			KindConnectionProviderProbation, KindConnectionProviderSandbox}},
 		{m.providerLimitSpent, []Kind{KindProviderLimitSpent}},
 		{m.integrationsWithoutInboundAdapter, []Kind{KindIntegrationNoInboundAdapter}},
@@ -376,6 +376,9 @@ func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) 
 	var items []Item
 	for _, st := range standings {
 		subject := &Subject{Type: ObjectConnection, ID: st.Connection.ID, Name: st.Connection.Name}
+		if st.Standing.SettingsFault != "" {
+			items = append(items, Item{Kind: KindConnectionSettingsUnusable, Count: 1, Subject: subject, Since: st.Standing.SettingsStoppedAt})
+		}
 		if st.Standing.RefusedAt != nil {
 			items = append(items, Item{Kind: KindConnectionProviderRefused, Count: 1, Subject: subject, Since: st.Standing.RefusedAt})
 		}

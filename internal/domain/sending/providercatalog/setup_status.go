@@ -22,13 +22,11 @@ const (
 // The reasons of the executor router, which an observation carries: each is the router's own text
 // (setupOf maps a providerexecutor.Status to its SetupStatus).
 const (
-	SetupUpgradeRequired       SetupStatus = "upgradeRequired"
-	SetupExecutorUnavailable   SetupStatus = "executorUnavailable"
-	SetupExecutorUnconfigured  SetupStatus = "executorUnconfigured"
-	SetupRestricted            SetupStatus = "restricted"
-	SetupRetired               SetupStatus = "retired"
-	SetupAuthorizationRequired SetupStatus = "authorizationRequired"
-	SetupSettingsIncompatible  SetupStatus = "settingsIncompatible"
+	SetupUpgradeRequired      SetupStatus = "upgradeRequired"
+	SetupExecutorUnavailable  SetupStatus = "executorUnavailable"
+	SetupExecutorUnconfigured SetupStatus = "executorUnconfigured"
+	SetupRestricted           SetupStatus = "restricted"
+	SetupRetired              SetupStatus = "retired"
 )
 
 // setupOf is the setup status an executor router's reason s gives a Provider.
@@ -44,10 +42,6 @@ func setupOf(s providerexecutor.Status) SetupStatus {
 		return SetupRestricted
 	case providerexecutor.Retired:
 		return SetupRetired
-	case providerexecutor.AuthorizationRequired:
-		return SetupAuthorizationRequired
-	case providerexecutor.SettingsIncompatible:
-		return SetupSettingsIncompatible
 	}
 	panic("providercatalog: unknown executor status " + string(s))
 }
@@ -75,7 +69,7 @@ func (e Entry) Kind() SetupKind {
 		return KindGuideOnly
 	case e.Setup == SetupEventSource:
 		return KindEventSource
-	case e.Setup == SetupUnsupportedProvider, e.Setup == SetupUpgradeRequired, e.Setup == SetupSettingsIncompatible:
+	case e.Setup == SetupUnsupportedProvider, e.Setup == SetupUpgradeRequired:
 		return KindUnsupported
 	default:
 		return KindUnavailable

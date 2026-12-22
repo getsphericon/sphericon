@@ -99,6 +99,8 @@ func attentionKindOf(k Kind) orchestrationevents.AttentionKind {
 		return orchestrationevents.AttentionSendingDomainVerificationLost
 	case KindSendingDomainEnvelopeBroken:
 		return orchestrationevents.AttentionSendingDomainEnvelopeBroken
+	case KindConnectionSettingsUnusable:
+		return orchestrationevents.AttentionConnectionSettingsUnusable
 	case KindConnectionProviderStopped:
 		return orchestrationevents.AttentionConnectionProviderStopped
 	case KindConnectionProviderRefused:

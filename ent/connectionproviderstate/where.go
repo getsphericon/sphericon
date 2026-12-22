@@ -96,6 +96,11 @@ func ProviderRefusedAt(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldProviderRefusedAt, v))
 }
 
+// SettingsStoppedAt applies equality check predicate on the "settings_stopped_at" field. It's identical to SettingsStoppedAtEQ.
+func SettingsStoppedAt(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSettingsStoppedAt, v))
+}
+
 // ProviderQuotaCheckedAt applies equality check predicate on the "provider_quota_checked_at" field. It's identical to ProviderQuotaCheckedAtEQ.
 func ProviderQuotaCheckedAt(v time.Time) predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldEQ(FieldProviderQuotaCheckedAt, v))
@@ -424,6 +429,96 @@ func ProviderRefusedAtIsNil() predicate.ConnectionProviderState {
 // ProviderRefusedAtNotNil applies the NotNil predicate on the "provider_refused_at" field.
 func ProviderRefusedAtNotNil() predicate.ConnectionProviderState {
 	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldProviderRefusedAt))
+}
+
+// SettingsFaultEQ applies the EQ predicate on the "settings_fault" field.
+func SettingsFaultEQ(v providers.SettingsFault) predicate.ConnectionProviderState {
+	vc := v
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSettingsFault, vc))
+}
+
+// SettingsFaultNEQ applies the NEQ predicate on the "settings_fault" field.
+func SettingsFaultNEQ(v providers.SettingsFault) predicate.ConnectionProviderState {
+	vc := v
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldSettingsFault, vc))
+}
+
+// SettingsFaultIn applies the In predicate on the "settings_fault" field.
+func SettingsFaultIn(vs ...providers.SettingsFault) predicate.ConnectionProviderState {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldSettingsFault, v...))
+}
+
+// SettingsFaultNotIn applies the NotIn predicate on the "settings_fault" field.
+func SettingsFaultNotIn(vs ...providers.SettingsFault) predicate.ConnectionProviderState {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldSettingsFault, v...))
+}
+
+// SettingsFaultIsNil applies the IsNil predicate on the "settings_fault" field.
+func SettingsFaultIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldSettingsFault))
+}
+
+// SettingsFaultNotNil applies the NotNil predicate on the "settings_fault" field.
+func SettingsFaultNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSettingsFault))
+}
+
+// SettingsStoppedAtEQ applies the EQ predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldEQ(FieldSettingsStoppedAt, v))
+}
+
+// SettingsStoppedAtNEQ applies the NEQ predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtNEQ(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNEQ(FieldSettingsStoppedAt, v))
+}
+
+// SettingsStoppedAtIn applies the In predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIn(FieldSettingsStoppedAt, vs...))
+}
+
+// SettingsStoppedAtNotIn applies the NotIn predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtNotIn(vs ...time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotIn(FieldSettingsStoppedAt, vs...))
+}
+
+// SettingsStoppedAtGT applies the GT predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtGT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGT(FieldSettingsStoppedAt, v))
+}
+
+// SettingsStoppedAtGTE applies the GTE predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtGTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldGTE(FieldSettingsStoppedAt, v))
+}
+
+// SettingsStoppedAtLT applies the LT predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtLT(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLT(FieldSettingsStoppedAt, v))
+}
+
+// SettingsStoppedAtLTE applies the LTE predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtLTE(v time.Time) predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldLTE(FieldSettingsStoppedAt, v))
+}
+
+// SettingsStoppedAtIsNil applies the IsNil predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtIsNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldIsNull(FieldSettingsStoppedAt))
+}
+
+// SettingsStoppedAtNotNil applies the NotNil predicate on the "settings_stopped_at" field.
+func SettingsStoppedAtNotNil() predicate.ConnectionProviderState {
+	return predicate.ConnectionProviderState(sql.FieldNotNull(FieldSettingsStoppedAt))
 }
 
 // ProviderQuotaCheckedAtEQ applies the EQ predicate on the "provider_quota_checked_at" field.

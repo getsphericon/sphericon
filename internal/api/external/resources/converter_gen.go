@@ -283,6 +283,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindConnectionProviderSandbox
 	case needsattentionreport.KindConnectionProviderStopped:
 		externalapiAttentionKind = external.AttentionKindConnectionProviderStopped
+	case needsattentionreport.KindConnectionSettingsUnusable:
+		externalapiAttentionKind = external.AttentionKindConnectionSettingsUnusable
 	case needsattentionreport.KindConsentStatementMissing:
 		externalapiAttentionKind = external.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
@@ -2713,6 +2715,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.
 		externalapiHoldReason = external.HoldReasonProviderRefused
 	case holdreason.ProviderStopped:
 		externalapiHoldReason = external.HoldReasonProviderStopped
+	case holdreason.SettingsUnusable:
+		externalapiHoldReason = external.HoldReasonSettingsUnusable
 	case holdreason.StaffHold:
 		externalapiHoldReason = external.HoldReasonStaffHold
 	case holdreason.UnverifiedDomain:
@@ -3553,8 +3557,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 	switch source {
 	case providercatalog.SetupAccountSchema:
 		externalapiProviderSetup = external.ProviderSetupAccountSchema
-	case providercatalog.SetupAuthorizationRequired:
-		externalapiProviderSetup = external.ProviderSetupAuthorizationRequired
 	case providercatalog.SetupEventSource:
 		externalapiProviderSetup = external.ProviderSetupEventSource
 	case providercatalog.SetupExecutorUnavailable:
@@ -3571,8 +3573,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		externalapiProviderSetup = external.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
 		externalapiProviderSetup = external.ProviderSetupRetired
-	case providercatalog.SetupSettingsIncompatible:
-		externalapiProviderSetup = external.ProviderSetupSettingsIncompatible
 	case providercatalog.SetupUnavailable:
 		externalapiProviderSetup = external.ProviderSetupUnavailable
 	case providercatalog.SetupUnsupportedProvider:

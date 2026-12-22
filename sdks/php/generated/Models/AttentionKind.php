@@ -9,6 +9,7 @@ class AttentionKind extends Enum {
     public const SENDING_DOMAIN_ENVELOPE_BROKEN = "sendingDomainEnvelopeBroken";
     public const CONNECTION_PROVIDER_STOPPED = "connectionProviderStopped";
     public const CONNECTION_PROVIDER_REFUSED = "connectionProviderRefused";
+    public const CONNECTION_SETTINGS_UNUSABLE = "connectionSettingsUnusable";
     public const BROADCAST_HELD = "broadcastHeld";
     public const AUTOMATION_CANNOT_SEND = "automationCannotSend";
     public const DELIVERABILITY_WARNING = "deliverabilityWarning";

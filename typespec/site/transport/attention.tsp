@@ -14,6 +14,9 @@ enum AttentionKind {
   /** The provider refused the Connection's credentials at send time (a revoked bot token): every send through it, by every Integration of the Connection, is held until the Connection gets working ones (ADR 0327). The item is about the Connection. */
   connectionProviderRefused,
 
+  /** The app cannot use the stored settings of the Connection (ADR 0349): every send through it, by every Integration of the Connection, is held until the Connection gets a new authorization. The item is about the Connection. */
+  connectionSettingsUnusable,
+
   /** A Broadcast is held by a check of its own: no Integration can send it, its Sending domain is
    * not verified, or its provider stopped the account. `holdReason` says which. */
   broadcastHeld,

@@ -47,6 +47,10 @@ type Effective struct {
 // stopped account and a refusal of its credentials hold every Integration through the Connection,
 // the rest are warnings. The zero Standing is an account nothing has been said about.
 type Standing struct {
+	// SettingsFault is why the app cannot use the Connection's stored settings (ADR 0349), "" while
+	// it can, and SettingsStoppedAt since when.
+	SettingsFault     providers.SettingsFault
+	SettingsStoppedAt *time.Time
 	// Enforcement is what the provider last said it is doing about the account.
 	Enforcement providers.Enforcement
 	// Sandbox is whether the provider keeps the account in its sandbox.
@@ -111,22 +115,27 @@ func StandingOfSender(integ *ent.Integration) Standing {
 
 func standingOf(state *ent.ConnectionProviderState) Standing {
 	return Standing{
-		Enforcement:      enforcementOf(state),
-		Sandbox:          state.ProviderSandbox,
-		QuotaUnavailable: state.ProviderQuotaFailedAt != nil,
-		RefusedAt:        state.ProviderRefusedAt,
-		QuotaCheckedAt:   state.ProviderQuotaCheckedAt,
-		QuotaFailedAt:    state.ProviderQuotaFailedAt,
-		PerSecond:        state.ProviderMaxPerSecond,
-		PerDay:           state.ProviderMaxPerDay,
+		SettingsFault:     lo.FromPtr(state.SettingsFault),
+		SettingsStoppedAt: state.SettingsStoppedAt,
+		Enforcement:       enforcementOf(state),
+		Sandbox:           state.ProviderSandbox,
+		QuotaUnavailable:  state.ProviderQuotaFailedAt != nil,
+		RefusedAt:         state.ProviderRefusedAt,
+		QuotaCheckedAt:    state.ProviderQuotaCheckedAt,
+		QuotaFailedAt:     state.ProviderQuotaFailedAt,
+		PerSecond:         state.ProviderMaxPerSecond,
+		PerDay:            state.ProviderMaxPerDay,
 	}
 }
 
-// Hold is why the Connection holds every Integration through it: a stopped account
+// Hold is why the Connection holds every Integration through it: settings the app cannot use
+// (holdreason.SettingsUnusable) before a stopped account
 // (holdreason.ProviderStopped) before a refusal of its credentials (holdreason.ProviderRefused); ""
 // when it holds none.
 func (s Standing) Hold() holdreason.Reason {
 	switch {
+	case s.SettingsFault != "":
+		return holdreason.SettingsUnusable
 	case s.Enforcement == providers.EnforcementShutdown:
 		return holdreason.ProviderStopped
 	case s.RefusedAt != nil:

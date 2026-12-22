@@ -26,6 +26,8 @@ type Mutation struct {
 	provider_enforcement       *providers.Enforcement
 	provider_sandbox           *bool
 	provider_refused_at        *time.Time
+	settings_fault             *providers.SettingsFault
+	settings_stopped_at        *time.Time
 	provider_quota_checked_at  *time.Time
 	provider_quota_failed_at   *time.Time
 	clearedFields              map[string]struct{}
@@ -315,6 +317,70 @@ func (m *Mutation) ResetProviderRefusedAt() {
 	delete(m.clearedFields, FieldProviderRefusedAt)
 }
 
+// SetSettingsFault sets the "settings_fault" field.
+func (m *Mutation) SetSettingsFault(pf providers.SettingsFault) {
+	m.settings_fault = &pf
+}
+
+// SettingsFault returns the value of the "settings_fault" field in the mutation.
+func (m *Mutation) SettingsFault() (r providers.SettingsFault, exists bool) {
+	v := m.settings_fault
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSettingsFault clears the value of the "settings_fault" field.
+func (m *Mutation) ClearSettingsFault() {
+	m.settings_fault = nil
+	m.clearedFields[FieldSettingsFault] = struct{}{}
+}
+
+// SettingsFaultCleared returns if the "settings_fault" field was cleared in this mutation.
+func (m *Mutation) SettingsFaultCleared() bool {
+	_, ok := m.clearedFields[FieldSettingsFault]
+	return ok
+}
+
+// ResetSettingsFault resets all changes to the "settings_fault" field.
+func (m *Mutation) ResetSettingsFault() {
+	m.settings_fault = nil
+	delete(m.clearedFields, FieldSettingsFault)
+}
+
+// SetSettingsStoppedAt sets the "settings_stopped_at" field.
+func (m *Mutation) SetSettingsStoppedAt(t time.Time) {
+	m.settings_stopped_at = &t
+}
+
+// SettingsStoppedAt returns the value of the "settings_stopped_at" field in the mutation.
+func (m *Mutation) SettingsStoppedAt() (r time.Time, exists bool) {
+	v := m.settings_stopped_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSettingsStoppedAt clears the value of the "settings_stopped_at" field.
+func (m *Mutation) ClearSettingsStoppedAt() {
+	m.settings_stopped_at = nil
+	m.clearedFields[FieldSettingsStoppedAt] = struct{}{}
+}
+
+// SettingsStoppedAtCleared returns if the "settings_stopped_at" field was cleared in this mutation.
+func (m *Mutation) SettingsStoppedAtCleared() bool {
+	_, ok := m.clearedFields[FieldSettingsStoppedAt]
+	return ok
+}
+
+// ResetSettingsStoppedAt resets all changes to the "settings_stopped_at" field.
+func (m *Mutation) ResetSettingsStoppedAt() {
+	m.settings_stopped_at = nil
+	delete(m.clearedFields, FieldSettingsStoppedAt)
+}
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (m *Mutation) SetProviderQuotaCheckedAt(t time.Time) {
 	m.provider_quota_checked_at = &t
@@ -467,7 +533,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -494,6 +560,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.provider_refused_at != nil {
 		fields = append(fields, FieldProviderRefusedAt)
+	}
+	if m.settings_fault != nil {
+		fields = append(fields, FieldSettingsFault)
+	}
+	if m.settings_stopped_at != nil {
+		fields = append(fields, FieldSettingsStoppedAt)
 	}
 	if m.provider_quota_checked_at != nil {
 		fields = append(fields, FieldProviderQuotaCheckedAt)
@@ -527,6 +599,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ProviderSandbox()
 	case FieldProviderRefusedAt:
 		return m.ProviderRefusedAt()
+	case FieldSettingsFault:
+		return m.SettingsFault()
+	case FieldSettingsStoppedAt:
+		return m.SettingsStoppedAt()
 	case FieldProviderQuotaCheckedAt:
 		return m.ProviderQuotaCheckedAt()
 	case FieldProviderQuotaFailedAt:
@@ -609,6 +685,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProviderRefusedAt(v)
+		return nil
+	case FieldSettingsFault:
+		v, ok := value.(providers.SettingsFault)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettingsFault(v)
+		return nil
+	case FieldSettingsStoppedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSettingsStoppedAt(v)
 		return nil
 	case FieldProviderQuotaCheckedAt:
 		v, ok := value.(time.Time)
@@ -693,6 +783,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldProviderRefusedAt) {
 		fields = append(fields, FieldProviderRefusedAt)
 	}
+	if m.FieldCleared(FieldSettingsFault) {
+		fields = append(fields, FieldSettingsFault)
+	}
+	if m.FieldCleared(FieldSettingsStoppedAt) {
+		fields = append(fields, FieldSettingsStoppedAt)
+	}
 	if m.FieldCleared(FieldProviderQuotaCheckedAt) {
 		fields = append(fields, FieldProviderQuotaCheckedAt)
 	}
@@ -724,6 +820,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldProviderRefusedAt:
 		m.ClearProviderRefusedAt()
+		return nil
+	case FieldSettingsFault:
+		m.ClearSettingsFault()
+		return nil
+	case FieldSettingsStoppedAt:
+		m.ClearSettingsStoppedAt()
 		return nil
 	case FieldProviderQuotaCheckedAt:
 		m.ClearProviderQuotaCheckedAt()
@@ -765,6 +867,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldProviderRefusedAt:
 		m.ResetProviderRefusedAt()
+		return nil
+	case FieldSettingsFault:
+		m.ResetSettingsFault()
+		return nil
+	case FieldSettingsStoppedAt:
+		m.ResetSettingsStoppedAt()
 		return nil
 	case FieldProviderQuotaCheckedAt:
 		m.ResetProviderQuotaCheckedAt()

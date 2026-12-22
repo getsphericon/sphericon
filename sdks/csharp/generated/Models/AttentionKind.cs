@@ -23,6 +23,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ConnectionProviderRefused,
         #pragma warning restore CS1591
+        [EnumMember(Value = "connectionSettingsUnusable")]
+        #pragma warning disable CS1591
+        ConnectionSettingsUnusable,
+        #pragma warning restore CS1591
         [EnumMember(Value = "broadcastHeld")]
         #pragma warning disable CS1591
         BroadcastHeld,

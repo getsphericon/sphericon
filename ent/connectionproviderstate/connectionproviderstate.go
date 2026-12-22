@@ -34,6 +34,10 @@ const (
 	FieldProviderSandbox = "provider_sandbox"
 	// FieldProviderRefusedAt holds the string denoting the provider_refused_at field in the database.
 	FieldProviderRefusedAt = "provider_refused_at"
+	// FieldSettingsFault holds the string denoting the settings_fault field in the database.
+	FieldSettingsFault = "settings_fault"
+	// FieldSettingsStoppedAt holds the string denoting the settings_stopped_at field in the database.
+	FieldSettingsStoppedAt = "settings_stopped_at"
 	// FieldProviderQuotaCheckedAt holds the string denoting the provider_quota_checked_at field in the database.
 	FieldProviderQuotaCheckedAt = "provider_quota_checked_at"
 	// FieldProviderQuotaFailedAt holds the string denoting the provider_quota_failed_at field in the database.
@@ -72,6 +76,8 @@ var Columns = []string{
 	FieldProviderEnforcement,
 	FieldProviderSandbox,
 	FieldProviderRefusedAt,
+	FieldSettingsFault,
+	FieldSettingsStoppedAt,
 	FieldProviderQuotaCheckedAt,
 	FieldProviderQuotaFailedAt,
 }
@@ -102,6 +108,16 @@ func ProviderEnforcementValidator(pe providers.Enforcement) error {
 		return nil
 	default:
 		return fmt.Errorf("connectionproviderstate: invalid enum value for provider_enforcement field: %q", pe)
+	}
+}
+
+// SettingsFaultValidator is a validator for the "settings_fault" field enum values. It is called by the builders before save.
+func SettingsFaultValidator(sf providers.SettingsFault) error {
+	switch sf {
+	case "unreadable", "unsupportedVersion", "invalid", "notOffered":
+		return nil
+	default:
+		return fmt.Errorf("connectionproviderstate: invalid enum value for settings_fault field: %q", sf)
 	}
 }
 
@@ -156,6 +172,16 @@ func ByProviderSandbox(opts ...sql.OrderTermOption) OrderOption {
 // ByProviderRefusedAt orders the results by the provider_refused_at field.
 func ByProviderRefusedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProviderRefusedAt, opts...).ToFunc()
+}
+
+// BySettingsFault orders the results by the settings_fault field.
+func BySettingsFault(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSettingsFault, opts...).ToFunc()
+}
+
+// BySettingsStoppedAt orders the results by the settings_stopped_at field.
+func BySettingsStoppedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSettingsStoppedAt, opts...).ToFunc()
 }
 
 // ByProviderQuotaCheckedAt orders the results by the provider_quota_checked_at field.

@@ -37,6 +37,7 @@ import (
 var (
 	ErrNotFound            = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
 	errSettingsChanged     = validation.Conflict("connections: settings changed", i18n.ErrorsConnectionSettingsChanged)
+	errSettingsUnusable    = validation.Conflict("connections: settings unusable", i18n.ErrorsConnectionSettingsUnusable)
 	errDifferentAccount    = validation.Conflict("connections: replacement account differs", i18n.ErrorsConnectionDifferentAccount)
 	errReplacementRejected = validation.Conflict("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
 	// errAuthorizationRejected is the refusal of credentials the Provider's check rejected when they
@@ -275,6 +276,20 @@ type PreparedUpdate struct {
 	// previous is the sealed authorization the edit was checked against and sealed its replacement,
 	// both blank when the edit keeps the authorization.
 	previous, sealed string
+	// version is the settings version of sealed.
+	version int32
+	senders []senderRewrite
+}
+
+// RewriteSenders stores, through save on the transaction s, the senders' settings that a new
+// authorization brought to the version it was made in.
+func (m *Module) RewriteSenders(ctx context.Context, s *ent.Scoped, p *PreparedUpdate, save SaveSenderSettings) error {
+	for _, sender := range p.senders {
+		if err := save(ctx, s, sender.row, sender.sealed); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // ReplacesAuthorization reports whether the edit stores a new authorization.
@@ -307,24 +322,43 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, err
 	}
-	if narrow.Int32(int64(setup.Version)) != current.SettingsVersion {
+	state, err := readState(ctx, s, id)
+	if err != nil {
+		return nil, err
+	}
+	// A Connection stopped for its settings (ADR 0349) takes a new authorization in place of one
+	// that may not open or be of another version.
+	unusable := state.SettingsStoppedAt != nil
+	outdated := narrow.Int32(int64(setup.Version)) != current.SettingsVersion
+	if outdated && !unusable {
 		return nil, errSettingsChanged
 	}
-	authorization, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
-	if err != nil {
+	previous, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
+	if err != nil && !unusable {
 		return nil, fmt.Errorf("open Connection %d: %w", id, err)
 	}
+	authorization := map[string]string{}
+	if !outdated {
+		maps.Copy(authorization, previous)
+	}
+	if unusable {
+		// A field the adapter no longer declares would fail its schema again.
+		maps.DeleteFunc(authorization, func(field, _ string) bool {
+			_, declared := setup.Account.Properties[field]
+			return !declared
+		})
+	}
+	maps.Copy(authorization, changes)
 	if current.ProviderAccountID == "" {
-		if len(setup.Account.Identity) == 0 {
+		// Without an identity to compare, only an account the app can no longer use is replaced.
+		if len(setup.Account.Identity) == 0 && !unusable {
 			return nil, errVerificationUnavailable
 		}
-		before := setup.Account.IdentityValue(authorization)
-		maps.Copy(authorization, changes)
-		if setup.Account.IdentityValue(authorization) != before {
-			return nil, errDifferentAccount
+		for _, field := range setup.Account.Identity {
+			if value, present := previous[field]; present && setup.Account.IdentityOf(field, value) != setup.Account.IdentityOf(field, authorization[field]) {
+				return nil, errDifferentAccount
+			}
 		}
-	} else {
-		maps.Copy(authorization, changes)
 	}
 	sealed, err := m.sealSettings(setup, authorization)
 	if err != nil {
@@ -343,7 +377,45 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, errDifferentAccount
 	}
 
-	return &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed}, nil
+	prepared := &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, version: narrow.Int32(int64(setup.Version))}
+	if outdated {
+		if prepared.senders, err = m.translateSenders(ctx, s, setup, id, narrow.Uint32(int64(current.SettingsVersion))); err != nil {
+			return nil, err
+		}
+	}
+	return prepared, nil
+}
+
+// translateSenders brings the senders of the account id from the version from to the one a new
+// authorization is made in, so that none has to be set up again. One the adapter cannot translate
+// stays as it is, for its Member to edit.
+func (m *Module) translateSenders(ctx context.Context, s *ent.Scoped, setup providercatalog.Setup, id int64, from uint32) ([]senderRewrite, error) {
+	rows, err := senders(s, id).Order(ent.Asc(integration.FieldID)).Select(senderFields...).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	manifests, err := m.executor.ListProviders(ctx)
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(manifests, func(manifest *integrationv1.ProviderManifest) bool {
+		return providercatalog.ManifestID(manifest) == setup.ProviderID
+	})
+	if i < 0 {
+		return nil, errVerificationUnavailable
+	}
+	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifests[i], setup: setup}
+	var rewrites []senderRewrite
+	for _, row := range rows {
+		sealed, _, issue := check.use(ctx, from, row)
+		if issue != "" {
+			return nil, errVerificationUnavailable
+		}
+		if sealed != "" {
+			rewrites = append(rewrites, senderRewrite{row: row, sealed: sealed})
+		}
+	}
+	return rewrites, nil
 }
 
 // ApplyUpdate saves a prepared edit on the transaction s. A new authorization replaces only the one
@@ -359,7 +431,7 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 		}
 		return row, err
 	}
-	row, err := update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).Save(ctx)
+	row, err := update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).SetSettingsVersion(p.version).Save(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errSettingsChanged
 	}

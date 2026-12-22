@@ -1342,6 +1342,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindConnectionProviderStopped
 	case AttentionKindConnectionProviderRefused:
 		*s = AttentionKindConnectionProviderRefused
+	case AttentionKindConnectionSettingsUnusable:
+		*s = AttentionKindConnectionSettingsUnusable
 	case AttentionKindBroadcastHeld:
 		*s = AttentionKindBroadcastHeld
 	case AttentionKindAutomationCannotSend:
@@ -25702,6 +25704,50 @@ func (s *ConnectionSettings) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ConnectionSettingsFault as json.
+func (s ConnectionSettingsFault) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionSettingsFault from json.
+func (s *ConnectionSettingsFault) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionSettingsFault to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionSettingsFault(v) {
+	case ConnectionSettingsFaultUnreadable:
+		*s = ConnectionSettingsFaultUnreadable
+	case ConnectionSettingsFaultUnsupportedVersion:
+		*s = ConnectionSettingsFaultUnsupportedVersion
+	case ConnectionSettingsFaultInvalid:
+		*s = ConnectionSettingsFaultInvalid
+	case ConnectionSettingsFaultNotOffered:
+		*s = ConnectionSettingsFaultNotOffered
+	default:
+		*s = ConnectionSettingsFault(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionSettingsFault) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionSettingsFault) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode implements json.Marshaler.
 func (s *ConnectionStanding) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -25740,6 +25786,14 @@ func (s *ConnectionStanding) encodeFields(e *jx.Encoder) {
 		s.RefusedAt.Encode(e)
 	}
 	{
+		e.FieldStart("settingsFault")
+		s.SettingsFault.Encode(e)
+	}
+	{
+		e.FieldStart("settingsStoppedAt")
+		s.SettingsStoppedAt.Encode(e)
+	}
+	{
 		e.FieldStart("hold")
 		s.Hold.Encode(e)
 	}
@@ -25753,16 +25807,18 @@ func (s *ConnectionStanding) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionStanding = [9]string{
-	0: "reportedMaxPerSecond",
-	1: "reportedMaxPerDay",
-	2: "enforcement",
-	3: "sandbox",
-	4: "quotaCheckedAt",
-	5: "quotaUnavailableSince",
-	6: "refusedAt",
-	7: "hold",
-	8: "warnings",
+var jsonFieldsNameOfConnectionStanding = [11]string{
+	0:  "reportedMaxPerSecond",
+	1:  "reportedMaxPerDay",
+	2:  "enforcement",
+	3:  "sandbox",
+	4:  "quotaCheckedAt",
+	5:  "quotaUnavailableSince",
+	6:  "refusedAt",
+	7:  "settingsFault",
+	8:  "settingsStoppedAt",
+	9:  "hold",
+	10: "warnings",
 }
 
 // Decode decodes ConnectionStanding from json.
@@ -25846,8 +25902,28 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"refusedAt\"")
 			}
-		case "hold":
+		case "settingsFault":
 			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.SettingsFault.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"settingsFault\"")
+			}
+		case "settingsStoppedAt":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.SettingsStoppedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"settingsStoppedAt\"")
+			}
+		case "hold":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Hold.Decode(d); err != nil {
 					return err
@@ -25857,7 +25933,7 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hold\"")
 			}
 		case "warnings":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				s.Warnings = make([]ConnectionStandingWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -25885,7 +25961,7 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000001,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -60316,6 +60392,8 @@ func (s *HoldReason) Decode(d *jx.Decoder) error {
 		*s = HoldReasonProviderStopped
 	case HoldReasonProviderRefused:
 		*s = HoldReasonProviderRefused
+	case HoldReasonSettingsUnusable:
+		*s = HoldReasonSettingsUnusable
 	case HoldReasonHighBounces:
 		*s = HoldReasonHighBounces
 	case HoldReasonContentRefused:
@@ -66730,6 +66808,8 @@ func (s *MessageOutcomeReason) Decode(d *jx.Decoder) error {
 		*s = MessageOutcomeReasonInvalidContent
 	case MessageOutcomeReasonProviderRefused:
 		*s = MessageOutcomeReasonProviderRefused
+	case MessageOutcomeReasonSettingsUnusable:
+		*s = MessageOutcomeReasonSettingsUnusable
 	case MessageOutcomeReasonRetriesExhausted:
 		*s = MessageOutcomeReasonRetriesExhausted
 	case MessageOutcomeReasonRecipientFailed:
@@ -69261,6 +69341,50 @@ func (s NilConnectionDeleteBlocker) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilConnectionDeleteBlocker) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionSettingsFault as json.
+func (o NilConnectionSettingsFault) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ConnectionSettingsFault from json.
+func (o *NilConnectionSettingsFault) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilConnectionSettingsFault to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v ConnectionSettingsFault
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilConnectionSettingsFault) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilConnectionSettingsFault) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -89410,10 +89534,6 @@ func (s *ProviderSetup) Decode(d *jx.Decoder) error {
 		*s = ProviderSetupRestricted
 	case ProviderSetupRetired:
 		*s = ProviderSetupRetired
-	case ProviderSetupAuthorizationRequired:
-		*s = ProviderSetupAuthorizationRequired
-	case ProviderSetupSettingsIncompatible:
-		*s = ProviderSetupSettingsIncompatible
 	default:
 		*s = ProviderSetup(v)
 	}

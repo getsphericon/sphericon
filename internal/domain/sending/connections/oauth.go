@@ -160,7 +160,8 @@ func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery
 		if err != nil {
 			return err
 		}
-		row, err = ts.Connection().UpdateOneID(row.ID).SetAuthorizationEncrypted(sealed).Save(ctx)
+		row, err = ts.Connection().UpdateOneID(row.ID).SetAuthorizationEncrypted(sealed).
+			SetSettingsVersion(narrow.Int32(int64(attempt.Version))).Save(ctx)
 		if err != nil || attempt.ConnectionID == 0 {
 			return err
 		}
@@ -220,7 +221,11 @@ func (m *Module) reserveOAuthAccount(ctx context.Context, s *ent.Scoped, attempt
 		if row.ProviderID != attempt.ProviderID || *row.ExternalAccount != attempt.Account {
 			return nil, errDifferentAccount
 		}
-		if narrow.Uint32(int64(row.SettingsVersion)) != attempt.Version {
+		state, err := readState(ctx, s, row.ID)
+		if err != nil {
+			return nil, err
+		}
+		if narrow.Uint32(int64(row.SettingsVersion)) != attempt.Version && state.SettingsStoppedAt == nil {
 			return nil, errSettingsChanged
 		}
 		return row, nil

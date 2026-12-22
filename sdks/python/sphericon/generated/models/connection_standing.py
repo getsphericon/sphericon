@@ -6,6 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .connection_settings_fault import ConnectionSettingsFault
     from .connection_standing_reported_max_per_day import ConnectionStanding_reportedMaxPerDay
     from .connection_standing_reported_max_per_second import ConnectionStanding_reportedMaxPerSecond
     from .connection_standing_warning import ConnectionStandingWarning
@@ -25,7 +26,7 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # What the provider last said it is doing about the account's sending; null is nothing.
     enforcement: Optional[ProviderEnforcement] = None
-    # Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.
+    # Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.
     hold: Optional[HoldReason] = None
     # When the quota was last read, successfully or not; null before the first read.
     quota_checked_at: Optional[Timestamp] = None
@@ -39,6 +40,10 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
     reported_max_per_second: Optional[ConnectionStanding_reportedMaxPerSecond] = None
     # Whether the provider last said the account is in its sandbox.
     sandbox: Optional[bool] = None
+    # Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.
+    settings_fault: Optional[ConnectionSettingsFault] = None
+    # Since when the app cannot use the stored settings; null while it can.
+    settings_stopped_at: Optional[Timestamp] = None
     # What is worth flagging about the account; empty when nothing is.
     warnings: Optional[list[ConnectionStandingWarning]] = None
     
@@ -58,6 +63,7 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .connection_settings_fault import ConnectionSettingsFault
         from .connection_standing_reported_max_per_day import ConnectionStanding_reportedMaxPerDay
         from .connection_standing_reported_max_per_second import ConnectionStanding_reportedMaxPerSecond
         from .connection_standing_warning import ConnectionStandingWarning
@@ -65,6 +71,7 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
         from .provider_enforcement import ProviderEnforcement
         from .timestamp import Timestamp
 
+        from .connection_settings_fault import ConnectionSettingsFault
         from .connection_standing_reported_max_per_day import ConnectionStanding_reportedMaxPerDay
         from .connection_standing_reported_max_per_second import ConnectionStanding_reportedMaxPerSecond
         from .connection_standing_warning import ConnectionStandingWarning
@@ -81,6 +88,8 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
             "reportedMaxPerDay": lambda n : setattr(self, 'reported_max_per_day', n.get_object_value(ConnectionStanding_reportedMaxPerDay)),
             "reportedMaxPerSecond": lambda n : setattr(self, 'reported_max_per_second', n.get_object_value(ConnectionStanding_reportedMaxPerSecond)),
             "sandbox": lambda n : setattr(self, 'sandbox', n.get_bool_value()),
+            "settingsFault": lambda n : setattr(self, 'settings_fault', n.get_enum_value(ConnectionSettingsFault)),
+            "settingsStoppedAt": lambda n : setattr(self, 'settings_stopped_at', n.get_object_value(Timestamp)),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_enum_values(ConnectionStandingWarning)),
         }
         return fields
@@ -101,6 +110,8 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("reportedMaxPerDay", self.reported_max_per_day)
         writer.write_object_value("reportedMaxPerSecond", self.reported_max_per_second)
         writer.write_bool_value("sandbox", self.sandbox)
+        writer.write_enum_value("settingsFault", self.settings_fault)
+        writer.write_object_value("settingsStoppedAt", self.settings_stopped_at)
         writer.write_collection_of_enum_values("warnings", self.warnings)
         writer.write_additional_data_value(self.additional_data)
     

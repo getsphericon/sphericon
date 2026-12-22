@@ -384,6 +384,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "connectionProviderRefused":
 		return nil
+	case "connectionSettingsUnusable":
+		return nil
 	case "broadcastHeld":
 		return nil
 	case "automationCannotSend":
@@ -7263,6 +7265,21 @@ func (s *ConnectionSender) Validate() error {
 	return nil
 }
 
+func (s ConnectionSettingsFault) Validate() error {
+	switch s {
+	case "unreadable":
+		return nil
+	case "unsupportedVersion":
+		return nil
+	case "invalid":
+		return nil
+	case "notOffered":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *ConnectionStanding) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -7284,6 +7301,24 @@ func (s *ConnectionStanding) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "enforcement",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SettingsFault.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "settingsFault",
 			Error: err,
 		})
 	}
@@ -17764,6 +17799,8 @@ func (s HoldReason) Validate() error {
 		return nil
 	case "provider_refused":
 		return nil
+	case "settings_unusable":
+		return nil
 	case "high_bounces":
 		return nil
 	case "content_refused":
@@ -19367,6 +19404,8 @@ func (s MessageOutcomeReason) Validate() error {
 	case "invalid_content":
 		return nil
 	case "provider_refused":
+		return nil
+	case "settings_unusable":
 		return nil
 	case "retries_exhausted":
 		return nil
@@ -23298,10 +23337,6 @@ func (s ProviderSetup) Validate() error {
 	case "restricted":
 		return nil
 	case "retired":
-		return nil
-	case "authorizationRequired":
-		return nil
-	case "settingsIncompatible":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

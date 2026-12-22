@@ -16,9 +16,7 @@ module Sphericon
         ExecutorUnavailable: "executorUnavailable",
         ExecutorUnconfigured: "executorUnconfigured",
         Restricted: "restricted",
-        Retired: "retired",
-        AuthorizationRequired: "authorizationRequired",
-        SettingsIncompatible: "settingsIncompatible"
+        Retired: "retired"
       }.freeze
     end
   end

@@ -83,6 +83,7 @@ module Sphericon
       autoload :ConnectionCheckIssue, ::File.expand_path("connection_check_issue", __dir__)
       autoload :ConnectionCheckState, ::File.expand_path("connection_check_state", __dir__)
       autoload :ConnectionHookState, ::File.expand_path("connection_hook_state", __dir__)
+      autoload :ConnectionSettingsFault, ::File.expand_path("connection_settings_fault", __dir__)
       autoload :ConnectionStandingWarning, ::File.expand_path("connection_standing_warning", __dir__)
       autoload :ConsentChannel, ::File.expand_path("consent_channel", __dir__)
       autoload :ConsentHistoryKind, ::File.expand_path("consent_history_kind", __dir__)
