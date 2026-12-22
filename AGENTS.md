@@ -130,7 +130,7 @@ The rules of a directory are in its own `AGENTS.md`, loaded when you work there:
 `internal/` (the Go test harness). A directory's `AGENTS.md` says how to follow a review rule there
 and leaves what the rule allows to `docs/standards/review-rules.md` ("Enforcement").
 
-How to run things is in `docs/agents/`: `codegen.md` (the pipeline diagram, goverter, read it
+How to run things is in `docs/agents/`: `landing.md` (how a change reaches `main`), `codegen.md` (the pipeline diagram, goverter, read it
 before you change TypeSpec or `ent/schema`) and `dev-environment.md` (the dev stack, Postgres, ports,
 the heavy-task queue, the toolchain, and signing in with `agent-browser` to look at a screen the user
 names before you search its code).
@@ -190,47 +190,13 @@ The rest of this file is for maintainers and the agents they run: how work lands
   never collides with another program's: `SPHERICON_DATABASE_URL`, not `DATABASE_URL`. A name a standard
   or a tool defines keeps it: `PORT`, `PG*`, `NODE_ENV`, `OTEL_*`, `CADDY_ADMIN`, and the
   `<DAEMON>_PORT` mise exports for each daemon.
-- **For maintainers, documentation-only changes and simple one-file fixes land directly on `main`.**
-  Run the checks that cover the change, then push from its worktree with `git fetch origin && git
-  rebase origin/main && git push origin HEAD:main`. Verify the push with
-  `git ls-remote origin refs/heads/main`. A documentation-only change lands there, with no pull request and no wait
-  for CI; a one-file fix of code also runs `mise run ci:wait -- <sha>` in the background. Use a pull request for larger changes and for changes to
-  contracts, schemas or paths requiring owner review.
-  `mise run land -- --door <one-way|two-way> --blast <word> [--ai <none|helped|wrote>] [--title <t>]
-  [<issue>...]` does the pull request's first half in one go: rebase onto a freshly fetched
-  `origin/main`, the instant checks of the title and the body it writes (`check:pr-title`,
-  `check:pr-body`), push of the worktree's branch and `gh pr create` (an open pull request of the
-  branch is updated instead). It runs no check of the code and no test: CI runs them, and a red one
-  comes back through `pr:wait`. `mise run check:diff` before it runs the checks that cover the
-  change locally, when a quick signal is worth the machine's time ("Run only what the change
-  touches"). On a pull request
-  the ruleset enforces the CI checks and, for the paths in `CODEOWNERS`, the owner's review.
-  `--no-verify` only moves a failure to CI, where the same checks are required.
-- **Land every change from its worktree, then clean up.** When the user says to land or finish
-  (for example, "land it"): use the direct push above for documentation and simple one-file fixes. For a pull request, run
-  `mise run land`, then `mise run pr:merge` in the background and wait for it to exit. It
-  waits for CI, prints only the red checks with their failed logs, and squashes once every check
-  passed. The ruleset merges only a pull request that holds the latest `main`, so when GitHub reports
-  it behind, pr:merge runs `gh pr update-branch --rebase`, which also catches a number another branch
-  took meanwhile (an ADR's), and waits for CI again. The repository squashes with the pull request title, which is a
-  Conventional Commit, and release-please reads it. A pull request of the maintainer that touches a
-  `CODEOWNERS` path merges with plain `gh pr merge --squash`, no bypass. If GitHub refuses
-  for want of the owner's review, ask the user before `--admin`. A red or missing check is fixed, never
-  bypassed. A merge without CI is the user's decision, made per pull request: their word covers the pull
-  request it was given for, and a reply that does not say "without CI" means `pr:merge`. The
-  merge without CI is `mise run pr:merge -- --now`; it prints the merge commit, and `mise run ci:wait
-  -- <sha>` in the background waits for CI on main, whose red run is reported in the same session. Then remove the worktree with `mise run worktrees:rm <path>` right away, without asking: it also drops the worktree's databases, which `git worktree remove` leaves on the
-  shared Postgres, and deletes the local branch once it is merged. Only the worktree made for that
-  change.
-  **After the work is on `main`, update the primary checkout, which stays on a clean `main`:** `git
-  fetch origin && git rebase origin/main` (never `git merge`), so the next worktree starts from the
-  merged state.
-  **Landing also closes the ticket.** The issue the work was for goes into the pull request as
-  `Closes #<n>` (one per ticket; `land` takes the numbers), and GitHub closes it on the merge.
-  Confirm with `gh issue view <n> --json state` that it is closed. If it is not, run `gh issue close <n>
-  --comment "Implemented on main in <sha>."`. A ticket that stays open after its work is on `main` is
-  taken as unfinished by the next agent, who then redoes it. A required check that is red or missing,
-  `license/cla` included, is a failure to fix.
+- **Land every change from its worktree, by `docs/agents/landing.md`: read it before you push, open a
+  pull request or merge.** When the user says to land or finish, a documentation-only change or a
+  simple one-file fix is pushed straight to `main`; a larger change, or one to contracts, schemas or
+  paths requiring owner review, goes through `mise run land`, then `mise run pr:merge` in the
+  background. A red or missing check is fixed, never bypassed; a merge without CI, or with `--admin`,
+  is the user's decision for that one pull request. Landing ends with the worktree removed
+  (`mise run worktrees:rm <path>`), the primary checkout on the new `main` and the ticket closed.
 - **The open app stays neutral about the hosted offering.** No plans, prices, trials, payment
   providers, billing or the words that describe them in code, docs, UI strings or contracts. A Staff hold carries a free-form reason code, a
   message and an optional action URL, and the core attaches no meaning to the code.

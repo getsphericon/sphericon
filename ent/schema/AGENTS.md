@@ -133,7 +133,7 @@
 
 
 Schema consistency: `mise run check:schema` runs [schemalens](https://github.com/mokevnin/schemalens)
-(pinned in `.mise.toml`, its ent adapter fetched into the user cache by `mise/scripts/schemalens.sh`)
+(pinned in `.mise.toml`, which installs its ent adapter beside the CLI)
 against the migrated dev database and compares it with the ent schema. Each finding carries a `fix`
 for the ent schema: apply it, `mise run db:generate`, re-run. An exclusion needs a `reason` and the
 user's say-so (`schemalens.yml`). CI runs it in the `test` job, not in `check`, because it needs the
