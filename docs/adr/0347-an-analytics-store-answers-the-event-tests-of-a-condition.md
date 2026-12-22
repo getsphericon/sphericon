@@ -1,7 +1,6 @@
 ---
 status: accepted
-build: none
-terms: [Analytics store]
+build: [3547]
 ---
 
 # An Analytics store answers the Event and Order tests of a Condition
