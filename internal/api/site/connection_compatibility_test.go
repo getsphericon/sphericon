@@ -98,6 +98,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		remote := providerexec.NewRegistry()
 		require.NoError(t, remote.Register(candidate))
 		router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"new": remote}, providerexecutor.Policy{
+			Now:    time.Now,
 			Routes: map[string]string{"vonage": "new"}, CheckCompatibility: connections.CheckManifest,
 		})
 		require.NoError(t, err)
@@ -231,7 +232,7 @@ func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
 func TestProviderExecutorActivatesABuiltInProviderWithNoAccountSchema(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(inbox.Adapter()))
-	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: connections.CheckManifest})
+	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
 	require.NoError(t, err)
 
 	_, err = router.ListProviders(t.Context())
@@ -253,7 +254,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 	cache := filepath.Join(t.TempDir(), "catalog.json")
 	local := providerexec.NewRegistry()
 	require.NoError(t, local.Register(original))
-	initial, err := providerexecutor.New(local, nil, providerexecutor.Policy{CachePath: cache})
+	initial, err := providerexecutor.New(local, nil, providerexecutor.Policy{Now: time.Now, CachePath: cache})
 	require.NoError(t, err)
 	_, err = initial.ListProviders(ctx)
 	require.NoError(t, err)
@@ -284,7 +285,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 		remote := providerexec.NewRegistry()
 		require.NoError(t, remote.Register(provider))
 		active.Router, err = providerexecutor.New(local, map[string]providerexec.Executor{"remote": integrationstest.Remote(t, remote)},
-			providerexecutor.Policy{Routes: map[string]string{providerID: route}, CachePath: cache, CheckCompatibility: connections.CheckManifest})
+			providerexecutor.Policy{Now: time.Now, Routes: map[string]string{providerID: route}, CachePath: cache, CheckCompatibility: connections.CheckManifest})
 		require.NoError(t, err)
 		_, err = active.ListProviders(ctx)
 		require.NoError(t, err)
@@ -395,20 +396,7 @@ func connectionStopsAlone(t *testing.T, execution string) {
 		t.Helper()
 		registry := providerexec.NewRegistry()
 		require.NoError(t, registry.Register(adapter))
-		policy := providerexecutor.Policy{CachePath: cache, CheckCompatibility: connections.CheckManifest}
-		var router *providerexecutor.Router
-		var err error
-		if execution == providerexecutor.Embedded {
-			router, err = providerexecutor.New(registry, nil, policy)
-		} else {
-			policy.Routes = map[string]string{providerID: execution}
-			router, err = providerexecutor.New(providerexec.NewRegistry(),
-				map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}, policy)
-		}
-		require.NoError(t, err)
-		_, err = router.ListProviders(ctx)
-		require.NoError(t, err)
-		return router
+		return releasedRouter(t, registry, execution, providerID, cache)
 	}
 	active := &switchingRouter{start(adapter)}
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(active), testhelper.WorkspaceMailThroughExecutor())
@@ -526,4 +514,24 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
 	afterRelease := adapter.sent()
 	assert.NotEqual(t, before, afterRelease)
+}
+
+// releasedRouter is the router of one release over registry, run embedded or behind the executor
+// execution names, keeping the catalog at cache.
+func releasedRouter(t *testing.T, registry *providerexec.Registry, execution, providerID, cache string) *providerexecutor.Router {
+	t.Helper()
+	policy := providerexecutor.Policy{Now: time.Now, CachePath: cache, CheckCompatibility: connections.CheckManifest}
+	var router *providerexecutor.Router
+	var err error
+	if execution == providerexecutor.Embedded {
+		router, err = providerexecutor.New(registry, nil, policy)
+	} else {
+		policy.Routes = map[string]string{providerID: execution}
+		router, err = providerexecutor.New(providerexec.NewRegistry(),
+			map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}, policy)
+	}
+	require.NoError(t, err)
+	_, err = router.ListProviders(t.Context())
+	require.NoError(t, err)
+	return router
 }

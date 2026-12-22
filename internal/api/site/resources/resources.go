@@ -955,14 +955,9 @@ type Converter interface {
 	ProviderUnsupportedToResource(source providercatalog.Unsupported) siteapi.ProviderUnsupported
 	// goverter:enum:transform value
 	ProviderCategoryToResource(source providercatalog.Category) siteapi.ProviderCategory
-	CustomerImportSettingsToResource(source connections.CustomerImportSettings) siteapi.CustomerImportSettings
 	// goverter:enum:transform value
 	CustomerImportModeToResource(source customerimportmode.Mode) siteapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) siteapi.CustomerImportPreview
-	// goverter:map Phase Started | importStarted
-	// goverter:map Phase Complete | importComplete
-	// goverter:map Phase Failed | importFailed
-	CustomerImportPageToResource(source importstream.Progress) siteapi.CustomerImportPage
 	// goverter:map State State | streamImportState
 	// goverter:useEmptyOnNil:map
 	// goverter:useEmptyOnNil:slice
@@ -3946,7 +3941,3 @@ func streamImportState(phase importstream.Phase) siteapi.StreamImportState {
 	}
 	return siteapi.StreamImportStateIdle
 }
-
-func importStarted(phase importstream.Phase) bool  { return phase != importstream.Idle }
-func importComplete(phase importstream.Phase) bool { return phase == importstream.Complete }
-func importFailed(phase importstream.Phase) bool   { return phase == importstream.Failed }

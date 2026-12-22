@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/providers/vonage"
@@ -30,7 +31,7 @@ func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
 			t.Cleanup(server.Close)
 			registry := providerexec.NewRegistry()
 			require.NoError(t, registry.Register(vonage.New(server.Client(), server.URL)))
-			router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{})
+			router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now})
 			require.NoError(t, err)
 			built, err := smsroute.Descriptor().Build([]byte(`{"values":{"from":"Example"},"address":"Example"}`), messaging.Deps{
 				ProviderExecutor: router,

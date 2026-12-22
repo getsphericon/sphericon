@@ -355,10 +355,8 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		if len(setup.Account.Identity) == 0 && !unusable {
 			return nil, errVerificationUnavailable
 		}
-		for _, field := range setup.Account.Identity {
-			if value, present := previous[field]; present && setup.Account.IdentityOf(field, value) != setup.Account.IdentityOf(field, authorization[field]) {
-				return nil, errDifferentAccount
-			}
+		if !setup.Account.SameIdentity(previous, authorization) {
+			return nil, errDifferentAccount
 		}
 	}
 	sealed, err := m.sealEdited(setup, authorization, changes)
@@ -423,7 +421,7 @@ func (m *Module) translateAccount(ctx context.Context, setup providercatalog.Set
 	if manifest == nil {
 		return nil, errVerificationUnavailable
 	}
-	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
+	check := m.candidate(manifest, setup)
 	translated, fault, issue := check.translate(ctx, from, integrationv1.Capability_CAPABILITY_UNSPECIFIED, settings)
 	switch {
 	case issue != "":
@@ -450,7 +448,8 @@ func (m *Module) translateSenders(ctx context.Context, s *ent.Scoped, setup prov
 	if manifest == nil {
 		return nil, errVerificationUnavailable
 	}
-	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup, adopt: true}
+	check := m.candidate(manifest, setup)
+	check.adopt = true
 	var rewrites []senderRewrite
 	for _, row := range rows {
 		sealed, _, _, issue := check.use(ctx, from, row)

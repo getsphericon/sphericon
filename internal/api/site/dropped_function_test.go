@@ -98,20 +98,7 @@ func setupDeskReleases(t *testing.T, execution string, first func(*v1.DataSource
 		t.Helper()
 		registry := providerexec.NewRegistry()
 		require.NoError(t, registry.Register(releasedDesk{hookedDesk: desk, mail: mail, change: change, windows: windows}))
-		policy := providerexecutor.Policy{CachePath: cache, CheckCompatibility: connections.CheckManifest}
-		var router *providerexecutor.Router
-		var err error
-		if execution == providerexecutor.Embedded {
-			router, err = providerexecutor.New(registry, nil, policy)
-		} else {
-			policy.Routes = map[string]string{integrationstest.SupportDeskProviderID: execution}
-			router, err = providerexecutor.New(providerexec.NewRegistry(),
-				map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}, policy)
-		}
-		require.NoError(t, err)
-		_, err = router.ListProviders(t.Context())
-		require.NoError(t, err)
-		return router
+		return releasedRouter(t, registry, execution, integrationstest.SupportDeskProviderID, cache)
 	}
 	active := &switchingRouter{start(first)}
 	env := testhelper.Setup(t, append([]testhelper.Option{

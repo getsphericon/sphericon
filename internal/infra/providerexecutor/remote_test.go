@@ -222,7 +222,7 @@ func TestWithNoServingCopyCallsFailAtOnceAndTheProviderIsUnavailable(t *testing.
 	b.health.SetServingStatus("", healthpb.HealthCheckResponse_NOT_SERVING)
 	client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
 	router, err := providerexecutor.New(&fixtureExecutor{manifest: all.manifest},
-		map[string]providerexec.Executor{"remote": client}, providerexecutor.Policy{Routes: map[string]string{"vonage": "remote"}})
+		map[string]providerexec.Executor{"remote": client}, providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"vonage": "remote"}})
 	require.NoError(t, err)
 
 	started := time.Now()
@@ -315,7 +315,7 @@ func TestOneCopyDownDoesNotPauseTheProvider(t *testing.T) {
 	b := all.start(t, "b")
 	client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
 	router, err := providerexecutor.New(&fixtureExecutor{manifest: all.manifest},
-		map[string]providerexec.Executor{"remote": client}, providerexecutor.Policy{Routes: map[string]string{"vonage": "remote"}})
+		map[string]providerexec.Executor{"remote": client}, providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"vonage": "remote"}})
 	require.NoError(t, err)
 	all.requireTakes(t, client, "a", "b")
 	b.server.Stop()
@@ -364,7 +364,7 @@ func TestASendIsHeldBackOnlyWhenNoCopyTookIt(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	router, err := providerexecutor.New(registry, map[string]providerexec.Executor{
 		"remote": all.connect(t, manual.NewBuilderWithScheme("copies"), "a"),
-	}, providerexecutor.Policy{Routes: map[string]string{"vonage": "remote"}})
+	}, providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"vonage": "remote"}})
 	require.NoError(t, err)
 	all.manifest = manifest("SMS", 1, integrationv1.Maturity_MATURITY_STABLE)
 	_, err = router.ListProviders(t.Context())

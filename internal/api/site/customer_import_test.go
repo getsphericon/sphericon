@@ -104,7 +104,6 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			store.importAllowed.Store(true)
 			preview, err := owner.SiteStreamImportsCreatePreview(ctx, pageInput, previewParams)
 			require.NoError(t, err)
-			assert.Equal(t, siteapi.CustomerImportModeDisabled, preview.Settings.Mode)
 			assert.Contains(t, preview.Fields, siteapi.CustomerImportField{Key: provider + ".custom.loyalty", Example: "gold"})
 			assert.NotContains(t, fmt.Sprint(preview.Fields), "fixture-never-import")
 
@@ -160,8 +159,6 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 
 			preview, err = owner.SiteStreamImportsCreatePreview(ctx, pageInput, previewParams)
 			require.NoError(t, err)
-			assert.Equal(t, siteapi.CustomerImportModeManual, preview.Settings.Mode)
-			assert.ElementsMatch(t, settings.Fields, preview.Settings.Fields)
 			changed := saveStreamImport(t, owner, at, &siteapi.SetStreamImportInput{
 				SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), Fields: []string{},
 			})

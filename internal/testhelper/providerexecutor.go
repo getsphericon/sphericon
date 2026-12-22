@@ -4,6 +4,7 @@ import (
 	"context"
 	"net"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/catalog"
@@ -140,7 +141,7 @@ func remoteProviderFixture(t *testing.T, options string, certs sharedses.Certifi
 	t.Cleanup(func() { require.NoError(t, conn.Close()) })
 	router, err := providerexecutor.New(providerexec.NewRegistry(),
 		map[string]providerexec.Executor{fixtureService: providerexec.NewRemote(conn)},
-		providerexecutor.Policy{Routes: map[string]string{"telegram": fixtureService, "vonage": fixtureService, twilio.ID: fixtureService, sharedses.ID: fixtureService, smtp.ID: fixtureService, smtp.MailgunID: fixtureService, smtp.PostmarkID: fixtureService}})
+		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"telegram": fixtureService, "vonage": fixtureService, twilio.ID: fixtureService, sharedses.ID: fixtureService, smtp.ID: fixtureService, smtp.MailgunID: fixtureService, smtp.PostmarkID: fixtureService}})
 	require.NoError(t, err)
 	return router
 }

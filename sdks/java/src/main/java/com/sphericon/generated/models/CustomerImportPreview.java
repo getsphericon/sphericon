@@ -61,10 +61,9 @@ public class CustomerImportPreview implements AdditionalDataHolder, BackedModel,
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
         deserializerMap.put("fields", (n) -> { this.setFields(n.getCollectionOfObjectValues(CustomerImportField::createFromDiscriminatorValue)); });
         deserializerMap.put("nextPageToken", (n) -> { this.setNextPageToken(n.getStringValue()); });
-        deserializerMap.put("settings", (n) -> { this.setSettings(n.getObjectValue(CustomerImportSettings::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
     /**
@@ -84,14 +83,6 @@ public class CustomerImportPreview implements AdditionalDataHolder, BackedModel,
         return this.backingStore.get("nextPageToken");
     }
     /**
-     * Gets the settings property value. Selection and saved progress of a Connection&apos;s customer Import stream.
-     * @return a {@link CustomerImportSettings}
-     */
-    @jakarta.annotation.Nullable
-    public CustomerImportSettings getSettings() {
-        return this.backingStore.get("settings");
-    }
-    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
@@ -99,7 +90,6 @@ public class CustomerImportPreview implements AdditionalDataHolder, BackedModel,
         Objects.requireNonNull(writer);
         writer.writeCollectionOfObjectValues("fields", this.getFields());
         writer.writeStringValue("nextPageToken", this.getNextPageToken());
-        writer.writeObjectValue("settings", this.getSettings());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -130,12 +120,5 @@ public class CustomerImportPreview implements AdditionalDataHolder, BackedModel,
      */
     public void setNextPageToken(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("nextPageToken", value);
-    }
-    /**
-     * Sets the settings property value. Selection and saved progress of a Connection&apos;s customer Import stream.
-     * @param value Value to set for the settings property.
-     */
-    public void setSettings(@jakarta.annotation.Nullable final CustomerImportSettings value) {
-        this.backingStore.set("settings", value);
     }
 }

@@ -132,20 +132,6 @@ test('saves a selection of customer fields before the import can start', async (
   worker.use(
     getSiteStreamImportsGetMockHandler(() => current),
     getSiteStreamImportsCreatePreviewMockHandler({
-      settings: {
-        mode: 'disabled',
-        fields: [],
-        syncMode: '',
-        parameters: {},
-        progress: {
-          started: false,
-          complete: false,
-          failed: false,
-          created: 0,
-          updated: 0,
-          skipped: 0,
-        },
-      },
       fields: [{ key: 'directory.custom.loyalty', example: 'gold' }],
       nextPageToken: '',
     }),

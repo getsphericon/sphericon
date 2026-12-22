@@ -28667,77 +28667,6 @@ func (s *CustomerImportMode) UnmarshalText(data []byte) error {
 	}
 }
 
-// Counts and status of the saved run.
-// Ref: #/components/schemas/CustomerImportPage
-type CustomerImportPage struct {
-	Started  bool  `json:"started"`
-	Complete bool  `json:"complete"`
-	Failed   bool  `json:"failed"`
-	Created  int64 `json:"created"`
-	Updated  int64 `json:"updated"`
-	Skipped  int64 `json:"skipped"`
-}
-
-// GetStarted returns the value of Started.
-func (s *CustomerImportPage) GetStarted() bool {
-	return s.Started
-}
-
-// GetComplete returns the value of Complete.
-func (s *CustomerImportPage) GetComplete() bool {
-	return s.Complete
-}
-
-// GetFailed returns the value of Failed.
-func (s *CustomerImportPage) GetFailed() bool {
-	return s.Failed
-}
-
-// GetCreated returns the value of Created.
-func (s *CustomerImportPage) GetCreated() int64 {
-	return s.Created
-}
-
-// GetUpdated returns the value of Updated.
-func (s *CustomerImportPage) GetUpdated() int64 {
-	return s.Updated
-}
-
-// GetSkipped returns the value of Skipped.
-func (s *CustomerImportPage) GetSkipped() int64 {
-	return s.Skipped
-}
-
-// SetStarted sets the value of Started.
-func (s *CustomerImportPage) SetStarted(val bool) {
-	s.Started = val
-}
-
-// SetComplete sets the value of Complete.
-func (s *CustomerImportPage) SetComplete(val bool) {
-	s.Complete = val
-}
-
-// SetFailed sets the value of Failed.
-func (s *CustomerImportPage) SetFailed(val bool) {
-	s.Failed = val
-}
-
-// SetCreated sets the value of Created.
-func (s *CustomerImportPage) SetCreated(val int64) {
-	s.Created = val
-}
-
-// SetUpdated sets the value of Updated.
-func (s *CustomerImportPage) SetUpdated(val int64) {
-	s.Updated = val
-}
-
-// SetSkipped sets the value of Skipped.
-func (s *CustomerImportPage) SetSkipped(val int64) {
-	s.Skipped = val
-}
-
 // Ref: #/components/schemas/CustomerImportPageInput
 type CustomerImportPageInput struct {
 	SyncMode   string                 `json:"syncMode"`
@@ -28777,14 +28706,8 @@ func (s *CustomerImportPageInput) SetPageToken(val OptString) {
 
 // Ref: #/components/schemas/CustomerImportPreview
 type CustomerImportPreview struct {
-	Settings      CustomerImportSettings `json:"settings"`
-	Fields        []CustomerImportField  `json:"fields"`
-	NextPageToken string                 `json:"nextPageToken"`
-}
-
-// GetSettings returns the value of Settings.
-func (s *CustomerImportPreview) GetSettings() CustomerImportSettings {
-	return s.Settings
+	Fields        []CustomerImportField `json:"fields"`
+	NextPageToken string                `json:"nextPageToken"`
 }
 
 // GetFields returns the value of Fields.
@@ -28795,11 +28718,6 @@ func (s *CustomerImportPreview) GetFields() []CustomerImportField {
 // GetNextPageToken returns the value of NextPageToken.
 func (s *CustomerImportPreview) GetNextPageToken() string {
 	return s.NextPageToken
-}
-
-// SetSettings sets the value of Settings.
-func (s *CustomerImportPreview) SetSettings(val CustomerImportSettings) {
-	s.Settings = val
 }
 
 // SetFields sets the value of Fields.
@@ -28872,66 +28790,6 @@ func (s *CustomerImportPreviewHeaders) SetResponse(val CustomerImportPreview) {
 }
 
 func (*CustomerImportPreviewHeaders) streamImportsCreatePreviewRes() {}
-
-// Selection and saved progress of a Connection's customer Import stream.
-// Ref: #/components/schemas/CustomerImportSettings
-type CustomerImportSettings struct {
-	Mode       CustomerImportMode     `json:"mode"`
-	Fields     []string               `json:"fields"`
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-	Progress   CustomerImportPage     `json:"progress"`
-}
-
-// GetMode returns the value of Mode.
-func (s *CustomerImportSettings) GetMode() CustomerImportMode {
-	return s.Mode
-}
-
-// GetFields returns the value of Fields.
-func (s *CustomerImportSettings) GetFields() []string {
-	return s.Fields
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *CustomerImportSettings) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *CustomerImportSettings) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// GetProgress returns the value of Progress.
-func (s *CustomerImportSettings) GetProgress() CustomerImportPage {
-	return s.Progress
-}
-
-// SetMode sets the value of Mode.
-func (s *CustomerImportSettings) SetMode(val CustomerImportMode) {
-	s.Mode = val
-}
-
-// SetFields sets the value of Fields.
-func (s *CustomerImportSettings) SetFields(val []string) {
-	s.Fields = val
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *CustomerImportSettings) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *CustomerImportSettings) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// SetProgress sets the value of Progress.
-func (s *CustomerImportSettings) SetProgress(val CustomerImportPage) {
-	s.Progress = val
-}
 
 // A customer's own Event: its `type` is the action the customer sent, never one of a System event's
 // namespaces.

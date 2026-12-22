@@ -94,7 +94,7 @@ func TestActivatingAManifestChangesNoConnection(t *testing.T) {
 	for _, adapter := range []providerexec.Provider{integrationstest.NewVersionedMail(2), readsOnlyNewest{integrationstest.NewVersionedMail(2)}} {
 		registry := providerexec.NewRegistry()
 		require.NoError(t, registry.Register(adapter))
-		router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: connections.CheckManifest})
+		router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
 		require.NoError(t, err)
 		_, err = router.ListProviders(t.Context())
 		require.NoError(t, err)
@@ -213,7 +213,7 @@ func TestSettingsSweepSaysNothingOfARowItsExecutorDoesNotAnswerFor(t *testing.T)
 			require.NoError(a.t, registry.Register(integrationstest.NewVersionedMail(2)))
 			router, err := providerexecutor.New(providerexec.NewRegistry(),
 				map[string]providerexec.Executor{"remote": deafExecutor{integrationstest.Remote(a.t, registry)}},
-				providerexecutor.Policy{Routes: map[string]string{integrationstest.VersionedMailProviderID: "remote"}})
+				providerexecutor.Policy{Now: time.Now, Routes: map[string]string{integrationstest.VersionedMailProviderID: "remote"}})
 			require.NoError(a.t, err)
 			a.active.Router = router
 		},

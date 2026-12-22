@@ -40,16 +40,11 @@ type Field struct {
 }
 
 type Preview struct {
-	Settings      connections.CustomerImportSettings
 	Fields        []Field
 	NextPageToken string
 }
 
 func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, target connections.ImportTarget, in connections.CustomerPreviewInput) (Preview, error) {
-	settings, err := u.connections.CustomerImportSettings(ctx, s, target.ConnectionID, target.StreamID)
-	if err != nil {
-		return Preview{}, err
-	}
 	result, err := u.connections.PreviewCustomerImport(ctx, s, target, in)
 	if err != nil {
 		return Preview{}, err
@@ -67,7 +62,7 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, target connections
 			}
 		}
 	}
-	preview := Preview{Settings: settings, Fields: make([]Field, 0, len(examples))}
+	preview := Preview{Fields: make([]Field, 0, len(examples))}
 	if !page.GetComplete() {
 		preview.NextPageToken = base64.RawURLEncoding.EncodeToString(page.GetCheckpoint())
 	}

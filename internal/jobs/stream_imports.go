@@ -50,26 +50,34 @@ func (w *StreamReadWorker) Work(ctx context.Context, job *river.Job[connections.
 		Target: target,
 		Until:  w.now().Add(streamReadTry),
 		Prepare: func(reader v1.ImportReader) connections.PrepareImportEffects {
-			switch reader {
-			case v1.ImportReader_IMPORT_READER_CUSTOMERS:
-				return w.customers.Prepare()
-			case v1.ImportReader_IMPORT_READER_ORDERS:
-				return w.orders.PrepareImport()
-			case v1.ImportReader_IMPORT_READER_EVENTS, v1.ImportReader_IMPORT_READER_UNSPECIFIED:
-			}
-			return w.history.Prepare(target)
+			return w.effects(reader, target).imported()
 		},
 		Reconcile: func(reader v1.ImportReader, liveSince time.Time) connections.PrepareImportEffects {
-			switch reader {
-			case v1.ImportReader_IMPORT_READER_CUSTOMERS:
-				return w.customers.PrepareReconciliation()
-			case v1.ImportReader_IMPORT_READER_ORDERS:
-				return w.orders.PrepareReconciliation(liveSince)
-			case v1.ImportReader_IMPORT_READER_EVENTS, v1.ImportReader_IMPORT_READER_UNSPECIFIED:
-			}
-			return w.history.Prepare(target)
+			return w.effects(reader, target).reconciled(liveSince)
 		},
 	}))
+}
+
+// readerEffects is how the records of one kind of stream are applied, by an import and by a
+// reconciliation.
+type readerEffects struct {
+	imported   func() connections.PrepareImportEffects
+	reconciled func(liveSince time.Time) connections.PrepareImportEffects
+}
+
+func (w *StreamReadWorker) effects(reader v1.ImportReader, target connections.ImportTarget) readerEffects {
+	switch reader {
+	case v1.ImportReader_IMPORT_READER_CUSTOMERS:
+		return readerEffects{
+			imported:   w.customers.Prepare,
+			reconciled: func(time.Time) connections.PrepareImportEffects { return w.customers.PrepareReconciliation() },
+		}
+	case v1.ImportReader_IMPORT_READER_ORDERS:
+		return readerEffects{imported: w.orders.PrepareImport, reconciled: w.orders.PrepareReconciliation}
+	case v1.ImportReader_IMPORT_READER_EVENTS, v1.ImportReader_IMPORT_READER_UNSPECIFIED:
+	}
+	history := func() connections.PrepareImportEffects { return w.history.Prepare(target) }
+	return readerEffects{imported: history, reconciled: func(time.Time) connections.PrepareImportEffects { return history() }}
 }
 
 type SweepStreamImportsArgs struct{}

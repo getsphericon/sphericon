@@ -417,7 +417,6 @@ var (
 	ErrorsOptionalConsentStale                            = ID{key: "errors.optional_consent_stale"}
 	ErrorsOrderEventInvalid                               = ID{key: "errors.order_event_invalid"}
 	ErrorsOrderImportAccess                               = ID{key: "errors.order_import_access"}
-	ErrorsOrderImportUnavailable                          = ID{key: "errors.order_import_unavailable"}
 	ErrorsOutOfRange                                      = ID{key: "errors.out_of_range"}
 	ErrorsPasskeyCheckFailed                              = ID{key: "errors.passkey_check_failed"}
 	ErrorsPasskeyLastSignIn                               = ID{key: "errors.passkey_last_sign_in"}

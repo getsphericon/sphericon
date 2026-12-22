@@ -219,7 +219,6 @@ type Inputs interface {
 
 	// goverter:enum:transform value
 	CustomerImportMode(source siteapi.CustomerImportMode) customerimportmode.Mode
-	// goverter:ignore Progress
 
 	// goverter:map PageToken.Value PageToken
 	CustomerPreview(source *siteapi.CustomerImportPageInput) connections.CustomerPreviewInput

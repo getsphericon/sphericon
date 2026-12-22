@@ -448,29 +448,6 @@ enum CustomerImportMode {
 @openMap
 model ImportStreamParameters is Record<string>;
 
-/** Selection and saved progress of a Connection's customer Import stream. */
-@example(#{
-  mode: CustomerImportMode.all,
-  fields: #[],
-  syncMode: "all",
-  parameters: #{},
-  progress: #{
-    started: false,
-    complete: false,
-    failed: false,
-    created: 0,
-    updated: 0,
-    skipped: 0,
-  },
-})
-model CustomerImportSettings {
-  mode: CustomerImportMode;
-  fields: string[];
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: CustomerImportPage;
-}
-
 @example(#{ syncMode: "all", parameters: #{} })
 model CustomerImportPageInput {
   syncMode: string;
@@ -487,45 +464,12 @@ model CustomerImportField {
 }
 
 @example(#{
-  settings: #{
-    mode: CustomerImportMode.all,
-    fields: #[],
-    syncMode: "all",
-    parameters: #{},
-    progress: #{
-      started: false,
-      complete: false,
-      failed: false,
-      created: 0,
-      updated: 0,
-      skipped: 0,
-    },
-  },
   fields: #[#{ key: "email", example: "customer@example.com" }],
   nextPageToken: "",
 })
 model CustomerImportPreview {
-  settings: CustomerImportSettings;
   fields: CustomerImportField[];
   nextPageToken: string;
-}
-
-/** Counts and status of the saved run. */
-@example(#{
-  started: true,
-  complete: true,
-  failed: false,
-  created: 10,
-  updated: 2,
-  skipped: 1,
-})
-model CustomerImportPage {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  created: int64;
-  updated: int64;
-  skipped: int64;
 }
 
 /** Where a stream's import stands. */

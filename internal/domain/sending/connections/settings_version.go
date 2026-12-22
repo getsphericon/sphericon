@@ -62,7 +62,7 @@ func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) m
 	accountVersion := narrow.Uint32(int64(account.SettingsVersion))
 	if from := cmp.Or(in.Version, accountVersion); from != manifest.GetSettingsVersion() {
 		setup, _ := providercatalog.ManifestSetup(manifest)
-		check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
+		check := m.candidate(manifest, setup)
 		present, fault, issue := check.translate(ctx, from, capability, values)
 		switch {
 		case fault == "" && issue == "":
@@ -104,7 +104,8 @@ func (m *Module) RewriteSettings(ctx context.Context, s *ent.Scoped, id int64, s
 		return nil, err
 	}
 	setup, kind := providercatalog.ManifestSetup(manifest)
-	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup, kind: kind}
+	check := m.candidate(manifest, setup)
+	check.kind = kind
 	found, issue := check.connection(ctx, row)
 	switch {
 	case issue != "":

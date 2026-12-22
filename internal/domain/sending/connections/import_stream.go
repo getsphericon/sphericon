@@ -29,29 +29,6 @@ import (
 
 var errImportUnavailable = validation.Unavailable("import stream unavailable", i18n.ErrorsConnectionVerificationUnavailable)
 
-type CustomerImportSettings struct {
-	Mode       customerimportmode.Mode
-	Fields     []string
-	SyncMode   string
-	Parameters map[string]string
-	Progress   importstream.Progress
-}
-
-func (m *Module) CustomerImportSettings(ctx context.Context, s *ent.Scoped, id int64, streamID string) (CustomerImportSettings, error) {
-	if _, err := readConnection(ctx, s, id, []string{connection.FieldID}); err != nil {
-		return CustomerImportSettings{}, err
-	}
-	state, err := readStreamState(ctx, s, id, streamID)
-	return customerSettings(state), err
-}
-
-func customerSettings(state importstream.State) CustomerImportSettings {
-	return CustomerImportSettings{
-		Mode: state.Settings.Mode, Fields: state.Settings.Fields, SyncMode: state.Settings.SyncMode,
-		Parameters: state.Settings.Parameters, Progress: state.Progress,
-	}
-}
-
 // customerSelection checks what a stream of customers is to read and takes.
 func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings importstream.Settings) (importstream.Settings, error) {
 	if err := providercatalog.ValidateImportStream(stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, settings.SyncMode, settings.Parameters); err != nil {

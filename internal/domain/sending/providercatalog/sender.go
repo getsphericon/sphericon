@@ -143,6 +143,17 @@ func (s *Schema) IdentityOf(name, value string) string {
 	return strings.TrimSpace(value)
 }
 
+// SameIdentity is whether after names the account before does: it left alone every identity field
+// that before names.
+func (s *Schema) SameIdentity(before, after map[string]string) bool {
+	for _, field := range s.Identity {
+		if value, present := before[field]; present && s.IdentityOf(field, value) != s.IdentityOf(field, after[field]) {
+			return false
+		}
+	}
+	return true
+}
+
 // HookProviders are the Providers whose adapter registers a sender's hook URL.
 func (m *Module) HookProviders(ctx context.Context) (map[providers.ID]bool, error) {
 	entries, err := m.entries(ctx, false)

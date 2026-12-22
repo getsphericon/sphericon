@@ -45642,44 +45642,6 @@
         "type": "string",
         "enum": ["disabled", "all", "manual"]
       },
-      "CustomerImportPage": {
-        "type": "object",
-        "required": ["started", "complete", "failed", "created", "updated", "skipped"],
-        "properties": {
-          "started": {
-            "type": "boolean"
-          },
-          "complete": {
-            "type": "boolean"
-          },
-          "failed": {
-            "type": "boolean"
-          },
-          "created": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "updated": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "skipped": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "description": "Counts and status of the saved run.",
-        "examples": [
-          {
-            "started": true,
-            "complete": true,
-            "failed": false,
-            "created": 10,
-            "updated": 2,
-            "skipped": 1
-          }
-        ]
-      },
       "CustomerImportPageInput": {
         "type": "object",
         "required": ["syncMode", "parameters"],
@@ -45704,11 +45666,8 @@
       },
       "CustomerImportPreview": {
         "type": "object",
-        "required": ["settings", "fields", "nextPageToken"],
+        "required": ["fields", "nextPageToken"],
         "properties": {
-          "settings": {
-            "$ref": "#/components/schemas/CustomerImportSettings"
-          },
           "fields": {
             "type": "array",
             "items": {
@@ -45721,20 +45680,6 @@
         },
         "examples": [
           {
-            "settings": {
-              "mode": "all",
-              "fields": [],
-              "syncMode": "all",
-              "parameters": {},
-              "progress": {
-                "started": false,
-                "complete": false,
-                "failed": false,
-                "created": 0,
-                "updated": 0,
-                "skipped": 0
-              }
-            },
             "fields": [
               {
                 "key": "email",
@@ -45742,47 +45687,6 @@
               }
             ],
             "nextPageToken": ""
-          }
-        ]
-      },
-      "CustomerImportSettings": {
-        "type": "object",
-        "required": ["mode", "fields", "syncMode", "parameters", "progress"],
-        "properties": {
-          "mode": {
-            "$ref": "#/components/schemas/CustomerImportMode"
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "syncMode": {
-            "type": "string"
-          },
-          "parameters": {
-            "$ref": "#/components/schemas/ImportStreamParameters"
-          },
-          "progress": {
-            "$ref": "#/components/schemas/CustomerImportPage"
-          }
-        },
-        "description": "Selection and saved progress of a Connection's customer Import stream.",
-        "examples": [
-          {
-            "mode": "all",
-            "fields": [],
-            "syncMode": "all",
-            "parameters": {},
-            "progress": {
-              "started": false,
-              "complete": false,
-              "failed": false,
-              "created": 0,
-              "updated": 0,
-              "skipped": 0
-            }
           }
         ]
       },

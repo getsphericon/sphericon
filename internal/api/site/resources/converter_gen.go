@@ -3024,37 +3024,14 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 	}
 	return siteapiCustomerImportMode
 }
-func (c *ConverterImpl) CustomerImportPageToResource(source importstream.Progress) site.CustomerImportPage {
-	var siteapiCustomerImportPage site.CustomerImportPage
-	siteapiCustomerImportPage.Started = importStarted(source.Phase)
-	siteapiCustomerImportPage.Complete = importComplete(source.Phase)
-	siteapiCustomerImportPage.Failed = importFailed(source.Phase)
-	siteapiCustomerImportPage.Created = source.Created
-	siteapiCustomerImportPage.Updated = source.Updated
-	siteapiCustomerImportPage.Skipped = source.Skipped
-	return siteapiCustomerImportPage
-}
 func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) site.CustomerImportPreview {
 	var siteapiCustomerImportPreview site.CustomerImportPreview
-	siteapiCustomerImportPreview.Settings = c.CustomerImportSettingsToResource(source.Settings)
 	siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
 		siteapiCustomerImportPreview.Fields[i] = c.customerimportFieldToSiteapiCustomerImportField(source.Fields[i])
 	}
 	siteapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return siteapiCustomerImportPreview
-}
-func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.CustomerImportSettings) site.CustomerImportSettings {
-	var siteapiCustomerImportSettings site.CustomerImportSettings
-	siteapiCustomerImportSettings.Mode = c.CustomerImportModeToResource(source.Mode)
-	siteapiCustomerImportSettings.Fields = make([]string, len(source.Fields))
-	for i := 0; i < len(source.Fields); i++ {
-		siteapiCustomerImportSettings.Fields[i] = source.Fields[i]
-	}
-	siteapiCustomerImportSettings.SyncMode = source.SyncMode
-	siteapiCustomerImportSettings.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
-	siteapiCustomerImportSettings.Progress = c.CustomerImportPageToResource(source.Progress)
-	return siteapiCustomerImportSettings
 }
 func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.SiteDataSourceSummary {
 	var siteapiSiteDataSourceSummary site.SiteDataSourceSummary

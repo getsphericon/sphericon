@@ -3,7 +3,6 @@ package connections
 import (
 	"context"
 	"errors"
-	"slices"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
@@ -125,9 +124,4 @@ func (m *Module) requireDeclaredStream(ctx context.Context, s *ent.Scoped, id in
 		return errStreamNotOffered
 	}
 	return err
-}
-
-// offersSyncMode says whether the stream still has the sync mode saved.
-func offersSyncMode(stream *v1.ImportStream, mode string) bool {
-	return slices.Contains(stream.GetSyncModes(), mode)
 }

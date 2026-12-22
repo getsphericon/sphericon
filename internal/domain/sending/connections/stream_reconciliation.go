@@ -9,10 +9,12 @@ import (
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/reconcilable"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -90,7 +92,7 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 	}
 	read.saved, read.next, read.due = *stored.Reconciliation, *stored.Reconciliation, *stored.ReconcileAt
 	row, err := readConnection(ctx, s, target.ConnectionID, nil)
-	if err != nil || !Reconcilable(row, true) || read.saved.From.IsZero() {
+	if err != nil || !reconciles(row, true) || read.saved.From.IsZero() {
 		return read, false, err
 	}
 	declared, err := m.streamOffered(ctx, s, row, target.StreamID, false)
@@ -111,7 +113,7 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 	read.stream = streams[index]
 	if topic := read.stream.GetLiveTopicId(); topic != "" {
 		read.live, err = topicRow(ctx, s, target.ConnectionID, topic)
-		if err != nil || read.live == nil || !Reconcilable(row, read.live.Active) {
+		if err != nil || read.live == nil || !reconciles(row, read.live.Active) {
 			return read, false, err
 		}
 		read.liveSince = read.live.RegisteredAt
@@ -215,13 +217,13 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *
 // subscription still has the one the page was asked under.
 func (m *Module) liveUnchanged(ctx context.Context, s *ent.Scoped, current *ent.Connection, read *reconciliationRead) (bool, error) {
 	if read.live == nil {
-		return Reconcilable(current, true), nil
+		return reconciles(current, true), nil
 	}
 	live, err := topicRow(ctx, s, current.ID, read.stream.GetLiveTopicId())
 	if err != nil || live == nil {
 		return false, err
 	}
-	return live.ID == read.live.ID && Reconcilable(current, live.Active), nil
+	return live.ID == read.live.ID && reconciles(current, live.Active), nil
 }
 
 // startReconciliation makes a stream with no live topic due for reconciliation once its import has
@@ -281,4 +283,12 @@ func sameSettings(a, b importstream.Settings) bool {
 func sameReconciliation(a, b importstream.Reconciliation) bool {
 	return a.Topic == b.Topic && a.From.Equal(b.From) && a.Until.Equal(b.Until) &&
 		a.SyncMode == b.SyncMode && maps.Equal(a.Parameters, b.Parameters) && bytes.Equal(a.Checkpoint, b.Checkpoint)
+}
+
+// reconciles is reconcilable.Account.Reads of a Connection row and its subscription.
+func reconciles(row *ent.Connection, subscribed bool) bool {
+	return reconcilable.Account{
+		External: lo.FromPtr(row.ExternalAccount), Provider: row.ProviderAccountID,
+		Authorized: row.AuthorizationEncrypted != "", Paused: row.Paused, Subscribed: subscribed,
+	}.Reads()
 }

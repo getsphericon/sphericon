@@ -10293,18 +10293,6 @@ export const CustomerImportMode = {
 } as const;
 
 /**
- * Counts and status of the saved run.
- */
-export interface CustomerImportPage {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  created: number;
-  updated: number;
-  skipped: number;
-}
-
-/**
  * Named string values declared by the Import stream.
  */
 export interface ImportStreamParameters {[key: string]: string}
@@ -10315,19 +10303,7 @@ export interface CustomerImportPageInput {
   pageToken?: string;
 }
 
-/**
- * Selection and saved progress of a Connection's customer Import stream.
- */
-export interface CustomerImportSettings {
-  mode: CustomerImportMode;
-  fields: string[];
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: CustomerImportPage;
-}
-
 export interface CustomerImportPreview {
-  settings: CustomerImportSettings;
   fields: CustomerImportField[];
   nextPageToken: string;
 }

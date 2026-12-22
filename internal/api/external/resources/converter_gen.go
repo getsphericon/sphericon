@@ -2079,37 +2079,14 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 	}
 	return externalapiCustomerImportMode
 }
-func (c *ConverterImpl) CustomerImportPageToResource(source importstream.Progress) external.CustomerImportPage {
-	var externalapiCustomerImportPage external.CustomerImportPage
-	externalapiCustomerImportPage.Started = importStarted(source.Phase)
-	externalapiCustomerImportPage.Complete = importComplete(source.Phase)
-	externalapiCustomerImportPage.Failed = importFailed(source.Phase)
-	externalapiCustomerImportPage.Created = source.Created
-	externalapiCustomerImportPage.Updated = source.Updated
-	externalapiCustomerImportPage.Skipped = source.Skipped
-	return externalapiCustomerImportPage
-}
 func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) external.CustomerImportPreview {
 	var externalapiCustomerImportPreview external.CustomerImportPreview
-	externalapiCustomerImportPreview.Settings = c.CustomerImportSettingsToResource(source.Settings)
 	externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
 		externalapiCustomerImportPreview.Fields[i] = c.customerimportFieldToExternalapiCustomerImportField(source.Fields[i])
 	}
 	externalapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return externalapiCustomerImportPreview
-}
-func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.CustomerImportSettings) external.CustomerImportSettings {
-	var externalapiCustomerImportSettings external.CustomerImportSettings
-	externalapiCustomerImportSettings.Mode = c.CustomerImportModeToResource(source.Mode)
-	externalapiCustomerImportSettings.Fields = make([]string, len(source.Fields))
-	for i := 0; i < len(source.Fields); i++ {
-		externalapiCustomerImportSettings.Fields[i] = source.Fields[i]
-	}
-	externalapiCustomerImportSettings.SyncMode = source.SyncMode
-	externalapiCustomerImportSettings.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
-	externalapiCustomerImportSettings.Progress = c.CustomerImportPageToResource(source.Progress)
-	return externalapiCustomerImportSettings
 }
 func (c *ConverterImpl) DateRecurrenceToResource(source localcalendar.Recurrence) external.DateRecurrence {
 	var externalapiDateRecurrence external.DateRecurrence

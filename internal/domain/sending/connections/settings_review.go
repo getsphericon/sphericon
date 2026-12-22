@@ -60,7 +60,8 @@ func (m *Module) ReviewSettings(ctx context.Context, u *ent.Unscoped, save SaveS
 
 func (m *Module) reviewRow(ctx context.Context, s *ent.Scoped, manifest *v1.ProviderManifest, row *ent.Connection, save SaveSenderSettings) error {
 	setup, kind := providercatalog.ManifestSetup(manifest)
-	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup, kind: kind, trustNewer: true}
+	check := m.candidate(manifest, setup)
+	check.kind, check.trustNewer = kind, true
 	found, issue := check.connection(ctx, row)
 	// An executor that did not answer says nothing about the row.
 	if issue != "" {

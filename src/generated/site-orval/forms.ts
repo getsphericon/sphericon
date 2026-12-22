@@ -5347,18 +5347,6 @@ export const CustomerImportMode = zod.enum(['disabled', 'all', 'manual']);
 export type CustomerImportMode = zod.input<typeof CustomerImportMode>;
 export type CustomerImportModeOutput = zod.output<typeof CustomerImportMode>;
 
-export const CustomerImportPage = zod.object({
-  "started": zod.boolean(),
-  "complete": zod.boolean(),
-  "failed": zod.boolean(),
-  "created": zod.int(),
-  "updated": zod.int(),
-  "skipped": zod.int()
-}).describe('Counts and status of the saved run.');
-
-export type CustomerImportPage = zod.input<typeof CustomerImportPage>;
-export type CustomerImportPageOutput = zod.output<typeof CustomerImportPage>;
-
 export const ImportStreamParameters = zod.record(zod.string(), zod.string()).describe('Named string values declared by the Import stream.');
 
 export type ImportStreamParameters = zod.input<typeof ImportStreamParameters>;
@@ -5373,19 +5361,7 @@ export const CustomerImportPageInput = zod.object({
 export type CustomerImportPageInput = zod.input<typeof CustomerImportPageInput>;
 export type CustomerImportPageInputOutput = zod.output<typeof CustomerImportPageInput>;
 
-export const CustomerImportSettings = zod.object({
-  "mode": CustomerImportMode,
-  "fields": zod.array(zod.string()),
-  "syncMode": zod.string(),
-  "parameters": ImportStreamParameters,
-  "progress": CustomerImportPage
-}).describe('Selection and saved progress of a Connection\'s customer Import stream.');
-
-export type CustomerImportSettings = zod.input<typeof CustomerImportSettings>;
-export type CustomerImportSettingsOutput = zod.output<typeof CustomerImportSettings>;
-
 export const CustomerImportPreview = zod.object({
-  "settings": CustomerImportSettings,
   "fields": zod.array(CustomerImportField),
   "nextPageToken": zod.string()
 });

@@ -3,6 +3,7 @@ package site_test
 import (
 	"sync"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -56,7 +57,7 @@ func TestSendThroughUnusableSettingsIsHeldBeforeTheyAreJudged(t *testing.T) {
 				release := func(version uint32) {
 					registry := providerexec.NewRegistry()
 					require.NoError(t, registry.Register(renumberedEmail{keyedEmail: adapter, version: version}))
-					local, remotes, policy := registry, map[string]providerexec.Executor{}, providerexecutor.Policy{}
+					local, remotes, policy := registry, map[string]providerexec.Executor{}, providerexecutor.Policy{Now: time.Now}
 					if execution != providerexecutor.Embedded {
 						local, remotes = providerexec.NewRegistry(), map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}
 						policy.Routes = map[string]string{providerID: execution}

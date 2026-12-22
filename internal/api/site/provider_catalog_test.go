@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	bundledcatalog "github.com/getsphericon/integrations/catalog"
@@ -51,6 +52,7 @@ func TestSiteCatalogOffersTheSameBundledProvidersInBothExecutionModes(t *testing
 	router, err := providerexecutor.New(providerexec.NewRegistry(),
 		map[string]providerexec.Executor{"service": integrationstest.Remote(t, bundled)},
 		providerexecutor.Policy{
+			Now:                time.Now,
 			Allowed:            []string{"plivo", "segment"},
 			Routes:             map[string]string{"plivo": "service", "segment": "service"},
 			CachePath:          filepath.Join(t.TempDir(), "catalog.json"),

@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"sync"
 	"testing"
+	"time"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
@@ -28,7 +29,7 @@ func hangingRouter(t *testing.T, share int) *hanging {
 	t.Helper()
 	executor := &flakyExecutor{}
 	executor.manifest = manifest("SMS", 1, integrationv1.Maturity_MATURITY_STABLE)
-	router, err := providerexecutor.New(providerexec.Executor(executor), nil, providerexecutor.Policy{SharePercent: share})
+	router, err := providerexecutor.New(providerexec.Executor(executor), nil, providerexecutor.Policy{Now: time.Now, SharePercent: share})
 	require.NoError(t, err)
 	_, err = router.Refresh(t.Context())
 	require.NoError(t, err)

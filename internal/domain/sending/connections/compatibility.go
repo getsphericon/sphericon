@@ -143,6 +143,11 @@ type candidateSettings struct {
 	adopt bool
 }
 
+// candidate judges stored settings against what manifest would read of them.
+func (m *Module) candidate(manifest *v1.ProviderManifest, setup providercatalog.Setup) candidateSettings {
+	return candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
+}
+
 // connection judges one Connection's account and senders. A stream or a topic the manifest no
 // longer offers is no fault of the Connection (NotOffered). The Status is not blank when the executor could not be asked,
 // which says nothing of the row.
@@ -180,7 +185,7 @@ func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) 
 	if issue != "" || fault != "" {
 		return judgment{fault: fault}, issue
 	}
-	if c.setup.ValidateAccount(c.setup.Account.Known(account)) != nil || !sameSettingsIdentity(c.setup.Account, values, account) {
+	if c.setup.ValidateAccount(c.setup.Account.Known(account)) != nil || !c.setup.Account.SameIdentity(values, account) {
 		return stopped(providers.SettingsInvalid)
 	}
 	var found judgment
@@ -214,16 +219,6 @@ func (c candidateSettings) sendersOpen(row *ent.Connection) judgment {
 		}
 	}
 	return judgment{}
-}
-
-// sameSettingsIdentity is whether a translation left alone every identity field that both forms name.
-func sameSettingsIdentity(target *providercatalog.Schema, before, after map[string]string) bool {
-	for _, field := range target.Identity {
-		if value, present := before[field]; present && target.IdentityOf(field, value) != target.IdentityOf(field, after[field]) {
-			return false
-		}
-	}
-	return true
 }
 
 // use judges the settings of one sender of an account at version from; sealed is their rewrite in

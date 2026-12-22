@@ -127,7 +127,7 @@ type Deps struct {
 	Passkeys   *passkeys.Module
 	Orders     *orderrecording.UseCase
 	OrderHooks *callbackinterpretation.OrderHooks
-	// Connections lists the store Connections whose orders the periodic sweep reconciles.
+	// Connections reads the due Import streams and prunes their Sync runs.
 	Connections    *connections.Module
 	StoreOrderSync *connections.OrderSync
 	// CustomerImport and EventImport apply the pages a stream's import reads (ADR 0350).

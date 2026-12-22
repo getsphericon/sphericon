@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	sharedsmtp "github.com/getsphericon/integrations/providers/smtp"
@@ -103,7 +104,7 @@ func TestSystemSMTPAndTestInboxWorkDuringAWorkspaceExecutorOutage(t *testing.T) 
 	require.NoError(t, err)
 	require.NoError(t, remote.Close())
 	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"remote": providerexec.NewRemote(remote)},
-		providerexecutor.Policy{Routes: map[string]string{sharedsmtp.ID: "remote"}})
+		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{sharedsmtp.ID: "remote"}})
 	require.NoError(t, err)
 	injector := app.Container(cfg)
 	do.OverrideValue[providerexec.Executor](injector, router)

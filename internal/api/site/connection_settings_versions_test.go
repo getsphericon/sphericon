@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -48,7 +49,7 @@ func (a *versionedApps) run(adapter providerexec.Provider) {
 	a.t.Helper()
 	registry := providerexec.NewRegistry()
 	require.NoError(a.t, registry.Register(adapter))
-	policy := providerexecutor.Policy{}
+	policy := providerexecutor.Policy{Now: time.Now}
 	local, remotes := registry, map[string]providerexec.Executor{}
 	if a.remote {
 		local, remotes = providerexec.NewRegistry(), map[string]providerexec.Executor{"remote": integrationstest.Remote(a.t, registry)}
@@ -240,7 +241,7 @@ func TestSiteUndeclaredSettingsVersionStopsItsConnectionOnly(t *testing.T) {
 
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(readsOnlyNewest{integrationstest.NewVersionedMail(2)}))
-	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: connections.CheckManifest})
+	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
 	require.NoError(t, err)
 	_, err = router.ListProviders(t.Context())
 	require.NoError(t, err)

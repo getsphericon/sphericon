@@ -33,8 +33,13 @@ func ReconciledStreams(source *v1.DataSourceDefinition) []*v1.ImportStream {
 // still reads it in that mode.
 func OffersStream(source *v1.DataSourceDefinition, id, syncMode string) bool {
 	return slices.ContainsFunc(source.GetImportStreams(), func(stream *v1.ImportStream) bool {
-		return stream.GetId() == id && (syncMode == "" || slices.Contains(stream.GetSyncModes(), syncMode))
+		return stream.GetId() == id && (syncMode == "" || OffersSyncMode(stream, syncMode))
 	})
+}
+
+// OffersSyncMode says whether the stream declares the sync mode.
+func OffersSyncMode(stream *v1.ImportStream, syncMode string) bool {
+	return slices.Contains(stream.GetSyncModes(), syncMode)
 }
 
 // ReconciliationInterval is how long after a reconciliation of a reconciled stream the next one is

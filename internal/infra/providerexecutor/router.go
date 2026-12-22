@@ -55,7 +55,7 @@ type Policy struct {
 	CheckCompatibility CompatibilityCheck
 	// SharePercent is the share of a queue's workers one Provider takes; 0 is DefaultSharePercent.
 	SharePercent int
-	// Now is the clock the pauses of the breakers run on; nil is time.Now.
+	// Now is the clock the pauses of the breakers run on. It is required.
 	Now func() time.Time
 }
 
@@ -97,14 +97,13 @@ func New(embedded providerexec.Executor, remote map[string]providerexec.Executor
 			return nil, fmt.Errorf("invalid executor route for Provider %q", id)
 		}
 	}
-	now := policy.Now
-	if now == nil {
-		now = time.Now //nolint:forbidigo // a router built without a clock, as a test builds one, runs on the wall clock
+	if policy.Now == nil {
+		return nil, errors.New("provider executor router needs a clock")
 	}
 	return &Router{
 		sources: sources, policy: policy, history: readCache(policy.CachePath), blocked: make(map[string]Status),
 		admission: admission{share: cmp.Or(policy.SharePercent, DefaultSharePercent)},
-		breakers:  breakers{now: now, circuits: make(map[accountKey]*circuit), openings: make(map[accountKey]uint64)},
+		breakers:  breakers{now: policy.Now, circuits: make(map[accountKey]*circuit), openings: make(map[accountKey]uint64)},
 	}, nil
 }
 

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -370,7 +371,7 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 		return m.stopPage(ctx, s, in.Target, saved.Revision, syncrun.StreamUnsupported)
 	case err != nil:
 		return m.failPage(ctx, s, in.Target, saved.Revision, err)
-	case !offersSyncMode(access.stream, saved.Settings.SyncMode):
+	case !providerfeatures.OffersSyncMode(access.stream, saved.Settings.SyncMode):
 		return m.stopPage(ctx, s, in.Target, saved.Revision, syncrun.SettingsRejected)
 	}
 	step := &importStep{target: in.Target, access: access, saved: saved, next: saved}

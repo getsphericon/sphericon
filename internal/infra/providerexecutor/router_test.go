@@ -23,6 +23,7 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	embedded := &fixtureExecutor{manifest: manifest("Embedded", 1, integrationv1.Maturity_MATURITY_STABLE)}
 	remote := &fixtureExecutor{manifest: manifest("Remote", 1, integrationv1.Maturity_MATURITY_STABLE)}
 	policy := providerexecutor.Policy{
+		Now:       time.Now,
 		Routes:    map[string]string{"vonage": "fixture"},
 		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
 	}
@@ -138,7 +139,7 @@ func TestRouterRequiresBothProviderAndExperimentalApproval(t *testing.T) {
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			router, err := providerexecutor.New(embedded, nil, providerexecutor.Policy{Allowed: tc.allowed, Experimental: tc.experimental})
+			router, err := providerexecutor.New(embedded, nil, providerexecutor.Policy{Now: time.Now, Allowed: tc.allowed, Experimental: tc.experimental})
 			require.NoError(t, err)
 			response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
 			require.NoError(t, err)
@@ -152,13 +153,14 @@ func TestRouterRemovingRemoteRouteDoesNotSelectEmbedded(t *testing.T) {
 	remote := &fixtureExecutor{manifest: manifest("Remote", 1, integrationv1.Maturity_MATURITY_STABLE)}
 	path := filepath.Join(t.TempDir(), "catalog.json")
 	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"fixture": remote}, providerexecutor.Policy{
+		Now:    time.Now,
 		Routes: map[string]string{"vonage": "fixture"}, CachePath: path,
 	})
 	require.NoError(t, err)
 	_, err = router.Refresh(t.Context())
 	require.NoError(t, err)
 
-	router, err = providerexecutor.New(embedded, nil, providerexecutor.Policy{CachePath: path})
+	router, err = providerexecutor.New(embedded, nil, providerexecutor.Policy{Now: time.Now, CachePath: path})
 	require.NoError(t, err)
 	catalog, err := router.ListProviders(t.Context())
 	require.NoError(t, err)
@@ -172,6 +174,7 @@ func TestRouterRefusesAnIncompatibleExecutorBeforeSending(t *testing.T) {
 	embedded := &fixtureExecutor{manifest: manifest("Embedded", 1, integrationv1.Maturity_MATURITY_STABLE)}
 	remote := &fixtureExecutor{manifest: manifest("Remote", 2, integrationv1.Maturity_MATURITY_STABLE)}
 	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"fixture": remote}, providerexecutor.Policy{
+		Now:    time.Now,
 		Routes: map[string]string{"vonage": "fixture"},
 		CheckCompatibility: func(*integrationv1.ProviderManifest) providerexecutor.Status {
 			return providerexecutor.UpgradeRequired
@@ -190,7 +193,7 @@ func TestBusyAccountLeavesCapacityForAnotherAccount(t *testing.T) {
 		release: make(chan struct{}),
 	}
 	executor.manifest = manifest("SMS", 1, integrationv1.Maturity_MATURITY_STABLE)
-	router, err := providerexecutor.New(executor, nil, providerexecutor.Policy{})
+	router, err := providerexecutor.New(executor, nil, providerexecutor.Policy{Now: time.Now})
 	require.NoError(t, err)
 	_, err = router.Refresh(t.Context())
 	require.NoError(t, err)
