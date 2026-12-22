@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ee/licensekey"
@@ -698,6 +699,7 @@ var editionPackage = do.Package(
 			Memberships:    do.MustInvoke[*memberships.Module](i),
 			ConsentRecords: do.MustInvoke[*consentrecords.Module](i),
 			ProviderLimits: do.MustInvoke[*providerlimit.Module](i),
+			AnalyticsStore: analyticsclient.Config{URL: cfg.AnalyticsStoreURL, Token: cfg.AnalyticsStoreToken, Lag: cfg.AnalyticsStoreLag, Timeout: cfg.AnalyticsStoreTimeout},
 		}, workspaceoversight.Config{
 			Abuse:         abusedetector.LimitsFromPercent(cfg.AbuseVolumeFloor, cfg.AbuseFreezeComplaintPercent, cfg.AbuseFreezeBouncePercent),
 			SupportEmail:  cfg.SupportEmail,
@@ -979,7 +981,8 @@ var contactsPackage = do.Package(
 		return orders.NewRevenues(do.MustInvoke[*events.Bus](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
-		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		// The Edition's port: the Analytics store's client when licensed and configured (ADR 0347).
+		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)).UseEventSets(do.MustInvoke[*ee.Edition](i).EventSets()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
 		return topics.New(do.MustInvoke[Clock](i)), nil
