@@ -235,7 +235,7 @@ func TestExternalSetupListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) 
 			fixtures.SxCursorWebhookAID, fixtures.SxCursorWebhookBID)
 	})
 	t.Run("API tokens", func(t *testing.T) {
-		// SxCursor's tokens are the fourteen of the scopes the lists above and the cursor lists need.
+		// SxCursor's tokens are the sixteen of the scopes the lists above and the cursor lists need.
 		c := sxCursor(t, env, apitokens.ScopeTokensRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.APITokenPage, error) {
 			return c.TokensList(t.Context(), externalapi.TokensListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
@@ -243,7 +243,8 @@ func TestExternalSetupListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) 
 			fixtures.SxCursorTokenAutomationsID, fixtures.SxCursorTokenEnrollmentsID, fixtures.SxCursorTokenBroadcastsID, fixtures.SxCursorTokenCapturedMessagesID,
 			fixtures.SxCursorTokenContactsID, fixtures.SxCursorTokenIntegrationsID, fixtures.SxCursorTokenCustomFieldsID, fixtures.SxCursorTokenSegmentsID,
 			fixtures.SxCursorTokenSendingDomainsID, fixtures.SxCursorTokenTemplatesID, fixtures.SxCursorTokenWebhooksID, fixtures.SxCursorTokenTokensID,
-			fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenIntegrationsWriteID)
+			fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenIntegrationsWriteID,
+			fixtures.SxCursorTokenAutomationsEnrollmentsID, fixtures.SxCursorTokenContactsCustomFieldsID)
 	})
 }
 
@@ -409,9 +410,9 @@ func TestExternalSetupListsRefuseAPageOutOfBounds(t *testing.T) {
 	for name, list := range refusals {
 		t.Run(name, func(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(tooMany, externalapi.OptInt32{}), http.StatusBadRequest)
-			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
 			refused = testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, zero), http.StatusBadRequest)
-			assert.NotEmpty(t, refused.Errors, "a field error names the page")
+			assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
 		})
 	}
 }
