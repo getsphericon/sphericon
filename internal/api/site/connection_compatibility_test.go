@@ -2,14 +2,21 @@ package site_test
 
 import (
 	"context"
+	"net/http"
 	"path/filepath"
+	"slices"
+	"sync"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -84,7 +91,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 	}
 
 	// test writes: run the startup migration against the saved senders to verify rollback safety.
-	check := connections.NewCompatibility(env.Unscoped, env.Cipher, integrations.SenderSettingsWriter())
+	check := connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	adapter := vonage.New(nil, "")
 	activate := func(candidate providerexec.Provider) providerexecutor.Status {
 		t.Helper()
@@ -97,6 +104,13 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		_, err = router.ListProviders(ctx)
 		require.NoError(t, err)
 		return router.Availability("vonage")
+	}
+
+	assertFault := func(want siteapi.ConnectionSettingsFault) {
+		t.Helper()
+		read, err := owner.SiteConnectionsGet(ctx, accountParams)
+		require.NoError(t, err)
+		assertSettingsFault(t, want, read.Standing)
 	}
 
 	require.Empty(t, activate(adapter), "compatible v1 executor may activate")
@@ -114,27 +128,78 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 
 	newManifest.RequiredCapabilities = nil
 	newManifest.Capabilities = append(newManifest.Capabilities, v1.Capability(1234))
-	assert.Equal(t, providerexecutor.AuthorizationRequired, activate(candidate))
+	require.Empty(t, activate(candidate), "a sender that cannot be translated stops its Connection, not the Provider")
 	assertAccount(1, "from")
+	assertFault(siteapi.ConnectionSettingsFaultInvalid)
 
 	candidate.refusedSender = ""
 	require.Empty(t, activate(candidate))
 	assertAccount(2, "senderAlias")
-	assert.Equal(t, providerexecutor.SettingsIncompatible, activate(adapter))
+	assertFault("")
+	require.Empty(t, activate(adapter))
 	assertAccount(2, "senderAlias")
+	assertFault(siteapi.ConnectionSettingsFaultUnsupportedVersion)
+}
+
+// Settings that do not open stop their Connection and leave the Provider available (ADR 0349).
+func TestProviderExecutorStopsAConnectionItsSettingsDoNotOpenFor(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		ProviderID: "vonage", Name: "Sealed under a lost key",
+		Authorization: siteapi.ConnectionSettings{"apiKey": "example-key", "apiSecret": "example-secret"},
+		Sender:        smsFirstSender("vonage"),
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	keyset, err := secrets.GenerateKeysetBase64()
+	require.NoError(t, err)
+	other, err := secrets.NewCipher(keyset)
+	require.NoError(t, err)
+	// test writes: the startup check of an Instance whose encryption key is not the one the settings were sealed with.
+	check := connections.NewCompatibility(env.Unscoped, other, time.Now, integrations.SenderSettingsWriter())
+	registry := providerexec.NewRegistry()
+
+	assert.Empty(t, check(ctx, registry, nil, vonage.New(nil, "").Manifest()))
+
+	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
+	require.NoError(t, err)
+	assertSettingsFault(t, siteapi.ConnectionSettingsFaultUnreadable, read.Standing)
+}
+
+// assertSettingsFault holds the standing of a Connection to the fault of its stored settings, ""
+// for none.
+func assertSettingsFault(t *testing.T, want siteapi.ConnectionSettingsFault, standing siteapi.ConnectionStanding) {
+	t.Helper()
+	got, stopped := standing.SettingsFault.Get()
+	assert.Equal(t, want != "", stopped)
+	assert.Equal(t, want, got)
+	assert.Equal(t, want != "", !standing.SettingsStoppedAt.Null)
+	hold, held := standing.Hold.Get()
+	assert.Equal(t, want != "", held)
+	if want != "" {
+		assert.Equal(t, siteapi.HoldReasonSettingsUnusable, hold)
+	}
 }
 
 func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	// test writes: exercise activation with the migration writer used for stored Connections.
-	check := connections.NewCompatibility(env.Unscoped, env.Cipher, integrations.SenderSettingsWriter())
+	check := connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	manifest := integrationstest.SupportDesk{}.Manifest()
 	manifest.ProviderId = "fixture-reception-rewrap"
 	registry := providerexec.NewRegistry()
 	assert.Empty(t, check(t.Context(), registry, nil, manifest))
 
 	manifest.AccountSchemaJson = `{"type":"object","additionalProperties":false,"properties":{"key":{"type":"string","writeOnly":true}},"required":["key"]}`
-	assert.Equal(t, providerexecutor.AuthorizationRequired, check(t.Context(), registry, nil, manifest))
+	assert.Empty(t, check(t.Context(), registry, nil, manifest), "a saved account the manifest cannot use stops alone")
+
+	read, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: testhelper.EID[siteapi.EntityID](985010),
+	})
+	require.NoError(t, err)
+	assertSettingsFault(t, siteapi.ConnectionSettingsFaultUnreadable, read.Standing)
 }
 
 // A Built-in provider has no account, so a manifest that sends email with no account schema holds
@@ -142,7 +207,7 @@ func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
 func TestProviderExecutorActivatesABuiltInProviderWithNoAccountSchema(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	// test writes: the startup check runs against the stored Connections, of which a Built-in provider has none.
-	check := connections.NewCompatibility(env.Unscoped, env.Cipher, integrations.SenderSettingsWriter())
+	check := connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(inbox.Adapter()))
 	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: check})
@@ -193,8 +258,8 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, consent.Channels)
 
-	// test writes: verify that a failed settings migration keeps the previous executor active.
-	check := connections.NewCompatibility(env.Unscoped, env.Cipher, integrations.SenderSettingsWriter())
+	// test writes: judge the saved settings at each executor switch.
+	check := connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	switchTo := func(route string, provider providerexec.Provider) {
 		t.Helper()
 		remote := providerexec.NewRegistry()
@@ -225,9 +290,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 	changed := integrationstest.NewEmail(providerID,
 		`{"type":"object","required":["address"],"x-identity":["address"],"properties":{"address":{"type":"string"}}}`, false)
 	switchTo("remote", changed)
-	require.Empty(t, active.Availability(providerID), "the refused switch leaves the working route active")
-	require.Equal(t, externalapi.MessageDeliveryStateSent, send(reader).DeliveryState)
-	assertJourneyMessage(t, original.Sends(), reader, "Hello Ada")
+	require.Empty(t, active.Availability(providerID), "a sender the adapter cannot use stops its Connection, not the Provider")
 	assert.Empty(t, changed.Sends())
 
 	remote := integrationstest.NewEmail(providerID, senderSchema, false)
@@ -235,6 +298,7 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 		route                string
 		selected, unselected <-chan *v1.SendEmailRequest
 	}{
+		// The first switch back to a manifest that reads the sender ends the standing.
 		{"remote", remote.Sends(), original.Sends()},
 		{"remote", remote.Sends(), original.Sends()},
 		{providerexecutor.Embedded, original.Sends(), remote.Sends()},
@@ -260,4 +324,181 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 		savedSender := senderOfAccount(ctx, t, owner, workspace, account.ID)
 		assert.Equal(t, sender, savedSender)
 	}
+}
+
+// keyedEmail is the test email adapter with an account schema a test tightens, as a new version of
+// an adapter does, and a record of everything it sent.
+type keyedEmail struct {
+	*integrationstest.Email
+
+	key string
+	mu  *sync.Mutex
+	to  *[]string
+}
+
+func (p keyedEmail) Manifest() *v1.ProviderManifest {
+	manifest := p.Email.Manifest()
+	manifest.AccountSchemaJson = `{"type":"object","required":["key"],"properties":{"key":{"type":"string","writeOnly":true` + p.key + `}}}`
+	return manifest
+}
+
+func (p keyedEmail) SendEmail(_ context.Context, req *v1.SendEmailRequest) (*v1.SendEmailResponse, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	*p.to = append(*p.to, req.GetEnvelopeTo()[0])
+	return &v1.SendEmailResponse{Outcome: v1.SendOutcome_SEND_OUTCOME_ACCEPTED, MessageId: req.GetEnvelopeTo()[0]}, nil
+}
+
+func (p keyedEmail) sent() []string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return slices.Clone(*p.to)
+}
+
+// One account the adapter cannot read stops alone: the Provider stays available, the other accounts
+// of it send, and a new authorization releases what was held (ADR 0349).
+func TestAConnectionWithUnusableSettingsStopsAlone(t *testing.T) {
+	for _, execution := range []string{providerexecutor.Embedded, "remote"} {
+		t.Run(execution, func(t *testing.T) { connectionStopsAlone(t, execution) })
+	}
+}
+
+func connectionStopsAlone(t *testing.T, execution string) {
+	t.Helper()
+	const providerID = "fixture-stopping-email"
+	const senderSchema = `{"type":"object","required":["mailbox"],"x-identity":["mailbox"],"x-sender-name":"byline","properties":{"mailbox":{"type":"string"},"byline":{"type":"string"}}}`
+	ctx := t.Context()
+	adapter := keyedEmail{Email: integrationstest.NewEmail(providerID, senderSchema, false), mu: &sync.Mutex{}, to: &[]string{}}
+	cache := filepath.Join(t.TempDir(), "catalog.json")
+	var check providerexecutor.CompatibilityCheck
+	start := func(adapter keyedEmail) *providerexecutor.Router {
+		t.Helper()
+		registry := providerexec.NewRegistry()
+		require.NoError(t, registry.Register(adapter))
+		policy := providerexecutor.Policy{CachePath: cache, CheckCompatibility: check}
+		var router *providerexecutor.Router
+		var err error
+		if execution == providerexecutor.Embedded {
+			router, err = providerexecutor.New(registry, nil, policy)
+		} else {
+			policy.Routes = map[string]string{providerID: execution}
+			router, err = providerexecutor.New(providerexec.NewRegistry(),
+				map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}, policy)
+		}
+		require.NoError(t, err)
+		_, err = router.ListProviders(ctx)
+		require.NoError(t, err)
+		return router
+	}
+	active := &switchingRouter{start(adapter)}
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(active), testhelper.WorkspaceMailThroughExecutor())
+	// test writes: the startup check judges the stored Connections at each release of the adapter.
+	check = connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	neighbour := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
+	other := testhelper.EID[siteapi.EntityID](fixtures.UnstatedID)
+
+	connect := func(c *siteapi.Client, workspace siteapi.EntityID, key, mailbox string) (account, sender siteapi.EntityID) {
+		t.Helper()
+		input := firstSenderOf(providerID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"mailbox": mailbox, "byline": "News"})
+		created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+			ProviderID: providerID, Name: siteapi.Name(mailbox), Authorization: siteapi.ConnectionSettings{"key": key}, Sender: input,
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+		require.NoError(t, err)
+		return created.ID, senderOfAccount(ctx, t, c, workspace, created.ID).ID
+	}
+	makeDefault := func(c *siteapi.Client, workspace, sender siteapi.EntityID) {
+		t.Helper()
+		_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: sender})
+		require.NoError(t, err)
+	}
+	stale, staleSender := connect(owner, acme(), "old-key", "news@mail.acme.com")
+	_, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
+		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
+			siteapi.SiteGenericConfigInput{
+				Kind: siteapi.SiteGenericConfigInputKindGeneric, ProviderID: providerID, Channel: siteapi.IntegrationChannelEmail,
+				ConnectionID: siteapi.NewOptEntityID(stale), Values: siteapi.SiteSenderValues{"mailbox": "offers@mail.acme.com", "byline": "Offers"},
+			})},
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	_, secondSender := connect(owner, acme(), "good-acme", "relay@mail.acme.com")
+	_, neighbourSender := connect(neighbour, other, "good-neighbour", "hello@codebasics.dev")
+	makeDefault(owner, acme(), staleSender)
+	makeDefault(neighbour, other, neighbourSender)
+
+	// The new release of the adapter refuses the old key.
+	adapter.key = `,"pattern":"^good-"`
+	active.Router = start(adapter)
+
+	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	entry, found := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool { return e.ProviderID == providerID })
+	require.True(t, found)
+	assert.Equal(t, siteapi.ProviderSetupAccountSchema, entry.Setup, "one stopped Connection leaves the Provider available")
+
+	account, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: stale})
+	require.NoError(t, err)
+	assertSettingsFault(t, siteapi.ConnectionSettingsFaultInvalid, account.Standing)
+	external, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead).ConnectionsGet(ctx,
+		externalapi.ConnectionsGetParams{ConnectionID: externalapi.EntityID(stale)})
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultInvalid), external.Standing.SettingsFault)
+
+	items := func() []siteapi.SiteAttentionItem {
+		return lo.Filter(attentionOf(t, owner, acme()), func(i siteapi.SiteAttentionItem, _ int) bool {
+			return i.Kind == siteapi.AttentionKindConnectionSettingsUnusable
+		})
+	}
+	subjects := lo.Map(items(), func(i siteapi.SiteAttentionItem, _ int) siteapi.EntityID {
+		subject, _ := i.Subject.Value.OneOf.GetSiteAttentionConnectionSubject()
+		return subject.ID
+	})
+	assert.Equal(t, []siteapi.EntityID{stale}, subjects, "one item however many senders the Connection has")
+
+	send := func(api *externalapi.Client, template int64) (*externalapi.MessageResource, error) {
+		// test writes: observe what goes out of each account.
+		return api.EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
+			TemplateID: testhelper.EID[externalapi.EntityID](template), Destination: "reader@example.com",
+			Variables: externalapi.NewOptJSONObject(externalapi.JSONObject{"name": jx.Raw(`"Ada"`)}),
+		}, externalapi.EmailsSendParams{})
+	}
+	api := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
+	_, err = send(api, fixtures.TemplateWithVariablesID)
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, problem.Detail.Or(""), "authorize the connection again")
+	neighbourSent, err := send(env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UnstatedID, apitokens.ScopeEmailsSend)), fixtures.TemplateUnstatedReceiptID)
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, neighbourSent.DeliveryState)
+	makeDefault(owner, acme(), secondSender)
+	second, err := send(api, fixtures.TemplateWithVariablesID)
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, second.DeliveryState)
+	makeDefault(owner, acme(), staleSender)
+
+	before := adapter.sent()
+	mod := testhelper.Module[*outboundmessages.Module](env)
+	// test writes: the send of a Broadcast through the stopped Connection is what is held.
+	err = env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID)
+	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
+	broadcast := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledID)}
+	held, err := owner.SiteEmailBroadcastsGet(ctx, broadcast)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonSettingsUnusable), held.HoldReason)
+	afterHold := adapter.sent()
+	assert.Equal(t, before, afterHold, "held, not sent")
+
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
+		Name: "news@mail.acme.com", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"key": "good-again"}),
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: stale})
+	require.NoError(t, err)
+
+	assert.Empty(t, items())
+	released := env.DeliverQueuedBroadcastsThrough(t, mod)
+	require.NoError(t, released)
+	sent, err := owner.SiteEmailBroadcastsGet(ctx, broadcast)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
+	afterRelease := adapter.sent()
+	assert.NotEqual(t, before, afterRelease)
 }

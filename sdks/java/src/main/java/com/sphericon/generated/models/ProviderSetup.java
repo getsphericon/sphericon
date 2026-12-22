@@ -19,9 +19,7 @@ public enum ProviderSetup implements ValuedEnum {
     ExecutorUnavailable("executorUnavailable"),
     ExecutorUnconfigured("executorUnconfigured"),
     Restricted("restricted"),
-    Retired("retired"),
-    AuthorizationRequired("authorizationRequired"),
-    SettingsIncompatible("settingsIncompatible");
+    Retired("retired");
     public final String value;
     ProviderSetup(final String value) {
         this.value = value;
@@ -44,8 +42,6 @@ public enum ProviderSetup implements ValuedEnum {
             case "executorUnconfigured": return ExecutorUnconfigured;
             case "restricted": return Restricted;
             case "retired": return Retired;
-            case "authorizationRequired": return AuthorizationRequired;
-            case "settingsIncompatible": return SettingsIncompatible;
             default: return null;
         }
     }

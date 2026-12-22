@@ -50,6 +50,16 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 	if active && row.Paused {
 		return AccountBinding{}, ErrNotFound
 	}
+	if active {
+		// Settings the app cannot use stop the whole Connection (ADR 0349).
+		state, err := readState(ctx, s, id)
+		if err != nil {
+			return AccountBinding{}, err
+		}
+		if state.SettingsStoppedAt != nil {
+			return AccountBinding{}, errSettingsUnusable
+		}
+	}
 	if row.ExternalAccount != nil {
 		grant, auth, err := m.currentOAuth(ctx, s, id, active)
 		if err != nil {

@@ -74,7 +74,7 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
         deserializerMap.put("enforcement", (n) -> { this.setEnforcement(n.getEnumValue(ProviderEnforcement::forValue)); });
         deserializerMap.put("hold", (n) -> { this.setHold(n.getEnumValue(HoldReason::forValue)); });
         deserializerMap.put("quotaCheckedAt", (n) -> { this.setQuotaCheckedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
@@ -83,11 +83,13 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("reportedMaxPerDay", (n) -> { this.setReportedMaxPerDay(n.getObjectValue(ConnectionStandingReportedMaxPerDay::createFromDiscriminatorValue)); });
         deserializerMap.put("reportedMaxPerSecond", (n) -> { this.setReportedMaxPerSecond(n.getObjectValue(ConnectionStandingReportedMaxPerSecond::createFromDiscriminatorValue)); });
         deserializerMap.put("sandbox", (n) -> { this.setSandbox(n.getBooleanValue()); });
+        deserializerMap.put("settingsFault", (n) -> { this.setSettingsFault(n.getEnumValue(ConnectionSettingsFault::forValue)); });
+        deserializerMap.put("settingsStoppedAt", (n) -> { this.setSettingsStoppedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("warnings", (n) -> { this.setWarnings(n.getCollectionOfEnumValues(ConnectionStandingWarning::forValue)); });
         return deserializerMap;
     }
     /**
-     * Gets the hold property value. Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.
+     * Gets the hold property value. Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.
      * @return a {@link HoldReason}
      */
     @jakarta.annotation.Nullable
@@ -143,6 +145,22 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("sandbox");
     }
     /**
+     * Gets the settingsFault property value. Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.
+     * @return a {@link ConnectionSettingsFault}
+     */
+    @jakarta.annotation.Nullable
+    public ConnectionSettingsFault getSettingsFault() {
+        return this.backingStore.get("settingsFault");
+    }
+    /**
+     * Gets the settingsStoppedAt property value. Since when the app cannot use the stored settings; null while it can.
+     * @return a {@link Timestamp}
+     */
+    @jakarta.annotation.Nullable
+    public Timestamp getSettingsStoppedAt() {
+        return this.backingStore.get("settingsStoppedAt");
+    }
+    /**
      * Gets the warnings property value. What is worth flagging about the account; empty when nothing is.
      * @return a {@link java.util.List<ConnectionStandingWarning>}
      */
@@ -164,6 +182,8 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
         writer.writeObjectValue("reportedMaxPerDay", this.getReportedMaxPerDay());
         writer.writeObjectValue("reportedMaxPerSecond", this.getReportedMaxPerSecond());
         writer.writeBooleanValue("sandbox", this.getSandbox());
+        writer.writeEnumValue("settingsFault", this.getSettingsFault());
+        writer.writeObjectValue("settingsStoppedAt", this.getSettingsStoppedAt());
         writer.writeCollectionOfEnumValues("warnings", this.getWarnings());
         writer.writeAdditionalData(this.getAdditionalData());
     }
@@ -190,7 +210,7 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("enforcement", value);
     }
     /**
-     * Sets the hold property value. Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.
+     * Sets the hold property value. Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.
      * @param value Value to set for the hold property.
      */
     public void setHold(@jakarta.annotation.Nullable final HoldReason value) {
@@ -237,6 +257,20 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setSandbox(@jakarta.annotation.Nullable final Boolean value) {
         this.backingStore.set("sandbox", value);
+    }
+    /**
+     * Sets the settingsFault property value. Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.
+     * @param value Value to set for the settingsFault property.
+     */
+    public void setSettingsFault(@jakarta.annotation.Nullable final ConnectionSettingsFault value) {
+        this.backingStore.set("settingsFault", value);
+    }
+    /**
+     * Sets the settingsStoppedAt property value. Since when the app cannot use the stored settings; null while it can.
+     * @param value Value to set for the settingsStoppedAt property.
+     */
+    public void setSettingsStoppedAt(@jakarta.annotation.Nullable final Timestamp value) {
+        this.backingStore.set("settingsStoppedAt", value);
     }
     /**
      * Sets the warnings property value. What is worth flagging about the account; empty when nothing is.

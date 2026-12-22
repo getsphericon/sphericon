@@ -28,7 +28,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.ProviderEnforcement?>("enforcement"); }
             set { BackingStore?.Set("enforcement", value); }
         }
-        /// <summary>Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.</summary>
+        /// <summary>Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.</summary>
         public global::Sphericon.Generated.Models.HoldReason? Hold
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.HoldReason?>("hold"); }
@@ -120,6 +120,28 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("sandbox"); }
             set { BackingStore?.Set("sandbox", value); }
         }
+        /// <summary>Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.</summary>
+        public global::Sphericon.Generated.Models.ConnectionSettingsFault? SettingsFault
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ConnectionSettingsFault?>("settingsFault"); }
+            set { BackingStore?.Set("settingsFault", value); }
+        }
+        /// <summary>Since when the app cannot use the stored settings; null while it can.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.Timestamp? SettingsStoppedAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp?>("settingsStoppedAt"); }
+            set { BackingStore?.Set("settingsStoppedAt", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.Timestamp SettingsStoppedAt
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.Timestamp>("settingsStoppedAt"); }
+            set { BackingStore?.Set("settingsStoppedAt", value); }
+        }
+#endif
         /// <summary>What is worth flagging about the account; empty when nothing is.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -170,6 +192,8 @@ namespace Sphericon.Generated.Models
                 { "reportedMaxPerDay", n => { ReportedMaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerDay>(global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerDay.CreateFromDiscriminatorValue); } },
                 { "reportedMaxPerSecond", n => { ReportedMaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerSecond>(global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerSecond.CreateFromDiscriminatorValue); } },
                 { "sandbox", n => { Sandbox = n.GetBoolValue(); } },
+                { "settingsFault", n => { SettingsFault = n.GetEnumValue<global::Sphericon.Generated.Models.ConnectionSettingsFault>(); } },
+                { "settingsStoppedAt", n => { SettingsStoppedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "warnings", n => { Warnings = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ConnectionStandingWarning>()?.AsList(); } },
             };
         }
@@ -188,6 +212,8 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerDay>("reportedMaxPerDay", ReportedMaxPerDay);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerSecond>("reportedMaxPerSecond", ReportedMaxPerSecond);
             writer.WriteBoolValue("sandbox", Sandbox);
+            writer.WriteEnumValue<global::Sphericon.Generated.Models.ConnectionSettingsFault>("settingsFault", SettingsFault);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("settingsStoppedAt", SettingsStoppedAt);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ConnectionStandingWarning>("warnings", Warnings);
             writer.WriteAdditionalData(AdditionalData);
         }

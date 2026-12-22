@@ -133,7 +133,10 @@ func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) 
 		Save(ctx)); err != nil {
 		return err
 	}
-	read, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(ctx)
+	if err := restoreSettings(ctx, s, id); err != nil {
+		return err
+	}
+	read, err := readState(ctx, s, id)
 	if err != nil {
 		return err
 	}
@@ -181,6 +184,82 @@ func (m *Module) RecordRefused(ctx context.Context, s *ent.Scoped, read *ent.Con
 		return nil
 	}
 	return err
+}
+
+// stopSettings records, at the clock, that the app cannot use the stored settings of the Connection
+// id (ADR 0349), which holds every Integration through it. A Connection already stopped takes the
+// latest fault and keeps the moment it stopped at.
+func stopSettings(ctx context.Context, s *ent.Scoped, id int64, fault providers.SettingsFault, at time.Time) error {
+	state, err := readState(ctx, s, id)
+	if err != nil {
+		return err
+	}
+	m, rewrite := lifecycle.Loaded(settingsStandingOf(state), func(ctx context.Context, from, to settingsStanding) (bool, error) {
+		update := stateOf(s, id).SetSettingsFault(fault)
+		if from != to {
+			update.Where(connectionproviderstate.SettingsStoppedAtIsNil()).SetSettingsStoppedAt(at)
+		}
+		n, err := update.Save(ctx)
+		return n == 1, err
+	})
+	configureSettings(m)
+	m.Configure(settingsStopped).InternalTransition(triggerStop, rewrite)
+	return m.FireCtx(ctx, triggerStop)
+}
+
+// restoreSettings ends the standing of stopSettings: a new authorization, or a manifest that reads
+// the stored settings.
+func restoreSettings(ctx context.Context, s *ent.Scoped, id int64) error {
+	state, err := readState(ctx, s, id)
+	if err != nil {
+		return err
+	}
+	m, _ := lifecycle.Loaded(settingsStandingOf(state), func(ctx context.Context, _, _ settingsStanding) (bool, error) {
+		n, err := stateOf(s, id).Where(connectionproviderstate.SettingsStoppedAtNotNil()).
+			ClearSettingsStoppedAt().ClearSettingsFault().Save(ctx)
+		return n == 1, err
+	})
+	configureSettings(m)
+	return m.FireCtx(ctx, triggerRestore)
+}
+
+func readState(ctx context.Context, s *ent.Scoped, id int64) (*ent.ConnectionProviderState, error) {
+	return s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(ctx)
+}
+
+// settingsStanding is whether the app can use a Connection's stored settings, kept as
+// settings_stopped_at: a machine (ADR 0109).
+type settingsStanding string
+
+const (
+	settingsUsable  settingsStanding = "usable"
+	settingsStopped settingsStanding = "stopped"
+)
+
+type settingsTrigger string
+
+const (
+	// triggerStop is a judgment that found the settings unusable.
+	triggerStop settingsTrigger = "stop"
+	// triggerRestore is a new authorization, or a judgment that found them usable.
+	triggerRestore settingsTrigger = "restore"
+)
+
+func settingsStandingOf(state *ent.ConnectionProviderState) settingsStanding {
+	if state.SettingsStoppedAt != nil {
+		return settingsStopped
+	}
+	return settingsUsable
+}
+
+// configureSettings is the table of the settings' standing: usable settings judged usable again
+// change nothing. The stop of an already stopped Connection is stopSettings's own.
+func configureSettings(m *stateless.StateMachine) {
+	m.Configure(settingsUsable).
+		Permit(triggerStop, settingsStopped).
+		Ignore(triggerRestore)
+	m.Configure(settingsStopped).
+		Permit(triggerRestore, settingsUsable)
 }
 
 // refusal is the provider's standing of a Connection's credentials, kept as provider_refused_at: a

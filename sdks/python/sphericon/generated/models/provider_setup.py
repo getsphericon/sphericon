@@ -13,6 +13,4 @@ class ProviderSetup(str, Enum):
     ExecutorUnconfigured = "executorUnconfigured",
     Restricted = "restricted",
     Retired = "retired",
-    AuthorizationRequired = "authorizationRequired",
-    SettingsIncompatible = "settingsIncompatible",
 

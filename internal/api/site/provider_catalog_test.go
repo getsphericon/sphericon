@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	bundledcatalog "github.com/getsphericon/integrations/catalog"
@@ -56,7 +57,7 @@ func TestSiteCatalogOffersTheSameBundledProvidersInBothExecutionModes(t *testing
 			Routes:    map[string]string{"plivo": "service", "segment": "service"},
 			CachePath: filepath.Join(t.TempDir(), "catalog.json"),
 			// test writes: apply the same stored sender compatibility checks before comparing both catalogs.
-			CheckCompatibility: connections.NewCompatibility(embedded.Unscoped, embedded.Cipher, integrations.SenderSettingsWriter()),
+			CheckCompatibility: connections.NewCompatibility(embedded.Unscoped, embedded.Cipher, time.Now, integrations.SenderSettingsWriter()),
 		})
 	require.NoError(t, err)
 	remote := testhelper.Setup(t, testhelper.WithProviderExecutor(router))

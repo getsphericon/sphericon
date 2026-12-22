@@ -23,6 +23,9 @@ func (m *Module) UpdateConnection(ctx context.Context, s *ent.Scoped, id int64, 
 		if row, err = m.connections.ApplyUpdate(ctx, ts, prepared); err != nil || !prepared.ReplacesAuthorization() {
 			return err
 		}
+		if err := prepared.RewriteSenders(ctx, ts, SenderSettingsWriter()); err != nil {
+			return err
+		}
 		return m.discoverAccountQuota(ctx, q, row)
 	})
 	if err != nil {

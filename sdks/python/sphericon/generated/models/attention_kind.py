@@ -5,6 +5,7 @@ class AttentionKind(str, Enum):
     SendingDomainEnvelopeBroken = "sendingDomainEnvelopeBroken",
     ConnectionProviderStopped = "connectionProviderStopped",
     ConnectionProviderRefused = "connectionProviderRefused",
+    ConnectionSettingsUnusable = "connectionSettingsUnusable",
     BroadcastHeld = "broadcastHeld",
     AutomationCannotSend = "automationCannotSend",
     DeliverabilityWarning = "deliverabilityWarning",

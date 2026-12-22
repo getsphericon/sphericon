@@ -28630,6 +28630,42 @@ func (x *ConnectionProviderStateScopedCreate) SetNillableProviderRefusedAt(v *ti
 
 const RoleOf_ConnectionProviderStateScopedCreate_SetNillableProviderRefusedAt = RoleStep
 
+// SetSettingsFault sets the "settings_fault" field.
+func (x *ConnectionProviderStateScopedCreate) SetSettingsFault(v providers.SettingsFault) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetSettingsFault(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetSettingsFault = RoleStep
+
+// SetNillableSettingsFault sets the "settings_fault" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableSettingsFault(v *providers.SettingsFault) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetSettingsFault(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSettingsFault = RoleStep
+
+// SetSettingsStoppedAt sets the "settings_stopped_at" field.
+func (x *ConnectionProviderStateScopedCreate) SetSettingsStoppedAt(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetSettingsStoppedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetSettingsStoppedAt = RoleStep
+
+// SetNillableSettingsStoppedAt sets the "settings_stopped_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableSettingsStoppedAt(v *time.Time) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetSettingsStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableSettingsStoppedAt = RoleStep
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedCreate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedCreate {
 	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderQuotaCheckedAt(v) })
@@ -28940,6 +28976,64 @@ const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearProviderRefusedAt = Rol
 
 const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearProviderRefusedAt = "ProviderRefusedAt"
 
+// SetSettingsFault sets the "settings_fault" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetSettingsFault(v providers.SettingsFault) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSettingsFault(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSettingsFault = RoleStep
+
+// SetNillableSettingsFault sets the "settings_fault" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSettingsFault(v *providers.SettingsFault) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetSettingsFault(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSettingsFault = RoleStep
+
+// ClearSettingsFault clears the value of the "settings_fault" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearSettingsFault() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSettingsFault() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSettingsFault = RoleStep
+
+// SetSettingsStoppedAt sets the "settings_stopped_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetSettingsStoppedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetSettingsStoppedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetSettingsStoppedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetSettingsStoppedAt = "SettingsStoppedAt"
+
+// SetNillableSettingsStoppedAt sets the "settings_stopped_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableSettingsStoppedAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetSettingsStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableSettingsStoppedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetNillableSettingsStoppedAt = "SettingsStoppedAt"
+
+// ClearSettingsStoppedAt clears the value of the "settings_stopped_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearSettingsStoppedAt() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearSettingsStoppedAt() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearSettingsStoppedAt = RoleStep
+
+const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearSettingsStoppedAt = "SettingsStoppedAt"
+
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedUpdateOne) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderQuotaCheckedAt(v) })
@@ -29225,6 +29319,64 @@ func (x *ConnectionProviderStateScopedUpdate) ClearProviderRefusedAt() *Connecti
 const RoleOf_ConnectionProviderStateScopedUpdate_ClearProviderRefusedAt = RoleStep
 
 const ClearsState_ConnectionProviderStateScopedUpdate_ClearProviderRefusedAt = "ProviderRefusedAt"
+
+// SetSettingsFault sets the "settings_fault" field.
+func (x *ConnectionProviderStateScopedUpdate) SetSettingsFault(v providers.SettingsFault) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSettingsFault(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetSettingsFault = RoleStep
+
+// SetNillableSettingsFault sets the "settings_fault" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableSettingsFault(v *providers.SettingsFault) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetSettingsFault(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSettingsFault = RoleStep
+
+// ClearSettingsFault clears the value of the "settings_fault" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearSettingsFault() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSettingsFault() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearSettingsFault = RoleStep
+
+// SetSettingsStoppedAt sets the "settings_stopped_at" field.
+func (x *ConnectionProviderStateScopedUpdate) SetSettingsStoppedAt(v time.Time) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetSettingsStoppedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetSettingsStoppedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdate_SetSettingsStoppedAt = "SettingsStoppedAt"
+
+// SetNillableSettingsStoppedAt sets the "settings_stopped_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableSettingsStoppedAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetSettingsStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableSettingsStoppedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdate_SetNillableSettingsStoppedAt = "SettingsStoppedAt"
+
+// ClearSettingsStoppedAt clears the value of the "settings_stopped_at" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearSettingsStoppedAt() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearSettingsStoppedAt() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearSettingsStoppedAt = RoleStep
+
+const ClearsState_ConnectionProviderStateScopedUpdate_ClearSettingsStoppedAt = "SettingsStoppedAt"
 
 // SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
 func (x *ConnectionProviderStateScopedUpdate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedUpdate {

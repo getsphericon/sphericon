@@ -32733,6 +32733,7 @@
           "sendingDomainEnvelopeBroken",
           "connectionProviderStopped",
           "connectionProviderRefused",
+          "connectionSettingsUnusable",
           "broadcastHeld",
           "automationCannotSend",
           "deliverabilityWarning",
@@ -33048,6 +33049,7 @@
           "sendingDomainEnvelopeBroken",
           "connectionProviderStopped",
           "connectionProviderRefused",
+          "connectionSettingsUnusable",
           "broadcastHeld",
           "automationCannotSend",
           "deliverabilityWarning",
@@ -39622,6 +39624,8 @@
                   "quotaCheckedAt": null,
                   "quotaUnavailableSince": null,
                   "refusedAt": null,
+                  "settingsFault": null,
+                  "settingsStoppedAt": null,
                   "hold": null,
                   "warnings": []
                 }
@@ -39766,6 +39770,8 @@
               "quotaCheckedAt": null,
               "quotaUnavailableSince": null,
               "refusedAt": null,
+              "settingsFault": null,
+              "settingsStoppedAt": null,
               "hold": null,
               "warnings": []
             }
@@ -39793,6 +39799,11 @@
         },
         "description": "Write-only account settings. Field names come from the installed Provider manifest."
       },
+      "ConnectionSettingsFault": {
+        "type": "string",
+        "enum": ["unreadable", "unsupportedVersion", "invalid", "notOffered"],
+        "description": "Why the app cannot use a Connection's stored settings (ADR 0349)."
+      },
       "ConnectionStanding": {
         "type": "object",
         "required": [
@@ -39803,6 +39814,8 @@
           "quotaCheckedAt",
           "quotaUnavailableSince",
           "refusedAt",
+          "settingsFault",
+          "settingsStoppedAt",
           "hold",
           "warnings"
         ],
@@ -39879,6 +39892,28 @@
             ],
             "description": "When a send found the provider refusing the Connection's credentials; null while none has."
           },
+          "settingsFault": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionSettingsFault"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can."
+          },
+          "settingsStoppedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when the app cannot use the stored settings; null while it can."
+          },
           "hold": {
             "anyOf": [
               {
@@ -39888,7 +39923,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none."
+            "description": "Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none."
           },
           "warnings": {
             "type": "array",
@@ -49671,6 +49706,7 @@
           "unverified_domain",
           "provider_stopped",
           "provider_refused",
+          "settings_unusable",
           "high_bounces",
           "content_refused"
         ],
@@ -51897,6 +51933,7 @@
           "frequency_cap",
           "invalid_content",
           "provider_refused",
+          "settings_unusable",
           "retries_exhausted",
           "recipient_failed",
           "provider_answer_unknown",
@@ -55200,9 +55237,7 @@
           "executorUnavailable",
           "executorUnconfigured",
           "restricted",
-          "retired",
-          "authorizationRequired",
-          "settingsIncompatible"
+          "retired"
         ],
         "description": "How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back."
       },

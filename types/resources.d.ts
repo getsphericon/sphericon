@@ -307,6 +307,10 @@ export default interface Resources {
           "detail": "Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.",
           "title": "Your provider has stopped the account of {{name}}" | "Your providers have stopped the accounts of {{count, number}} connections"
         },
+        "connectionSettingsUnusable": {
+          "detail": "Nothing sends through its integrations until it gets a new authorization" | "Nothing sends through their integrations until each gets a new authorization",
+          "title": "The settings of {{name}} cannot be used" | "The settings of {{count, number}} connections cannot be used"
+        },
         "consentStatementMissing": {
           "detail": "Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it",
           "title": "This workspace has not stated that its list agreed to its marketing"
@@ -718,6 +722,7 @@ export default interface Resources {
         "no_integration": "No integration can send it: the one it uses is disabled or archived, or there is no default.",
         "provider_refused": "The provider refused the connection's credentials or account.",
         "provider_stopped": "Your email provider has stopped sending from the connection's account.",
+        "settings_unusable": "The stored settings of the connection cannot be used.",
         "staff_hold": "Outbound email is on hold for this workspace.",
         "unverified_domain": "The sending domain is not verified.",
         "workspace_pending_deletion": "This workspace waits to be erased, so nothing is sent.",
@@ -2658,6 +2663,7 @@ export default interface Resources {
       "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
       "provider_refused": "The provider refused the connection's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Every integration through the connection waits: save the connection again with working credentials to resume.",
       "provider_stopped": "Your email provider has stopped sending from the connection's account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
+      "settings_unusable": "The stored settings of the connection cannot be used. Every integration through the connection waits: authorize the connection again to resume.",
       "staff_hold": "Outbound email is on hold for this workspace. The notice at the top of the page says how to resolve it.",
       "unverified_domain": "The sending domain is not verified. Publish its DKIM record and verify the domain to resume.",
       "workspace_pending_deletion": "This workspace is deleted and waits to be erased, so nothing is sent. Restore the workspace to resume.",
@@ -4630,6 +4636,14 @@ export default interface Resources {
             "sandbox": {
               "body": "In the SES sandbox, mail is delivered only to verified addresses, at most 200 messages a day. Request production access from AWS to send to your contacts.",
               "title": "Sandbox"
+            },
+            "settings": {
+              "invalid": "The stored settings no longer match what the provider accepts.",
+              "notOffered": "The connection uses a topic or import stream the provider no longer offers.",
+              "remedy": "Sending through its integrations is on hold and nothing is lost. Enter the authorization again to resume.",
+              "title": "Settings cannot be used",
+              "unreadable": "The stored settings cannot be opened.",
+              "unsupportedVersion": "The stored settings are of a version the provider no longer reads."
             },
             "stopped": {
               "body": "The provider has paused sending from this account (SES enforcement status SHUTDOWN), so mail through all its integrations is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",

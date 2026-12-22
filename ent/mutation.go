@@ -8926,6 +8926,40 @@ func (m *ConnectionProviderStateMutation) OldProviderRefusedAt(ctx context.Conte
 	return oldValue.ProviderRefusedAt, nil
 }
 
+// OldSettingsFault returns the old "settings_fault" field's value of the ConnectionProviderState entity.
+// If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionProviderStateMutation) OldSettingsFault(ctx context.Context) (v *providers.SettingsFault, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSettingsFault is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSettingsFault requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettingsFault: %w", err)
+	}
+	return oldValue.SettingsFault, nil
+}
+
+// OldSettingsStoppedAt returns the old "settings_stopped_at" field's value of the ConnectionProviderState entity.
+// If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionProviderStateMutation) OldSettingsStoppedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSettingsStoppedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSettingsStoppedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSettingsStoppedAt: %w", err)
+	}
+	return oldValue.SettingsStoppedAt, nil
+}
+
 // OldProviderQuotaCheckedAt returns the old "provider_quota_checked_at" field's value of the ConnectionProviderState entity.
 // If the ConnectionProviderState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -8983,6 +9017,10 @@ func (m *ConnectionProviderStateMutation) OldField(ctx context.Context, name str
 		return m.OldProviderSandbox(ctx)
 	case connectionproviderstate.FieldProviderRefusedAt:
 		return m.OldProviderRefusedAt(ctx)
+	case connectionproviderstate.FieldSettingsFault:
+		return m.OldSettingsFault(ctx)
+	case connectionproviderstate.FieldSettingsStoppedAt:
+		return m.OldSettingsStoppedAt(ctx)
 	case connectionproviderstate.FieldProviderQuotaCheckedAt:
 		return m.OldProviderQuotaCheckedAt(ctx)
 	case connectionproviderstate.FieldProviderQuotaFailedAt:

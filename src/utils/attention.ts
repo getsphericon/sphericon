@@ -112,6 +112,11 @@ export const KINDS = {
     action: 'connection',
     say: byObjects('connectionProviderRefused'),
   },
+  connectionSettingsUnusable: {
+    grouped: true,
+    action: 'connection',
+    say: byObjects('connectionSettingsUnusable'),
+  },
   // A hold's detail is what lifts it, and without a reason what follows from it.
   broadcastHeld: {
     grouped: true,

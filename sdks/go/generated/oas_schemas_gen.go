@@ -1723,6 +1723,7 @@ const (
 	AttentionKindSendingDomainEnvelopeBroken         AttentionKind = "sendingDomainEnvelopeBroken"
 	AttentionKindConnectionProviderStopped           AttentionKind = "connectionProviderStopped"
 	AttentionKindConnectionProviderRefused           AttentionKind = "connectionProviderRefused"
+	AttentionKindConnectionSettingsUnusable          AttentionKind = "connectionSettingsUnusable"
 	AttentionKindBroadcastHeld                       AttentionKind = "broadcastHeld"
 	AttentionKindAutomationCannotSend                AttentionKind = "automationCannotSend"
 	AttentionKindDeliverabilityWarning               AttentionKind = "deliverabilityWarning"
@@ -1752,6 +1753,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindSendingDomainEnvelopeBroken,
 		AttentionKindConnectionProviderStopped,
 		AttentionKindConnectionProviderRefused,
+		AttentionKindConnectionSettingsUnusable,
 		AttentionKindBroadcastHeld,
 		AttentionKindAutomationCannotSend,
 		AttentionKindDeliverabilityWarning,
@@ -1785,6 +1787,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindConnectionProviderStopped:
 		return []byte(s), nil
 	case AttentionKindConnectionProviderRefused:
+		return []byte(s), nil
+	case AttentionKindConnectionSettingsUnusable:
 		return []byte(s), nil
 	case AttentionKindBroadcastHeld:
 		return []byte(s), nil
@@ -1845,6 +1849,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConnectionProviderRefused:
 		*s = AttentionKindConnectionProviderRefused
+		return nil
+	case AttentionKindConnectionSettingsUnusable:
+		*s = AttentionKindConnectionSettingsUnusable
 		return nil
 	case AttentionKindBroadcastHeld:
 		*s = AttentionKindBroadcastHeld
@@ -18895,6 +18902,63 @@ func (s *ConnectionSettings) init() ConnectionSettings {
 	return m
 }
 
+// Why the app cannot use a Connection's stored settings (ADR 0349).
+// Ref: #/components/schemas/ConnectionSettingsFault
+type ConnectionSettingsFault string
+
+const (
+	ConnectionSettingsFaultUnreadable         ConnectionSettingsFault = "unreadable"
+	ConnectionSettingsFaultUnsupportedVersion ConnectionSettingsFault = "unsupportedVersion"
+	ConnectionSettingsFaultInvalid            ConnectionSettingsFault = "invalid"
+	ConnectionSettingsFaultNotOffered         ConnectionSettingsFault = "notOffered"
+)
+
+// AllValues returns all ConnectionSettingsFault values.
+func (ConnectionSettingsFault) AllValues() []ConnectionSettingsFault {
+	return []ConnectionSettingsFault{
+		ConnectionSettingsFaultUnreadable,
+		ConnectionSettingsFaultUnsupportedVersion,
+		ConnectionSettingsFaultInvalid,
+		ConnectionSettingsFaultNotOffered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionSettingsFault) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionSettingsFaultUnreadable:
+		return []byte(s), nil
+	case ConnectionSettingsFaultUnsupportedVersion:
+		return []byte(s), nil
+	case ConnectionSettingsFaultInvalid:
+		return []byte(s), nil
+	case ConnectionSettingsFaultNotOffered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionSettingsFault) UnmarshalText(data []byte) error {
+	switch ConnectionSettingsFault(data) {
+	case ConnectionSettingsFaultUnreadable:
+		*s = ConnectionSettingsFaultUnreadable
+		return nil
+	case ConnectionSettingsFaultUnsupportedVersion:
+		*s = ConnectionSettingsFaultUnsupportedVersion
+		return nil
+	case ConnectionSettingsFaultInvalid:
+		*s = ConnectionSettingsFaultInvalid
+		return nil
+	case ConnectionSettingsFaultNotOffered:
+		*s = ConnectionSettingsFaultNotOffered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What the provider says about a Connection's account (ADR 0327). A stopped account or refused
 // credentials hold every Integration through the Connection; the rest are warnings. A save of new
 // credentials clears all of it.
@@ -18916,8 +18980,13 @@ type ConnectionStanding struct {
 	QuotaUnavailableSince NilTimestamp `json:"quotaUnavailableSince"`
 	// When a send found the provider refusing the Connection's credentials; null while none has.
 	RefusedAt NilTimestamp `json:"refusedAt"`
-	// Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`;
-	// null when it holds none.
+	// Why the app cannot use the stored settings, which holds every Integration through the Connection
+	// until a new authorization; null while it can.
+	SettingsFault NilConnectionSettingsFault `json:"settingsFault"`
+	// Since when the app cannot use the stored settings; null while it can.
+	SettingsStoppedAt NilTimestamp `json:"settingsStoppedAt"`
+	// Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or
+	// `provider_refused`; null when it holds none.
 	Hold NilHoldReason `json:"hold"`
 	// What is worth flagging about the account; empty when nothing is.
 	Warnings []ConnectionStandingWarning `json:"warnings"`
@@ -18956,6 +19025,16 @@ func (s *ConnectionStanding) GetQuotaUnavailableSince() NilTimestamp {
 // GetRefusedAt returns the value of RefusedAt.
 func (s *ConnectionStanding) GetRefusedAt() NilTimestamp {
 	return s.RefusedAt
+}
+
+// GetSettingsFault returns the value of SettingsFault.
+func (s *ConnectionStanding) GetSettingsFault() NilConnectionSettingsFault {
+	return s.SettingsFault
+}
+
+// GetSettingsStoppedAt returns the value of SettingsStoppedAt.
+func (s *ConnectionStanding) GetSettingsStoppedAt() NilTimestamp {
+	return s.SettingsStoppedAt
 }
 
 // GetHold returns the value of Hold.
@@ -19001,6 +19080,16 @@ func (s *ConnectionStanding) SetQuotaUnavailableSince(val NilTimestamp) {
 // SetRefusedAt sets the value of RefusedAt.
 func (s *ConnectionStanding) SetRefusedAt(val NilTimestamp) {
 	s.RefusedAt = val
+}
+
+// SetSettingsFault sets the value of SettingsFault.
+func (s *ConnectionStanding) SetSettingsFault(val NilConnectionSettingsFault) {
+	s.SettingsFault = val
+}
+
+// SetSettingsStoppedAt sets the value of SettingsStoppedAt.
+func (s *ConnectionStanding) SetSettingsStoppedAt(val NilTimestamp) {
+	s.SettingsStoppedAt = val
 }
 
 // SetHold sets the value of Hold.
@@ -34892,6 +34981,7 @@ const (
 	HoldReasonUnverifiedDomain         HoldReason = "unverified_domain"
 	HoldReasonProviderStopped          HoldReason = "provider_stopped"
 	HoldReasonProviderRefused          HoldReason = "provider_refused"
+	HoldReasonSettingsUnusable         HoldReason = "settings_unusable"
 	HoldReasonHighBounces              HoldReason = "high_bounces"
 	HoldReasonContentRefused           HoldReason = "content_refused"
 )
@@ -34907,6 +34997,7 @@ func (HoldReason) AllValues() []HoldReason {
 		HoldReasonUnverifiedDomain,
 		HoldReasonProviderStopped,
 		HoldReasonProviderRefused,
+		HoldReasonSettingsUnusable,
 		HoldReasonHighBounces,
 		HoldReasonContentRefused,
 	}
@@ -34930,6 +35021,8 @@ func (s HoldReason) MarshalText() ([]byte, error) {
 	case HoldReasonProviderStopped:
 		return []byte(s), nil
 	case HoldReasonProviderRefused:
+		return []byte(s), nil
+	case HoldReasonSettingsUnusable:
 		return []byte(s), nil
 	case HoldReasonHighBounces:
 		return []byte(s), nil
@@ -34966,6 +35059,9 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 		return nil
 	case HoldReasonProviderRefused:
 		*s = HoldReasonProviderRefused
+		return nil
+	case HoldReasonSettingsUnusable:
+		*s = HoldReasonSettingsUnusable
 		return nil
 	case HoldReasonHighBounces:
 		*s = HoldReasonHighBounces
@@ -39832,6 +39928,72 @@ func NewNilConfirmationResourceFromPtr(v *ConfirmationResource) NilConfirmationR
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilConfirmationResource) Ptr() *ConfirmationResource {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilConnectionSettingsFault returns new NilConnectionSettingsFault with value set to v.
+func NewNilConnectionSettingsFault(v ConnectionSettingsFault) NilConnectionSettingsFault {
+	return NilConnectionSettingsFault{
+		Value: v,
+	}
+}
+
+// NilConnectionSettingsFault is nullable ConnectionSettingsFault.
+type NilConnectionSettingsFault struct {
+	Value ConnectionSettingsFault
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilConnectionSettingsFault) SetTo(v ConnectionSettingsFault) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilConnectionSettingsFault) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilConnectionSettingsFault) SetToNull() {
+	o.Null = true
+	var v ConnectionSettingsFault
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilConnectionSettingsFault) Get() (v ConnectionSettingsFault, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilConnectionSettingsFault) Or(d ConnectionSettingsFault) ConnectionSettingsFault {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilConnectionSettingsFaultFromPtr returns new NilConnectionSettingsFault with value set to *v.
+//
+// A nil v is null.
+func NewNilConnectionSettingsFaultFromPtr(v *ConnectionSettingsFault) NilConnectionSettingsFault {
+	if v == nil {
+		return NilConnectionSettingsFault{
+			Null: true,
+		}
+	}
+	return NewNilConnectionSettingsFault(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilConnectionSettingsFault) Ptr() *ConnectionSettingsFault {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -56209,20 +56371,18 @@ func (s *ProviderSchemaProblem) UnmarshalText(data []byte) error {
 type ProviderSetup string
 
 const (
-	ProviderSetupOAuth                 ProviderSetup = "oauth"
-	ProviderSetupOAuthNotConfigured    ProviderSetup = "oauthNotConfigured"
-	ProviderSetupAccountSchema         ProviderSetup = "accountSchema"
-	ProviderSetupEventSource           ProviderSetup = "eventSource"
-	ProviderSetupGuideOnly             ProviderSetup = "guideOnly"
-	ProviderSetupUnsupportedProvider   ProviderSetup = "unsupportedProvider"
-	ProviderSetupUnavailable           ProviderSetup = "unavailable"
-	ProviderSetupUpgradeRequired       ProviderSetup = "upgradeRequired"
-	ProviderSetupExecutorUnavailable   ProviderSetup = "executorUnavailable"
-	ProviderSetupExecutorUnconfigured  ProviderSetup = "executorUnconfigured"
-	ProviderSetupRestricted            ProviderSetup = "restricted"
-	ProviderSetupRetired               ProviderSetup = "retired"
-	ProviderSetupAuthorizationRequired ProviderSetup = "authorizationRequired"
-	ProviderSetupSettingsIncompatible  ProviderSetup = "settingsIncompatible"
+	ProviderSetupOAuth                ProviderSetup = "oauth"
+	ProviderSetupOAuthNotConfigured   ProviderSetup = "oauthNotConfigured"
+	ProviderSetupAccountSchema        ProviderSetup = "accountSchema"
+	ProviderSetupEventSource          ProviderSetup = "eventSource"
+	ProviderSetupGuideOnly            ProviderSetup = "guideOnly"
+	ProviderSetupUnsupportedProvider  ProviderSetup = "unsupportedProvider"
+	ProviderSetupUnavailable          ProviderSetup = "unavailable"
+	ProviderSetupUpgradeRequired      ProviderSetup = "upgradeRequired"
+	ProviderSetupExecutorUnavailable  ProviderSetup = "executorUnavailable"
+	ProviderSetupExecutorUnconfigured ProviderSetup = "executorUnconfigured"
+	ProviderSetupRestricted           ProviderSetup = "restricted"
+	ProviderSetupRetired              ProviderSetup = "retired"
 )
 
 // AllValues returns all ProviderSetup values.
@@ -56240,8 +56400,6 @@ func (ProviderSetup) AllValues() []ProviderSetup {
 		ProviderSetupExecutorUnconfigured,
 		ProviderSetupRestricted,
 		ProviderSetupRetired,
-		ProviderSetupAuthorizationRequired,
-		ProviderSetupSettingsIncompatible,
 	}
 }
 
@@ -56271,10 +56429,6 @@ func (s ProviderSetup) MarshalText() ([]byte, error) {
 	case ProviderSetupRestricted:
 		return []byte(s), nil
 	case ProviderSetupRetired:
-		return []byte(s), nil
-	case ProviderSetupAuthorizationRequired:
-		return []byte(s), nil
-	case ProviderSetupSettingsIncompatible:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -56319,12 +56473,6 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderSetupRetired:
 		*s = ProviderSetupRetired
-		return nil
-	case ProviderSetupAuthorizationRequired:
-		*s = ProviderSetupAuthorizationRequired
-		return nil
-	case ProviderSetupSettingsIncompatible:
-		*s = ProviderSetupSettingsIncompatible
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

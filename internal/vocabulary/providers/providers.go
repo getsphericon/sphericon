@@ -22,6 +22,26 @@ func (Enforcement) Values() []string {
 	return []string{string(EnforcementProbation), string(EnforcementShutdown)}
 }
 
+// SettingsFault is why the app cannot use the stored settings of a Connection (ADR 0349): the
+// standing that stops that Connection alone.
+type SettingsFault string
+
+const (
+	// SettingsUnreadable: the stored settings, the account's or a sender's, do not open.
+	SettingsUnreadable SettingsFault = "unreadable"
+	// SettingsUnsupportedVersion: the settings are of a version the adapter does not read.
+	SettingsUnsupportedVersion SettingsFault = "unsupportedVersion"
+	// SettingsInvalid: the settings fail the adapter's schema or name another account.
+	SettingsInvalid SettingsFault = "invalid"
+	// SettingsNotOffered: they use a topic or an Import stream the adapter no longer offers.
+	SettingsNotOffered SettingsFault = "notOffered"
+)
+
+// Values is every fault, for the ent enum column typed with it.
+func (SettingsFault) Values() []string {
+	return []string{string(SettingsUnreadable), string(SettingsUnsupportedVersion), string(SettingsInvalid), string(SettingsNotOffered)}
+}
+
 // MailFromStatus is what a provider last said of a custom MAIL FROM domain it was told to use for a
 // Sending domain (ADR 0184): whether it found the domain's MX record.
 type MailFromStatus string

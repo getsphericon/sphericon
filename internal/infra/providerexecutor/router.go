@@ -30,13 +30,11 @@ const Embedded = "embedded"
 type Status string
 
 const (
-	Unavailable           Status = "executorUnavailable"
-	Restricted            Status = "restricted"
-	Retired               Status = "retired"
-	Unrouted              Status = "executorUnconfigured"
-	UpgradeRequired       Status = "upgradeRequired"
-	AuthorizationRequired Status = "authorizationRequired"
-	SettingsIncompatible  Status = "settingsIncompatible"
+	Unavailable     Status = "executorUnavailable"
+	Restricted      Status = "restricted"
+	Retired         Status = "retired"
+	Unrouted        Status = "executorUnconfigured"
+	UpgradeRequired Status = "upgradeRequired"
 )
 
 const (
@@ -57,7 +55,8 @@ type Policy struct {
 }
 
 // CompatibilityCheck returns a catalog status when a selected candidate cannot be activated.
-// previous is the last accepted manifest, if known. The check may persist validated settings.
+// previous is the last accepted manifest, if known. It judges the manifest and the executor's reach
+// only; what it finds wrong with stored settings it records on their owner (ADR 0349).
 type CompatibilityCheck func(ctx context.Context, executor providerexec.Executor, previous, candidate *integrationv1.ProviderManifest) Status
 
 // Observation pairs a manifest with its current execution restriction, if any.
@@ -241,9 +240,7 @@ func (r *Router) logCompatibility(ctx context.Context, manifest *integrationv1.P
 // keepWorkingRoute retains a positively discovered installation after a refused
 // operator switch. A selected executor's outage or missing provider cannot do this.
 func (r *Router) keepWorkingRoute(id string, candidate entry, discovered map[string]discovery) (entry, bool) {
-	switch candidate.status {
-	case UpgradeRequired, AuthorizationRequired, SettingsIncompatible:
-	default:
+	if candidate.status != UpgradeRequired {
 		return entry{}, false
 	}
 	selected := r.policy.Routes[id]
@@ -518,6 +515,14 @@ func (r *Router) VerifyCallback(ctx context.Context, request *integrationv1.Veri
 // ValidName checks an operator-assigned executor name.
 func ValidName(name string) bool {
 	return name != "" && name != Embedded && strings.TrimSpace(name) == name
+}
+
+// MigrateSettings translates stored settings to the version the selected executor writes.
+func (r *Router) MigrateSettings(ctx context.Context, req *integrationv1.MigrateSettingsRequest) (*integrationv1.MigrateSettingsResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.SettingsMigrator); ok {
+		return execute(ctx, &r.admission, req.GetProviderId(), req.GetSettings(), executor.MigrateSettings, req)
+	}
+	return nil, errUnavailable
 }
 
 // ListOptions reads resources through the same executor selected for the provider's uses.

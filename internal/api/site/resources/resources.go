@@ -1999,6 +1999,8 @@ func connectionProviderLimit(c Converter, v *ent.Connection, usage map[int64]int
 func connectionStanding(c Converter, v *ent.Connection) siteapi.ConnectionStanding {
 	standing := providerlimit.StandingOf(v)
 	return siteapi.ConnectionStanding{
+		SettingsFault:         nilSettingsFault(standing.SettingsFault),
+		SettingsStoppedAt:     nilTimestamp(standing.SettingsStoppedAt),
 		ReportedMaxPerSecond:  nilInt32(standing.PerSecond),
 		ReportedMaxPerDay:     nilInt32(standing.PerDay),
 		Enforcement:           nilEnforcement(standing.Enforcement),
@@ -2011,6 +2013,21 @@ func connectionStanding(c Converter, v *ent.Connection) siteapi.ConnectionStandi
 			return c.ConnectionStandingWarningToResource(w)
 		}),
 	}
+}
+
+// nilSettingsFault is why the app cannot use the stored settings (ADR 0349): null while it can.
+func nilSettingsFault(v providers.SettingsFault) siteapi.NilConnectionSettingsFault {
+	switch v {
+	case providers.SettingsUnreadable:
+		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultUnreadable)
+	case providers.SettingsUnsupportedVersion:
+		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultUnsupportedVersion)
+	case providers.SettingsInvalid:
+		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultInvalid)
+	case providers.SettingsNotOffered:
+		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultNotOffered)
+	}
+	return siteapi.NilConnectionSettingsFault{Null: true}
 }
 
 // nilEnforcement is what the provider is doing about the account's sending: null for nothing.

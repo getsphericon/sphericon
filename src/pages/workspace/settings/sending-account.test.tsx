@@ -66,7 +66,7 @@ import {
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
-import { refusedStanding } from '../../../test/sendingProviders.ts'
+import { refusedStanding, unreadableStanding } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewSenderModal } from './new-sending-account-sender.tsx'
@@ -479,6 +479,16 @@ test('says that an account without senders has none and adds a sender on the acc
       },
     },
   ])
+})
+
+test('says why the stored settings cannot be used and asks for a new authorization', async () => {
+  const { screen } = await mount([], [], {
+    record: { ...account, standing: unreadableStanding },
+  })
+  const alert = screen.getByRole('alert').filter({ hasText: 'Settings cannot be used' })
+  await expect.element(alert).toBeVisible()
+  await expect.element(alert).toHaveTextContent('The stored settings cannot be opened.')
+  await expect.element(alert).toHaveTextContent('Enter the authorization again')
 })
 
 test('a Member without the permission to manage integrations reads the page and changes nothing', async () => {

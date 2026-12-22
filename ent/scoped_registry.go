@@ -2069,6 +2069,12 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ProviderRefusedAt != nil {
 					b.SetProviderRefusedAt(*src.ProviderRefusedAt)
 				}
+				if src.SettingsFault != nil {
+					b.SetSettingsFault(*src.SettingsFault)
+				}
+				if src.SettingsStoppedAt != nil {
+					b.SetSettingsStoppedAt(*src.SettingsStoppedAt)
+				}
 				if src.ProviderQuotaCheckedAt != nil {
 					b.SetProviderQuotaCheckedAt(*src.ProviderQuotaCheckedAt)
 				}
