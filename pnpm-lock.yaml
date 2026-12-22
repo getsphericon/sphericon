@@ -11,11 +11,6 @@ overrides:
   '@rjsf/mantine>@mantine/hooks:peer': ^10.0.0-0
   '@rjsf/mantine>@mantine/dates:peer': ^10.0.0-0
   typedoc>typescript:peer: '-'
-  undici: '>=7.29.1'
-  js-yaml: '>=5.4.1'
-  esbuild: '>=0.28.1'
-  happy-dom: '>=21.0.4'
-  minimatch@^11: ^11.0.10
 
 packageExtensionsChecksum: sha256-KuvqlQVrhX3wQN3aXmc5usPA8KQGd1rqVwPSGO2l3Is=
 
@@ -24,7 +19,7 @@ patchedDependencies:
   '@mantine/tiptap@10.0.0-alpha.1': 7b4a6b434ce7a9669a7b5705348dadbee83f7ba5e2ed7ff3d8debff0e6cc3b75
   '@orval/query@8.55.0': c5622214f438c40f94ceb0fa42ebcd14396795e987266342aab282dba6f951fa
   '@tanstack/devtools-event-bus@0.4.3': cc0840aef7d5e6e74c2bda18bd6d800f9f626b61ea2690e8771d5a7177861cc0
-  orval@8.55.0: 62c69106a61983efbf81f078b0568b490c0a610a9071646b4f78d8d7b57ea2d7
+  orval@8.55.0: 93acf96a8d3e796389c2adfe0222759ead8f6810dd6893ea6e085c0928472f52
   react-dom@19.3.1: f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28
 
 importers:
@@ -286,7 +281,7 @@ importers:
         version: 23.1.1
       orval:
         specifier: 8.55.0
-        version: 8.55.0(patch_hash=62c69106a61983efbf81f078b0568b490c0a610a9071646b4f78d8d7b57ea2d7)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(zod@4.6.7)
+        version: 8.55.0(patch_hash=93acf96a8d3e796389c2adfe0222759ead8f6810dd6893ea6e085c0928472f52)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(zod@4.6.7)
       oxc-transform-react:
         specifier: ~0.163.0
         version: 0.163.0
@@ -3277,7 +3272,7 @@ packages:
     peerDependencies:
       '@tiptap/core': 3.35.3
       '@tiptap/pm': 3.35.3
-      happy-dom: '>=21.0.4'
+      happy-dom: ^20.8.9 || ^21.0.4
 
   '@tiptap/pm@3.35.3':
     resolution: {integrity: sha512-4zKEl6cjLywBCx0cgoEIswka2DzSFJLdYITWdcuGFJGo+kgIt+FqVaNgN/IUesW9Qbfl669JNEdELKsbzFwaHg==}
@@ -3849,9 +3844,6 @@ packages:
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
-
-  argparse@3.0.5:
-    resolution: {integrity: sha512-U1dXhyJkpza1NJXMyVfCTWtELao3TFxb8BW060AdsHFNCOtfRxPCCB9vQTthvAJJv7WdSX1wFBc6r4/y/zeiyw==}
 
   argue-cli@3.2.1:
     resolution: {integrity: sha512-h8QG03KSAympQnbZe0k5h/mnQCCkoKO9rVQ0L+F99+NNTV4vm18Lq70WwIKE0aLN3mM1EUf42l960bl6Dd0jOw==}
@@ -4547,8 +4539,12 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  js-yaml@5.6.1:
-    resolution: {integrity: sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==}
+  js-yaml@4.3.2:
+    resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
+    hasBin: true
+
+  js-yaml@4.3.3:
+    resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
   jsdoc-type-pratt-parser@9.5.1:
@@ -5693,7 +5689,7 @@ packages:
       '@rsbuild/core': '*'
       '@rspack/core': '*'
       bun-types-no-globals: '*'
-      esbuild: '>=0.28.1'
+      esbuild: '*'
       rolldown: '*'
       rollup: '*'
       unloader: '*'
@@ -5793,7 +5789,7 @@ packages:
     peerDependencies:
       '@types/node': ^20.19.0 || >=22.12.0
       '@vitejs/devtools': ^0.7.1 || ^0.8.0 || ^0.9.0
-      esbuild: '>=0.28.1'
+      esbuild: ^0.27.0 || ^0.28.0
       jiti: '>=1.21.0'
       less: ^4.0.0
       sass: ^1.70.0
@@ -5857,7 +5853,7 @@ packages:
       '@vitest/coverage-istanbul': 5.1.2
       '@vitest/coverage-v8': 5.1.2
       '@vitest/ui': 5.1.2
-      happy-dom: '>=21.0.4'
+      happy-dom: '*'
       jsdom: '*'
       vite: ^6.4.0 || ^7.0.0 || ^8.0.0
     peerDependenciesMeta:
@@ -9028,8 +9024,6 @@ snapshots:
 
   argparse@2.0.1: {}
 
-  argparse@3.0.5: {}
-
   argue-cli@3.2.1: {}
 
   assertion-error@2.0.1: {}
@@ -9164,7 +9158,7 @@ snapshots:
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
-      js-yaml: 5.6.1
+      js-yaml: 4.3.3
       parse-json: 5.2.0
     optionalDependencies:
       typescript: 7.1.2
@@ -9733,9 +9727,13 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  js-yaml@5.6.1:
+  js-yaml@4.3.2:
     dependencies:
-      argparse: 3.0.5
+      argparse: 2.0.1
+
+  js-yaml@4.3.3:
+    dependencies:
+      argparse: 2.0.1
 
   jsdoc-type-pratt-parser@9.5.1:
     dependencies:
@@ -10211,7 +10209,7 @@ snapshots:
 
   orderedmap@2.1.1: {}
 
-  orval@8.55.0(patch_hash=62c69106a61983efbf81f078b0568b490c0a610a9071646b4f78d8d7b57ea2d7)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(zod@4.6.7):
+  orval@8.55.0(patch_hash=93acf96a8d3e796389c2adfe0222759ead8f6810dd6893ea6e085c0928472f52)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.1.0)
       '@orval/angular': 8.55.0(@faker-js/faker@10.6.0)
@@ -10236,7 +10234,7 @@ snapshots:
       execa: 9.6.1
       get-tsconfig: 4.14.8
       jiti: 2.7.0
-      js-yaml: 5.6.1
+      js-yaml: 4.3.2
       json5: 2.2.3
       string-argv: 0.3.2
       vscode-jsonrpc: 10.0.2
