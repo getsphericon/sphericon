@@ -92,7 +92,7 @@ func TestAQueuedBroadcastSendOfAnErasedContactClosesItsRecipient(t *testing.T) {
 	ctx := t.Context()
 
 	eraseErasable(t, env)
-	// The send its job runs after the Erasure, called as the job calls it.
+	// test writes: the send its job runs after the Erasure is the operation under test, called as the job calls it: it closes the recipient
 	err := testhelper.Module[*broadcasts.Delivery](env).SendRecipient(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.BroadcastRecipientErasableSoloID)
 	require.NoError(t, err)
 
