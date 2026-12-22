@@ -108,7 +108,7 @@ function Attempts({ workspaceId, webhookId }: { workspaceId: string; webhookId: 
         },
         {
           id: 'event',
-          header: t(($) => $.settings.webhooks.testEventLabel),
+          header: t(($) => $.settings.webhooks.eventColumn),
           cell: ({ row: { original: attempt } }) => <EventActionName action={attempt.eventType} />,
         },
         {

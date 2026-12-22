@@ -4997,6 +4997,7 @@
       "errorHttpStatus": "HTTP {{status}}",
       "errorNetwork": "Network error",
       "errorTimeout": "Timed out",
+      "eventColumn": "Event type",
       "eventsCount_one": "{{count, number}} event",
       "eventsCount_other": "{{count, number}} events",
       "eventsHint": "Leave empty to receive ordinary live events. Operational events must be selected.",
