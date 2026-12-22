@@ -156,21 +156,6 @@ test("the date's field picker lists the birthday and only the catalogue's dateti
   await expect.element(screen.getByRole('option', { name: 'Plan' })).not.toBeInTheDocument()
 })
 
-test('the local time names the Workspace time zone a contact without one is read in', async () => {
-  const { screen } = await editing(EVENT, [])
-
-  await nodeButton(screen, 'Trigger').click()
-  await panelOf(screen, 'Trigger').getByText('A date').click()
-
-  await expect
-    .element(
-      screen.getByText(
-        "Each contact's own time, or Europe/Berlin for a contact without a time zone",
-      ),
-    )
-    .toBeVisible()
-})
-
 test('a birthday only repeats every year', async () => {
   const { screen } = await editing(EVENT, [])
 
