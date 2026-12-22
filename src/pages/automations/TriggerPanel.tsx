@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import {
   DateTriggerInput as zDateTriggerInput,
   EventTriggerInput as zEventTriggerInput,
-  SegmentTriggerInput as zSegmentTriggerInput,
 } from '../../generated/site-orval/forms.ts'
 import type {
   AutomationStructuralWarning,
@@ -15,7 +14,6 @@ import type { TriggerDraft } from './definition.ts'
 import { ExitEventsControl, GoalEventControl } from './EndEventControls.tsx'
 import { CooldownControl, EnrollmentKeyControl, EntryPolicyControl } from './EntryControls.tsx'
 import { DateOccurrenceForm } from './MomentForms.tsx'
-import { SegmentTriggerControl } from './SegmentTriggerControl.tsx'
 import { PanelNode } from './stepValidator.ts'
 import { StructuralWarnings } from './StructuralWarnings.tsx'
 import { TriggerControl } from './TriggerControl.tsx'
@@ -26,7 +24,6 @@ import { useControlError } from './useFilterErrors.ts'
 const TRIGGER_KINDS = [
   ...zEventTriggerInput.shape.kind.options,
   ...zDateTriggerInput.shape.kind.options,
-  ...zSegmentTriggerInput.shape.kind.options,
 ]
 
 // The Trigger node's panel: what enrolls a contact, an Event or a date. An Event Trigger has the
@@ -60,7 +57,6 @@ export function TriggerPanel({
   const kinds: Record<AutomationTriggerInput['kind'], string> = {
     event: t(($) => $.automations.triggerKind.event),
     date: t(($) => $.automations.triggerKind.date),
-    segment: t(($) => $.automations.triggerKind.segment),
   }
 
   return (
@@ -82,15 +78,6 @@ export function TriggerPanel({
         <PanelNode value={{ ...panel, refusals: dateRefusals }}>
           <DateOccurrenceForm value={trigger.date} onChange={(date) => onEdit({ date })} />
         </PanelNode>
-      )}
-      {trigger.kind === 'segment' && (
-        <SegmentTriggerControl
-          segment={trigger.segment}
-          live={trigger.liveSegment}
-          onChange={(segment) =>
-            change('segmentId', segment ? { segment } : { segment: undefined })
-          }
-        />
       )}
       {trigger.kind === 'event' && (
         <>

@@ -39,7 +39,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::AutomationPage.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+        # Create a resource
         # @param body Request body for creating an automation (always created inactive)
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of automation_resource
@@ -70,7 +70,7 @@ module Sphericon
           request_info
         end
 
-        # Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+        # Create a resource
         # @param body Request body for creating an automation (always created inactive)
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information

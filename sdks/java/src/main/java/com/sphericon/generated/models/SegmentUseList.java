@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+ * Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentUseList implements AdditionalDataHolder, BackedModel, Parsable {

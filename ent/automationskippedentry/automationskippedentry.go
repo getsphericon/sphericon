@@ -22,8 +22,6 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
-	// FieldSegmentEntry holds the string denoting the segment_entry field in the database.
-	FieldSegmentEntry = "segment_entry"
 	// FieldAutomationID holds the string denoting the automation_id field in the database.
 	FieldAutomationID = "automation_id"
 	// FieldContactID holds the string denoting the contact_id field in the database.
@@ -99,7 +97,6 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldWorkspaceID,
-	FieldSegmentEntry,
 	FieldAutomationID,
 	FieldContactID,
 	FieldSourceID,

@@ -60,6 +60,49 @@ func TestAConfirmationEmailWaitsWhileTheProviderRefusesTheAccount(t *testing.T) 
 	assert.False(t, failed)
 }
 
+// The last attempt of a confirmation email whose claim another attempt holds waits that attempt out:
+// ending the job there would leave the message pending with no job to settle it. Once the lease is
+// out the job settles it, sending nothing again.
+func TestTheLastAttemptOfAConfirmationEmailWaitsOutALiveClaim(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	ctx := t.Context()
+	sender := takenOverMailbox(env, clock.Now)
+	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), nil, nil, clock.Now)
+	args := confirmationrequests.SendArgs{
+		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "first",
+	}
+	last := jobrun.Attempt{Number: confirmationrequests.Attempts, Limit: confirmationrequests.Attempts}
+
+	// test writes: delivering the Confirmation request on its last attempt is the operation under test: it must wait while another attempt holds the message
+	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
+
+	assert.Positive(t, out.Wait, "the job waits out the lease")
+	assertSettlesOnceTheLeaseIsOut(t, env, clock, sender, messagekind.Confirmation, func() jobrun.Outcome {
+		// test writes: the attempt after the lease is out is the operation under test: it must settle the message
+		return requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
+	})
+}
+
+// assertSettlesOnceTheLeaseIsOut checks that the message of kind to Alice of SqConfirmer is pending
+// while its claim is live, and that deliver, run once the claim's lease is out, ends it Unconfirmed
+// (it was handed to the provider) without asking the provider again.
+func assertSettlesOnceTheLeaseIsOut(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, sender *mailbox, kind messagekind.Kind, deliver func() jobrun.Outcome) {
+	t.Helper()
+	message := env.Unscoped.OutboundMessage.Query().
+		Where(outboundmessage.Destination(fixtures.ContactSqConfirmerAliceEmail), outboundmessage.KindEQ(kind))
+	live := message.Clone().OnlyX(t.Context())
+	assert.Equal(t, deliverystate.Pending, live.DeliveryState, "nothing is failed while the claim is live")
+
+	clock.Advance(2 * time.Hour)
+	out := deliver()
+
+	assert.Equal(t, jobrun.Outcome{}, out)
+	settled := message.Clone().OnlyX(t.Context())
+	assert.Equal(t, deliverystate.Unconfirmed, settled.DeliveryState)
+	assert.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, sender.recipients(), "one call to the provider")
+}
+
 // A confirmation email the provider defers comes back by the one retry policy: the wait it asks for
 // plus a random part, so the emails a spent quota holds back do not all wake in the same instant.
 func TestADeferredConfirmationEmailWaitsByTheRetryPolicy(t *testing.T) {

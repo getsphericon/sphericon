@@ -36,8 +36,6 @@ type Mutation struct {
 	url                       *string
 	backfill                  *bool
 	send_locked               *bool
-	automation_chain          *[]int64
-	appendautomation_chain    []int64
 	linked_on_recording       *bool
 	reaction_suppressed       *bool
 	anonymized                *bool
@@ -744,54 +742,6 @@ func (m *Mutation) ResetSendLocked() {
 	m.send_locked = nil
 }
 
-// SetAutomationChain sets the "automation_chain" field.
-func (m *Mutation) SetAutomationChain(i []int64) {
-	m.automation_chain = &i
-	m.appendautomation_chain = nil
-}
-
-// AutomationChain returns the value of the "automation_chain" field in the mutation.
-func (m *Mutation) AutomationChain() (r []int64, exists bool) {
-	v := m.automation_chain
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AppendAutomationChain adds i to the "automation_chain" field.
-func (m *Mutation) AppendAutomationChain(i []int64) {
-	m.appendautomation_chain = append(m.appendautomation_chain, i...)
-}
-
-// AppendedAutomationChain returns the list of values that were appended to the "automation_chain" field in this mutation.
-func (m *Mutation) AppendedAutomationChain() ([]int64, bool) {
-	if len(m.appendautomation_chain) == 0 {
-		return nil, false
-	}
-	return m.appendautomation_chain, true
-}
-
-// ClearAutomationChain clears the value of the "automation_chain" field.
-func (m *Mutation) ClearAutomationChain() {
-	m.automation_chain = nil
-	m.appendautomation_chain = nil
-	m.clearedFields[FieldAutomationChain] = struct{}{}
-}
-
-// AutomationChainCleared returns if the "automation_chain" field was cleared in this mutation.
-func (m *Mutation) AutomationChainCleared() bool {
-	_, ok := m.clearedFields[FieldAutomationChain]
-	return ok
-}
-
-// ResetAutomationChain resets all changes to the "automation_chain" field.
-func (m *Mutation) ResetAutomationChain() {
-	m.automation_chain = nil
-	m.appendautomation_chain = nil
-	delete(m.clearedFields, FieldAutomationChain)
-}
-
 // SetLinkedOnRecording sets the "linked_on_recording" field.
 func (m *Mutation) SetLinkedOnRecording(b bool) {
 	m.linked_on_recording = &b
@@ -1091,7 +1041,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 30)
+	fields := make([]string, 0, 29)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1167,9 +1117,6 @@ func (m *Mutation) Fields() []string {
 	if m.send_locked != nil {
 		fields = append(fields, FieldSendLocked)
 	}
-	if m.automation_chain != nil {
-		fields = append(fields, FieldAutomationChain)
-	}
 	if m.linked_on_recording != nil {
 		fields = append(fields, FieldLinkedOnRecording)
 	}
@@ -1240,8 +1187,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Backfill()
 	case FieldSendLocked:
 		return m.SendLocked()
-	case FieldAutomationChain:
-		return m.AutomationChain()
 	case FieldLinkedOnRecording:
 		return m.LinkedOnRecording()
 	case FieldReactionSuppressed:
@@ -1441,13 +1386,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSendLocked(v)
 		return nil
-	case FieldAutomationChain:
-		v, ok := value.([]int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAutomationChain(v)
-		return nil
 	case FieldLinkedOnRecording:
 		v, ok := value.(bool)
 		if !ok {
@@ -1554,9 +1492,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldURL) {
 		fields = append(fields, FieldURL)
 	}
-	if m.FieldCleared(FieldAutomationChain) {
-		fields = append(fields, FieldAutomationChain)
-	}
 	return fields
 }
 
@@ -1615,9 +1550,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldURL:
 		m.ClearURL()
-		return nil
-	case FieldAutomationChain:
-		m.ClearAutomationChain()
 		return nil
 	}
 	return fmt.Errorf("unknown Event nullable field %s", name)
@@ -1701,9 +1633,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldSendLocked:
 		m.ResetSendLocked()
-		return nil
-	case FieldAutomationChain:
-		m.ResetAutomationChain()
 		return nil
 	case FieldLinkedOnRecording:
 		m.ResetLinkedOnRecording()

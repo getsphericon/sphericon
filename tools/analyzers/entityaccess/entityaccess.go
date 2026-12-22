@@ -104,7 +104,6 @@ var owners = map[string]string{
 	"AutomationRun":                 automationsPath,
 	"AutomationSkippedEntry":        automationsPath,
 	"AutomationOccurrenceCursor":    automationsPath,
-	"AutomationSegmentObservation":  automationsPath,
 	"AutomationStepRecord":          automationsPath,
 	"AutomationVersion":             automationsPath,
 	"Binding":                       "internal/domain/contacts/bindings",

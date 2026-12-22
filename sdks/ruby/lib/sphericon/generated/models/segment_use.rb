@@ -23,7 +23,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The channel of a broadcast; null for an automation and an on-site form
+        # The channel of a broadcast; null for an on-site form
         def channel
           @backing_store.get("channel")
         end
@@ -32,7 +32,7 @@ module Sphericon
           @backing_store.set("channel", value)
         end
 
-        # The id of the broadcast, automation or on-site form, by its kind
+        # The id of the broadcast or on-site form, by its kind
         def id
           @backing_store.get("id")
         end
@@ -41,7 +41,7 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
-        # What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
+        # What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
         def kind
           @backing_store.get("kind")
         end
@@ -50,7 +50,7 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
-        # The name of the broadcast, automation or on-site form
+        # The name of the broadcast or on-site form
         def name
           @backing_store.get("name")
         end

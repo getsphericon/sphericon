@@ -65,6 +65,11 @@ attempt, and on the last attempt a failed recipient is given up so the Broadcast
 River workers load the row that names the Workspace, hand over the attempt and turn the outcome
 into a snooze or an error; the synchronous adapter runs every send as its last attempt.
 
+What a failed send means for its job is one decision, `outboundmessages.AfterFailure`, which a
+Broadcast's recipient (with its own holds and Deferrals), a confirmation email and a Preference page
+link (both through `outboundmessages.SendQueued`) share. A give-up that meets a live claim waits out
+the lease, on the last attempt too, so no message stays pending with no job to settle it.
+
 A Cancel (ADR 0150) stops what has not started: a recipient of a cancelled Broadcast with no
 Outbound message gets none, from the plan or from a send job, and on no attempt is it given up as
 failed. The job asks at the claim too: the Request carries `Stopped`, which Outbound send asks once

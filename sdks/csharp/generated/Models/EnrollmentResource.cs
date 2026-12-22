@@ -220,22 +220,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<DateTimeOffset?>("resumeAt"); }
             set { BackingStore?.Set("resumeAt", value); }
         }
-        /// <summary>The Segment version and observation that started this Enrollment (ADR 0316).</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.SegmentEnrollmentEntry? SegmentEntry
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentEnrollmentEntry?>("segmentEntry"); }
-            set { BackingStore?.Set("segmentEntry", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.SegmentEnrollmentEntry SegmentEntry
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SegmentEnrollmentEntry>("segmentEntry"); }
-            set { BackingStore?.Set("segmentEntry", value); }
-        }
-#endif
         /// <summary>The Steps the Enrollment reached, in order.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -302,7 +286,6 @@ namespace Sphericon.Generated.Models
                 { "ordinal", n => { Ordinal = n.GetIntValue(); } },
                 { "progressState", n => { ProgressState = n.GetEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>(); } },
                 { "resumeAt", n => { ResumeAt = n.GetDateTimeOffsetValue(); } },
-                { "segmentEntry", n => { SegmentEntry = n.GetObjectValue<global::Sphericon.Generated.Models.SegmentEnrollmentEntry>(global::Sphericon.Generated.Models.SegmentEnrollmentEntry.CreateFromDiscriminatorValue); } },
                 { "timeline", n => { Timeline = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.EnrollmentTimelineStep>(global::Sphericon.Generated.Models.EnrollmentTimelineStep.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "updatedAt", n => { UpdatedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -332,7 +315,6 @@ namespace Sphericon.Generated.Models
             writer.WriteIntValue("ordinal", Ordinal);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EnrollmentProgressState>("progressState", ProgressState);
             writer.WriteDateTimeOffsetValue("resumeAt", ResumeAt);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.SegmentEnrollmentEntry>("segmentEntry", SegmentEntry);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.EnrollmentTimelineStep>("timeline", Timeline);
             writer.WriteDateTimeOffsetValue("updatedAt", UpdatedAt);
             writer.WriteAdditionalData(AdditionalData);

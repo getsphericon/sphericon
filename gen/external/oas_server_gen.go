@@ -36,7 +36,7 @@ type Handler interface {
 	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsCreate implements Automations_create operation.
 	//
-	// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+	// Create a resource.
 	//
 	// POST /automations
 	AutomationsCreate(ctx context.Context, req *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error)
@@ -115,7 +115,8 @@ type Handler interface {
 	AutomationsUnarchive(ctx context.Context, params AutomationsUnarchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsUpdate implements Automations_update operation.
 	//
-	// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+	// Update an automation: its name, and its definition written to the draft. 409 when the automation is
+	// archived. Needs the automations:write scope.
 	//
 	// PATCH /automations/{automationId}
 	AutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params AutomationsUpdateParams) (*AutomationsGetOKHeaders, error)

@@ -56,14 +56,6 @@ function Enrollment() {
       {enrollment.keyValue !== undefined ? (
         <Text size="sm">{t(($) => $.automations.timelineKey, { value: enrollment.keyValue })}</Text>
       ) : null}
-      {enrollment.segmentEntry && (
-        <Text size="sm">
-          {t(($) => $.automations.segment.entry, {
-            version: enrollment.segmentEntry.version,
-            at: formatDateTime(enrollment.segmentEntry.observedAt),
-          })}
-        </Text>
-      )}
       <PathSteps
         steps={enrollment.timeline}
         details={(step) => (

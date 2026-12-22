@@ -7,7 +7,6 @@ import type {
   AutomationTrigger,
   SiteAutomationResource,
   SiteCustomFieldResource,
-  SiteSegmentResource,
   RevisionInput,
 } from '../../generated/site-orval/models.ts'
 import {
@@ -25,7 +24,6 @@ import {
   getSiteAutomationsArchiveUrl,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
-import { getSiteSegmentsListMockHandler } from '../../generated/site-orval/site-segments/site-segments.msw.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -832,22 +830,9 @@ const DATE_TRIGGER = {
   localTime: '09:00',
 } as const
 
-// The Segment the Buyer flow's Trigger pinned at version 1, saved since as version 2.
-const PAST_BUYERS: SiteSegmentResource = {
-  id: testId(16),
-  name: 'Past buyers',
-  revision: 3,
-  version: 2,
-  condition: { kind: 'group', combinator: 'and', entries: [] },
-  archivedAt: null,
-  authors: [],
-  ...TIMESTAMPS,
-}
-
-test('the Trigger cell names its kind: System and customer Events, dates and Segment entry', async () => {
+test('the Trigger cell names its kind: System and customer Events and dates', async () => {
   worker.use(
     getSiteCustomFieldsListMockHandler(page([RENEWAL])),
-    getSiteSegmentsListMockHandler(page([PAST_BUYERS])),
     getSiteAutomationsListMockHandler(
       page([
         withTrigger(11, 'System flow', eventTrigger('contact.created')),
@@ -857,25 +842,6 @@ test('the Trigger cell names its kind: System and customer Events, dates and Seg
           field: { kind: 'customField', key: 'renews_on' },
         }),
         withTrigger(14, 'Birthday flow', { ...DATE_TRIGGER, field: { kind: 'birthday' } }),
-        withTrigger(15, 'Buyer flow', {
-          kind: 'segment',
-          segment: { id: testId(16), name: 'Past buyers', archivedAt: null, version: 2 },
-          segmentVersion: 1,
-          entryPolicy: 'once',
-          cooldownHours: 1,
-        }),
-        withTrigger(16, 'Lapsed flow', {
-          kind: 'segment',
-          segment: {
-            id: testId(17),
-            name: 'Lapsed buyers',
-            archivedAt: '2026-10-01T00:00:00Z',
-            version: 1,
-          },
-          segmentVersion: 1,
-          entryPolicy: 'once',
-          cooldownHours: 1,
-        }),
       ]),
     ),
   )
@@ -893,13 +859,6 @@ test('the Trigger cell names its kind: System and customer Events, dates and Seg
   const renewal = row('Renewal flow')
   await expect.element(renewal.getByText('A date', { exact: true })).toBeInTheDocument()
   await expect.element(renewal.getByText('Renewal date', { exact: true })).toBeInTheDocument()
-  const buyers = row('Buyer flow')
-  await expect.element(buyers.getByText('Segment entry', { exact: true })).toBeInTheDocument()
-  await expect.element(buyers.getByText('Past buyers', { exact: true })).toBeInTheDocument()
-  await expect.element(buyers.getByText(/version 1, a newer one is available/)).toBeInTheDocument()
-  const lapsed = row('Lapsed flow')
-  await expect.element(lapsed.getByText('Lapsed buyers', { exact: true })).toBeInTheDocument()
-  await expect.element(lapsed.getByText('Archived', { exact: true })).toBeInTheDocument()
   const birthday = row('Birthday flow')
   await expect.element(birthday.getByText('A date', { exact: true })).toBeInTheDocument()
   await expect.element(birthday.getByText('Birthday', { exact: true })).toBeInTheDocument()

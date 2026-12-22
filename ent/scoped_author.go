@@ -175,7 +175,6 @@ func authoredAutomationVersion(before, after *AutomationVersion) bool {
 		!reflect.DeepEqual(before.TriggerChannels, after.TriggerChannels) ||
 		!reflect.DeepEqual(before.TriggerFilter, after.TriggerFilter) ||
 		!reflect.DeepEqual(before.TriggerDate, after.TriggerDate) ||
-		!reflect.DeepEqual(before.TriggerSegmentID, after.TriggerSegmentID) ||
 		!reflect.DeepEqual(before.Exits, after.Exits) ||
 		!reflect.DeepEqual(before.Goal, after.Goal) ||
 		!reflect.DeepEqual(before.EntryPolicy, after.EntryPolicy) ||

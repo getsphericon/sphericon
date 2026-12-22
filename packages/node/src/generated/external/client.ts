@@ -548,7 +548,7 @@ export const getAutomationsCreateUrl = () => {
 }
 
 /**
- * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+ * Create a resource
  */
 export const automationsCreate = async (createAutomationInput: CreateAutomationInput,
     headers?: AutomationsCreateHeaders, options?: RequestInit): Promise<automationsCreateResponse> => {
@@ -669,7 +669,7 @@ export const getAutomationsUpdateUrl = (automationId: string,) => {
 }
 
 /**
- * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+ * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
  */
 export const automationsUpdate = async (automationId: string,
     updateAutomationInput: UpdateAutomationInput,

@@ -33,7 +33,7 @@ func TestSiteEnrollmentTargetsSearchPages(t *testing.T) {
 	second, err := c.SiteAutomationEnrollmentTargetsList(ctx, params)
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.EnrollmentTarget{
-		{ID: idStr(fixtures.EnrollmentTargetDraftSegmentWithLiveID), Name: fixtures.EnrollmentTargetDraftSegmentWithLiveName},
+		{ID: idStr(fixtures.EnrollmentTargetLiveEventID), Name: fixtures.EnrollmentTargetLiveEventName},
 	}, second.Items)
 
 	// A Rule has no source Automation, so the Step’s source is a valid target too.
@@ -59,8 +59,7 @@ func TestSiteEnrollmentTargetsResolveSavedReference(t *testing.T) {
 		reason    siteapi.EnrollmentTargetUnavailableReason
 	}{
 		{"draft date", fixtures.EnrollmentTargetDraftDateID, workspace, ""},
-		{"draft segment with a live event", fixtures.EnrollmentTargetDraftSegmentWithLiveID, workspace, ""},
-		{"draft segment", fixtures.EnrollmentTargetDraftSegmentID, workspace, "segmentEntry"},
+		{"live event", fixtures.EnrollmentTargetLiveEventID, workspace, ""},
 		{"live date with a draft event", fixtures.EnrollmentTargetLiveDateWithDraftID, workspace, "dateTrigger"},
 		{"source Automation", fixtures.EnrollmentTargetSourceID, workspace, "self"},
 		{"archived Automation", fixtures.AutomationDuffArchivedID, idStr(fixtures.DuffID), "archived"},

@@ -58,34 +58,6 @@ func (_c *AutomationOccurrenceCursorCreate) SetWorkspaceID(v int64) *AutomationO
 	return _c
 }
 
-// SetSegmentObservedAt sets the "segment_observed_at" field.
-func (_c *AutomationOccurrenceCursorCreate) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorCreate {
-	_c.mutation.SetSegmentObservedAt(v)
-	return _c
-}
-
-// SetNillableSegmentObservedAt sets the "segment_observed_at" field if the given value is not nil.
-func (_c *AutomationOccurrenceCursorCreate) SetNillableSegmentObservedAt(v *time.Time) *AutomationOccurrenceCursorCreate {
-	if v != nil {
-		_c.SetSegmentObservedAt(*v)
-	}
-	return _c
-}
-
-// SetSegmentGapAt sets the "segment_gap_at" field.
-func (_c *AutomationOccurrenceCursorCreate) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorCreate {
-	_c.mutation.SetSegmentGapAt(v)
-	return _c
-}
-
-// SetNillableSegmentGapAt sets the "segment_gap_at" field if the given value is not nil.
-func (_c *AutomationOccurrenceCursorCreate) SetNillableSegmentGapAt(v *time.Time) *AutomationOccurrenceCursorCreate {
-	if v != nil {
-		_c.SetSegmentGapAt(*v)
-	}
-	return _c
-}
-
 // SetAutomationID sets the "automation_id" field.
 func (_c *AutomationOccurrenceCursorCreate) SetAutomationID(v int64) *AutomationOccurrenceCursorCreate {
 	_c.mutation.SetAutomationID(v)
@@ -260,14 +232,6 @@ func (_c *AutomationOccurrenceCursorCreate) createSpec() (*AutomationOccurrenceC
 		_spec.SetField(automationoccurrencecursor.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
-	if value, ok := _c.mutation.SegmentObservedAt(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSegmentObservedAt, field.TypeTime, value)
-		_node.SegmentObservedAt = &value
-	}
-	if value, ok := _c.mutation.SegmentGapAt(); ok {
-		_spec.SetField(automationoccurrencecursor.FieldSegmentGapAt, field.TypeTime, value)
-		_node.SegmentGapAt = &value
-	}
 	if value, ok := _c.mutation.SpanStartedAt(); ok {
 		_spec.SetField(automationoccurrencecursor.FieldSpanStartedAt, field.TypeTime, value)
 		_node.SpanStartedAt = value
@@ -379,42 +343,6 @@ func (u *AutomationOccurrenceCursorUpsert) SetUpdatedAt(v time.Time) *Automation
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *AutomationOccurrenceCursorUpsert) UpdateUpdatedAt() *AutomationOccurrenceCursorUpsert {
 	u.SetExcluded(automationoccurrencecursor.FieldUpdatedAt)
-	return u
-}
-
-// SetSegmentObservedAt sets the "segment_observed_at" field.
-func (u *AutomationOccurrenceCursorUpsert) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorUpsert {
-	u.Set(automationoccurrencecursor.FieldSegmentObservedAt, v)
-	return u
-}
-
-// UpdateSegmentObservedAt sets the "segment_observed_at" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsert) UpdateSegmentObservedAt() *AutomationOccurrenceCursorUpsert {
-	u.SetExcluded(automationoccurrencecursor.FieldSegmentObservedAt)
-	return u
-}
-
-// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
-func (u *AutomationOccurrenceCursorUpsert) ClearSegmentObservedAt() *AutomationOccurrenceCursorUpsert {
-	u.SetNull(automationoccurrencecursor.FieldSegmentObservedAt)
-	return u
-}
-
-// SetSegmentGapAt sets the "segment_gap_at" field.
-func (u *AutomationOccurrenceCursorUpsert) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorUpsert {
-	u.Set(automationoccurrencecursor.FieldSegmentGapAt, v)
-	return u
-}
-
-// UpdateSegmentGapAt sets the "segment_gap_at" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsert) UpdateSegmentGapAt() *AutomationOccurrenceCursorUpsert {
-	u.SetExcluded(automationoccurrencecursor.FieldSegmentGapAt)
-	return u
-}
-
-// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
-func (u *AutomationOccurrenceCursorUpsert) ClearSegmentGapAt() *AutomationOccurrenceCursorUpsert {
-	u.SetNull(automationoccurrencecursor.FieldSegmentGapAt)
 	return u
 }
 
@@ -546,48 +474,6 @@ func (u *AutomationOccurrenceCursorUpsertOne) SetUpdatedAt(v time.Time) *Automat
 func (u *AutomationOccurrenceCursorUpsertOne) UpdateUpdatedAt() *AutomationOccurrenceCursorUpsertOne {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetSegmentObservedAt sets the "segment_observed_at" field.
-func (u *AutomationOccurrenceCursorUpsertOne) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorUpsertOne {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetSegmentObservedAt(v)
-	})
-}
-
-// UpdateSegmentObservedAt sets the "segment_observed_at" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertOne) UpdateSegmentObservedAt() *AutomationOccurrenceCursorUpsertOne {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateSegmentObservedAt()
-	})
-}
-
-// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
-func (u *AutomationOccurrenceCursorUpsertOne) ClearSegmentObservedAt() *AutomationOccurrenceCursorUpsertOne {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.ClearSegmentObservedAt()
-	})
-}
-
-// SetSegmentGapAt sets the "segment_gap_at" field.
-func (u *AutomationOccurrenceCursorUpsertOne) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorUpsertOne {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetSegmentGapAt(v)
-	})
-}
-
-// UpdateSegmentGapAt sets the "segment_gap_at" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertOne) UpdateSegmentGapAt() *AutomationOccurrenceCursorUpsertOne {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateSegmentGapAt()
-	})
-}
-
-// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
-func (u *AutomationOccurrenceCursorUpsertOne) ClearSegmentGapAt() *AutomationOccurrenceCursorUpsertOne {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.ClearSegmentGapAt()
 	})
 }
 
@@ -895,48 +781,6 @@ func (u *AutomationOccurrenceCursorUpsertBulk) SetUpdatedAt(v time.Time) *Automa
 func (u *AutomationOccurrenceCursorUpsertBulk) UpdateUpdatedAt() *AutomationOccurrenceCursorUpsertBulk {
 	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
 		s.UpdateUpdatedAt()
-	})
-}
-
-// SetSegmentObservedAt sets the "segment_observed_at" field.
-func (u *AutomationOccurrenceCursorUpsertBulk) SetSegmentObservedAt(v time.Time) *AutomationOccurrenceCursorUpsertBulk {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetSegmentObservedAt(v)
-	})
-}
-
-// UpdateSegmentObservedAt sets the "segment_observed_at" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertBulk) UpdateSegmentObservedAt() *AutomationOccurrenceCursorUpsertBulk {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateSegmentObservedAt()
-	})
-}
-
-// ClearSegmentObservedAt clears the value of the "segment_observed_at" field.
-func (u *AutomationOccurrenceCursorUpsertBulk) ClearSegmentObservedAt() *AutomationOccurrenceCursorUpsertBulk {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.ClearSegmentObservedAt()
-	})
-}
-
-// SetSegmentGapAt sets the "segment_gap_at" field.
-func (u *AutomationOccurrenceCursorUpsertBulk) SetSegmentGapAt(v time.Time) *AutomationOccurrenceCursorUpsertBulk {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.SetSegmentGapAt(v)
-	})
-}
-
-// UpdateSegmentGapAt sets the "segment_gap_at" field to the value that was provided on create.
-func (u *AutomationOccurrenceCursorUpsertBulk) UpdateSegmentGapAt() *AutomationOccurrenceCursorUpsertBulk {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.UpdateSegmentGapAt()
-	})
-}
-
-// ClearSegmentGapAt clears the value of the "segment_gap_at" field.
-func (u *AutomationOccurrenceCursorUpsertBulk) ClearSegmentGapAt() *AutomationOccurrenceCursorUpsertBulk {
-	return u.Update(func(s *AutomationOccurrenceCursorUpsert) {
-		s.ClearSegmentGapAt()
 	})
 }
 

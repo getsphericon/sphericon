@@ -11261,12 +11261,6 @@ func (s *AutomationResource) encodeFields(e *jx.Encoder) {
 		s.Live.Encode(e)
 	}
 	{
-		if s.SegmentObservation.Set {
-			e.FieldStart("segmentObservation")
-			s.SegmentObservation.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("draft")
 		s.Draft.Encode(e)
 	}
@@ -11294,20 +11288,19 @@ func (s *AutomationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAutomationResource = [13]string{
+var jsonFieldsNameOfAutomationResource = [12]string{
 	0:  "id",
 	1:  "name",
 	2:  "topicId",
 	3:  "publicName",
 	4:  "activityState",
 	5:  "live",
-	6:  "segmentObservation",
-	7:  "draft",
-	8:  "archivedAt",
-	9:  "revision",
-	10: "createdAt",
-	11: "updatedAt",
-	12: "ended",
+	6:  "draft",
+	7:  "archivedAt",
+	8:  "revision",
+	9:  "createdAt",
+	10: "updatedAt",
+	11: "ended",
 }
 
 // Decode decodes AutomationResource from json.
@@ -11381,18 +11374,8 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"live\"")
 			}
-		case "segmentObservation":
-			if err := func() error {
-				s.SegmentObservation.Reset()
-				if err := s.SegmentObservation.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"segmentObservation\"")
-			}
 		case "draft":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.Draft.Decode(d); err != nil {
 					return err
@@ -11402,7 +11385,7 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"draft\"")
 			}
 		case "archivedAt":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.ArchivedAt.Decode(d); err != nil {
 					return err
@@ -11412,7 +11395,7 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"archivedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -11422,7 +11405,7 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -11432,7 +11415,7 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -11461,8 +11444,8 @@ func (s *AutomationResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b10111111,
-		0b00001111,
+		0b11111111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -15738,28 +15721,6 @@ func (s AutomationTriggerInputSum) encodeFields(e *jx.Encoder) {
 				s.LocalTime.Encode(e)
 			}
 		}
-	case SegmentTriggerInputAutomationTriggerInputSum:
-		e.FieldStart("kind")
-		e.Str("segment")
-		{
-			s := s.SegmentTriggerInput
-			{
-				e.FieldStart("segmentId")
-				s.SegmentID.Encode(e)
-			}
-			{
-				if s.EntryPolicy.Set {
-					e.FieldStart("entryPolicy")
-					s.EntryPolicy.Encode(e)
-				}
-			}
-			{
-				if s.CooldownHours.Set {
-					e.FieldStart("cooldownHours")
-					s.CooldownHours.Encode(e)
-				}
-			}
-		}
 	}
 }
 
@@ -15792,9 +15753,6 @@ func (s *AutomationTriggerInputSum) Decode(d *jx.Decoder) error {
 				case "date":
 					s.Type = DateTriggerInputAutomationTriggerInputSum
 					found = true
-				case "segment":
-					s.Type = SegmentTriggerInputAutomationTriggerInputSum
-					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -15815,10 +15773,6 @@ func (s *AutomationTriggerInputSum) Decode(d *jx.Decoder) error {
 		}
 	case DateTriggerInputAutomationTriggerInputSum:
 		if err := s.DateTriggerInput.Decode(d); err != nil {
-			return err
-		}
-	case SegmentTriggerInputAutomationTriggerInputSum:
-		if err := s.SegmentTriggerInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -15899,28 +15853,6 @@ func (s AutomationTriggerSum) encodeFields(e *jx.Encoder) {
 				s.LocalTime.Encode(e)
 			}
 		}
-	case SegmentTriggerAutomationTriggerSum:
-		e.FieldStart("kind")
-		e.Str("segment")
-		{
-			s := s.SegmentTrigger
-			{
-				e.FieldStart("segment")
-				s.Segment.Encode(e)
-			}
-			{
-				e.FieldStart("segmentVersion")
-				s.SegmentVersion.Encode(e)
-			}
-			{
-				e.FieldStart("entryPolicy")
-				s.EntryPolicy.Encode(e)
-			}
-			{
-				e.FieldStart("cooldownHours")
-				s.CooldownHours.Encode(e)
-			}
-		}
 	}
 }
 
@@ -15953,9 +15885,6 @@ func (s *AutomationTriggerSum) Decode(d *jx.Decoder) error {
 				case "date":
 					s.Type = DateTriggerAutomationTriggerSum
 					found = true
-				case "segment":
-					s.Type = SegmentTriggerAutomationTriggerSum
-					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -15976,10 +15905,6 @@ func (s *AutomationTriggerSum) Decode(d *jx.Decoder) error {
 		}
 	case DateTriggerAutomationTriggerSum:
 		if err := s.DateTrigger.Decode(d); err != nil {
-			return err
-		}
-	case SegmentTriggerAutomationTriggerSum:
-		if err := s.SegmentTrigger.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -49357,12 +49282,6 @@ func (s *EnrollmentResource) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.SegmentEntry.Set {
-			e.FieldStart("segmentEntry")
-			s.SegmentEntry.Encode(e)
-		}
-	}
-	{
 		if s.CurrentStepID.Set {
 			e.FieldStart("currentStepId")
 			s.CurrentStepID.Encode(e)
@@ -49432,7 +49351,7 @@ func (s *EnrollmentResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfEnrollmentResource = [21]string{
+var jsonFieldsNameOfEnrollmentResource = [20]string{
 	0:  "id",
 	1:  "automationId",
 	2:  "contactId",
@@ -49442,18 +49361,17 @@ var jsonFieldsNameOfEnrollmentResource = [21]string{
 	6:  "ordinal",
 	7:  "keyValue",
 	8:  "occurrence",
-	9:  "segmentEntry",
-	10: "currentStepId",
-	11: "resumeAt",
-	12: "deferredSince",
-	13: "deferralCause",
-	14: "failure",
-	15: "awaited",
-	16: "http",
-	17: "timeline",
-	18: "endedAt",
-	19: "createdAt",
-	20: "updatedAt",
+	9:  "currentStepId",
+	10: "resumeAt",
+	11: "deferredSince",
+	12: "deferralCause",
+	13: "failure",
+	14: "awaited",
+	15: "http",
+	16: "timeline",
+	17: "endedAt",
+	18: "createdAt",
+	19: "updatedAt",
 }
 
 // Decode decodes EnrollmentResource from json.
@@ -49557,16 +49475,6 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"occurrence\"")
 			}
-		case "segmentEntry":
-			if err := func() error {
-				s.SegmentEntry.Reset()
-				if err := s.SegmentEntry.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"segmentEntry\"")
-			}
 		case "currentStepId":
 			if err := func() error {
 				s.CurrentStepID.Reset()
@@ -49618,7 +49526,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"failure\"")
 			}
 		case "awaited":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				s.Awaited = make([]KeptEvent, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -49636,7 +49544,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"awaited\"")
 			}
 		case "http":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				s.HTTP = make([]KeptResponse, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -49654,7 +49562,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"http\"")
 			}
 		case "timeline":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				s.Timeline = make([]EnrollmentTimelineStep, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -49682,7 +49590,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"endedAt\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 3
+			requiredBitSet[2] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -49692,7 +49600,7 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 4
+			requiredBitSet[2] |= 1 << 3
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -49712,8 +49620,8 @@ func (s *EnrollmentResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [3]uint8{
 		0b01001111,
-		0b10000000,
-		0b00011011,
+		0b11000000,
+		0b00001101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -72846,86 +72754,6 @@ func (s *OptSegmentConditionInput) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes SegmentEnrollmentEntry as json.
-func (o OptSegmentEnrollmentEntry) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes SegmentEnrollmentEntry from json.
-func (o *OptSegmentEnrollmentEntry) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptSegmentEnrollmentEntry to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptSegmentEnrollmentEntry) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptSegmentEnrollmentEntry) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptSegmentEnrollmentEntry{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SegmentObservation as json.
-func (o OptSegmentObservation) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes SegmentObservation from json.
-func (o *OptSegmentObservation) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptSegmentObservation to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptSegmentObservation) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptSegmentObservation) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptSegmentObservation{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes SendingSourceInput as json.
 func (o OptSendingSourceInput) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -92092,243 +91920,6 @@ func (s *SegmentConditionNodeSum) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *SegmentEnrollmentEntry) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SegmentEnrollmentEntry) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("version")
-		s.Version.Encode(e)
-	}
-	{
-		e.FieldStart("observedAt")
-		s.ObservedAt.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfSegmentEnrollmentEntry = [2]string{
-	0: "version",
-	1: "observedAt",
-}
-
-// Decode decodes SegmentEnrollmentEntry from json.
-func (s *SegmentEnrollmentEntry) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SegmentEnrollmentEntry to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "version":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Version.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"version\"")
-			}
-		case "observedAt":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.ObservedAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"observedAt\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SegmentEnrollmentEntry")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSegmentEnrollmentEntry) {
-					name = jsonFieldsNameOfSegmentEnrollmentEntry[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SegmentEnrollmentEntry) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SegmentEnrollmentEntry) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SegmentObservation) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SegmentObservation) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("startedAt")
-		s.StartedAt.Encode(e)
-	}
-	{
-		if s.ObservedAt.Set {
-			e.FieldStart("observedAt")
-			s.ObservedAt.Encode(e)
-		}
-	}
-	{
-		if s.GapAt.Set {
-			e.FieldStart("gapAt")
-			s.GapAt.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfSegmentObservation = [3]string{
-	0: "startedAt",
-	1: "observedAt",
-	2: "gapAt",
-}
-
-// Decode decodes SegmentObservation from json.
-func (s *SegmentObservation) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SegmentObservation to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "startedAt":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.StartedAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"startedAt\"")
-			}
-		case "observedAt":
-			if err := func() error {
-				s.ObservedAt.Reset()
-				if err := s.ObservedAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"observedAt\"")
-			}
-		case "gapAt":
-			if err := func() error {
-				s.GapAt.Reset()
-				if err := s.GapAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"gapAt\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SegmentObservation")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000001,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSegmentObservation) {
-					name = jsonFieldsNameOfSegmentObservation[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SegmentObservation) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SegmentObservation) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *SegmentPage) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -92832,380 +92423,6 @@ func (s *SegmentResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SegmentResource) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SegmentTrigger) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SegmentTrigger) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-	{
-		e.FieldStart("segment")
-		s.Segment.Encode(e)
-	}
-	{
-		e.FieldStart("segmentVersion")
-		s.SegmentVersion.Encode(e)
-	}
-	{
-		e.FieldStart("entryPolicy")
-		s.EntryPolicy.Encode(e)
-	}
-	{
-		e.FieldStart("cooldownHours")
-		s.CooldownHours.Encode(e)
-	}
-}
-
-var jsonFieldsNameOfSegmentTrigger = [5]string{
-	0: "kind",
-	1: "segment",
-	2: "segmentVersion",
-	3: "entryPolicy",
-	4: "cooldownHours",
-}
-
-// Decode decodes SegmentTrigger from json.
-func (s *SegmentTrigger) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SegmentTrigger to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "segment":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.Segment.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"segment\"")
-			}
-		case "segmentVersion":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				if err := s.SegmentVersion.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"segmentVersion\"")
-			}
-		case "entryPolicy":
-			requiredBitSet[0] |= 1 << 3
-			if err := func() error {
-				if err := s.EntryPolicy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"entryPolicy\"")
-			}
-		case "cooldownHours":
-			requiredBitSet[0] |= 1 << 4
-			if err := func() error {
-				if err := s.CooldownHours.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cooldownHours\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SegmentTrigger")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00011111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSegmentTrigger) {
-					name = jsonFieldsNameOfSegmentTrigger[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SegmentTrigger) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SegmentTrigger) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *SegmentTriggerInput) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SegmentTriggerInput) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-	{
-		e.FieldStart("segmentId")
-		s.SegmentID.Encode(e)
-	}
-	{
-		if s.EntryPolicy.Set {
-			e.FieldStart("entryPolicy")
-			s.EntryPolicy.Encode(e)
-		}
-	}
-	{
-		if s.CooldownHours.Set {
-			e.FieldStart("cooldownHours")
-			s.CooldownHours.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfSegmentTriggerInput = [4]string{
-	0: "kind",
-	1: "segmentId",
-	2: "entryPolicy",
-	3: "cooldownHours",
-}
-
-// Decode decodes SegmentTriggerInput from json.
-func (s *SegmentTriggerInput) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SegmentTriggerInput to nil")
-	}
-	var requiredBitSet [1]uint8
-	s.setDefaults()
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "segmentId":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.SegmentID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"segmentId\"")
-			}
-		case "entryPolicy":
-			if err := func() error {
-				s.EntryPolicy.Reset()
-				if err := s.EntryPolicy.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"entryPolicy\"")
-			}
-		case "cooldownHours":
-			if err := func() error {
-				s.CooldownHours.Reset()
-				if err := s.CooldownHours.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"cooldownHours\"")
-			}
-		default:
-			return errors.Errorf("unexpected field %q", k)
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SegmentTriggerInput")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSegmentTriggerInput) {
-					name = jsonFieldsNameOfSegmentTriggerInput[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SegmentTriggerInput) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SegmentTriggerInput) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SegmentTriggerInputKind as json.
-func (s SegmentTriggerInputKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SegmentTriggerInputKind from json.
-func (s *SegmentTriggerInputKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SegmentTriggerInputKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SegmentTriggerInputKind(v) {
-	case SegmentTriggerInputKindSegment:
-		*s = SegmentTriggerInputKindSegment
-	default:
-		*s = SegmentTriggerInputKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SegmentTriggerInputKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SegmentTriggerInputKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes SegmentTriggerKind as json.
-func (s SegmentTriggerKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes SegmentTriggerKind from json.
-func (s *SegmentTriggerKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SegmentTriggerKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch SegmentTriggerKind(v) {
-	case SegmentTriggerKindSegment:
-		*s = SegmentTriggerKindSegment
-	default:
-		*s = SegmentTriggerKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s SegmentTriggerKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SegmentTriggerKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

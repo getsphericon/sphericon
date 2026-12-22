@@ -62,7 +62,7 @@ model SegmentVersionResource {
   createdAt: Timestamp;
 }
 
-/** A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it */
+/** A segment as a use of it names it (ADR 0316): a broadcast's audience or an on-site form's. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it */
 model SegmentRef {
   /** Unique identifier of the segment */
   id: EntityId;
@@ -86,23 +86,23 @@ model SegmentRef {
   segmentVersion: 1,
 })
 model SegmentUse {
-  /** The id of the broadcast, automation or on-site form, by its kind */
+  /** The id of the broadcast or on-site form, by its kind */
   id: EntityId;
 
-  /** What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
+  /** What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
   kind: UsedByKind;
 
-  /** The name of the broadcast, automation or on-site form */
+  /** The name of the broadcast or on-site form */
   name: Name;
 
-  /** The channel of a broadcast; null for an automation and an on-site form */
+  /** The channel of a broadcast; null for an on-site form */
   channel: BroadcastChannel | null;
 
   /** The number of the segment version the use pinned */
   segmentVersion: VersionNumber;
 }
 
-/** Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id. */
+/** Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id. */
 @example(#{ items: #[] })
 model SegmentUseList {
   items: SegmentUse[];

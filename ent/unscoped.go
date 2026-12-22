@@ -34,8 +34,6 @@ type Unscoped struct {
 	AutomationOccurrenceCursor *AutomationOccurrenceCursorClient
 	// AutomationRun is the client for interacting with the AutomationRun builders.
 	AutomationRun *AutomationRunClient
-	// AutomationSegmentObservation is the client for interacting with the AutomationSegmentObservation builders.
-	AutomationSegmentObservation *AutomationSegmentObservationClient
 	// AutomationSkippedEntry is the client for interacting with the AutomationSkippedEntry builders.
 	AutomationSkippedEntry *AutomationSkippedEntryClient
 	// AutomationStepRecord is the client for interacting with the AutomationStepRecord builders.
@@ -290,7 +288,6 @@ func NewUnscoped(c *Client) *Unscoped {
 		AutomationAuthor:              c.AutomationAuthor,
 		AutomationOccurrenceCursor:    c.AutomationOccurrenceCursor,
 		AutomationRun:                 c.AutomationRun,
-		AutomationSegmentObservation:  c.AutomationSegmentObservation,
 		AutomationSkippedEntry:        c.AutomationSkippedEntry,
 		AutomationStepRecord:          c.AutomationStepRecord,
 		AutomationVersion:             c.AutomationVersion,

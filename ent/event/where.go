@@ -1212,16 +1212,6 @@ func SendLockedNEQ(v bool) predicate.Event {
 	return predicate.Event(sql.FieldNEQ(FieldSendLocked, v))
 }
 
-// AutomationChainIsNil applies the IsNil predicate on the "automation_chain" field.
-func AutomationChainIsNil() predicate.Event {
-	return predicate.Event(sql.FieldIsNull(FieldAutomationChain))
-}
-
-// AutomationChainNotNil applies the NotNil predicate on the "automation_chain" field.
-func AutomationChainNotNil() predicate.Event {
-	return predicate.Event(sql.FieldNotNull(FieldAutomationChain))
-}
-
 // LinkedOnRecordingEQ applies the EQ predicate on the "linked_on_recording" field.
 func LinkedOnRecordingEQ(v bool) predicate.Event {
 	return predicate.Event(sql.FieldEQ(FieldLinkedOnRecording, v))

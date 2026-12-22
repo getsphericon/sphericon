@@ -13,8 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
-// Pin is the version of a Segment a use pinned (ADR 0316): a Broadcast at Schedule, an Automation's
-// Segment entry Trigger and an On-site form's audience at Publish, an Erasure when it started.
+// Pin is the version of a Segment a use pinned (ADR 0316): a Broadcast at Schedule, an On-site
+// form's audience at Publish, an Erasure when it started.
 type Pin struct{ SegmentID, Number int64 }
 
 // Versions reads the versions of Segments that uses pin. It holds nothing, so its zero value is
@@ -80,7 +80,7 @@ type Ref struct {
 	Version    int64
 }
 
-// SelectRef narrows a Segment query to the columns of a Ref, for an eager load (WithTriggerSegment).
+// SelectRef narrows a Segment query to the columns of a Ref.
 func SelectRef(q *ent.SegmentQuery) {
 	q.Select(segment.FieldID, segment.FieldName, segment.FieldArchivedAt, segment.FieldVersion)
 }

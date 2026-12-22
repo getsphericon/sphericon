@@ -270,16 +270,6 @@ func WorkspaceIDNotIn(vs ...int64) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldNotIn(FieldWorkspaceID, vs...))
 }
 
-// SegmentEntryIsNil applies the IsNil predicate on the "segment_entry" field.
-func SegmentEntryIsNil() predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldIsNull(FieldSegmentEntry))
-}
-
-// SegmentEntryNotNil applies the NotNil predicate on the "segment_entry" field.
-func SegmentEntryNotNil() predicate.AutomationRun {
-	return predicate.AutomationRun(sql.FieldNotNull(FieldSegmentEntry))
-}
-
 // AutomationIDEQ applies the EQ predicate on the "automation_id" field.
 func AutomationIDEQ(v int64) predicate.AutomationRun {
 	return predicate.AutomationRun(sql.FieldEQ(FieldAutomationID, v))

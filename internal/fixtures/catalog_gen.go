@@ -8519,18 +8519,14 @@ const (
 	EnrollmentTargetDraftDateID = 940001
 	// EnrollmentTargetDraftDateName is from fixtures/automations.
 	EnrollmentTargetDraftDateName = "Target Z"
-	// EnrollmentTargetDraftSegmentID is from fixtures/automations.
-	EnrollmentTargetDraftSegmentID = 940004
-	// EnrollmentTargetDraftSegmentName is from fixtures/automations.
-	EnrollmentTargetDraftSegmentName = "Target Z segment"
-	// EnrollmentTargetDraftSegmentWithLiveID is from fixtures/automations.
-	EnrollmentTargetDraftSegmentWithLiveID = 940002
-	// EnrollmentTargetDraftSegmentWithLiveName is from fixtures/automations.
-	EnrollmentTargetDraftSegmentWithLiveName = "Target Z"
 	// EnrollmentTargetLiveDateWithDraftID is from fixtures/automations.
 	EnrollmentTargetLiveDateWithDraftID = 940003
 	// EnrollmentTargetLiveDateWithDraftName is from fixtures/automations.
 	EnrollmentTargetLiveDateWithDraftName = "Target Z date"
+	// EnrollmentTargetLiveEventID is from fixtures/automations.
+	EnrollmentTargetLiveEventID = 940002
+	// EnrollmentTargetLiveEventName is from fixtures/automations.
+	EnrollmentTargetLiveEventName = "Target Z"
 	// EnrollmentTargetSourceID is from fixtures/automations.
 	EnrollmentTargetSourceID = 940005
 	// EnrollmentTargetSourceName is from fixtures/automations.

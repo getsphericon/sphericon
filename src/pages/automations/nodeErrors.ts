@@ -173,9 +173,6 @@ export function useNodeErrors(flow: Flow): NodeError[] {
   // controls say which test lacks what (useFilterErrors).
   const triggerError =
     (flow.trigger.kind === 'date' ? momentError(dateSchema, flow.trigger.date) : null) ??
-    (flow.trigger.kind === 'segment' && !flow.trigger.segment
-      ? t(($) => $.automations.segment.required)
-      : null) ??
     (definitionOf(flow).filterIncomplete ? t(($) => $.automations.triggerFilterIncomplete) : null)
   return [
     ...(triggerError === null ? [] : [{ id: TRIGGER_NODE_ID, message: triggerError }]),

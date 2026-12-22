@@ -77,7 +77,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationPage::createFromDiscriminatorValue);
     }
     /**
-     * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+     * Create a resource
      * @param body Request body for creating an automation (always created inactive)
      * @return a {@link AutomationResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -88,7 +88,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+     * Create a resource
      * @param body Request body for creating an automation (always created inactive)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationResource}
@@ -125,7 +125,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+     * Create a resource
      * @param body Request body for creating an automation (always created inactive)
      * @return a {@link RequestInformation}
      */
@@ -134,7 +134,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+     * Create a resource
      * @param body Request body for creating an automation (always created inactive)
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

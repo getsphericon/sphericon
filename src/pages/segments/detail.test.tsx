@@ -489,7 +489,6 @@ test('lists where the segment is used, each linked and with the version it pinne
           channel: 'sms',
           segmentVersion: 1,
         },
-        { id: testId(6), kind: 'automation', name: 'Welcome', channel: null, segmentVersion: 1 },
         {
           id: testId(8),
           kind: 'onsiteForm',
@@ -507,9 +506,6 @@ test('lists where the segment is used, each linked and with the version it pinne
   await expect
     .element(screen.getByRole('link', { name: 'Spring sale' }))
     .toHaveAttribute('href', `/workspaces/101/sms-broadcasts/${testId(5)}/report`)
-  await expect
-    .element(screen.getByRole('link', { name: 'Welcome' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(6)}/report`)
   await expect
     .element(screen.getByRole('link', { name: 'Footer form' }))
     .toHaveAttribute('href', `/workspaces/101/onsite-forms/${testId(8)}`)

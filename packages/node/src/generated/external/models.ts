@@ -2847,50 +2847,10 @@ export interface DateTrigger {
   localTime: LocalTime;
 }
 
-export type SegmentTriggerKind = typeof SegmentTriggerKind[keyof typeof SegmentTriggerKind];
-
-
-export const SegmentTriggerKind = {
-  segment: 'segment',
-} as const;
-
-/**
- * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
- * Separate from a resource's revision, which every write moves.
- */
-export type VersionNumber = number;
-
-/**
- * A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
- */
-export interface SegmentRef {
-  /** Unique identifier of the segment */
-  id: EntityId;
-  /** The segment's current name */
-  name: Name;
-  /** When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it */
-  archivedAt: Timestamp | null;
-  /** The number of the segment's latest version: a use that pinned an older one is behind it */
-  version: VersionNumber;
-}
-
-/**
- * A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version.
- */
-export interface SegmentTrigger {
-  kind: SegmentTriggerKind;
-  /** The segment the trigger observes, by its live reference */
-  segment: SegmentRef;
-  /** The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft */
-  segmentVersion: VersionNumber | null;
-  entryPolicy: EntryPolicy;
-  cooldownHours: EntryCooldownHours;
-}
-
 /**
  * What enrolls a Contact in an automation.
  */
-export type AutomationTrigger = EventTrigger | DateTrigger | SegmentTrigger;
+export type AutomationTrigger = EventTrigger | DateTrigger;
 
 /**
  * An Event matcher that reaches the Enrollment's goal (ADR 0133).
@@ -4454,18 +4414,6 @@ export interface AutomationVersion {
 }
 
 /**
- * Observation of the current Segment Trigger. Present while that Trigger is active.
- */
-export interface SegmentObservation {
-  /** When this active observation started. */
-  startedAt: Timestamp;
-  /** Last completed observation. Unset while the initial baseline is being established. */
-  observedAt?: Timestamp;
-  /** The most recent reset after an observation gap longer than 24 hours. */
-  gapAt?: Timestamp;
-}
-
-/**
  * An Automation: an event-triggered, ordered sequence of steps. Edits write a draft beside the
  * live version, and only publishing (a send-class operation) changes what it does. Created
  * automations are always inactive, with the definition as their draft.
@@ -4483,8 +4431,6 @@ export interface AutomationResource {
   activityState: AutomationActivityState;
   /** What it does now: the version new enrollments begin on; null until first published */
   live: AutomationVersion | null;
-  /** Observation progress and the most recent gap for a live Segment Trigger. */
-  segmentObservation?: SegmentObservation;
   /** Unpublished changes, the one version above live; null when there are none */
   draft: AutomationVersion | null;
   /** When the automation was archived; null while it is kept */
@@ -6508,27 +6454,10 @@ export interface DateTriggerInput {
   localTime: LocalTime;
 }
 
-export type SegmentTriggerInputKind = typeof SegmentTriggerInputKind[keyof typeof SegmentTriggerInputKind];
-
-
-export const SegmentTriggerInputKind = {
-  segment: 'segment',
-} as const;
-
-/**
- * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).
- */
-export interface SegmentTriggerInput {
-  kind: SegmentTriggerInputKind;
-  segmentId: EntityId;
-  entryPolicy?: EntryPolicy;
-  cooldownHours?: EntryCooldownHours;
-}
-
 /**
  * What enrolls a Contact in an automation, as a request writes it.
  */
-export type AutomationTriggerInput = EventTriggerInput | DateTriggerInput | SegmentTriggerInput;
+export type AutomationTriggerInput = EventTriggerInput | DateTriggerInput;
 
 export interface BindingEventProperties {
   integrationId: number;
@@ -6689,6 +6618,12 @@ export const BroadcastSendState = {
   cancelled: 'cancelled',
 } as const;
 
+/**
+ * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
+ * Separate from a resource's revision, which every write moves.
+ */
+export type VersionNumber = number;
+
 export type MomentScheduleKind = typeof MomentScheduleKind[keyof typeof MomentScheduleKind];
 
 
@@ -6754,6 +6689,20 @@ export interface BroadcastLifecycle {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/**
+ * A segment as a use of it names it (ADR 0316): a broadcast's audience or an on-site form's. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+ */
+export interface SegmentRef {
+  /** Unique identifier of the segment */
+  id: EntityId;
+  /** The segment's current name */
+  name: Name;
+  /** When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it */
+  archivedAt: Timestamp | null;
+  /** The number of the segment's latest version: a use that pinned an older one is behind it */
+  version: VersionNumber;
 }
 
 /**
@@ -11582,15 +11531,6 @@ export const EnrollmentProgressState = {
 } as const;
 
 /**
- * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
- */
-export interface SegmentEnrollmentEntry {
-  /** The number of the Segment version the Trigger had pinned when the entry was observed */
-  version: VersionNumber;
-  observedAt: Timestamp;
-}
-
-/**
  * The copy an Enrollment keeps of the Event one of its Wait for event Steps arrived on (ADR 0136), which later Steps read as `awaited.<name>`.
  */
 export interface KeptEvent {
@@ -11791,8 +11731,6 @@ export interface EnrollmentResource {
      * rule's enroll action began
      */
   occurrence?: EnrollmentOccurrence;
-  /** The Segment version and observation that started this Enrollment (ADR 0316). */
-  segmentEntry?: SegmentEnrollmentEntry;
   /** Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps */
   currentStepId?: StepId;
   /** When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178) */
@@ -14095,20 +14033,20 @@ export interface SegmentPage {
  * One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is disarmed or adopts a newer one
  */
 export interface SegmentUse {
-  /** The id of the broadcast, automation or on-site form, by its kind */
+  /** The id of the broadcast or on-site form, by its kind */
   id: EntityId;
-  /** What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
+  /** What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
   kind: UsedByKind;
-  /** The name of the broadcast, automation or on-site form */
+  /** The name of the broadcast or on-site form */
   name: Name;
-  /** The channel of a broadcast; null for an automation and an on-site form */
+  /** The channel of a broadcast; null for an on-site form */
   channel: BroadcastChannel | null;
   /** The number of the segment version the use pinned */
   segmentVersion: VersionNumber;
 }
 
 /**
- * Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+ * Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.
  */
 export interface SegmentUseList {
   items: SegmentUse[];

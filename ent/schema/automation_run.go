@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // AutomationRun is one contact's progress through an Automation, an Enrollment. A Contact may have
@@ -41,7 +40,6 @@ func (AutomationRun) Mixin() []ent.Mixin {
 func (AutomationRun) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("id").Immutable(),
-		field.JSON("segment_entry", &segmenttrigger.Entry{}).Optional().Immutable(),
 		// The Automation, a copy of the version's Automation: the unique indexes below that allow
 		// one Enrollment per Automation need it as a column. Written once at Enroll, and a version
 		// never changes its Automation, so the copy cannot drift.

@@ -972,9 +972,6 @@ func automationTriggerIn(c Inputs, t externalapi.AutomationTriggerInput) (automa
 			matcher.Kind, matcher.Action = eventmatcher.SelectionCustomer, ev.Selection.OneOf.CustomerEventSelectionInput.Action
 		}
 		return automations.EventTrigger{Matcher: matcher}, nil
-	case externalapi.SegmentTriggerInputAutomationTriggerInputSum:
-		seg := t.OneOf.SegmentTriggerInput
-		return automations.SegmentTrigger{SegmentID: EntityKey(seg.SegmentID)}, nil
 	case externalapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}
@@ -1000,17 +997,6 @@ func dateOffsetDaysIn(days externalapi.DateOffsetDays) int { return int(days) }
 // automationEntryIn is the Entry policy and the Enrollment key a write gives with its Trigger, an
 // Event Trigger's: an omitted field is left to the module's default, which for the key is none.
 func automationEntryIn(c Inputs, t externalapi.AutomationTriggerInput) automations.Entry {
-	if t.OneOf.Type == externalapi.SegmentTriggerInputAutomationTriggerInputSum {
-		seg := t.OneOf.SegmentTriggerInput
-		var e automations.Entry
-		if policy, ok := seg.EntryPolicy.Get(); ok {
-			e.Policy = c.EntryPolicy(policy)
-		}
-		if hours, ok := seg.CooldownHours.Get(); ok {
-			e.CooldownHours = new(int(hours))
-		}
-		return e
-	}
 	if t.OneOf.Type != externalapi.EventTriggerInputAutomationTriggerInputSum {
 		return automations.Entry{}
 	}
