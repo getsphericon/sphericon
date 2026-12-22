@@ -10,6 +10,10 @@ terms: [Data sync, Business event]
 
 # Direct business events and imports share a Connection
 
+> **Amended by [[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]:**
+> each subscription and Import stream has a row of its own, an import runs in the background, and its
+> runs are recorded.
+
 > **Amended by [[0324-a-stores-order-delivery-is-a-receipt-once-it-is-settled]]:** a store's
 > settled order delivery is a receipt that ends after 30 days, a paused Connection keeps what
 > arrives, and a member discards a failed delivery or acknowledges a Conflict.

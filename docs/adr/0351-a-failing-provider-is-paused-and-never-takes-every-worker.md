@@ -1,0 +1,36 @@
+---
+status: accepted
+build: none
+---
+
+# A failing Provider is paused and never takes every worker
+
+Amends [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] (bounded concurrency and
+isolated queues).
+
+## Context
+
+A call to an adapter has 15 seconds. A replica allows 16 calls at once to a Provider and 2 to an
+account, while ten workers of a replica send its Broadcasts. A Provider that hangs can therefore hold
+every one of them once five accounts send through it. Nothing stops calls to a Provider that keeps
+failing. The gRPC client has no load balancing set up, so a replica of the app stays with one address
+of a remote executor however many copies run.
+
+## Decisions
+
+- **Repeated failures pause the calls.** A circuit breaker for each Provider and one for each account
+  opens after a series of timeouts or unavailable answers, then lets single calls through to test the
+  recovery. A refusal of one message or a throttle does not count. Work is deferred while it is open,
+  never failed.
+- **An Unconfirmed send is still never repeated**, by the breaker or by the transport (ADR 0245).
+- **A Provider takes at most half of the workers that call Providers**, by default. The operator can
+  change the share. The limit per account stays.
+- **Calls are spread over the copies of a remote executor.** The client uses gRPC's `round_robin` and
+  its standard health check, which the executor already serves. Automatic retries stay off.
+- **One executor serves a Provider for the whole Instance**, as in ADR 0293. A new adapter version is
+  not rolled out to some Workspaces first: ADR 0349 already limits a fault to one Connection and keeps
+  the way back open.
+
+Except for the spreading of calls, all of this applies equally to an embedded adapter. A breaker's state is in
+the memory of each replica. What the provider says about the account stays with the Connection
+([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]).
