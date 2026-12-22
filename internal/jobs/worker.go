@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -164,7 +165,9 @@ type Deps struct {
 	Automations *automations.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
 	FrequencyCaps *frequencycap.Module
-	JoinDomains   *joindomains.Module
+	// AnalyticsStore prunes the removals the Analytics store has applied (ADR 0347).
+	AnalyticsStore *analyticsstore.Pruner
+	JoinDomains    *joindomains.Module
 	// Integrations reads an Integration's provider send quota (ADR 0023) and releases a deleted
 	// Telegram bot's webhook (ADR 0145).
 	Integrations  *integrations.Module
@@ -452,6 +455,8 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookDeliveriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
+		// Delete the Analytics store's removals past their 30 days (ADR 0347).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneAnalyticsRemovalsArgs](deps)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).
 		scheduled(every(workspaceErasureInterval), NewPruneWorker[EraseWorkspacesArgs](deps)),
 		// Delete stale Unverified Users (ADR 0030).

@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -231,7 +232,7 @@ func (env *TestEnv) PlanQueuedBroadcastsThrough(t *testing.T, mod *outboundmessa
 
 func (env *TestEnv) deliverQueuedBroadcasts(t *testing.T, mod *outboundmessages.Module, kinds ...string) error {
 	t.Helper()
-	del := broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{}, mod.Now)
+	del := broadcasts.NewDelivery(env.Bus, mod, jobs.RecipientJobs{}, condition.New(mod.Now), mod.Now)
 	cfg := jobs.WorkerConfig(Module[*workspaces.Module](env), jobs.NewOrderReactions(env.DB, env.Bus))
 	workers := performers{}
 	add(t, workers, env.SQLDB, cfg, jobs.NewSendBroadcastWorker(env.Unscoped, del))

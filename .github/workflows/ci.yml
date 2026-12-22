@@ -596,6 +596,39 @@ jobs:
       - name: Save the Go build cache
         uses: $/.github/actions/go-cache-save
 
+  # The Analytics store (ADR 0347) is the one module that links DuckDB, so it builds with cgo, in its
+  # own module (ee/analyticsstore); the main module's jobs stay cgo-free and never build it.
+  test-analytics-store:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.11
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Cache Go
+        uses: $/.github/actions/go-cache
+
+      # The task starts the `db` mise daemon (Postgres preset) itself and sets CGO_ENABLED=1.
+      - name: Vet and test the store's module
+        run: |
+          (cd ee/analyticsstore && CGO_ENABLED=1 go vet ./...)
+          mise run test:analyticsstore
+
+      - name: Save the Go build cache
+        uses: $/.github/actions/go-cache-save
+
   # The whole frontend suite, the logic tests (*.test.ts) with the UI ones (*.test.tsx), so a page a
   # change breaks fails its pull request rather than the next night. It is CPU-bound (a real
   # Chromium per test file), so it is split over three runners. It runs without coverage: the
@@ -756,7 +789,20 @@ jobs:
 
   ci:
     if: always()
-    needs: [changes, lint, lint-go, arch, checks, sdks, test, test-e2e, test-frontend, mutation]
+    needs:
+      [
+        changes,
+        lint,
+        lint-go,
+        arch,
+        checks,
+        sdks,
+        test,
+        test-e2e,
+        test-analytics-store,
+        test-frontend,
+        mutation,
+      ]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 

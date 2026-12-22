@@ -18,6 +18,8 @@ type Unscoped struct {
 	c *Client
 	// APIToken is the client for interacting with the APIToken builders.
 	APIToken *APITokenClient
+	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
+	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
 	AttentionBaseline *AttentionBaselineClient
 	// AttentionItem is the client for interacting with the AttentionItem builders.
@@ -284,6 +286,7 @@ func NewUnscoped(c *Client) *Unscoped {
 	return &Unscoped{
 		c:                             c,
 		APIToken:                      c.APIToken,
+		AnalyticsRemoval:              c.AnalyticsRemoval,
 		AttentionBaseline:             c.AttentionBaseline,
 		AttentionItem:                 c.AttentionItem,
 		AuditEntry:                    c.AuditEntry,

@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tablecolumn"
@@ -30,9 +31,9 @@ type Clients struct {
 	logs []ent.Hook
 }
 
-// coreLogs are the hooks of the core's recorded logs: the Workspace and User feeds and the Tracking
-// host log.
-var coreLogs = []ent.Hook{workspacefeed.Hook, usertombstones.Hook, trackinghostchanges.Hook}
+// coreLogs are the hooks of the core's recorded logs: the Workspace and User feeds, the Tracking
+// host log and the removals the Analytics store applies.
+var coreLogs = []ent.Hook{workspacefeed.Hook, usertombstones.Hook, trackinghostchanges.Hook, analyticsstore.Hook}
 
 // Core is the clients of the core alone, without the Enterprise Edition's hooks: for a test of a
 // core module, and a tool that changes nothing the Edition watches.
@@ -52,6 +53,7 @@ func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 	client.Use(Revision)
 	client.Use(c.logs...)
 	client.Use(unchanged)
+	client.Use(WrittenXID)
 	return client
 }
 
@@ -84,6 +86,49 @@ func Revision(next ent.Mutator) ent.Mutator {
 		}
 		return v, err
 	})
+}
+
+// WrittenXID is the hook that stamps the id of the transaction on every create and update of a type
+// the Analytics store reads (ent.Kinds: Streamed, ADR 0347), bulk ones included, on every client of the
+// application, so no writer can forget it. The transaction reads its id once. The stamp overrides any
+// value the write set. A write outside a transaction commits by itself, and the row must take the id
+// of the transaction that wrote it, or a page could pass it:
+//   - a create sets nothing: it is one INSERT statement (a bulk one too, whose builders run this
+//     hook each, on the context the bulk was saved with, so none could open a transaction the rest
+//     share), and the column's default is the id of the transaction that runs it;
+//   - an update is made in a transaction the hook opens for it, the context joined to it (db.WithTx).
+func WrittenXID(next ent.Mutator) ent.Mutator {
+	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+		if !ent.Kinds[m.Type()].Streamed || !m.Op().Is(ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne) {
+			return next.Mutate(ctx, m)
+		}
+		if m.Op().Is(ent.OpCreate) {
+			if _, ok := db.Of(m); !ok {
+				if _, joined := db.Joined(ctx); !joined {
+					return next.Mutate(ctx, m)
+				}
+			}
+		}
+		return db.InTransaction(ctx, m, func(ctx context.Context) (ent.Value, error) {
+			tx, ok := db.Of(m)
+			if !ok {
+				tx, _ = db.Joined(ctx)
+			}
+			return stamp(ctx, tx, m, next)
+		})
+	})
+}
+
+// stamp sets the transaction's id on m and runs it on next.
+func stamp(ctx context.Context, tx *db.Tx, m ent.Mutation, next ent.Mutator) (ent.Value, error) {
+	xid, err := tx.XID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := m.SetField(tablecolumn.WrittenXID, xid); err != nil {
+		return nil, fmt.Errorf("stamping the writing transaction of %s: %w", m.Type(), err)
+	}
+	return next.Mutate(ctx, m)
 }
 
 // conditionKey is the context key of the condition Revision put on an update (condition).

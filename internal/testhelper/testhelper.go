@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -501,6 +502,13 @@ func storeDefaultSendCap(txDB *sql.DB, perDay int) error {
 // env is the same: the modules (Module), the actors, PerformEnqueuedJobs, Feed. It costs a clone of
 // the database, ten times a rolled-back test, so only such a test takes it.
 func Committed() Option { return func(s *setup) { s.database = RealDBURL } }
+
+// CommittedOn is Committed over the database at databaseURL, a clone the test made with RealDBURL, for a
+// test whose other process (the Analytics store, ADR 0347) reads the same database through its own
+// connection.
+func CommittedOn(databaseURL string) Option {
+	return func(s *setup) { s.database = func(*testing.T) string { return databaseURL } }
+}
 
 // WithFixtureDataset loads an opt-in fixture dataset in a database of the test's own.
 func WithFixtureDataset(ctx context.Context, name string) Option {
@@ -1070,6 +1078,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneAnalyticsRemovalsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), AnalyticsStore: do.MustInvoke[*analyticsstore.Pruner](injector)}))
 	// The daily prunes of the Captured messages, the Unverified Users, the Passkey challenges and the
 	// Start tokens, and the erase of the Workspaces whose deletion is due.
 	appCfg := do.MustInvoke[*config.Config](injector)

@@ -16,6 +16,8 @@ type Tx struct {
 	config
 	// APIToken is the client for interacting with the APIToken builders.
 	APIToken *APITokenClient
+	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
+	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
 	AttentionBaseline *AttentionBaselineClient
 	// AttentionItem is the client for interacting with the AttentionItem builders.
@@ -418,6 +420,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.APIToken = NewAPITokenClient(tx.config)
+	tx.AnalyticsRemoval = NewAnalyticsRemovalClient(tx.config)
 	tx.AttentionBaseline = NewAttentionBaselineClient(tx.config)
 	tx.AttentionItem = NewAttentionItemClient(tx.config)
 	tx.AuditEntry = NewAuditEntryClient(tx.config)

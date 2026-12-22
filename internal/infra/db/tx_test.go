@@ -181,3 +181,35 @@ func TestWorkAfterTheCommitRunsAtOnceOutsideATransaction(t *testing.T) {
 
 	assert.True(t, ran)
 }
+
+// A transaction begun on a context that joined one (WithTx), by Tx or by BeginTx, is the joined
+// transaction: its commit and rollback leave it to its owner, and the application's transaction
+// is still found through it (db.Of).
+func TestATransactionBegunOnAJoinedContextIsTheJoinedOne(t *testing.T) {
+	client := appClient(t)
+	outer, err := client.Tx(t.Context())
+	require.NoError(t, err)
+	joinedCtx := db.WithTx(t.Context(), appTx(t, outer))
+
+	viaTx, err := client.Tx(joinedCtx)
+	require.NoError(t, err)
+	viaBegin, err := client.BeginTx(joinedCtx, nil)
+	require.NoError(t, err)
+
+	writeAndRollBack(joinedCtx, t, viaTx)
+	writeAndRollBack(joinedCtx, t, viaBegin)
+	seenByOwner := written(t, outer.Client(), "joined@example.com")
+	assert.Equal(t, []string{"joined@example.com", "joined@example.com"}, seenByOwner, "the owner still sees both writes")
+	require.NoError(t, outer.Rollback())
+	seenAfter := written(t, client, "joined@example.com")
+	assert.Empty(t, seenAfter)
+}
+
+// writeAndRollBack writes an Event on tx, a transaction begun on a context that joined another, and
+// rolls it back, which leaves the write to the transaction it joined.
+func writeAndRollBack(ctx context.Context, t *testing.T, tx *ent.Tx) {
+	t.Helper()
+	// test writes: the Event the joined transaction writes, then rolls back through its owner, is the subject
+	require.NoError(t, testhelper.UnscopedOf(tx.Client()).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("joined@example.com").SetAction("x").Exec(ctx))
+	require.NoError(t, tx.Rollback(), "a joined transaction's rollback leaves it to its owner")
+}

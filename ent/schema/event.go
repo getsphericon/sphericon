@@ -28,7 +28,7 @@ func (Event) Annotations() []schema.Annotation {
 }
 
 func (Event) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "events"}}
+	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "events"}}
 }
 
 func (Event) Fields() []ent.Field {
@@ -217,6 +217,8 @@ func (Event) Edges() []ent.Edge {
 
 func (Event) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the Analytics store's loader (ADR 0347): the Events written between two transactions.
+		index.Fields("workspace_id", "written_xid", "id"),
 		// An upstream identifier belongs to its Workspace, not to another customer's source.
 		index.Fields("workspace_id", "source_id").Unique(),
 		// Backs event-based segment conditions: the correlated EXISTS joins the

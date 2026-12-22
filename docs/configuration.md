@@ -192,6 +192,14 @@ cookie's, with no refresh (ADR 0020).
  - `SPHERICON_LICENSE_KEY` - The Enterprise Edition license key (ADR 0014), a JWT signed with Ed25519. Empty runs the free
 core. An expired key also runs the free core and logs a warning (ADR 0035); a malformed key or
 one whose signature does not verify stops the start.
+ - `SPHERICON_ANALYTICS_STORE_URL` - The address of the Analytics store (ADR 0347), such as `http://analytics-store:8090`. With the
+`analytics_store` license feature, Segment previews and counts read their Event tests from it;
+empty, or without the feature, Postgres answers them.
+ - `SPHERICON_ANALYTICS_STORE_TOKEN` - The shared token the app sends the Analytics store, which must be the store's own
+`SPHERICON_ANALYTICS_STORE_TOKEN`.
+ - `SPHERICON_ANALYTICS_STORE_LAG` (default: `15m`) - How far behind the Events the Analytics store may be for the app to read from it, a Go duration;
+a store further behind is skipped and Postgres answers.
+ - `SPHERICON_ANALYTICS_STORE_TIMEOUT` (default: `3s`) - How long the app waits for the Analytics store before it falls back to Postgres, a Go duration.
  - `SPHERICON_ACCOUNT_LINK_URL` - The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
 Workspace Owner sees an Account link that opens it with a signed token. The app never calls
 this address.

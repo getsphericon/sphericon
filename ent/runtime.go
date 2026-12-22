@@ -5,6 +5,7 @@ package ent
 import (
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -179,6 +180,21 @@ func init() {
 	apitokenDescAPIVersion := apitokenFields[5].Descriptor()
 	// apitoken.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	apitoken.APIVersionValidator = apitokenDescAPIVersion.Validators[0].(func(string) error)
+	analyticsremovalMixin := schema.AnalyticsRemoval{}.Mixin()
+	analyticsremovalMixinFields0 := analyticsremovalMixin[0].Fields()
+	_ = analyticsremovalMixinFields0
+	analyticsremovalFields := schema.AnalyticsRemoval{}.Fields()
+	_ = analyticsremovalFields
+	// analyticsremovalDescCreatedAt is the schema descriptor for created_at field.
+	analyticsremovalDescCreatedAt := analyticsremovalMixinFields0[0].Descriptor()
+	// analyticsremoval.DefaultCreatedAt holds the default value on creation for the created_at field.
+	analyticsremoval.DefaultCreatedAt = analyticsremovalDescCreatedAt.Default.(func() time.Time)
+	// analyticsremovalDescUpdatedAt is the schema descriptor for updated_at field.
+	analyticsremovalDescUpdatedAt := analyticsremovalMixinFields0[1].Descriptor()
+	// analyticsremoval.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	analyticsremoval.DefaultUpdatedAt = analyticsremovalDescUpdatedAt.Default.(func() time.Time)
+	// analyticsremoval.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	analyticsremoval.UpdateDefaultUpdatedAt = analyticsremovalDescUpdatedAt.UpdateDefault.(func() time.Time)
 	attentionbaselineMixin := schema.AttentionBaseline{}.Mixin()
 	attentionbaselineMixinFields0 := attentionbaselineMixin[0].Fields()
 	_ = attentionbaselineMixinFields0

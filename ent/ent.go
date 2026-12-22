@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -203,6 +204,7 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			apitoken.Table:                      apitoken.ValidColumn,
+			analyticsremoval.Table:              analyticsremoval.ValidColumn,
 			attentionbaseline.Table:             attentionbaseline.ValidColumn,
 			attentionitem.Table:                 attentionitem.ValidColumn,
 			auditentry.Table:                    auditentry.ValidColumn,

@@ -474,6 +474,14 @@ extends = "test-db"
 usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
 run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
 
+["test:analyticsstore"]
+description = "The Analytics store's tests (ADR 0347): the one module that links DuckDB, so it builds with cgo, in its own directory and its own go.mod, over the test harness's Postgres; pass go test flags after `--`"
+extends = "test-db"
+dir = "{{config_root}}/ee/analyticsstore"
+env = { CGO_ENABLED = "1" }
+usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
+run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
+
 ["test:mutation"]
 description = "Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic decides what is sent; pass other package directories after `--`. A mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches those packages"
 extends = "test-db"
@@ -1123,7 +1131,7 @@ description = "Tracker (t.js) gzip size budget (package.json size-limit); builds
 run = ["pnpm build:tracker", "pnpm exec size-limit"]
 
 ["check:helm"]
-description = "Helm chart: lint, schema-validated render (default and all-features), refusal without existingSecret, and the replica count passed to the app"
+description = "Helm chart: lint, schema-validated render (default, all-features and with the Analytics store), refusal without existingSecret, and the replica count passed to the app"
 run = '''
 set -eu
 chart=charts/sphericon
@@ -1146,6 +1154,18 @@ helm template r "$chart" --set existingSecret=sphericon-secrets \
   --set ingress.enabled=true --set ingress.tls.enabled=true --set ingress.tls.secretName=tls \
   --set metrics.enabled=true --set metrics.serviceMonitor.enabled=true \
   --set metrics.prometheusRule.enabled=true | $kc
+# The Analytics store (ADR 0347) is off by default and then renders nothing; on, it renders one
+# replica that the app is pointed at and that no Service of the app selects.
+if helm template r "$chart" --set existingSecret=sphericon-secrets | grep -q 'analytics-store'; then
+  echo 'error: the chart renders the Analytics store by default'; exit 1
+fi
+store="--set existingSecret=sphericon-secrets --set analyticsStore.enabled=true"
+helm template r "$chart" $store --set metrics.enabled=true --set metrics.serviceMonitor.enabled=true \
+  --set metrics.prometheusRule.enabled=true | $kc
+helm template r "$chart" $store --show-only templates/analytics-store.yaml | grep -q 'kind: StatefulSet' \
+  || { echo 'error: the Analytics store renders no StatefulSet'; exit 1; }
+helm template r "$chart" $store --show-only templates/deployment.yaml | grep -A1 'name: SPHERICON_ANALYTICS_STORE_URL' | grep -q 'http://r-sphericon-analytics-store:8090' \
+  || { echo 'error: the app is not pointed at the Analytics store'; exit 1; }
 # The release packages the chart with chart version = app version.
 mise run release:chart -- 9.9.9
 '''

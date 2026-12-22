@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ee/licensekey"
@@ -94,6 +95,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/userlogin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
@@ -607,6 +609,7 @@ var infraPackage = do.Package(
 			HTTPStepExecution:     do.MustInvoke[*automations.HTTPStepExecution](i),
 			Automations:           do.MustInvoke[*automations.Module](i),
 			FrequencyCaps:         do.MustInvoke[*frequencycap.Module](i),
+			AnalyticsStore:        do.MustInvoke[*analyticsstore.Pruner](i),
 			JoinDomains:           do.MustInvoke[*joindomains.Module](i),
 			Integrations:          do.MustInvoke[*integrations.Module](i),
 			EmailProvider:         do.MustInvoke[*integrations.EmailProvider](i),
@@ -696,6 +699,7 @@ var editionPackage = do.Package(
 			Memberships:    do.MustInvoke[*memberships.Module](i),
 			ConsentRecords: do.MustInvoke[*consentrecords.Module](i),
 			ProviderLimits: do.MustInvoke[*providerlimit.Module](i),
+			AnalyticsStore: analyticsclient.Config{URL: cfg.AnalyticsStoreURL, Token: cfg.AnalyticsStoreToken, Lag: cfg.AnalyticsStoreLag, Timeout: cfg.AnalyticsStoreTimeout},
 		}, workspaceoversight.Config{
 			Abuse:         abusedetector.LimitsFromPercent(cfg.AbuseVolumeFloor, cfg.AbuseFreezeComplaintPercent, cfg.AbuseFreezeBouncePercent),
 			SupportEmail:  cfg.SupportEmail,
@@ -977,7 +981,7 @@ var contactsPackage = do.Package(
 		return orders.NewRevenues(do.MustInvoke[*events.Bus](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
-		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*condition.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
 		return topics.New(do.MustInvoke[Clock](i)), nil
@@ -1158,6 +1162,13 @@ var sendingPackage = do.Package(
 	// at the Instance clock.
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
 		return providerlimit.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// The Analytics store's removals and their pruning (ADR 0347).
+	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
+		return analyticsstore.NewPruner(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*analyticsstore.Module, error) {
+		return analyticsstore.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Frequency cap (ADR 0137, ADR 0178): the lock and the count every marketing claim is written
 	// under.
@@ -1364,7 +1375,8 @@ var orchestrationPackage = do.Package(
 			do.MustInvoke[*automations.DefinitionChecks](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*condition.Module, error) {
-		return condition.New(do.MustInvoke[Clock](i)), nil
+		// The Edition's port: the Analytics store's client when licensed and configured (ADR 0347).
+		return condition.NewReadingSets(do.MustInvoke[Clock](i), do.MustInvoke[*ee.Edition](i).EventSets()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.DefinitionChecks, error) {
 		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*condition.Module](i)), nil
@@ -1406,7 +1418,8 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[Clock](i)), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*condition.Module](i),
+			broadcasts.ArmingOwners{Limits: do.MustInvoke[*providerlimit.Module](i), Hosts: do.MustInvoke[*knownhosts.Module](i), Rates: do.MustInvoke[*reputation.Module](i)}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1416,7 +1429,7 @@ var orchestrationPackage = do.Package(
 	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
 	// job queue, one recipient job each.
 	do.Lazy(func(i do.Injector) (*broadcasts.Delivery, error) {
-		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}, do.MustInvoke[Clock](i)), nil
+		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}, do.MustInvoke[*condition.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 )
 
@@ -2013,6 +2026,8 @@ func licenseFeatureOf(f licensekey.Feature) instancestates.LicenseFeature {
 		return instancestates.LicenseRetention
 	case licensekey.FeatureStaff:
 		return instancestates.LicenseStaff
+	case licensekey.FeatureAnalyticsStore:
+		return instancestates.LicenseAnalyticsStore
 	}
 	panic("app: unknown License feature " + string(f))
 }

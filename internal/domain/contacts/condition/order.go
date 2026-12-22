@@ -33,6 +33,7 @@ type orderCountLeaf struct {
 	times      int
 	withinDays *int
 	line       *Path
+	lineFilter *conditiontree.LineFilter
 }
 
 // orderRevenueLeaf bounds the net revenue of the Contact's Orders in one currency, in its minor unit,
@@ -44,21 +45,23 @@ type orderRevenueLeaf struct {
 	currency   string
 	withinDays *int
 	line       *Path
+	lineFilter *conditiontree.LineFilter
 }
 
 // orderLastLeaf places the placement time of the Contact's last Order by when: a moment test or a
 // window. A Contact with no Order has no last one, so it fails every placing.
 type orderLastLeaf struct {
-	when test
-	line *Path
+	when       test
+	line       *Path
+	lineFilter *conditiontree.LineFilter
 }
 
 func (l orderCountLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
-	return c.orderCount(l), nil
+	return c.orderCount(l)
 }
 
 func (l orderRevenueLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
-	return c.orderRevenue(l), nil
+	return c.orderRevenue(l)
 }
 
 func (l orderLastLeaf) compile(ctx context.Context, c *compiler) (predicate.Contact, error) {
@@ -106,7 +109,7 @@ func decodeOrder(l entry) (node, error) {
 		if err != nil {
 			return nil, err
 		}
-		return orderCountLeaf{count: count, times: *t.Times, withinDays: t.WithinDays, line: line}, nil
+		return orderCountLeaf{count: count, times: *t.Times, withinDays: t.WithinDays, line: line, lineFilter: t.Line}, nil
 	case conditiontree.MeasureRevenue:
 		return decodeOrderRevenue(t)
 	case conditiontree.MeasureLast:
@@ -118,7 +121,7 @@ func decodeOrder(l entry) (node, error) {
 		if err != nil {
 			return nil, err
 		}
-		return orderLastLeaf{when: when, line: line}, nil
+		return orderLastLeaf{when: when, line: line, lineFilter: t.Line}, nil
 	}
 	return nil, fmt.Errorf("unknown order measure %q", t.Measure)
 }
@@ -151,7 +154,7 @@ func decodeOrderRevenue(t storedOrder) (node, error) {
 	}
 	return orderRevenueLeaf{
 		count: count, amount: *t.Amount, currency: *t.Currency, withinDays: t.WithinDays,
-		line: line,
+		line: line, lineFilter: t.Line,
 	}, nil
 }
 
@@ -227,24 +230,27 @@ func hasLine(orders *sql.Selector, line Path) *sql.Predicate {
 	})
 }
 
-// placedSince holds for a completed Movement at or after at.
-func placedSince(at time.Time) func(*sql.Selector) *sql.Predicate {
-	return func(m *sql.Selector) *sql.Predicate { return sql.GTE(m.C(ordermovement.FieldOccurredAt), at) }
+// placedAtOrAfter holds for a completed Movement at or after at, nil for any.
+func placedAtOrAfter(at *time.Time) func(*sql.Selector) *sql.Predicate {
+	if at == nil {
+		return nil
+	}
+	return func(m *sql.Selector) *sql.Predicate { return sql.GTE(m.C(ordermovement.FieldOccurredAt), *at) }
 }
 
-// placedIn is the placement test of the window of withinDays days, nil for all time.
-func (c *compiler) placedIn(withinDays *int) func(*sql.Selector) *sql.Predicate {
+// placedIn is the start of the window of withinDays days, nil for all time.
+func (c *compiler) placedIn(withinDays *int) *time.Time {
 	if withinDays == nil {
 		return nil
 	}
-	return placedSince(c.since(*withinDays))
+	return new(c.since(*withinDays))
 }
 
 // orderCount is: the Contact has at least (or at most) times Orders placed in the window.
-func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
-	placed := c.placedIn(l.withinDays)
-	return predicate.Contact(func(s *sql.Selector) {
-		s.Where(l.count.holds(c.ordersOf(s, placed, l.line, order.FieldID), l.times))
+func (c *compiler) orderCount(l orderCountLeaf) (predicate.Contact, error) {
+	return c.orderLeaf(OrderSetTest{
+		Measure: conditiontree.MeasureCount, Operator: l.count.operator(), Times: l.times,
+		PlacedSince: c.placedIn(l.withinDays), Line: l.lineFilter, line: l.line,
 	})
 }
 
@@ -252,18 +258,10 @@ func (c *compiler) orderCount(l orderCountLeaf) predicate.Contact {
 // at least (or at most) the amount. It is the sum of all their Movements, which already floor at
 // zero and take a cancellation to zero, so a refund made after the window lowers an Order placed in
 // it; no Order is a sum of zero.
-func (c *compiler) orderRevenue(l orderRevenueLeaf) predicate.Contact {
-	placed, ws := c.placedIn(l.withinDays), c.s.WorkspaceID()
-	return predicate.Contact(func(s *sql.Selector) {
-		orders := c.ordersOf(s, placed, l.line, order.FieldID)
-		orders.Where(sql.EQ(orders.C(order.FieldCurrency), l.currency))
-		movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldAmount)).From(sql.Table(ordermovement.Table))
-		movements.Where(sql.And(
-			sql.EQ(movements.C(ordermovement.FieldWorkspaceID), ws),
-			sql.In(movements.C(ordermovement.FieldOrderID), orders),
-		))
-		net := "COALESCE(" + sql.Sum(movements.C(ordermovement.FieldAmount)) + ", 0)"
-		s.Where(l.count.sum(movements, net, l.amount))
+func (c *compiler) orderRevenue(l orderRevenueLeaf) (predicate.Contact, error) {
+	return c.orderLeaf(OrderSetTest{
+		Measure: conditiontree.MeasureRevenue, Operator: l.count.operator(), Amount: l.amount, Currency: l.currency,
+		PlacedSince: c.placedIn(l.withinDays), Line: l.lineFilter, line: l.line,
 	})
 }
 
@@ -285,12 +283,64 @@ func (c *compiler) orderLast(ctx context.Context, l orderLastLeaf) (predicate.Co
 	default:
 		return nil, fmt.Errorf("unsupported test %T for the last Order", l.when)
 	}
-	return predicate.Contact(func(s *sql.Selector) {
-		recent := sql.Exists(c.ordersOf(s, placedSince(since), l.line, order.FieldID))
-		if !before {
-			s.Where(recent)
-			return
+	return c.orderLeaf(OrderSetTest{
+		Measure: conditiontree.MeasureLast, PlacedSince: &since, Before: before, Line: l.lineFilter, line: l.line,
+	})
+}
+
+// orderLeaf is the Order test t as a predicate: read from the set the port answered, else the
+// correlated subqueries.
+func (c *compiler) orderLeaf(t OrderSetTest) (predicate.Contact, error) {
+	holds, fromSet, err := c.answered(SetTest{Order: &t})
+	if err != nil {
+		return nil, err
+	}
+	if !fromSet {
+		if holds, err = c.orderHolds(t); err != nil {
+			return nil, err
 		}
-		s.Where(sql.And(sql.Exists(c.ordersOf(s, nil, l.line, order.FieldID)), sql.Not(recent)))
-	}), nil
+	}
+	return predicate.Contact(func(s *sql.Selector) { s.Where(holds(s)) }), nil
+}
+
+// orderHolds is the test of t over the Contact s reads, two-valued, by the correlated subqueries
+// of the Contact's Orders.
+func (c *compiler) orderHolds(t OrderSetTest) (func(*sql.Selector) *sql.Predicate, error) {
+	line := t.line
+	if line == nil && t.Line != nil {
+		path, err := CompileLineFilter(*t.Line)
+		if err != nil {
+			return nil, fmt.Errorf("line: %w", err)
+		}
+		line = &path
+	}
+	placed, ws := placedAtOrAfter(t.PlacedSince), c.s.WorkspaceID()
+	count := eventCount{atMost: t.Operator == conditiontree.AtMost}
+	switch t.Measure {
+	case conditiontree.MeasureCount:
+		return func(s *sql.Selector) *sql.Predicate {
+			return count.holds(c.ordersOf(s, placed, line, order.FieldID), t.Times)
+		}, nil
+	case conditiontree.MeasureRevenue:
+		return func(s *sql.Selector) *sql.Predicate {
+			orders := c.ordersOf(s, placed, line, order.FieldID)
+			orders.Where(sql.EQ(orders.C(order.FieldCurrency), t.Currency))
+			movements := sql.Dialect(s.Dialect()).Select(sql.Sum(ordermovement.FieldAmount)).From(sql.Table(ordermovement.Table))
+			movements.Where(sql.And(
+				sql.EQ(movements.C(ordermovement.FieldWorkspaceID), ws),
+				sql.In(movements.C(ordermovement.FieldOrderID), orders),
+			))
+			net := "COALESCE(" + sql.Sum(movements.C(ordermovement.FieldAmount)) + ", 0)"
+			return count.sum(movements, net, t.Amount)
+		}, nil
+	case conditiontree.MeasureLast:
+		return func(s *sql.Selector) *sql.Predicate {
+			recent := sql.Exists(c.ordersOf(s, placed, line, order.FieldID))
+			if !t.Before {
+				return recent
+			}
+			return sql.And(sql.Exists(c.ordersOf(s, nil, line, order.FieldID)), sql.Not(recent))
+		}, nil
+	}
+	return nil, fmt.Errorf("unknown order measure %q", t.Measure)
 }

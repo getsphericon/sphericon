@@ -24,6 +24,8 @@ type OrderMovement struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// WrittenXid holds the value of the "written_xid" field.
+	WrittenXid uint64 `json:"written_xid,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// OrderID holds the value of the "order_id" field.
@@ -80,7 +82,7 @@ func (*OrderMovement) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case ordermovement.FieldID, ordermovement.FieldWorkspaceID, ordermovement.FieldOrderID, ordermovement.FieldAmount:
+		case ordermovement.FieldID, ordermovement.FieldWrittenXid, ordermovement.FieldWorkspaceID, ordermovement.FieldOrderID, ordermovement.FieldAmount:
 			values[i] = new(sql.NullInt64)
 		case ordermovement.FieldKind, ordermovement.FieldCurrency:
 			values[i] = new(sql.NullString)
@@ -118,6 +120,12 @@ func (_m *OrderMovement) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
+			}
+		case ordermovement.FieldWrittenXid:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field written_xid", values[i])
+			} else if value.Valid {
+				_m.WrittenXid = uint64(value.Int64)
 			}
 		case ordermovement.FieldWorkspaceID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -206,6 +214,9 @@ func (_m *OrderMovement) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("written_xid=")
+	builder.WriteString(fmt.Sprintf("%v", _m.WrittenXid))
 	builder.WriteString(", ")
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))

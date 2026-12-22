@@ -43609,6 +43609,14 @@ func (x *EventScopedCreate) SetNillableUpdatedAt(v *time.Time) *EventScopedCreat
 
 const RoleOf_EventScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *EventScopedCreate) SetWrittenXid(v uint64) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetWrittenXid = RoleStep
+
 // SetSourceID sets the "source_id" field.
 func (x *EventScopedCreate) SetSourceID(v string) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetSourceID(v) })
@@ -44226,6 +44234,30 @@ func (u *EventScopedUpsert) UpdateUpdatedAt() *EventScopedUpsert {
 
 const RoleOf_EventScopedUpsert_UpdateUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (u *EventScopedUpsert) SetWrittenXid(v uint64) *EventScopedUpsert {
+	u.u.Set(event.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_SetWrittenXid = RoleStep
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *EventScopedUpsert) AddWrittenXid(v uint64) *EventScopedUpsert {
+	u.u.Add(event.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_AddWrittenXid = RoleStep
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateWrittenXid() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldWrittenXid)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateWrittenXid = RoleStep
+
 // SetSourceID sets the "source_id" field.
 func (u *EventScopedUpsert) SetSourceID(v string) *EventScopedUpsert {
 	u.u.Set(event.FieldSourceID, v)
@@ -44696,6 +44728,32 @@ func (x *EventScopedUpdateOne) SetUpdatedAt(v time.Time) *EventScopedUpdateOne {
 }
 
 const RoleOf_EventScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *EventScopedUpdateOne) SetWrittenXid(v uint64) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableWrittenXid(v *uint64) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *EventScopedUpdateOne) AddWrittenXid(v int64) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_AddWrittenXid = RoleStep
 
 // SetSourceID sets the "source_id" field.
 func (x *EventScopedUpdateOne) SetSourceID(v string) *EventScopedUpdateOne {
@@ -45212,6 +45270,32 @@ func (x *EventScopedUpdate) SetUpdatedAt(v time.Time) *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *EventScopedUpdate) SetWrittenXid(v uint64) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableWrittenXid(v *uint64) *EventScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *EventScopedUpdate) AddWrittenXid(v int64) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_AddWrittenXid = RoleStep
 
 // SetSourceID sets the "source_id" field.
 func (x *EventScopedUpdate) SetSourceID(v string) *EventScopedUpdate {
@@ -69722,6 +69806,14 @@ func (x *OrderScopedCreate) SetNillableUpdatedAt(v *time.Time) *OrderScopedCreat
 
 const RoleOf_OrderScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderScopedCreate) SetWrittenXid(v uint64) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetWrittenXid = RoleStep
+
 // SetOrderID sets the "order_id" field.
 func (x *OrderScopedCreate) SetOrderID(v string) *OrderScopedCreate {
 	x.set = append(x.set, func(b *OrderCreate) { b.SetOrderID(v) })
@@ -70094,6 +70186,30 @@ func (u *OrderScopedUpsert) UpdateUpdatedAt() *OrderScopedUpsert {
 }
 
 const RoleOf_OrderScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *OrderScopedUpsert) SetWrittenXid(v uint64) *OrderScopedUpsert {
+	u.u.Set(order.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetWrittenXid = RoleStep
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *OrderScopedUpsert) AddWrittenXid(v uint64) *OrderScopedUpsert {
+	u.u.Add(order.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_AddWrittenXid = RoleStep
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateWrittenXid() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldWrittenXid)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateWrittenXid = RoleStep
 
 // UpdateContactID sets the "contact_id" field to the value that was provided on create.
 func (u *OrderScopedUpsert) UpdateContactID() *OrderScopedUpsert {
@@ -70499,6 +70615,32 @@ func (x *OrderScopedUpdateOne) SetUpdatedAt(v time.Time) *OrderScopedUpdateOne {
 }
 
 const RoleOf_OrderScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderScopedUpdateOne) SetWrittenXid(v uint64) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableWrittenXid(v *uint64) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *OrderScopedUpdateOne) AddWrittenXid(v int64) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_AddWrittenXid = RoleStep
 
 // SetContactID sets the "contact_id" field.
 func (x *OrderScopedUpdateOne) SetContactID(v int64) *OrderScopedUpdateOne {
@@ -70965,6 +71107,32 @@ func (x *OrderScopedUpdate) SetUpdatedAt(v time.Time) *OrderScopedUpdate {
 }
 
 const RoleOf_OrderScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderScopedUpdate) SetWrittenXid(v uint64) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableWrittenXid(v *uint64) *OrderScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *OrderScopedUpdate) AddWrittenXid(v int64) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_AddWrittenXid = RoleStep
 
 // SetContactID sets the "contact_id" field.
 func (x *OrderScopedUpdate) SetContactID(v int64) *OrderScopedUpdate {
@@ -72848,6 +73016,14 @@ func (x *OrderMovementScopedCreate) SetNillableUpdatedAt(v *time.Time) *OrderMov
 
 const RoleOf_OrderMovementScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderMovementScopedCreate) SetWrittenXid(v uint64) *OrderMovementScopedCreate {
+	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedCreate_SetWrittenXid = RoleStep
+
 // SetOrderID sets the "order_id" field.
 func (x *OrderMovementScopedCreate) SetOrderID(v int64) *OrderMovementScopedCreate {
 	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetOrderID(v) })
@@ -73018,6 +73194,32 @@ func (x *OrderMovementScopedUpdateOne) SetUpdatedAt(v time.Time) *OrderMovementS
 
 const RoleOf_OrderMovementScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderMovementScopedUpdateOne) SetWrittenXid(v uint64) *OrderMovementScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderMovementUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *OrderMovementScopedUpdateOne) SetNillableWrittenXid(v *uint64) *OrderMovementScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *OrderMovementScopedUpdateOne) AddWrittenXid(v int64) *OrderMovementScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderMovementUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdateOne_AddWrittenXid = RoleStep
+
 // Save updates the OrderMovement.
 func (x *OrderMovementScopedUpdateOne) Save(ctx context.Context) (*OrderMovement, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -73107,6 +73309,32 @@ func (x *OrderMovementScopedUpdate) SetUpdatedAt(v time.Time) *OrderMovementScop
 }
 
 const RoleOf_OrderMovementScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderMovementScopedUpdate) SetWrittenXid(v uint64) *OrderMovementScopedUpdate {
+	x.set = append(x.set, func(b *OrderMovementUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *OrderMovementScopedUpdate) SetNillableWrittenXid(v *uint64) *OrderMovementScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *OrderMovementScopedUpdate) AddWrittenXid(v int64) *OrderMovementScopedUpdate {
+	x.set = append(x.set, func(b *OrderMovementUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdate_AddWrittenXid = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *OrderMovementScopedUpdate) build(s *Scoped) *OrderMovementUpdate {

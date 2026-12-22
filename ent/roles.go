@@ -139,6 +139,53 @@ const (
 	RoleOf_APITokenCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for AnalyticsRemoval.
+const (
+	TypeOf_AnalyticsRemoval             = TypeEntity
+	TypeOf_AnalyticsRemovals            = TypeOther
+	TypeOf_AnalyticsRemovalMutation     = TypeOther
+	TypeOf_AnalyticsRemovalClient       = TypeClient
+	TypeOf_AnalyticsRemovalQuery        = TypeQuery
+	TypeOf_AnalyticsRemovalSelect       = TypeQuery
+	TypeOf_AnalyticsRemovalGroupBy      = TypeQuery
+	TypeOf_AnalyticsRemovalCreate       = TypeCreate
+	TypeOf_AnalyticsRemovalCreateBulk   = TypeCreate
+	TypeOf_AnalyticsRemovalUpdate       = TypeUpdate
+	TypeOf_AnalyticsRemovalUpdateOne    = TypeUpdate
+	TypeOf_AnalyticsRemovalDelete       = TypeDelete
+	TypeOf_AnalyticsRemovalDeleteOne    = TypeDelete
+	EntityOf_AnalyticsRemovals          = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemoval           = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalMutation   = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalClient     = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalQuery      = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalSelect     = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalGroupBy    = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalCreate     = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalCreateBulk = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalUpdate     = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalUpdateOne  = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalDelete     = "AnalyticsRemoval"
+	EntityOf_AnalyticsRemovalDeleteOne  = "AnalyticsRemoval"
+)
+
+// The reads and the writes ent's methods for AnalyticsRemoval start.
+const (
+	RoleOf_AnalyticsRemovalClient_Create        = RoleStart
+	RoleOf_AnalyticsRemovalClient_CreateBulk    = RoleStart
+	RoleOf_AnalyticsRemovalClient_MapCreateBulk = RoleStart
+	RoleOf_AnalyticsRemovalClient_Update        = RoleStart
+	RoleOf_AnalyticsRemovalClient_UpdateOne     = RoleStart
+	RoleOf_AnalyticsRemovalClient_Delete        = RoleStart
+	RoleOf_AnalyticsRemovalClient_Query         = RoleRead
+	RoleOf_AnalyticsRemovalClient_UpdateOneID   = RoleStart
+	RoleOf_AnalyticsRemovalClient_DeleteOne     = RoleStart
+	RoleOf_AnalyticsRemovalClient_DeleteOneID   = RoleStart
+	RoleOf_AnalyticsRemovalClient_Get           = RoleRead
+	RoleOf_AnalyticsRemovalClient_GetX          = RoleRead
+	RoleOf_AnalyticsRemoval_Update              = RoleStart
+)
+
 // The types ent generates for AttentionBaseline.
 const (
 	TypeOf_AttentionBaseline             = TypeEntity
