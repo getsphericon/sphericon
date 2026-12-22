@@ -3022,7 +3022,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 949918 # key: [944100, "", 0, "", ["automations:read", "enrollments:read"]]
+- id: 949918 # fixture: SxCursorTokenAutomationsEnrollments
   name: 'scoped automations:read,enrollments:read'
   prefix: 'sc0000949918'
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000949918"}}'
@@ -3031,12 +3031,39 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 949919 # key: [944100, "", 0, "", ["contacts:read", "custom_fields:read"]]
+- id: 949919 # fixture: SxCursorTokenContactsCustomFields
   name: 'scoped contacts:read,custom_fields:read'
   prefix: 'sc0000949919'
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000949919"}}'
   scopes: '["contacts:read","custom_fields:read"]'
   workspace_id: 944100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949920 # key: [1, "", 0, "", ["automations:read", "tokens:read", "webhooks:read"]]
+  name: 'scoped automations:read,tokens:read,webhooks:read'
+  prefix: 'sc0000949920'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949920"}}'
+  scopes: '["automations:read","tokens:read","webhooks:read"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949921 # key: [1, "", 0, "", ["audit:read", "contacts:read", "custom_fields:read"]]
+  name: 'scoped audit:read,contacts:read,custom_fields:read'
+  prefix: 'sc0000949921'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949921"}}'
+  scopes: '["audit:read","contacts:read","custom_fields:read"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949922 # key: [1, "", 0, "", ["automations:read", "broadcasts:read", "enrollments:read"]]
+  name: 'scoped automations:read,broadcasts:read,enrollments:read'
+  prefix: 'sc0000949922'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949922"}}'
+  scopes: '["automations:read","broadcasts:read","enrollments:read"]'
+  workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
