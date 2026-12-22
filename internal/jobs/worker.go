@@ -339,7 +339,7 @@ func BaseConfig() *river.Config {
 // (ADR 0235).
 func WorkerConfig(ws *workspaces.Module, reactions *OrderReactions) *river.Config {
 	cfg := BaseConfig()
-	cfg.Middleware = append(cfg.Middleware, &erasedWorkspace{workspaces: ws}, &RefusalsEnd{})
+	cfg.Middleware = append(cfg.Middleware, &erasedWorkspace{workspaces: ws}, &RefusalsEnd{}, &providerShare{})
 	cfg.Hooks = append(cfg.Hooks, reactions)
 	return cfg
 }

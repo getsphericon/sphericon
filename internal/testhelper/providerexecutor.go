@@ -71,9 +71,9 @@ func RemoteProviderExecution() Option {
 	return func(s *setup) { s.remoteProviderExecution = true }
 }
 
-// WithEmbeddedProvider simulates an adapter registered by the pinned catalog.
+// WithEmbeddedProvider simulates an adapter registered by the pinned catalog; given twice, two.
 func WithEmbeddedProvider(provider providerexec.Provider) Option {
-	return func(s *setup) { s.embeddedProvider = provider }
+	return func(s *setup) { s.embeddedProviders = append(s.embeddedProviders, provider) }
 }
 
 func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *config.Config, fakeSES *FakeSES, certs sharedses.Certificates) {
@@ -85,8 +85,8 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 		do.OverrideValue(injector, s.providerExecutor)
 	default:
 		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
-			if s.embeddedProvider != nil {
-				require.NoError(t, r.Register(s.embeddedProvider))
+			for _, provider := range s.embeddedProviders {
+				require.NoError(t, r.Register(provider))
 			}
 			return offlineChecks{Registry: r, certs: certs, ses: fakeSES}
 		}))

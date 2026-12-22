@@ -1,0 +1,104 @@
+package site_test
+
+import (
+	"context"
+	"fmt"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// hangingEmail is an email adapter whose service takes a send and never answers.
+type hangingEmail struct {
+	*integrationstest.Email
+
+	waiting atomic.Int32
+	release chan struct{}
+}
+
+func (p *hangingEmail) SendEmail(ctx context.Context, _ *v1.SendEmailRequest) (*v1.SendEmailResponse, error) {
+	p.waiting.Add(1)
+	defer p.waiting.Add(-1)
+	select {
+	case <-p.release:
+	case <-ctx.Done():
+	}
+	return &v1.SendEmailResponse{Outcome: v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}, nil
+}
+
+func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) {
+	const providerID, healthyID = "fixture-hanging-email", "fixture-healthy-email"
+	const senderSchema = `{"type":"object","required":["mailbox"],"x-identity":["mailbox"],"x-sender-name":"byline","properties":{"mailbox":{"type":"string"},"byline":{"type":"string"}}}`
+	ctx := t.Context()
+	adapter := &hangingEmail{Email: integrationstest.NewEmail(providerID, senderSchema, false), release: make(chan struct{})}
+	healthyAdapter := &failingEmail{Email: integrationstest.NewEmail(healthyID, senderSchema, false)}
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithEmbeddedProvider(adapter),
+		testhelper.WithEmbeddedProvider(healthyAdapter), testhelper.WorkspaceMailThroughExecutor())
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	send := func(id siteapi.EntityID) {
+		t.Helper()
+		// test writes: the Send of the Broadcasts whose delivery is under test.
+		_, err := owner.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id)))},
+			siteapi.SiteBroadcastsSendParams{WorkspaceID: acme(), BroadcastID: id})
+		require.NoError(t, err)
+	}
+
+	connect := func(provider, mailbox string, isDefault bool) siteapi.EntityID {
+		t.Helper()
+		sender := firstSenderOf(provider, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"mailbox": mailbox, "byline": "News"})
+		sender.Value.IsDefault = siteapi.NewOptBool(isDefault)
+		// test writes: an account with its sender, which a Broadcast goes through.
+		account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+			ProviderID: provider, Name: siteapi.Name(mailbox), Authorization: siteapi.ConnectionSettings{"key": mailbox}, Sender: sender,
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
+		require.NoError(t, err)
+		return senderOfAccount(ctx, t, owner, acme(), account.ID).ID
+	}
+
+	// Five accounts, two calls at once each, are what it takes to hold all ten Broadcast workers.
+	hanging := make([]siteapi.EntityID, 5)
+	for i := range hanging {
+		mailbox := fmt.Sprintf("news%d@mail.acme.com", i)
+		sender := connect(providerID, mailbox, false)
+		// test writes: a Broadcast through that sender.
+		created, err := owner.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
+			Name: siteapi.Name(mailbox), IntegrationID: siteapi.NewOptNilEntityID(sender),
+			Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
+				Subject: siteapi.NewOptString("Hello"), Doc: testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Hello"),
+			}),
+			SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
+		}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: acme()})
+		require.NoError(t, err)
+		hanging[i] = created.ID
+	}
+
+	connect(healthyID, "healthy@mail.acme.com", true)
+
+	env.StartBroadcastWorkers(t)
+	t.Cleanup(func() { close(adapter.release) })
+	for _, id := range hanging {
+		send(id)
+	}
+	require.Eventually(t, func() bool { return adapter.waiting.Load() >= 5 }, 10*time.Second, 20*time.Millisecond)
+
+	// The draft goes through the Workspace's default sender, the healthy account's.
+	healthy := testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)
+	send(healthy)
+
+	// A call to the hanging Provider is given up after 15 seconds, which frees its worker.
+	require.Eventually(t, func() bool {
+		sent, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: healthy})
+		return err == nil && sent.SendState == siteapi.BroadcastSendStateSent
+	}, 10*time.Second, 100*time.Millisecond, "the Broadcast is sent while the other Provider hangs")
+	held := adapter.waiting.Load()
+	assert.Equal(t, int32(5), held, "the hanging Provider holds half of the ten workers")
+}

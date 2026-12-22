@@ -250,7 +250,7 @@ type setup struct {
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
 	oauthFetcher                 webhook.Doer
 	providerExecutor             providerexec.Executor
-	embeddedProvider             providerexec.Provider
+	embeddedProviders            []providerexec.Provider
 	useSystemMailProvider        bool
 	remoteProviderExecution      bool
 	workspaceMailThroughExecutor bool
