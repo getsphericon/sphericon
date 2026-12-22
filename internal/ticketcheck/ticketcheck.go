@@ -9,7 +9,6 @@
 package ticketcheck
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -492,30 +491,4 @@ func isSpec(body string) bool {
 		}
 	}
 	return true
-}
-
-// Comment is what the tracker says on a ticket the check took out of the agents' queue.
-func Comment(r Report) string {
-	var b bytes.Buffer
-	b.WriteString("This ticket is not ready for an agent yet, so it is back in triage:\n\n")
-	for _, line := range r.Lines() {
-		fmt.Fprintf(&b, "- %s\n", line)
-	}
-	b.WriteString("\n")
-	if len(r.Gaps) > 0 {
-		b.WriteString("For each ADR, either wait for a ticket that builds it (a native blocking edge to it, or to the " +
-			"slice of it this ticket needs; file one and add its number to the ADR's `build:` when there is none), or " +
-			"say why this ticket builds without it on a line `Without ADR <NNNN>: <why>`.\n\n")
-	}
-	if len(r.Unlinked) > 0 {
-		b.WriteString("Add a native blocking edge for each issue the `Blocked by` line names, or take it off the line " +
-			"(`docs/agents/issue-tracker.md`, \"Blocking\").\n\n")
-	}
-	if r.Unsliced {
-		b.WriteString("Slice the spec with `/to-tickets`; its sub-issues carry the label, and the spec gets it back " +
-			"once they exist.\n\n")
-	}
-	b.WriteString("Then label it `ready-for-agent` again; `mise run tickets:check -- <number>` runs the same check. " +
-		"This is not a request for `/triage`: the ticket is already written.\n")
-	return b.String()
 }
