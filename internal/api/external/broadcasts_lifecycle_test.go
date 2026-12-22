@@ -19,37 +19,28 @@ import (
 // Archive and Unarchive of each Channel's Broadcast answer at /api/<channel>-broadcasts/{broadcastId},
 // where it was created, with the Revision as the ETag.
 
-// channelDrafts creates one draft Broadcast on each Channel and returns the Channel's path segment and
-// the draft's id and ETag.
-func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[string][2]string {
-	t.Helper()
-	drafts := map[string][2]string{}
-	for _, channel := range externalapi.BroadcastChannel("").AllValues() {
-		created := send(t, env, bearer, http.MethodPost, "/api/"+string(channel)+"-broadcasts", draftBody(t, env, channel, true), map[string]string{"Content-Type": jsonType})
-		require.Equal(t, http.StatusCreated, created.Code, created.Body.String())
-		drafts[string(channel)] = [2]string{bodyOf(t, created)["id"].(string), created.Header().Get("ETag")}
-	}
-	return drafts
+// channelDraftFixtures are Acme's draft Broadcast on each Channel, ready to be scheduled: the fixtures
+// `BroadcastDraft`, `BroadcastSmsDraft` and `BroadcastTelegramDraft`.
+var channelDraftFixtures = map[externalapi.BroadcastChannel]int64{
+	externalapi.BroadcastChannelEmail:    fixtures.BroadcastDraftID,
+	externalapi.BroadcastChannelSMS:      fixtures.BroadcastSmsDraftID,
+	externalapi.BroadcastChannelTelegram: fixtures.BroadcastTelegramDraftID,
 }
 
-// draftBody is the create body of a draft Broadcast on a Channel, naming the Segment when asked.
-func draftBody(t *testing.T, env *testhelper.TestEnv, channel externalapi.BroadcastChannel, withSegment bool) string {
+// channelDrafts is each Channel's path segment with the id and the ETag of Acme's fixture draft on it.
+// It adds the fakes the SMS and Telegram sends go through.
+func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[string][2]string {
 	t.Helper()
-	segment := ""
-	if withSegment {
-		segment = `"segmentId":"` + strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10) + `",`
+	env.AcmeTwilio(t)
+	env.AcmeTelegram(t)
+	drafts := map[string][2]string{}
+	for _, channel := range externalapi.BroadcastChannel("").AllValues() {
+		id := strconv.FormatInt(channelDraftFixtures[channel], 10)
+		read := send(t, env, bearer, http.MethodGet, "/api/"+string(channel)+"-broadcasts/"+id, "", nil)
+		require.Equal(t, http.StatusOK, read.Code, read.Body.String())
+		drafts[string(channel)] = [2]string{id, read.Header().Get("ETag")}
 	}
-	name := func(n string) string { return `{"name":"` + n + `",` + segment }
-	switch channel {
-	case externalapi.BroadcastChannelEmail:
-		return name("Spring") + `"content":{"channel":"email","subject":"Hello"}}`
-	case externalapi.BroadcastChannelSMS:
-		return name("Flash") + `"integrationId":"` + strconv.FormatInt(testhelper.Key(env.AcmeTwilio(t).Integration.ID), 10) + `","content":{"channel":"sms","text":"Hi"}}`
-	case externalapi.BroadcastChannelTelegram:
-		return name("News") + `"integrationId":"` + strconv.FormatInt(testhelper.Key(env.AcmeTelegram(t).Integration.ID), 10) + `","content":{"channel":"telegram","text":"Hi"}}`
-	}
-	require.FailNow(t, "a Channel without a draft body", string(channel))
-	return ""
+	return drafts
 }
 
 // otherChannels are the Channels but the given one.
