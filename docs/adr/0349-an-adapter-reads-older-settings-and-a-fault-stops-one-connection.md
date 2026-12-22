@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3577]
+build: [3577, 3578, 3579, 3580, 3581]
 ---
 
 # An adapter reads older settings, and a fault stops one Connection

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3577]
+build: [3577, 3589, 3590, 3591]
 ---
 
 # A failing Provider is paused and never takes every worker
