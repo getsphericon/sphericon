@@ -24,7 +24,7 @@ linters and the link check), rather than the one Claude Code picks by default
 - Never use `git worktree add ../sphericon-<name>` or any other sibling directory.
 - The directory name feeds the checkout's database and origin (`sphericon_<dir>`,
   `<dir>.sphericon.localhost`), so keep `<name>` short and unique.
-- Cleanup after a merge is described under "Conventions" in `AGENTS.md`. A session standing in the
+- Cleanup after a merge is in `docs/agents/landing.md`. A session standing in the
   worktree leaves it with `ExitWorktree`: `remove` runs `mise run worktrees:rm <path>` through the
   `WorktreeRemove` hook, and `keep` leaves it for `mise run worktrees:rm <path>` from the primary
   checkout. A plain `git worktree remove` leaves the worktree's databases behind. `--force` removes
