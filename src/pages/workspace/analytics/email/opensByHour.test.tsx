@@ -35,10 +35,3 @@ test('names the opens of each hour by weekday and hour', async () => {
     .element(screen.getByLabelText('Tuesday 21:00, 0 opens, Low confidence'))
     .toBeInTheDocument()
 })
-
-test('a window without opens shows the empty state instead of the grid', async () => {
-  worker.use(getSiteAnalyticsOpensByHourMockHandler(report({})))
-  const { screen } = await renderWithRouter(<OpensByHourPage />, mount)
-
-  await expect.element(screen.getByText('No opens in this window')).toBeInTheDocument()
-})

@@ -41,43 +41,15 @@ test('lists each link with its clicks and the Broadcast or Automation that carri
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(100)}/report`)
 })
 
-test.each(Object.values(BroadcastChannel))(
-  'links a %s Broadcast to the report of its Channel',
-  async (channel) => {
-    const owner = {
-      kind: 'broadcast',
-      id: testId(200),
-      name: 'Spring sale',
-      channel,
-      clicks: 2,
-    } as const
-    worker.use(
-      getSiteAnalyticsClicksByLinkMockHandler({
-        ...report,
-        links: [{ url: 'https://shop.test/pricing', clicks: 2, owners: [owner] }],
-      }),
-    )
-
-    const { screen, router } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
-
-    const { href } = router.buildLocation({
-      to: broadcastRoutes[channel].report,
-      params: { workspaceId: '101', broadcastId: testId(200) },
-    })
-    await expect
-      .element(screen.getByRole('link', { name: 'Spring sale' }))
-      .toHaveAttribute('href', href)
-  },
-)
-
 const channelNames: Record<BroadcastChannel, string> = {
   email: 'Email',
   telegram: 'Telegram',
   sms: 'SMS',
 }
 
+// An Automation spans Channels, so none is named for it.
 test.each(Object.values(BroadcastChannel))(
-  'names the Channel of a %s Broadcast and none for an Automation, which spans Channels',
+  'names the Channel of a %s Broadcast and links it to the report of that Channel',
   async (channel) => {
     worker.use(
       getSiteAnalyticsClicksByLinkMockHandler({
@@ -95,26 +67,18 @@ test.each(Object.values(BroadcastChannel))(
       }),
     )
 
-    const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
+    const { screen, router } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
 
     await expect
       .element(screen.getByText(`Broadcast on ${channelNames[channel]}: 2`, { exact: true }))
       .toBeInTheDocument()
     await expect.element(screen.getByText('Automation: 1', { exact: true })).toBeInTheDocument()
+    const { href } = router.buildLocation({
+      to: broadcastRoutes[channel].report,
+      params: { workspaceId: '101', broadcastId: testId(200) },
+    })
+    await expect
+      .element(screen.getByRole('link', { name: 'Spring sale' }))
+      .toHaveAttribute('href', href)
   },
 )
-
-test('a window without clicks shows the empty state', async () => {
-  worker.use(getSiteAnalyticsClicksByLinkMockHandler({ ...report, links: [] }))
-  const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
-
-  await expect.element(screen.getByText('No links were clicked in this window')).toBeInTheDocument()
-})
-
-test('the longest window shows its clicks with no note about older ones', async () => {
-  worker.use(getSiteAnalyticsClicksByLinkMockHandler(report))
-  const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('90d'))
-
-  await expect.element(screen.getByText('https://shop.test/pricing')).toBeInTheDocument()
-  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
-})

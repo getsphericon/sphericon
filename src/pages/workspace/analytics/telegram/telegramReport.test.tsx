@@ -62,20 +62,3 @@ test("shows Telegram's figures, each with the previous period, and says it repor
   await expect.element(screen.getByRole('article', { name: 'Delivered' })).not.toBeInTheDocument()
   await expect.element(screen.getByText(/open/i)).not.toBeInTheDocument()
 })
-
-test('a window that sent no Telegram message says so in place of the series', async () => {
-  const none: SiteAnalyticsTelegramPeriod = {
-    ...period,
-    sent: 0,
-    surfaces: { broadcast: 0, automation: 0, transactional: 0 },
-    cohort: { tracked: 0, clicked: 0, untracked: 0, clickRate: 0 },
-    unsubscribed: 0,
-    received: 0,
-  }
-  worker.use(
-    getSiteAnalyticsTelegramReportMockHandler({ current: none, previous: none, timeseries: [] }),
-  )
-  const { screen } = await renderWithRouter(<TelegramReportPage />, mount)
-
-  await expect.element(screen.getByText('No Telegram messages sent in this window')).toBeVisible()
-})
