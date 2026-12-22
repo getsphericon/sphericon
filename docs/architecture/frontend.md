@@ -23,6 +23,11 @@ infers the options in order): `head: (context) => pageHead(context, title)`, or
 `workspacePageHead` on a page of a Workspace, which adds the Workspace's name (`src/utils/pageHead.ts`).
 The router shows the deepest route's title; a route without one shows the product's name alone.
 
+**A search param never decides which screen or record is open** (ADR 0348): it filters, searches,
+orders or pages the screen, or carries a one-time value from outside (a mailed token). A dialog that an
+Add opens is a child route ending in `/new`, drawn in the list's `<Outlet />`; a tab with an address is
+a path.
+
 **A search param at its default stays out of the URL**, so a page opened plainly keeps a bare URL
 and a param in it is always a pick. The schema carries the default (`.default(value).catch(value)`:
 absent and unreadable alike read as it), and the route strips it from every link and navigation

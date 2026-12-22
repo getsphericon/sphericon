@@ -6,6 +6,10 @@ build: [3376, 3377, 3378, 3379, 3380, 3381, 3382, 3383, 3384, 3385, 3386, 3387, 
 
 # Every URL follows resource routing
 
+> **Amended by [[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]:**
+> `data-sources/stores/new` is removed, and a console page takes no record or Provider
+> as a search param.
+
 > **Amended by [[0344-the-external-api-finishes-resource-routing]]:** a number that orders the
 > children of one parent keeps a name that says so (`{segmentVersionNumber}`); the last verbs of `/api`
 > become nouns (`checks`, `key-rotations`, `test-deliveries`, `store-order-deliveries`).

@@ -6,6 +6,10 @@ build: [3122, 3125, 3126, 3127, 3128, 3129, 3130, 3131, 3132, 3133, 3134, 3135, 
 
 # The console reads business decisions and submits one operation
 
+> **Amended by [[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]:**
+> a dialog that an Add button opens has a path ending in `/new`, a short choice or name
+> included, and a search param never decides which screen or record is open.
+
 > **Amended by [[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]]:**
 > its paragraph on installed Providers (the server exposing ordered, typed fields for the console to
 > draw) no longer holds. The manifest's JSON Schema reaches the console, RJSF draws it, and the

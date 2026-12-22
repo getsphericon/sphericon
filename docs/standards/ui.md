@@ -90,7 +90,8 @@ tables and controls use the width their layout provides.
 - A control's label says what its click does, in words a reader needs no context for: "Add
   contact", not "Add"; "Invite member" where the click sends an invitation, not "Add member".
 - **A collection** has one header control, the one that adds to it: a plus and "Add <what>". One way of
-  adding is an `AddButton` (a modal) or an `AddButtonLink` (the create page). Other ways besides
+  adding is an `AddButtonLink` to its `/new` path, a modal over the list or a create page (ADR 0348;
+  `AddButton` is for an Add with no form to link to, a passkey). Other ways besides
   it (from a file) make it an `AddSplitButton`: its main part adds one record like every other
   Add, and a chevron beside it opens the other ways ("Import CSV"), named "More ways to add
   contacts". Add never opens a menu itself, so its click does not change when a collection gains
@@ -528,7 +529,8 @@ and names what would be lost. No "don't ask again". It asks while the form is no
 (`!isDefaultValue`, which `LeaveGuard` reads; `isDirty` stays once a field changed, even typed back)
 and no Save is pending: a pending Save carries the changes, and once it succeeds the form is reset
 to them. A form in a modal renders it inside the modal, so it asks while the modal is open; Cancel,
-the close button and Escape close the modal and drop its edits without asking.
+the close button and Escape close the modal and drop its edits without asking (in a modal with a path,
+ADR 0348, they navigate past the guard with `ignoreBlocker`).
 
 ## Editors
 
