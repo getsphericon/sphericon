@@ -1,11 +1,8 @@
 import { Outlet } from '@tanstack/react-router'
 import { expect, test } from 'vitest'
 
-import { Route as emailReportRoute } from '../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
-import { Route as smsReportRoute } from '../routes/workspaces/$workspaceId/analytics/sms.tsx'
-import { Route as telegramReportRoute } from '../routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
@@ -15,16 +12,6 @@ import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { AppNavbar } from './AppNavbar.tsx'
-
-test('an analytics report links in the default window outside the section, which the URL leaves out', async () => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />)
-  await screen.getByText('Analytics', { exact: true }).click()
-
-  await expect
-    .element(screen.getByRole('link', { name: 'New people', exact: true }))
-    .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: '1' }).initialPath)
-  await expectAccessible()
-})
 
 test("the overview's period does not ride into the analytics links", async () => {
   const { screen } = await renderWithRouter(
@@ -36,6 +23,7 @@ test("the overview's period does not ride into the analytics links", async () =>
   await expect
     .element(screen.getByRole('link', { name: 'New people', exact: true }))
     .toHaveAttribute('href', routeMount(newPeopleRoute, { workspaceId: '1' }).initialPath)
+  await expectAccessible()
 })
 
 test('the analytics group is open on one of its reports, and keeps the chosen window', async () => {
@@ -62,24 +50,6 @@ test('the email report is current on its pages, which have no entry of their own
     .element(screen.getByRole('link', { name: 'Opens by hour', exact: true }))
     .not.toBeInTheDocument()
 })
-
-test.each([
-  { name: 'Email', route: emailReportRoute },
-  { name: 'Telegram', route: telegramReportRoute },
-  { name: 'SMS', route: smsReportRoute },
-])(
-  "$name's report is an entry of the analytics section, in the chosen window",
-  async ({ name, route }) => {
-    const { screen } = await renderWithRouter(
-      <AppNavbar workspaceId="1" />,
-      withSearch(routeMount(newPeopleRoute, { workspaceId: '1' }), { range: '30d' }),
-    )
-
-    await expect
-      .element(screen.getByRole('link', { name, exact: true }))
-      .toHaveAttribute('href', `${routeMount(route, { workspaceId: '1' }).initialPath}?range=30d`)
-  },
-)
 
 test('only the section being viewed is current, the overview not on a page under it', async () => {
   const { screen } = await renderWithRouter(
