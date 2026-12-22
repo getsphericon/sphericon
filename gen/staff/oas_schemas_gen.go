@@ -3420,9 +3420,10 @@ func (s *StaffLicense) SetExpiredAt(val OptTimestamp) {
 type StaffLicenseFeature string
 
 const (
-	StaffLicenseFeatureAudit     StaffLicenseFeature = "audit"
-	StaffLicenseFeatureRetention StaffLicenseFeature = "retention"
-	StaffLicenseFeatureStaff     StaffLicenseFeature = "staff"
+	StaffLicenseFeatureAudit          StaffLicenseFeature = "audit"
+	StaffLicenseFeatureRetention      StaffLicenseFeature = "retention"
+	StaffLicenseFeatureStaff          StaffLicenseFeature = "staff"
+	StaffLicenseFeatureAnalyticsStore StaffLicenseFeature = "analytics_store"
 )
 
 // AllValues returns all StaffLicenseFeature values.
@@ -3431,6 +3432,7 @@ func (StaffLicenseFeature) AllValues() []StaffLicenseFeature {
 		StaffLicenseFeatureAudit,
 		StaffLicenseFeatureRetention,
 		StaffLicenseFeatureStaff,
+		StaffLicenseFeatureAnalyticsStore,
 	}
 }
 
@@ -3442,6 +3444,8 @@ func (s StaffLicenseFeature) MarshalText() ([]byte, error) {
 	case StaffLicenseFeatureRetention:
 		return []byte(s), nil
 	case StaffLicenseFeatureStaff:
+		return []byte(s), nil
+	case StaffLicenseFeatureAnalyticsStore:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -3459,6 +3463,9 @@ func (s *StaffLicenseFeature) UnmarshalText(data []byte) error {
 		return nil
 	case StaffLicenseFeatureStaff:
 		*s = StaffLicenseFeatureStaff
+		return nil
+	case StaffLicenseFeatureAnalyticsStore:
+		*s = StaffLicenseFeatureAnalyticsStore
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

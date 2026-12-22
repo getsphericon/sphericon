@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -404,4 +405,20 @@ func TestEraseCountsTheContactsItDeletesAsErasedByTheInstance(t *testing.T) {
 	// one erased write per deleted Contact
 	each := lo.Map(gone, func(int64, int) float64 { return 1 })
 	assert.InDelta(t, lo.Sum(each), erased, 0)
+}
+
+// A Workspace's final erasure leaves one removal for the Analytics store, naming no subject (ADR
+// 0347); one that is not erased, inside its window, leaves none.
+func TestEraseDueLeavesOneRemovalOfTheWorkspaceAndOnlyOnceErased(t *testing.T) {
+	env := testhelper.Setup(t)
+	removals := func() []*ent.AnalyticsRemoval {
+		return env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.WorkspaceID(fixtures.RazedID)).AllX(t.Context())
+	}
+
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow-time.Hour))
+	assert.Empty(t, removals(), "a Workspace inside its window is not erased")
+
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
+	subjects := lo.Map(removals(), func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.SubjectID })
+	assert.Equal(t, []*int64{nil}, subjects, "one removal of the whole Workspace, none of the rows it deleted")
 }

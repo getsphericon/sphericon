@@ -35,6 +35,27 @@ func (_u *OrderMovementUpdate) SetUpdatedAt(v time.Time) *OrderMovementUpdate {
 	return _u
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_u *OrderMovementUpdate) SetWrittenXid(v uint64) *OrderMovementUpdate {
+	_u.mutation.ResetWrittenXid()
+	_u.mutation.SetWrittenXid(v)
+	return _u
+}
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (_u *OrderMovementUpdate) SetNillableWrittenXid(v *uint64) *OrderMovementUpdate {
+	if v != nil {
+		_u.SetWrittenXid(*v)
+	}
+	return _u
+}
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (_u *OrderMovementUpdate) AddWrittenXid(v int64) *OrderMovementUpdate {
+	_u.mutation.AddWrittenXid(v)
+	return _u
+}
+
 // Mutation returns the OrderMovementMutation object of the builder.
 func (_u *OrderMovementUpdate) Mutation() *OrderMovementMutation {
 	return _u.mutation
@@ -108,6 +129,12 @@ func (_u *OrderMovementUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ordermovement.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.WrittenXid(); ok {
+		_spec.SetField(ordermovement.FieldWrittenXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedWrittenXid(); ok {
+		_spec.AddField(ordermovement.FieldWrittenXid, field.TypeUint64, value)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -133,6 +160,27 @@ type OrderMovementUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *OrderMovementUpdateOne) SetUpdatedAt(v time.Time) *OrderMovementUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (_u *OrderMovementUpdateOne) SetWrittenXid(v uint64) *OrderMovementUpdateOne {
+	_u.mutation.ResetWrittenXid()
+	_u.mutation.SetWrittenXid(v)
+	return _u
+}
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (_u *OrderMovementUpdateOne) SetNillableWrittenXid(v *uint64) *OrderMovementUpdateOne {
+	if v != nil {
+		_u.SetWrittenXid(*v)
+	}
+	return _u
+}
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (_u *OrderMovementUpdateOne) AddWrittenXid(v int64) *OrderMovementUpdateOne {
+	_u.mutation.AddWrittenXid(v)
 	return _u
 }
 
@@ -238,6 +286,12 @@ func (_u *OrderMovementUpdateOne) sqlSave(ctx context.Context) (_node *OrderMove
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ordermovement.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.WrittenXid(); ok {
+		_spec.SetField(ordermovement.FieldWrittenXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedWrittenXid(); ok {
+		_spec.AddField(ordermovement.FieldWrittenXid, field.TypeUint64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &OrderMovement{config: _u.config}

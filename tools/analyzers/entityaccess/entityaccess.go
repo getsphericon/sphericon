@@ -143,6 +143,7 @@ var owners = map[string]string{
 	"TrackingAttempt":               "internal/infra/events",
 	"EventReceipt":                  "internal/infra/events",
 	"FrequencyCap":                  "internal/domain/sending/frequencycap",
+	"AnalyticsRemoval":              "internal/domain/insights/analyticsstore",
 	"FrequencyCount":                "internal/domain/sending/frequencycap",
 	"HeldOrderEvent":                ordersPath,
 	"Hold":                          "internal/domain/sending/holds",

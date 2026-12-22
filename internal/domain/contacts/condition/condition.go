@@ -137,10 +137,38 @@ func (e boundError) Unwrap() error { return e.refusal }
 // the last N days) counts back from.
 type Module struct {
 	now func() time.Time
+	// source is where the Event and Order tests of a Segment's Condition may be read from sets
+	// (WithSetsOf); nil reads none.
+	source EventSets
+	// tables are the sets WithSetsOf copied for one Condition, in the order its tests are met.
+	tables []string
 }
 
 // New builds the module over the Instance clock.
 func New(now func() time.Time) *Module { return &Module{now: now} }
+
+// NewReadingSets is New for a module that reads the Event and Order tests of a Condition from the sets
+// src answers (WithSetsOf), as the Analytics store does (ADR 0347); every other compile is New's.
+func NewReadingSets(now func() time.Time, src EventSets) *Module {
+	return &Module{now: now, source: src}
+}
+
+// sets is the sets a compiler of m reads from, nil when m holds none.
+func (m *Module) sets() *setReads {
+	if m.tables == nil {
+		return nil
+	}
+	return &setReads{tables: m.tables}
+}
+
+// finished is err, or a refusal when the compiler read fewer sets than its module holds: they were
+// made for another Condition.
+func finished(c *compiler, err error) error {
+	if err == nil && c.sets != nil && c.sets.next != len(c.sets.tables) {
+		return errors.New("the sets answered do not belong to this Condition")
+	}
+	return err
+}
 
 // Compile turns a Segment's Condition into a Contact predicate, unknown (SQL NULL) for a Contact
 // an engagement count is unknown for where the rest of the tree does not decide (ADR 0123). An
@@ -164,8 +192,9 @@ func (m *Module) CompileSegmentAt(ctx context.Context, s *ent.Scoped, g conditio
 	if err != nil {
 		return nil, invalid(err)
 	}
-	p, err := (&compiler{s: s, now: observation.At, eventWindowZone: observation.Zone}).group(ctx, tree)
-	return p, invalid(err)
+	c := &compiler{s: s, now: observation.At, eventWindowZone: observation.Zone, sets: m.sets()}
+	p, err := c.group(ctx, tree)
+	return p, invalid(finished(c, err))
 }
 
 // RulePredicate compiles a Rule's Condition for the Workspace of s, with tests of the triggering
@@ -203,13 +232,14 @@ func (m *Module) leftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 		return predicate.Contact(func(s *sql.Selector) { s.Where(sql.False()) }), nil
 	}
 	now := m.now()
-	read := &compiler{s: s, now: now}
+	read := &compiler{s: s, now: now, sets: m.sets()}
 	unknown, err := read.group(ctx, tree)
-	if err != nil {
+	if err := finished(read, err); err != nil {
 		return nil, err
 	}
-	asCounted, err := read.counting().group(ctx, tree)
-	if err != nil {
+	counted := read.counting()
+	asCounted, err := counted.group(ctx, tree)
+	if err := finished(counted, err); err != nil {
 		return nil, err
 	}
 	return predicate.Contact(func(s *sql.Selector) {
@@ -237,6 +267,8 @@ type compiler struct {
 	// counted reads every engagement count as it stands, two-valued, as if every Destination
 	// were tracked: what LeftOut compares the Condition with.
 	counted bool
+	// sets is what the compiler does with the port (EventSets); nil reads every test from Postgres.
+	sets *setReads
 	// trigger is the properties of the Event a Rule's tests of the triggering Event read, a JSON
 	// object; nil in a Segment, whose tree holds no such test.
 	trigger json.RawMessage
@@ -274,7 +306,7 @@ func (c *compiler) catalog() *catalog {
 // read of the Workspace.
 func (c *compiler) counting() *compiler {
 	cc := *c
-	cc.cat, cc.counted = c.catalog(), true
+	cc.cat, cc.counted, cc.sets = c.catalog(), true, c.sets.rewound()
 	return &cc
 }
 
@@ -480,6 +512,14 @@ type eventCount struct {
 	atMost bool
 }
 
+// operator is the contract's operator c was read from.
+func (c eventCount) operator() conditiontree.EventCountOperator {
+	if c.atMost {
+		return conditiontree.AtMost
+	}
+	return conditiontree.AtLeast
+}
+
 // eventCountOf is what op means, or a refusal of an operator outside the contract.
 func eventCountOf(raw string) (eventCount, error) {
 	op, ok := closedset.Parse(raw, conditiontree.EventCountOperators)
@@ -559,25 +599,9 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 			return nil, eventFieldError(fieldname.Filter, err.Error())
 		}
 	}
-	preds := []predicate.Event{event.Action(l.action)}
-	if l.instanceActivity {
-		// The Instance's natural ids are always in its own namespace.
-		preds = append(preds, event.SourceIDHasPrefix(events.InstanceSourceIDPrefix(c.s.WorkspaceID())))
-	}
-	capability, _ := systemevent.ForAction(l.action)
-	if len(capability.ChannelUses) > 1 {
-		preds = append(preds, func(s *sql.Selector) {
-			selected := make([]*sql.Predicate, 0, len(l.channels))
-			for _, channel := range l.channels {
-				selected = append(selected, sqljson.ValueEQ(event.FieldProperties, string(channel), sqljson.Path("channel")))
-			}
-			s.Where(sql.Or(selected...))
-		})
-	}
-	engagement := events.IsEngagement(l.action)
-	if engagement {
-		// A machine open or click is in the log and in no count (ADR 0053).
-		preds = append(preds, events.HumanOnly())
+	test := EventSetTest{
+		Action: l.action, Channels: l.channels, InstanceActivity: l.instanceActivity,
+		Operator: l.count.operator(), Times: l.times, Filter: l.filter, path: l.path,
 	}
 	if l.withinDays != nil {
 		zone := c.eventWindowZone
@@ -588,27 +612,17 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 				return nil, err
 			}
 		}
-		preds = append(preds, event.OccurredAtGTE(EventWindowStart(c.now, *l.withinDays, zone)))
+		test.Since = new(EventWindowStart(c.now, *l.withinDays, zone))
 	}
-	if l.path != nil {
-		// Only the Events whose properties pass the filter are counted (ADR 0153): its path runs
-		// inside the count of the Contact's Events of the action, which the existing index serves.
-		preds = append(preds, predicate.Event(l.path.Holds(event.FieldProperties)))
+	engagement := events.IsEngagement(l.action)
+	counted, fromSet, err := c.answered(SetTest{Event: &test})
+	if err != nil {
+		return nil, err
 	}
-
-	ws := c.s.WorkspaceID()
-	counted := func(s *sql.Selector) *sql.Predicate {
-		t := sql.Table(event.Table)
-		matching := sql.Dialect(s.Dialect()).Select(t.C(event.FieldID)).From(t)
-		// The Workspace leads the index, so the subquery reads it in one descent, not one a Workspace.
-		matching.Where(sql.And(
-			sql.EQ(matching.C(event.FieldWorkspaceID), ws),
-			sql.ColumnsEQ(matching.C(event.FieldContactID), s.C(contact.FieldID)),
-		))
-		for _, p := range preds {
-			p(matching)
+	if !fromSet {
+		if counted, err = c.eventHolds(test); err != nil {
+			return nil, err
 		}
-		return l.count.holds(matching, l.times)
 	}
 	if !engagement || c.counted {
 		return predicate.Contact(func(s *sql.Selector) { s.Where(counted(s)) }), nil
@@ -630,6 +644,71 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 			b.WriteString("CASE WHEN ").Join(unknown).WriteString(" THEN NULL ELSE ").Join(holds).WriteString(" END")
 		}))
 	}), nil
+}
+
+// eventHolds is the test of t over the Contact s reads, two-valued: the correlated subquery of the
+// Contact's Events, which stops reading at its bound.
+func (c *compiler) eventHolds(t EventSetTest) (func(*sql.Selector) *sql.Predicate, error) {
+	preds := []predicate.Event{event.Action(t.Action)}
+	if t.InstanceActivity {
+		// The Instance's natural ids are always in its own namespace.
+		preds = append(preds, event.SourceIDHasPrefix(events.InstanceSourceIDPrefix(c.s.WorkspaceID())))
+	}
+	capability, _ := systemevent.ForAction(t.Action)
+	if len(capability.ChannelUses) > 1 {
+		preds = append(preds, func(s *sql.Selector) {
+			selected := make([]*sql.Predicate, 0, len(t.Channels))
+			for _, channel := range t.Channels {
+				selected = append(selected, sqljson.ValueEQ(event.FieldProperties, string(channel), sqljson.Path("channel")))
+			}
+			s.Where(sql.Or(selected...))
+		})
+	}
+	if events.IsEngagement(t.Action) {
+		// A machine open or click is in the log and in no count (ADR 0053).
+		preds = append(preds, events.HumanOnly())
+	}
+	if t.Since != nil {
+		preds = append(preds, event.OccurredAtGTE(*t.Since))
+	}
+	path, err := eventPath(t)
+	if err != nil {
+		return nil, err
+	}
+	if path != nil {
+		// Only the Events whose properties pass the filter are counted (ADR 0153): its path runs
+		// inside the count of the Contact's Events of the action, which the existing index serves.
+		preds = append(preds, predicate.Event(path.Holds(event.FieldProperties)))
+	}
+
+	ws := c.s.WorkspaceID()
+	count := eventCount{atMost: t.Operator == conditiontree.AtMost}
+	return func(s *sql.Selector) *sql.Predicate {
+		tbl := sql.Table(event.Table)
+		matching := sql.Dialect(s.Dialect()).Select(tbl.C(event.FieldID)).From(tbl)
+		// The Workspace leads the index, so the subquery reads it in one descent, not one a Workspace.
+		matching.Where(sql.And(
+			sql.EQ(matching.C(event.FieldWorkspaceID), ws),
+			sql.ColumnsEQ(matching.C(event.FieldContactID), s.C(contact.FieldID)),
+		))
+		for _, p := range preds {
+			p(matching)
+		}
+		return count.holds(matching, t.Times)
+	}, nil
+}
+
+// eventPath is the filter of t compiled: the path its leaf compiled, or, for a test a source was
+// asked, the one its Filter makes. nil when t has no filter.
+func eventPath(t EventSetTest) (*Path, error) {
+	if t.path != nil || t.Filter == nil {
+		return t.path, nil
+	}
+	path, err := CompileSelectedEventFilter(t.Action, t.Channels, *t.Filter)
+	if err != nil {
+		return nil, fmt.Errorf("filter: %w", err)
+	}
+	return &path, nil
 }
 
 // SentMessage is what a Branch reads of the message a send Step sent to the Enrollment (ADR 0122):

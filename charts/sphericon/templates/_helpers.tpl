@@ -6,6 +6,16 @@
 {{- end -}}
 {{- end -}}
 
+{{- define "sphericon.analyticsStore.fullname" -}}
+{{- printf "%s-analytics-store" (include "sphericon.fullname" .) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{/* A name of its own: the app's Service and PodDisruptionBudget select by the app's name and instance, and must never reach the store's pod. */}}
+{{- define "sphericon.analyticsStore.selectorLabels" -}}
+app.kubernetes.io/name: {{ .Chart.Name }}-analytics-store
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end -}}
+
 {{- define "sphericon.labels" -}}
 app.kubernetes.io/name: {{ .Chart.Name }}
 app.kubernetes.io/instance: {{ .Release.Name }}
@@ -42,6 +52,12 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- with .Values.mediaUrl }}
 - name: SPHERICON_MEDIA_URL
   value: {{ . | quote }}
+{{- end }}
+{{- if .Values.analyticsStore.enabled }}
+- name: SPHERICON_ANALYTICS_STORE_URL
+  value: {{ printf "http://%s:%d" (include "sphericon.analyticsStore.fullname" .) (int .Values.analyticsStore.port) | quote }}
+- name: SPHERICON_ANALYTICS_STORE_LAG
+  value: {{ .Values.analyticsStore.lag | quote }}
 {{- end }}
 {{- if .Values.metrics.enabled }}
 - name: SPHERICON_METRICS_ADDR

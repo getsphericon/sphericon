@@ -50,6 +50,8 @@ type Kind struct {
 	Versioned bool
 	// Revised: it takes RevisionMixin and has a revision (ADR 0119).
 	Revised bool
+	// Streamed: it takes WrittenXIDMixin, a table the Analytics store reads (ADR 0347).
+	Streamed bool
 	// Singleton: a Workspace-owned entity with a whole unique index on WorkspaceColumn alone, so a
 	// Workspace holds at most one of its rows.
 	Singleton bool
@@ -84,6 +86,11 @@ func (Versioned) Name() string { return "Versioned" }
 type Revised struct{}
 
 func (Revised) Name() string { return "Revised" }
+
+// Streamed is the kind WrittenXIDMixin gives: a table the Analytics store reads (ADR 0347).
+type Streamed struct{}
+
+func (Streamed) Name() string { return "Streamed" }
 
 // UniqueOverAll marks a unique index or a unique field of an archivable or discardable entity that
 // holds over its archived or discarded rows too, and says why. Without it such an index is partial
@@ -137,6 +144,7 @@ var (
 	_ schema.Annotation = Discardable{}
 	_ schema.Annotation = Versioned{}
 	_ schema.Annotation = Revised{}
+	_ schema.Annotation = Streamed{}
 	_ schema.Annotation = UniqueOverAll{}
 	_ schema.Annotation = NotWorkspaceOwned{}
 )

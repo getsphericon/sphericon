@@ -3056,6 +3056,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.Event().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				if src.SourceID != nil {
 					b.SetSourceID(*src.SourceID)
 				}
@@ -4964,6 +4965,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.Order().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetOrderID(src.OrderID)
 				b.SetOriginKey(src.OriginKey)
 				{
@@ -5232,6 +5234,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.OrderMovement().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetOrderID(remap("order", "Order", src.OrderID))
 				b.SetKind(src.Kind)
 				b.SetCurrency(src.Currency)

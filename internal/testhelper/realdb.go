@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -283,7 +284,8 @@ var sharedDatabaseURL = sync.OnceValues(func() (string, error) {
 })
 
 // projectRoot is the nearest directory above the test's working directory (its package's) that
-// holds go.mod. Source paths cannot say it: the build runs with -trimpath (GOFLAGS in .mise.toml),
+// holds this module's go.mod: the Analytics store's module (ee/analyticsstore, ADR 0347) has a
+// go.mod of its own below it, and its tests run on this harness. Source paths cannot say it: the build runs with -trimpath (GOFLAGS in .mise.toml),
 // so runtime.Caller reports the import path, not a file on disk.
 var projectRoot = sync.OnceValue(func() string {
 	dir, err := os.Getwd()
@@ -291,7 +293,7 @@ var projectRoot = sync.OnceValue(func() string {
 		panic(fmt.Sprintf("testhelper: working directory: %v", err))
 	}
 	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+		if mod, err := os.ReadFile(filepath.Join(dir, "go.mod")); err == nil && strings.HasPrefix(string(mod), "module github.com/getsphericon/sphericon\n") {
 			return dir
 		}
 		parent := filepath.Dir(dir)

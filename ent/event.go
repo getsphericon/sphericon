@@ -31,6 +31,8 @@ type Event struct {
 	CreatedAt time.Time `json:"created_at,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// WrittenXid holds the value of the "written_xid" field.
+	WrittenXid uint64 `json:"written_xid,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// SourceID holds the value of the "source_id" field.
@@ -200,7 +202,7 @@ func (*Event) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case event.FieldEmailInComplaintRate, event.FieldMachine, event.FieldCaptured, event.FieldBackfill, event.FieldSendLocked, event.FieldLinkedOnRecording, event.FieldReactionSuppressed, event.FieldAnonymized, event.FieldRuleCaused:
 			values[i] = new(sql.NullBool)
-		case event.FieldID, event.FieldWorkspaceID, event.FieldContactID, event.FieldEventSourceID, event.FieldEventSourceInputID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
+		case event.FieldID, event.FieldWrittenXid, event.FieldWorkspaceID, event.FieldContactID, event.FieldEventSourceID, event.FieldEventSourceInputID, event.FieldBroadcastID, event.FieldAutomationID, event.FieldAutomationVersionID:
 			values[i] = new(sql.NullInt64)
 		case event.FieldSourceID, event.FieldVisitorID, event.FieldSubjectID, event.FieldEmail, event.FieldPhone, event.FieldAction, event.FieldURL:
 			values[i] = new(sql.NullString)
@@ -238,6 +240,12 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
+			}
+		case event.FieldWrittenXid:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field written_xid", values[i])
+			} else if value.Valid {
+				_m.WrittenXid = uint64(value.Int64)
 			}
 		case event.FieldWorkspaceID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -492,6 +500,9 @@ func (_m *Event) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("written_xid=")
+	builder.WriteString(fmt.Sprintf("%v", _m.WrittenXid))
 	builder.WriteString(", ")
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))

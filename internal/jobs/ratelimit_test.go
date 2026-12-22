@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -146,7 +147,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 			"the audience outgrows the Send cap by one")
 		perToken := 24 * time.Hour / time.Duration(sendCap)
 
-		detail, err := broadcasts.New(e.Bus, mod, testhelper.Module[*providerlimit.Module](e.TestEnv), testhelper.Module[*knownhosts.Module](e.TestEnv), testhelper.Module[*reputation.Module](e.TestEnv), mod.Now).
+		detail, err := broadcasts.New(e.Bus, mod, condition.New(mod.Now), broadcasts.ArmingOwners{Limits: testhelper.Module[*providerlimit.Module](e.TestEnv), Hosts: testhelper.Module[*knownhosts.Module](e.TestEnv), Rates: testhelper.Module[*reputation.Module](e.TestEnv)}, mod.Now).
 			Detail(ctx, e.DB.Scoped(fixtures.PacedID), e.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacedPlainID))
 		require.NoError(t, err)
 		require.NotNil(t, detail.Progress)

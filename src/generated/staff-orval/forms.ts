@@ -576,7 +576,7 @@ export const StaffLegalDocumentVersionList = zod.object({
 export type StaffLegalDocumentVersionList = zod.input<typeof StaffLegalDocumentVersionList>;
 export type StaffLegalDocumentVersionListOutput = zod.output<typeof StaffLegalDocumentVersionList>;
 
-export const StaffLicenseFeature = zod.enum(['audit', 'retention', 'staff']).describe('An Enterprise feature a License key switches on, each on its own (ADR 0035)');
+export const StaffLicenseFeature = zod.enum(['audit', 'retention', 'staff', 'analytics_store']).describe('An Enterprise feature a License key switches on, each on its own (ADR 0035)');
 
 export type StaffLicenseFeature = zod.input<typeof StaffLicenseFeature>;
 export type StaffLicenseFeatureOutput = zod.output<typeof StaffLicenseFeature>;

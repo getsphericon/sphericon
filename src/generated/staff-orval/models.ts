@@ -793,6 +793,7 @@ export const StaffLicenseFeature = {
   audit: 'audit',
   retention: 'retention',
   staff: 'staff',
+  analytics_store: 'analytics_store',
 } as const;
 
 /**

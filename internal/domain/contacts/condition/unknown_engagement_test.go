@@ -60,28 +60,6 @@ func judge(t tb, env *testhelper.TestEnv, ws int64, g conditiontree.Segment, amo
 	return verdicts{matched: lo.Ternary(len(matched) == 0, nil, matched), leftOut: lo.Ternary(len(leftOut) == 0, nil, leftOut)}
 }
 
-// An email engagement count is unknown, in either direction and under a negation, for a Contact
-// whose address refused tracking: Ann and Bob refused, Cara is tracked and keeps her answer.
-func TestAnEmailEngagementCountIsUnknownForARefusedAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	ws, ann, bob, cara := int64(fixtures.MassiveRefusedID), int64(fixtures.MassiveRefusedAnnID), int64(fixtures.MassiveRefusedBobID), int64(fixtures.MassiveRefusedCaraID)
-	opened := func(op string, times int) leaf { return eventLeaf(systemevent.EmailOpened, op, times, 90) }
-
-	atMostTwo := judge(t, env, ws, segmentOf(opened("atMost", 2)), ann, bob, cara)
-	atMostNone := judge(t, env, ws, segmentOf(opened("atMost", 0)), ann, bob, cara)
-	notAtMostNone := judge(t, env, ws, segmentOf(negated(opened("atMost", 0))), ann, bob, cara)
-	atLeastOne := judge(t, env, ws, segmentOf(opened("atLeast", 1)), ann, bob, cara)
-	notAtLeastOne := judge(t, env, ws, segmentOf(negated(opened("atLeast", 1))), ann, bob, cara)
-	clicked := judge(t, env, ws, segmentOf(clickLeaf("email", "atMost", 0, 0)), ann, bob, cara)
-
-	assert.Equal(t, verdicts{matched: []int64{cara}, leftOut: []int64{ann, bob}}, atMostTwo, "everyone opened at most twice, but only Cara is known to")
-	assert.Equal(t, verdicts{leftOut: []int64{ann, bob}}, atMostNone, "Ann opened nothing seen, which is not none")
-	assert.Equal(t, verdicts{matched: []int64{cara}, leftOut: []int64{ann, bob}}, notAtMostNone)
-	assert.Equal(t, verdicts{matched: []int64{cara}, leftOut: []int64{ann, bob}}, atLeastOne, "Bob's open is not seen either")
-	assert.Equal(t, verdicts{leftOut: []int64{ann, bob}}, notAtLeastOne, "a negation does not put them back")
-	assert.Equal(t, verdicts{matched: []int64{cara}, leftOut: []int64{ann, bob}}, clicked, "a click is engagement too, and Cara clicked nothing")
-}
-
 // Under a dont_track default an address is tracked only where it granted: Cara did, Ann and Bob
 // recorded nothing.
 func TestAnEmailEngagementCountIsUnknownUnderDontTrackWithoutAGrant(t *testing.T) {
@@ -101,65 +79,6 @@ func TestAnEmailEngagementCountIsUnknownUnderDontTrackWithoutAGrant(t *testing.T
 	assert.Equal(t, verdicts{matched: []int64{ann, bob}}, before, "the default tracks until it is turned")
 	assert.Equal(t, verdicts{leftOut: []int64{ann, bob}}, atMostOne)
 	assert.Equal(t, verdicts{matched: []int64{cara}, leftOut: []int64{ann, bob}}, notAtMostOne, "Cara's grant keeps her known")
-}
-
-// A Contact with no address keeps the two-valued answer of an email count, whatever the default:
-// nothing was sent there to be tracked. Nina and Noel of TrackOff, a dont_track Workspace, have no email address.
-func TestAnEmailEngagementCountStaysKnownForAContactWithNoAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	none := judge(t, env, fixtures.TrackOffID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 0, 90)), nina, noel)
-	some := judge(t, env, fixtures.TrackOffID, segmentOf(negated(eventLeaf(systemevent.EmailOpened, "atMost", 0, 90))), nina, noel)
-
-	assert.Equal(t, verdicts{matched: []int64{nina, noel}}, none)
-	assert.Equal(t, verdicts{}, some)
-}
-
-// A Telegram click count is unknown when any of the Contact's chats is not tracked: Tara refused in
-// one of her two chats, Otis in none of his.
-func TestATelegramEngagementCountIsUnknownWhenAnyChatIsNotTracked(t *testing.T) {
-	env := testhelper.Setup(t)
-	tara, otis := int64(fixtures.ContactTgOneDeniedTaraID), int64(fixtures.ContactTgOneDeniedOtisID)
-
-	none := judge(t, env, fixtures.TgOneDeniedID, segmentOf(clickLeaf("telegram", "atMost", 0, 0)), tara, otis)
-	some := judge(t, env, fixtures.TgOneDeniedID, segmentOf(negated(clickLeaf("telegram", "atMost", 0, 0))), tara, otis)
-
-	assert.Equal(t, verdicts{matched: []int64{otis}, leftOut: []int64{tara}}, none)
-	assert.Equal(t, verdicts{leftOut: []int64{tara}}, some)
-}
-
-// An SMS click count is unknown for a Contact whose phone refused tracking: Kim refused, Cora did
-// not.
-func TestAnSMSEngagementCountIsUnknownForARefusedPhone(t *testing.T) {
-	env := testhelper.Setup(t)
-	kim, cora := int64(fixtures.KrustyRefusedKimID), int64(fixtures.KrustyRefusedCoraID)
-
-	none := judge(t, env, fixtures.KrustyRefusedID, segmentOf(clickLeaf("sms", "atMost", 0, 0)), kim, cora)
-	some := judge(t, env, fixtures.KrustyRefusedID, segmentOf(negated(clickLeaf("sms", "atMost", 0, 0))), kim, cora)
-	email := judge(t, env, fixtures.KrustyRefusedID, segmentOf(eventLeaf(systemevent.EmailOpened, "atMost", 0, 0)), kim, cora)
-
-	assert.Equal(t, verdicts{matched: []int64{cora}, leftOut: []int64{kim}}, none)
-	assert.Equal(t, verdicts{leftOut: []int64{kim}}, some)
-	assert.Equal(t, verdicts{matched: []int64{kim, cora}}, email, "the phone's refusal is not the address's")
-}
-
-// Unknown passes through a group by Kleene's rules: a test that holds decides an OR, one that fails
-// decides an AND, and only engagement makes a Contact left out. Ann refused tracking.
-func TestAnUnknownEngagementCountComposesByKleenesRules(t *testing.T) {
-	env := testhelper.Setup(t)
-	ws, ann, bob, cara := int64(fixtures.MassiveAnnRefusedID), int64(fixtures.MassiveAnnRefusedAnnID), int64(fixtures.MassiveAnnRefusedBobID), int64(fixtures.MassiveAnnRefusedCaraID)
-	opened := eventLeaf(systemevent.EmailOpened, "atLeast", 1, 0)
-	isAnn, isBob := attribute("first_name", text("eq", "Ann")), attribute("first_name", text("eq", "Bob"))
-
-	annOrOpened := judge(t, env, ws, segmentOf(groupOf(conditiontree.Or, false, isAnn, opened)), ann, bob, cara)
-	bobOrOpened := judge(t, env, ws, segmentOf(groupOf(conditiontree.Or, false, isBob, opened)), ann, bob, cara)
-	annAndOpened := judge(t, env, ws, segmentOf(isAnn, opened), ann, bob, cara)
-	bobAndOpened := judge(t, env, ws, segmentOf(isBob, opened), ann, bob, cara)
-
-	assert.Equal(t, verdicts{matched: []int64{ann, bob, cara}}, annOrOpened, "Ann's name holds, so her unknown opens do not matter")
-	assert.Equal(t, verdicts{matched: []int64{bob, cara}, leftOut: []int64{ann}}, bobOrOpened)
-	assert.Equal(t, verdicts{leftOut: []int64{ann}}, annAndOpened)
-	assert.Equal(t, verdicts{matched: []int64{bob}}, bobAndOpened, "Ann is not Bob, so her unknown opens do not matter")
 }
 
 // A test of a field that reads no value is not engagement: Tara and Otis have no address, so

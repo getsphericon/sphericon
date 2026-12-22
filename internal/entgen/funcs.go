@@ -60,9 +60,10 @@ func (s *Schema) Funcs() template.FuncMap {
 		"isRevisionField": s.isRevisionField,
 		// revisionNoiseField reports whether f is written by an update whatever it changes: the
 		// revision, which the hook moves, or a moment of TimeMixin (updated_at, which its default sets),
-		// so ent.IfChanged does not condition an update on it.
+		// or the transaction that wrote the row (written_xid, which the WrittenXID hook sets), so
+		// ent.IfChanged does not condition an update on it.
 		"revisionNoiseField": func(f *gen.Field) bool {
-			return s.isRevisionField(f) || slices.ContainsFunc(s.graph.Nodes, func(n *gen.Type) bool {
+			return s.isRevisionField(f) || f.Name == schema.WrittenXIDColumn || slices.ContainsFunc(s.graph.Nodes, func(n *gen.Type) bool {
 				return slices.Contains(s.entities[n].timestamps, f)
 			})
 		},
@@ -274,11 +275,12 @@ func scopedEdgeMutable(e *gen.Edge) bool {
 }
 
 // auditFields lists the fields of an audited entity that appear in a diff: not the Workspace
-// column, TimeMixin's moments, the revision or a schema.Derived field.
+// column, TimeMixin's moments, the revision, the transaction that wrote the row (written_xid moves
+// on every write and carries no change) or a schema.Derived field.
 func (s *Schema) auditFields(n *gen.Type) []*gen.Field {
 	e := s.entities[n]
 	return slices.DeleteFunc(slices.Clone(n.Fields), func(f *gen.Field) bool {
-		return f == e.workspace || f == e.revision || slices.Contains(e.timestamps, f) || s.fields[f].derived
+		return f == e.workspace || f == e.revision || slices.Contains(e.timestamps, f) || f.Name == schema.WrittenXIDColumn || s.fields[f].derived
 	})
 }
 

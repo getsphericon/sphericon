@@ -85,6 +85,44 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # The Analytics store's image (ADR 0347) is built apart from GoReleaser: DuckDB needs cgo, so it is
+  # built from its own Dockerfile on glibc, never from the static binaries. The chart and compose.yaml
+  # name ghcr.io/getsphericon/sphericon-analytics-store at the app's version, so the chart waits for it.
+  analytics-store:
+    needs: release-please
+    if: >-
+      !cancelled() && (needs.release-please.outputs.release_created == 'true' ||
+      github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless cosign signing (GitHub OIDC)
+    env:
+      SPHERICON_TAG_NAME: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+      IMAGE: ghcr.io/getsphericon/sphericon-analytics-store
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SPHERICON_TAG_NAME }}
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      # `latest` is not pushed here, as for the app's image: the `latest` job points it.
+      - name: Build, push and sign the image
+        run: |
+          docker buildx build --file Dockerfile.analytics-store --platform linux/amd64,linux/arm64 \
+            --tag "$IMAGE:${SPHERICON_TAG_NAME#v}" --sbom=true --provenance=mode=max \
+            --metadata-file "$RUNNER_TEMP/build.json" --push .
+          cosign sign --yes "$IMAGE@$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/build.json")"
+
   # `latest` names the newest release's image. GoReleaser reads .goreleaser.yaml from the tag it builds,
   # and every tag's config pushes `latest`, so a dispatch that rebuilds an older tag moved it back to
   # that tag (v0.11.0). This job points it at the newest release again after every build: the same
@@ -92,8 +130,8 @@ jobs:
   # on every push too, which builds nothing (a few seconds): what moved `latest` is undone by the next
   # push. Not after a failed build, whose release has no image to point at.
   latest:
-    needs: goreleaser
-    if: "!cancelled() && (needs.goreleaser.result == 'success' || needs.goreleaser.result == 'skipped')"
+    needs: [goreleaser, analytics-store]
+    if: "!cancelled() && (needs.goreleaser.result == 'success' || needs.goreleaser.result == 'skipped') && (needs.analytics-store.result == 'success' || needs.analytics-store.result == 'skipped')"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -110,19 +148,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          IMAGE: ghcr.io/getsphericon/sphericon
+          IMAGES: ghcr.io/getsphericon/sphericon ghcr.io/getsphericon/sphericon-analytics-store
         run: |
           newest=$(gh release view -R "$REPO" --json tagName --jq .tagName)
-          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:${newest#v}"
+          for image in $IMAGES; do
+            # The store's image exists from the first release built with it on: before that the newest
+            # release has none to point at.
+            docker buildx imagetools inspect "$image:${newest#v}" > /dev/null 2>&1 || continue
+            docker buildx imagetools create --tag "$image:latest" "$image:${newest#v}"
+          done
 
   # The chart is published as an OCI artifact with its version equal to the app version, so
   # `helm upgrade sphericon oci://ghcr.io/getsphericon/charts/sphericon --version X --reuse-values`
   # is the whole Upgrade on Kubernetes (ADR 0034). It waits for GoReleaser: a chart is published only
-  # for a release whose image is, so a failed build (v0.11.0, Rekor down) leaves no chart pointing at it,
+  # for a release whose images are, so a failed build (v0.11.0, Rekor down) leaves no chart pointing at it,
   # and the dispatch that rebuilds the release publishes its chart too.
   chart:
-    needs: [release-please, goreleaser]
-    if: "!cancelled() && needs.goreleaser.result == 'success'"
+    needs: [release-please, goreleaser, analytics-store]
+    if: "!cancelled() && needs.goreleaser.result == 'success' && needs.analytics-store.result == 'success'"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -152,7 +195,7 @@ jobs:
   # red run comments on it, and a run that built and published a release closes it. An ordinary push,
   # which builds nothing, closes nothing.
   report:
-    needs: [release-please, goreleaser, latest, chart]
+    needs: [release-please, goreleaser, analytics-store, latest, chart]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -167,7 +210,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
-          PUBLISHED: ${{ needs.goreleaser.result == 'success' && needs.latest.result == 'success' && needs.chart.result == 'success' }}
+          PUBLISHED: ${{ needs.goreleaser.result == 'success' && needs.analytics-store.result == 'success' && needs.latest.result == 'success' && needs.chart.result == 'success' }}
           TITLE: release is red
         run: |
           failed=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \

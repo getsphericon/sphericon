@@ -71,8 +71,11 @@ type Module struct {
 // New builds the Segments module. It holds no client: every call takes the
 // Workspace's scoped client (ADR 0017); the bus runs a save and the archive each in one
 // transaction under the Workspace's lock (ADR 0099). now is the Instance clock.
-func New(bus *events.Bus, now func() time.Time) *Module {
-	return &Module{bus: bus, now: now, conditions: condition.New(now)}
+// The conditions module compiles a rule, and reads the Event and Order tests of a Preview, a Count and
+// the pages of a Segment's Contacts (Contacts, ContactsList) from the sets it was made to read
+// (condition.NewReadingSets, ADR 0347).
+func New(bus *events.Bus, conditions *condition.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, now: now, conditions: conditions}
 }
 
 // CreateInput is a new Segment. A nil Condition is the empty group: no tests yet, every Contact.
@@ -168,11 +171,28 @@ type Counts struct {
 // out for unknown engagement, and the recipients of a Broadcast on the Channel the input names. A
 // Condition that does not compile is ErrInvalidCondition.
 func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (Counts, error) {
+	// One transaction, so the sets the port answers (ADR 0347) live in it, and the counts read one
+	// snapshot.
+	var res Counts
+	err := s.readingSets(ctx, ws, func(ts *ent.Scoped) error {
+		var err error
+		res, err = s.preview(ctx, ts, in)
+		return err
+	})
+	return res, err
+}
+
+// preview is Preview in the transaction of ws.
+func (s *Module) preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (Counts, error) {
 	cond := conditiontree.Segment{Group: conditiontree.Empty()}
 	if in.Condition != nil {
 		cond = *in.Condition
 	}
-	pred, err := s.conditions.Compile(ctx, ws, cond)
+	conditions, err := s.setsOf(ctx, ws, cond)
+	if err != nil {
+		return Counts{}, err
+	}
+	pred, err := conditions.Compile(ctx, ws, cond)
 	if err != nil {
 		return Counts{}, refused(err)
 	}
@@ -182,7 +202,7 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	}
 	res := Counts{Count: count}
 	if condition.CanBeUnknown(cond.Group) {
-		leftOut, err := s.conditions.LeftOut(ctx, ws, cond)
+		leftOut, err := conditions.LeftOut(ctx, ws, cond)
 		if err != nil {
 			return Counts{}, refused(err)
 		}
@@ -229,16 +249,21 @@ type ContactsListInput struct {
 // Contact that joins or leaves while the pages are read can shift a page; Members, whose keyset
 // does not, is the full and stable read. An unknown Segment is ErrNotFound.
 func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsListInput) (pagination.Page[*ent.Contact], error) {
-	pred, err := s.matching(ctx, ws, &in.SegmentID)
-	if err != nil {
-		return pagination.Page[*ent.Contact]{}, err
-	}
-	if in.Search != "" {
-		pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
-	}
-	q := ws.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).
-		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
-	return pagination.List(ctx, in.Page, q)
+	var res pagination.Page[*ent.Contact]
+	err := s.readingSets(ctx, ws, func(ts *ent.Scoped) error {
+		pred, err := s.matchingSets(ctx, ts, &in.SegmentID)
+		if err != nil {
+			return err
+		}
+		if in.Search != "" {
+			pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
+		}
+		q := ts.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).
+			WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
+		res, err = pagination.List(ctx, in.Page, q)
+		return err
+	})
+	return res, err
 }
 
 // MembersInput names the Contacts Members reads: a stored Segment's, every Contact without one,
@@ -292,15 +317,58 @@ func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (
 
 // matching is the Condition of the stored Segment segmentID, compiled, every Contact for nil.
 func (s *Module) matching(ctx context.Context, ws *ent.Scoped, segmentID *int64) (predicate.Contact, error) {
-	cond := conditiontree.Segment{Group: conditiontree.Empty()}
-	if segmentID != nil {
-		seg, err := ws.Segment().Get(ctx, *segmentID)
-		if err != nil {
-			return nil, db.NotFoundAs(err, ErrNotFound)
-		}
-		cond = seg.Condition
+	cond, err := s.conditionOf(ctx, ws, segmentID)
+	if err != nil {
+		return nil, err
 	}
 	return s.MatchingCondition(ctx, ws, cond)
+}
+
+// matchingSets is matching with the Event and Order tests read from the sets the port answers
+// (ADR 0347): ws must be the scope readingSets gives, and the predicate is read through it.
+func (s *Module) matchingSets(ctx context.Context, ws *ent.Scoped, segmentID *int64) (predicate.Contact, error) {
+	cond, err := s.conditionOf(ctx, ws, segmentID)
+	if err != nil {
+		return nil, err
+	}
+	conditions, err := s.setsOf(ctx, ws, cond)
+	if err != nil {
+		return nil, err
+	}
+	pred, err := conditions.Compile(ctx, ws, cond)
+	return pred, refused(err)
+}
+
+// setsOf is the conditions module that reads the Event and Order tests of cond from the sets the port
+// answers, copied into the transaction ws runs in.
+func (s *Module) setsOf(ctx context.Context, ws *ent.Scoped, cond conditiontree.Segment) (*condition.Module, error) {
+	conditions, err := s.conditions.WithSetsOf(ctx, ws, cond)
+	if err != nil {
+		return nil, refused(err)
+	}
+	return conditions, nil
+}
+
+// readingSets runs fn, which reads Contacts through matchingSets, in one transaction: the temporary
+// tables holding the sets live in it, and a count and its page read one snapshot, the store or
+// Postgres throughout. ws already in a transaction is read in it.
+func (s *Module) readingSets(ctx context.Context, ws *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+	if _, ok := ws.Underlying(); ok {
+		return fn(ws)
+	}
+	return s.bus.WithinSnapshotTx(ctx, ws, fn)
+}
+
+// conditionOf is the Condition of the stored Segment segmentID, the empty one for nil.
+func (s *Module) conditionOf(ctx context.Context, ws *ent.Scoped, segmentID *int64) (conditiontree.Segment, error) {
+	if segmentID == nil {
+		return conditiontree.Segment{Group: conditiontree.Empty()}, nil
+	}
+	seg, err := ws.Segment().Get(ctx, *segmentID)
+	if err != nil {
+		return conditiontree.Segment{}, db.NotFoundAs(err, ErrNotFound)
+	}
+	return seg.Condition, nil
 }
 
 // MatchingCondition compiles a confirmed Condition using the same semantics and clock as Contacts.

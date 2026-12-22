@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -52,10 +53,11 @@ type Delivery struct {
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
-// send module, and the scheduler it hands a planned Broadcast's sends to.
-func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, now func() time.Time) *Delivery {
-	segs := segments.New(bus, now)
-	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now), segments: segs}
+// send module, the scheduler it hands a planned Broadcast's sends to and the conditions module that
+// resolves its audience (ADR 0347: it reads the Event and Order tests from the sets it was made to).
+func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, conditions *condition.Module, now func() time.Time) *Delivery {
+	segs := segments.New(bus, conditions, now)
+	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(bus, conditions), segments: segs}
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if
