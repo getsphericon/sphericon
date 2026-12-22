@@ -42,6 +42,13 @@ type meta struct {
 	RewrittenAt time.Time
 }
 
+// sameProgress is whether o is the watermark and the cursors of m: a file the loader did not write
+// (it was made again) differs.
+func (m meta) sameProgress(o meta) bool {
+	return m.Horizon == o.Horizon && m.Loaded == o.Loaded && m.Events == o.Events && m.Orders == o.Orders &&
+		m.Movements == o.Movements && m.RemovalXID == o.RemovalXID && m.RemovalID == o.RemovalID && m.Deleted == o.Deleted
+}
+
 // defaultMaxOpen is how many files are kept open when the setting is zero.
 const defaultMaxOpen = 64
 
@@ -62,7 +69,6 @@ type files struct {
 	mu       sync.Mutex
 	attached map[int64]*attachment
 	tick     uint64
-	peak     int
 	// released is closed, and made again, whenever a lease ends: a caller waiting for a file to
 	// detach wakes then.
 	released chan struct{}
@@ -240,7 +246,6 @@ func (f *files) acquire(ctx context.Context, ws int64, rebuild bool) (meta, *lea
 		}
 		a := &attachment{}
 		f.attached[ws] = a
-		f.peak = max(f.peak, len(f.attached))
 		return m, f.lease(ws, a), nil
 	}
 }
@@ -276,12 +281,6 @@ func (f *files) memoryBytes(ctx context.Context) (int64, error) {
 	// raw sql: DuckDB's own table function.
 	err := f.db.QueryRowContext(ctx, "SELECT sum(memory_usage_bytes)::BIGINT FROM duckdb_memory()").Scan(&total)
 	return total.Int64, err
-}
-
-func (f *files) peakCount() int {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return f.peak
 }
 
 // attach attaches the file and returns its watermark; the attachment is left to the caller to detach

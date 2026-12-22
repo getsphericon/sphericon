@@ -121,8 +121,8 @@ func (_u *AnalyticsRemovalUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.AddedWrittenXid(); ok {
 		_spec.AddField(analyticsremoval.FieldWrittenXid, field.TypeUint64, value)
 	}
-	if _u.mutation.ContactIDCleared() {
-		_spec.ClearField(analyticsremoval.FieldContactID, field.TypeInt64)
+	if _u.mutation.SubjectIDCleared() {
+		_spec.ClearField(analyticsremoval.FieldSubjectID, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -268,8 +268,8 @@ func (_u *AnalyticsRemovalUpdateOne) sqlSave(ctx context.Context) (_node *Analyt
 	if value, ok := _u.mutation.AddedWrittenXid(); ok {
 		_spec.AddField(analyticsremoval.FieldWrittenXid, field.TypeUint64, value)
 	}
-	if _u.mutation.ContactIDCleared() {
-		_spec.ClearField(analyticsremoval.FieldContactID, field.TypeInt64)
+	if _u.mutation.SubjectIDCleared() {
+		_spec.ClearField(analyticsremoval.FieldSubjectID, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AnalyticsRemoval{config: _u.config}

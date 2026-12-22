@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -19,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -117,6 +117,28 @@ func awaitLoaded(t *testing.T, srv *httptest.Server, workspaces ...int64) {
 	}
 }
 
+// awaitLoadedPast waits until the Workspace is loaded as of a horizon past the transaction xid: a load
+// that stopped at the horizon of an older transaction still open (another test's) is behind the rows
+// written before xid.
+func awaitLoadedPast(t *testing.T, srv *httptest.Server, ws int64, xid uint64) {
+	t.Helper()
+	require.Eventually(t, func() bool {
+		req, _ := http.NewRequestWithContext(t.Context(), http.MethodGet, fmt.Sprintf("%s/v1/workspaces/%d", srv.URL, ws), nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		resp, err := srv.Client().Do(req)
+		if err != nil {
+			return false
+		}
+		defer func() { _ = resp.Body.Close() }()
+		var state struct {
+			State   string
+			Horizon uint64
+		}
+		_ = json.NewDecoder(resp.Body).Decode(&state)
+		return state.State == "loaded" && state.Horizon > xid
+	}, time.Minute, 50*time.Millisecond, "Workspace %d loads past the transaction %d", ws, xid)
+}
+
 // call is one ask of the port: the tests, and whether the store answered them.
 type call struct {
 	tests    []condition.SetTest
@@ -147,13 +169,6 @@ func answeredBy(calls []call) int {
 	return len(lo.Filter(calls, func(c call, _ int) bool { return c.answered }))
 }
 
-func orNil(ids []int64) []int64 {
-	if len(ids) == 0 {
-		return nil
-	}
-	return ids
-}
-
 // The corpus gives the Postgres Contacts through the port, every Event test from the store.
 func TestTheCorpusGivesTheSameContactsThroughTheStore(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -168,28 +183,16 @@ func TestTheCorpusGivesTheSameContactsThroughTheStore(t *testing.T) {
 			src := &recording{inner: clientOf(srv, time.Hour)}
 			var matched, leftOut []int64
 			err := bus.WithinSnapshotTx(t.Context(), s, func(ts *ent.Scoped) error {
-				m, err := condition.New(time.Now).UseSets(src).WithSetsOf(t.Context(), ts, c.Condition)
+				m, err := condition.NewReadingSets(time.Now, src).WithSetsOf(t.Context(), ts, c.Condition)
 				require.NoError(t, err)
-				among := c.Among
-				if among == nil {
-					among, err = ts.Contact().Query().IDs(t.Context())
-					require.NoError(t, err)
-				}
-				matches, err := m.Compile(t.Context(), ts, c.Condition)
-				require.NoError(t, err)
-				unknown, err := m.LeftOut(t.Context(), ts, c.Condition)
-				require.NoError(t, err)
-				matched, err = ts.Contact().Query().Where(contact.IDIn(among...), matches).Order(contact.ByID()).IDs(t.Context())
-				require.NoError(t, err)
-				leftOut, err = ts.Contact().Query().Where(contact.IDIn(among...), unknown).Order(contact.ByID()).IDs(t.Context())
-				return err
+				matched, leftOut = conditioncorpus.Verdicts(t, m, ts, c)
+				return nil
 			})
 			require.NoError(t, err)
 			got := src.only(t)
 			asked = append(asked, got)
 
-			assert.Equal(t, orNil(c.Matched), orNil(matched))
-			assert.Equal(t, orNil(c.LeftOut), orNil(leftOut))
+			conditioncorpus.AssertVerdicts(t, c, matched, leftOut)
 			assert.True(t, got.answered, "the store answers every Event test and every Order test")
 		})
 	}
@@ -345,7 +348,7 @@ func awaitSet(t *testing.T, c *analyticsclient.Client, ws int64, test condition.
 	t.Helper()
 	require.Eventually(t, func() bool {
 		got, err := c.Sets(t.Context(), ws, []condition.SetTest{test})
-		return err == nil && len(got.Sets) == 1 && assert.ObjectsAreEqual(want, orNil(got.Sets[0]))
+		return err == nil && len(got.Sets) == 1 && slices.Equal(want, got.Sets[0])
 	}, 2*time.Minute, 100*time.Millisecond, "the store answers %v", want)
 }
 

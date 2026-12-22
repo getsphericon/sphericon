@@ -18,43 +18,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
-// verdictsOf compiles the case's Condition with m on the scope s and reads which of the Contacts
-// it matches and which it leaves out for unknown engagement.
-func verdictsOf(t *testing.T, m *condition.Module, s *ent.Scoped, c conditioncorpus.Case) (matched, leftOut []int64) {
-	t.Helper()
-	ctx := t.Context()
-	among := c.Among
-	if among == nil {
-		var err error
-		among, err = s.Contact().Query().IDs(ctx)
-		require.NoError(t, err)
-	}
-	matches, err := m.Compile(ctx, s, c.Condition)
-	require.NoError(t, err)
-	unknown, err := m.LeftOut(ctx, s, c.Condition)
-	require.NoError(t, err)
-	matched, err = s.Contact().Query().Where(contact.IDIn(among...), matches).Order(contact.ByID()).IDs(ctx)
-	require.NoError(t, err)
-	leftOut, err = s.Contact().Query().Where(contact.IDIn(among...), unknown).Order(contact.ByID()).IDs(ctx)
-	require.NoError(t, err)
-	return matched, leftOut
-}
-
-func orNil(ids []int64) []int64 {
-	if len(ids) == 0 {
-		return nil
-	}
-	return ids
-}
-
 // The corpus runs on the compiler as it is, by the correlated subqueries.
 func TestCorpusOnTheCorrelatedSubqueries(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, c := range conditioncorpus.Cases() {
 		t.Run(c.Name, func(t *testing.T) {
-			matched, leftOut := verdictsOf(t, condition.New(time.Now), env.DB.Scoped(c.Workspace), c)
-			assert.Equal(t, orNil(c.Matched), orNil(matched))
-			assert.Equal(t, orNil(c.LeftOut), orNil(leftOut))
+			matched, leftOut := conditioncorpus.Verdicts(t, condition.New(time.Now), env.DB.Scoped(c.Workspace), c)
+			conditioncorpus.AssertVerdicts(t, c, matched, leftOut)
 		})
 	}
 }
@@ -72,15 +42,14 @@ func TestCorpusThroughTheSetPath(t *testing.T) {
 			err := bus.WithinSnapshotTx(t.Context(), s, func(ts *ent.Scoped) error {
 				// The source reads through the transaction: the test database holds one connection.
 				source = newPostgresSource(condition.New(time.Now), ts)
-				m, err := condition.New(time.Now).UseSets(source).WithSetsOf(t.Context(), ts, c.Condition)
+				m, err := condition.NewReadingSets(time.Now, source).WithSetsOf(t.Context(), ts, c.Condition)
 				require.NoError(t, err)
-				matched, leftOut = verdictsOf(t, m, ts, c)
+				matched, leftOut = conditioncorpus.Verdicts(t, m, ts, c)
 				return nil
 			})
 			require.NoError(t, err)
 
-			assert.Equal(t, orNil(c.Matched), orNil(matched))
-			assert.Equal(t, orNil(c.LeftOut), orNil(leftOut))
+			conditioncorpus.AssertVerdicts(t, c, matched, leftOut)
 			assert.NotEmpty(t, source.Asked, "the Condition's tests were asked of the source")
 		})
 	}
@@ -98,7 +67,7 @@ func (r refusingSets) Sets(context.Context, int64, []condition.SetTest) (conditi
 func TestEvaluationsOfOneContactNeverConsultThePort(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.MassiveID)
-	m := condition.New(time.Now).UseSets(refusingSets{t})
+	m := condition.NewReadingSets(time.Now, refusingSets{t})
 	opened := ruleOf(eventLeaf("page_view", "atLeast", 1, 7), orderCount("atLeast", 1))
 
 	rule, err := m.RulePredicate(t.Context(), s, opened, nil)
@@ -118,7 +87,7 @@ func TestASourceAnsweringNoneLeavesTheReadOnPostgres(t *testing.T) {
 
 	var matched []int64
 	err := bus.WithinSnapshotTx(t.Context(), s, func(ts *ent.Scoped) error {
-		m, err := condition.New(time.Now).UseSets(condition.CoreSets).WithSetsOf(t.Context(), ts, g)
+		m, err := condition.NewReadingSets(time.Now, condition.CoreSets).WithSetsOf(t.Context(), ts, g)
 		require.NoError(t, err)
 		p, err := m.Compile(t.Context(), ts, g)
 		require.NoError(t, err)

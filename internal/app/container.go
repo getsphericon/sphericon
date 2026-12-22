@@ -609,7 +609,7 @@ var infraPackage = do.Package(
 			HTTPStepExecution:     do.MustInvoke[*automations.HTTPStepExecution](i),
 			Automations:           do.MustInvoke[*automations.Module](i),
 			FrequencyCaps:         do.MustInvoke[*frequencycap.Module](i),
-			AnalyticsStore:        do.MustInvoke[*analyticsstore.Module](i),
+			AnalyticsStore:        do.MustInvoke[*analyticsstore.Pruner](i),
 			JoinDomains:           do.MustInvoke[*joindomains.Module](i),
 			Integrations:          do.MustInvoke[*integrations.Module](i),
 			EmailProvider:         do.MustInvoke[*integrations.EmailProvider](i),
@@ -981,8 +981,7 @@ var contactsPackage = do.Package(
 		return orders.NewRevenues(do.MustInvoke[*events.Bus](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*segments.Module, error) {
-		// The Edition's port: the Analytics store's client when licensed and configured (ADR 0347).
-		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)).UseEventSets(do.MustInvoke[*ee.Edition](i).EventSets()), nil
+		return segments.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*condition.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
 		return topics.New(do.MustInvoke[Clock](i)), nil
@@ -1164,7 +1163,10 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
 		return providerlimit.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),
-	// The Analytics store's removals and safe horizon (ADR 0347).
+	// The Analytics store's removals and their pruning (ADR 0347).
+	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
+		return analyticsstore.NewPruner(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*analyticsstore.Module, error) {
 		return analyticsstore.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1373,7 +1375,8 @@ var orchestrationPackage = do.Package(
 			do.MustInvoke[*automations.DefinitionChecks](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*condition.Module, error) {
-		return condition.New(do.MustInvoke[Clock](i)), nil
+		// The Edition's port: the Analytics store's client when licensed and configured (ADR 0347).
+		return condition.NewReadingSets(do.MustInvoke[Clock](i), do.MustInvoke[*ee.Edition](i).EventSets()), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.DefinitionChecks, error) {
 		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*condition.Module](i)), nil
@@ -1415,7 +1418,8 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[Clock](i)).UseEventSets(do.MustInvoke[*ee.Edition](i).EventSets()), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*condition.Module](i),
+			broadcasts.ArmingOwners{Limits: do.MustInvoke[*providerlimit.Module](i), Hosts: do.MustInvoke[*knownhosts.Module](i), Rates: do.MustInvoke[*reputation.Module](i)}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1425,7 +1429,7 @@ var orchestrationPackage = do.Package(
 	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
 	// job queue, one recipient job each.
 	do.Lazy(func(i do.Injector) (*broadcasts.Delivery, error) {
-		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}, do.MustInvoke[Clock](i)).UseEventSets(do.MustInvoke[*ee.Edition](i).EventSets()), nil
+		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}, do.MustInvoke[*condition.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 )
 

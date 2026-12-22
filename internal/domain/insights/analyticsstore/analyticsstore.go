@@ -1,7 +1,8 @@
 // Package analyticsstore is what the core keeps for the Analytics store (ADR 0347): the removals an
-// Erasure of a Contact and a Workspace's final erasure leave for the store's copy, the pruning of
-// those removals, and the safe horizon below which every row the store loads is settled. The
-// Events, Orders and Order movements it loads carry written_xid (ent/schema.WrittenXIDMixin).
+// Erasure of a Contact and a Workspace's final erasure leave for the store's copy, and the pruning of
+// those removals. The Events, Orders and Order movements it loads carry written_xid
+// (ent/schema.WrittenXIDMixin), and a hard delete of one records its removal in the delete's
+// transaction (Hook).
 //
 // Core code: the store itself is Enterprise and reads these tables over its own connection.
 package analyticsstore
@@ -15,15 +16,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
 // Retention is how long a removal is kept: the loader of a store file older than the oldest removal
 // kept rebuilds the file (ADR 0347).
 const Retention = 30 * 24 * time.Hour
 
-// Module records the removals and prunes them.
+// Module records the removals.
 type Module struct {
 	bus *events.Bus
 	// now is the Instance clock: the age of the removals pruned.
@@ -36,6 +37,21 @@ func New(bus *events.Bus, now func() time.Time) *Module {
 	return &Module{bus: bus, now: now}
 }
 
+type erasingKey struct{}
+
+// ForWorkspaceErasure is ctx for the deletes of a Workspace's final erasure: they record no removal
+// of the rows they delete (Hook), as the one removal of the Workspace (RecordWorkspace) drops the
+// store's whole file of it.
+func (m *Module) ForWorkspaceErasure(ctx context.Context) context.Context {
+	return context.WithValue(ctx, erasingKey{}, true)
+}
+
+// erasingWorkspace is whether ctx is ForWorkspaceErasure's.
+func erasingWorkspace(ctx context.Context) bool {
+	erasing, _ := ctx.Value(erasingKey{}).(bool)
+	return erasing
+}
+
 // RecordContact records that the Contact contactID of the Workspace of s was erased, in the
 // transaction s is bound to, so the removal commits with the Erasure or not at all.
 func (m *Module) RecordContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
@@ -44,7 +60,8 @@ func (m *Module) RecordContact(ctx context.Context, s *ent.Scoped, contactID int
 		return err
 	}
 	// The Contact is gone with its row, so neither id is a key.
-	return unscoped.AnalyticsRemoval.Create().SetWorkspaceID(s.WorkspaceID()).SetContactID(contactID).Exec(ctx)
+	return unscoped.AnalyticsRemoval.Create().SetWorkspaceID(s.WorkspaceID()).
+		SetKind(analyticsremovalkind.Contact).SetSubjectID(contactID).Exec(ctx)
 }
 
 // RecordWorkspace records that the Workspace of s was erased with everything it owned, in the
@@ -54,27 +71,33 @@ func (m *Module) RecordWorkspace(ctx context.Context, s *ent.Scoped) error {
 	if err != nil {
 		return err
 	}
-	return unscoped.AnalyticsRemoval.Create().SetWorkspaceID(s.WorkspaceID()).Exec(ctx)
+	return unscoped.AnalyticsRemoval.Create().SetWorkspaceID(s.WorkspaceID()).SetKind(analyticsremovalkind.Workspace).Exec(ctx)
+}
+
+// Pruner deletes the removals past their retention. It is instance-wide, so it holds the access
+// across Workspaces.
+type Pruner struct {
+	unscoped *ent.Unscoped
+	// now is the Instance clock: the age of the removals pruned.
+	now func() time.Time
+}
+
+// NewPruner builds the pruner over the access across Workspaces and the Instance clock.
+func NewPruner(unscoped *ent.Unscoped, now func() time.Time) *Pruner {
+	return &Pruner{unscoped: unscoped, now: now}
 }
 
 // Prune deletes the removals recorded more than Retention before the Instance clock's now, in
-// batches of batchSize, and returns how many it removed. It spans every Workspace, so it takes the
-// access across them.
-func (m *Module) Prune(ctx context.Context, client *ent.Unscoped, batchSize int) (int64, error) {
+// batches of batchSize, and returns how many it removed. It spans every Workspace.
+func (m *Pruner) Prune(ctx context.Context, batchSize int) (int64, error) {
 	cutoff := m.now().Add(-Retention)
 	batch := db.Batch(batchSize, analyticsremoval.CreatedAtLT(cutoff))
 	total, err := drain.Batches(batchSize, func() (int, error) {
-		n, err := client.AnalyticsRemoval.Delete().Where(batch).Exec(ctx)
+		n, err := m.unscoped.AnalyticsRemoval.Delete().Where(batch).Exec(ctx)
 		if err != nil {
 			return 0, fmt.Errorf("analyticsstore: delete old removals: %w", err)
 		}
 		return n, nil
 	})
 	return int64(total), err
-}
-
-// Horizon is the safe horizon: the oldest transaction still running in this database (ADR 0251). A
-// row of Events, Orders, Order movements or removals written by a transaction below it is settled.
-func (m *Module) Horizon(ctx context.Context, client *ent.Unscoped) (uint64, error) {
-	return postgres.SafeHorizon(ctx, client)
 }

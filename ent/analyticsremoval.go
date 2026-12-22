@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
 // AnalyticsRemoval is the model entity for the AnalyticsRemoval schema.
@@ -25,8 +26,10 @@ type AnalyticsRemoval struct {
 	WrittenXid uint64 `json:"written_xid,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
-	// ContactID holds the value of the "contact_id" field.
-	ContactID    *int64 `json:"contact_id,omitempty"`
+	// Kind holds the value of the "kind" field.
+	Kind analyticsremovalkind.Kind `json:"kind,omitempty"`
+	// SubjectID holds the value of the "subject_id" field.
+	SubjectID    *int64 `json:"subject_id,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -35,8 +38,10 @@ func (*AnalyticsRemoval) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case analyticsremoval.FieldID, analyticsremoval.FieldWrittenXid, analyticsremoval.FieldWorkspaceID, analyticsremoval.FieldContactID:
+		case analyticsremoval.FieldID, analyticsremoval.FieldWrittenXid, analyticsremoval.FieldWorkspaceID, analyticsremoval.FieldSubjectID:
 			values[i] = new(sql.NullInt64)
+		case analyticsremoval.FieldKind:
+			values[i] = new(sql.NullString)
 		case analyticsremoval.FieldCreatedAt, analyticsremoval.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
@@ -84,12 +89,18 @@ func (_m *AnalyticsRemoval) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.WorkspaceID = value.Int64
 			}
-		case analyticsremoval.FieldContactID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field contact_id", values[i])
+		case analyticsremoval.FieldKind:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.ContactID = new(int64)
-				*_m.ContactID = value.Int64
+				_m.Kind = analyticsremovalkind.Kind(value.String)
+			}
+		case analyticsremoval.FieldSubjectID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field subject_id", values[i])
+			} else if value.Valid {
+				_m.SubjectID = new(int64)
+				*_m.SubjectID = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -139,8 +150,11 @@ func (_m *AnalyticsRemoval) String() string {
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
 	builder.WriteString(", ")
-	if v := _m.ContactID; v != nil {
-		builder.WriteString("contact_id=")
+	builder.WriteString("kind=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
+	builder.WriteString(", ")
+	if v := _m.SubjectID; v != nil {
+		builder.WriteString("subject_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
 	builder.WriteByte(')')

@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
 // ID filters vertices based on their ID field.
@@ -74,9 +75,9 @@ func WorkspaceID(v int64) predicate.AnalyticsRemoval {
 	return predicate.AnalyticsRemoval(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
-// ContactID applies equality check predicate on the "contact_id" field. It's identical to ContactIDEQ.
-func ContactID(v int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldEQ(FieldContactID, v))
+// SubjectID applies equality check predicate on the "subject_id" field. It's identical to SubjectIDEQ.
+func SubjectID(v int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldEQ(FieldSubjectID, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -239,54 +240,84 @@ func WorkspaceIDLTE(v int64) predicate.AnalyticsRemoval {
 	return predicate.AnalyticsRemoval(sql.FieldLTE(FieldWorkspaceID, v))
 }
 
-// ContactIDEQ applies the EQ predicate on the "contact_id" field.
-func ContactIDEQ(v int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldEQ(FieldContactID, v))
+// KindEQ applies the EQ predicate on the "kind" field.
+func KindEQ(v analyticsremovalkind.Kind) predicate.AnalyticsRemoval {
+	vc := v
+	return predicate.AnalyticsRemoval(sql.FieldEQ(FieldKind, vc))
 }
 
-// ContactIDNEQ applies the NEQ predicate on the "contact_id" field.
-func ContactIDNEQ(v int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldNEQ(FieldContactID, v))
+// KindNEQ applies the NEQ predicate on the "kind" field.
+func KindNEQ(v analyticsremovalkind.Kind) predicate.AnalyticsRemoval {
+	vc := v
+	return predicate.AnalyticsRemoval(sql.FieldNEQ(FieldKind, vc))
 }
 
-// ContactIDIn applies the In predicate on the "contact_id" field.
-func ContactIDIn(vs ...int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldIn(FieldContactID, vs...))
+// KindIn applies the In predicate on the "kind" field.
+func KindIn(vs ...analyticsremovalkind.Kind) predicate.AnalyticsRemoval {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AnalyticsRemoval(sql.FieldIn(FieldKind, v...))
 }
 
-// ContactIDNotIn applies the NotIn predicate on the "contact_id" field.
-func ContactIDNotIn(vs ...int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldNotIn(FieldContactID, vs...))
+// KindNotIn applies the NotIn predicate on the "kind" field.
+func KindNotIn(vs ...analyticsremovalkind.Kind) predicate.AnalyticsRemoval {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.AnalyticsRemoval(sql.FieldNotIn(FieldKind, v...))
 }
 
-// ContactIDGT applies the GT predicate on the "contact_id" field.
-func ContactIDGT(v int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldGT(FieldContactID, v))
+// SubjectIDEQ applies the EQ predicate on the "subject_id" field.
+func SubjectIDEQ(v int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldEQ(FieldSubjectID, v))
 }
 
-// ContactIDGTE applies the GTE predicate on the "contact_id" field.
-func ContactIDGTE(v int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldGTE(FieldContactID, v))
+// SubjectIDNEQ applies the NEQ predicate on the "subject_id" field.
+func SubjectIDNEQ(v int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldNEQ(FieldSubjectID, v))
 }
 
-// ContactIDLT applies the LT predicate on the "contact_id" field.
-func ContactIDLT(v int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldLT(FieldContactID, v))
+// SubjectIDIn applies the In predicate on the "subject_id" field.
+func SubjectIDIn(vs ...int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldIn(FieldSubjectID, vs...))
 }
 
-// ContactIDLTE applies the LTE predicate on the "contact_id" field.
-func ContactIDLTE(v int64) predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldLTE(FieldContactID, v))
+// SubjectIDNotIn applies the NotIn predicate on the "subject_id" field.
+func SubjectIDNotIn(vs ...int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldNotIn(FieldSubjectID, vs...))
 }
 
-// ContactIDIsNil applies the IsNil predicate on the "contact_id" field.
-func ContactIDIsNil() predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldIsNull(FieldContactID))
+// SubjectIDGT applies the GT predicate on the "subject_id" field.
+func SubjectIDGT(v int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldGT(FieldSubjectID, v))
 }
 
-// ContactIDNotNil applies the NotNil predicate on the "contact_id" field.
-func ContactIDNotNil() predicate.AnalyticsRemoval {
-	return predicate.AnalyticsRemoval(sql.FieldNotNull(FieldContactID))
+// SubjectIDGTE applies the GTE predicate on the "subject_id" field.
+func SubjectIDGTE(v int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldGTE(FieldSubjectID, v))
+}
+
+// SubjectIDLT applies the LT predicate on the "subject_id" field.
+func SubjectIDLT(v int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldLT(FieldSubjectID, v))
+}
+
+// SubjectIDLTE applies the LTE predicate on the "subject_id" field.
+func SubjectIDLTE(v int64) predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldLTE(FieldSubjectID, v))
+}
+
+// SubjectIDIsNil applies the IsNil predicate on the "subject_id" field.
+func SubjectIDIsNil() predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldIsNull(FieldSubjectID))
+}
+
+// SubjectIDNotNil applies the NotNil predicate on the "subject_id" field.
+func SubjectIDNotNil() predicate.AnalyticsRemoval {
+	return predicate.AnalyticsRemoval(sql.FieldNotNull(FieldSubjectID))
 }
 
 // And groups predicates with the AND operator between them.

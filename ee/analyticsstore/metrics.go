@@ -27,7 +27,7 @@ func newMetrics(s *Store) (*metrics, error) {
 	var m metrics
 	var err error
 	if m.passDuration, err = meter.Float64Histogram("analytics_store.pass.duration",
-		metric.WithUnit("s"), metric.WithDescription("How long one pass over a Workspace's file took.")); err != nil {
+		metric.WithUnit("s"), metric.WithDescription("How long one pass of the loader took: over the loaded Workspaces, or one Workspace's first load.")); err != nil {
 		return nil, err
 	}
 	if m.rows, err = meter.Int64Counter("analytics_store.rows.loaded",

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
 // Mutation represents an operation that mutates the AnalyticsRemoval nodes in the graph.
@@ -22,8 +23,9 @@ type Mutation struct {
 	addwritten_xid  *int64
 	workspace_id    *int64
 	addworkspace_id *int64
-	contact_id      *int64
-	addcontact_id   *int64
+	kind            *analyticsremovalkind.Kind
+	subject_id      *int64
+	addsubject_id   *int64
 	clearedFields   map[string]struct{}
 	predicates      []predicate.AnalyticsRemoval
 }
@@ -158,57 +160,76 @@ func (m *Mutation) ResetWorkspaceID() {
 	m.addworkspace_id = nil
 }
 
-// SetContactID sets the "contact_id" field.
-func (m *Mutation) SetContactID(i int64) {
-	m.contact_id = &i
-	m.addcontact_id = nil
+// SetKind sets the "kind" field.
+func (m *Mutation) SetKind(a analyticsremovalkind.Kind) {
+	m.kind = &a
 }
 
-// ContactID returns the value of the "contact_id" field in the mutation.
-func (m *Mutation) ContactID() (r int64, exists bool) {
-	v := m.contact_id
+// Kind returns the value of the "kind" field in the mutation.
+func (m *Mutation) Kind() (r analyticsremovalkind.Kind, exists bool) {
+	v := m.kind
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// AddContactID adds i to the "contact_id" field.
-func (m *Mutation) AddContactID(i int64) {
-	if m.addcontact_id != nil {
-		*m.addcontact_id += i
+// ResetKind resets all changes to the "kind" field.
+func (m *Mutation) ResetKind() {
+	m.kind = nil
+}
+
+// SetSubjectID sets the "subject_id" field.
+func (m *Mutation) SetSubjectID(i int64) {
+	m.subject_id = &i
+	m.addsubject_id = nil
+}
+
+// SubjectID returns the value of the "subject_id" field in the mutation.
+func (m *Mutation) SubjectID() (r int64, exists bool) {
+	v := m.subject_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddSubjectID adds i to the "subject_id" field.
+func (m *Mutation) AddSubjectID(i int64) {
+	if m.addsubject_id != nil {
+		*m.addsubject_id += i
 	} else {
-		m.addcontact_id = &i
+		m.addsubject_id = &i
 	}
 }
 
-// AddedContactID returns the value that was added to the "contact_id" field in this mutation.
-func (m *Mutation) AddedContactID() (r int64, exists bool) {
-	v := m.addcontact_id
+// AddedSubjectID returns the value that was added to the "subject_id" field in this mutation.
+func (m *Mutation) AddedSubjectID() (r int64, exists bool) {
+	v := m.addsubject_id
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearContactID clears the value of the "contact_id" field.
-func (m *Mutation) ClearContactID() {
-	m.contact_id = nil
-	m.addcontact_id = nil
-	m.clearedFields[FieldContactID] = struct{}{}
+// ClearSubjectID clears the value of the "subject_id" field.
+func (m *Mutation) ClearSubjectID() {
+	m.subject_id = nil
+	m.addsubject_id = nil
+	m.clearedFields[FieldSubjectID] = struct{}{}
 }
 
-// ContactIDCleared returns if the "contact_id" field was cleared in this mutation.
-func (m *Mutation) ContactIDCleared() bool {
-	_, ok := m.clearedFields[FieldContactID]
+// SubjectIDCleared returns if the "subject_id" field was cleared in this mutation.
+func (m *Mutation) SubjectIDCleared() bool {
+	_, ok := m.clearedFields[FieldSubjectID]
 	return ok
 }
 
-// ResetContactID resets all changes to the "contact_id" field.
-func (m *Mutation) ResetContactID() {
-	m.contact_id = nil
-	m.addcontact_id = nil
-	delete(m.clearedFields, FieldContactID)
+// ResetSubjectID resets all changes to the "subject_id" field.
+func (m *Mutation) ResetSubjectID() {
+	m.subject_id = nil
+	m.addsubject_id = nil
+	delete(m.clearedFields, FieldSubjectID)
 }
 
 // Where appends a list predicates to the Mutation builder.
@@ -245,7 +266,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -258,8 +279,11 @@ func (m *Mutation) Fields() []string {
 	if m.workspace_id != nil {
 		fields = append(fields, FieldWorkspaceID)
 	}
-	if m.contact_id != nil {
-		fields = append(fields, FieldContactID)
+	if m.kind != nil {
+		fields = append(fields, FieldKind)
+	}
+	if m.subject_id != nil {
+		fields = append(fields, FieldSubjectID)
 	}
 	return fields
 }
@@ -277,8 +301,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WrittenXid()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
-	case FieldContactID:
-		return m.ContactID()
+	case FieldKind:
+		return m.Kind()
+	case FieldSubjectID:
+		return m.SubjectID()
 	}
 	return nil, false
 }
@@ -323,12 +349,19 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetWorkspaceID(v)
 		return nil
-	case FieldContactID:
+	case FieldKind:
+		v, ok := value.(analyticsremovalkind.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
+	case FieldSubjectID:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetContactID(v)
+		m.SetSubjectID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AnalyticsRemoval field %s", name)
@@ -344,8 +377,8 @@ func (m *Mutation) AddedFields() []string {
 	if m.addworkspace_id != nil {
 		fields = append(fields, FieldWorkspaceID)
 	}
-	if m.addcontact_id != nil {
-		fields = append(fields, FieldContactID)
+	if m.addsubject_id != nil {
+		fields = append(fields, FieldSubjectID)
 	}
 	return fields
 }
@@ -359,8 +392,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedWrittenXid()
 	case FieldWorkspaceID:
 		return m.AddedWorkspaceID()
-	case FieldContactID:
-		return m.AddedContactID()
+	case FieldSubjectID:
+		return m.AddedSubjectID()
 	}
 	return nil, false
 }
@@ -384,12 +417,12 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddWorkspaceID(v)
 		return nil
-	case FieldContactID:
+	case FieldSubjectID:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddContactID(v)
+		m.AddSubjectID(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AnalyticsRemoval numeric field %s", name)
@@ -399,8 +432,8 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(FieldContactID) {
-		fields = append(fields, FieldContactID)
+	if m.FieldCleared(FieldSubjectID) {
+		fields = append(fields, FieldSubjectID)
 	}
 	return fields
 }
@@ -416,8 +449,8 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
-	case FieldContactID:
-		m.ClearContactID()
+	case FieldSubjectID:
+		m.ClearSubjectID()
 		return nil
 	}
 	return fmt.Errorf("unknown AnalyticsRemoval nullable field %s", name)
@@ -439,8 +472,11 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
 		return nil
-	case FieldContactID:
-		m.ResetContactID()
+	case FieldKind:
+		m.ResetKind()
+		return nil
+	case FieldSubjectID:
+		m.ResetSubjectID()
 		return nil
 	}
 	return fmt.Errorf("unknown AnalyticsRemoval field %s", name)

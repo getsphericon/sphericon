@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // plantedSets answers every test with the one set it holds, which Postgres would not: a read that
@@ -46,18 +45,19 @@ func TestAnAudienceIsReadFromTheSetsOfThePort(t *testing.T) {
 	toAnEventSegment(t, d)
 	ctx := t.Context()
 	src := &plantedSets{ids: []int64{fixtures.ContactAliceID}}
-	testhelper.Module[*broadcasts.Module](d.env).UseEventSets(src)
-	d.del.UseEventSets(src)
+	conditions := condition.NewReadingSets(time.Now, src)
+	module := d.broadcastsOver(conditions)
+	del := broadcasts.NewDelivery(d.env.Bus, d.out, d.sched, conditions, time.Now)
 	draft := d.env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	version := int64(1)
 	draft.SegmentVersion = &version
 
-	size, err := testhelper.Module[*broadcasts.Module](d.env).AudienceSize(ctx, d.s, draft)
+	size, err := module.AudienceSize(ctx, d.s, draft)
 	require.NoError(t, err)
 	assert.Equal(t, 1, size, "the planted set holds one Contact, with an address")
 	assert.Equal(t, 1, src.asked)
 
-	_, err = d.del.Plan(ctx, d.s, fixtures.BroadcastDraftID)
+	_, err = del.Plan(ctx, d.s, fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	planted, err := d.env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).
 		Select(broadcastrecipient.FieldContactID).Ints(ctx)

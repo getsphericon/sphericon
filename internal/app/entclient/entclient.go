@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tablecolumn"
@@ -30,9 +31,9 @@ type Clients struct {
 	logs []ent.Hook
 }
 
-// coreLogs are the hooks of the core's recorded logs: the Workspace and User feeds and the Tracking
-// host log.
-var coreLogs = []ent.Hook{workspacefeed.Hook, usertombstones.Hook, trackinghostchanges.Hook}
+// coreLogs are the hooks of the core's recorded logs: the Workspace and User feeds, the Tracking
+// host log and the removals the Analytics store applies.
+var coreLogs = []ent.Hook{workspacefeed.Hook, usertombstones.Hook, trackinghostchanges.Hook, analyticsstore.Hook}
 
 // Core is the clients of the core alone, without the Enterprise Edition's hooks: for a test of a
 // core module, and a tool that changes nothing the Edition watches.
@@ -101,40 +102,20 @@ func WrittenXID(next ent.Mutator) ent.Mutator {
 		if !ent.Kinds[m.Type()].Streamed || !m.Op().Is(ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne) {
 			return next.Mutate(ctx, m)
 		}
-		if tx, ok := db.Of(m); ok {
-			return stamp(ctx, tx, m, next)
-		}
-		if tx, ok := db.Joined(ctx); ok {
-			return stamp(ctx, tx, m, next)
-		}
 		if m.Op().Is(ent.OpCreate) {
-			return next.Mutate(ctx, m)
-		}
-		cm, ok := m.(interface{ Client() *ent.Client })
-		if !ok {
-			return nil, fmt.Errorf("stamping the writing transaction of %s: the mutation has no client", m.Type())
-		}
-		entTx, err := cm.Client().Tx(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("opening the transaction of a %s write: %w", m.Type(), err)
-		}
-		tx, ok := entTx.Underlying().(*db.Tx)
-		if !ok {
-			return nil, errors.Join(fmt.Errorf("stamping the writing transaction of %s: the client runs on another driver", m.Type()), entTx.Rollback())
-		}
-		// a panic between the transaction and its commit rolls it back too
-		committed := false
-		defer func() {
-			if !committed {
-				_ = entTx.Rollback()
+			if _, ok := db.Of(m); !ok {
+				if _, joined := db.Joined(ctx); !joined {
+					return next.Mutate(ctx, m)
+				}
 			}
-		}()
-		v, err := stamp(db.WithTx(ctx, tx), tx, m, next)
-		if err != nil {
-			return nil, err
 		}
-		committed = true
-		return v, entTx.Commit()
+		return db.InTransaction(ctx, m, func(ctx context.Context) (ent.Value, error) {
+			tx, ok := db.Of(m)
+			if !ok {
+				tx, _ = db.Joined(ctx)
+			}
+			return stamp(ctx, tx, m, next)
+		})
 	})
 }
 

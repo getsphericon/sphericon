@@ -12,9 +12,8 @@ type PruneAnalyticsRemovalsArgs struct{}
 
 func (PruneAnalyticsRemovalsArgs) Kind() string { return "analytics_removals_prune" }
 
-// prune deletes the removals past their retention. It is instance-wide, so it takes the access
-// across Workspaces.
+// prune deletes the removals past their retention. It is instance-wide.
 func (PruneAnalyticsRemovalsArgs) prune(ctx context.Context, d Deps) error {
-	deleted, err := d.AnalyticsStore.Prune(ctx, d.Unscoped, drain.Size)
+	deleted, err := d.AnalyticsStore.Prune(ctx, drain.Size)
 	return logPruned(ctx, "old analytics removals pruned", deleted, err)
 }

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
 // AnalyticsRemovalCreate is the builder for creating a AnalyticsRemoval entity.
@@ -60,16 +61,22 @@ func (_c *AnalyticsRemovalCreate) SetWorkspaceID(v int64) *AnalyticsRemovalCreat
 	return _c
 }
 
-// SetContactID sets the "contact_id" field.
-func (_c *AnalyticsRemovalCreate) SetContactID(v int64) *AnalyticsRemovalCreate {
-	_c.mutation.SetContactID(v)
+// SetKind sets the "kind" field.
+func (_c *AnalyticsRemovalCreate) SetKind(v analyticsremovalkind.Kind) *AnalyticsRemovalCreate {
+	_c.mutation.SetKind(v)
 	return _c
 }
 
-// SetNillableContactID sets the "contact_id" field if the given value is not nil.
-func (_c *AnalyticsRemovalCreate) SetNillableContactID(v *int64) *AnalyticsRemovalCreate {
+// SetSubjectID sets the "subject_id" field.
+func (_c *AnalyticsRemovalCreate) SetSubjectID(v int64) *AnalyticsRemovalCreate {
+	_c.mutation.SetSubjectID(v)
+	return _c
+}
+
+// SetNillableSubjectID sets the "subject_id" field if the given value is not nil.
+func (_c *AnalyticsRemovalCreate) SetNillableSubjectID(v *int64) *AnalyticsRemovalCreate {
 	if v != nil {
-		_c.SetContactID(*v)
+		_c.SetSubjectID(*v)
 	}
 	return _c
 }
@@ -136,6 +143,14 @@ func (_c *AnalyticsRemovalCreate) check() error {
 	if _, ok := _c.mutation.WorkspaceID(); !ok {
 		return &ValidationError{Name: "workspace_id", err: errors.New(`ent: missing required field "AnalyticsRemoval.workspace_id"`)}
 	}
+	if _, ok := _c.mutation.Kind(); !ok {
+		return &ValidationError{Name: "kind", err: errors.New(`ent: missing required field "AnalyticsRemoval.kind"`)}
+	}
+	if v, ok := _c.mutation.Kind(); ok {
+		if err := analyticsremoval.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`ent: validator failed for field "AnalyticsRemoval.kind": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -184,9 +199,13 @@ func (_c *AnalyticsRemovalCreate) createSpec() (*AnalyticsRemoval, *sqlgraph.Cre
 		_spec.SetField(analyticsremoval.FieldWorkspaceID, field.TypeInt64, value)
 		_node.WorkspaceID = value
 	}
-	if value, ok := _c.mutation.ContactID(); ok {
-		_spec.SetField(analyticsremoval.FieldContactID, field.TypeInt64, value)
-		_node.ContactID = &value
+	if value, ok := _c.mutation.Kind(); ok {
+		_spec.SetField(analyticsremoval.FieldKind, field.TypeEnum, value)
+		_node.Kind = value
+	}
+	if value, ok := _c.mutation.SubjectID(); ok {
+		_spec.SetField(analyticsremoval.FieldSubjectID, field.TypeInt64, value)
+		_node.SubjectID = &value
 	}
 	return _node, _spec
 }

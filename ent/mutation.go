@@ -141,6 +141,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
@@ -895,21 +896,38 @@ func (m *AnalyticsRemovalMutation) OldWorkspaceID(ctx context.Context) (v int64,
 	return oldValue.WorkspaceID, nil
 }
 
-// OldContactID returns the old "contact_id" field's value of the AnalyticsRemoval entity.
+// OldKind returns the old "kind" field's value of the AnalyticsRemoval entity.
 // If the AnalyticsRemoval object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AnalyticsRemovalMutation) OldContactID(ctx context.Context) (v *int64, err error) {
+func (m *AnalyticsRemovalMutation) OldKind(ctx context.Context) (v analyticsremovalkind.Kind, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldContactID is only allowed on UpdateOne operations")
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldContactID requires an ID field in the mutation")
+		return v, errors.New("OldKind requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldContactID: %w", err)
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
 	}
-	return oldValue.ContactID, nil
+	return oldValue.Kind, nil
+}
+
+// OldSubjectID returns the old "subject_id" field's value of the AnalyticsRemoval entity.
+// If the AnalyticsRemoval object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsRemovalMutation) OldSubjectID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSubjectID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSubjectID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubjectID: %w", err)
+	}
+	return oldValue.SubjectID, nil
 }
 
 // OldField returns the old value of the field from the database. An error is
@@ -925,8 +943,10 @@ func (m *AnalyticsRemovalMutation) OldField(ctx context.Context, name string) (e
 		return m.OldWrittenXid(ctx)
 	case analyticsremoval.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
-	case analyticsremoval.FieldContactID:
-		return m.OldContactID(ctx)
+	case analyticsremoval.FieldKind:
+		return m.OldKind(ctx)
+	case analyticsremoval.FieldSubjectID:
+		return m.OldSubjectID(ctx)
 	}
 	return nil, fmt.Errorf("unknown AnalyticsRemoval field %s", name)
 }

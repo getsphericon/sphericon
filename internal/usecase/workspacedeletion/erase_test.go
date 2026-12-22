@@ -407,7 +407,7 @@ func TestEraseCountsTheContactsItDeletesAsErasedByTheInstance(t *testing.T) {
 	assert.InDelta(t, lo.Sum(each), erased, 0)
 }
 
-// A Workspace's final erasure leaves one removal for the Analytics store, naming no Contact (ADR
+// A Workspace's final erasure leaves one removal for the Analytics store, naming no subject (ADR
 // 0347); one that is not erased, inside its window, leaves none.
 func TestEraseDueLeavesOneRemovalOfTheWorkspaceAndOnlyOnceErased(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -419,6 +419,6 @@ func TestEraseDueLeavesOneRemovalOfTheWorkspaceAndOnlyOnceErased(t *testing.T) {
 	assert.Empty(t, removals(), "a Workspace inside its window is not erased")
 
 	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
-	contacts := lo.Map(removals(), func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.ContactID })
-	assert.Equal(t, []*int64{nil}, contacts, "one removal of the whole Workspace")
+	subjects := lo.Map(removals(), func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.SubjectID })
+	assert.Equal(t, []*int64{nil}, subjects, "one removal of the whole Workspace, none of the rows it deleted")
 }

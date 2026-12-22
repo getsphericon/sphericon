@@ -235,7 +235,7 @@ so the attempt counter, receipt and email job commit together.
 security handlers (`internal/api/auth`), the test harness and the packages that name it) and who
 builds one. Only the wiring, the job runner, the bus and the test harness build one
 (`ent.NewUnscoped`), and the ent hooks that read across Workspaces on the client of the mutation
-they run on (`workspacefeed`, `trackinghostchanges` and the Edition's `usages`), each of which says so
+they run on (`workspacefeed`, `trackinghostchanges`, `analyticsstore` and the Edition's `usages`), each of which says so
 in easement. A module receives its `*ent.Unscoped` from its constructor, or asks the bus for the
 one of the transaction it runs in (`events.Bus.UnscopedIn`, which refuses a client that is not
 bound to a bus transaction as `PublishIn` does); a module that opens a transaction of its own over
@@ -247,7 +247,7 @@ there), so the grants that were once "only this function of the package" are now
 `Chats.PruneStartTokens` (`bindings`, the Instance-wide purge of lapsed and used Start tokens, ADR
 0076), `Module.Sweep` and `Module.expire` (`contactimports`, the expiry of abandoned uploads and old
 reports, ADR 0138), `Module.ActiveErasures` (`segments`, the Instance-wide recovery sweep for
-Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Module.Prune` and `Module.Horizon` of `analyticsstore` (ADR 0347: the removals of every Workspace and the database's safe horizon, which the job runner passes its `*ent.Unscoped`; `RecordContact` and `RecordWorkspace` take the erasure transaction's through `Bus.UnscopedIn`), `Module.Purge` of `capturedmessages` (the Test inbox's
+Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Pruner.Prune` of `analyticsstore` (ADR 0347: the removals of every Workspace, over the `*ent.Unscoped` its constructor takes; `RecordContact` and `RecordWorkspace` take the erasure transaction's through `Bus.UnscopedIn`, and the `Removed` hook of `internal/app/entclient` records a hard delete on the mutation's own client), `Module.Purge` of `capturedmessages` (the Test inbox's
 retention, which holds no `*ent.Unscoped` of its own) and `PruneAttempts` of the bus,
 `Module.DueForQuotaRefresh` of `connections` (through `integrations`) and `ByIngestKey` of `integrations` (an ingest key
 names an Integration and its Workspace before any scope exists), `SecretSweeps` of `automations`,

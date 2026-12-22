@@ -132,13 +132,6 @@ func (c *compiler) answered(t SetTest) (_ func(*sql.Selector) *sql.Predicate, ok
 	}, true, nil
 }
 
-// UseSets is m reading the Event and Order tests of a Condition from src, which WithSetsOf asks.
-func (m *Module) UseSets(src EventSets) *Module {
-	n := *m
-	n.source = src
-	return &n
-}
-
 // WithSetsOf is m reading the Event and Order tests of g from the sets its source answers for the
 // Workspace of s, copied into temporary tables of the transaction s runs in; the module it returns
 // compiles g (and nothing else) from them, at the moment it was made. The source answering none

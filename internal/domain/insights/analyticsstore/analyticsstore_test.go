@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
@@ -72,32 +73,9 @@ func TestEventsOrdersAndMovementsCarryTheTransactionThatWroteThem(t *testing.T) 
 	assert.Equal(t, updated, env.Unscoped.OrderMovement.GetX(ctx, m.ID).WrittenXid, "an updated Order movement")
 }
 
-// A row written by a transaction still open is not below the horizon, so a reader that stops there
-// does not pass it; it is below once the transaction commits.
-func TestARowOfATransactionStillOpenIsAboveTheHorizonUntilItCommits(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	module := testhelper.Module[*analyticsstore.Module](env)
-	var xid uint64
-
-	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
-		// test writes: a row whose transaction the test holds open
-		e, err := ts.Event().Create().SetAction("page.viewed").Save(t.Context())
-		xid = e.WrittenXid
-		return err
-	})
-	open, err := module.Horizon(t.Context(), env.Unscoped)
-	require.NoError(t, err)
-	assert.LessOrEqual(t, open, xid, "an open transaction holds the horizon at or below its row")
-
-	release()
-	settled, err := module.Horizon(t.Context(), env.Unscoped)
-	require.NoError(t, err)
-	assert.Less(t, xid, settled, "its row is settled once it commits")
-}
-
-// contactsOf are the Contacts the removals name, nil for a Workspace's.
-func contactsOf(rows []*ent.AnalyticsRemoval) []*int64 {
-	return lo.Map(rows, func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.ContactID })
+// subjectsOf are the ids the removals name, nil for a Workspace's.
+func subjectsOf(rows []*ent.AnalyticsRemoval) []*int64 {
+	return lo.Map(rows, func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.SubjectID })
 }
 
 func removalsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*ent.AnalyticsRemoval {
@@ -116,11 +94,12 @@ func TestARemovalIsRecordedWithTheTransactionThatCommittedIt(t *testing.T) {
 	}))
 
 	rows := removalsOf(t, env, fixtures.AcmeID)
-	assert.Equal(t, []*int64{new(int64(42))}, contactsOf(rows))
+	assert.Equal(t, []*int64{new(int64(42))}, subjectsOf(rows))
+	assert.Equal(t, analyticsremovalkind.Contact, rows[0].Kind)
 	assert.NotZero(t, rows[0].WrittenXid)
 }
 
-func TestAWorkspaceRemovalNamesNoContact(t *testing.T) {
+func TestAWorkspaceRemovalNamesNoSubject(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	module := testhelper.Module[*analyticsstore.Module](env)
 
@@ -128,8 +107,8 @@ func TestAWorkspaceRemovalNamesNoContact(t *testing.T) {
 		return module.RecordWorkspace(t.Context(), ts)
 	}))
 
-	contacts := contactsOf(removalsOf(t, env, fixtures.AcmeID))
-	assert.Equal(t, []*int64{nil}, contacts)
+	subjects := subjectsOf(removalsOf(t, env, fixtures.AcmeID))
+	assert.Equal(t, []*int64{nil}, subjects)
 }
 
 func TestARolledBackRemovalLeavesNone(t *testing.T) {
@@ -146,21 +125,4 @@ func TestARolledBackRemovalLeavesNone(t *testing.T) {
 	require.Error(t, err)
 	left := removalsOf(t, env, fixtures.AcmeID)
 	assert.Empty(t, left)
-}
-
-func TestRemovalsOlderThanThirtyDaysArePruned(t *testing.T) {
-	env := testhelper.Setup(t)
-	module := testhelper.Module[*analyticsstore.Module](env)
-	ctx := t.Context()
-	// test writes: removals of different ages, the subject of the prune
-	env.Unscoped.AnalyticsRemoval.Create().SetWorkspaceID(fixtures.AcmeID).SetCreatedAt(time.Now().Add(-31 * 24 * time.Hour)).ExecX(ctx)
-	// test writes: a removal inside its retention, which the prune keeps
-	recent := env.Unscoped.AnalyticsRemoval.Create().SetWorkspaceID(fixtures.AcmeID).SetCreatedAt(time.Now().Add(-29 * 24 * time.Hour)).SaveX(ctx)
-
-	pruned, err := module.Prune(ctx, env.Unscoped, 100)
-
-	require.NoError(t, err)
-	assert.EqualValues(t, 1, pruned)
-	kept := lo.Map(removalsOf(t, env, fixtures.AcmeID), func(r *ent.AnalyticsRemoval, _ int) int64 { return r.ID })
-	assert.Equal(t, []int64{recent.ID}, kept)
 }

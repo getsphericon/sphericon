@@ -171,7 +171,7 @@ type Deps struct {
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
 	FrequencyCaps *frequencycap.Module
 	// AnalyticsStore prunes the removals the Analytics store has applied (ADR 0347).
-	AnalyticsStore *analyticsstore.Module
+	AnalyticsStore *analyticsstore.Pruner
 	JoinDomains    *joindomains.Module
 	// Integrations reads an Integration's provider send quota (ADR 0023) and releases a deleted
 	// Telegram bot's webhook (ADR 0145).

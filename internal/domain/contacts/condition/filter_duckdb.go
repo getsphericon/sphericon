@@ -78,6 +78,19 @@ func (r *jsonSQL) leaf(object, key string, t propertyTest) string {
 	return "COALESCE(list_bool_or(list_transform(" + lookup + ", lambda " + v + ": COALESCE(" + r.test(v, t) + ", false))), false)"
 }
 
+// exactNumber is the DuckDB type a number is compared as: the Postgres path compares JSON numbers
+// exactly, which a double does not past 2^53. It holds 20 whole digits and 18 decimals.
+const exactNumber = "DECIMAL(38, 18)"
+
+// number is the comparison of a JSON number (its text, scalar) with the test's bound, exact where both
+// fit exactNumber and a double beyond it (a magnitude of 1e20 or more, where the path's exactness is
+// not worth a wider type).
+func (r *jsonSQL) number(scalar string, t numberTest) string {
+	op := t.meaning.op
+	exact := "TRY_CAST(" + scalar + " AS " + exactNumber + ") " + op + " TRY_CAST(" + r.bind(strconv.FormatFloat(t.value, 'f', -1, 64)) + " AS " + exactNumber + ")"
+	return "COALESCE(" + exact + ", TRY_CAST(" + scalar + " AS DOUBLE) " + op + " " + r.bind(t.value) + ")"
+}
+
 func (r *jsonSQL) lambda(name string) string {
 	r.lambdas++
 	return name + strconv.Itoa(r.lambdas)
@@ -106,7 +119,7 @@ func (r *jsonSQL) test(v string, t propertyTest) string {
 		}
 		return "json_type(" + v + ") = 'VARCHAR' AND " + cmp
 	case numberTest:
-		return fmt.Sprintf(jsonNumber, v) + " AND TRY_CAST(" + scalar + " AS DOUBLE) " + t.meaning.op + " " + r.bind(t.value)
+		return fmt.Sprintf(jsonNumber, v) + " AND " + r.number(scalar, t)
 	case booleanPropertyTest:
 		return "json_type(" + v + ") = 'BOOLEAN' AND " + scalar + " = " + r.bind(strconv.FormatBool(t.value))
 	case presenceTest:

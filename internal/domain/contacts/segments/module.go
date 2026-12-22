@@ -71,16 +71,11 @@ type Module struct {
 // New builds the Segments module. It holds no client: every call takes the
 // Workspace's scoped client (ADR 0017); the bus runs a save and the archive each in one
 // transaction under the Workspace's lock (ADR 0099). now is the Instance clock.
-func New(bus *events.Bus, now func() time.Time) *Module {
-	return &Module{bus: bus, now: now, conditions: condition.New(now)}
-}
-
-// UseEventSets makes the module read the Event and Order tests of a Preview, a Count and the pages of
-// a Segment's Contacts (Contacts, ContactsList) from src (ADR 0347); without it every test is read
-// from Postgres. It returns the module.
-func (s *Module) UseEventSets(src condition.EventSets) *Module {
-	s.conditions = s.conditions.UseSets(src)
-	return s
+// The conditions module compiles a rule, and reads the Event and Order tests of a Preview, a Count and
+// the pages of a Segment's Contacts (Contacts, ContactsList) from the sets it was made to read
+// (condition.NewReadingSets, ADR 0347).
+func New(bus *events.Bus, conditions *condition.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, now: now, conditions: conditions}
 }
 
 // CreateInput is a new Segment. A nil Condition is the empty group: no tests yet, every Contact.
@@ -179,7 +174,7 @@ func (s *Module) Preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	// One transaction, so the sets the port answers (ADR 0347) live in it, and the counts read one
 	// snapshot.
 	var res Counts
-	err := s.bus.WithinSnapshotTx(ctx, ws, func(ts *ent.Scoped) error {
+	err := s.readingSets(ctx, ws, func(ts *ent.Scoped) error {
 		var err error
 		res, err = s.preview(ctx, ts, in)
 		return err
@@ -193,9 +188,9 @@ func (s *Module) preview(ctx context.Context, ws *ent.Scoped, in PreviewInput) (
 	if in.Condition != nil {
 		cond = *in.Condition
 	}
-	conditions, err := s.conditions.WithSetsOf(ctx, ws, cond)
+	conditions, err := s.setsOf(ctx, ws, cond)
 	if err != nil {
-		return Counts{}, refused(err)
+		return Counts{}, err
 	}
 	pred, err := conditions.Compile(ctx, ws, cond)
 	if err != nil {
@@ -336,12 +331,22 @@ func (s *Module) matchingSets(ctx context.Context, ws *ent.Scoped, segmentID *in
 	if err != nil {
 		return nil, err
 	}
+	conditions, err := s.setsOf(ctx, ws, cond)
+	if err != nil {
+		return nil, err
+	}
+	pred, err := conditions.Compile(ctx, ws, cond)
+	return pred, refused(err)
+}
+
+// setsOf is the conditions module that reads the Event and Order tests of cond from the sets the port
+// answers, copied into the transaction ws runs in.
+func (s *Module) setsOf(ctx context.Context, ws *ent.Scoped, cond conditiontree.Segment) (*condition.Module, error) {
 	conditions, err := s.conditions.WithSetsOf(ctx, ws, cond)
 	if err != nil {
 		return nil, refused(err)
 	}
-	pred, err := conditions.Compile(ctx, ws, cond)
-	return pred, refused(err)
+	return conditions, nil
 }
 
 // readingSets runs fn, which reads Contacts through matchingSets, in one transaction: the temporary

@@ -26,19 +26,24 @@ import (
 type followed struct {
 	env    *testhelper.TestEnv
 	client condition.EventSets
+	// ws is the Workspace the tests follow.
+	ws int64
 }
 
 const followedAction = "page.viewed"
 
-func follow(t *testing.T) followed {
+func follow(t *testing.T) followed { return followIn(t, fixtures.DunderID) }
+
+// followIn is follow over the Workspace ws.
+func followIn(t *testing.T, ws int64) followed {
 	t.Helper()
 	url := testhelper.RealDBURL(t)
 	env := testhelper.Setup(t, testhelper.CommittedOn(url))
 	cfg := configOn(url, t.TempDir(), licenseKey(t, licensekey.FeatureAnalyticsStore))
 	cfg.Sweep = 100 * time.Millisecond
 	srv, _ := launch(t, cfg)
-	awaitLoaded(t, srv, fixtures.DunderID)
-	return followed{env: env, client: clientOf(srv, time.Hour)}
+	awaitLoaded(t, srv, ws)
+	return followed{env: env, client: clientOf(srv, time.Hour), ws: ws}
 }
 
 // at is the tests' ask: the Contacts with at least times Events of the action.
@@ -52,7 +57,7 @@ func (f followed) answeredAfter(t *testing.T, moment time.Time, tests []conditio
 	t.Helper()
 	var got []int64
 	require.Eventually(t, func() bool {
-		a, err := f.client.Sets(t.Context(), fixtures.DunderID, tests)
+		a, err := f.client.Sets(t.Context(), f.ws, tests)
 		if err != nil || a.Sets == nil || !a.Watermark.After(moment) {
 			return false
 		}
@@ -65,7 +70,7 @@ func (f followed) answeredAfter(t *testing.T, moment time.Time, tests []conditio
 func (f followed) newContact(t *testing.T, email string) int64 {
 	t.Helper()
 	var id int64
-	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(f.ws), func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: the Contact whose Events the store follows
 		c, err := ts.Contact().Create().SetSource(contactsource.Manual).SetEmail(emailaddress.Address(email)).Save(t.Context())
 		id = c.ID
@@ -78,7 +83,7 @@ func (f followed) newContact(t *testing.T, email string) int64 {
 func (f followed) record(t *testing.T, contactID *int64) int64 {
 	t.Helper()
 	var id int64
-	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(f.ws), func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: the Event the store follows
 		create := ts.Event().Create().SetAction(followedAction).SetNillableContactID(contactID)
 		e, err := create.Save(t.Context())
@@ -111,7 +116,7 @@ func TestAnUpdatedEventIsAnsweredWithItsNewContactAndCountedOnce(t *testing.T) {
 	f.answeredAfter(t, time.Now(), at(1))
 
 	updated := time.Now()
-	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
+	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(f.ws), func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: the identified Visitor's Event gains its Contact
 		return ts.Event().UpdateOneID(anonymous).SetContactID(contact).Exec(t.Context())
 	}))
@@ -127,7 +132,7 @@ func TestARowCommittedLateIsNotMissed(t *testing.T) {
 	f := follow(t)
 	late, early := f.newContact(t, "late@example.com"), f.newContact(t, "early@example.com")
 
-	release := f.env.HoldOpen(t, f.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
+	release := f.env.HoldOpen(t, f.env.DB.Scoped(f.ws), func(ts *ent.Scoped, _ events.Publisher) error {
 		// test writes: an Event whose transaction commits after a later one's
 		return ts.Event().Create().SetAction(followedAction).SetContactID(late).Exec(context.WithoutCancel(t.Context()))
 	})

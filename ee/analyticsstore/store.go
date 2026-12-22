@@ -10,10 +10,14 @@ import (
 	"sync"
 	"time"
 
+	"entgo.io/ent/dialect"
+	entsql "entgo.io/ent/dialect/sql"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/stdlib"
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
 
@@ -47,15 +51,24 @@ type Config struct {
 
 // Store is the Analytics store.
 type Store struct {
-	cfg   Config
-	pg    *sql.DB
-	files *files
-	now   func() time.Time
-	met   *metrics
+	cfg Config
+	pg  *sql.DB
+	// unscoped reads the tables the store has no use of xid8 for (the Workspaces, the Contacts), over
+	// the same read-only connection.
+	unscoped *ent.Unscoped
+	files    *files
+	now      func() time.Time
+	met      *metrics
 
 	mu     sync.Mutex
 	ready  bool
 	states map[int64]meta
+	// loading is the Workspaces loading from the beginning of their history, beside the passes; loads
+	// waits for them to end.
+	loading map[int64]bool
+	loads   sync.WaitGroup
+	// wake asks for a round now: a load that ended frees a place for another Workspace's.
+	wake chan struct{}
 }
 
 // New builds the store. It refuses to serve without the `analytics_store` license feature, read from
@@ -87,7 +100,7 @@ func New(cfg Config) (*Store, error) {
 		_ = pg.Close()
 		return nil, err
 	}
-	s := &Store{cfg: cfg, pg: pg, files: f, now: now, states: map[int64]meta{}}
+	s := &Store{cfg: cfg, pg: pg, unscoped: ent.NewUnscoped(ent.NewClient(ent.Driver(entsql.OpenDB(dialect.Postgres, pg)))), files: f, now: now, states: map[int64]meta{}, loading: map[int64]bool{}, wake: make(chan struct{}, 1)}
 	if s.met, err = newMetrics(s); err != nil {
 		_ = f.close()
 		_ = pg.Close()
@@ -100,7 +113,8 @@ func New(cfg Config) (*Store, error) {
 // Run holds the writer's lock, then keeps every Workspace's file up to date until ctx ends. A second
 // process waits for the lock and serves nothing meanwhile (ADR 0347).
 func (s *Store) Run(ctx context.Context) error {
-	defer func() { _ = s.files.close(); _ = s.pg.Close() }()
+	ctx, stop := context.WithCancel(ctx)
+	defer func() { stop(); s.loads.Wait(); _ = s.files.close(); _ = s.pg.Close() }()
 	conn, err := s.pg.Conn(ctx)
 	if err != nil {
 		return fmt.Errorf("analyticsstore: connect to Postgres: %w", err)
@@ -129,46 +143,49 @@ func (s *Store) Run(ctx context.Context) error {
 		case <-ctx.Done():
 			return nil
 		case <-time.After(sweep):
+		case <-s.wake:
 		}
 	}
 }
 
-// sweep passes over every Workspace, one at a time; a failure of one is logged and does not stop the
-// rest.
+// sweep is one round: the files of erased Workspaces are dropped, the loaded Workspaces are passed
+// together (incremental), and a Workspace that is not loaded starts loading on its own, beside the
+// pass, so a large first load holds none of the others back. A failure of one Workspace is logged and
+// does not stop the rest.
 func (s *Store) sweep(ctx context.Context) {
 	erased := s.dropErased(ctx)
-	rows, err := s.pg.QueryContext(ctx, "SELECT id FROM workspaces ORDER BY id")
+	ids, err := s.unscoped.Workspace.Query().Order(ent.Asc(workspace.FieldID)).IDs(ctx)
 	if err != nil {
 		slog.ErrorContext(ctx, "analytics store: list the Workspaces", "error", err)
 		return
 	}
-	var ids []int64
-	for rows.Next() {
-		var id int64
-		if err := rows.Scan(&id); err != nil {
-			slog.ErrorContext(ctx, "analytics store: list the Workspaces", "error", err)
-			break
-		}
-		ids = append(ids, id)
-	}
-	_ = rows.Close()
+	var loaded []int64
 	for _, ws := range ids {
 		if ctx.Err() != nil {
 			return
 		}
-		if erased[ws] {
+		if erased[ws] || s.isLoading(ws) {
 			continue
 		}
-		m, err := s.pass(ctx, ws)
-		if ctx.Err() != nil {
-			return
+		ok, err := s.classify(ctx, ws)
+		switch {
+		case err != nil:
+			if ctx.Err() == nil {
+				slog.ErrorContext(ctx, "analytics store: open a file failed", "workspace", ws, "error", err)
+			}
+		case ok:
+			loaded = append(loaded, ws)
+		default:
+			s.startLoad(ctx, ws)
 		}
-		if err != nil {
-			slog.ErrorContext(ctx, "analytics store: a pass failed", "workspace", ws, "error", err)
-			continue
-		}
-		s.setState(ws, m)
 	}
+	s.incremental(ctx, loaded)
+}
+
+func (s *Store) isLoading(ws int64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.loading[ws]
 }
 
 // dropErased deletes the file of each Workspace whose final erasure is recorded, forgets its state,

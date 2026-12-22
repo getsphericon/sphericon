@@ -154,6 +154,8 @@ func (m *UseCase) EraseDue(ctx context.Context) (int, error) {
 // holds the feed's Instance-wide lock to the commit, so the deletes never hold up another
 // Workspace's change.
 func (m *UseCase) eraseWorkspace(ctx context.Context, id int64) (bool, error) {
+	// The Analytics store drops the Workspace's file whole: the rows deleted record no removal each.
+	ctx = m.analytics.ForWorkspaceErasure(ctx)
 	// Rerun every step until a whole pass finds nothing to remove: a row written while
 	// another kind was being deleted is then removed too, before the tombstone is made.
 	settled := false

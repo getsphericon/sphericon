@@ -313,6 +313,8 @@ func propertyFilters() []Case {
 		dunder("a list with an element that passes within a week", asked("atLeast", 1, 7, property("tags", elements(property("", text("contains", "vip"))))), pending),
 		dunder("a list with an element equal to a value, not a text where a list is", asked("atLeast", 1, 0, property("tags", elements(property("", text("eq", "VIP"))))), paid),
 		dunder("a list with an element that has a key", asked("atLeast", 1, 0, property("tags", elements(property("x", number("gt", 0))))), pending),
+		dunder("a whole number past 2^53 above the bound beside it, as Postgres compares", filtered(eventLeaf("ledger_entry", "atLeast", 1, 0), property("balance", number("gt", 9007199254740992))), statusless),
+		dunder("a whole number past 2^53 not at most the bound beside it", filtered(eventLeaf("ledger_entry", "atLeast", 1, 0), property("balance", number("lte", 9007199254740992)))),
 		dunder("an event that passes one of two tests",
 			asked("atLeast", 1, 0, group(conditiontree.Or, false, score("gt", 8), property("comment", text("eq", "great")))), pricing, promo, paid),
 		dunder("at most one event that passes", asked("atMost", 1, 0, score("gt", 5)), pricing, blog, promo, archived, paid, pending, statusless),

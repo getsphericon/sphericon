@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -585,7 +586,7 @@ func TestAnErasureClearsTheEnrollmentOfAMessageFoundByItsAddressOnly(t *testing.
 func TestAnErasureLeavesARemovalOfTheContactForTheAnalyticsStore(t *testing.T) {
 	env := testhelper.Setup(t)
 	removals := func() []*ent.AnalyticsRemoval {
-		return env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.WorkspaceID(fixtures.InitechID)).AllX(t.Context())
+		return env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.WorkspaceID(fixtures.InitechID), analyticsremoval.KindEQ(analyticsremovalkind.Contact)).AllX(t.Context())
 	}
 	refused := erase(t, env, fixtures.InitechID, contacterasure.Identifier{ContactID: 999999})
 	require.ErrorIs(t, refused, contacterasure.ErrContactNotFound)
@@ -594,6 +595,6 @@ func TestAnErasureLeavesARemovalOfTheContactForTheAnalyticsStore(t *testing.T) {
 
 	eraseErasable(t, env)
 
-	contacts := lo.Map(removals(), func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.ContactID })
+	contacts := lo.Map(removals(), func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.SubjectID })
 	assert.Equal(t, []*int64{new(int64(fixtures.ContactErasableID))}, contacts)
 }

@@ -3,7 +3,6 @@ package analyticsstore_test
 import (
 	"bytes"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -19,11 +18,14 @@ import (
 	insights "github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
+// marker is the value of the fixture Event of fixtures.DunderStatuslessBuyerID, which the files must not
+// hold once the Contact is erased.
 const marker = "erased-marker-5f3a9c1e7b"
 
 // erasing is a followed store whose clock the test moves and whose rewrite threshold it sets.
@@ -44,37 +46,15 @@ func followErasing(t *testing.T, rewriteRows int) erasing {
 	cfg.Now = func() time.Time { return time.Now().Add(time.Duration(shift.Load())) }
 	srv, _ := launch(t, cfg)
 	awaitLoaded(t, srv, fixtures.DunderID)
-	return erasing{followed: followed{env: env, client: clientOf(srv, 1000*time.Hour)}, dir: cfg.Dir, shift: shift}
+	return erasing{followed: followed{env: env, client: clientOf(srv, 1000*time.Hour), ws: fixtures.DunderID}, dir: cfg.Dir, shift: shift}
 }
 
-// recordMarked writes an Event of the Contact whose properties carry the marker.
-func (e erasing) recordMarked(t *testing.T, contact int64) int64 {
+// erase runs the Erasure of the Contact, as its request does.
+func (f followed) erase(t *testing.T, contact int64) {
 	t.Helper()
-	var id int64
-	require.NoError(t, e.env.Bus.WithinScopedTx(t.Context(), e.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
-		// test writes: an Event with a value to look for in the file's bytes
-		ev, err := ts.Event().Create().SetAction(followedAction).SetContactID(contact).SetProperties(map[string]any{"secret": marker}).Save(t.Context())
-		id = ev.ID
-		return err
-	}))
-	return id
-}
-
-// erase does what an Erasure does to the Event: anonymizes it in place, deletes the Contact and records
-// the removal, in one transaction.
-func (e erasing) erase(t *testing.T, contact, event int64) {
-	t.Helper()
-	module := insights.New(e.env.Bus, time.Now)
-	require.NoError(t, e.env.Bus.WithinScopedTx(t.Context(), e.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
-		// test writes: the Erasure's effects on the Event and the Contact
-		if err := ts.Event().UpdateOneID(event).ClearContactID().SetProperties(map[string]any{}).Exec(t.Context()); err != nil {
-			return err
-		}
-		if err := ts.Contact().DeleteOneID(contact).Exec(t.Context()); err != nil {
-			return err
-		}
-		return module.RecordContact(t.Context(), ts, contact)
-	}))
+	// test writes: Erase is the operation under test: the store follows what it removes
+	require.NoError(t, testhelper.Module[*contacterasure.UseCase](f.env).Erase(t.Context(), f.env.DB.Scoped(f.ws),
+		contacterasure.Identifier{ContactID: contact}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1}))
 }
 
 func (e erasing) markerOnDisk(t *testing.T) bool {
@@ -97,15 +77,12 @@ func (e erasing) markerOnDisk(t *testing.T) bool {
 
 func TestAnErasedContactIsInNoAnswerOnceItsRemovalIsApplied(t *testing.T) {
 	e := followErasing(t, 0)
-	erased, kept := e.newContact(t, "erased@example.com"), e.newContact(t, "kept@example.com")
-	written := time.Now()
-	event := e.recordMarked(t, erased)
-	e.record(t, &kept)
-	loaded := e.answeredAfter(t, written, at(1))
+	erased, kept := int64(fixtures.DunderStatuslessBuyerID), int64(fixtures.DunderPendingBuyerID)
+	loaded := e.answeredAfter(t, time.Time{}, at(1))
 	require.Contains(t, loaded, erased)
 
 	moment := time.Now()
-	e.erase(t, erased, event)
+	e.erase(t, erased)
 
 	got := e.answeredAfter(t, moment, at(1))
 	assert.NotContains(t, got, erased)
@@ -114,13 +91,11 @@ func TestAnErasedContactIsInNoAnswerOnceItsRemovalIsApplied(t *testing.T) {
 
 func TestTheMarkerOfAnErasedContactLeavesTheFileAfterTheWeeklyRewrite(t *testing.T) {
 	e := followErasing(t, 0)
-	erased := e.newContact(t, "erased@example.com")
-	written := time.Now()
-	event := e.recordMarked(t, erased)
-	loaded := e.answeredAfter(t, written, at(1))
+	erased := int64(fixtures.DunderStatuslessBuyerID)
+	loaded := e.answeredAfter(t, time.Time{}, at(1))
 	require.Contains(t, loaded, erased)
 	moment := time.Now()
-	e.erase(t, erased, event)
+	e.erase(t, erased)
 	e.answeredAfter(t, moment, at(1))
 
 	onDisk := e.markerOnDisk(t)
@@ -135,13 +110,11 @@ func TestTheMarkerOfAnErasedContactLeavesTheFileAfterTheWeeklyRewrite(t *testing
 
 func TestTheMarkerLeavesTheFileSoonerOncePastTheDeletedRowsThreshold(t *testing.T) {
 	e := followErasing(t, 1)
-	erased := e.newContact(t, "erased@example.com")
-	written := time.Now()
-	event := e.recordMarked(t, erased)
-	loaded := e.answeredAfter(t, written, at(1))
+	erased := int64(fixtures.DunderStatuslessBuyerID)
+	loaded := e.answeredAfter(t, time.Time{}, at(1))
 	require.Contains(t, loaded, erased)
 
-	e.erase(t, erased, event)
+	e.erase(t, erased)
 
 	require.Eventually(t, func() bool { return !e.markerOnDisk(t) }, time.Minute, 100*time.Millisecond, "the marker leaves the file with no week passed")
 }
@@ -167,37 +140,15 @@ func TestAWorkspacesFinalErasureRemovesItsFile(t *testing.T) {
 // An erased Contact's Orders leave every Order answer once the removal is applied, and another
 // Contact's stay.
 func TestAnErasedContactsOrdersLeaveEveryOrderAnswer(t *testing.T) {
-	f := follow(t)
-	erased, kept := f.newContact(t, "erased-orders@example.com"), f.newContact(t, "kept-orders@example.com")
-	written := time.Now()
-	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
-		for i, c := range []int64{erased, kept} {
-			// test writes: the Orders the store loads and the Erasure removes
-			o, err := ts.Order().Create().SetOrderID(fmt.Sprintf("ER-%d", i)).SetContactID(c).SetCurrency("USD").Save(t.Context())
-			if err != nil {
-				return err
-			}
-			if err := ts.OrderMovement().Create().SetOrderID(o.ID).SetKind(orderfactkind.Completed).SetCurrency("USD").SetAmount(1000).
-				SetOccurredAt(time.Now()).Exec(t.Context()); err != nil {
-				return err
-			}
-		}
-		return nil
-	}))
+	f := followIn(t, fixtures.SegOrdersLapsedID)
+	erased, kept := int64(fixtures.ContactSegOrdersLapsedAliceID), int64(fixtures.ContactSegOrdersLapsedBobID)
 	orders := []condition.SetTest{{Order: &condition.OrderSetTest{Measure: conditiontree.MeasureCount, Operator: conditiontree.AtLeast, Times: 1}}}
-	revenue := []condition.SetTest{{Order: &condition.OrderSetTest{Measure: conditiontree.MeasureRevenue, Operator: conditiontree.AtLeast, Amount: 1000, Currency: "USD"}}}
-	loaded := f.answeredAfter(t, written, orders)
+	revenue := []condition.SetTest{{Order: &condition.OrderSetTest{Measure: conditiontree.MeasureRevenue, Operator: conditiontree.AtLeast, Amount: 1, Currency: "USD"}}}
+	loaded := f.answeredAfter(t, time.Time{}, orders)
 	require.Subset(t, loaded, []int64{erased, kept})
 
 	moment := time.Now()
-	module := insights.New(f.env.Bus, time.Now)
-	require.NoError(t, f.env.Bus.WithinScopedTx(t.Context(), f.env.DB.Scoped(fixtures.DunderID), func(ts *ent.Scoped, _ events.Publisher) error {
-		// test writes: the Erasure's effect on the Contact, which leaves its Orders with no Contact
-		if err := ts.Contact().DeleteOneID(erased).Exec(t.Context()); err != nil {
-			return err
-		}
-		return module.RecordContact(t.Context(), ts, erased)
-	}))
+	f.erase(t, erased)
 
 	for name, tests := range map[string][]condition.SetTest{"count": orders, "revenue": revenue} {
 		got := f.answeredAfter(t, moment, tests)

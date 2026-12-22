@@ -71,7 +71,7 @@ Store:
 | ----------------------------------- | --------- | ---- | ------------------------------------------------------------------- |
 | `analytics_store.watermark.age`     | gauge     | `s`  | How far behind Postgres the least recently read loaded Workspace is |
 | `analytics_store.workspaces.loaded` | gauge     |      | Workspaces loaded and answered                                      |
-| `analytics_store.pass.duration`     | histogram | `s`  | One pass over a Workspace's file                                    |
+| `analytics_store.pass.duration`     | histogram | `s`  | One pass of the loader: the loaded Workspaces, or a first load      |
 | `analytics_store.rows.loaded`       | counter   |      | Rows loaded from Postgres into the files                            |
 | `analytics_store.rewrites`          | counter   |      | Files rewritten to take deleted rows off the disk (starts at 0)     |
 | `analytics_store.rebuilds`          | counter   |      | Files deleted and loaded again from Postgres                        |

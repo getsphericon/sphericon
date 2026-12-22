@@ -6,14 +6,17 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
-// AnalyticsRemoval is the record of an Erasure of a Contact, or of a Workspace's final erasure, that
-// the Analytics store applies to its copy (ADR 0347): the Workspace and the erased Contact, none for
-// the whole Workspace. It is written in the transaction of the erasure and stamped by WrittenXIDMixin,
-// so the store's loader reads it up to the same horizon as the rows. A job prunes it after 30 days:
-// a file older than the oldest one kept is rebuilt. Neither id is a key: the Contact and the
-// Workspace are gone.
+// AnalyticsRemoval is the record of a row Postgres removed that the Analytics store applies to its
+// copy (ADR 0347): an Erasure of a Contact, a Workspace's final erasure, or a hard delete of an
+// Event, an Order or an Order movement (the WrittenXID hook records those on every client). It names
+// the Workspace, what was removed (the kind) and its id, none for a whole Workspace. It is written in
+// the transaction of the removal and stamped by WrittenXIDMixin, so the store's loader reads it up to
+// the same horizon as the rows. A job prunes it after 30 days: a file older than the oldest one kept
+// is rebuilt. Neither id is a key: the row and the Workspace are gone.
 type AnalyticsRemoval struct {
 	ent.Schema
 }
@@ -35,12 +38,14 @@ func (AnalyticsRemoval) Fields() []ent.Field {
 				NotWorkspaceOwned{Reason: "the record outlives the Workspace whose final erasure it records"},
 				NoKey{Reason: "a Workspace's final erasure deletes its row, and the record stays for the store"},
 			),
-		// The erased Contact; null when the whole Workspace was erased.
-		field.Int64("contact_id").
+		field.Enum("kind").GoType(analyticsremovalkind.Kind("")).Immutable(),
+		// The id of the Contact, Event, Order or Order movement removed; null when the whole
+		// Workspace was erased.
+		field.Int64("subject_id").
 			Optional().
 			Nillable().
 			Immutable().
-			Annotations(NoKey{Reason: "the Contact is gone: its row is deleted by the Erasure"}),
+			Annotations(NoKey{Reason: "the row is gone: its removal is what the record is for"}),
 	}
 }
 

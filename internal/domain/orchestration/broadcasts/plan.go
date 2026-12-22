@@ -352,15 +352,8 @@ type audiences struct {
 	conditions *condition.Module
 }
 
-func newAudiences(bus *events.Bus, now func() time.Time) audiences {
-	return audiences{bus: bus, conditions: condition.New(now)}
-}
-
-// useEventSets is a reading the Event and Order tests of a plan's and a count's Condition from src
-// (ADR 0347); without it every test is read from Postgres.
-func (a audiences) useEventSets(src condition.EventSets) audiences {
-	a.conditions = a.conditions.UseSets(src)
-	return a
+func newAudiences(bus *events.Bus, conditions *condition.Module) audiences {
+	return audiences{bus: bus, conditions: conditions}
 }
 
 // reading runs fn, which reads an audience through of, in one transaction: the temporary tables
