@@ -317,7 +317,14 @@ func TestOneCopyDownDoesNotPauseTheProvider(t *testing.T) {
 	require.NoError(t, err)
 	all.requireTakes(t, client, "a", "b")
 	b.server.Stop()
-	all.requireTakes(t, client, "a")
+	// Until the client notices that the connection closed, a call may still go to the stopped copy and
+	// fail. The copies take turns, so sends in a row that all pass say that it has left.
+	require.EventuallyWithT(t, func(collect *assert.CollectT) {
+		for range 4 {
+			_, err := all.sendOne(t, client)
+			assert.NoError(collect, err)
+		}
+	}, 5*time.Second, 10*time.Millisecond)
 
 	for i := range 40 {
 		response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{
