@@ -25,10 +25,13 @@ func (preferenceRef) owners() (broadcastID, automationID int64) { return 0, 0 }
 func (preferenceRef) check() error                              { return nil }
 func (preferenceRef) mode() eligibility.Mode                    { return eligibility.Preference() }
 
+// PreferenceKey is the key of the message of the Preference page request named request.
+func PreferenceKey(request string) string { return "preference:" + request }
+
 // Preference sends a new link to the requested Destination using the selected bot or email From.
 func Preference(request string, target linktarget.Preference, contact *ent.Contact, sender workspaces.ConfirmationEmail) Request {
 	req := Request{
-		Key: "preference:" + request, Destination: target.Destination, Contact: contact, Ref: preferenceRef{},
+		Key: PreferenceKey(request), Destination: target.Destination, Contact: contact, Ref: preferenceRef{},
 	}
 	switch target.Channel {
 	case channels.Telegram:

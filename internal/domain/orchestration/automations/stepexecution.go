@@ -26,12 +26,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // RunStepArgs is the job that executes one step of one Enrollment. StepID is the id of the Step
 // the job expects the Enrollment to stand on (ADR 0122): a job delivered again after its step moved
-// the Enrollment finds it elsewhere and ends quietly. The args carry the run id, so Erasure can
-// delete a queued step by it (ADR 0021): renaming `run_id` breaks that purge.
+// the Enrollment finds it elsewhere and ends quietly. An Enrollment erased with its Contact leaves the
+// job to its worker (ADR 0021).
 type RunStepArgs struct {
 	jobkind.Workspace
 
@@ -42,8 +43,7 @@ type RunStepArgs struct {
 func (RunStepArgs) Kind() string { return "automation_run_step" }
 
 // RunHTTPStepArgs is the job that makes the call of one HTTP step of one Enrollment, on a
-// queue of its own. Like RunStepArgs it names the step it expects the Enrollment to be at,
-// and carries the run id for Erasure.
+// queue of its own. Like RunStepArgs it names the step it expects the Enrollment to be at.
 type RunHTTPStepArgs struct {
 	jobkind.Workspace
 
@@ -689,6 +689,9 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 	if err != nil {
 		return err // retryable: the job's retry replays the same key
 	}
+	if res.SkippedReason == skipreason.ContactErased {
+		return m.settleLeft(ctx, s, run.ID, at.step) // erased since it was read above, its Enrollment too
+	}
 	// A Hold or a Deferral waits and asks again later (an Automation step cannot snooze, so it
 	// queues itself). A Deferral records its wait on the Enrollment (ADR 0178).
 	now := m.now()
@@ -709,9 +712,7 @@ var errNoLongerTaken = errors.New("the enrollment ended before the message was s
 
 // settleLeft gives up the message an earlier attempt at the Step of the id step left pending for its
 // retry, once the Enrollment can no longer take the Step: this job was that retry, and no other
-// settles it. A message already decided stays as it is, and a Step that sent nothing has none. The
-// message of a Contact erased before the job runs is not settled: the worker finds no Enrollment and
-// ends.
+// settles it. A message already decided stays as it is, and a Step that sent nothing has none.
 func (m *StepExecution) settleLeft(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) error {
 	_, err := m.out.MarkFailed(ctx, s, messageKey(runID, step), errNoLongerTaken)
 	return err

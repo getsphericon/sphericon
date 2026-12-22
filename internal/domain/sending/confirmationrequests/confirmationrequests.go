@@ -316,19 +316,27 @@ const Attempts = 10
 // InsertOpts gives the job its attempts.
 func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttempts: Attempts} }
 
+// The failures of a message left for a retry that no longer sends it.
+var (
+	errAddressChanged = errors.New("the contact's address changed before the message was sent")
+	errNotSetUp       = errors.New("the confirmation email is no longer set up")
+)
+
 // Deliver sends the email of a request, the Workspace's confirmation email as it stands now, to the
-// Contact's address. A Contact gone since the request, or a confirmation email no longer set up,
-// sends nothing. What the send comes to for the job is Outbound send's (SendQueued).
+// Contact's address. A Contact gone since the request, one whose address changed since a person asked,
+// or a confirmation email no longer set up, sends nothing and ends what an earlier attempt left
+// (EndQueued). What the send comes to for the job is Outbound send's (SendQueued).
 func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, attempt jobrun.Attempt) jobrun.Outcome {
+	key := outboundmessages.ConfirmationKey(args.Request)
 	c, err := s.Contact().Get(ctx, args.ContactID)
 	if ent.IsNotFound(err) {
-		return jobrun.Outcome{}
+		return m.out.EndQueued(ctx, s, outboundmessages.EndQueuedInput{Key: key, Cause: outboundmessages.ErrContactErased, Attempt: attempt})
 	}
 	if err != nil {
 		return jobrun.Outcome{Err: fmt.Errorf("confirmation email: read the contact: %w", err)}
 	}
 	if args.AskedBy == outboundmessages.AskedByPerson && lo.FromPtr(c.Email).String() != args.Destination {
-		return jobrun.Outcome{}
+		return m.out.EndQueued(ctx, s, outboundmessages.EndQueuedInput{Key: key, Cause: errAddressChanged, Attempt: attempt})
 	}
 	ws, err := s.Workspace(ctx)
 	if err != nil {
@@ -336,7 +344,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	}
 	if !workspaces.HasConfirmationEmail(ws) {
 		slog.InfoContext(ctx, "confirmation email: no longer set up, nothing sent", "workspace_id", ws.ID)
-		return jobrun.Outcome{}
+		return m.out.EndQueued(ctx, s, outboundmessages.EndQueuedInput{Key: key, Cause: errNotSetUp, Attempt: attempt})
 	}
 	return m.out.SendQueued(ctx, s, outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
 		Request: args.Request, Contact: c, AskedBy: args.AskedBy, Email: workspaces.ConfirmationEmailOf(ws),

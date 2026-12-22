@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -18,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // HeldError reports that Outbound send put the source on hold, for Reason.
@@ -100,7 +102,7 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	}
 	c, err := s.Contact().Get(ctx, rec.ContactID)
 	if ent.IsNotFound(err) {
-		return closeUnsent(ctx, s, rec.ID)
+		return d.closeUnsent(ctx, s, b, rec)
 	}
 	if err != nil {
 		return fmt.Errorf("load contact %d: %w", rec.ContactID, err)
@@ -130,6 +132,9 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	res, err := d.out.Send(ctx, s, req)
 	if err != nil {
 		return err
+	}
+	if res.SkippedReason == skipreason.ContactErased {
+		return d.closeUnsent(ctx, s, b, rec) // erased since it was read above
 	}
 	if retry := res.Retry(0, d.now()); retry.Wanted {
 		return d.retryLater(ctx, s, b, rec, res)
@@ -286,9 +291,19 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 // counts as pending and the Broadcast settles without it (SendRecipient finalizes). The Erasure leaves
 // the recipient to this job, queued or held: a held Broadcast's recipient is closed when the hold is
 // released and its send runs again.
-func closeUnsent(ctx context.Context, s *ent.Scoped, recipientID int64) error {
-	if err := s.BroadcastRecipient().DeleteOneID(recipientID).Exec(ctx); err != nil && !ent.IsNotFound(err) {
-		return fmt.Errorf("close recipient %d: %w", recipientID, err)
+//
+// A recipient an earlier attempt left a message for keeps its row: the message is failed instead, which
+// ends the recipient's send, and the Broadcast counts it Failed.
+func (d *Delivery) closeUnsent(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, rec *ent.BroadcastRecipient) error {
+	left, err := s.OutboundMessage().Query().Where(outboundmessage.BroadcastRecipientID(rec.ID)).Exist(ctx)
+	if err != nil {
+		return fmt.Errorf("read the message of recipient %d: %w", rec.ID, err)
+	}
+	if left {
+		return d.fail(ctx, s, b, rec, outboundmessages.ErrContactErased)
+	}
+	if err := s.BroadcastRecipient().DeleteOneID(rec.ID).Exec(ctx); err != nil && !ent.IsNotFound(err) {
+		return fmt.Errorf("close recipient %d: %w", rec.ID, err)
 	}
 	return nil
 }

@@ -491,7 +491,8 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	if gone, err := m.contactErased(ctx, s, req); err != nil {
 		return Result{}, err
 	} else if gone {
-		// Nothing is recorded for it: the message row would carry the erased person's address.
+		// Nothing is recorded for it: the message row would carry the erased person's address. One an
+		// earlier attempt left pending is the caller's to settle, by the rules of its source.
 		return Result{Outcome: Skipped, SkippedReason: skipreason.ContactErased}, nil
 	}
 
@@ -931,6 +932,10 @@ type accepted struct {
 	to          target
 	receipt     messaging.Receipt
 }
+
+// ErrContactErased is the failure of a message whose Contact was erased (ADR 0021) before a retry
+// sent it.
+var ErrContactErased = errors.New("the contact was erased before the message was sent")
 
 // contactErased reports whether the Request carries a Contact that no longer exists in
 // the Workspace. A send with no Contact (a Transactional address) is never erased here.

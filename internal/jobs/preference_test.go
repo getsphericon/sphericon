@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -119,6 +120,24 @@ func TestTheLastAttemptOfAPreferenceLinkWaitsOutALiveClaim(t *testing.T) {
 		// test writes: the attempt after the lease is out is the operation under test: it must settle the message
 		return requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
 	})
+}
+
+func TestARetryOfAPreferenceLinkWithNoSenderSettlesTheMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	mailbox := newMailbox()
+	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(mailbox.sender)))
+
+	// test writes: the retry that no longer has an email to send by is the operation under test: it must settle the message
+	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.DispatchID), preferencerequests.SendArgs{
+		WorkspaceID: fixtures.DispatchID, ContactID: fixtures.ContactDispatchDanID, Request: "not-set-up",
+		Channel: channels.Email, Destination: fixtures.ContactDispatchDanEmail,
+	}, jobrun.Attempt{Number: 2, Limit: 10})
+
+	assert.Equal(t, jobrun.Outcome{}, out)
+	assert.Empty(t, mailbox.sent())
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageDispatchPreferenceID)
+	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
+	assert.Equal(t, "the confirmation email is no longer set up", lo.FromPtr(message.Failure))
 }
 
 func TestPreferenceSourcesRequireSentMessages(t *testing.T) {

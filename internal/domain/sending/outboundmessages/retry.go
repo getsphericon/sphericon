@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // inProgressWait is how soon a job looks again at a message whose claim another attempt holds: it is
@@ -31,7 +32,35 @@ func (m *Module) SendQueued(ctx context.Context, s *ent.Scoped, req Request, att
 			return gerr
 		}})
 	}
+	if res.SkippedReason == skipreason.ContactErased {
+		return m.EndQueued(ctx, s, EndQueuedInput{Key: req.Key, Cause: ErrContactErased, Attempt: attempt})
+	}
 	return jobrun.Outcome{Wait: res.Retry(0, m.now()).After}
+}
+
+// EndQueuedInput names the message a job ends without sending it (EndQueued).
+type EndQueuedInput struct {
+	// Key is the Request key an earlier attempt claimed the message under.
+	Key string
+	// Cause is why it is not sent, kept as the message's failure.
+	Cause   error
+	Attempt jobrun.Attempt
+}
+
+// EndQueued is one attempt of such a job once its send is no longer to be made, its Contact erased for
+// one: nothing is sent, and the message an earlier attempt left pending for a retry is given up
+// (MarkFailed), since no other job settles it. A failure to do so is any other failed attempt's
+// (AfterFailure).
+func (m *Module) EndQueued(ctx context.Context, s *ent.Scoped, in EndQueuedInput) jobrun.Outcome {
+	end := func(ctx context.Context) error {
+		_, err := m.MarkFailed(ctx, s, in.Key, in.Cause)
+		return err
+	}
+	err := end(ctx)
+	if err == nil {
+		return jobrun.Outcome{}
+	}
+	return m.AfterFailure(ctx, FailedAttempt{Err: err, Attempt: in.Attempt, OutcomeOf: FailureOutcome, GiveUp: end})
 }
 
 // FailedAttempt is an attempt of a job that failed with Err, at a send or at a Step of an Automation.

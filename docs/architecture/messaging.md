@@ -77,7 +77,8 @@ interrupts is no failure and runs again.
 A Step of any kind given up ends its Enrollment `failed`, since no other job stands behind it. A send
 Step gives its message up first, and an Enrollment whose message was handed to the provider moves on
 (ADR 0245). An Enrollment that ends between two attempts leaves its message to the next one, which
-sends nothing and gives the message up.
+sends nothing and gives the message up. So does every send job whose Contact was erased between two
+attempts (ADR 0021).
 
 A Cancel (ADR 0150) stops what has not started: a recipient of a cancelled Broadcast with no
 Outbound message gets none, from the plan or from a send job, and on no attempt is it given up as
