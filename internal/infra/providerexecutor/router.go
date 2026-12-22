@@ -2,6 +2,7 @@
 package providerexecutor
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -52,6 +53,8 @@ type Policy struct {
 	Experimental       []string
 	CachePath          string
 	CheckCompatibility CompatibilityCheck
+	// SharePercent is the share of a queue's workers one Provider takes; 0 is DefaultSharePercent.
+	SharePercent int
 	// Now is the clock the pauses of the breakers run on; nil is time.Now.
 	Now func() time.Time
 }
@@ -100,7 +103,8 @@ func New(embedded providerexec.Executor, remote map[string]providerexec.Executor
 	}
 	return &Router{
 		sources: sources, policy: policy, history: readCache(policy.CachePath), blocked: make(map[string]Status),
-		breakers: breakers{now: now, circuits: make(map[accountKey]*circuit), openings: make(map[accountKey]uint64)},
+		admission: admission{share: cmp.Or(policy.SharePercent, DefaultSharePercent)},
+		breakers:  breakers{now: now, circuits: make(map[accountKey]*circuit), openings: make(map[accountKey]uint64)},
 	}, nil
 }
 

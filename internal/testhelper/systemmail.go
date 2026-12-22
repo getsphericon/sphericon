@@ -70,7 +70,7 @@ func ConfigureSystemMailFixture(cfg *config.Config) {
 // WithSystemMailProvider enables the production System sender with an offline catalog adapter.
 func WithSystemMailProvider(provider providerexec.Provider) Option {
 	return func(s *setup) {
-		s.embeddedProvider = provider
+		s.embeddedProviders = append(s.embeddedProviders, provider)
 		s.useSystemMailProvider = true
 	}
 }

@@ -380,14 +380,14 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 }
 
 // failPage counts a failed read of the run at revision: the run waits to be tried again, or fails.
-// A run written meanwhile is read anew. A read the Provider's breaker held back counts nothing
-// (ADR 0351): the run waits out the pause.
+// A run written meanwhile is read anew. A read held back, by the Provider's breaker or for want of
+// room in its share of the workers, counts nothing (ADR 0351): the run waits.
 func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarget, revision int64, cause error) (bool, jobrun.Outcome) {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return true, jobrun.Outcome{Err: cause}
 	}
-	if paused, ok := errors.AsType[*providerexecutor.PausedError](cause); ok {
-		return true, jobrun.Outcome{Wait: paused.Wait}
+	if wait, held := providerexecutor.Postponed(cause); held {
+		return true, jobrun.Outcome{Wait: wait}
 	}
 	var wait time.Duration
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
