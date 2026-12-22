@@ -43,25 +43,31 @@ type PresentSettingsInput struct {
 }
 
 // PresentSettings is what the form of a sender of the account shows: its values in the version the
-// manifest writes. A read never fails for it, so values the adapter cannot translate show as saved.
+// manifest writes, of the fields it names. A read never fails for it, so values the adapter cannot
+// translate show as saved.
 func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) map[string]string {
 	account, values := in.Account, in.Values
 	if m.executor == nil {
 		return values
 	}
 	manifest, err := m.manifestOf(ctx, account.ProviderID)
-	from := narrow.Uint32(int64(account.SettingsVersion))
-	if err != nil || manifest == nil || from == manifest.GetSettingsVersion() {
+	if err != nil || manifest == nil {
 		return values
 	}
-	_, capability := providercatalog.ManifestSenderSchema(manifest, in.Channel)
-	setup, _ := providercatalog.ManifestSetup(manifest)
-	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
-	present, fault, issue := check.translate(ctx, from, capability, values)
-	if fault != "" || issue != "" {
+	schema, capability := providercatalog.ManifestSenderSchema(manifest, in.Channel)
+	if from := narrow.Uint32(int64(account.SettingsVersion)); from != manifest.GetSettingsVersion() {
+		setup, _ := providercatalog.ManifestSetup(manifest)
+		check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
+		present, fault, issue := check.translate(ctx, from, capability, values)
+		if fault != "" || issue != "" {
+			return values
+		}
+		values = present
+	}
+	if schema == nil {
 		return values
 	}
-	return present
+	return schema.Known(values)
 }
 
 // RewriteSettings brings the account id and its senders to the version the manifest writes, so that

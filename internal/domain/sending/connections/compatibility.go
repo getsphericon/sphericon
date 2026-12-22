@@ -167,7 +167,7 @@ func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) 
 	if issue != "" || fault != "" {
 		return judgment{fault: fault}, issue
 	}
-	if c.setup.ValidateAccount(account) != nil || !sameSettingsIdentity(c.setup.Account, values, account) {
+	if c.setup.ValidateAccount(c.setup.Account.Known(account)) != nil || !sameSettingsIdentity(c.setup.Account, values, account) {
 		return stopped(providers.SettingsInvalid)
 	}
 	var found judgment
@@ -225,7 +225,7 @@ func (c candidateSettings) use(ctx context.Context, from uint32, row *ent.Integr
 	if fault != "" || issue != "" {
 		return "", fault, issue
 	}
-	if schema.Validate(selected) != nil || schema.Address(selected) != stored.Address ||
+	if schema.Validate(schema.Known(selected)) != nil || schema.Address(selected) != stored.Address ||
 		selected[schema.SenderName] != stored.FromName {
 		return "", providers.SettingsInvalid, ""
 	}
@@ -297,7 +297,7 @@ func (c candidateSettings) topicsFault(row *ent.Connection) providers.SettingsFa
 		if i < 0 {
 			return providers.SettingsNotOffered
 		}
-		if saved.DesiredActive && providercatalog.ValidateTopicParameters(definitions[i].GetParametersSchemaJson(), saved.Parameters) != nil {
+		if saved.DesiredActive && providercatalog.ValidateStoredTopicParameters(definitions[i].GetParametersSchemaJson(), saved.Parameters) != nil {
 			return providers.SettingsInvalid
 		}
 	}

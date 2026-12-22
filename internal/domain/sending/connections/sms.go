@@ -67,11 +67,10 @@ func (account SMSAccount) SendCredentials() map[string]string {
 		return nil
 	}
 	values := make(map[string]string)
-	// The schema describes the written version. Settings of another one go as they are saved, for the
-	// adapter to read.
-	written := account.Version == account.Setup.Version
+	// Stored settings go as they are saved, for the adapter to read: a field the schema does not name
+	// is of another release (ADR 0349).
 	for name, value := range account.Authorization {
-		if field, ok := account.Setup.Account.Properties[name]; (ok || !written) && !field.CallbackOnly {
+		if !account.Setup.Account.Properties[name].CallbackOnly {
 			values[name] = value
 		}
 	}

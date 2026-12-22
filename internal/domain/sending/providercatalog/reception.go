@@ -3,6 +3,7 @@ package providercatalog
 import (
 	"context"
 	"errors"
+	"maps"
 	"slices"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -39,6 +40,29 @@ func ValidateReceptionSettings(definition *v1.EventReception, values map[string]
 
 func ValidateTopicParameters(raw string, values map[string]string) error {
 	return validateReceptionFields(raw, values, fieldname.Parameters)
+}
+
+// KeptTopicParameters are the parameters an edit saves: the submitted ones over the saved ones the
+// schema does not name (Schema.Known).
+func KeptTopicParameters(raw string, saved, submitted map[string]string) map[string]string {
+	schema, err := parseUseSchema(raw)
+	if err != nil || schema == nil {
+		return submitted
+	}
+	kept := schema.Unknown(saved)
+	if len(kept) == 0 {
+		return submitted
+	}
+	maps.Copy(kept, submitted)
+	return kept
+}
+
+// ValidateStoredTopicParameters judges saved parameters by those the schema names (Schema.Known).
+func ValidateStoredTopicParameters(raw string, values map[string]string) error {
+	if schema, err := parseUseSchema(raw); err == nil && schema != nil {
+		values = schema.Known(values)
+	}
+	return ValidateTopicParameters(raw, values)
 }
 
 func validateReceptionFields(raw string, values map[string]string, parent string) error {

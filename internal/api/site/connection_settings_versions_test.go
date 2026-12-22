@@ -30,6 +30,8 @@ type versionedApps struct {
 	owner  *siteapi.Client
 	remote bool
 	active *switchingRouter
+	// sentKey is the key the next send of an extendedMail is expected to go out with.
+	sentKey string
 }
 
 func newVersionedApps(t *testing.T, remote bool) *versionedApps {
