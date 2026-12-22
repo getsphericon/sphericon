@@ -47,6 +47,10 @@ func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
 	if err != nil {
 		return meta{}, err
 	}
+	// A file loaded once replaces the rows it holds by their ids, and so does a load that was cut
+	// short and resumes: a row loaded before the cut may have been updated since, and appending its
+	// new state would count it twice. A load that starts from the beginning appends only.
+	replace := m.Loaded || m.CursorXID > 0
 	for {
 		batch, err := s.read(ctx, ws, m, horizon)
 		if err != nil {
@@ -57,7 +61,7 @@ func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
 		}
 		last := batch[len(batch)-1]
 		m.CursorXID, m.CursorID = last.xid, last.id
-		if err := s.write(ctx, ws, m.Loaded, batch, m); err != nil {
+		if err := s.write(ctx, ws, replace, batch, m); err != nil {
 			return meta{}, err
 		}
 	}
