@@ -136,15 +136,6 @@ func TestAnExitDuringTheLastAttemptStillSettlesTheMessage(t *testing.T) {
 	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
 }
 
-// waitingFor is a provider lookup that ends only when the attempt's context does, after begun.
-func waitingFor(begun func()) *SendersMock {
-	return &SendersMock{EmailSenderFunc: func(ctx context.Context, _ *ent.Scoped, _ *ent.Integration) (messaging.EmailSender, error) {
-		begun()
-		<-ctx.Done()
-		return nil, ctx.Err()
-	}}
-}
-
 // aliceStep is the job of the Step Alice's Enrollment stands on.
 func aliceStep(t *testing.T, env *testhelper.TestEnv) automations.RunStepArgs {
 	t.Helper()
@@ -156,11 +147,11 @@ func aliceStep(t *testing.T, env *testhelper.TestEnv) automations.RunStepArgs {
 func TestALastAttemptOutOfTimeFailsTheEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
 	args := aliceStep(t, env)
-	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	ctx, cancel := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
 	defer cancel()
 
 	// test writes: the attempt is the operation under test: the Enrollment it leaves is asserted below
-	out := stepperWith(env, newMod(env, waitingFor(func() {}))).RunQueued(ctx, env.DB.Scoped(fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
+	out := stepperWith(env, newMod(env, resolvingTo(acceptingSender()))).RunQueued(ctx, env.DB.Scoped(fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
 
 	require.ErrorIs(t, out.Err, context.DeadlineExceeded)
 	assert.Zero(t, out.Wait)
@@ -172,9 +163,10 @@ func TestALastAttemptAShutdownInterruptsYields(t *testing.T) {
 	env := testhelper.Setup(t)
 	args := aliceStep(t, env)
 	ctx, shutDown := context.WithCancel(t.Context())
+	shutDown()
 
 	// test writes: the attempt is the operation under test: the Enrollment it leaves is asserted below
-	out := stepperWith(env, newMod(env, waitingFor(shutDown))).RunQueued(ctx, env.DB.Scoped(fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
+	out := stepperWith(env, newMod(env, resolvingTo(acceptingSender()))).RunQueued(ctx, env.DB.Scoped(fixtures.AcmeID), args, jobrun.Attempt{Number: 1, Limit: 1})
 
 	assert.True(t, out.Yield)
 	assert.Equal(t, runstate.ProgressStateActive, env.Unscoped.AutomationRun.GetX(t.Context(), args.RunID).ProgressState)

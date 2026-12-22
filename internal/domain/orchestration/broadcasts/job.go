@@ -47,7 +47,10 @@ func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, recipien
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return jobrun.Outcome{} // decided meanwhile: a stale job
 	}
-	return outboundmessages.AfterFailure(err, attempt, outcomeOf, func() error { return d.giveUp(ctx, s, recipientID, err) })
+	return d.out.AfterFailure(ctx, outboundmessages.FailedAttempt{
+		Err: err, Attempt: attempt, OutcomeOf: outcomeOf,
+		GiveUp: func(ctx context.Context) error { return d.giveUp(ctx, s, recipientID, err) },
+	})
 }
 
 // outcomeOf reads an error of the delivery: a hold or a Deferral of the Broadcast's own waits the time

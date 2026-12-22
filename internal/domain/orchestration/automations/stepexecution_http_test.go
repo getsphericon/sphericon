@@ -242,24 +242,6 @@ func TestHTTPExecutionThatFailsBeforeTheCallOnItsLastAttemptFailsTheEnrollment(t
 	assert.Equal(t, runstate.FailureKindExecution, lo.FromPtr(run.FailureKind))
 }
 
-// A give-up that cannot be written, here for want of the job queue its Event needs, is tried again:
-// ending the job would leave the Enrollment on its Step for good.
-func TestHTTPExecutionWhoseGiveUpFailsWaitsToTryAgain(t *testing.T) {
-	env := testhelper.Setup(t)
-	runID := int64(fixtures.AutomationRunHTTPPendingID)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	env.Bus.UseJobs(nil)
-	last := jobrun.Attempt{Number: 3, Limit: 3, CreatedAt: executionNow()}
-
-	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: last})
-
-	require.NoError(t, err)
-	assert.Positive(t, decision.Wait)
-	run, err := s.AutomationRun().Get(t.Context(), runID)
-	require.NoError(t, err)
-	assert.Equal(t, runstate.ProgressStateActive, run.ProgressState)
-}
-
 // A final failure of a Step the Enrollment left meanwhile does not end it on the Step it stands on now.
 func TestHTTPExecutionThatFailsLateLeavesAMovedEnrollmentActive(t *testing.T) {
 	env := testhelper.Setup(t)

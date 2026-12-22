@@ -37,16 +37,16 @@ type ExecuteHTTPInput struct {
 // (jobrun.Outcome): zero for completed or stale work. A final failure is recorded on the
 // Enrollment before it returns a Cancel or the Err of the last attempt. An error is a failure of ours
 // around the call, which spends an attempt; when no attempt follows it, it ends the Enrollment too
-// (StepExecution.afterFailure). The call runs under the Enrollment's exit fence; an accepted request whose
+// (StepExecution.giveUp). The call runs under the Enrollment's exit fence; an accepted request whose
 // advancement fails can be repeated, so external delivery is not exactly-once.
 func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
 	out, err := m.attempt(ctx, s, in)
 	if err == nil {
 		return out, nil
 	}
-	out = m.steps.afterFailure(ctx, err, in.Attempt, func(ctx context.Context) error {
+	out = m.steps.out.AfterFailure(ctx, outboundmessages.FailedAttempt{Err: err, Attempt: in.Attempt, OutcomeOf: outboundmessages.FailureOutcome, GiveUp: func(ctx context.Context) error {
 		return m.steps.giveUp(ctx, s, runPosition{runID: in.RunID, step: in.StepID}, outboundmessages.Result{})
-	})
+	}})
 	if out.Wait > 0 || out.Yield {
 		return out, nil
 	}

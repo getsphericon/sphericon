@@ -66,16 +66,17 @@ attempt, and on the last attempt a failed recipient is given up so the Broadcast
 River workers load the row that names the Workspace, hand over the attempt and turn the outcome
 into a snooze or an error; the synchronous adapter runs every send as its last attempt.
 
-What a failed send means for its job is one decision, `outboundmessages.AfterFailure`, which a
+What a failed send means for its job is one decision, `outboundmessages.Module.AfterFailure`, which a
 Broadcast's recipient (with its own holds and Deferrals), a confirmation email and a Preference page
 link (both through `outboundmessages.SendQueued`) and the Step of an Automation
 (`automations.StepExecution.RunQueued`) share. A give-up that meets a live claim waits out
-the lease, on the last attempt too, and one that fails is tried again, so no message stays pending
-with no job to settle it.
+the lease, on the last attempt too. One that fails spends the attempt like any other error, after a
+refusal too, so only a failure on the last attempt leaves its message pending. An attempt a shutdown
+interrupts is no failure and runs again.
 
 A Step of any kind given up ends its Enrollment `failed`, since no other job stands behind it. A send
 Step gives its message up first, and an Enrollment whose message was handed to the provider moves on
-(ADR 0245). An attempt a shutdown interrupts is no failure and runs again.
+(ADR 0245).
 
 A Cancel (ADR 0150) stops what has not started: a recipient of a cancelled Broadcast with no
 Outbound message gets none, from the plan or from a send job, and on no attempt is it given up as
