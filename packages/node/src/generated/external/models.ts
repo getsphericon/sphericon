@@ -614,41 +614,6 @@ export const AttentionOpenedWebhookEventType = {
 } as const;
 
 /**
- * The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary.
- */
-export type AttentionWebhookKind = typeof AttentionWebhookKind[keyof typeof AttentionWebhookKind];
-
-
-export const AttentionWebhookKind = {
-  sendingDomainVerificationLost: 'sendingDomainVerificationLost',
-  sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
-  connectionProviderStopped: 'connectionProviderStopped',
-  connectionProviderRefused: 'connectionProviderRefused',
-  broadcastHeld: 'broadcastHeld',
-  automationCannotSend: 'automationCannotSend',
-  deliverabilityWarning: 'deliverabilityWarning',
-  sendCapSpent: 'sendCapSpent',
-  providerLimitSpent: 'providerLimitSpent',
-  scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap',
-  connectionProviderProbation: 'connectionProviderProbation',
-  connectionProviderSandbox: 'connectionProviderSandbox',
-  enrollmentsFailed: 'enrollmentsFailed',
-  broadcastFailed: 'broadcastFailed',
-  webhookDisabled: 'webhookDisabled',
-  sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
-  integrationNoInboundAdapter: 'integrationNoInboundAdapter',
-  integrationSilentIngestHook: 'integrationSilentIngestHook',
-  postalAddressMissing: 'postalAddressMissing',
-  consentStatementMissing: 'consentStatementMissing',
-  notifyCapReached: 'notifyCapReached',
-  mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain',
-  eventSourceQuiet: 'eventSourceQuiet',
-  automationTriggerQuiet: 'automationTriggerQuiet',
-  workspaceSuspended: 'workspaceSuspended',
-  staffHold: 'staffHold',
-} as const;
-
-/**
  * The affected resource or Workspace.
  */
 export type AttentionWebhookObjectType = typeof AttentionWebhookObjectType[keyof typeof AttentionWebhookObjectType];
@@ -676,7 +641,8 @@ export type AttentionWebhookDataObject = {
  * The data sent to a receiver of needs_attention.opened or needs_attention.resolved.
  */
 export interface AttentionWebhookData {
-  kind: AttentionWebhookKind;
+  /** The kind, an open enum (ADR 0345): `AttentionWebhookKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know and ignores it. It is a plain string, as the generators ogen and Kiota cannot take `anyOf` of a string and its enum. */
+  kind: string;
   object: AttentionWebhookDataObject;
   /** When the source became blocked, or when first observed blocked if the source has no start time. */
   startedAt: Timestamp;
@@ -735,6 +701,41 @@ export interface AttentionResolvedWebhookEvent {
   /** What happened, shaped by `type` */
   data: AttentionWebhookData;
 }
+
+/**
+ * The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary.
+ */
+export type AttentionWebhookKind = typeof AttentionWebhookKind[keyof typeof AttentionWebhookKind];
+
+
+export const AttentionWebhookKind = {
+  sendingDomainVerificationLost: 'sendingDomainVerificationLost',
+  sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
+  connectionProviderStopped: 'connectionProviderStopped',
+  connectionProviderRefused: 'connectionProviderRefused',
+  broadcastHeld: 'broadcastHeld',
+  automationCannotSend: 'automationCannotSend',
+  deliverabilityWarning: 'deliverabilityWarning',
+  sendCapSpent: 'sendCapSpent',
+  providerLimitSpent: 'providerLimitSpent',
+  scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap',
+  connectionProviderProbation: 'connectionProviderProbation',
+  connectionProviderSandbox: 'connectionProviderSandbox',
+  enrollmentsFailed: 'enrollmentsFailed',
+  broadcastFailed: 'broadcastFailed',
+  webhookDisabled: 'webhookDisabled',
+  sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
+  integrationNoInboundAdapter: 'integrationNoInboundAdapter',
+  integrationSilentIngestHook: 'integrationSilentIngestHook',
+  postalAddressMissing: 'postalAddressMissing',
+  consentStatementMissing: 'consentStatementMissing',
+  notifyCapReached: 'notifyCapReached',
+  mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain',
+  eventSourceQuiet: 'eventSourceQuiet',
+  automationTriggerQuiet: 'automationTriggerQuiet',
+  workspaceSuspended: 'workspaceSuspended',
+  staffHold: 'staffHold',
+} as const;
 
 export type AttributeLeafKind = typeof AttributeLeafKind[keyof typeof AttributeLeafKind];
 
