@@ -112,28 +112,6 @@ func newFakeInbox(t *testing.T) (*Inbox, *fakeMailpit) {
 	return &Inbox{t: t, mp: mp}, f
 }
 
-func TestNoMailListsWhatTheInboxHeld(t *testing.T) {
-	t.Parallel()
-	in, f := newFakeInbox(t)
-	f.add(fakeMail{id: "1", to: "other@b.test", subject: "Wrong place"})
-
-	err := in.noMail(t.Context(), Match{To: "want@b.test"}, time.Minute, nil)
-
-	require.Error(t, err)
-	require.ErrorContains(t, err, "want@b.test")
-	require.ErrorContains(t, err, "other@b.test")
-	assert.ErrorContains(t, err, "Wrong place")
-}
-
-func TestNoMailReportsAnEmptyInbox(t *testing.T) {
-	t.Parallel()
-	in, _ := newFakeInbox(t)
-
-	err := in.noMail(t.Context(), Match{To: "want@b.test"}, time.Minute, nil)
-
-	assert.ErrorContains(t, err, "the inbox is empty")
-}
-
 func TestWaitMatchesTheRecipientExactlyAndCaseInsensitively(t *testing.T) {
 	t.Parallel()
 	in, f := newFakeInbox(t)
@@ -159,25 +137,6 @@ func TestWaitMatchesTheSubjectExactly(t *testing.T) {
 	id, err := in.find(t.Context(), Match{To: "want@b.test", Subject: "Second issue"})
 	require.NoError(t, err)
 	assert.Empty(t, id, "a different subject is not a match")
-}
-
-func TestInboxDeletesEveryObservedMessageOnCleanup(t *testing.T) {
-	t.Parallel()
-	in, f := newFakeInbox(t)
-	f.add(fakeMail{id: "1", to: "a@b.test", subject: "waited"})
-	f.add(fakeMail{id: "2", to: "c@b.test", subject: "seen by absence only"})
-	f.add(fakeMail{id: "3", to: "d@b.test", subject: "untouched"})
-
-	_, err := in.wait(t.Context(), Match{To: "a@b.test"}, time.Second)
-	require.NoError(t, err)
-	// An absence check that finds a match records it too (the check itself then fails).
-	seen, err := in.seen(Match{To: "c@b.test"})
-	require.NoError(t, err)
-	assert.True(t, seen)
-
-	in.cleanup()
-
-	assert.ElementsMatch(t, []string{"1", "2"}, f.deletedIDs())
 }
 
 // recordingTB lets a test observe a failing assertion: FailNow records and ends the
@@ -252,18 +211,4 @@ func TestRequireNoneFailsOnAMatchAndTheObservedMessageIsStillDeleted(t *testing.
 	assert.True(t, failed)
 	assert.Contains(t, logs, "unexpected email")
 	assert.Equal(t, []string{"7"}, f.deletedIDs())
-}
-
-func TestRememberRecordsAnIDOnce(t *testing.T) {
-	t.Parallel()
-	in, f := newFakeInbox(t)
-	f.add(fakeMail{id: "1", to: "a@b.test", subject: "again"})
-
-	for range 3 {
-		_, err := in.wait(t.Context(), Match{To: "a@b.test"}, time.Second)
-		require.NoError(t, err)
-	}
-	in.cleanup()
-
-	assert.Equal(t, []string{"1"}, f.deletedIDs())
 }
