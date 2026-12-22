@@ -1,5 +1,5 @@
 import { Button, Menu, Stack, Tabs, Text } from '@mantine/core'
-import { IconArchive, IconArchiveOff, IconX } from '@tabler/icons-react'
+import { IconArchive, IconArchiveOff, IconCalendarOff, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,6 +34,7 @@ import { BroadcastReportHold } from './BroadcastHold.tsx'
 import { useBroadcastKind } from './BroadcastKind.tsx'
 import { BroadcastProgress } from './BroadcastProgress.tsx'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
+import { useUnscheduleBroadcast } from './unscheduleBroadcast.tsx'
 
 // The per-link figures load beside the report: while they fail or are empty, the report stays.
 function BroadcastLinks({
@@ -102,6 +103,7 @@ export function BroadcastReportView({
   const { workspaceId } = workspaceRoute.useParams()
   const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
+  const unscheduleBroadcast = useUnscheduleBroadcast(workspaceId)
   const archive = useSiteBroadcastsArchive({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastArchived)),
@@ -140,38 +142,46 @@ export function BroadcastReportView({
             preview
           )}
           {/* The menu holds what the row's menu offers besides Edit (docs/standards/ui.md, "Page
-              header"): Archive or Restore, undone by each other, and Cancel, which stops a send
-              for good, so it is red and never in view. */}
-          {broadcast.sendState === 'sending' || archivable ? (
-            <ResourceActionsChevron label={t(($) => $.broadcasts.actions)}>
-              {archivable && broadcast.archivedAt ? (
-                <Menu.Item
-                  leftSection={<IconArchiveOff size={16} />}
-                  disabled={restore.isPending}
-                  onClick={() => restore.mutate({ workspaceId, broadcastId })}
-                >
-                  {t(($) => $.actions.unarchive)}
-                </Menu.Item>
-              ) : null}
-              {archivable && !broadcast.archivedAt ? (
-                <Menu.Item
-                  leftSection={<IconArchive size={16} />}
-                  disabled={archive.isPending}
-                  onClick={() => archive.mutate({ workspaceId, broadcastId })}
-                >
-                  {t(($) => $.actions.archive)}
-                </Menu.Item>
-              ) : null}
-              {broadcast.sendState === 'sending' ? (
-                <Menu.Item
-                  leftSection={<IconX size={16} />}
-                  onClick={() => cancelBroadcast({ ...broadcast, stats })}
-                >
-                  {t(($) => $.broadcasts.cancel.action)}
-                </Menu.Item>
-              ) : null}
-            </ResourceActionsChevron>
-          ) : null}
+              header"): Archive or Restore, undone by each other, Unschedule, undone by Schedule, and
+              Cancel, which stops a send for good, so it is never in view. Every send state has one
+              of them. */}
+          <ResourceActionsChevron label={t(($) => $.broadcasts.actions)}>
+            {archivable && broadcast.archivedAt ? (
+              <Menu.Item
+                leftSection={<IconArchiveOff size={16} />}
+                disabled={restore.isPending}
+                onClick={() => restore.mutate({ workspaceId, broadcastId })}
+              >
+                {t(($) => $.actions.unarchive)}
+              </Menu.Item>
+            ) : null}
+            {archivable && !broadcast.archivedAt ? (
+              <Menu.Item
+                leftSection={<IconArchive size={16} />}
+                disabled={archive.isPending}
+                onClick={() => archive.mutate({ workspaceId, broadcastId })}
+              >
+                {t(($) => $.actions.archive)}
+              </Menu.Item>
+            ) : null}
+            {broadcast.sendState === 'scheduled' ? (
+              <Menu.Item
+                leftSection={<IconCalendarOff size={16} />}
+                disabled={unscheduleBroadcast.isPending}
+                onClick={() => unscheduleBroadcast.unschedule(broadcastId)}
+              >
+                {t(($) => $.broadcasts.unschedule)}
+              </Menu.Item>
+            ) : null}
+            {broadcast.sendState === 'sending' ? (
+              <Menu.Item
+                leftSection={<IconX size={16} />}
+                onClick={() => cancelBroadcast({ ...broadcast, stats })}
+              >
+                {t(($) => $.broadcasts.cancel.action)}
+              </Menu.Item>
+            ) : null}
+          </ResourceActionsChevron>
         </Button.Group>
       </PageHeader>
       {/* What the Broadcast is now, its status first; its Channel is in the header. A Broadcast

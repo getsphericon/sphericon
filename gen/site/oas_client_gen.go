@@ -643,6 +643,14 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive
 	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams, options ...RequestOption) (*SiteBroadcastSummary, error)
+	// SiteBroadcastsUnschedule invokes SiteBroadcasts_unschedule operation.
+	//
+	// Return a scheduled broadcast to draft: its schedule and the segment version it pinned
+	// (`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a scheduled
+	// broadcast is a 409.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unschedule
+	SiteBroadcastsUnschedule(ctx context.Context, params SiteBroadcastsUnscheduleParams, options ...RequestOption) (*SiteBroadcastSummary, error)
 	// SiteCapturedMessagesDelete invokes SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.
@@ -14708,6 +14716,191 @@ func (c *Client) sendSiteBroadcastsUnarchive(ctx context.Context, params SiteBro
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteBroadcastsUnarchiveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteBroadcastsUnschedule invokes SiteBroadcasts_unschedule operation.
+//
+// Return a scheduled broadcast to draft: its schedule and the segment version it pinned
+// (`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a scheduled
+// broadcast is a 409.
+//
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unschedule
+func (c *Client) SiteBroadcastsUnschedule(ctx context.Context, params SiteBroadcastsUnscheduleParams, options ...RequestOption) (*SiteBroadcastSummary, error) {
+	res, err := c.sendSiteBroadcastsUnschedule(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteBroadcastsUnschedule(ctx context.Context, params SiteBroadcastsUnscheduleParams, requestOptions ...RequestOption) (res *SiteBroadcastSummary, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteBroadcasts_unschedule"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/broadcasts/{broadcastId}/unschedule"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteBroadcastsUnscheduleOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/broadcasts/"
+	{
+		// Encode "broadcastId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "broadcastId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.BroadcastID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/unschedule"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteBroadcastsUnscheduleOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteBroadcastsUnscheduleResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

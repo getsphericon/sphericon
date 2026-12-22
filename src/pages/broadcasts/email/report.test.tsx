@@ -7,6 +7,7 @@ import {
   getSiteEmailBroadcastsGetUrl,
   getSiteBroadcastLinksListUrl,
   getSiteBroadcastsCancelUrl,
+  getSiteBroadcastsUnscheduleUrl,
   getSiteBroadcastsContinueUrl,
   getSiteBroadcastsArchiveUrl,
   getSiteBroadcastsUnarchiveUrl,
@@ -355,6 +356,103 @@ test('cancels a sending broadcast after a confirmation that names the unsent', a
   await expect
     .element(screen.getByText('Broadcast cancelled: 41 recipients left unsent'))
     .toBeInTheDocument()
+})
+
+test('unschedules a scheduled broadcast from the actions menu', async () => {
+  let current = { ...BROADCAST, sendState: 'scheduled' }
+  worker.use(
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(current),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsUnscheduleUrl(':workspaceId', ':broadcastId'),
+      () => {
+        current = { ...current, sendState: 'draft' }
+        return HttpResponse.json(broadcastSummary({ id: BROADCAST.id, sendState: 'draft' }))
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Unschedule' }).click()
+
+  await expect
+    .element(
+      screen.getByText('The broadcast is a draft again and will not be sent at its scheduled time'),
+    )
+    .toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeInTheDocument()
+})
+
+// A second Unschedule while the first is in flight would be refused as if the send had started.
+test('offers no second Unschedule while the first is in flight', async () => {
+  const answer = Promise.withResolvers<Response>()
+  worker.use(
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ ...BROADCAST, sendState: 'scheduled' }),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsUnscheduleUrl(':workspaceId', ':broadcastId'),
+      async () => answer.promise,
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Unschedule' }).click()
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+
+  await expect.element(screen.getByRole('menuitem', { name: 'Unschedule' })).toBeDisabled()
+  answer.resolve(HttpResponse.json(broadcastSummary({ id: BROADCAST.id, sendState: 'draft' })))
+})
+
+// The send can start between the page's read and the click: the refusal says so, and the page reads
+// the Broadcast again, so its menu offers Cancel sending.
+test('says a broadcast whose sending started meanwhile is no longer scheduled', async () => {
+  let current = { ...BROADCAST, sendState: 'scheduled' }
+  worker.use(
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json(current),
+    ),
+    http.get<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastLinksListUrl(':workspaceId', ':broadcastId'),
+      () => HttpResponse.json({ items: [] }),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsUnscheduleUrl(':workspaceId', ':broadcastId'),
+      () => {
+        current = { ...current, sendState: 'sending' }
+        return HttpResponse.json(
+          { fields: {}, form: 'only scheduled broadcasts can be unscheduled' },
+          { status: 409 },
+        )
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Unschedule' }).click()
+
+  await expect
+    .element(screen.getByText('The broadcast is no longer scheduled: its sending may have started'))
+    .toBeInTheDocument()
+  // The toast lies over the page's header, so it is dismissed before the menu is opened.
+  await screen.getByRole('alert').getByRole('button', { name: 'Close' }).click()
+  await screen.getByRole('button', { name: 'Broadcast actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Cancel sending' })).toBeInTheDocument()
 })
 
 // A Broadcast held for its bounces (ADR 0269) says how many bounced, out of how many sent, and how

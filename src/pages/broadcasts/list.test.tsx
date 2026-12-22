@@ -5,6 +5,7 @@ import {
   getSiteBroadcastsListUrl,
   getSiteBroadcastsArchiveUrl,
   getSiteBroadcastsUnarchiveUrl,
+  getSiteBroadcastsUnscheduleUrl,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -294,6 +295,59 @@ test('a sending broadcast is work in flight and offers no Archive', async () => 
 
   await expect.element(screen.getByRole('menuitem', { name: 'Report' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
+})
+
+// Unschedule takes a scheduled Broadcast back on the click (Schedule undoes it), and only a
+// scheduled one has a schedule to take back.
+test('a scheduled broadcast is unscheduled from its row, which becomes a draft', async () => {
+  const unscheduled: string[] = []
+  const scheduled = {
+    ...DRAFT,
+    id: testId(3),
+    name: 'Summer sale',
+    sendState: 'scheduled',
+    schedule: { kind: 'moment', at: '2030-05-06T07:08:00Z' },
+  }
+  let listed = [scheduled, DRAFT, HELD]
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
+      HttpResponse.json(page(listed)),
+    ),
+    http.post<{ workspaceId: string; broadcastId: string }>(
+      getSiteBroadcastsUnscheduleUrl(':workspaceId', ':broadcastId'),
+      ({ params }) => {
+        unscheduled.push(params.broadcastId)
+        const draft = { ...scheduled, sendState: 'draft', schedule: null }
+        listed = [draft, DRAFT, HELD]
+        return HttpResponse.json(draft)
+      },
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
+  const row = screen.getByRole('row', { name: /Summer sale/ })
+  const actions = (name: RegExp) =>
+    screen.getByRole('row', { name }).getByRole('button', { name: 'More actions' })
+  const unschedule = screen.getByRole('menuitem', { name: 'Unschedule' })
+
+  await actions(/Spring launch/).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Report' })).toBeInTheDocument()
+  await expect.element(unschedule).not.toBeInTheDocument()
+  await actions(/Spring launch/).click()
+  await actions(/Autumn digest/).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Report' })).toBeInTheDocument()
+  await expect.element(unschedule).not.toBeInTheDocument()
+  await actions(/Autumn digest/).click()
+  await actions(/Summer sale/).click()
+  await unschedule.click()
+
+  await expect.poll(() => unscheduled).toEqual([testId(3)])
+  await expect
+    .element(
+      screen.getByText('The broadcast is a draft again and will not be sent at its scheduled time'),
+    )
+    .toBeInTheDocument()
+  await expect.element(row.getByText('Draft')).toBeInTheDocument()
 })
 
 const SENT = {

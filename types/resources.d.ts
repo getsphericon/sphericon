@@ -83,6 +83,7 @@ export default interface Resources {
       "broadcastRestoreErrorTitle": "Failed to restore broadcast",
       "broadcastSaveErrorTitle": "Failed to save broadcast",
       "broadcastSendErrorTitle": "Failed to send broadcast",
+      "broadcastUnscheduleErrorTitle": "Failed to unschedule broadcast",
       "contactLoadErrorTitle": "Failed to load contact",
       "customFieldLoadErrorTitle": "Failed to load custom fields",
       "customFieldUnreadCountErrorTitle": "Failed to count the contacts this type does not read",
@@ -1357,6 +1358,7 @@ export default interface Resources {
       "testSendOpen": "Send test…",
       "testSendPhoneHint": "With its country code, like +1 415 555 0100. The test skips the confirmation check and counts in no figure.",
       "testSendPhoneLabel": "Send a test text to",
+      "unschedule": "Unschedule",
       "whenLabel": "When"
     },
     "capturedMessages": {
@@ -2910,9 +2912,11 @@ export default interface Resources {
       "broadcastCancelled": "Broadcast cancelled: {{count, number}} recipient left unsent" | "Broadcast cancelled: {{count, number}} recipients left unsent",
       "broadcastContinued": "Broadcast continued: the remaining recipients are being sent",
       "broadcastCreated": "Broadcast created",
+      "broadcastNoLongerScheduled": "The broadcast is no longer scheduled: its sending may have started",
       "broadcastRestored": "Broadcast restored",
       "broadcastScheduled": "Broadcast scheduled",
       "broadcastSent": "Broadcast is sending",
+      "broadcastUnscheduled": "The broadcast is a draft again and will not be sent at its scheduled time",
       "broadcastUpdated": "Broadcast updated",
       "contactCreated": "Contact created",
       "contactErased": "Contact erased",

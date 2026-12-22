@@ -1704,6 +1704,112 @@ export const useSiteBroadcastsUnarchive = <TError = globalThis.Error & { info?: 
       > => {
       return useMutation(getSiteBroadcastsUnarchiveMutationOptions(options), queryClient);
     }
+    export const getSiteBroadcastsUnscheduleUrl = (workspaceId: string,
+    broadcastId: string,) => {
+
+
+
+
+  return `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/unschedule`
+}
+
+/**
+ * Return a scheduled broadcast to draft: its schedule and the segment version it pinned
+ * (`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a
+ * scheduled broadcast is a 409.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export const siteBroadcastsUnschedule = async (workspaceId: string,
+    broadcastId: string, options?: RequestInit): Promise<SiteBroadcastSummary> => {
+
+  const res = await fetch(getSiteBroadcastsUnscheduleUrl(workspaceId,broadcastId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteBroadcastSummary, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteBroadcastSummary = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteBroadcastsUnscheduleMutationKey = () => ['siteBroadcastsUnschedule'] as const;
+
+export const getSiteBroadcastsUnscheduleMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsUnschedule>>, TError,SiteBroadcastsUnscheduleMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsUnschedule>>, TError,SiteBroadcastsUnscheduleMutationVariables, TContext> => {
+
+const mutationKey = getSiteBroadcastsUnscheduleMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteBroadcastsUnschedule>>, SiteBroadcastsUnscheduleMutationVariables> = (props) => {
+          const {workspaceId,broadcastId} = props ?? {};
+
+          return  siteBroadcastsUnschedule(workspaceId,broadcastId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteBroadcastsUnscheduleMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsUnschedule>>>
+
+    export type SiteBroadcastsUnscheduleMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteBroadcastsUnscheduleMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string}
+
+    /**
+ * Return a scheduled broadcast to draft: its schedule and the segment version it pinned
+ * (`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a
+ * scheduled broadcast is a 409.
+ */
+export const useSiteBroadcastsUnschedule = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsUnschedule>>, TError,SiteBroadcastsUnscheduleMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteBroadcastsUnschedule>>,
+        TError,
+        SiteBroadcastsUnscheduleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteBroadcastsUnscheduleMutationOptions(options), queryClient);
+    }
     export const getSiteEmailBroadcastsCreateUrl = (workspaceId: string,) => {
 
 

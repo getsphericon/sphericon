@@ -100,6 +100,15 @@ func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.Site
 	return new(broadcastSummary(v)), nil
 }
 
+// SiteBroadcastsUnschedule returns a scheduled broadcast to draft.
+func (h *Handlers) SiteBroadcastsUnschedule(ctx context.Context, params siteapi.SiteBroadcastsUnscheduleParams) (*siteapi.SiteBroadcastSummary, error) {
+	v, err := h.BroadcastViews.Unschedule(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID))
+	if err != nil {
+		return nil, err
+	}
+	return new(broadcastSummary(v)), nil
+}
+
 // SiteBroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it
 // left unsent.
 func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.SiteBroadcastsCancelParams) (*siteapi.SiteBroadcastSummary, error) {

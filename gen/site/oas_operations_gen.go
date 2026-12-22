@@ -74,6 +74,7 @@ const (
 	SiteBroadcastsScheduleOperation                               OperationName = "SiteBroadcastsSchedule"
 	SiteBroadcastsSendOperation                                   OperationName = "SiteBroadcastsSend"
 	SiteBroadcastsUnarchiveOperation                              OperationName = "SiteBroadcastsUnarchive"
+	SiteBroadcastsUnscheduleOperation                             OperationName = "SiteBroadcastsUnschedule"
 	SiteCapturedMessagesDeleteOperation                           OperationName = "SiteCapturedMessagesDelete"
 	SiteCapturedMessagesDeleteAllOperation                        OperationName = "SiteCapturedMessagesDeleteAll"
 	SiteCapturedMessagesGetOperation                              OperationName = "SiteCapturedMessagesGet"
