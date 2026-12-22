@@ -68,7 +68,7 @@ func noteCall(ctx context.Context, method string, req, reply any, conn *grpc.Cli
 // by any server. One with an OutHeader may or may not have been, and stays unknown.
 type headerWatch struct{}
 
-func (headerWatch) TagRPC(ctx context.Context, _ *stats.RPCTagInfo) context.Context  { return ctx }
+func (headerWatch) TagRPC(ctx context.Context, _ *stats.RPCTagInfo) context.Context   { return ctx }
 func (headerWatch) TagConn(ctx context.Context, _ *stats.ConnTagInfo) context.Context { return ctx }
 func (headerWatch) HandleConn(context.Context, stats.ConnStats)                       {}
 

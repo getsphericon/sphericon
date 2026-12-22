@@ -228,7 +228,7 @@ func (c hookCall) run(ctx context.Context) error {
 		req.PreviousUrl = c.module.hookURL(c.previousKey)
 	}
 	reply, err := c.module.hooks.ConfigureHook(ctx, req)
-	if err != nil || reply == nil || reply.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE {
+	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
 		status := c.module.inspectHook(ctx, req)
 		if c.action == integrationv1.HookAction_HOOK_ACTION_REGISTER && (status == HookOwned || c.previousKey == "") {
 			// Keep the sender and its hook URL so the Member can check or repair uncertain setup.
@@ -238,6 +238,7 @@ func (c hookCall) run(ctx context.Context) error {
 			return nil
 		}
 		refused := c.sender.refusal(integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, 0)
+		err = providerexecutor.Throttle(reply.GetIssue(), err)
 		if _, held := providerexecutor.Postponed(err); held {
 			return errors.Join(refused, err)
 		}
@@ -260,7 +261,7 @@ func (h hooked) refusal(issue integrationv1.CheckIssue, code int32) error {
 	switch issue { //nolint:exhaustive // every other issue is a refusal without a closer name
 	case integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
 		return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationHookCredentialsRefused, provider)
-	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED:
 		return refuse(fieldname.Config, i18n.ErrorsIntegrationHookUnreachable, provider)
 	}
 	if code != 0 {

@@ -243,7 +243,7 @@ func checkIssue(issue integrationv1.CheckIssue) CheckIssue {
 		return IssuePermissionDenied
 	case integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
 		return IssueSetupRequired
-	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED:
 	}
 	return IssueTemporarilyUnavailable
 }

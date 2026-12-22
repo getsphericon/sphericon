@@ -94,7 +94,7 @@ func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuth
 	return result, nil
 }
 
-// Inspection is one check of an account. Held is why a check reached no service for now, which
+// Inspection is one check of an account. Held is why a check got no word of the account for now, which
 // background work waits out (providerexecutor.Postponed); nil of a check that was not held back.
 type Inspection struct {
 	Report *v1.CheckConnectionResponse
@@ -107,7 +107,7 @@ func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnect
 	if checker, ok := m.executor.(providerexec.ConnectionChecker); ok {
 		report, err := checker.CheckConnection(ctx, request)
 		if err == nil && report != nil {
-			return Inspection{Report: report}
+			return Inspection{Report: report, Held: providerexecutor.Throttle(report.GetIssue(), nil)}
 		}
 		if _, ok := providerexecutor.Postponed(err); ok {
 			held = err

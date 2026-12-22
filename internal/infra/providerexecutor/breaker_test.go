@@ -438,3 +438,28 @@ func TestPausesAreCountedAndLoggedByProviderAndNothingElse(t *testing.T) {
 	assert.Contains(t, logs.String(), "provider=vonage")
 	assert.NotContains(t, logs.String(), "very-secret-key")
 }
+
+// A stream's job checks the account before every page it reads. An answered check says nothing of
+// reads that hang, so it does not start their series anew.
+func TestAnAnsweredCheckLeavesTheFailuresOfOtherOperations(t *testing.T) {
+	for _, mode := range []string{providerexecutor.Embedded, "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			p := breakerRouter(t, mode)
+			p.executor.set(timesOut)
+			check := &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Oauth: &integrationv1.OAuthConnection{Account: "a"}}
+			operation := func() *integrationv1.SendSMSResponse {
+				_, err := p.CheckConnection(t.Context(), check)
+				require.NoError(t, err)
+				return p.send(t, "a")
+			}
+			for range 5 {
+				operation()
+			}
+
+			_, err := p.CheckConnection(t.Context(), check)
+
+			var held *providerexecutor.PausedError
+			require.ErrorAs(t, err, &held, "the failures between the checks paused the account")
+		})
+	}
+}

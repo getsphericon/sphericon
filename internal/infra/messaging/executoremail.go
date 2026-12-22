@@ -11,6 +11,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
@@ -147,7 +148,7 @@ func probeIssue(issue integrationv1.CheckIssue) error {
 		return errors.New("the Provider rejected the System sender credentials")
 	case integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
 		return errors.New("the Provider denied permission to check the System sender account")
-	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED:
 		return errors.New("the Provider is temporarily unavailable")
 	case integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
 		return errors.New("the Provider requires additional System sender setup")
@@ -170,7 +171,8 @@ func (s ExecutorEmailSender) check(ctx context.Context, req *integrationv1.Check
 		return nil, fmt.Errorf("provider check: %w", err)
 	}
 	if out.GetAccess() != integrationv1.CheckState_CHECK_STATE_AVAILABLE || out.GetIssue() != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
-		return nil, fmt.Errorf("provider check: %w: access %s, issue %s", ErrAccountUnavailable, out.GetAccess(), out.GetIssue())
+		failure := fmt.Errorf("provider check: %w: access %s, issue %s", ErrAccountUnavailable, out.GetAccess(), out.GetIssue())
+		return nil, providerexecutor.Throttle(out.GetIssue(), failure)
 	}
 	return out, nil
 }

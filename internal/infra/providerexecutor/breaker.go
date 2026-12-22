@@ -49,6 +49,8 @@ type circuit struct {
 	// byAccount is what each account added to the series, at most share.
 	byAccount map[accountKey]int
 	failures  int
+	// beyondChecks says the series holds a failure of an operation other than a check.
+	beyondChecks bool
 	// pause is the length of the running pause, zero while calls pass.
 	pause   time.Duration
 	until   time.Time
@@ -81,7 +83,11 @@ type ticket struct {
 }
 
 // pass is what admitted a call holds until it says how it went.
-type pass struct{ account, provider ticket }
+type pass struct {
+	account, provider ticket
+	// check is a check of the account.
+	check bool
+}
 
 // admit lets a call through both breakers, the account's first: an account that is paused takes
 // no test call of its Provider.
@@ -128,12 +134,12 @@ func (b *breakers) leave(t ticket) {
 func (b *breakers) done(ctx context.Context, p pass, v verdict) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.record(ctx, p.account, p.account.key, accountScope, v)
-	b.record(ctx, p.provider, p.account.key, providerScope, v)
+	b.record(ctx, p.account, p, accountScope, v)
+	b.record(ctx, p.provider, p, providerScope, v)
 }
 
-func (b *breakers) record(ctx context.Context, t ticket, account accountKey, of scope, v verdict) {
-	c := b.circuits[t.key]
+func (b *breakers) record(ctx context.Context, t ticket, p pass, of scope, v verdict) {
+	account, c := p.account.key, b.circuits[t.key]
 	// A call admitted before the latest pause, and one that was let through before it but
 	// is not its test, say nothing about the service now.
 	if t.openings != b.openings[t.key] || c != nil && c.pause != 0 && !t.test {
@@ -143,6 +149,11 @@ func (b *breakers) record(ctx context.Context, t ticket, account accountKey, of 
 	case unknown:
 		b.leave(t)
 	case answered:
+		// A check comes before the reads of a stream: one that answers says nothing of reads that
+		// fail. An answered test call still ends the pause.
+		if c != nil && c.pause == 0 && p.check && c.beyondChecks {
+			return
+		}
 		if c != nil && c.pause != 0 {
 			slog.InfoContext(ctx, "calls to the provider resumed", "provider", t.key.provider, "scope", of)
 		}
@@ -161,6 +172,7 @@ func (b *breakers) record(ctx context.Context, t ticket, account accountKey, of 
 		if of == providerScope {
 			share = accountShare
 		}
+		c.beyondChecks = c.beyondChecks || !p.check
 		if c.byAccount[account] < share {
 			c.byAccount[account]++
 			c.failures++

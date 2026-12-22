@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"sync"
 	"time"
+
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 )
 
 const (
@@ -26,6 +28,24 @@ const (
 // throttle carries its own, longer backoff.
 var errSaturated = errors.New("provider executor is busy")
 
+// ErrThrottled is the Provider's service limiting how often it is asked: it says nothing else, so
+// what waits for the answer is put off and spends no attempt (ADR 0351).
+var ErrThrottled = errors.New("the provider limits how often it is asked")
+
+// Busy is whether an issue says the service cannot answer now, unavailable or throttling.
+func Busy(issue integrationv1.CheckIssue) bool {
+	return issue == integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE || issue == integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED
+}
+
+// Throttle is failure, the caller's word for an answer it did not get, marked as ErrThrottled when
+// the issue of the answer says so.
+func Throttle(issue integrationv1.CheckIssue, failure error) error {
+	if issue == integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED {
+		return errors.Join(failure, ErrThrottled)
+	}
+	return failure
+}
+
 // NotHandedOver is whether a call reached no executor: the selected one cannot run the Provider now,
 // is busy, its calls are paused, or no copy of it was there to take them. It says nothing about what was asked.
 func NotHandedOver(err error) bool {
@@ -33,13 +53,13 @@ func NotHandedOver(err error) bool {
 	return paused || errors.Is(err, errUnavailable) || errors.Is(err, errSaturated) || errors.Is(err, errNeverSent)
 }
 
-// Postponed is how long work waits whose call was held back for now, by a pause or for want of room:
-// it is put off, and no attempt of it counts as failed (ADR 0351).
+// Postponed is how long work waits whose call was held back for now, by a pause, for want of room or
+// by a throttle of the service: it is put off, and no attempt of it counts as failed (ADR 0351).
 func Postponed(err error) (time.Duration, bool) {
 	if paused, ok := errors.AsType[*PausedError](err); ok {
 		return paused.Wait, true
 	}
-	if errors.Is(err, errSaturated) {
+	if errors.Is(err, errSaturated) || errors.Is(err, ErrThrottled) {
 		return busyWait, true
 	}
 	return 0, false
@@ -118,6 +138,8 @@ type call struct {
 	// judge reads what the reply says about the service; nil is of an operation that reaches no
 	// service, which no breaker holds back or counts.
 	judge func(response any, err error) verdict
+	// check is the check of an account, which the app makes before other operations.
+	check bool
 }
 
 // keyOf retains only the digest of an account, never logs it, and omits sender and message settings
@@ -144,6 +166,7 @@ func execute[Request, Response any](ctx context.Context, r *Router, c call, oper
 		if admitted, err = r.breakers.admit(ctx, key); err != nil {
 			return nil, err
 		}
+		admitted.check = c.check
 		// Deferred, so that a test call is given back whatever ends the operation.
 		defer func() { r.breakers.done(context.WithoutCancel(ctx), admitted, said) }()
 	}

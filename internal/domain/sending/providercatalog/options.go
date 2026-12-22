@@ -6,6 +6,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -29,7 +30,7 @@ func (m *Module) SenderOptions(ctx context.Context, request *integrationv1.ListO
 		return OptionsPage{}, ErrSetupUnsupported
 	}
 	page, err := lister.ListOptions(ctx, request)
-	if err != nil || page == nil || page.GetIssue() == integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE {
+	if err != nil || page == nil || providerexecutor.Busy(page.GetIssue()) {
 		return OptionsPage{}, errCatalogUnavailable
 	}
 	if page.GetIssue() != integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {

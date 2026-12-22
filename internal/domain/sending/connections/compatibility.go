@@ -286,7 +286,7 @@ func (c candidateSettings) translate(ctx context.Context, from uint32, capabilit
 		ProviderId: c.manifest.GetProviderId(), FromVersion: from, ToVersion: c.setup.Version, Capability: capability, Settings: settings,
 	})
 	switch {
-	case unreached(ctx, err) || result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+	case unreached(ctx, err) || providerexecutor.Busy(result.GetIssue()):
 		return nil, "", providerexecutor.Unavailable
 	case err != nil || result == nil || result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
 		return nil, providers.SettingsInvalid, ""

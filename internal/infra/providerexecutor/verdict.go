@@ -66,7 +66,9 @@ func replied(response any, err error) verdict {
 			return failed
 		case integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
 			return unknown
-		case integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED, integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
+		// A throttle is an answer of the service, and opens no breaker.
+		case integrationv1.CheckIssue_CHECK_ISSUE_UNSPECIFIED, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED,
+			integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS,
 			integrationv1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED, integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
 		}
 	}

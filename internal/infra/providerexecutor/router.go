@@ -578,7 +578,9 @@ func (r *Router) CheckConnection(ctx context.Context, request *integrationv1.Che
 			if oauth := request.GetOauth(); oauth != nil {
 				account = oauth.GetAccount()
 			}
-			return execute(ctx, r, asking(request.GetProviderId(), account), checker.CheckConnection, request)
+			operation := asking(request.GetProviderId(), account)
+			operation.check = true
+			return execute(ctx, r, operation, checker.CheckConnection, request)
 		}
 	}
 	return nil, errUnavailable

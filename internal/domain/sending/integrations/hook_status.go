@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -163,7 +164,7 @@ func (m *Module) inspectHook(ctx context.Context, req *v1.ConfigureHookRequest) 
 func (m *Module) changeHook(ctx context.Context, req *v1.ConfigureHookRequest) HookOwnership {
 	reply, err := m.hooks.ConfigureHook(ctx, req)
 	switch {
-	case err != nil || reply == nil || reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+	case err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()):
 		return m.inspectHook(ctx, req)
 	case reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
 		return HookUnavailable
