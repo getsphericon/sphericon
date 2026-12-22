@@ -41,7 +41,7 @@ const raceWait = 10 * time.Second
 func (env *TestEnv) QueueBehind(tb testing.TB, release func(), writers ...Writer) map[string]error {
 	tb.Helper()
 	env.requireCommitted(tb, "QueueBehind")
-	holders, err := idleInTransaction(context.WithoutCancel(tb.Context()), env.SQLDB)
+	holders, err := IdleInTransaction(context.WithoutCancel(tb.Context()), env.SQLDB)
 	require.NoError(tb, err)
 	return env.queueBehind(tb, holders, release, writers)
 }
@@ -86,10 +86,10 @@ func (env *TestEnv) RunBesideKey(tb testing.TB, key int64, run func() error) err
 // it, and its release.
 func (env *TestEnv) holding(tb testing.TB, hold func() (release func())) (holders []int, release func()) {
 	tb.Helper()
-	before, err := idleInTransaction(context.WithoutCancel(tb.Context()), env.SQLDB)
+	before, err := IdleInTransaction(context.WithoutCancel(tb.Context()), env.SQLDB)
 	require.NoError(tb, err)
 	release = hold()
-	after, err := idleInTransaction(context.WithoutCancel(tb.Context()), env.SQLDB)
+	after, err := IdleInTransaction(context.WithoutCancel(tb.Context()), env.SQLDB)
 	require.NoError(tb, err)
 	for _, pid := range after {
 		if !slices.Contains(before, pid) {
@@ -212,9 +212,9 @@ func (env *TestEnv) requireCommitted(tb testing.TB, what string) {
 	}
 }
 
-// idleInTransaction is the backends of db's database that hold a transaction open and run nothing:
+// IdleInTransaction is the backends of db's database that hold a transaction open and run nothing:
 // the transactions a race's writers can queue behind.
-func idleInTransaction(ctx context.Context, db *sql.DB) ([]int, error) {
+func IdleInTransaction(ctx context.Context, db *sql.DB) ([]int, error) {
 	// raw sql: pg_stat_activity is a server view; ent has no entity for it.
 	return pids(ctx, db, "SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND state = 'idle in transaction'")
 }

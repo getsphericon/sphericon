@@ -23,11 +23,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// heldDesk is the support desk that can keep back its answer about one topic.
+// heldDesk is the support desk that can keep back its answer about one topic or about the account.
 type heldDesk struct {
 	*integrationstest.ManagedSupportDesk
 
-	held atomic.Pointer[heldAnswer]
+	held, heldCheck atomic.Pointer[heldAnswer]
 }
 
 type heldAnswer struct {
@@ -41,6 +41,22 @@ func (d *heldDesk) holdNext(topic string) *heldAnswer {
 	answer := &heldAnswer{topic: topic, arrived: make(chan struct{}), released: make(chan struct{})}
 	d.held.Store(answer)
 	return answer
+}
+
+// holdNextCheck keeps back the answer of the next check of the account, as holdNext does.
+func (d *heldDesk) holdNextCheck() *heldAnswer {
+	answer := &heldAnswer{arrived: make(chan struct{}), released: make(chan struct{})}
+	d.heldCheck.Store(answer)
+	return answer
+}
+
+func (d *heldDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	response, err := d.ManagedSupportDesk.CheckConnection(ctx, req)
+	if answer := d.heldCheck.Swap(nil); answer != nil {
+		close(answer.arrived)
+		<-answer.released
+	}
+	return response, err
 }
 
 func (d *heldDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
@@ -138,11 +154,16 @@ func (d *subscriptionDesk) delivery(env *testhelper.TestEnv, topic, id string) i
 	return env.Serve(request).Code
 }
 
-// overlap changes the held topic in the background, runs during while the desk's answer to it is
+// overlap changes the topic in the background, runs during while the desk's answer to it is
 // kept back, then lets the answer go and returns what the held change got.
 func (d *subscriptionDesk) overlap(topic string, active bool, during func(release func())) *siteapi.SiteTopicSubscription {
 	d.t.Helper()
-	answer := d.desk.holdNext(topic)
+	return d.overlapAt(d.desk.holdNext(topic), topic, active, during)
+}
+
+// overlapAt is overlap with the answer to keep back.
+func (d *subscriptionDesk) overlapAt(answer *heldAnswer, topic string, active bool, during func(release func())) *siteapi.SiteTopicSubscription {
+	d.t.Helper()
 	type outcome struct {
 		item *siteapi.SiteTopicSubscription
 		err  error
@@ -194,26 +215,76 @@ func TestSiteTwoSubscriptionsChangedAtTheSameTimeBothHold(t *testing.T) {
 	}
 }
 
-// A removal asked for while the addition is in flight reaches the desk after it, never before.
-func TestSiteChangesOfOneSubscriptionReachTheProviderInOrder(t *testing.T) {
+// The desk is asked with no transaction open, so a slow one holds neither a connection of the
+// pool nor a lock that other work of the Workspace waits for.
+func TestSiteASlowServiceHoldsNoTransactionOfASubscription(t *testing.T) {
 	d := newSubscriptionDesk(t, "embedded", testhelper.Committed())
-	removed := make(chan error, 1)
-	d.overlap("ticket-closed", true, func(func()) {
-		go func() {
-			_, err := d.set(d.t.Context(), "ticket-closed", false)
-			removed <- err
-		}()
-		select {
-		case err := <-removed:
-			removed <- err
-			assert.Fail(t, "the removal did not wait for the addition", "%v", err)
-		case <-time.After(500 * time.Millisecond):
-		}
+	for name, answer := range map[string]func() *heldAnswer{
+		"the check of the account": d.desk.holdNextCheck,
+		"the subscription":         func() *heldAnswer { return d.desk.holdNext("ticket-closed") },
+	} {
+		t.Run(name, func(t *testing.T) {
+			held := d.overlapAt(answer(), "ticket-closed", true, func(func()) {
+				open, err := testhelper.IdleInTransaction(t.Context(), d.env.SQLDB)
+				require.NoError(t, err)
+				assert.Empty(t, open)
+			})
+			assert.Equal(t, siteapi.TopicSubscriptionStateActive, held.State)
+			_, err := d.set(t.Context(), "ticket-closed", false)
+			require.NoError(t, err)
+		})
+	}
+}
+
+// Changes of one subscription reach the desk one at a time: a removal asked for while the addition
+// is in flight is refused, and goes through once the addition is answered.
+func TestSiteAChangeOfASubscriptionIsRefusedWhileAnotherIsInFlight(t *testing.T) {
+	d := newSubscriptionDesk(t, "embedded", testhelper.Committed())
+	held := d.overlap("ticket-closed", true, func(func()) {
+		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+		defer cancel()
+		_, err := d.set(ctx, "ticket-closed", false)
+		refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
+		assert.Contains(t, testhelper.SiteMessage(refusal), "still in progress")
 	})
-	require.NoError(t, <-removed)
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, held.State)
+	_, err := d.set(t.Context(), "ticket-closed", false)
+	require.NoError(t, err)
 	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, d.states()["ticket-closed"])
 	address, _ := d.desk.Registration("ticket-closed", "ticket-1", "user:export-subject", "7")
 	assert.Empty(t, address)
+}
+
+// A change whose process stopped before the answer blocks the subscription for the lease only, and
+// its answer, should it still come, changes nothing of the change that took over.
+func TestSiteASubscriptionChangeTakesOverALapsedOne(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	d := newSubscriptionDesk(t, "embedded", testhelper.Committed(), testhelper.WithClock(clock.Now))
+	d.overlap("ticket-closed", true, func(func()) {
+		clock.Advance(time.Minute + time.Second)
+		_, err := d.set(t.Context(), "ticket-closed", false)
+		require.NoError(t, err)
+	})
+	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, d.states()["ticket-closed"])
+}
+
+// A Member who leaves the page while the desk is asked leaves no subscription in progress behind.
+func TestSiteAnAbandonedSubscriptionRequestIsSettled(t *testing.T) {
+	d := newSubscriptionDesk(t, "embedded", testhelper.Committed())
+	answer := d.desk.holdNext("ticket-closed")
+	ctx, leave := context.WithCancel(t.Context())
+	done := make(chan error, 1)
+	go func() {
+		_, err := d.set(ctx, "ticket-closed", true)
+		done <- err
+	}()
+	<-answer.arrived
+	leave()
+	close(answer.released)
+	t.Logf("the abandoned request ended with: %v", <-done)
+	require.Eventually(t, func() bool { return d.states()["ticket-closed"] != siteapi.TopicSubscriptionStatePending },
+		10*time.Second, 50*time.Millisecond)
+	d.subscribe("ticket-closed")
 }
 
 func TestSiteLostSubscriptionAnswerAndConnectionEditLeaveTheOthersAlone(t *testing.T) {

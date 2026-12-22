@@ -31830,6 +31830,24 @@ func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableOperation(v *string
 
 const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableOperation = RoleStep
 
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetLeaseEndsAt(v time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableLeaseEndsAt(v *time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableLeaseEndsAt = RoleStep
+
 // SetIssue sets the "issue" field.
 func (x *ConnectionTopicSubscriptionScopedCreate) SetIssue(v string) *ConnectionTopicSubscriptionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetIssue(v) })
@@ -32094,6 +32112,32 @@ func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearOperation() *Connectio
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearOperation = RoleStep
 
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetLeaseEndsAt(v time.Time) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearLeaseEndsAt() *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.ClearLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearLeaseEndsAt = RoleStep
+
 // SetIssue sets the "issue" field.
 func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetIssue(v string) *ConnectionTopicSubscriptionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetIssue(v) })
@@ -32327,6 +32371,32 @@ func (x *ConnectionTopicSubscriptionScopedUpdate) ClearOperation() *ConnectionTo
 }
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearOperation = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetLeaseEndsAt(v time.Time) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableLeaseEndsAt(v *time.Time) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) ClearLeaseEndsAt() *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.ClearLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearLeaseEndsAt = RoleStep
 
 // SetIssue sets the "issue" field.
 func (x *ConnectionTopicSubscriptionScopedUpdate) SetIssue(v string) *ConnectionTopicSubscriptionScopedUpdate {

@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -27,6 +26,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
+
+// topicLease is how long a change of a subscription may wait for the Provider before another takes
+// its place. It outlasts the server's request timeout, so a change whose request is gone (the
+// process stopped) frees the subscription and one that still runs is never raced.
+const topicLease = time.Minute
+
+// topicRecordTimeout bounds the write of the Provider's answer, which outlives the request.
+const topicRecordTimeout = 5 * time.Second
+
+var errTopicChangeInProgress = validation.Conflict("connections: another change of the subscription is in progress", i18n.ErrorsSubscriptionChangeInProgress)
 
 type TopicSubscription struct {
 	ID               string
@@ -117,17 +126,14 @@ func droppedSubscriptionView(topic string, row *ent.ConnectionTopicSubscription,
 // is refused from now on, and the Member removes it at the service. Without this the row would block
 // deleting and disconnecting the Connection for good.
 func (m *Module) removeDroppedTopic(ctx context.Context, s *ent.Scoped, id int64, topic string) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		// The locks of a change of an offered topic, in its order.
-		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("connection-topic:"+topic, id)); err != nil {
-			return err
-		}
-		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("workspace", ts.WorkspaceID())); err != nil {
-			return err
-		}
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
 		row, err := topicRow(ctx, ts, id, topic)
 		if err != nil || row == nil {
 			return err
+		}
+		if m.topicChangeInFlight(row) {
+			return errTopicChangeInProgress
 		}
 		row.DesiredActive = false
 		if err := updateTopicReconciliation(ctx, ts, row, nil, m.now()); err != nil {
@@ -179,18 +185,23 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 	if err := providercatalog.ValidateTopicParameters(schema, change.Parameters); err != nil {
 		return TopicSubscription{}, err
 	}
-	// Refresh outside the Workspace lock. The transactions below reopen authorization
-	// after taking the same account lock as OAuth refresh and revocation.
+	// The Provider is asked outside every transaction, here and in applyTopicSubscription: a slow one
+	// would hold a connection of the pool, and the locks of whoever waits for it.
 	account, err := m.GetAccountBinding(ctx, s, id, change.Active)
 	if err != nil {
 		return TopicSubscription{}, err
 	}
-	state, err := m.prepareTopicSubscription(ctx, s, id, change, definition.GetParametersSchemaJson())
+	if change.Active {
+		if err := m.requireSubscriptionTopic(ctx, account, topic); err != nil {
+			return TopicSubscription{}, err
+		}
+	}
+	state, err := m.prepareTopicSubscription(ctx, s, id, account, change, definition.GetParametersSchemaJson())
 	if err != nil {
 		return TopicSubscription{}, err
 	}
 	if state != nil && state.Operation != "" {
-		state, err = m.applyTopicSubscription(ctx, s, id, account, topic, state.Operation)
+		state, err = m.applyTopicSubscription(ctx, s, account, state)
 		if err != nil {
 			return TopicSubscription{}, err
 		}
@@ -206,8 +217,10 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 }
 
 // prepareTopicSubscription records what the Member asks of a subscription and gives the change an
-// operation of its own. A change that asks for what already holds gets none.
-func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange, schema string) (*ent.ConnectionTopicSubscription, error) {
+// operation of its own, with a lease until the Provider answers it. A change that asks for what
+// already holds gets none, and one asked while another is in flight is refused. account is what the
+// Provider was checked with before: a change of it since then asks for a new check.
+func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding, change TopicSubscriptionChange, schema string) (*ent.ConnectionTopicSubscription, error) {
 	topic := change.TopicID
 	var state *ent.ConnectionTopicSubscription
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
@@ -220,16 +233,22 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 			return err
 		}
 		if change.Active {
-			if err := m.topicReceptionReady(ctx, row); err != nil {
-				return err
+			if row.Paused {
+				return ErrNotFound
 			}
-			if err := m.requireSubscriptionTopic(ctx, ts, id, topic); err != nil {
+			if row.AuthorizationEncrypted != account.sealed {
+				return errVerificationUnavailable
+			}
+			if err := m.topicReceptionReady(ctx, row); err != nil {
 				return err
 			}
 		}
 		state, err = topicRow(ctx, ts, id, topic)
 		if err != nil {
 			return err
+		}
+		if state != nil && m.topicChangeInFlight(state) {
+			return errTopicChangeInProgress
 		}
 		parameters := change.Parameters
 		if state != nil {
@@ -239,7 +258,7 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 			state.SubscriptionState == topicstate.Active && maps.Equal(state.Parameters, parameters)) {
 			return nil
 		}
-		operation := credentials.GenerateIngestKey()
+		operation, leaseEnd := credentials.GenerateIngestKey(), m.now().Add(topicLease)
 		if state == nil {
 			key := credentials.GenerateIngestKey()
 			sealed, sealErr := secrets.SealJSON(m.cipher, topicCallback{
@@ -250,11 +269,11 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 			}
 			state, err = ts.ConnectionTopicSubscription().Create().SetConnectionID(id).SetTopicID(topic).
 				SetParameters(change.Parameters).SetDesiredActive(true).SetActive(false).SetSubscriptionState(topicstate.Pending).
-				SetOperation(operation).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).SetCallbackEncrypted(sealed).Save(ctx)
+				SetOperation(operation).SetLeaseEndsAt(leaseEnd).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).SetCallbackEncrypted(sealed).Save(ctx)
 			return err
 		}
 		err = moveSubscription(ctx, ts, state, triggerAsk, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
-			update.SetDesiredActive(change.Active).SetOperation(operation).ClearIssue()
+			update.SetDesiredActive(change.Active).SetOperation(operation).SetLeaseEndsAt(leaseEnd).ClearIssue()
 			if change.Active {
 				update.SetParameters(parameters)
 			}
@@ -268,34 +287,29 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 	return state, err
 }
 
-// applyTopicSubscription asks the Provider for the change operation names and records its answer.
-// The changes of one subscription take turns under a lock of their own, so they reach the Provider
-// in the order they were asked; the Workspace lock is taken only to record the answer, so those of
-// other subscriptions do not wait for the Provider.
-func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding, topic, operation string) (*ent.ConnectionTopicSubscription, error) {
+// topicChangeInFlight tells whether a change of the subscription still waits for the Provider.
+func (m *Module) topicChangeInFlight(row *ent.ConnectionTopicSubscription) bool {
+	return row.LeaseEndsAt != nil && m.now().Before(*row.LeaseEndsAt)
+}
+
+// applyTopicSubscription asks the Provider for the change sent carries and records its answer. The
+// lease of the change keeps others of the subscription away meanwhile, with no transaction open. The
+// answer is recorded also when the request has ended, since the Provider may have done the change.
+func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, account AccountBinding, sent *ent.ConnectionTopicSubscription) (*ent.ConnectionTopicSubscription, error) {
+	id := sent.ConnectionID
+	row, err := readConnection(ctx, s, id, nil)
+	if err != nil {
+		return nil, err
+	}
+	issue, err := m.reconcileTopic(ctx, row, account, sent)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), topicRecordTimeout)
+	defer cancel()
 	var state *ent.ConnectionTopicSubscription
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("connection-topic:"+topic, id)); err != nil {
-			return err
-		}
-		sent, err := topicRow(ctx, ts, id, topic)
-		state = sent
-		// A later change, or its answer, replaced this one while it waited for its turn.
-		if err != nil || sent == nil || sent.Operation != operation {
-			return err
-		}
-		row, err := readConnection(ctx, ts, id, nil)
-		if err != nil {
-			return err
-		}
-		issue, err := m.reconcileTopic(ctx, row, account, sent)
-		if err != nil {
-			return err
-		}
-		// The Workspace lock, after the subscription's own: nothing takes them the other way round.
-		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("workspace", ts.WorkspaceID())); err != nil {
-			return err
-		}
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+		ts := l.Scope()
 		state, err = recordTopicAnswer(ctx, ts, sent, issue, providerfeatures.ReconciledStreams(account.definition), m.now())
 		if err != nil {
 			return err
@@ -306,8 +320,8 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 }
 
 // recordTopicAnswer records the Provider's answer to the change sent carries, and returns what is
-// then kept of the subscription. What the Provider confirmed holds even when a later change waits
-// for its turn.
+// then kept of the subscription. What the Provider confirmed holds even when a later change took
+// over after the lease of this one.
 func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, issue CheckIssue, streams []*v1.ImportStream, now time.Time) (*ent.ConnectionTopicSubscription, error) {
 	current, err := topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
 	if err != nil || current == nil {
@@ -323,7 +337,7 @@ func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionT
 			return nil, err
 		}
 	}
-	// A later change waits for its turn and settles the state itself.
+	// A later change settles the state itself.
 	if current.Operation == sent.Operation {
 		if issue == "" && !sent.DesiredActive {
 			return nil, s.ConnectionTopicSubscription().DeleteOneID(current.ID).Exec(ctx)
@@ -333,7 +347,7 @@ func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionT
 			trigger = triggerFail
 		}
 		err := moveSubscription(ctx, s, current, trigger, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
-			update.ClearOperation()
+			update.ClearOperation().ClearLeaseEndsAt()
 			if issue == "" {
 				update.ClearIssue()
 			} else {
@@ -385,7 +399,7 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 }
 
 // reconcileTopic asks the Provider for what sent wants. A failure of the Provider is an issue the
-// subscription keeps, so the Member can retry.
+// subscription keeps, so the Member can retry, and so is a request that ended before the answer.
 func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, account AccountBinding, sent *ent.ConnectionTopicSubscription) (CheckIssue, error) {
 	callback, err := openTopicCallback(m.cipher, sent)
 	if err != nil {
@@ -402,7 +416,8 @@ func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, accoun
 		VerificationSettings: reception.Verification,
 	})
 	if err != nil {
-		return IssueTemporarilyUnavailable, ctx.Err()
+		slog.WarnContext(ctx, "a topic subscription got no answer from its service", "connection", row.ID, "topic", sent.TopicID, "err", err)
+		return IssueTemporarilyUnavailable, nil
 	}
 	issue := checkIssue(result.GetIssue())
 	if issue == "" && result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {

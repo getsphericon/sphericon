@@ -96,6 +96,11 @@ func Operation(v string) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldOperation, v))
 }
 
+// LeaseEndsAt applies equality check predicate on the "lease_ends_at" field. It's identical to LeaseEndsAtEQ.
+func LeaseEndsAt(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldLeaseEndsAt, v))
+}
+
 // Issue applies equality check predicate on the "issue" field. It's identical to IssueEQ.
 func Issue(v string) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldIssue, v))
@@ -429,6 +434,56 @@ func OperationEqualFold(v string) predicate.ConnectionTopicSubscription {
 // OperationContainsFold applies the ContainsFold predicate on the "operation" field.
 func OperationContainsFold(v string) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldContainsFold(FieldOperation, v))
+}
+
+// LeaseEndsAtEQ applies the EQ predicate on the "lease_ends_at" field.
+func LeaseEndsAtEQ(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtNEQ applies the NEQ predicate on the "lease_ends_at" field.
+func LeaseEndsAtNEQ(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNEQ(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtIn applies the In predicate on the "lease_ends_at" field.
+func LeaseEndsAtIn(vs ...time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIn(FieldLeaseEndsAt, vs...))
+}
+
+// LeaseEndsAtNotIn applies the NotIn predicate on the "lease_ends_at" field.
+func LeaseEndsAtNotIn(vs ...time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotIn(FieldLeaseEndsAt, vs...))
+}
+
+// LeaseEndsAtGT applies the GT predicate on the "lease_ends_at" field.
+func LeaseEndsAtGT(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGT(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtGTE applies the GTE predicate on the "lease_ends_at" field.
+func LeaseEndsAtGTE(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGTE(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtLT applies the LT predicate on the "lease_ends_at" field.
+func LeaseEndsAtLT(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLT(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtLTE applies the LTE predicate on the "lease_ends_at" field.
+func LeaseEndsAtLTE(v time.Time) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLTE(FieldLeaseEndsAt, v))
+}
+
+// LeaseEndsAtIsNil applies the IsNil predicate on the "lease_ends_at" field.
+func LeaseEndsAtIsNil() predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIsNull(FieldLeaseEndsAt))
+}
+
+// LeaseEndsAtNotNil applies the NotNil predicate on the "lease_ends_at" field.
+func LeaseEndsAtNotNil() predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotNull(FieldLeaseEndsAt))
 }
 
 // IssueEQ applies the EQ predicate on the "issue" field.

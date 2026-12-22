@@ -2285,6 +2285,9 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.Operation).IsZero() {
 					b.SetOperation(src.Operation)
 				}
+				if src.LeaseEndsAt != nil {
+					b.SetLeaseEndsAt(*src.LeaseEndsAt)
+				}
 				if !reflect.ValueOf(src.Issue).IsZero() {
 					b.SetIssue(src.Issue)
 				}

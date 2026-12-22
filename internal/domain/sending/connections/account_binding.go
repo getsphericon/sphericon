@@ -155,12 +155,8 @@ func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int6
 	return importAccess{account: binding, stream: stream}, nil
 }
 
-// requireSubscriptionTopic checks that the selected account can manage the declared topic.
-func (m *Module) requireSubscriptionTopic(ctx context.Context, s *ent.Scoped, id int64, topicID string) error {
-	binding, err := m.GetAccountBinding(ctx, s, id, true)
-	if err != nil {
-		return err
-	}
+// requireSubscriptionTopic checks that the account of binding can manage the declared topic.
+func (m *Module) requireSubscriptionTopic(ctx context.Context, binding AccountBinding, topicID string) error {
 	if err := providercatalog.RequireTopic(binding.definition, topicID); err != nil {
 		return err
 	}

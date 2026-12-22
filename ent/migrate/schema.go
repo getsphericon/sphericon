@@ -1540,6 +1540,7 @@ var (
 		{Name: "active", Type: field.TypeBool},
 		{Name: "subscription_state", Type: field.TypeEnum, Enums: []string{"pending", "active", "failed"}},
 		{Name: "operation", Type: field.TypeString, Nullable: true},
+		{Name: "lease_ends_at", Type: field.TypeTime, Nullable: true},
 		{Name: "issue", Type: field.TypeString, Nullable: true},
 		{Name: "registered_at", Type: field.TypeTime},
 		{Name: "callback_encrypted", Type: field.TypeString},
@@ -1554,13 +1555,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_topic_subscriptions_connections_topic_subscriptions",
-				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[12]},
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[13]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_topic_subscriptions_workspaces_connection_topic_subscriptions",
-				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[13]},
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1569,7 +1570,7 @@ var (
 			{
 				Name:    "connectiontopicsubscription_workspace_id_connection_id_topic_id",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionTopicSubscriptionsColumns[13], ConnectionTopicSubscriptionsColumns[12], ConnectionTopicSubscriptionsColumns[3]},
+				Columns: []*schema.Column{ConnectionTopicSubscriptionsColumns[14], ConnectionTopicSubscriptionsColumns[13], ConnectionTopicSubscriptionsColumns[3]},
 			},
 		},
 	}

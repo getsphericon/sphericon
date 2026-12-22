@@ -44,6 +44,10 @@ func (ConnectionTopicSubscription) Fields() []ent.Field {
 			Annotations(Machine()),
 		// Names the change in flight, so that only its own answer settles it; unset once answered.
 		field.String("operation").Optional().Sensitive(),
+		// Lease: until it ends no other change of the subscription starts, so the Provider is asked
+		// for one at a time. The ask sets it and the answer clears it.
+		field.Time("lease_ends_at").Optional().Nillable().
+			Annotations(Attribute("how long the change in flight may still wait for its answer; subscription_state is the state")),
 		// Why the Provider did not confirm the last change.
 		field.String("issue").Optional(),
 		field.Time("registered_at").Immutable().
