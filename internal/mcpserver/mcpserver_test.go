@@ -222,7 +222,8 @@ func TestMCPChannelScheduleToolsAreRefusedWithoutMCPSend(t *testing.T) {
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))
 	args := map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
 
-	for _, channel := range []string{"email", "sms", "telegram"} {
+	for _, channelValue := range externalapi.BroadcastChannel("").AllValues() {
+		channel := string(channelValue)
 		for _, tool := range []string{"schedule", "unschedule"} {
 			res := call(t, s, channel+"_broadcasts_"+tool, args)
 			require.True(t, res.IsError, channel+tool)

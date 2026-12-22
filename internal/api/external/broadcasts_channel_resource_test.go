@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -18,17 +19,11 @@ import (
 // operations have, and a Broadcast addressed through another Channel's resource is a 404.
 func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	sms := env.AcmeTwilio(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	readOnly := env.ScopedBearer(t, apitokens.ScopeBroadcastsRead)
 	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
-	cases := []struct{ channel, other, create string }{
-		{"email", "sms", `{"name":"Spring","content":{"channel":"email","subject":"Hello"}}`},
-		{"sms", "telegram", `{"name":"Flash","integrationId":"` + strconv.FormatInt(testhelper.Key(sms.Integration.ID), 10) + `","content":{"channel":"sms","text":"Hi"}}`},
-		{"telegram", "email", `{"name":"News","integrationId":"` + strconv.FormatInt(testhelper.Key(bot.Integration.ID), 10) + `","content":{"channel":"telegram","text":"Hi"}}`},
-	}
-	for _, tc := range cases {
+	for _, channel := range externalapi.BroadcastChannel("").AllValues() {
+		tc := struct{ channel, other, create string }{string(channel), otherChannels(string(channel))[0], draftBody(t, env, channel, false)}
 		t.Run(tc.channel, func(t *testing.T) {
 			own := "/api/" + tc.channel + "-broadcasts"
 			created := send(t, env, bearer, http.MethodPost, own, tc.create, map[string]string{"Content-Type": jsonType})
