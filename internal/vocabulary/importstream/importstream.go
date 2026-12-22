@@ -44,7 +44,8 @@ type State struct {
 	Revision       int64
 }
 
-// Reconciliation is the saved window and adapter checkpoint for one linked order stream.
+// Reconciliation is the saved window and adapter checkpoint of one reconciled stream. The window
+// moves only once it is read whole.
 type Reconciliation struct {
 	Topic      string
 	From       time.Time
@@ -52,4 +53,6 @@ type Reconciliation struct {
 	Checkpoint []byte
 	SyncMode   string
 	Parameters map[string]string
+	// Failures counts the reads of the window that failed in a row since its last committed page.
+	Failures int `json:",omitempty"`
 }

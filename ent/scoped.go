@@ -27767,6 +27767,24 @@ func (x *ConnectionImportStreamScopedCreate) SetReconciliation(v *importstream.R
 
 const RoleOf_ConnectionImportStreamScopedCreate_SetReconciliation = RoleStep
 
+// SetReconcileAt sets the "reconcile_at" field.
+func (x *ConnectionImportStreamScopedCreate) SetReconcileAt(v time.Time) *ConnectionImportStreamScopedCreate {
+	x.set = append(x.set, func(b *ConnectionImportStreamCreate) { b.SetReconcileAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedCreate_SetReconcileAt = RoleStep
+
+// SetNillableReconcileAt sets the "reconcile_at" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedCreate) SetNillableReconcileAt(v *time.Time) *ConnectionImportStreamScopedCreate {
+	if v != nil {
+		x.SetReconcileAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedCreate_SetNillableReconcileAt = RoleStep
+
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *ConnectionImportStreamScopedCreate) SetConnection(v *Connection) *ConnectionImportStreamScopedCreate {
 	x.set = append(x.set, func(b *ConnectionImportStreamCreate) { b.SetConnection(v) })
@@ -28017,6 +28035,32 @@ func (x *ConnectionImportStreamScopedUpdateOne) ClearReconciliation() *Connectio
 
 const RoleOf_ConnectionImportStreamScopedUpdateOne_ClearReconciliation = RoleStep
 
+// SetReconcileAt sets the "reconcile_at" field.
+func (x *ConnectionImportStreamScopedUpdateOne) SetReconcileAt(v time.Time) *ConnectionImportStreamScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdateOne) { b.SetReconcileAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_SetReconcileAt = RoleStep
+
+// SetNillableReconcileAt sets the "reconcile_at" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedUpdateOne) SetNillableReconcileAt(v *time.Time) *ConnectionImportStreamScopedUpdateOne {
+	if v != nil {
+		x.SetReconcileAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_SetNillableReconcileAt = RoleStep
+
+// ClearReconcileAt clears the value of the "reconcile_at" field.
+func (x *ConnectionImportStreamScopedUpdateOne) ClearReconcileAt() *ConnectionImportStreamScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdateOne) { b.ClearReconcileAt() })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_ClearReconcileAt = RoleStep
+
 // Save updates the ConnectionImportStream.
 func (x *ConnectionImportStreamScopedUpdateOne) Save(ctx context.Context) (*ConnectionImportStream, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -28226,6 +28270,32 @@ func (x *ConnectionImportStreamScopedUpdate) ClearReconciliation() *ConnectionIm
 }
 
 const RoleOf_ConnectionImportStreamScopedUpdate_ClearReconciliation = RoleStep
+
+// SetReconcileAt sets the "reconcile_at" field.
+func (x *ConnectionImportStreamScopedUpdate) SetReconcileAt(v time.Time) *ConnectionImportStreamScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdate) { b.SetReconcileAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_SetReconcileAt = RoleStep
+
+// SetNillableReconcileAt sets the "reconcile_at" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedUpdate) SetNillableReconcileAt(v *time.Time) *ConnectionImportStreamScopedUpdate {
+	if v != nil {
+		x.SetReconcileAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_SetNillableReconcileAt = RoleStep
+
+// ClearReconcileAt clears the value of the "reconcile_at" field.
+func (x *ConnectionImportStreamScopedUpdate) ClearReconcileAt() *ConnectionImportStreamScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdate) { b.ClearReconcileAt() })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_ClearReconcileAt = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *ConnectionImportStreamScopedUpdate) build(s *Scoped) *ConnectionImportStreamUpdate {

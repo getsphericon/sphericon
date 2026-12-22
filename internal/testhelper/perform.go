@@ -147,7 +147,7 @@ func (env *TestEnv) performIn(ctx context.Context, tb testing.TB, perform perfor
 }
 
 // widenForWork gives a rolled-back env the second connection a job's work needs, until the
-// returned func narrows it back. txdb maps it onto the same transaction: river's test executor
+// returned func narrows it back, one more for every job worked from within another's work. txdb maps it onto the same transaction: river's test executor
 // holds a nested transaction on one while the worker's queries take the other (river discussion
 // #1214); with one, the worker would wait forever. Only for this: two goroutines' nested
 // transactions on one transaction would interleave. A committed env's pool needs nothing.
@@ -155,15 +155,19 @@ func (env *TestEnv) widenForWork() (narrow func()) {
 	if env.committed {
 		return func() {}
 	}
-	env.SQLDB.SetMaxOpenConns(2)
-	return func() { env.SQLDB.SetMaxOpenConns(1) }
+	env.working++
+	env.SQLDB.SetMaxOpenConns(1 + env.working)
+	return func() {
+		env.working--
+		env.SQLDB.SetMaxOpenConns(1 + env.working)
+	}
 }
 
 // addStreamImportWorkers registers the workers of the Import streams and of their sweep.
 func addStreamImportWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, unscoped *ent.Unscoped) {
 	tb.Helper()
 	add(tb, p, sqlDB, cfg, jobs.NewSweepStreamImportsWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewStreamImportWorker(jobs.Deps{
+	add(tb, p, sqlDB, cfg, jobs.NewStreamReadWorker(jobs.Deps{
 		Unscoped: unscoped, Clock: do.MustInvoke[app.Clock](injector),
 		Connections:    do.MustInvoke[*connections.Module](injector),
 		StoreOrderSync: do.MustInvoke[*connections.OrderSync](injector),

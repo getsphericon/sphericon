@@ -264,10 +264,9 @@ over an `*ent.Unscoped` through its constructor. `connections.Withdrawal` reads 
 Connections across Workspaces for the operator’s withdrawal preview.
 `connections.Module.ReviewSettings` judges and rewrites the stored settings of every Connection,
 one row at a time within its Workspace's scope.
-`connections.Module.OrderSyncDue` lists the store Connections that take their orders across
-Workspaces, which the periodic order sweep queues a reconciliation of, and
-`connections.Module.ImportsDue` the running imports of Import streams, which their sweep queues a job
-for. A job that loads the row naming a Workspace takes
+`connections.Module.ImportsDue` lists the running imports of Import streams across Workspaces and
+`connections.Module.ReconciliationsDue` the streams whose reconciliation is due, which their sweeps
+queue a job for. A job that loads the row naming a Workspace takes
 one and builds the scope from it (`internal/jobs`); the checks of a Join domain and a Tracking domain
 (`Recheck`) take the scope of the Workspace their job's args name and read the row through it. A
 function that knows its Workspace takes the `*ent.Scoped`.

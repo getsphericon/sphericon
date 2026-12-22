@@ -295,7 +295,7 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 				continue
 			}
 			window := importstream.Reconciliation{Topic: topic, From: sent.RegisteredAt}
-			if err := writeReconciliation(ctx, s, id, stream.GetId(), &window); err != nil {
+			if err := writeReconciliation(ctx, s, id, stream.GetId(), &window, sent.RegisteredAt.Add(reconciliationDelay)); err != nil {
 				return err
 			}
 		}
@@ -309,7 +309,7 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 		if window.Topic != topic {
 			continue
 		}
-		if err := writeReconciliation(ctx, s, id, streamID, nil); err != nil {
+		if err := writeReconciliation(ctx, s, id, streamID, nil, time.Time{}); err != nil {
 			return err
 		}
 	}

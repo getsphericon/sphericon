@@ -95,6 +95,11 @@ func Revision(v int64) predicate.ConnectionImportStream {
 	return predicate.ConnectionImportStream(sql.FieldEQ(FieldRevision, v))
 }
 
+// ReconcileAt applies equality check predicate on the "reconcile_at" field. It's identical to ReconcileAtEQ.
+func ReconcileAt(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldEQ(FieldReconcileAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.ConnectionImportStream {
 	return predicate.ConnectionImportStream(sql.FieldEQ(FieldCreatedAt, v))
@@ -428,6 +433,56 @@ func ReconciliationIsNil() predicate.ConnectionImportStream {
 // ReconciliationNotNil applies the NotNil predicate on the "reconciliation" field.
 func ReconciliationNotNil() predicate.ConnectionImportStream {
 	return predicate.ConnectionImportStream(sql.FieldNotNull(FieldReconciliation))
+}
+
+// ReconcileAtEQ applies the EQ predicate on the "reconcile_at" field.
+func ReconcileAtEQ(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldEQ(FieldReconcileAt, v))
+}
+
+// ReconcileAtNEQ applies the NEQ predicate on the "reconcile_at" field.
+func ReconcileAtNEQ(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldNEQ(FieldReconcileAt, v))
+}
+
+// ReconcileAtIn applies the In predicate on the "reconcile_at" field.
+func ReconcileAtIn(vs ...time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldIn(FieldReconcileAt, vs...))
+}
+
+// ReconcileAtNotIn applies the NotIn predicate on the "reconcile_at" field.
+func ReconcileAtNotIn(vs ...time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldNotIn(FieldReconcileAt, vs...))
+}
+
+// ReconcileAtGT applies the GT predicate on the "reconcile_at" field.
+func ReconcileAtGT(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldGT(FieldReconcileAt, v))
+}
+
+// ReconcileAtGTE applies the GTE predicate on the "reconcile_at" field.
+func ReconcileAtGTE(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldGTE(FieldReconcileAt, v))
+}
+
+// ReconcileAtLT applies the LT predicate on the "reconcile_at" field.
+func ReconcileAtLT(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldLT(FieldReconcileAt, v))
+}
+
+// ReconcileAtLTE applies the LTE predicate on the "reconcile_at" field.
+func ReconcileAtLTE(v time.Time) predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldLTE(FieldReconcileAt, v))
+}
+
+// ReconcileAtIsNil applies the IsNil predicate on the "reconcile_at" field.
+func ReconcileAtIsNil() predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldIsNull(FieldReconcileAt))
+}
+
+// ReconcileAtNotNil applies the NotNil predicate on the "reconcile_at" field.
+func ReconcileAtNotNil() predicate.ConnectionImportStream {
+	return predicate.ConnectionImportStream(sql.FieldNotNull(FieldReconcileAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

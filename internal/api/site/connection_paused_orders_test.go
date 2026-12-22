@@ -147,9 +147,7 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 
 	// test writes: the resumed reconciliation sees a conflicting amount and a missed live purchase.
 	clock.Advance(time.Hour + 6*time.Minute)
-	env.EnqueueJob(t, jobs.SweepStoreOrdersArgs{})
-	env.PerformEnqueuedJobs(t, jobs.SweepStoreOrdersArgs{}, jobs.ReconcileStoreOrdersArgs{}, jobs.ProcessStoreOrderArgs{},
-		jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	reconcileStreams(t, env, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	reconciled := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 2, reconciled.Current.Orders)
 	assert.EqualValues(t, 2600, reconciled.Current.Total)

@@ -100,7 +100,7 @@ func (d *deskImport) resume(ctx context.Context, client *siteapi.Client) (*sitea
 // work runs the queued imports until none waits to run at once.
 func (d *deskImport) work(t *testing.T) {
 	t.Helper()
-	d.env.PerformEnqueuedJobs(t, connections.StreamImportArgs{})
+	d.env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
 }
 
 func (d *deskImport) assertRecordedOnce(t *testing.T) {
@@ -174,7 +174,7 @@ func TestSiteStreamImportRetriesFromTheCommittedPage(t *testing.T) {
 		assert.EqualValues(t, 1, waiting.Progress.Created)
 
 		down.Store(false)
-		d.env.RunScheduledJobs(t, connections.StreamImportArgs{})
+		d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
 		d.work(t)
 		now3 := d.read(t, d.owner)
 		assert.Equal(t, siteapi.StreamImportStateComplete, now3.State)
@@ -195,7 +195,7 @@ func TestSiteStreamImportFailsAfterRepeatedFailuresAndResumes(t *testing.T) {
 	require.NoError(t, err)
 	d.work(t)
 	for range 7 {
-		d.env.RunScheduledJobs(t, connections.StreamImportArgs{})
+		d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
 		d.work(t)
 	}
 	failed := d.read(t, d.owner)
@@ -278,7 +278,7 @@ func TestSiteStreamImportFollowsItsConnectionsPause(t *testing.T) {
 	_, err = d.owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
 	require.NoError(t, err)
 	d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamImportArgs{})
+	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
 	now6 := d.read(t, d.owner)
 	assert.Equal(t, siteapi.StreamImportStateComplete, now6.State)
 	d.assertRecordedOnce(t)
@@ -313,13 +313,13 @@ func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
 	_, err = d.resume(ctx, d.owner)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamImportArgs{})
+	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
 	held := d.read(t, d.owner)
 	assert.Equal(t, waiting, held)
 
 	judge(d.env.Cipher)
 	d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamImportArgs{})
+	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
 	done := d.read(t, d.owner)
 	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
 	d.assertRecordedOnce(t)
@@ -351,7 +351,7 @@ func TestSiteStreamImportStartsOnce(t *testing.T) {
 
 	require.NoError(t, errs["start"])
 	testhelper.SiteRefusal(t, errs["second start"], http.StatusConflict)
-	queued := env.JobsOf(t, connections.StreamImportArgs{}.Kind())
+	queued := env.JobsOf(t, connections.StreamReadArgs{}.Kind())
 	assert.Equal(t, []any{"closures"}, lo.Map(queued, func(args map[string]any, _ int) any { return args["stream_id"] }))
 }
 
@@ -373,15 +373,15 @@ func runStreamImport(t *testing.T, env *testhelper.TestEnv, client *siteapi.Clie
 	// test writes: start the run whose effects the test asserts.
 	_, err := client.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(at))
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, connections.StreamImportArgs{})
+	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
 	return readStreamImport(t, client, at)
 }
 
 // retryImport works the imports waiting to be tried again and reads where the run at stands.
 func retryStreamImport(t *testing.T, env *testhelper.TestEnv, client *siteapi.Client, at streamImportAt) *siteapi.StreamImport {
 	t.Helper()
-	env.RunScheduledJobs(t, connections.StreamImportArgs{})
-	env.PerformEnqueuedJobs(t, connections.StreamImportArgs{})
+	env.RunScheduledJobs(t, connections.StreamReadArgs{})
+	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
 	return readStreamImport(t, client, at)
 }
 

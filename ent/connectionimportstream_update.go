@@ -129,6 +129,26 @@ func (_u *ConnectionImportStreamUpdate) ClearReconciliation() *ConnectionImportS
 	return _u
 }
 
+// SetReconcileAt sets the "reconcile_at" field.
+func (_u *ConnectionImportStreamUpdate) SetReconcileAt(v time.Time) *ConnectionImportStreamUpdate {
+	_u.mutation.SetReconcileAt(v)
+	return _u
+}
+
+// SetNillableReconcileAt sets the "reconcile_at" field if the given value is not nil.
+func (_u *ConnectionImportStreamUpdate) SetNillableReconcileAt(v *time.Time) *ConnectionImportStreamUpdate {
+	if v != nil {
+		_u.SetReconcileAt(*v)
+	}
+	return _u
+}
+
+// ClearReconcileAt clears the value of the "reconcile_at" field.
+func (_u *ConnectionImportStreamUpdate) ClearReconcileAt() *ConnectionImportStreamUpdate {
+	_u.mutation.ClearReconcileAt()
+	return _u
+}
+
 // Mutation returns the ConnectionImportStreamMutation object of the builder.
 func (_u *ConnectionImportStreamUpdate) Mutation() *ConnectionImportStreamMutation {
 	return _u.mutation
@@ -231,6 +251,12 @@ func (_u *ConnectionImportStreamUpdate) sqlSave(ctx context.Context) (_node int,
 	}
 	if _u.mutation.ReconciliationCleared() {
 		_spec.ClearField(connectionimportstream.FieldReconciliation, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ReconcileAt(); ok {
+		_spec.SetField(connectionimportstream.FieldReconcileAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReconcileAtCleared() {
+		_spec.ClearField(connectionimportstream.FieldReconcileAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -350,6 +376,26 @@ func (_u *ConnectionImportStreamUpdateOne) SetReconciliation(v *importstream.Rec
 // ClearReconciliation clears the value of the "reconciliation" field.
 func (_u *ConnectionImportStreamUpdateOne) ClearReconciliation() *ConnectionImportStreamUpdateOne {
 	_u.mutation.ClearReconciliation()
+	return _u
+}
+
+// SetReconcileAt sets the "reconcile_at" field.
+func (_u *ConnectionImportStreamUpdateOne) SetReconcileAt(v time.Time) *ConnectionImportStreamUpdateOne {
+	_u.mutation.SetReconcileAt(v)
+	return _u
+}
+
+// SetNillableReconcileAt sets the "reconcile_at" field if the given value is not nil.
+func (_u *ConnectionImportStreamUpdateOne) SetNillableReconcileAt(v *time.Time) *ConnectionImportStreamUpdateOne {
+	if v != nil {
+		_u.SetReconcileAt(*v)
+	}
+	return _u
+}
+
+// ClearReconcileAt clears the value of the "reconcile_at" field.
+func (_u *ConnectionImportStreamUpdateOne) ClearReconcileAt() *ConnectionImportStreamUpdateOne {
+	_u.mutation.ClearReconcileAt()
 	return _u
 }
 
@@ -485,6 +531,12 @@ func (_u *ConnectionImportStreamUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if _u.mutation.ReconciliationCleared() {
 		_spec.ClearField(connectionimportstream.FieldReconciliation, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ReconcileAt(); ok {
+		_spec.SetField(connectionimportstream.FieldReconcileAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReconcileAtCleared() {
+		_spec.ClearField(connectionimportstream.FieldReconcileAt, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ConnectionImportStream{config: _u.config}
