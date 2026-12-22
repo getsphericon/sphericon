@@ -2,10 +2,12 @@ package connections
 
 import (
 	"context"
+	"errors"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -50,6 +52,16 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 	if active && row.Paused {
 		return AccountBinding{}, ErrNotFound
 	}
+	if active {
+		// Settings the app cannot use stop the whole Connection (ADR 0349).
+		state, err := readState(ctx, s, id)
+		if err != nil {
+			return AccountBinding{}, err
+		}
+		if state.SettingsStoppedAt != nil {
+			return AccountBinding{}, errSettingsUnusable
+		}
+	}
 	if row.ExternalAccount != nil {
 		grant, auth, err := m.currentOAuth(ctx, s, id, active)
 		if err != nil {
@@ -60,7 +72,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 			return AccountBinding{}, err
 		}
 		version := narrow.Uint32(int64(grant.SettingsVersion))
-		if setup.Manifest.GetSettingsVersion() != version {
+		if !providerexec.ReadsSettings(setup.Manifest, version) {
 			return AccountBinding{}, errSettingsChanged
 		}
 		return AccountBinding{ProviderID: grant.ProviderID, Version: version, AccountID: StableAccountID(grant),
@@ -94,7 +106,7 @@ func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalo
 		return authorizationCheck{}, nil
 	}
 	account := SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: values}
-	raw := m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Credentials: account.SendCredentials()})
+	raw := m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Version: account.Version, Credentials: account.SendCredentials()})
 	report := checkReport(raw, setup.Capabilities, len(account.CallbackCredentials()) != 0)
 	if report.Issue == IssueInvalidCredentials {
 		return authorizationCheck{}, errAuthorizationRejected
@@ -122,6 +134,9 @@ type importAccess struct {
 
 // requireImportStream checks that the selected account can use the declared Import stream.
 func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int64, streamID string) (importAccess, error) {
+	if err := m.requireDeclaredStream(ctx, s, id, streamID); err != nil {
+		return importAccess{}, err
+	}
 	binding, err := m.GetAccountBinding(ctx, s, id, true)
 	if err != nil {
 		return importAccess{}, err
@@ -130,8 +145,11 @@ func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int6
 	if err != nil {
 		return importAccess{}, err
 	}
-	report := m.checkBinding(ctx, binding)
+	inspection := m.inspectBinding(ctx, binding)
+	report := inspection.Report
 	if err := requireResourceAccess(report, report.GetImportStreams(), streamID, fieldname.SyncMode); err != nil {
+		// A stream's job waits out a check that was held back instead of counting a failed read.
+		err = errors.Join(err, inspection.Held)
 		return importAccess{}, err
 	}
 	return importAccess{account: binding, stream: stream}, nil
@@ -151,17 +169,23 @@ func (m *Module) requireSubscriptionTopic(ctx context.Context, s *ent.Scoped, id
 }
 
 func (m *Module) checkBinding(ctx context.Context, binding AccountBinding) *v1.CheckConnectionResponse {
+	return m.inspectBinding(ctx, binding).Report
+}
+
+// inspectBinding is checkBinding with how long the Provider's calls stay paused.
+func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) providercatalog.Inspection {
 	if binding.accountFree {
-		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE}
+		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE}}
 	}
-	report := m.catalog.InspectConnection(ctx, &v1.CheckConnectionRequest{
+	inspection := m.catalog.InspectConnection(ctx, &v1.CheckConnectionRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version,
 		Credentials: binding.Credentials, Oauth: binding.OAuth,
 	})
+	report := inspection.Report
 	if binding.OAuth == nil && report.GetAccess() == v1.CheckState_CHECK_STATE_AVAILABLE && report.GetAccountId() != binding.AccountID {
-		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}
+		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}}
 	}
-	return report
+	return inspection
 }
 
 func requireResourceAccess(report *v1.CheckConnectionResponse, resources []*v1.ResourceAccess, id, field string) error {
@@ -190,5 +214,16 @@ func refuseResourceAccess(state CheckState, issue CheckIssue, field string) erro
 		key = i18n.ErrorsProviderSetupUnsupported
 	case "", IssuePermissionDenied, IssueTemporarilyUnavailable:
 	}
-	return validation.RefuseField(field, "connections: account operation unavailable", key)
+	return &issueError{issue: issue, refusal: validation.RefuseField(field, "connections: account operation unavailable", key)}
 }
+
+// issueError is a Member's refusal beside the issue the Provider reported, which a Sync run names
+// its failure by.
+type issueError struct {
+	issue   CheckIssue
+	refusal error
+}
+
+func (e *issueError) Error() string { return e.refusal.Error() }
+
+func (e *issueError) Unwrap() error { return e.refusal }

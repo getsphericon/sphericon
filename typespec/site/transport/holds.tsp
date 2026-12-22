@@ -29,6 +29,9 @@ enum HoldReason {
   /** The provider refused the connection's credentials or account at send time (a revoked bot token or API key, a suspended account, a sender the account cannot use): every integration through it is held until the connection is saved again with working credentials (ADR 0327) */
   provider_refused,
 
+  /** The app cannot use the stored settings of the Connection (ADR 0349): a new authorization lifts it. */
+  settings_unusable,
+
   /** An email broadcast's hard bounces reached the core's limits (at least 10, and at least 5% of what it sent): its remaining recipients wait until a member continues it in the console or cancels it (ADR 0269) */
   high_bounces,
 

@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
-	mathrand "math/rand/v2"
 	"net"
 	"net/http"
 	"net/netip"
@@ -162,6 +161,8 @@ var process = sync.OnceValues(func() (testProcess, error) {
 })
 
 type TestEnv struct {
+	// holds are the calls OccupyProvider keeps waiting.
+	holds *providerHolds
 	// DB is the plain client the modules under test get, transaction-bound and rolled back when
 	// the test finishes. Like production's (internal/app/entclient) it refuses a change the Workspace
 	// feed, the User feed, the Tracking host log or, with the `staff` license, the Usage peak would
@@ -191,6 +192,8 @@ type TestEnv struct {
 	buildWorkers func(testing.TB) performers // builds the workers of PerformEnqueuedJobs (workers)
 	workers      performers                  // built once per env, at the first job worked, as the job client registers each once
 	tb           testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
+	// working counts the jobs being worked, one inside another (widenForWork).
+	working int
 	// riverClient is river's insert-only client over SQLDB (RiverClientOn), which the job helpers
 	// queue and read through.
 	riverClient *river.Client[*sql.Tx]
@@ -249,7 +252,8 @@ type setup struct {
 	// oauthFetcher downloads OAuth Client ID Metadata Documents; nil is the production fetcher.
 	oauthFetcher                 webhook.Doer
 	providerExecutor             providerexec.Executor
-	embeddedProvider             providerexec.Provider
+	embeddedProviders            []providerexec.Provider
+	holds                        *providerHolds
 	useSystemMailProvider        bool
 	remoteProviderExecution      bool
 	workspaceMailThroughExecutor bool
@@ -503,24 +507,20 @@ func storeDefaultSendCap(txDB *sql.DB, perDay int) error {
 // the database, ten times a rolled-back test, so only such a test takes it.
 func Committed() Option { return func(s *setup) { s.database = RealDBURL } }
 
-// CommittedOn is Committed over the database at databaseURL, a clone the test made with RealDBURL, for a
+// CommittedOn is Committed over the database at databaseURL, a clone the test made with RealDBURL: for a
 // test whose other process (the Analytics store, ADR 0347) reads the same database through its own
-// connection.
+// connection, or whose second Setup is the Instance restarted on what the first one wrote.
 func CommittedOn(databaseURL string) Option {
 	return func(s *setup) { s.database = func(*testing.T) string { return databaseURL } }
 }
 
-// WithFixtureDataset loads an opt-in fixture dataset in a database of the test's own.
-func WithFixtureDataset(ctx context.Context, name string) Option {
+// WithFixtureDataset is Committed over a database that also holds an opt-in fixture dataset, loaded
+// once per process.
+func WithFixtureDataset(name string) Option {
 	return func(s *setup) {
 		s.database = func(t *testing.T) string {
 			t.Helper()
-			url := EmptyDBURL(t)
-			database, err := sql.Open("pgx", url)
-			require.NoError(t, err, "open the fixture database")
-			defer cleanup.Close(database, "fixture database")
-			require.NoError(t, migrateFixtures(ctx, database, s.cfg, name), "load the fixture dataset")
-			return url
+			return cloneURL(t, datasetDB(t, name))
 		}
 	}
 }
@@ -626,7 +626,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	cfg := testConfig(proc.cfg)
 	cfg.StaffJWTSecret = newStaffSecret()
-	st := &setup{cfg: &cfg, now: time.Now, version: buildinfo.Current().Version}
+	st := &setup{cfg: &cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds()}
 	for _, opt := range opts {
 		opt(st)
 	}
@@ -738,9 +738,9 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*callbackinterpretation.OrderHooks](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSweepStoreOrdersWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewReconcileStoreOrdersWorker(unscoped, do.MustInvoke[*connections.OrderSync](injector)))
-
+		add(tb, p, txDB, cfg, jobs.NewSweepStreamReconciliationsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
+		add(tb, p, txDB, cfg, &jobs.QueueStreamReconciliationWorker{})
+		addStreamImportWorkers(tb, p, txDB, cfg, injector, unscoped)
 		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))
@@ -751,9 +751,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewInstanceActivityEventWorker(do.MustInvoke[*instanceactivity.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(unscoped, do.MustInvoke[*noticedelivery.Module](injector), systemSender, do.MustInvoke[*events.Registry](injector)))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
-		add(tb, p, txDB, cfg, jobs.NewDeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector), mathrand.Float64))
-		add(tb, p, txDB, cfg, jobs.NewRedeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(unscoped, edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[app.Clock](injector))), do.MustInvoke[*events.Registry](injector)))
+		addWebhookWorkers(tb, p, txDB, cfg, injector, edition)
 		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
 		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
 		// through the jobs that carry it.
@@ -774,6 +772,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		DB:            do.MustInvoke[*ent.Client](injector),
 		Unscoped:      do.MustInvoke[*ent.Unscoped](injector),
 		SQLDB:         txDB,
+		holds:         st.holds,
 		Bus:           do.MustInvoke[*events.Bus](injector),
 		Server:        handler.Handler,
 		Internal:      internal.Handler,
@@ -1061,6 +1060,7 @@ func workerConfig(injector do.Injector) *river.Config {
 func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client, injector do.Injector) {
 	tb.Helper()
 	cfg := workerConfig(injector)
+	add(tb, p, sqlDB, cfg, jobs.NewSweepConnectionSettingsWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*connections.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewRefreshConnectionQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.EmailProvider](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReleaseWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewVerifySendingDomainWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
@@ -1076,6 +1076,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneWebhookAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneWebhookDeliveriesArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneSyncRunsArgs](jobs.Deps{Unscoped: do.MustInvoke[*ent.Unscoped](injector), Connections: do.MustInvoke[*connections.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneAnalyticsRemovalsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), AnalyticsStore: do.MustInvoke[*analyticsstore.Pruner](injector)}))

@@ -40,15 +40,6 @@ module Sphericon
           @backing_store.set("nextPageToken", value)
         end
 
-        # Selection and saved progress of a Connection's customer Import stream.
-        def settings
-          @backing_store.get("settings")
-        end
-
-        def settings=(value)
-          @backing_store.set("settings", value)
-        end
-
         # Instantiates a new CustomerImportPreview and sets the default values.
         # @return a void
         def initialize
@@ -70,8 +61,7 @@ module Sphericon
         def get_field_deserializers
           {
             "fields" => ->(n) { @backing_store.set("fields", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::CustomerImportField.create_from_discriminator_value(pn) })) },
-            "nextPageToken" => ->(n) { @backing_store.set("nextPageToken", n.get_string_value) },
-            "settings" => ->(n) { @backing_store.set("settings", n.get_object_value(->(pn) { Sphericon::Generated::Models::CustomerImportSettings.create_from_discriminator_value(pn) })) }
+            "nextPageToken" => ->(n) { @backing_store.set("nextPageToken", n.get_string_value) }
           }
         end
 
@@ -83,7 +73,6 @@ module Sphericon
 
           writer.write_collection_of_object_values("fields", @backing_store.get("fields"))
           writer.write_string_value("nextPageToken", @backing_store.get("nextPageToken"))
-          writer.write_object_value("settings", @backing_store.get("settings"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

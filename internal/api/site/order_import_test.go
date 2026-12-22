@@ -163,16 +163,14 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			callback, err := url.Parse(fixture.target)
 			require.NoError(t, err)
 			require.NotEmpty(t, callback.Path)
-			run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"}
-			read := siteapi.SiteConnectionsGetOrderImportParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"}
+			run := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"}
 			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-			_, err = other.SiteConnectionsGetOrderImport(ctx, siteapi.SiteConnectionsGetOrderImportParams{
+			_, err = other.SiteStreamImportsGet(ctx, streamImportAt{
 				WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: account.ID, StreamID: "orders",
 			})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
-			initial, err := owner.SiteConnectionsGetOrderImport(ctx, read)
-			require.NoError(t, err)
-			assert.False(t, initial.Started)
+			now1 := readStreamImport(t, owner, run)
+			assert.Equal(t, siteapi.StreamImportStateIdle, now1.State)
 			summary := func() siteapi.SiteDataSourceSummary {
 				t.Helper()
 				rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: workspace})
@@ -182,34 +180,24 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			}
 			assert.True(t, summary().LastActivityAt.Null, "authorizing a store and registering live orders is not activity")
 			clock.Advance(2 * time.Minute)
-			_, err = owner.SiteConnectionsRunOrderImport(ctx, &siteapi.RunOrderImportInput{SyncMode: "unknown", Parameters: siteapi.ImportStreamParameters{}}, run)
+			_, err = owner.SiteStreamImportsUpdate(ctx, &siteapi.SetStreamImportInput{SyncMode: "unknown", Parameters: siteapi.ImportStreamParameters{}},
+				siteapi.SiteStreamImportsUpdateParams(run))
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			input := &siteapi.RunOrderImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}}
-			first, err := owner.SiteConnectionsRunOrderImport(ctx, input, run)
-			require.NoError(t, err)
-			assert.Equal(t, &siteapi.OrderImportProgress{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}, Started: true, Processed: 1}, first)
+			input := &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}}
+			saveStreamImport(t, owner, run, input)
+			waiting := runStreamImport(t, env, owner, run)
+			assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State, "the second page is unavailable")
+			assert.Equal(t, siteapi.StreamImportProgress{Processed: 1}, waiting.Progress)
 			assert.WithinDuration(t, clock.Now().Truncate(time.Second), time.Time(summary().LastActivityAt.Value), 0)
-			failed, err := owner.SiteConnectionsRunOrderImport(ctx, input, run)
-			require.NoError(t, err)
-			require.Equal(t, &siteapi.OrderImportProgress{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}, Started: true, Failed: true, Processed: 1}, failed)
-			progress, err := owner.SiteConnectionsGetOrderImport(ctx, read)
-			require.NoError(t, err)
-			assert.Equal(t, failed, progress)
-			// test writes: a different stream completes while the failed Order page remains retryable.
-			customerSettings := siteapi.SiteConnectionsUpdateCustomerImportParams{
-				WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "customers",
-			}
-			_, err = owner.SiteConnectionsUpdateCustomerImport(ctx, &siteapi.SetCustomerImportInput{
-				Mode: siteapi.CustomerImportModeAll, SyncMode: "all", Parameters: siteapi.ImportStreamParameters{},
-			}, customerSettings)
-			require.NoError(t, err)
-			customers, err := owner.SiteConnectionsRunCustomerImport(ctx, &siteapi.RunCustomerImportInput{},
-				siteapi.SiteConnectionsRunCustomerImportParams(customerSettings))
-			require.NoError(t, err)
-			require.True(t, customers.Complete)
-			stillFailed, err := owner.SiteConnectionsGetOrderImport(ctx, read)
-			require.NoError(t, err)
-			assert.Equal(t, failed, stillFailed)
+			// test writes: a different stream completes while the Order page waits to be tried again.
+			customers := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "customers"}
+			saveStreamImport(t, owner, customers, &siteapi.SetStreamImportInput{
+				Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), SyncMode: "all", Parameters: siteapi.ImportStreamParameters{},
+			})
+			now2 := runStreamImport(t, env, owner, customers)
+			require.Equal(t, siteapi.StreamImportStateComplete, now2.State)
+			now3 := readStreamImport(t, owner, run)
+			assert.Equal(t, waiting, now3)
 			reconnected := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.NewOptEntityID(account.ID))
 			assert.Equal(t, account.ID, reconnected.ID)
 			clock.Advance(time.Minute)
@@ -218,15 +206,16 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 				code := postShopifyPurchase(t, env, callback.Path, "44", shopifyFixtureShop, "8.00", liveAt, true)
 				assert.Equal(t, http.StatusOK, code, "Shopify delivers a live purchase during the resumed page read")
 			}
-			completed, err := owner.SiteConnectionsRunOrderImport(ctx, input, run)
-			require.NoError(t, err)
-			assert.Equal(t, &siteapi.OrderImportProgress{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}, Started: true, Complete: true, Processed: 2}, completed)
-			customerProgress, err := owner.SiteConnectionsGetCustomerImport(ctx, siteapi.SiteConnectionsGetCustomerImportParams(customerSettings))
-			require.NoError(t, err)
-			assert.True(t, customerProgress.Progress.Complete)
+			completed := retryStreamImport(t, env, owner, run)
+			assert.Equal(t, siteapi.StreamImportStateComplete, completed.State)
+			assert.Equal(t, siteapi.StreamImportProgress{Processed: 2}, completed.Progress)
+			now4 := readStreamImport(t, owner, customers)
+			assert.Equal(t, siteapi.StreamImportStateComplete, now4.State)
 			second := connectShopifyImport(t, owner, workspace, provider, "another-store.myshopify.com", siteapi.OptEntityID{})
-			_, err = owner.SiteConnectionsRunOrderImport(ctx, input, siteapi.SiteConnectionsRunOrderImportParams{WorkspaceID: workspace, ConnectionID: second.ID, StreamID: "orders"})
-			require.NoError(t, err)
+			secondOrders := streamImportAt{WorkspaceID: workspace, ConnectionID: second.ID, StreamID: "orders"}
+			saveStreamImport(t, owner, secondOrders, input)
+			now5 := runStreamImport(t, env, owner, secondOrders)
+			require.Equal(t, siteapi.StreamImportStateComplete, now5.State)
 			storeSummary := summary()
 			assert.EqualValues(t, 2, storeSummary.ConnectionCount)
 			assert.EqualValues(t, 2, storeSummary.EnabledCount)

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"maps"
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -43,6 +44,8 @@ type RedactedGeneric struct {
 	Address      string
 	// Warnings are what the Provider said, when the sender was saved, about its settings.
 	Warnings []connections.CheckWarning
+	// SettingsVersion is the settings version of Values, 0 where the sender has no account.
+	SettingsVersion uint32
 	// DisplayName is the Provider's name, which names a sender with no address.
 	DisplayName string
 	// CallbackSetup is how an SMS sender's callbacks reach the hook; empty for a sender of another Channel.
@@ -60,8 +63,8 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 	}
 	return RedactedConfig{Generic: &RedactedGeneric{
 		ProviderID: stored.ProviderID, Channel: stored.Channel, Values: stored.Values, Address: stored.Address, DisplayName: stored.DisplayName,
-		CallbackSetup: stored.CallbackSetup,
-		Warnings:      warnings,
+		CallbackSetup: stored.CallbackSetup, SettingsVersion: stored.SettingsVersion,
+		Warnings: warnings,
 	}}, nil
 }
 
@@ -126,6 +129,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 		Channel:    in.Channel, Values: values, Address: use.Schema.Address(values), DisplayName: use.DisplayName, FromName: fromName,
 	}
 	if in.pending != nil || in.ConnectionID != nil {
+		stored.SettingsVersion = use.Setup.Version
 		stored.Warnings = m.settingWarnings(ctx, s, in, use.Schema, values)
 	}
 	plaintext, err := json.Marshal(stored)
@@ -155,6 +159,33 @@ func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, in GenericC
 	return warnings
 }
 
+// keepUnknown carries into an edit of the sender the saved values this release's schema does not
+// name: a release of the same settings version saved them (ADR 0349).
+func (m *Module) keepUnknown(ctx context.Context, row *ent.Integration, in GenericConfig, plaintext []byte) ([]byte, error) {
+	use, err := m.providerCatalog.SenderUse(ctx, in.ProviderID, in.Channel)
+	if err != nil {
+		return nil, err
+	}
+	saved, err := storedGeneric(m.cipher, row)
+	if err != nil {
+		return nil, err
+	}
+	var edited messaging.GenericSenderConfig
+	if err := json.Unmarshal(plaintext, &edited); err != nil {
+		return nil, err
+	}
+	kept := use.Schema.Unknown(saved.Values)
+	// Values of another version are no optional fields of this one: its names may differ.
+	if len(kept) == 0 || saved.SettingsVersion != 0 && saved.SettingsVersion != edited.SettingsVersion {
+		return plaintext, nil
+	}
+	if edited.Values == nil {
+		edited.Values = map[string]string{}
+	}
+	maps.Copy(edited.Values, kept)
+	return json.Marshal(edited)
+}
+
 // storedGeneric opens the stored config of a generic sender.
 func storedGeneric(cipher *secrets.Cipher, row *ent.Integration) (messaging.GenericSenderConfig, error) {
 	plaintext, err := cipher.Decrypt(row.ConfigEncrypted)
@@ -166,6 +197,19 @@ func storedGeneric(cipher *secrets.Cipher, row *ent.Integration) (messaging.Gene
 		return messaging.GenericSenderConfig{}, err
 	}
 	return stored, nil
+}
+
+// requireAccountVersion refuses, on the transaction that saves a sender, values encoded for a
+// version its account has left (connections.Module.RequireSettingsVersion).
+func (m *Module) requireAccountVersion(ctx context.Context, s *ent.Scoped, connectionID *int64, plaintext []byte) error {
+	var stored messaging.GenericSenderConfig
+	if err := json.Unmarshal(plaintext, &stored); err != nil {
+		return err
+	}
+	if connectionID == nil || stored.SettingsVersion == 0 {
+		return nil
+	}
+	return m.connections.RequireSettingsVersion(ctx, s, *connectionID, stored.SettingsVersion)
 }
 
 // refuseGenericChange refuses an edit that moves a generic sender to another Provider or Channel:

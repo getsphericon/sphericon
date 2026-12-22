@@ -449,8 +449,7 @@ var infraPackage = do.Package(
 		return secrets.NewCipher(do.MustInvoke[*config.Config](i).EncryptionKey)
 	}),
 	do.Lazy(func(i do.Injector) (providerexec.Executor, error) {
-		compatibility := connections.NewCompatibility(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*secrets.Cipher](i), integrations.SenderSettingsWriter())
-		return newProviderExecutor(do.MustInvoke[*config.Config](i), compatibility, do.MustInvoke[EmbeddedProviders](i))
+		return newProviderExecutor(do.MustInvoke[*config.Config](i), connections.CheckManifest, do.MustInvoke[EmbeddedProviders](i), do.MustInvoke[Clock](i))
 	}),
 	// The workspace→sender resolver.
 	do.Lazy(func(i do.Injector) (*messaging.Resolver, error) {
@@ -458,6 +457,9 @@ var infraPackage = do.Package(
 		accounts := do.MustInvoke[*connections.Module](i)
 		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.AccountAuthorization, error) {
 			auth, err := accounts.Authorize(ctx, s, id, true)
+			if errors.Is(err, connections.ErrSettingsUnopened) {
+				return messaging.AccountAuthorization{}, fmt.Errorf("%w: %w", messaging.ErrSettingsUnusable, err)
+			}
 			// A Provider the executor does not know has no sender to be built: the same answer as an account
 			// that is gone, not a failure of whatever lists the senders.
 			if errors.Is(err, connections.ErrNotFound) || errors.Is(err, providercatalog.ErrSetupUnsupported) {
@@ -470,7 +472,10 @@ var infraPackage = do.Package(
 		}
 		executor := do.MustInvoke[providerexec.Executor](i)
 		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i), executor, authorize,
-			messaging.WithCapturers(captured.Capturer)), nil
+			messaging.WithCapturers(captured.Capturer), messaging.WithSealedConfig(func(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
+				// Asked for when a send needs it: the module is built over this resolver.
+				return do.MustInvoke[*integrations.Module](i).SealedConfig(ctx, s, id)
+			})), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
 		return newSystemSender(context.Background(), do.MustInvoke[*config.Config](i), do.MustInvoke[EmbeddedProviders](i))
@@ -580,6 +585,8 @@ var infraPackage = do.Package(
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
 			StoreOrderSync:        do.MustInvoke[*connections.OrderSync](i),
+			CustomerImport:        do.MustInvoke[*customerimport.UseCase](i),
+			EventImport:           do.MustInvoke[*eventimport.UseCase](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			RuleHTTPExecution:     do.MustInvoke[*rules.HTTPExecution](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.Hand](i),

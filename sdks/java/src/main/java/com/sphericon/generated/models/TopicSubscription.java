@@ -104,7 +104,7 @@ public class TopicSubscription implements AdditionalDataHolder, BackedModel, Par
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(10);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
         deserializerMap.put("active", (n) -> { this.setActive(n.getBooleanValue()); });
         deserializerMap.put("canActivate", (n) -> { this.setCanActivate(n.getBooleanValue()); });
         deserializerMap.put("canRemove", (n) -> { this.setCanRemove(n.getBooleanValue()); });
@@ -112,6 +112,7 @@ public class TopicSubscription implements AdditionalDataHolder, BackedModel, Par
         deserializerMap.put("displayName", (n) -> { this.setDisplayName(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("issue", (n) -> { this.setIssue(n.getEnumValue(ConnectionCheckIssue::forValue)); });
+        deserializerMap.put("offered", (n) -> { this.setOffered(n.getBooleanValue()); });
         deserializerMap.put("parameters", (n) -> { this.setParameters(n.getObjectValue(ConnectionSettings::createFromDiscriminatorValue)); });
         deserializerMap.put("parametersSchema", (n) -> { this.setParametersSchema(n.getStringValue()); });
         deserializerMap.put("state", (n) -> { this.setState(n.getEnumValue(TopicSubscriptionState::forValue)); });
@@ -132,6 +133,14 @@ public class TopicSubscription implements AdditionalDataHolder, BackedModel, Par
     @jakarta.annotation.Nullable
     public ConnectionCheckIssue getIssue() {
         return this.backingStore.get("issue");
+    }
+    /**
+     * Gets the offered property value. False when the service no longer offers the topic: it cannot be changed, only removed here,and the service may keep the registration it made.
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getOffered() {
+        return this.backingStore.get("offered");
     }
     /**
      * Gets the parameters property value. Write-only account settings. Field names come from the installed Provider manifest.
@@ -170,6 +179,7 @@ public class TopicSubscription implements AdditionalDataHolder, BackedModel, Par
         writer.writeStringValue("displayName", this.getDisplayName());
         writer.writeStringValue("id", this.getId());
         writer.writeEnumValue("issue", this.getIssue());
+        writer.writeBooleanValue("offered", this.getOffered());
         writer.writeObjectValue("parameters", this.getParameters());
         writer.writeStringValue("parametersSchema", this.getParametersSchema());
         writer.writeEnumValue("state", this.getState());
@@ -238,6 +248,13 @@ public class TopicSubscription implements AdditionalDataHolder, BackedModel, Par
      */
     public void setIssue(@jakarta.annotation.Nullable final ConnectionCheckIssue value) {
         this.backingStore.set("issue", value);
+    }
+    /**
+     * Sets the offered property value. False when the service no longer offers the topic: it cannot be changed, only removed here,and the service may keep the registration it made.
+     * @param value Value to set for the offered property.
+     */
+    public void setOffered(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("offered", value);
     }
     /**
      * Sets the parameters property value. Write-only account settings. Field names come from the installed Provider manifest.

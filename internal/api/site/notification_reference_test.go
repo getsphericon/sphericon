@@ -49,10 +49,12 @@ func TestNotificationReferenceJourney(t *testing.T) {
 	}
 }
 
-func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, unavailable *atomic.Bool, occurred, readAt time.Time) {
+// notifiedDesk connects the desk that sends signed references and configures its reception; deliver
+// posts the reference of the object id to it.
+func notifiedDesk(t *testing.T, env *testhelper.TestEnv) (owner *siteapi.Client, connection siteapi.EntityID, deliver func(id string)) {
 	t.Helper()
 	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner = env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: connect the account that will read the signed references after acknowledgement.
 	row, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		Name: "Ticket notifications", ProviderID: integrationstest.SupportDeskProviderID,
@@ -64,7 +66,7 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	reception, err := owner.SiteConnectionsPutReception(ctx, &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": secret}, ConsentQuestions: siteapi.ConnectionSettings{}},
 		siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
 	require.NoError(t, err)
-	deliver := func(id string) {
+	return owner, row.ID, func(id string) {
 		t.Helper()
 		input := integrationstest.SupportDeskReference(secret, "delivery-"+id, id)
 		req := httptest.NewRequestWithContext(ctx, http.MethodPost, reception.Address.Value, bytes.NewReader(input.GetBody()))
@@ -77,10 +79,16 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 		reply := env.Serve(req)
 		require.Equal(t, http.StatusNoContent, reply.Code, reply.Body.String())
 	}
+}
+
+func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock, unavailable *atomic.Bool, occurred, readAt time.Time) {
+	t.Helper()
+	ctx := t.Context()
+	owner, connection, deliver := notifiedDesk(t, env)
 	history := func() *siteapi.SiteConnectionsListStoreOrderEventsOK {
 		t.Helper()
 		page, err := owner.SiteConnectionsListStoreOrderEvents(ctx, siteapi.SiteConnectionsListStoreOrderEventsParams{
-			WorkspaceID: acme(), ConnectionID: row.ID,
+			WorkspaceID: acme(), ConnectionID: connection,
 		})
 		require.NoError(t, err)
 		return page
@@ -137,13 +145,13 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	assert.Equal(t, []string{occurred.Format(time.RFC3339) + ` false "reopened"`}, facts)
 
 	// test writes: a paused Connection acknowledges a reference and waits for the Member to resume it.
-	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: acme(), ConnectionID: row.ID})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: acme(), ConnectionID: connection})
 	require.NoError(t, err)
 	deliver("missing")
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
 	require.Equal(t, siteapi.StoreOrderEventOutcomePending, history().Items[0].Outcome)
 	// test writes: resuming must release the pending notification.
-	_, err = owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: acme(), ConnectionID: row.ID})
+	_, err = owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: acme(), ConnectionID: connection})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
 	ignored := history().Items[0]
@@ -151,4 +159,36 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	assert.Equal(t, []siteapi.BusinessOperation{{
 		Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeIgnored, Reason: siteapi.NewOptString("not_found"),
 	}}, ignored.Operations)
+}
+
+// A store order whose account read finds no free worker for its Provider waits for one, and spends
+// none of the attempts that would give the delivery up.
+func TestNotificationReferenceOverTheShareWaits(t *testing.T) {
+	occurred := time.Now().UTC().Truncate(time.Second).Add(-time.Minute)
+	desk := integrationstest.ReferenceSupportDesk{
+		PersonEmail: fixtures.ContactExportSubjectEmail, OccurredAt: occurred, ReadAt: occurred.Add(time.Hour),
+		ReadUnavailable: func() bool { return false },
+	}
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	owner, connection, deliver := notifiedDesk(t, env)
+	free := env.OccupyProvider(t, integrationstest.SupportDeskProviderID, jobs.ProcessStoreOrderArgs{})
+	deliver("current")
+
+	// More tries than a delivery has attempts.
+	for range 8 {
+		env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+		env.RunScheduledJobs(t, jobs.ProcessStoreOrderArgs{})
+	}
+	outcomes := func() []siteapi.StoreOrderEventOutcome {
+		page, err := owner.SiteConnectionsListStoreOrderEvents(t.Context(), siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: acme(), ConnectionID: connection})
+		require.NoError(t, err)
+		return storeOrderOutcomes(page)
+	}
+	waiting := outcomes()
+	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomePending}, waiting)
+
+	free()
+	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+	applied := outcomes()
+	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeApplied}, applied)
 }

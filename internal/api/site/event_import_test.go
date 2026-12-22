@@ -30,7 +30,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 				w.WriteHeader(http.StatusNoContent)
 			}))
 			t.Cleanup(receiver.Close)
-			env := testhelper.Setup(t, execution, testhelper.WithWebhookReceiver(receiver.URL), supportDeskJourneyFixtures(t))
+			env := testhelper.Setup(t, execution, testhelper.WithWebhookReceiver(receiver.URL), supportDeskJourneyFixtures())
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 			person := testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID)
@@ -62,25 +62,19 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
 
-			path := siteapi.SiteConnectionsGetEventImportParams{WorkspaceID: workspace, ConnectionID: connection.ID}
+			path := streamImportAt{WorkspaceID: workspace, ConnectionID: connection.ID}
 			for _, stream := range []string{"closures", "replies"} {
 				path.StreamID = stream
 				// test writes: configure each stream before running it independently.
-				_, err := owner.SiteConnectionsUpdateEventImport(ctx, &siteapi.SetEventImportInput{
-					SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{},
-				}, siteapi.SiteConnectionsUpdateEventImportParams(path))
-				require.NoError(t, err)
+				saveStreamImport(t, owner, path, &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}})
 			}
-			run := func(stream string, restart bool) *siteapi.EventImportProgress {
+			run := func(stream string) siteapi.StreamImportProgress {
 				t.Helper()
 				path := path
 				path.StreamID = stream
-				// test writes: apply or resume the selected historical page.
-				page, err := owner.SiteConnectionsRunEventImport(ctx, &siteapi.RunEventImportInput{
-					Restart: siteapi.NewOptBool(restart),
-				}, siteapi.SiteConnectionsRunEventImportParams(path))
-				require.NoError(t, err)
-				return page
+				done := runStreamImport(t, env, owner, path)
+				require.Equal(t, siteapi.StreamImportStateComplete, done.State)
+				return done.Progress
 			}
 			closures := func(contact siteapi.OptEntityID) []siteapi.SiteEventResource {
 				t.Helper()
@@ -112,47 +106,42 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			require.NotNil(t, live)
 			deliver := supportDeskDelivery(t, env)
 			deliver(target, integrationstest.SupportDeskClosure("invalid", "live-closure", "user:export-subject", "live"), http.StatusForbidden)
-			require.Empty(t, closures(siteapi.NewOptEntityID(person)))
+			recorded1 := closures(siteapi.NewOptEntityID(person))
+			require.Empty(t, recorded1)
 
 			deliver(target, live, http.StatusNoContent)
 			env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
-			require.Equal(t, []string{`"live"`}, closureTickets(closures(siteapi.NewOptEntityID(person))))
+			recorded2 := closures(siteapi.NewOptEntityID(person))
+			require.Equal(t, []string{`"live"`}, closureTickets(recorded2))
 			desk.SetCallbackAvailable(false)
 			deliver(target, live, http.StatusBadGateway)
-			require.Equal(t, []string{`"live"`}, closureTickets(closures(siteapi.NewOptEntityID(person))))
+			recorded3 := closures(siteapi.NewOptEntityID(person))
+			require.Equal(t, []string{`"live"`}, closureTickets(recorded3))
 			desk.SetCallbackAvailable(true)
 			deliver(target, live, http.StatusNoContent)
 			env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
-			require.Equal(t, []string{`"live"`}, closureTickets(closures(siteapi.NewOptEntityID(person))))
+			recorded4 := closures(siteapi.NewOptEntityID(person))
+			require.Equal(t, []string{`"live"`}, closureTickets(recorded4))
 			require.EqualValues(t, 1, received.Load())
 			assert.EqualValues(t, 1, segmentCount())
 
-			assert.Equal(t, &siteapi.EventImportProgress{Started: true, Recorded: 1}, run("closures", false))
-			assert.Equal(t, []string{`"old-a"`}, closureTickets(closures(siteapi.NewOptEntityID(historyPerson))))
-			assert.Equal(t, &siteapi.EventImportProgress{Started: true, Complete: true, Recorded: 1}, run("replies", false))
-			path.StreamID = "closures"
-			saved, err := owner.SiteConnectionsGetEventImport(ctx, path)
-			require.NoError(t, err)
-			assert.Equal(t, siteapi.EventImportProgress{Started: true, Recorded: 1}, saved.Progress)
-			desk.InterruptNextHistoryRead()
-			assert.Equal(t, &siteapi.EventImportProgress{Started: true, Failed: true, Recorded: 1}, run("closures", false))
-			assert.Equal(t, &siteapi.EventImportProgress{Started: true, Complete: true, Recorded: 2, Skipped: 2}, run("closures", false))
-			replies, err := owner.SiteConnectionsGetEventImport(ctx, siteapi.SiteConnectionsGetEventImportParams{
-				WorkspaceID: workspace, ConnectionID: connection.ID, StreamID: "replies",
-			})
-			require.NoError(t, err)
-			assert.Equal(t, siteapi.EventImportProgress{Started: true, Complete: true, Recorded: 1}, replies.Progress)
+			applied5 := run("closures")
+			assert.Equal(t, siteapi.StreamImportProgress{Created: 2, Skipped: 2}, applied5)
+			applied6 := run("replies")
+			assert.Equal(t, siteapi.StreamImportProgress{Created: 1}, applied6)
 
 			history := closures(siteapi.NewOptEntityID(historyPerson))
 			require.ElementsMatch(t, []string{`"old-a"`, `"old-b"`}, closureTickets(history))
-			assert.ElementsMatch(t, []string{`"live"`, `"old-a"`, `"old-b"`}, closureTickets(closures(siteapi.OptEntityID{})), "unknown people are omitted")
+			recorded7 := closures(siteapi.OptEntityID{})
+			assert.ElementsMatch(t, []string{`"live"`, `"old-a"`, `"old-b"`}, closureTickets(recorded7), "unknown people are omitted")
 			assert.Equal(t, history[0].OccurredAt, history[1].OccurredAt)
 			currentReception, err := owner.SiteConnectionsGetReception(ctx, siteapi.SiteConnectionsGetReceptionParams{WorkspaceID: workspace, ConnectionID: connection.ID})
 			require.NoError(t, err)
 			assert.Equal(t, reception.Address, currentReception.Address)
-			assert.Equal(t, &siteapi.EventImportProgress{Started: true, Skipped: 1}, run("closures", true))
-			assert.Equal(t, &siteapi.EventImportProgress{Started: true, Complete: true, Skipped: 4}, run("closures", false))
-			assert.Equal(t, history, closures(siteapi.NewOptEntityID(historyPerson)))
+			applied8 := run("closures")
+			assert.Equal(t, siteapi.StreamImportProgress{Skipped: 4}, applied8)
+			recorded9 := closures(siteapi.NewOptEntityID(historyPerson))
+			assert.Equal(t, history, recorded9)
 			assert.EqualValues(t, 2, segmentCount())
 			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
 			enrolled, err := owner.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceID: workspace, AutomationID: automationID})

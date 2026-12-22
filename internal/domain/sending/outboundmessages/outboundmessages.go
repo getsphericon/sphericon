@@ -164,6 +164,8 @@ func HoldDetail(reason holdreason.Reason) string {
 		return "the integration has no connection and its provider is not a built-in provider: attach a connection to it"
 	case holdreason.UnverifiedDomain:
 		return "the sending domain of the From is not verified"
+	case holdreason.SettingsUnusable:
+		return "the connection's stored settings cannot be used: authorize the connection again"
 	case holdreason.ProviderStopped:
 		return "the email provider has stopped sending from this account"
 	case holdreason.ProviderRefused:

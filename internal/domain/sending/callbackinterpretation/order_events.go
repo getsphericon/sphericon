@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -91,7 +92,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, delivery *
 			return err
 		}
 		if receivingKey != row.ReceptionKey {
-			address, err := m.connections.TopicCallbackAddress(current, receivingKey)
+			address, err := m.connections.TopicCallbackAddress(ctx, ts, current, receivingKey)
 			if err != nil {
 				return err
 			}
@@ -299,6 +300,10 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 		if errors.Is(err, errUnresolvedNotification) {
 			position = unresolvedPosition
 			more, err = m.resolveBusinessDelivery(ctx, s, eventID)
+		}
+		if wait, held := providerexecutor.Postponed(err); held {
+			// The account was not read for now: no attempt is spent, and none is the last (ADR 0351).
+			return river.JobSnooze(wait)
 		}
 		if err != nil {
 			if exhausted {

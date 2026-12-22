@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 	"testing/synctest"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -84,7 +85,7 @@ func TestSMSSenderUsesTheSchemaIdentity(t *testing.T) {
 func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		remote := &slowCatalog{Executor: providerexec.NewRegistry()}
-		router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"remote": remote}, providerexecutor.Policy{Routes: map[string]string{"vonage": "remote"}})
+		router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"remote": remote}, providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"vonage": "remote"}})
 		require.NoError(t, err)
 		catalog := providercatalog.New(router)
 		read := func() providercatalog.Entry {
@@ -123,7 +124,7 @@ func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 	remote := executorFixture{manifest: proto.CloneOf(embedded.manifest)}
 	remote.manifest.PeriodicSendQuota = false
 	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"remote": remote},
-		providerexecutor.Policy{Routes: map[string]string{ses.ID: "remote"}})
+		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{ses.ID: "remote"}})
 	require.NoError(t, err)
 	catalog := providercatalog.New(router)
 	read := func() []providers.ID {

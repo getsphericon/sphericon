@@ -85,6 +85,7 @@ import (
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	storeorderprocessing "github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
@@ -254,6 +255,8 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	externalapiAttentionItem.StatusCode = external.NewNilStringFromPtr(source.StatusCode)
 	externalapiAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
 	externalapiAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
+	externalapiAttentionItem.StreamID = optNonEmpty(source.StreamID)
+	externalapiAttentionItem.TopicID = optNonEmpty(source.TopicID)
 	externalapiAttentionItem.HoldReason = optHoldReason(c, source.HoldReason)
 	externalapiAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	return externalapiAttentionItem
@@ -277,6 +280,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		externalapiAttentionKind = external.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConnectionImportStreamNotOffered:
+		externalapiAttentionKind = external.AttentionKindConnectionImportStreamNotOffered
 	case needsattentionreport.KindConnectionProviderProbation:
 		externalapiAttentionKind = external.AttentionKindConnectionProviderProbation
 	case needsattentionreport.KindConnectionProviderRefused:
@@ -285,6 +290,10 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindConnectionProviderSandbox
 	case needsattentionreport.KindConnectionProviderStopped:
 		externalapiAttentionKind = external.AttentionKindConnectionProviderStopped
+	case needsattentionreport.KindConnectionSettingsUnusable:
+		externalapiAttentionKind = external.AttentionKindConnectionSettingsUnusable
+	case needsattentionreport.KindConnectionTopicNotOffered:
+		externalapiAttentionKind = external.AttentionKindConnectionTopicNotOffered
 	case needsattentionreport.KindConsentStatementMissing:
 		externalapiAttentionKind = external.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
@@ -2070,37 +2079,14 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 	}
 	return externalapiCustomerImportMode
 }
-func (c *ConverterImpl) CustomerImportPageToResource(source importstream.Progress) external.CustomerImportPage {
-	var externalapiCustomerImportPage external.CustomerImportPage
-	externalapiCustomerImportPage.Started = importStarted(source.Phase)
-	externalapiCustomerImportPage.Complete = importComplete(source.Phase)
-	externalapiCustomerImportPage.Failed = importFailed(source.Phase)
-	externalapiCustomerImportPage.Created = source.Created
-	externalapiCustomerImportPage.Updated = source.Updated
-	externalapiCustomerImportPage.Skipped = source.Skipped
-	return externalapiCustomerImportPage
-}
 func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) external.CustomerImportPreview {
 	var externalapiCustomerImportPreview external.CustomerImportPreview
-	externalapiCustomerImportPreview.Settings = c.CustomerImportSettingsToResource(source.Settings)
 	externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
 		externalapiCustomerImportPreview.Fields[i] = c.customerimportFieldToExternalapiCustomerImportField(source.Fields[i])
 	}
 	externalapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return externalapiCustomerImportPreview
-}
-func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.CustomerImportSettings) external.CustomerImportSettings {
-	var externalapiCustomerImportSettings external.CustomerImportSettings
-	externalapiCustomerImportSettings.Mode = c.CustomerImportModeToResource(source.Mode)
-	externalapiCustomerImportSettings.Fields = make([]string, len(source.Fields))
-	for i := 0; i < len(source.Fields); i++ {
-		externalapiCustomerImportSettings.Fields[i] = source.Fields[i]
-	}
-	externalapiCustomerImportSettings.SyncMode = source.SyncMode
-	externalapiCustomerImportSettings.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
-	externalapiCustomerImportSettings.Progress = c.CustomerImportPageToResource(source.Progress)
-	return externalapiCustomerImportSettings
 }
 func (c *ConverterImpl) DateRecurrenceToResource(source localcalendar.Recurrence) external.DateRecurrence {
 	var externalapiDateRecurrence external.DateRecurrence
@@ -2628,22 +2614,6 @@ func (c *ConverterImpl) EventActionList(source pagination.Page[string]) *externa
 	}
 	return &externalapiEventActionList
 }
-func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) external.EventImportProgress {
-	var externalapiEventImportProgress external.EventImportProgress
-	externalapiEventImportProgress.Started = importStarted(source.Phase)
-	externalapiEventImportProgress.Complete = importComplete(source.Phase)
-	externalapiEventImportProgress.Failed = importFailed(source.Phase)
-	externalapiEventImportProgress.Recorded = source.Created
-	externalapiEventImportProgress.Skipped = source.Skipped
-	return externalapiEventImportProgress
-}
-func (c *ConverterImpl) EventImportSettingsToResource(source connections.EventImportSettings) external.EventImportSettings {
-	var externalapiEventImportSettings external.EventImportSettings
-	externalapiEventImportSettings.SyncMode = source.SyncMode
-	externalapiEventImportSettings.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
-	externalapiEventImportSettings.Progress = c.EventImportProgressToResource(source.Progress)
-	return externalapiEventImportSettings
-}
 func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportEvent {
 	var externalapiContactExportEvent external.ContactExportEvent
 	if source != nil {
@@ -2715,6 +2685,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.
 		externalapiHoldReason = external.HoldReasonProviderRefused
 	case holdreason.ProviderStopped:
 		externalapiHoldReason = external.HoldReasonProviderStopped
+	case holdreason.SettingsUnusable:
+		externalapiHoldReason = external.HoldReasonSettingsUnusable
 	case holdreason.StaffHold:
 		externalapiHoldReason = external.HoldReasonStaffHold
 	case holdreason.UnverifiedDomain:
@@ -3182,16 +3154,6 @@ func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) 
 	externalapiConnectionOption.Label = source.Label
 	return externalapiConnectionOption
 }
-func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) external.OrderImportProgress {
-	var externalapiOrderImportProgress external.OrderImportProgress
-	externalapiOrderImportProgress.SyncMode = source.SyncMode
-	externalapiOrderImportProgress.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
-	externalapiOrderImportProgress.Started = importStarted(source.Progress.Phase)
-	externalapiOrderImportProgress.Complete = importComplete(source.Progress.Phase)
-	externalapiOrderImportProgress.Failed = importFailed(source.Progress.Phase)
-	externalapiOrderImportProgress.Processed = source.Progress.Processed
-	return externalapiOrderImportProgress
-}
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) external.ContactExportOutboundMessage {
 	var externalapiContactExportOutboundMessage external.ContactExportOutboundMessage
 	if source != nil {
@@ -3555,8 +3517,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 	switch source {
 	case providercatalog.SetupAccountSchema:
 		externalapiProviderSetup = external.ProviderSetupAccountSchema
-	case providercatalog.SetupAuthorizationRequired:
-		externalapiProviderSetup = external.ProviderSetupAuthorizationRequired
 	case providercatalog.SetupEventSource:
 		externalapiProviderSetup = external.ProviderSetupEventSource
 	case providercatalog.SetupExecutorUnavailable:
@@ -3573,8 +3533,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		externalapiProviderSetup = external.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
 		externalapiProviderSetup = external.ProviderSetupRetired
-	case providercatalog.SetupSettingsIncompatible:
-		externalapiProviderSetup = external.ProviderSetupSettingsIncompatible
 	case providercatalog.SetupUnavailable:
 		externalapiProviderSetup = external.ProviderSetupUnavailable
 	case providercatalog.SetupUnsupportedProvider:
@@ -4018,6 +3976,8 @@ func (c *ConverterImpl) SenderWarningCodeToResource(source connections.WarningCo
 	switch source {
 	case connections.WarningSettingNotFound:
 		externalapiSenderWarningCode = external.SenderWarningCodeSettingNotFound
+	case connections.WarningSettingsOutdated:
+		externalapiSenderWarningCode = external.SenderWarningCodeSettingsOutdated
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -4669,6 +4629,19 @@ func (c *ConverterImpl) StoreOrderDeliveryToResource(source *ent.StoreOrderEvent
 	}
 	return externalapiStoreOrderDeliveryResource
 }
+func (c *ConverterImpl) StreamImportToResource(source connections.StreamImport) external.StreamImport {
+	var externalapiStreamImport external.StreamImport
+	externalapiStreamImport.State = streamImportState(source.State)
+	externalapiStreamImport.SyncMode = source.SyncMode
+	externalapiStreamImport.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
+	externalapiStreamImport.Mode = c.CustomerImportModeToResource(source.Mode)
+	externalapiStreamImport.Fields = make([]string, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		externalapiStreamImport.Fields[i] = source.Fields[i]
+	}
+	externalapiStreamImport.Progress = c.importstreamProgressToExternalapiStreamImportProgress(source.Progress)
+	return externalapiStreamImport
+}
 func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) external.SuppressionChannel {
 	var externalapiSuppressionChannel external.SuppressionChannel
 	switch source {
@@ -4735,6 +4708,93 @@ func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) external.
 		externalapiSuppressionResource = c.entSuppressionToExternalapiSuppressionResource((*source))
 	}
 	return externalapiSuppressionResource
+}
+func (c *ConverterImpl) SyncRunActionToResource(source syncrun.Action) external.SyncRunAction {
+	var externalapiSyncRunAction external.SyncRunAction
+	switch source {
+	case syncrun.Authorize:
+		externalapiSyncRunAction = external.SyncRunActionAuthorize
+	case syncrun.Retry:
+		externalapiSyncRunAction = external.SyncRunActionRetry
+	case syncrun.Wait:
+		externalapiSyncRunAction = external.SyncRunActionWait
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunAction
+}
+func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) external.SyncRunErrorCode {
+	var externalapiSyncRunErrorCode external.SyncRunErrorCode
+	switch source {
+	case syncrun.AuthorizationRejected:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeAuthorizationRejected
+	case syncrun.PermissionDenied:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodePermissionDenied
+	case syncrun.RecordsRejected:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeRecordsRejected
+	case syncrun.ServiceUnavailable:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeServiceUnavailable
+	case syncrun.SettingsRejected:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeSettingsRejected
+	case syncrun.SetupRequired:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeSetupRequired
+	case syncrun.StreamUnsupported:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeStreamUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunErrorCode
+}
+func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) external.SyncRunKind {
+	var externalapiSyncRunKind external.SyncRunKind
+	switch source {
+	case syncrun.Import:
+		externalapiSyncRunKind = external.SyncRunKindImport
+	case syncrun.Reconciliation:
+		externalapiSyncRunKind = external.SyncRunKindReconciliation
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunKind
+}
+func (c *ConverterImpl) SyncRunPage(source pagination.Page[connections.SyncRun]) *external.SyncRunPage {
+	var externalapiSyncRunPage external.SyncRunPage
+	externalapiSyncRunPage.Items = make([]external.SyncRun, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiSyncRunPage.Items[i] = c.SyncRunToResource(source.Items[i])
+	}
+	externalapiSyncRunPage.TotalItems = count(source.TotalItems)
+	externalapiSyncRunPage.TotalPages = count(source.TotalPages)
+	return &externalapiSyncRunPage
+}
+func (c *ConverterImpl) SyncRunStateToResource(source syncrun.State) external.SyncRunState {
+	var externalapiSyncRunState external.SyncRunState
+	switch source {
+	case syncrun.Failed:
+		externalapiSyncRunState = external.SyncRunStateFailed
+	case syncrun.Paused:
+		externalapiSyncRunState = external.SyncRunStatePaused
+	case syncrun.Running:
+		externalapiSyncRunState = external.SyncRunStateRunning
+	case syncrun.Stopped:
+		externalapiSyncRunState = external.SyncRunStateStopped
+	case syncrun.Succeeded:
+		externalapiSyncRunState = external.SyncRunStateSucceeded
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunState
+}
+func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) external.SyncRun {
+	var externalapiSyncRun external.SyncRun
+	externalapiSyncRun.ID = EntityID(source.ID)
+	externalapiSyncRun.Kind = c.SyncRunKindToResource(source.Kind)
+	externalapiSyncRun.RunState = c.SyncRunStateToResource(source.RunState)
+	externalapiSyncRun.StartedAt = timestamp(source.StartedAt)
+	externalapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
+	externalapiSyncRun.Counts = c.importstreamProgressToExternalapiStreamImportProgress(source.Counts)
+	externalapiSyncRun.Error = optSyncRunError(c, source.Error)
+	return externalapiSyncRun
 }
 func (c *ConverterImpl) TagPage(source pagination.Page[*ent.Tag]) *external.TagPage {
 	var externalapiTagPage external.TagPage
@@ -5004,6 +5064,7 @@ func (c *ConverterImpl) TopicSubscriptionToResource(source connections.TopicSubs
 	externalapiTopicSubscription.Issue = optCheckIssue(c, source.Issue)
 	externalapiTopicSubscription.CanActivate = source.CanActivate
 	externalapiTopicSubscription.CanRemove = source.CanRemove
+	externalapiTopicSubscription.Offered = source.Offered
 	return externalapiTopicSubscription
 }
 func (c *ConverterImpl) TopicToResource(source *ent.Topic) external.TopicResource {
@@ -5779,6 +5840,14 @@ func (c *ConverterImpl) entSuppressionToExternalapiSuppressionResource(source en
 	externalapiSuppressionResource.Reason = c.SuppressionReasonToResource(source.Reason)
 	externalapiSuppressionResource.CreatedAt = timestamp(source.CreatedAt)
 	return externalapiSuppressionResource
+}
+func (c *ConverterImpl) importstreamProgressToExternalapiStreamImportProgress(source importstream.Progress) external.StreamImportProgress {
+	var externalapiStreamImportProgress external.StreamImportProgress
+	externalapiStreamImportProgress.Created = source.Created
+	externalapiStreamImportProgress.Updated = source.Updated
+	externalapiStreamImportProgress.Skipped = source.Skipped
+	externalapiStreamImportProgress.Processed = source.Processed
+	return externalapiStreamImportProgress
 }
 func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.Clicks) external.LinkClicks {
 	var externalapiLinkClicks external.LinkClicks

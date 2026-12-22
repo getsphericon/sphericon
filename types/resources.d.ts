@@ -291,6 +291,10 @@ export default interface Resources {
           "detailContentRefusals": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left. Open the broadcast to continue or cancel it.",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
         },
+        "connectionImportStreamNotOffered": {
+          "detail": "Nothing is imported from it. Its settings and position are kept, and it goes on when the service offers it again. The rest of the connection works.",
+          "title": "{{name}} no longer offers the import “{{stream}}”"
+        },
         "connectionProviderProbation": {
           "detail": "Its integrations still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low." | "Their integrations still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
           "title": "Your provider has put the account of {{name}} under review" | "Your providers have put the accounts of {{count, number}} connections under review"
@@ -306,6 +310,14 @@ export default interface Resources {
         "connectionProviderStopped": {
           "detail": "Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.",
           "title": "Your provider has stopped the account of {{name}}" | "Your providers have stopped the accounts of {{count, number}} connections"
+        },
+        "connectionSettingsUnusable": {
+          "detail": "Nothing sends through its integrations until it gets a new authorization" | "Nothing sends through their integrations until each gets a new authorization",
+          "title": "The settings of {{name}} cannot be used" | "The settings of {{count, number}} connections cannot be used"
+        },
+        "connectionTopicNotOffered": {
+          "detail": "The service may no longer send it. Its settings are kept. The rest of the connection works.",
+          "title": "{{name}} no longer offers the subscription “{{topic}}”"
         },
         "consentStatementMissing": {
           "detail": "Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it",
@@ -721,6 +733,7 @@ export default interface Resources {
         "no_integration": "No integration can send it: the one it uses is disabled or archived, or there is no default.",
         "provider_refused": "The provider refused the connection's credentials or account.",
         "provider_stopped": "Your email provider has stopped sending from the connection's account.",
+        "settings_unusable": "The stored settings of the connection cannot be used.",
         "staff_hold": "Outbound email is on hold for this workspace.",
         "unverified_domain": "The sending domain is not verified.",
         "workspace_pending_deletion": "This workspace waits to be erased, so nothing is sent.",
@@ -2662,6 +2675,7 @@ export default interface Resources {
       "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
       "provider_refused": "The provider refused the connection's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Every integration through the connection waits: save the connection again with working credentials to resume.",
       "provider_stopped": "Your email provider has stopped sending from the connection's account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
+      "settings_unusable": "The stored settings of the connection cannot be used. Every integration through the connection waits: authorize the connection again to resume.",
       "staff_hold": "Outbound email is on hold for this workspace. The notice at the top of the page says how to resolve it.",
       "unverified_domain": "The sending domain is not verified. Publish its DKIM record and verify the domain to resume.",
       "workspace_pending_deletion": "This workspace is deleted and waits to be erased, so nothing is sent. Restore the workspace to resume.",
@@ -3915,23 +3929,6 @@ export default interface Resources {
       "copied": "Copied",
       "copy": "Copy",
       "copyValue": "Copy {{value}}",
-      "customerImport": {
-        "all": "Include all supported fields, including newly available fields",
-        "complete": "Import complete",
-        "disabled": "Disabled",
-        "error": "Customer import failed",
-        "load": "Preview fields",
-        "manual": "Include selected fields",
-        "mode": "Field selection",
-        "more": "Preview next page",
-        "notice": "Customers are imported as contacts. Importing customers does not grant marketing consent.",
-        "retry": "Retry customer import",
-        "run": "Run customer import",
-        "save": "Save import settings",
-        "saved": "Customer import settings saved",
-        "summary": "Created {{created}}, updated {{updated}}, skipped {{skipped}}.",
-        "syncMode": "Sync mode"
-      },
       "danger": {
         "confirmButton": "Delete workspace",
         "confirmLabel": "Type {{name}} to confirm",
@@ -4035,14 +4032,6 @@ export default interface Resources {
         "track": "Track: every recipient is tracked unless they refused"
       },
       "errorTitle": "Failed to update workspace",
-      "eventImport": {
-        "error": "Event import failed",
-        "notice": "Import past events for existing contacts to use in segments. History does not start automations or send webhooks.",
-        "retry": "Retry event import",
-        "run": "Run event import",
-        "summary": "Recorded {{recorded}}, skipped {{skipped}}.",
-        "unavailable": "This account cannot run this import now."
-      },
       "eventSources": {
         "actions": "Source actions",
         "addConnection": "Add connection",
@@ -4245,6 +4234,10 @@ export default interface Resources {
           "settingNotFound": {
             "body": "The provider has nothing that matches the “{{field}}” setting. Create it at the provider or correct the setting. Messages already refused are not retried.",
             "title": "{{field}} not found"
+          },
+          "settingsOutdated": {
+            "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this integration. Edit it, fill in the settings and save.",
+            "title": "Set up again"
           }
         }
       },
@@ -4381,16 +4374,6 @@ export default interface Resources {
         "retryError": "Could not retry the delivery",
         "retryHistory": "Reload deliveries",
         "title": "settings.orderEvents.title"
-      },
-      "orderImport": {
-        "complete": "Import complete",
-        "description": "Import paid orders available to this connection without triggering Automations.",
-        "error": "Order import interrupted",
-        "pause": "Pause import",
-        "processed": "{{count, number}} order processed" | "{{count, number}} orders processed",
-        "resume": "Resume import",
-        "retryStatus": "Retry loading import progress",
-        "start": "Start import"
       },
       "personalTokens": {
         "add": "Add personal token",
@@ -4637,6 +4620,13 @@ export default interface Resources {
               "body": "In the SES sandbox, mail is delivered only to verified addresses, at most 200 messages a day. Request production access from AWS to send to your contacts.",
               "title": "Sandbox"
             },
+            "settings": {
+              "invalid": "The stored settings no longer match what the provider accepts.",
+              "remedy": "Sending through its integrations is on hold and nothing is lost. Enter the authorization again to resume.",
+              "title": "Settings cannot be used",
+              "unreadable": "The stored settings cannot be opened.",
+              "unsupportedVersion": "The stored settings are of a version the provider no longer reads."
+            },
             "stopped": {
               "body": "The provider has paused sending from this account (SES enforcement status SHUTDOWN), so mail through all its integrations is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
               "title": "Stopped"
@@ -4790,6 +4780,81 @@ export default interface Resources {
         "topicCallbackVerification": "Sphericon verifies callbacks from {{provider}} and matches each event to the authorized account.",
         "waitingOrders": "{{count, number}} order delivery is waiting for the connection to resume." | "{{count, number}} order deliveries are waiting for the connection to resume."
       },
+      "streamImport": {
+        "all": "Include all supported fields, including newly available fields",
+        "customers": "Created {{created}}, updated {{updated}}, skipped {{skipped}}.",
+        "customersNotice": "Customers are imported as contacts. Importing customers does not grant marketing consent.",
+        "disabled": "Disabled",
+        "error": "Import unavailable",
+        "events": "Recorded {{recorded}}, skipped {{skipped}}.",
+        "eventsNotice": "Import past events for existing contacts to use in segments. History does not start automations or send webhooks.",
+        "manual": "Include selected fields",
+        "mode": "Field selection",
+        "more": "Preview next page",
+        "orders": "{{count, number}} order processed" | "{{count, number}} orders processed",
+        "ordersNotice": "Import paid orders available to this connection without triggering Automations.",
+        "pause": "Pause import",
+        "preview": "Preview fields",
+        "reconciliation": {
+          "afterImport": {
+            "hours": "Once an import finishes, changes are read again every hour." | "Once an import finishes, changes are read again every {{count, number}} hours.",
+            "minutes": "Once an import finishes, changes are read again every minute." | "Once an import finishes, changes are read again every {{count, number}} minutes."
+          },
+          "byHand": "Later changes are not read by themselves. Import again to get them.",
+          "whileSubscribed": {
+            "hours": "While live events are on, changes are read again every hour." | "While live events are on, changes are read again every {{count, number}} hours.",
+            "minutes": "While live events are on, changes are read again every minute." | "While live events are on, changes are read again every {{count, number}} minutes."
+          }
+        },
+        "resume": "Resume import",
+        "runs": {
+          "actions": {
+            "authorize": "Authorize the connection again.",
+            "retry": "Fix the cause, then try again.",
+            "wait": "Wait, then try again later."
+          },
+          "empty": "No runs yet",
+          "errors": {
+            "authorization_rejected": "The service rejected the authorization.",
+            "permission_denied": "The account lacks a permission this stream needs.",
+            "records_rejected": "Some records could not be saved.",
+            "service_unavailable": "The service did not answer.",
+            "settings_rejected": "The service no longer accepts the saved import settings.",
+            "setup_required": "The service needs more setup for this stream.",
+            "stream_unsupported": "The service no longer offers this stream."
+          },
+          "finished": "Finished",
+          "kind": "Run",
+          "kinds": {
+            "import": "Import",
+            "reconciliation": "Later changes"
+          },
+          "loadError": "Failed to load runs",
+          "records": "Records",
+          "result": "Result",
+          "results": {
+            "failed": "Failed",
+            "paused": "Paused",
+            "running": "Running",
+            "stopped": "Stopped",
+            "succeeded": "Succeeded"
+          },
+          "started": "Started",
+          "title": "Recent runs"
+        },
+        "save": "Save import settings",
+        "saved": "Import settings saved",
+        "start": "Start import",
+        "state": {
+          "complete": "Import complete",
+          "failed": "Import stopped after repeated failures. Resume it to continue from the last saved page.",
+          "idle": "settings.streamImport.state.idle",
+          "paused": "Import paused",
+          "running": "Import running. You can leave this page."
+        },
+        "syncMode": "Sync mode",
+        "unavailable": "This account cannot run this import now."
+      },
       "testEventDescription": "Send a test event from your terminal and look for it in Live Events. This checks that events can reach the Workspace.",
       "testEventTitle": "Send a test event",
       "timezoneDescription": "The time zone your reports count days and hours in. Only an owner or admin can change it; a change applies to all history at once.",
@@ -4820,9 +4885,11 @@ export default interface Resources {
         "active": "Subscribed",
         "failed": "Subscription change failed",
         "inactive": "Not subscribed",
+        "notOffered": "The service no longer offers this subscription. It can only be removed.",
         "pending": "Subscription change pending",
         "remove": "Remove subscription",
         "removeDescription": "Stop receiving notifications for {{topic}}?",
+        "removeNotOfferedDescription": "Sphericon forgets the subscription of {{topic}} and refuses what arrives for it. The service may still hold the registration: remove it in the service’s own settings.",
         "retry": "Retry subscription change",
         "saveError": "Subscription change could not be saved",
         "saved": "Subscription settings saved",

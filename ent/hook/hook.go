@@ -261,6 +261,18 @@ func (f ConnectionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionMutation", m)
 }
 
+// The ConnectionImportStreamFunc type is an adapter to allow the use of ordinary
+// function as ConnectionImportStream mutator.
+type ConnectionImportStreamFunc func(context.Context, *ent.ConnectionImportStreamMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectionImportStreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectionImportStreamMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionImportStreamMutation", m)
+}
+
 // The ConnectionLimiterFunc type is an adapter to allow the use of ordinary
 // function as ConnectionLimiter mutator.
 type ConnectionLimiterFunc func(context.Context, *ent.ConnectionLimiterMutation) (ent.Value, error)
@@ -283,6 +295,30 @@ func (f ConnectionProviderStateFunc) Mutate(ctx context.Context, m ent.Mutation)
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionProviderStateMutation", m)
+}
+
+// The ConnectionSyncRunFunc type is an adapter to allow the use of ordinary
+// function as ConnectionSyncRun mutator.
+type ConnectionSyncRunFunc func(context.Context, *ent.ConnectionSyncRunMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectionSyncRunFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectionSyncRunMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionSyncRunMutation", m)
+}
+
+// The ConnectionTopicSubscriptionFunc type is an adapter to allow the use of ordinary
+// function as ConnectionTopicSubscription mutator.
+type ConnectionTopicSubscriptionFunc func(context.Context, *ent.ConnectionTopicSubscriptionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectionTopicSubscriptionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectionTopicSubscriptionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionTopicSubscriptionMutation", m)
 }
 
 // The ConsentRecordFunc type is an adapter to allow the use of ordinary

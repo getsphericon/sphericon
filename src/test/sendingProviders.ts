@@ -59,6 +59,13 @@ export const madeUpBuiltInProvider: SiteProviderCatalogEntry = siteProvider({
   builtIn: true,
 })
 
+// An account whose stored settings the app cannot read: it holds every sender through it.
+export const unreadableStanding = standing({
+  settingsFault: 'unreadable',
+  settingsStoppedAt: '2026-03-01T12:00:00Z',
+  hold: 'settings_unusable',
+})
+
 // An account whose credentials the provider refused: it holds every sender through it.
 export const refusedStanding = standing({
   refusedAt: '2026-03-01T12:00:00Z',

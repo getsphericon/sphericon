@@ -35,6 +35,11 @@ var ErrUnusableConfig = errors.New("integration configuration builds no sender")
 // reader that only asks what the Integration would send takes it for none.
 var ErrNoConnection = fmt.Errorf("%w: its provider is not a Built-in provider and it has no connection", ErrUnusableConfig)
 
+// ErrSettingsUnusable means the settings of an Integration's account give it no authorization, so
+// what goes through it waits for a new one (holdreason.SettingsUnusable). It is an ErrUnusableConfig
+// too.
+var ErrSettingsUnusable = fmt.Errorf("%w: the settings of its account cannot be used", ErrUnusableConfig)
+
 // Resolver turns a workspace's stored integration into a live sender. It is the
 // only in-scope consumer of the catalog's Build path; the marketing send engine
 // that actually dispatches campaigns is a separate, future component.
@@ -44,6 +49,7 @@ type Resolver struct {
 	capturers            func(s *ent.Scoped, integrationID int64) Capturer
 	providerExecutor     providerexec.Executor
 	accountAuthorization func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error)
+	sealedConfig         SealedConfig
 }
 
 // ResolverOption configures a Resolver.
@@ -53,6 +59,15 @@ type ResolverOption func(*Resolver)
 // handle and to the Integration the sender is built for.
 func WithCapturers(bind func(s *ent.Scoped, integrationID int64) Capturer) ResolverOption {
 	return func(r *Resolver) { r.capturers = bind }
+}
+
+// SealedConfig reads the sealed config of an Integration as it stands now, for its owner.
+type SealedConfig func(ctx context.Context, s *ent.Scoped, integrationID int64) (string, error)
+
+// WithSealedConfig lets a send read a config again when a rewrite of its account committed beside
+// it. Without it such a sender is not sent through.
+func WithSealedConfig(read SealedConfig) ResolverOption {
+	return func(r *Resolver) { r.sealedConfig = read }
 }
 
 // NewResolver wires the resolver with the executor the Providers are reached through and the
@@ -84,6 +99,9 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 			return nil, err
 		}
 		deps.AccountAuthorization = auth
+		if config, err = r.inVersion(ctx, s, row.ID, config, auth.SettingsVersion); err != nil {
+			return nil, err
+		}
 	}
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
@@ -100,6 +118,32 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 		return nil, fmt.Errorf("%w: build integration %d sender: %w", ErrUnusableConfig, row.ID, err)
 	}
 	return built, nil
+}
+
+// inVersion is the config of the Integration id in the settings version of its account, which a
+// send carries with both (ADR 0349). The config and the account are read one after the other, so a
+// rewrite may commit between them: a config of another version is read once more, and one still
+// apart from its account is not sent through.
+func (r *Resolver) inVersion(ctx context.Context, s *ent.Scoped, id int64, config []byte, version uint32) ([]byte, error) {
+	for reread := false; ; reread = true {
+		var stored GenericSenderConfig
+		if err := json.Unmarshal(config, &stored); err != nil {
+			return nil, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, id, err)
+		}
+		if stored.SettingsVersion == 0 || stored.SettingsVersion == version {
+			return config, nil
+		}
+		if reread || r.sealedConfig == nil {
+			return nil, fmt.Errorf("integration %d: %w: its values are of version %d and its account of %d", id, ErrSettingsUnusable, stored.SettingsVersion, version)
+		}
+		sealed, err := r.sealedConfig(ctx, s, id)
+		if err != nil {
+			return nil, fmt.Errorf("read integration %d again: %w", id, err)
+		}
+		if config, err = r.cipher.Decrypt(sealed); err != nil {
+			return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, id, err)
+		}
+	}
 }
 
 // echoOf is the headers row's messages carry for its Inbound adapter, none when it names no adapter.

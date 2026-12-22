@@ -114,43 +114,6 @@ func (h *Handlers) ConnectionsDeleteAuthorization(ctx context.Context, params ex
 	return h.Connections.RevokeOAuth(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 }
 
-func (h *Handlers) ConnectionsCreateCustomerImportPreview(ctx context.Context, req *externalapi.CustomerImportPageInput, params externalapi.ConnectionsCreateCustomerImportPreviewParams) (*externalapi.CustomerImportPreview, error) {
-	target := connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID}
-	preview, err := h.CustomerImport.Preview(ctx, auth.TokenScoped(ctx), target, inputs.CustomerPreview(req))
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.CustomerImportPreviewToResource(preview)), nil
-}
-
-func (h *Handlers) ConnectionsGetCustomerImport(ctx context.Context, params externalapi.ConnectionsGetCustomerImportParams) (*externalapi.CustomerImportSettings, error) {
-	settings, err := h.Connections.CustomerImportSettings(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), params.StreamID)
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.CustomerImportSettingsToResource(settings)), nil
-}
-
-func (h *Handlers) ConnectionsUpdateCustomerImport(ctx context.Context, req *externalapi.SetCustomerImportInput, params externalapi.ConnectionsUpdateCustomerImportParams) (*externalapi.CustomerImportSettings, error) {
-	target := connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID}
-	settings, err := h.Connections.SaveCustomerImportSettings(ctx, auth.TokenScoped(ctx), target, inputs.CustomerImportSettings(req))
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.CustomerImportSettingsToResource(settings)), nil
-}
-
-func (h *Handlers) ConnectionsRunCustomerImport(ctx context.Context, req *externalapi.RunCustomerImportInput, params externalapi.ConnectionsRunCustomerImportParams) (*externalapi.CustomerImportPage, error) {
-	page, err := h.CustomerImport.Run(ctx, auth.TokenScoped(ctx), connections.ImportRun{
-		Target:  connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID},
-		Restart: req.Restart.Or(false),
-	})
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.CustomerImportPageToResource(page)), nil
-}
-
 func (h *Handlers) ConnectionsListTopicSubscriptions(ctx context.Context, params externalapi.ConnectionsListTopicSubscriptionsParams) (*externalapi.TopicSubscriptionList, error) {
 	items, err := h.Connections.TopicSubscriptions(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
@@ -166,23 +129,4 @@ func (h *Handlers) ConnectionsUpdateTopicSubscription(ctx context.Context, chang
 		return nil, err
 	}
 	return new(mapper.TopicSubscriptionToResource(item)), nil
-}
-
-func (h *Handlers) ConnectionsGetOrderImport(ctx context.Context, params externalapi.ConnectionsGetOrderImportParams) (*externalapi.OrderImportProgress, error) {
-	progress, err := h.Connections.ReadOrderImportProgress(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), params.StreamID)
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.OrderImportProgressToResource(progress)), nil
-}
-
-func (h *Handlers) ConnectionsRunOrderImport(ctx context.Context, req *externalapi.RunOrderImportInput, params externalapi.ConnectionsRunOrderImportParams) (*externalapi.OrderImportProgress, error) {
-	progress, err := h.StoreOrderSync.RunOrderImport(ctx, auth.TokenScoped(ctx), connections.ImportRun{
-		Target:  connections.ImportTarget{ConnectionID: resources.EntityKey(params.ConnectionID), StreamID: params.StreamID},
-		Restart: req.Restart.Or(false),
-	}, connections.ImportOptions{SyncMode: req.SyncMode, Parameters: req.Parameters})
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.OrderImportProgressToResource(progress)), nil
 }

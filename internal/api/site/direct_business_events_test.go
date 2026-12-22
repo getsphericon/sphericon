@@ -23,16 +23,15 @@ func TestDirectBusinessEventJourney(t *testing.T) {
 	t.Run("embedded", func(t *testing.T) {
 		registry := providerexec.NewRegistry()
 		require.NoError(t, registry.Register(integrationstest.SupportDesk{}))
-		directBusinessEventJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry), supportDeskJourneyFixtures(t)))
+		directBusinessEventJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry), supportDeskJourneyFixtures()))
 	})
 	t.Run("remote", func(t *testing.T) {
-		directBusinessEventJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{}), supportDeskJourneyFixtures(t)))
+		directBusinessEventJourney(t, testhelper.Setup(t, configuredProviderExecution(t, integrationstest.SupportDesk{}), supportDeskJourneyFixtures()))
 	})
 }
 
-func supportDeskJourneyFixtures(t *testing.T) testhelper.Option {
-	t.Helper()
-	return testhelper.WithFixtureDataset(t.Context(), "support-desk-journey")
+func supportDeskJourneyFixtures() testhelper.Option {
+	return testhelper.WithFixtureDataset("support-desk-journey")
 }
 
 func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {

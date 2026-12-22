@@ -55,7 +55,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
+	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -125,9 +127,12 @@ type Deps struct {
 	Passkeys   *passkeys.Module
 	Orders     *orderrecording.UseCase
 	OrderHooks *callbackinterpretation.OrderHooks
-	// Connections lists the store Connections whose orders the periodic sweep reconciles.
+	// Connections reads the due Import streams and prunes their Sync runs.
 	Connections    *connections.Module
 	StoreOrderSync *connections.OrderSync
+	// CustomerImport and EventImport apply the pages a stream's import reads (ADR 0350).
+	CustomerImport *customerimport.UseCase
+	EventImport    *eventimport.UseCase
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
@@ -242,7 +247,8 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
 	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.OrderHooks))
-	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.StoreOrderSync))
+	river.AddWorker(workers, &QueueStreamReconciliationWorker{})
+	river.AddWorker(workers, NewStreamReadWorker(deps))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
 	dispatcher := NewWebhookDispatcher(now)
@@ -332,7 +338,7 @@ func BaseConfig() *river.Config {
 // (ADR 0235).
 func WorkerConfig(ws *workspaces.Module, reactions *OrderReactions) *river.Config {
 	cfg := BaseConfig()
-	cfg.Middleware = append(cfg.Middleware, &erasedWorkspace{workspaces: ws}, &RefusalsEnd{})
+	cfg.Middleware = append(cfg.Middleware, &erasedWorkspace{workspaces: ws}, &RefusalsEnd{}, &providerShare{})
 	cfg.Hooks = append(cfg.Hooks, reactions)
 	return cfg
 }
@@ -419,7 +425,15 @@ func scheduled[A river.JobArgs](when schedule, worker river.Worker[A]) periodic 
 func corePeriodic(deps Deps) []periodic {
 	unscoped := deps.Unscoped
 	return []periodic{
-		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped, deps.Connections)),
+		// Rewrite the stored settings of an older version row by row and stop the Connections whose
+		// settings cannot be used (ADR 0349): a release starts as fast with many accounts as with few.
+		// A judgment changes with the release or the key set, which restart the app, so the pass the
+		// next leader queues at start sees them, or with the manifest of a remote executor, which an
+		// hour is soon enough for: nothing waits for the rewrite, since an adapter reads older
+		// settings, and a send holds an account it cannot open without it.
+		scheduled[SweepConnectionSettingsArgs](every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Connections)),
+		scheduled[SweepStreamReconciliationsArgs](every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
+		scheduled[SweepStreamImportsArgs](every(time.Minute), NewSweepStreamImportsWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
 		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomainRechecks)),
@@ -446,6 +460,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
 		// Delete the receipts of external facts past their 30 days (ADR 0215).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneReceiptsArgs](deps)),
+		scheduled(dailyUTC(3), NewPruneWorker[PruneSyncRunsArgs](deps)),
 		// Delete the store order deliveries settled more than 30 days ago (ADR 0324).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneStoreOrderEventsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),

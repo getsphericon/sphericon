@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -28,6 +29,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 	manifest.SetupSections = []*integrationv1.SetupSection{{Title: "Prepare the account", Body: "Choose a sender."}}
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
 	policy := providerexecutor.Policy{
+		Now:       time.Now,
 		Routes:    map[string]string{"vonage": "messaging"},
 		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
 	}
@@ -81,6 +83,7 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 	ctx := t.Context()
 	policy := providerexecutor.Policy{
+		Now:       time.Now,
 		Routes:    map[string]string{"segment": "cdp"},
 		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
 	}

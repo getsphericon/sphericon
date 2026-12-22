@@ -45,6 +45,11 @@ type WarningCode string
 // WarningSettingNotFound says the Provider has no resource of the name the property holds.
 const WarningSettingNotFound WarningCode = "settingNotFound"
 
+// WarningSettingsOutdated says a sender's values are of a settings version its account has left and
+// could not be translated, so that nothing is sent through it until it is saved again (ADR 0349). It
+// concerns no one property.
+const WarningSettingsOutdated WarningCode = "settingsOutdated"
+
 // CheckWarning is a code and the use schema property it concerns.
 type CheckWarning struct {
 	Code     WarningCode
@@ -118,7 +123,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 		return CheckReport{}, err
 	}
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
-		Credentials: auth.SendCredentials(), ExpectedHookURL: hook,
+		Version: auth.Version, Credentials: auth.SendCredentials(), ExpectedHookURL: hook,
 	})
 	return checkReport(report, auth.Setup.Capabilities, len(auth.CallbackCredentials()) != 0), nil
 }
@@ -128,7 +133,7 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 // cannot check says nothing.
 func (m *Module) SenderWarnings(ctx context.Context, auth SMSAccount, use map[string]string) []CheckWarning {
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
-		Credentials: auth.SendCredentials(), UseSettings: use,
+		Version: auth.Version, Credentials: auth.SendCredentials(), UseSettings: use,
 	})
 	return checkReport(report, nil, false).Warnings
 }
@@ -211,7 +216,7 @@ func (r CheckReport) RequireCapability(capability providercatalog.Capability, fi
 
 // CheckAuthorization checks the capabilities of the same authorization used to configure the sender.
 func (m *Module) CheckAuthorization(ctx context.Context, account SMSAccount) CheckReport {
-	report := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{Credentials: account.SendCredentials()})
+	report := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{Version: account.Version, Credentials: account.SendCredentials()})
 	return checkReport(report, account.Setup.Capabilities, len(account.CallbackCredentials()) != 0)
 }
 
@@ -238,7 +243,7 @@ func checkIssue(issue integrationv1.CheckIssue) CheckIssue {
 		return IssuePermissionDenied
 	case integrationv1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
 		return IssueSetupRequired
-	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
+	case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_THROTTLED:
 	}
 	return IssueTemporarilyUnavailable
 }
@@ -268,7 +273,7 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 	report := m.catalog.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
 		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
-	})
+	}).Report
 	result := checkReport(report, manifest.GetCapabilities(), false)
 	addResourceChecks(&result, report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {

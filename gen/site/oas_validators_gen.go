@@ -384,6 +384,12 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "connectionProviderRefused":
 		return nil
+	case "connectionSettingsUnusable":
+		return nil
+	case "connectionImportStreamNotOffered":
+		return nil
+	case "connectionTopicNotOffered":
+		return nil
 	case "broadcastHeld":
 		return nil
 	case "automationCannotSend":
@@ -7263,6 +7269,19 @@ func (s *ConnectionSender) Validate() error {
 	return nil
 }
 
+func (s ConnectionSettingsFault) Validate() error {
+	switch s {
+	case "unreadable":
+		return nil
+	case "unsupportedVersion":
+		return nil
+	case "invalid":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *ConnectionStanding) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -7284,6 +7303,24 @@ func (s *ConnectionStanding) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "enforcement",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.SettingsFault.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "settingsFault",
 			Error: err,
 		})
 	}
@@ -12480,51 +12517,6 @@ func (s *CustomerImportPreview) Validate() error {
 	}
 
 	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Settings.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "settings",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.Fields == nil {
-			return errors.New("nil is invalid value")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "fields",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *CustomerImportSettings) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Mode.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "mode",
-			Error: err,
-		})
-	}
 	if err := func() error {
 		if s.Fields == nil {
 			return errors.New("nil is invalid value")
@@ -17764,6 +17756,8 @@ func (s HoldReason) Validate() error {
 		return nil
 	case "provider_refused":
 		return nil
+	case "settings_unusable":
+		return nil
 	case "high_bounces":
 		return nil
 	case "content_refused":
@@ -19367,6 +19361,8 @@ func (s MessageOutcomeReason) Validate() error {
 	case "invalid_content":
 		return nil
 	case "provider_refused":
+		return nil
+	case "settings_unusable":
 		return nil
 	case "retries_exhausted":
 		return nil
@@ -23299,10 +23295,6 @@ func (s ProviderSetup) Validate() error {
 		return nil
 	case "retired":
 		return nil
-	case "authorizationRequired":
-		return nil
-	case "settingsIncompatible":
-		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -26029,6 +26021,8 @@ func (s SenderWarningCode) Validate() error {
 	switch s {
 	case "settingNotFound":
 		return nil
+	case "settingsOutdated":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -26802,40 +26796,6 @@ func (s SentByLeafKind) Validate() error {
 	}
 }
 
-func (s *SetCustomerImportInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Mode.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "mode",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if s.Fields == nil {
-			return errors.New("nil is invalid value")
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "fields",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *SetFieldClear) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -27237,6 +27197,36 @@ func (s SetFieldValueKind) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
+}
+
+func (s *SetStreamImportInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Mode.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "mode",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
 }
 
 func (s *SetTrackingDomainInput) Validate() error {
@@ -42606,6 +42596,46 @@ func (s *SiteStartConnectionOAuthInput) Validate() error {
 	return nil
 }
 
+func (s *SiteStreamImportsListSyncRunsOK) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteSuppressionResource) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -46812,6 +46842,68 @@ func (s StoreOrderEventOutcome) Validate() error {
 	}
 }
 
+func (s *StreamImport) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.State.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "state",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Mode.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "mode",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Fields == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "fields",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s StreamImportState) Validate() error {
+	switch s {
+	case "idle":
+		return nil
+	case "running":
+		return nil
+	case "paused":
+		return nil
+	case "complete":
+		return nil
+	case "failed":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SupersededConsentEventProperties) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -46857,6 +46949,165 @@ func (s SuppressionReason) Validate() error {
 	case "complaint":
 		return nil
 	case "manual":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SyncRun) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.RunState.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "runState",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Error.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "error",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SyncRunAction) Validate() error {
+	switch s {
+	case "retry":
+		return nil
+	case "authorize":
+		return nil
+	case "wait":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SyncRunError) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Code.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "code",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SyncRunErrorCode) Validate() error {
+	switch s {
+	case "authorization_rejected":
+		return nil
+	case "permission_denied":
+		return nil
+	case "setup_required":
+		return nil
+	case "settings_rejected":
+		return nil
+	case "records_rejected":
+		return nil
+	case "stream_unsupported":
+		return nil
+	case "service_unavailable":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SyncRunKind) Validate() error {
+	switch s {
+	case "import":
+		return nil
+	case "reconciliation":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SyncRunState) Validate() error {
+	switch s {
+	case "running":
+		return nil
+	case "paused":
+		return nil
+	case "succeeded":
+		return nil
+	case "failed":
+		return nil
+	case "stopped":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

@@ -117,6 +117,7 @@ import (
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	storeorderprocessing "github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
@@ -543,11 +544,34 @@ func (c *ConverterImpl) AttentionIntegrationSubjectToResource(source needsattent
 	siteapiSiteAttentionIntegrationSubject.Channel = c.IntegrationChannelToResource(source.Channel)
 	return siteapiSiteAttentionIntegrationSubject
 }
+func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item) site.SiteAttentionItem {
+	var siteapiSiteAttentionItem site.SiteAttentionItem
+	siteapiSiteAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
+	siteapiSiteAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
+	siteapiSiteAttentionItem.AffectedAutomations = make([]site.SiteAttentionAutomationSubject, len(source.AffectedAutomations))
+	for i := 0; i < len(source.AffectedAutomations); i++ {
+		siteapiSiteAttentionItem.AffectedAutomations[i] = c.AttentionAutomationSubjectToResource(source.AffectedAutomations[i])
+	}
+	siteapiSiteAttentionItem.Subject = nilAttentionSubject(c, source.Subject)
+	siteapiSiteAttentionItem.Count = count(source.Count)
+	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
+	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
+	siteapiSiteAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
+	siteapiSiteAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
+	siteapiSiteAttentionItem.StreamID = optNonEmpty(source.StreamID)
+	siteapiSiteAttentionItem.TopicID = optNonEmpty(source.TopicID)
+	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
+	siteapiSiteAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
+	siteapiSiteAttentionItem.StatusCode = site.NewNilStringFromPtr(source.StatusCode)
+	siteapiSiteAttentionItem.ProviderAnswer = site.NewNilStringFromPtr(source.ProviderAnswer)
+	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
+	return siteapiSiteAttentionItem
+}
 func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.Item) []site.SiteAttentionItem {
 	var siteapiSiteAttentionItemList []site.SiteAttentionItem
 	siteapiSiteAttentionItemList = make([]site.SiteAttentionItem, len(source))
 	for i := 0; i < len(source); i++ {
-		siteapiSiteAttentionItemList[i] = c.needsattentionreportItemToSiteapiSiteAttentionItem(source[i])
+		siteapiSiteAttentionItemList[i] = c.AttentionItemToResource(source[i])
 	}
 	return siteapiSiteAttentionItemList
 }
@@ -562,6 +586,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		siteapiAttentionKind = site.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConnectionImportStreamNotOffered:
+		siteapiAttentionKind = site.AttentionKindConnectionImportStreamNotOffered
 	case needsattentionreport.KindConnectionProviderProbation:
 		siteapiAttentionKind = site.AttentionKindConnectionProviderProbation
 	case needsattentionreport.KindConnectionProviderRefused:
@@ -570,6 +596,10 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindConnectionProviderSandbox
 	case needsattentionreport.KindConnectionProviderStopped:
 		siteapiAttentionKind = site.AttentionKindConnectionProviderStopped
+	case needsattentionreport.KindConnectionSettingsUnusable:
+		siteapiAttentionKind = site.AttentionKindConnectionSettingsUnusable
+	case needsattentionreport.KindConnectionTopicNotOffered:
+		siteapiAttentionKind = site.AttentionKindConnectionTopicNotOffered
 	case needsattentionreport.KindConsentStatementMissing:
 		siteapiAttentionKind = site.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
@@ -2994,37 +3024,14 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 	}
 	return siteapiCustomerImportMode
 }
-func (c *ConverterImpl) CustomerImportPageToResource(source importstream.Progress) site.CustomerImportPage {
-	var siteapiCustomerImportPage site.CustomerImportPage
-	siteapiCustomerImportPage.Started = importStarted(source.Phase)
-	siteapiCustomerImportPage.Complete = importComplete(source.Phase)
-	siteapiCustomerImportPage.Failed = importFailed(source.Phase)
-	siteapiCustomerImportPage.Created = source.Created
-	siteapiCustomerImportPage.Updated = source.Updated
-	siteapiCustomerImportPage.Skipped = source.Skipped
-	return siteapiCustomerImportPage
-}
 func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) site.CustomerImportPreview {
 	var siteapiCustomerImportPreview site.CustomerImportPreview
-	siteapiCustomerImportPreview.Settings = c.CustomerImportSettingsToResource(source.Settings)
 	siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
 		siteapiCustomerImportPreview.Fields[i] = c.customerimportFieldToSiteapiCustomerImportField(source.Fields[i])
 	}
 	siteapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return siteapiCustomerImportPreview
-}
-func (c *ConverterImpl) CustomerImportSettingsToResource(source connections.CustomerImportSettings) site.CustomerImportSettings {
-	var siteapiCustomerImportSettings site.CustomerImportSettings
-	siteapiCustomerImportSettings.Mode = c.CustomerImportModeToResource(source.Mode)
-	siteapiCustomerImportSettings.Fields = make([]string, len(source.Fields))
-	for i := 0; i < len(source.Fields); i++ {
-		siteapiCustomerImportSettings.Fields[i] = source.Fields[i]
-	}
-	siteapiCustomerImportSettings.SyncMode = source.SyncMode
-	siteapiCustomerImportSettings.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
-	siteapiCustomerImportSettings.Progress = c.CustomerImportPageToResource(source.Progress)
-	return siteapiCustomerImportSettings
 }
 func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.SiteDataSourceSummary {
 	var siteapiSiteDataSourceSummary site.SiteDataSourceSummary
@@ -3782,22 +3789,6 @@ func (c *ConverterImpl) EventBroadcastReferenceToResource(source eventlog.Broadc
 	siteapiSiteEventBroadcastReference.Channel = c.BroadcastChannelToResource(source.Channel)
 	return siteapiSiteEventBroadcastReference
 }
-func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) site.EventImportProgress {
-	var siteapiEventImportProgress site.EventImportProgress
-	siteapiEventImportProgress.Started = importStarted(source.Phase)
-	siteapiEventImportProgress.Complete = importComplete(source.Phase)
-	siteapiEventImportProgress.Failed = importFailed(source.Phase)
-	siteapiEventImportProgress.Recorded = source.Created
-	siteapiEventImportProgress.Skipped = source.Skipped
-	return siteapiEventImportProgress
-}
-func (c *ConverterImpl) EventImportSettingsToResource(source connections.EventImportSettings) site.EventImportSettings {
-	var siteapiEventImportSettings site.EventImportSettings
-	siteapiEventImportSettings.SyncMode = source.SyncMode
-	siteapiEventImportSettings.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
-	siteapiEventImportSettings.Progress = c.EventImportProgressToResource(source.Progress)
-	return siteapiEventImportSettings
-}
 func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.SiteEventResource {
 	var siteapiSiteEventResource site.SiteEventResource
 	var pInt64 *int64
@@ -4037,6 +4028,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) site.Hold
 		siteapiHoldReason = site.HoldReasonProviderRefused
 	case holdreason.ProviderStopped:
 		siteapiHoldReason = site.HoldReasonProviderStopped
+	case holdreason.SettingsUnusable:
+		siteapiHoldReason = site.HoldReasonSettingsUnusable
 	case holdreason.StaffHold:
 		siteapiHoldReason = site.HoldReasonStaffHold
 	case holdreason.UnverifiedDomain:
@@ -5181,16 +5174,6 @@ func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderF
 	}
 	return siteapiOrderFeed
 }
-func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) site.OrderImportProgress {
-	var siteapiOrderImportProgress site.OrderImportProgress
-	siteapiOrderImportProgress.SyncMode = source.SyncMode
-	siteapiOrderImportProgress.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
-	siteapiOrderImportProgress.Started = importStarted(source.Progress.Phase)
-	siteapiOrderImportProgress.Complete = importComplete(source.Progress.Phase)
-	siteapiOrderImportProgress.Failed = importFailed(source.Progress.Phase)
-	siteapiOrderImportProgress.Processed = source.Progress.Processed
-	return siteapiOrderImportProgress
-}
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) site.ContactExportOutboundMessage {
 	var siteapiContactExportOutboundMessage site.ContactExportOutboundMessage
 	if source != nil {
@@ -6034,8 +6017,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 	switch source {
 	case providercatalog.SetupAccountSchema:
 		siteapiProviderSetup = site.ProviderSetupAccountSchema
-	case providercatalog.SetupAuthorizationRequired:
-		siteapiProviderSetup = site.ProviderSetupAuthorizationRequired
 	case providercatalog.SetupEventSource:
 		siteapiProviderSetup = site.ProviderSetupEventSource
 	case providercatalog.SetupExecutorUnavailable:
@@ -6052,8 +6033,6 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 		siteapiProviderSetup = site.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
 		siteapiProviderSetup = site.ProviderSetupRetired
-	case providercatalog.SetupSettingsIncompatible:
-		siteapiProviderSetup = site.ProviderSetupSettingsIncompatible
 	case providercatalog.SetupUnavailable:
 		siteapiProviderSetup = site.ProviderSetupUnavailable
 	case providercatalog.SetupUnsupportedProvider:
@@ -6820,6 +6799,8 @@ func (c *ConverterImpl) SenderWarningCodeToResource(source connections.WarningCo
 	switch source {
 	case connections.WarningSettingNotFound:
 		siteapiSenderWarningCode = site.SenderWarningCodeSettingNotFound
+	case connections.WarningSettingsOutdated:
+		siteapiSenderWarningCode = site.SenderWarningCodeSettingsOutdated
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -7731,6 +7712,19 @@ func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEven
 	}
 	return siteapiStoreOrderEventList
 }
+func (c *ConverterImpl) StreamImportToResource(source connections.StreamImport) site.StreamImport {
+	var siteapiStreamImport site.StreamImport
+	siteapiStreamImport.State = streamImportState(source.State)
+	siteapiStreamImport.SyncMode = source.SyncMode
+	siteapiStreamImport.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
+	siteapiStreamImport.Mode = c.CustomerImportModeToResource(source.Mode)
+	siteapiStreamImport.Fields = make([]string, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		siteapiStreamImport.Fields[i] = source.Fields[i]
+	}
+	siteapiStreamImport.Progress = c.importstreamProgressToSiteapiStreamImportProgress(source.Progress)
+	return siteapiStreamImport
+}
 func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) site.SuppressionChannel {
 	var siteapiSuppressionChannel site.SuppressionChannel
 	switch source {
@@ -7803,6 +7797,95 @@ func (c *ConverterImpl) SuppressionsToResources(source []*ent.Suppression) []sit
 		siteapiSiteSuppressionResourceList[i] = c.SuppressionToResource(source[i])
 	}
 	return siteapiSiteSuppressionResourceList
+}
+func (c *ConverterImpl) SyncRunActionToResource(source syncrun.Action) site.SyncRunAction {
+	var siteapiSyncRunAction site.SyncRunAction
+	switch source {
+	case syncrun.Authorize:
+		siteapiSyncRunAction = site.SyncRunActionAuthorize
+	case syncrun.Retry:
+		siteapiSyncRunAction = site.SyncRunActionRetry
+	case syncrun.Wait:
+		siteapiSyncRunAction = site.SyncRunActionWait
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunAction
+}
+func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) site.SyncRunErrorCode {
+	var siteapiSyncRunErrorCode site.SyncRunErrorCode
+	switch source {
+	case syncrun.AuthorizationRejected:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeAuthorizationRejected
+	case syncrun.PermissionDenied:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodePermissionDenied
+	case syncrun.RecordsRejected:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeRecordsRejected
+	case syncrun.ServiceUnavailable:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeServiceUnavailable
+	case syncrun.SettingsRejected:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeSettingsRejected
+	case syncrun.SetupRequired:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeSetupRequired
+	case syncrun.StreamUnsupported:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeStreamUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunErrorCode
+}
+func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) site.SyncRunKind {
+	var siteapiSyncRunKind site.SyncRunKind
+	switch source {
+	case syncrun.Import:
+		siteapiSyncRunKind = site.SyncRunKindImport
+	case syncrun.Reconciliation:
+		siteapiSyncRunKind = site.SyncRunKindReconciliation
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunKind
+}
+func (c *ConverterImpl) SyncRunStateToResource(source syncrun.State) site.SyncRunState {
+	var siteapiSyncRunState site.SyncRunState
+	switch source {
+	case syncrun.Failed:
+		siteapiSyncRunState = site.SyncRunStateFailed
+	case syncrun.Paused:
+		siteapiSyncRunState = site.SyncRunStatePaused
+	case syncrun.Running:
+		siteapiSyncRunState = site.SyncRunStateRunning
+	case syncrun.Stopped:
+		siteapiSyncRunState = site.SyncRunStateStopped
+	case syncrun.Succeeded:
+		siteapiSyncRunState = site.SyncRunStateSucceeded
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunState
+}
+func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) site.SyncRun {
+	var siteapiSyncRun site.SyncRun
+	siteapiSyncRun.ID = EntityID(source.ID)
+	siteapiSyncRun.Kind = c.SyncRunKindToResource(source.Kind)
+	siteapiSyncRun.RunState = c.SyncRunStateToResource(source.RunState)
+	siteapiSyncRun.StartedAt = timestamp(source.StartedAt)
+	siteapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
+	siteapiSyncRun.Counts = c.importstreamProgressToSiteapiStreamImportProgress(source.Counts)
+	siteapiSyncRun.Error = optSyncRunError(c, source.Error)
+	return siteapiSyncRun
+}
+func (c *ConverterImpl) SyncRunsListPage(source pagination.Page[connections.SyncRun]) *site.SiteStreamImportsListSyncRunsOK {
+	var siteapiSiteStreamImportsListSyncRunsOK site.SiteStreamImportsListSyncRunsOK
+	siteapiSiteStreamImportsListSyncRunsOK.Items = make([]site.SyncRun, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteStreamImportsListSyncRunsOK.Items[i] = c.SyncRunToResource(source.Items[i])
+	}
+	siteapiSiteStreamImportsListSyncRunsOK.Page = count(source.Page)
+	siteapiSiteStreamImportsListSyncRunsOK.PageSize = count(source.PageSize)
+	siteapiSiteStreamImportsListSyncRunsOK.TotalItems = count(source.TotalItems)
+	siteapiSiteStreamImportsListSyncRunsOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteStreamImportsListSyncRunsOK
 }
 func (c *ConverterImpl) TagToExport(source *ent.Tag) site.ContactExportTag {
 	var siteapiContactExportTag site.ContactExportTag
@@ -8180,6 +8263,7 @@ func (c *ConverterImpl) TopicSubscriptionToResource(source connections.TopicSubs
 	siteapiSiteTopicSubscription.Issue = optCheckIssue(c, source.Issue)
 	siteapiSiteTopicSubscription.CanActivate = source.CanActivate
 	siteapiSiteTopicSubscription.CanRemove = source.CanRemove
+	siteapiSiteTopicSubscription.Offered = source.Offered
 	return siteapiSiteTopicSubscription
 }
 func (c *ConverterImpl) TopicSubscriptionsToResource(source []connections.TopicSubscription) []site.SiteTopicSubscription {
@@ -9243,6 +9327,14 @@ func (c *ConverterImpl) customerimportFieldToSiteapiCustomerImportField(source c
 	siteapiCustomerImportField.Example = source.Example
 	return siteapiCustomerImportField
 }
+func (c *ConverterImpl) importstreamProgressToSiteapiStreamImportProgress(source importstream.Progress) site.StreamImportProgress {
+	var siteapiStreamImportProgress site.StreamImportProgress
+	siteapiStreamImportProgress.Created = source.Created
+	siteapiStreamImportProgress.Updated = source.Updated
+	siteapiStreamImportProgress.Skipped = source.Skipped
+	siteapiStreamImportProgress.Processed = source.Processed
+	return siteapiStreamImportProgress
+}
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks
 	siteapiLinkClicks.URL = source.URL
@@ -9278,27 +9370,6 @@ func (c *ConverterImpl) mapStringStringToSiteapiSiteSenderValues(source map[stri
 		}
 	}
 	return siteapiSiteSenderValues
-}
-func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(source needsattentionreport.Item) site.SiteAttentionItem {
-	var siteapiSiteAttentionItem site.SiteAttentionItem
-	siteapiSiteAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
-	siteapiSiteAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
-	siteapiSiteAttentionItem.AffectedAutomations = make([]site.SiteAttentionAutomationSubject, len(source.AffectedAutomations))
-	for i := 0; i < len(source.AffectedAutomations); i++ {
-		siteapiSiteAttentionItem.AffectedAutomations[i] = c.AttentionAutomationSubjectToResource(source.AffectedAutomations[i])
-	}
-	siteapiSiteAttentionItem.Subject = nilAttentionSubject(c, source.Subject)
-	siteapiSiteAttentionItem.Count = count(source.Count)
-	siteapiSiteAttentionItem.Since = nilTimestamp(source.Since)
-	siteapiSiteAttentionItem.HoldReason = nilHoldReason(c, source.HoldReason)
-	siteapiSiteAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
-	siteapiSiteAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
-	siteapiSiteAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
-	siteapiSiteAttentionItem.MailboxProvider = nilMailboxProvider(c, source.MailboxProvider)
-	siteapiSiteAttentionItem.StatusCode = site.NewNilStringFromPtr(source.StatusCode)
-	siteapiSiteAttentionItem.ProviderAnswer = site.NewNilStringFromPtr(source.ProviderAnswer)
-	siteapiSiteAttentionItem.EstimatedCompletionAt = nilTimestamp(source.EstimatedCompletionAt)
-	return siteapiSiteAttentionItem
 }
 func (c *ConverterImpl) onsiteformsFiguresToSiteapiOnsiteFormFigures(source onsiteforms.Figures) site.OnsiteFormFigures {
 	var siteapiOnsiteFormFigures site.OnsiteFormFigures

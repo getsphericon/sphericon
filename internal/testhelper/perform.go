@@ -3,6 +3,7 @@ package testhelper
 import (
 	"context"
 	"database/sql"
+	mathrand "math/rand/v2"
 	"testing"
 
 	"github.com/riverqueue/river"
@@ -11,8 +12,18 @@ import (
 	"github.com/riverqueue/river/rivertype"
 	"github.com/stretchr/testify/require"
 
+	"github.com/samber/do/v2"
+
+	"github.com/getsphericon/sphericon/ee"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 )
 
 // A test works the jobs it queued the way ActiveJob's perform_enqueued_jobs does: the code under
@@ -140,7 +151,7 @@ func (env *TestEnv) performIn(ctx context.Context, tb testing.TB, perform perfor
 }
 
 // widenForWork gives a rolled-back env the second connection a job's work needs, until the
-// returned func narrows it back. txdb maps it onto the same transaction: river's test executor
+// returned func narrows it back, one more for every job worked from within another's work. txdb maps it onto the same transaction: river's test executor
 // holds a nested transaction on one while the worker's queries take the other (river discussion
 // #1214); with one, the worker would wait forever. Only for this: two goroutines' nested
 // transactions on one transaction would interleave. A committed env's pool needs nothing.
@@ -148,6 +159,33 @@ func (env *TestEnv) widenForWork() (narrow func()) {
 	if env.committed {
 		return func() {}
 	}
-	env.SQLDB.SetMaxOpenConns(2)
-	return func() { env.SQLDB.SetMaxOpenConns(1) }
+	env.working++
+	env.SQLDB.SetMaxOpenConns(1 + env.working)
+	return func() {
+		env.working--
+		env.SQLDB.SetMaxOpenConns(1 + env.working)
+	}
+}
+
+// addStreamImportWorkers registers the workers of the Import streams and of their sweep.
+func addStreamImportWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, unscoped *ent.Unscoped) {
+	tb.Helper()
+	add(tb, p, sqlDB, cfg, jobs.NewSweepStreamImportsWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewStreamReadWorker(jobs.Deps{
+		Unscoped: unscoped, Clock: do.MustInvoke[app.Clock](injector),
+		Connections:    do.MustInvoke[*connections.Module](injector),
+		StoreOrderSync: do.MustInvoke[*connections.OrderSync](injector),
+		CustomerImport: do.MustInvoke[*customerimport.UseCase](injector),
+		EventImport:    do.MustInvoke[*eventimport.UseCase](injector),
+	}))
+}
+
+// addWebhookWorkers adds the workers of a Webhook endpoint's deliveries: the fan-out of a domain
+// event, a delivery's attempt and its redelivery.
+func addWebhookWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, edition *ee.Edition) {
+	tb.Helper()
+	unscoped, endpoints := do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector)
+	add(tb, p, sqlDB, cfg, jobs.NewDeliverWebhookWorker(unscoped, endpoints, mathrand.Float64))
+	add(tb, p, sqlDB, cfg, jobs.NewRedeliverWebhookWorker(unscoped, endpoints))
+	add(tb, p, sqlDB, cfg, jobs.NewWebhookEventWorker(unscoped, edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[app.Clock](injector))), do.MustInvoke[*events.Registry](injector)))
 }

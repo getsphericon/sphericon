@@ -34,6 +34,10 @@ func (q failingQueue) InsertManyTx(context.Context, *sql.Tx, []river.InsertManyP
 	return nil, q.err
 }
 
+func (q failingQueue) JobRetryTx(context.Context, *sql.Tx, int64) (*rivertype.JobRow, error) {
+	return nil, q.err
+}
+
 func (q failingQueue) JobDeleteManyTx(context.Context, *sql.Tx, *river.JobDeleteManyParams) (*river.JobDeleteManyResult, error) {
 	return nil, q.err
 }

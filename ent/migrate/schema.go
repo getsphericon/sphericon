@@ -947,7 +947,7 @@ var (
 		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
 		{Name: "failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "cancelled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces", "content_refused"}},
+		{Name: "hold_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "settings_unusable", "provider_stopped", "provider_refused", "high_bounces", "content_refused"}},
 		{Name: "bounce_held_at", Type: field.TypeTime, Nullable: true},
 		{Name: "bounces_accepted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "content_held_at", Type: field.TypeTime, Nullable: true},
@@ -1318,13 +1318,10 @@ var (
 		{Name: "max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "external_account", Type: field.TypeString, Nullable: true},
 		{Name: "provider_account_id", Type: field.TypeString, Nullable: true},
-		{Name: "topic_subscriptions_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "reception_key", Type: field.TypeString, Nullable: true},
 		{Name: "reception_verification_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
 		{Name: "authorization_encrypted", Type: field.TypeString},
-		{Name: "import_streams", Type: field.TypeJSON, Nullable: true},
-		{Name: "order_reconciliation", Type: field.TypeJSON, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// ConnectionsTable holds the schema information for the "connections" table.
@@ -1335,7 +1332,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[23]},
+				Columns:    []*schema.Column{ConnectionsColumns[20]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1344,7 +1341,7 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[23], ConnectionsColumns[4], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[20], ConnectionsColumns[4], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",
@@ -1353,6 +1350,50 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "discarded_at IS NULL AND external_account IS NOT NULL",
 				},
+			},
+		},
+	}
+	// ConnectionImportStreamsColumns holds the columns for the "connection_import_streams" table.
+	ConnectionImportStreamsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "stream_id", Type: field.TypeString},
+		{Name: "settings", Type: field.TypeJSON},
+		{Name: "import_state", Type: field.TypeEnum, Enums: []string{"idle", "in_progress", "paused", "complete", "failed"}},
+		{Name: "progress", Type: field.TypeJSON},
+		{Name: "checkpoint", Type: field.TypeBytes, Nullable: true},
+		{Name: "occurred_before", Type: field.TypeTime, Nullable: true},
+		{Name: "revision", Type: field.TypeInt64, Default: 0},
+		{Name: "reconciliation", Type: field.TypeJSON, Nullable: true},
+		{Name: "reconcile_at", Type: field.TypeTime, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionImportStreamsTable holds the schema information for the "connection_import_streams" table.
+	ConnectionImportStreamsTable = &schema.Table{
+		Name:       "connection_import_streams",
+		Columns:    ConnectionImportStreamsColumns,
+		PrimaryKey: []*schema.Column{ConnectionImportStreamsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_import_streams_connections_import_streams",
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[12]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_import_streams_workspaces_connection_import_streams",
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[13]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectionimportstream_workspace_id_connection_id_stream_id",
+				Unique:  true,
+				Columns: []*schema.Column{ConnectionImportStreamsColumns[13], ConnectionImportStreamsColumns[12], ConnectionImportStreamsColumns[3]},
 			},
 		},
 	}
@@ -1404,6 +1445,8 @@ var (
 		{Name: "provider_enforcement", Type: field.TypeEnum, Nullable: true, Enums: []string{"probation", "shutdown"}},
 		{Name: "provider_sandbox", Type: field.TypeBool},
 		{Name: "provider_refused_at", Type: field.TypeTime, Nullable: true},
+		{Name: "settings_fault", Type: field.TypeEnum, Nullable: true, Enums: []string{"unreadable", "unsupportedVersion", "invalid"}},
+		{Name: "settings_stopped_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_quota_checked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_quota_failed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64, Unique: true},
@@ -1417,13 +1460,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_provider_state_connections_provider_state",
-				Columns:    []*schema.Column{ConnectionProviderStateColumns[10]},
+				Columns:    []*schema.Column{ConnectionProviderStateColumns[12]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_provider_state_workspaces_connection_provider_states",
-				Columns:    []*schema.Column{ConnectionProviderStateColumns[11]},
+				Columns:    []*schema.Column{ConnectionProviderStateColumns[13]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1432,7 +1475,101 @@ var (
 			{
 				Name:    "connectionproviderstate_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionProviderStateColumns[11], ConnectionProviderStateColumns[10]},
+				Columns: []*schema.Column{ConnectionProviderStateColumns[13], ConnectionProviderStateColumns[12]},
+			},
+		},
+	}
+	// ConnectionSyncRunsColumns holds the columns for the "connection_sync_runs" table.
+	ConnectionSyncRunsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "stream_id", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"import", "reconciliation"}},
+		{Name: "run_state", Type: field.TypeEnum, Enums: []string{"running", "paused", "succeeded", "failed", "stopped"}},
+		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "records_rejected", "stream_unsupported", "service_unavailable"}},
+		{Name: "created", Type: field.TypeInt64, Default: 0},
+		{Name: "updated", Type: field.TypeInt64, Default: 0},
+		{Name: "skipped", Type: field.TypeInt64, Default: 0},
+		{Name: "processed", Type: field.TypeInt64, Default: 0},
+		{Name: "started_at", Type: field.TypeTime},
+		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionSyncRunsTable holds the schema information for the "connection_sync_runs" table.
+	ConnectionSyncRunsTable = &schema.Table{
+		Name:       "connection_sync_runs",
+		Columns:    ConnectionSyncRunsColumns,
+		PrimaryKey: []*schema.Column{ConnectionSyncRunsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_sync_runs_connections_sync_runs",
+				Columns:    []*schema.Column{ConnectionSyncRunsColumns[13]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_sync_runs_workspaces_connection_sync_runs",
+				Columns:    []*schema.Column{ConnectionSyncRunsColumns[14]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectionsyncrun_workspace_id_connection_id_stream_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionSyncRunsColumns[14], ConnectionSyncRunsColumns[13], ConnectionSyncRunsColumns[3], ConnectionSyncRunsColumns[0]},
+			},
+			{
+				Name:    "connectionsyncrun_finished_at",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionSyncRunsColumns[12]},
+			},
+		},
+	}
+	// ConnectionTopicSubscriptionsColumns holds the columns for the "connection_topic_subscriptions" table.
+	ConnectionTopicSubscriptionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "topic_id", Type: field.TypeString},
+		{Name: "parameters", Type: field.TypeJSON, Nullable: true},
+		{Name: "desired_active", Type: field.TypeBool},
+		{Name: "active", Type: field.TypeBool},
+		{Name: "subscription_state", Type: field.TypeEnum, Enums: []string{"pending", "active", "failed"}},
+		{Name: "operation", Type: field.TypeString, Nullable: true},
+		{Name: "issue", Type: field.TypeString, Nullable: true},
+		{Name: "registered_at", Type: field.TypeTime},
+		{Name: "callback_encrypted", Type: field.TypeString},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionTopicSubscriptionsTable holds the schema information for the "connection_topic_subscriptions" table.
+	ConnectionTopicSubscriptionsTable = &schema.Table{
+		Name:       "connection_topic_subscriptions",
+		Columns:    ConnectionTopicSubscriptionsColumns,
+		PrimaryKey: []*schema.Column{ConnectionTopicSubscriptionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_topic_subscriptions_connections_topic_subscriptions",
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[12]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_topic_subscriptions_workspaces_connection_topic_subscriptions",
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[13]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectiontopicsubscription_workspace_id_connection_id_topic_id",
+				Unique:  true,
+				Columns: []*schema.Column{ConnectionTopicSubscriptionsColumns[13], ConnectionTopicSubscriptionsColumns[12], ConnectionTopicSubscriptionsColumns[3]},
 			},
 		},
 	}
@@ -6486,8 +6623,11 @@ var (
 		CapturedMessagesTable,
 		ConfirmationsTable,
 		ConnectionsTable,
+		ConnectionImportStreamsTable,
 		ConnectionLimitersTable,
 		ConnectionProviderStateTable,
+		ConnectionSyncRunsTable,
+		ConnectionTopicSubscriptionsTable,
 		ConsentRecordsTable,
 		ConsentStampsTable,
 		ContactsTable,
@@ -6710,6 +6850,11 @@ func init() {
 	ConnectionsTable.Annotation = &entsql.Annotation{
 		Table: "connections",
 	}
+	ConnectionImportStreamsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionImportStreamsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ConnectionImportStreamsTable.Annotation = &entsql.Annotation{
+		Table: "connection_import_streams",
+	}
 	ConnectionLimitersTable.ForeignKeys[0].RefTable = ConnectionsTable
 	ConnectionLimitersTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConnectionLimitersTable.Annotation = &entsql.Annotation{
@@ -6719,6 +6864,16 @@ func init() {
 	ConnectionProviderStateTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConnectionProviderStateTable.Annotation = &entsql.Annotation{
 		Table: "connection_provider_state",
+	}
+	ConnectionSyncRunsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionSyncRunsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ConnectionSyncRunsTable.Annotation = &entsql.Annotation{
+		Table: "connection_sync_runs",
+	}
+	ConnectionTopicSubscriptionsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionTopicSubscriptionsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ConnectionTopicSubscriptionsTable.Annotation = &entsql.Annotation{
+		Table: "connection_topic_subscriptions",
 	}
 	ConsentRecordsTable.ForeignKeys[0].RefTable = LegalDocumentVersionsTable
 	ConsentRecordsTable.ForeignKeys[1].RefTable = UsersTable

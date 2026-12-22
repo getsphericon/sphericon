@@ -14,8 +14,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -25,16 +28,19 @@ import (
 // ConnectionQuery is the builder for querying Connection entities.
 type ConnectionQuery struct {
 	config
-	ctx                  *QueryContext
-	order                []connection.OrderOption
-	inters               []Interceptor
-	predicates           []predicate.Connection
-	withWorkspace        *WorkspaceQuery
-	withStoreOrderEvents *StoreOrderEventQuery
-	withIntegrations     *IntegrationQuery
-	withLimiter          *ConnectionLimiterQuery
-	withProviderState    *ConnectionProviderStateQuery
-	modifiers            []func(*sql.Selector)
+	ctx                    *QueryContext
+	order                  []connection.OrderOption
+	inters                 []Interceptor
+	predicates             []predicate.Connection
+	withWorkspace          *WorkspaceQuery
+	withStoreOrderEvents   *StoreOrderEventQuery
+	withIntegrations       *IntegrationQuery
+	withLimiter            *ConnectionLimiterQuery
+	withImportStreams      *ConnectionImportStreamQuery
+	withSyncRuns           *ConnectionSyncRunQuery
+	withTopicSubscriptions *ConnectionTopicSubscriptionQuery
+	withProviderState      *ConnectionProviderStateQuery
+	modifiers              []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -152,6 +158,72 @@ func (_q *ConnectionQuery) QueryLimiter() *ConnectionLimiterQuery {
 			sqlgraph.From(connection.Table, connection.FieldID, selector),
 			sqlgraph.To(connectionlimiter.Table, connectionlimiter.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, connection.LimiterTable, connection.LimiterColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryImportStreams chains the current query on the "import_streams" edge.
+func (_q *ConnectionQuery) QueryImportStreams() *ConnectionImportStreamQuery {
+	query := (&ConnectionImportStreamClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, selector),
+			sqlgraph.To(connectionimportstream.Table, connectionimportstream.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.ImportStreamsTable, connection.ImportStreamsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySyncRuns chains the current query on the "sync_runs" edge.
+func (_q *ConnectionQuery) QuerySyncRuns() *ConnectionSyncRunQuery {
+	query := (&ConnectionSyncRunClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, selector),
+			sqlgraph.To(connectionsyncrun.Table, connectionsyncrun.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.SyncRunsTable, connection.SyncRunsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTopicSubscriptions chains the current query on the "topic_subscriptions" edge.
+func (_q *ConnectionQuery) QueryTopicSubscriptions() *ConnectionTopicSubscriptionQuery {
+	query := (&ConnectionTopicSubscriptionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, selector),
+			sqlgraph.To(connectiontopicsubscription.Table, connectiontopicsubscription.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.TopicSubscriptionsTable, connection.TopicSubscriptionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -368,16 +440,19 @@ func (_q *ConnectionQuery) Clone() *ConnectionQuery {
 		return nil
 	}
 	return &ConnectionQuery{
-		config:               _q.config,
-		ctx:                  _q.ctx.Clone(),
-		order:                append([]connection.OrderOption{}, _q.order...),
-		inters:               append([]Interceptor{}, _q.inters...),
-		predicates:           append([]predicate.Connection{}, _q.predicates...),
-		withWorkspace:        _q.withWorkspace.Clone(),
-		withStoreOrderEvents: _q.withStoreOrderEvents.Clone(),
-		withIntegrations:     _q.withIntegrations.Clone(),
-		withLimiter:          _q.withLimiter.Clone(),
-		withProviderState:    _q.withProviderState.Clone(),
+		config:                 _q.config,
+		ctx:                    _q.ctx.Clone(),
+		order:                  append([]connection.OrderOption{}, _q.order...),
+		inters:                 append([]Interceptor{}, _q.inters...),
+		predicates:             append([]predicate.Connection{}, _q.predicates...),
+		withWorkspace:          _q.withWorkspace.Clone(),
+		withStoreOrderEvents:   _q.withStoreOrderEvents.Clone(),
+		withIntegrations:       _q.withIntegrations.Clone(),
+		withLimiter:            _q.withLimiter.Clone(),
+		withImportStreams:      _q.withImportStreams.Clone(),
+		withSyncRuns:           _q.withSyncRuns.Clone(),
+		withTopicSubscriptions: _q.withTopicSubscriptions.Clone(),
+		withProviderState:      _q.withProviderState.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -426,6 +501,39 @@ func (_q *ConnectionQuery) WithLimiter(opts ...func(*ConnectionLimiterQuery)) *C
 		opt(query)
 	}
 	_q.withLimiter = query
+	return _q
+}
+
+// WithImportStreams tells the query-builder to eager-load the nodes that are connected to
+// the "import_streams" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConnectionQuery) WithImportStreams(opts ...func(*ConnectionImportStreamQuery)) *ConnectionQuery {
+	query := (&ConnectionImportStreamClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withImportStreams = query
+	return _q
+}
+
+// WithSyncRuns tells the query-builder to eager-load the nodes that are connected to
+// the "sync_runs" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConnectionQuery) WithSyncRuns(opts ...func(*ConnectionSyncRunQuery)) *ConnectionQuery {
+	query := (&ConnectionSyncRunClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSyncRuns = query
+	return _q
+}
+
+// WithTopicSubscriptions tells the query-builder to eager-load the nodes that are connected to
+// the "topic_subscriptions" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConnectionQuery) WithTopicSubscriptions(opts ...func(*ConnectionTopicSubscriptionQuery)) *ConnectionQuery {
+	query := (&ConnectionTopicSubscriptionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTopicSubscriptions = query
 	return _q
 }
 
@@ -518,11 +626,14 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 	var (
 		nodes       = []*Connection{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [8]bool{
 			_q.withWorkspace != nil,
 			_q.withStoreOrderEvents != nil,
 			_q.withIntegrations != nil,
 			_q.withLimiter != nil,
+			_q.withImportStreams != nil,
+			_q.withSyncRuns != nil,
+			_q.withTopicSubscriptions != nil,
 			_q.withProviderState != nil,
 		}
 	)
@@ -572,6 +683,31 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 	if query := _q.withLimiter; query != nil {
 		if err := _q.loadLimiter(ctx, query, nodes, nil,
 			func(n *Connection, e *ConnectionLimiter) { n.Edges.Limiter = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withImportStreams; query != nil {
+		if err := _q.loadImportStreams(ctx, query, nodes,
+			func(n *Connection) { n.Edges.ImportStreams = []*ConnectionImportStream{} },
+			func(n *Connection, e *ConnectionImportStream) {
+				n.Edges.ImportStreams = append(n.Edges.ImportStreams, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSyncRuns; query != nil {
+		if err := _q.loadSyncRuns(ctx, query, nodes,
+			func(n *Connection) { n.Edges.SyncRuns = []*ConnectionSyncRun{} },
+			func(n *Connection, e *ConnectionSyncRun) { n.Edges.SyncRuns = append(n.Edges.SyncRuns, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTopicSubscriptions; query != nil {
+		if err := _q.loadTopicSubscriptions(ctx, query, nodes,
+			func(n *Connection) { n.Edges.TopicSubscriptions = []*ConnectionTopicSubscription{} },
+			func(n *Connection, e *ConnectionTopicSubscription) {
+				n.Edges.TopicSubscriptions = append(n.Edges.TopicSubscriptions, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -688,6 +824,96 @@ func (_q *ConnectionQuery) loadLimiter(ctx context.Context, query *ConnectionLim
 	}
 	query.Where(predicate.ConnectionLimiter(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(connection.LimiterColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ConnectionID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "connection_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ConnectionQuery) loadImportStreams(ctx context.Context, query *ConnectionImportStreamQuery, nodes []*Connection, init func(*Connection), assign func(*Connection, *ConnectionImportStream)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Connection)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectionimportstream.FieldConnectionID)
+	}
+	query.Where(predicate.ConnectionImportStream(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(connection.ImportStreamsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ConnectionID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "connection_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ConnectionQuery) loadSyncRuns(ctx context.Context, query *ConnectionSyncRunQuery, nodes []*Connection, init func(*Connection), assign func(*Connection, *ConnectionSyncRun)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Connection)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectionsyncrun.FieldConnectionID)
+	}
+	query.Where(predicate.ConnectionSyncRun(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(connection.SyncRunsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ConnectionID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "connection_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ConnectionQuery) loadTopicSubscriptions(ctx context.Context, query *ConnectionTopicSubscriptionQuery, nodes []*Connection, init func(*Connection), assign func(*Connection, *ConnectionTopicSubscription)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Connection)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectiontopicsubscription.FieldConnectionID)
+	}
+	query.Where(predicate.ConnectionTopicSubscription(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(connection.TopicSubscriptionsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -15,6 +15,7 @@ module Sphericon
         Frequency_cap: "frequency_cap",
         Invalid_content: "invalid_content",
         Provider_refused: "provider_refused",
+        Settings_unusable: "settings_unusable",
         Retries_exhausted: "retries_exhausted",
         Recipient_failed: "recipient_failed",
         Provider_answer_unknown: "provider_answer_unknown",

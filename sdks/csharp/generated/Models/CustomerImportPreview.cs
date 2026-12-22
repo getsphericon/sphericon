@@ -53,22 +53,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("nextPageToken", value); }
         }
 #endif
-        /// <summary>Selection and saved progress of a Connection&apos;s customer Import stream.</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.CustomerImportSettings? Settings
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CustomerImportSettings?>("settings"); }
-            set { BackingStore?.Set("settings", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.CustomerImportSettings Settings
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CustomerImportSettings>("settings"); }
-            set { BackingStore?.Set("settings", value); }
-        }
-#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.CustomerImportPreview"/> and sets the default values.
         /// </summary>
@@ -97,7 +81,6 @@ namespace Sphericon.Generated.Models
             {
                 { "fields", n => { Fields = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.CustomerImportField>(global::Sphericon.Generated.Models.CustomerImportField.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "nextPageToken", n => { NextPageToken = n.GetStringValue(); } },
-                { "settings", n => { Settings = n.GetObjectValue<global::Sphericon.Generated.Models.CustomerImportSettings>(global::Sphericon.Generated.Models.CustomerImportSettings.CreateFromDiscriminatorValue); } },
             };
         }
         /// <summary>
@@ -109,7 +92,6 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.CustomerImportField>("fields", Fields);
             writer.WriteStringValue("nextPageToken", NextPageToken);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.CustomerImportSettings>("settings", Settings);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 )
@@ -23,7 +24,11 @@ type Standing struct {
 func (m *Module) Standings(ctx context.Context, s *ent.Scoped) ([]Standing, error) {
 	rows, err := s.Connection().Query().
 		Where(entconnection.Paused(false), entconnection.DiscardedAtIsNil(),
-			entconnection.HasIntegrationsWith(integration.Enabled(true))).
+			entconnection.Or(
+				entconnection.HasIntegrationsWith(integration.Enabled(true)),
+				// Unusable settings name their Connection whatever goes through it (ADR 0349).
+				entconnection.HasProviderStateWith(connectionproviderstate.SettingsStoppedAtNotNil()),
+			)).
 		Order(ent.Asc(entconnection.FieldID)).
 		WithProviderState().
 		All(ctx)

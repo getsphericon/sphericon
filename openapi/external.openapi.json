@@ -5100,23 +5100,13 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{connectionId}/customer-import": {
+    "/connections/{connectionId}/dependencies": {
       "get": {
-        "operationId": "Connections_getCustomerImport",
-        "description": "Read the saved import mode and the fields selected for manual import.",
+        "operationId": "Connections_dependencies",
+        "description": "List uses that must be moved or removed before deleting the Connection.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey"
-          },
-          {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
           }
         ],
         "responses": {
@@ -5155,7 +5145,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerImportSettings"
+                  "$ref": "#/components/schemas/ConnectionDependencies"
                 }
               }
             }
@@ -5244,24 +5234,19 @@
           }
         },
         "tags": ["Connections"],
-        "x-required-scopes": ["integrations:write", "contacts:import"]
-      },
-      "patch": {
-        "operationId": "Connections_updateCustomerImport",
-        "description": "Save the import mode and the fields selected for manual import. The answer reads back what was saved.",
+        "x-required-scopes": ["integrations:read"]
+      }
+    },
+    "/connections/{connectionId}/import-streams/{streamId}/import": {
+      "get": {
+        "operationId": "StreamImports_get",
+        "description": "Read the saved configuration of an import and the progress of its run, whoever started it. A stream of customers also takes `contacts:import` and a stream of Events `events:write`; a stream the Provider no longer offers takes both.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.connectionId"
           },
           {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.streamId"
           }
         ],
         "responses": {
@@ -5300,7 +5285,145 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerImportSettings"
+                  "$ref": "#/components/schemas/StreamImport"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-required-scopes": ["integrations:write"]
+      },
+      "patch": {
+        "operationId": "StreamImports_update",
+        "description": "Save what the import reads. Changed settings stop a run and forget its position. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.connectionId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.streamId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamImport"
                 }
               }
             }
@@ -5394,32 +5517,169 @@
           "content": {
             "application/merge-patch+json": {
               "schema": {
-                "$ref": "#/components/schemas/SetCustomerImportInput"
+                "$ref": "#/components/schemas/SetStreamImportInput"
               }
             }
           }
         },
         "x-effect": "change",
-        "x-required-scopes": ["integrations:write", "contacts:import"]
+        "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{connectionId}/customer-import/previews": {
+    "/connections/{connectionId}/import-streams/{streamId}/import/pause": {
       "post": {
-        "operationId": "Connections_createCustomerImportPreview",
-        "description": "Preview the fields in a page from the connected store.",
+        "operationId": "StreamImports_pause",
+        "description": "Stop reading until resumed; the position is kept. Pausing an import that does not run changes nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.connectionId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.streamId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
             },
-            "explode": false
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamImport"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/import-streams/{streamId}/import/previews": {
+      "post": {
+        "operationId": "StreamImports_createPreview",
+        "description": "Preview the fields in a page of a stream of customers.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.connectionId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.streamId"
           }
         ],
         "responses": {
@@ -5561,26 +5821,19 @@
         "x-required-scopes": ["integrations:write", "contacts:import"]
       }
     },
-    "/connections/{connectionId}/customer-import/run": {
+    "/connections/{connectionId}/import-streams/{streamId}/import/resume": {
       "post": {
-        "operationId": "Connections_runCustomerImport",
-        "description": "Import one page of customers using the saved configuration.",
+        "operationId": "StreamImports_resume",
+        "description": "Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.connectionId"
           },
           {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.streamId"
           }
         ],
         "responses": {
@@ -5619,7 +5872,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomerImportPage"
+                  "$ref": "#/components/schemas/StreamImport"
                 }
               }
             }
@@ -5708,788 +5961,23 @@
           }
         },
         "tags": ["Connections"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RunCustomerImportInput"
-              }
-            }
-          }
-        },
         "x-effect": "change",
-        "x-required-scopes": ["integrations:write", "contacts:import"]
-      }
-    },
-    "/connections/{connectionId}/dependencies": {
-      "get": {
-        "operationId": "Connections_dependencies",
-        "description": "List uses that must be moved or removed before deleting the Connection.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConnectionDependencies"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Connections"],
-        "x-required-scopes": ["integrations:read"]
-      }
-    },
-    "/connections/{connectionId}/event-import": {
-      "get": {
-        "operationId": "Connections_getEventImport",
-        "description": "Read the saved configuration and progress of a historical Event stream.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
-          },
-          {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EventImportSettings"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Connections"],
-        "x-required-scopes": ["integrations:write", "events:write"]
-      },
-      "patch": {
-        "operationId": "Connections_updateEventImport",
-        "description": "Save the configuration of a historical Event stream.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
-          },
-          {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EventImportSettings"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Connections"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/merge-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetEventImportInput"
-              }
-            }
-          }
-        },
-        "x-effect": "change",
-        "x-required-scopes": ["integrations:write", "events:write"]
-      }
-    },
-    "/connections/{connectionId}/event-import/run": {
-      "post": {
-        "operationId": "Connections_runEventImport",
-        "description": "Import one page of historical Events using the saved configuration.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
-          },
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
-          },
-          {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EventImportProgress"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Connections"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RunEventImportInput"
-              }
-            }
-          }
-        },
-        "x-effect": "change",
-        "x-required-scopes": ["integrations:write", "events:write"]
-      }
-    },
-    "/connections/{connectionId}/order-import": {
-      "get": {
-        "operationId": "Connections_getOrderImport",
-        "description": "Read the saved progress of this store's historical order import.",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
-          },
-          {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
-            "headers": {
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              },
-              "Idempotent-Replayed": {
-                "required": false,
-                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
-                "schema": {
-                  "type": "boolean"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderImportProgress"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "Sphericon-Version": {
-                "required": false,
-                "description": "The version of the API this answer was made at",
-                "schema": {
-                  "$ref": "#/components/schemas/ApiVersion"
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Connections"],
         "x-required-scopes": ["integrations:write"]
       }
     },
-    "/connections/{connectionId}/order-import/run": {
+    "/connections/{connectionId}/import-streams/{streamId}/import/start": {
       "post": {
-        "operationId": "Connections_runOrderImport",
-        "description": "Import the next page of historical orders, resuming at the saved checkpoint.",
+        "operationId": "StreamImports_start",
+        "description": "Start a run from the beginning with the saved configuration and answer at once; poll the import for its progress. Refused with `409` while one runs. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "$ref": "#/components/parameters/ConnectionResourceKey"
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.connectionId"
           },
           {
-            "name": "streamId",
-            "in": "query",
-            "required": true,
-            "description": "Stable Import stream identifier declared by the Data source.",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.streamId"
           }
         ],
         "responses": {
@@ -6528,7 +6016,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderImportProgress"
+                  "$ref": "#/components/schemas/StreamImport"
                 }
               }
             }
@@ -6617,17 +6105,174 @@
           }
         },
         "tags": ["Connections"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RunOrderImportInput"
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/import-streams/{streamId}/sync-runs": {
+      "get": {
+        "operationId": "StreamImports_listSyncRuns",
+        "description": "List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). A run is removed 30 days after it finished. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.connectionId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionImportStreamKey.streamId"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
+            },
+            "explode": false
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRunPage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
               }
             }
           }
         },
-        "x-effect": "change",
+        "tags": ["Connections"],
         "x-required-scopes": ["integrations:write"]
       }
     },
@@ -33555,6 +33200,24 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "ConnectionImportStreamKey.connectionId": {
+        "name": "connectionId",
+        "in": "path",
+        "required": true,
+        "description": "The Connection ID.",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "ConnectionImportStreamKey.streamId": {
+        "name": "streamId",
+        "in": "path",
+        "required": true,
+        "description": "Stable Import stream identifier declared by the Data source.",
+        "schema": {
+          "type": "string"
+        }
+      },
       "ConnectionResourceKey": {
         "name": "connectionId",
         "in": "path",
@@ -34326,6 +33989,14 @@
             "$ref": "#/components/schemas/AttentionContentRefusals",
             "description": "The figures of an SMS broadcast held for repeated content refusals (ADR 0290)."
           },
+          "streamId": {
+            "type": "string",
+            "description": "The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier"
+          },
+          "topicId": {
+            "type": "string",
+            "description": "The topic a `connectionTopicNotOffered` item is about, by its stable identifier"
+          },
           "holdReason": {
             "$ref": "#/components/schemas/HoldReason",
             "description": "The reason a broadcast is held or an automation cannot send."
@@ -34351,6 +34022,9 @@
           "sendingDomainEnvelopeBroken",
           "connectionProviderStopped",
           "connectionProviderRefused",
+          "connectionSettingsUnusable",
+          "connectionImportStreamNotOffered",
+          "connectionTopicNotOffered",
           "broadcastHeld",
           "automationCannotSend",
           "deliverabilityWarning",
@@ -34668,6 +34342,9 @@
           "sendingDomainEnvelopeBroken",
           "connectionProviderStopped",
           "connectionProviderRefused",
+          "connectionSettingsUnusable",
+          "connectionImportStreamNotOffered",
+          "connectionTopicNotOffered",
           "broadcastHeld",
           "automationCannotSend",
           "deliverabilityWarning",
@@ -41113,6 +40790,17 @@
         "enum": ["setupRequired", "configured", "verified"],
         "description": "Whether the provider's delivery callbacks are set up to reach the app."
       },
+      "ConnectionImportStream": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable Import stream identifier declared by the Data source."
+          }
+        },
+        "description": "An Import stream of a Connection, named by the stable identifier its Data source declares."
+      },
       "ConnectionOption": {
         "type": "object",
         "required": ["value", "label"],
@@ -41245,6 +40933,8 @@
                   "quotaCheckedAt": null,
                   "quotaUnavailableSince": null,
                   "refusedAt": null,
+                  "settingsFault": null,
+                  "settingsStoppedAt": null,
                   "hold": null,
                   "warnings": []
                 }
@@ -41389,6 +41079,8 @@
               "quotaCheckedAt": null,
               "quotaUnavailableSince": null,
               "refusedAt": null,
+              "settingsFault": null,
+              "settingsStoppedAt": null,
               "hold": null,
               "warnings": []
             }
@@ -41416,6 +41108,11 @@
         },
         "description": "Write-only account settings. Field names come from the installed Provider manifest."
       },
+      "ConnectionSettingsFault": {
+        "type": "string",
+        "enum": ["unreadable", "unsupportedVersion", "invalid"],
+        "description": "Why the app cannot use a Connection's stored settings (ADR 0349)."
+      },
       "ConnectionStanding": {
         "type": "object",
         "required": [
@@ -41426,6 +41123,8 @@
           "quotaCheckedAt",
           "quotaUnavailableSince",
           "refusedAt",
+          "settingsFault",
+          "settingsStoppedAt",
           "hold",
           "warnings"
         ],
@@ -41502,6 +41201,28 @@
             ],
             "description": "When a send found the provider refusing the Connection's credentials; null while none has."
           },
+          "settingsFault": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionSettingsFault"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can."
+          },
+          "settingsStoppedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when the app cannot use the stored settings; null while it can."
+          },
           "hold": {
             "anyOf": [
               {
@@ -41511,7 +41232,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none."
+            "description": "Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none."
           },
           "warnings": {
             "type": "array",
@@ -45921,44 +45642,6 @@
         "type": "string",
         "enum": ["disabled", "all", "manual"]
       },
-      "CustomerImportPage": {
-        "type": "object",
-        "required": ["started", "complete", "failed", "created", "updated", "skipped"],
-        "properties": {
-          "started": {
-            "type": "boolean"
-          },
-          "complete": {
-            "type": "boolean"
-          },
-          "failed": {
-            "type": "boolean"
-          },
-          "created": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "updated": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "skipped": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "description": "Counts and status of the saved run.",
-        "examples": [
-          {
-            "started": true,
-            "complete": true,
-            "failed": false,
-            "created": 10,
-            "updated": 2,
-            "skipped": 1
-          }
-        ]
-      },
       "CustomerImportPageInput": {
         "type": "object",
         "required": ["syncMode", "parameters"],
@@ -45983,11 +45666,8 @@
       },
       "CustomerImportPreview": {
         "type": "object",
-        "required": ["settings", "fields", "nextPageToken"],
+        "required": ["fields", "nextPageToken"],
         "properties": {
-          "settings": {
-            "$ref": "#/components/schemas/CustomerImportSettings"
-          },
           "fields": {
             "type": "array",
             "items": {
@@ -46000,20 +45680,6 @@
         },
         "examples": [
           {
-            "settings": {
-              "mode": "all",
-              "fields": [],
-              "syncMode": "all",
-              "parameters": {},
-              "progress": {
-                "started": false,
-                "complete": false,
-                "failed": false,
-                "created": 0,
-                "updated": 0,
-                "skipped": 0
-              }
-            },
             "fields": [
               {
                 "key": "email",
@@ -46021,47 +45687,6 @@
               }
             ],
             "nextPageToken": ""
-          }
-        ]
-      },
-      "CustomerImportSettings": {
-        "type": "object",
-        "required": ["mode", "fields", "syncMode", "parameters", "progress"],
-        "properties": {
-          "mode": {
-            "$ref": "#/components/schemas/CustomerImportMode"
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "syncMode": {
-            "type": "string"
-          },
-          "parameters": {
-            "$ref": "#/components/schemas/ImportStreamParameters"
-          },
-          "progress": {
-            "$ref": "#/components/schemas/CustomerImportPage"
-          }
-        },
-        "description": "Selection and saved progress of a Connection's customer Import stream.",
-        "examples": [
-          {
-            "mode": "all",
-            "fields": [],
-            "syncMode": "all",
-            "parameters": {},
-            "progress": {
-              "started": false,
-              "complete": false,
-              "failed": false,
-              "created": 0,
-              "updated": 0,
-              "skipped": 0
-            }
           }
         ]
       },
@@ -50506,68 +50131,6 @@
         },
         "description": "An entry of an Event filter, by `kind`: a test of a property of the one Event the filter is\nabout, of what sent the message a message's System event is about, or a nested group. A test of\nthe Contact is a Rule's, never a filter's (ADR 0133)."
       },
-      "EventImportProgress": {
-        "type": "object",
-        "required": ["started", "complete", "failed", "recorded", "skipped"],
-        "properties": {
-          "started": {
-            "type": "boolean"
-          },
-          "complete": {
-            "type": "boolean"
-          },
-          "failed": {
-            "type": "boolean"
-          },
-          "recorded": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "skipped": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "description": "Progress committed for a single historical Event stream.",
-        "examples": [
-          {
-            "started": true,
-            "complete": true,
-            "failed": false,
-            "recorded": 29,
-            "skipped": 2
-          }
-        ]
-      },
-      "EventImportSettings": {
-        "type": "object",
-        "required": ["syncMode", "parameters", "progress"],
-        "properties": {
-          "syncMode": {
-            "type": "string"
-          },
-          "parameters": {
-            "$ref": "#/components/schemas/ImportStreamParameters"
-          },
-          "progress": {
-            "$ref": "#/components/schemas/EventImportProgress"
-          }
-        },
-        "description": "Saved configuration and progress of a historical Event stream.",
-        "examples": [
-          {
-            "syncMode": "backfill",
-            "parameters": {},
-            "progress": {
-              "started": true,
-              "complete": false,
-              "failed": false,
-              "recorded": 25,
-              "skipped": 2
-            }
-          }
-        ]
-      },
       "EventInput": {
         "type": "object",
         "required": ["subjectId", "action"],
@@ -51294,6 +50857,7 @@
           "unverified_domain",
           "provider_stopped",
           "provider_refused",
+          "settings_unusable",
           "high_bounces",
           "content_refused"
         ],
@@ -53520,6 +53084,7 @@
           "frequency_cap",
           "invalid_content",
           "provider_refused",
+          "settings_unusable",
           "retries_exhausted",
           "recipient_failed",
           "provider_answer_unknown",
@@ -55392,43 +54957,6 @@
         "description": "A test of how many Orders a Contact has: at least or at most `times`, over all time or within the\nlast `withinDays` days of their placement. \"No Order in 90 days\" is atMost 0 within 90 days, which\na Contact who never ordered also meets. A cancelled Order is not counted; a refunded one is, in\nany currency (ADR 0162).",
         "additionalProperties": false
       },
-      "OrderImportProgress": {
-        "type": "object",
-        "required": ["syncMode", "parameters", "started", "complete", "failed", "processed"],
-        "properties": {
-          "syncMode": {
-            "type": "string",
-            "description": "The saved sync mode. Empty before a run is started."
-          },
-          "parameters": {
-            "$ref": "#/components/schemas/ImportStreamParameters"
-          },
-          "started": {
-            "type": "boolean"
-          },
-          "complete": {
-            "type": "boolean"
-          },
-          "failed": {
-            "type": "boolean"
-          },
-          "processed": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "description": "Saved progress for a Connection's historical order import.",
-        "examples": [
-          {
-            "started": true,
-            "complete": false,
-            "failed": false,
-            "processed": 100,
-            "syncMode": "backfill",
-            "parameters": {}
-          }
-        ]
-      },
       "OrderLastTest": {
         "type": "object",
         "required": ["measure", "when"],
@@ -56828,9 +56356,7 @@
           "executorUnavailable",
           "executorUnconfigured",
           "restricted",
-          "retired",
-          "authorizationRequired",
-          "settingsIncompatible"
+          "retired"
         ],
         "description": "How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back."
       },
@@ -58318,56 +57844,6 @@
         },
         "description": "One version of a Rule's definition (ADR 0065): its Trigger events, Condition and Actions"
       },
-      "RunCustomerImportInput": {
-        "type": "object",
-        "properties": {
-          "restart": {
-            "type": "boolean",
-            "description": "Start another run when the preceding run completed."
-          }
-        },
-        "examples": [{}],
-        "additionalProperties": false
-      },
-      "RunEventImportInput": {
-        "type": "object",
-        "properties": {
-          "restart": {
-            "type": "boolean",
-            "description": "Start a new run if the previous run completed."
-          }
-        },
-        "description": "Run one page from the saved position.",
-        "examples": [
-          {
-            "restart": false
-          }
-        ],
-        "additionalProperties": false
-      },
-      "RunOrderImportInput": {
-        "type": "object",
-        "required": ["syncMode", "parameters"],
-        "properties": {
-          "syncMode": {
-            "type": "string"
-          },
-          "parameters": {
-            "$ref": "#/components/schemas/ImportStreamParameters"
-          },
-          "restart": {
-            "type": "boolean",
-            "description": "Start another run when the preceding run completed."
-          }
-        },
-        "examples": [
-          {
-            "syncMode": "backfill",
-            "parameters": {}
-          }
-        ],
-        "additionalProperties": false
-      },
       "ScheduleBroadcastInput": {
         "type": "object",
         "required": ["schedule"],
@@ -58974,7 +58450,7 @@
       },
       "SenderWarningCode": {
         "type": "string",
-        "enum": ["settingNotFound"],
+        "enum": ["settingNotFound", "settingsOutdated"],
         "description": "What a check or a sender's setting found wrong, from a closed set the console words itself from the code and the title of the property."
       },
       "SendingDomainEnvelope": {
@@ -59585,56 +59061,6 @@
         ],
         "additionalProperties": false
       },
-      "SetCustomerImportInput": {
-        "type": "object",
-        "required": ["mode", "fields", "syncMode", "parameters"],
-        "properties": {
-          "mode": {
-            "$ref": "#/components/schemas/CustomerImportMode"
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "syncMode": {
-            "type": "string"
-          },
-          "parameters": {
-            "$ref": "#/components/schemas/ImportStreamParameters"
-          }
-        },
-        "examples": [
-          {
-            "mode": "all",
-            "fields": [],
-            "syncMode": "all",
-            "parameters": {}
-          }
-        ],
-        "additionalProperties": false
-      },
-      "SetEventImportInput": {
-        "type": "object",
-        "required": ["syncMode", "parameters"],
-        "properties": {
-          "syncMode": {
-            "type": "string"
-          },
-          "parameters": {
-            "$ref": "#/components/schemas/ImportStreamParameters"
-          }
-        },
-        "description": "A source-declared historical Event stream configuration.",
-        "examples": [
-          {
-            "syncMode": "backfill",
-            "parameters": {}
-          }
-        ],
-        "additionalProperties": false
-      },
       "SetFieldAction": {
         "type": "object",
         "required": ["type", "field", "value"],
@@ -59943,6 +59369,36 @@
           }
         },
         "description": "What a Set field writes, by `kind`, as a request writes it"
+      },
+      "SetStreamImportInput": {
+        "type": "object",
+        "required": ["syncMode", "parameters"],
+        "properties": {
+          "syncMode": {
+            "type": "string"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ImportStreamParameters"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/CustomerImportMode",
+            "description": "Required the first time for a stream of customers; left out, it keeps its value."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The fields of the `manual` mode; left out, they keep their value."
+          }
+        },
+        "examples": [
+          {
+            "syncMode": "all",
+            "parameters": {}
+          }
+        ],
+        "additionalProperties": false
       },
       "SetTrackingDomainInput": {
         "type": "object",
@@ -61626,6 +61082,83 @@
           }
         ]
       },
+      "StreamImport": {
+        "type": "object",
+        "required": ["state", "syncMode", "parameters", "mode", "fields", "progress"],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/StreamImportState"
+          },
+          "syncMode": {
+            "type": "string",
+            "description": "The saved sync mode. Empty before the configuration is saved."
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ImportStreamParameters"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/CustomerImportMode",
+            "description": "Which fields a stream of customers takes; `disabled` for other streams until they are saved."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "progress": {
+            "$ref": "#/components/schemas/StreamImportProgress"
+          }
+        },
+        "description": "The saved configuration and the run of one Import stream.",
+        "examples": [
+          {
+            "state": "running",
+            "syncMode": "all",
+            "parameters": {},
+            "mode": "all",
+            "fields": [],
+            "progress": {
+              "created": 10,
+              "updated": 2,
+              "skipped": 1,
+              "processed": 0
+            }
+          }
+        ]
+      },
+      "StreamImportProgress": {
+        "type": "object",
+        "required": ["created", "updated", "skipped", "processed"],
+        "properties": {
+          "created": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Contacts created, or Events recorded."
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Contacts updated."
+          },
+          "skipped": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Records left out."
+          },
+          "processed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Order operations processed."
+          }
+        },
+        "description": "What the run has applied up to its last committed page."
+      },
+      "StreamImportState": {
+        "type": "string",
+        "enum": ["idle", "running", "paused", "complete", "failed"],
+        "description": "Where a stream's import stands."
+      },
       "SupersededConsentEventProperties": {
         "type": "object",
         "required": ["channel", "observation"],
@@ -61861,6 +61394,144 @@
           }
         },
         "description": "An effective transition in the Workspace's Suppression registry."
+      },
+      "SyncRun": {
+        "type": "object",
+        "required": ["id", "kind", "runState", "startedAt", "counts"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SyncRunKind"
+          },
+          "runState": {
+            "$ref": "#/components/schemas/SyncRunState"
+          },
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "finishedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Left out while the run goes on."
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StreamImportProgress"
+          },
+          "error": {
+            "$ref": "#/components/schemas/SyncRunError",
+            "description": "The last failed read: of a failed run, or of a running one that waits to try again."
+          }
+        },
+        "examples": [
+          {
+            "id": "0192f5a1-7c3e-7000-8000-000000000001",
+            "kind": "reconciliation",
+            "runState": "failed",
+            "startedAt": "2026-01-02T10:00:00Z",
+            "finishedAt": "2026-01-02T10:00:05Z",
+            "counts": {
+              "created": 0,
+              "updated": 0,
+              "skipped": 0,
+              "processed": 0
+            },
+            "error": {
+              "code": "service_unavailable",
+              "action": "wait"
+            }
+          }
+        ]
+      },
+      "SyncRunAction": {
+        "type": "string",
+        "enum": ["retry", "authorize", "wait"],
+        "description": "What to do about a failure: try again, authorize the Connection again, or wait."
+      },
+      "SyncRunError": {
+        "type": "object",
+        "required": ["code", "action"],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/SyncRunErrorCode"
+          },
+          "action": {
+            "$ref": "#/components/schemas/SyncRunAction"
+          }
+        },
+        "description": "A safe reason of a failed read: it carries no text of the Provider."
+      },
+      "SyncRunErrorCode": {
+        "type": "string",
+        "enum": [
+          "authorization_rejected",
+          "permission_denied",
+          "setup_required",
+          "settings_rejected",
+          "records_rejected",
+          "stream_unsupported",
+          "service_unavailable"
+        ],
+        "description": "Why a read of a Sync run failed, from the app's own closed set."
+      },
+      "SyncRunKind": {
+        "type": "string",
+        "enum": ["import", "reconciliation"],
+        "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+      },
+      "SyncRunPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncRun"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the Sync runs of a stream, newest first, with the exact totals (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "0192f5a1-7c3e-7000-8000-000000000001",
+                "kind": "reconciliation",
+                "runState": "failed",
+                "startedAt": "2026-01-02T10:00:00Z",
+                "finishedAt": "2026-01-02T10:00:05Z",
+                "counts": {
+                  "created": 0,
+                  "updated": 0,
+                  "skipped": 0,
+                  "processed": 0
+                },
+                "error": {
+                  "code": "service_unavailable",
+                  "action": "wait"
+                }
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
+      },
+      "SyncRunState": {
+        "type": "string",
+        "enum": ["running", "paused", "succeeded", "failed", "stopped"],
+        "description": "Where a Sync run stands, or how it ended."
       },
       "SystemEventAction": {
         "type": "string",
@@ -64148,7 +63819,8 @@
           "active",
           "desiredActive",
           "canActivate",
-          "canRemove"
+          "canRemove",
+          "offered"
         ],
         "properties": {
           "id": {
@@ -64180,6 +63852,10 @@
           },
           "canRemove": {
             "type": "boolean"
+          },
+          "offered": {
+            "type": "boolean",
+            "description": "False when the service no longer offers the topic: it cannot be changed, only removed here,\nand the service may keep the registration it made."
           }
         },
         "description": "The desired settings and last confirmed state of a topic.",
@@ -64193,7 +63869,8 @@
             "active": true,
             "desiredActive": true,
             "canActivate": true,
-            "canRemove": true
+            "canRemove": true,
+            "offered": true
           }
         ]
       },

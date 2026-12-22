@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
@@ -428,6 +429,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend omitEmpty
 // goverter:extend providerLimitSource
 // goverter:extend optTimestamp
+// goverter:extend optSyncRunError
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewOptStringFromPtr
 // goverter:extend optTrackingReason
@@ -515,26 +517,24 @@ type Converter interface {
 	ProviderUnsupportedToResource(source providercatalog.Unsupported) externalapi.ProviderUnsupported
 	// goverter:enum:transform value
 	ProviderCategoryToResource(source providercatalog.Category) externalapi.ProviderCategory
-	CustomerImportSettingsToResource(source connections.CustomerImportSettings) externalapi.CustomerImportSettings
 	// goverter:enum:transform value
 	CustomerImportModeToResource(source customerimportmode.Mode) externalapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) externalapi.CustomerImportPreview
-	// goverter:map Phase Started | importStarted
-	// goverter:map Phase Complete | importComplete
-	// goverter:map Phase Failed | importFailed
-	CustomerImportPageToResource(source importstream.Progress) externalapi.CustomerImportPage
-	EventImportSettingsToResource(source connections.EventImportSettings) externalapi.EventImportSettings
-	// goverter:map Created Recorded
-	// goverter:map Phase Started | importStarted
-	// goverter:map Phase Complete | importComplete
-	// goverter:map Phase Failed | importFailed
-	EventImportProgressToResource(source importstream.Progress) externalapi.EventImportProgress
-	// goverter:map Progress.Phase Started | importStarted
-	// goverter:map Progress.Phase Complete | importComplete
-	// goverter:map Progress.Phase Failed | importFailed
-	// goverter:map Progress.Processed Processed
+	// goverter:map State State | streamImportState
 	// goverter:useEmptyOnNil:map
-	OrderImportProgressToResource(source connections.OrderImportProgress) externalapi.OrderImportProgress
+	// goverter:useEmptyOnNil:slice
+	StreamImportToResource(source connections.StreamImport) externalapi.StreamImport
+	SyncRunToResource(source connections.SyncRun) externalapi.SyncRun
+	// goverter:enum:transform value
+	SyncRunKindToResource(source syncrun.Kind) externalapi.SyncRunKind
+	// goverter:enum:transform value
+	SyncRunStateToResource(source syncrun.State) externalapi.SyncRunState
+	// goverter:enum:transform value
+	SyncRunErrorCodeToResource(source syncrun.ErrorCode) externalapi.SyncRunErrorCode
+	// goverter:enum:transform value
+	SyncRunActionToResource(source syncrun.Action) externalapi.SyncRunAction
+	// A page of a stream's Sync runs read by number (ADR 0342).
+	SyncRunPage(source pagination.Page[connections.SyncRun]) *externalapi.SyncRunPage
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
@@ -580,6 +580,8 @@ type Converter interface {
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *externalapi.AttentionList
 	// goverter:useEmptyOnNil:slice no
 	// goverter:map Subject Object
+	// goverter:map StreamID StreamID | optNonEmpty
+	// goverter:map TopicID TopicID | optNonEmpty
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
 	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts
 	// the console's item carries too.
@@ -1656,6 +1658,8 @@ func connectionProviderLimit(c Converter, v *ent.Connection, usage map[int64]int
 func connectionStanding(c Converter, v *ent.Connection) externalapi.ConnectionStanding {
 	standing := providerlimit.StandingOf(v)
 	return externalapi.ConnectionStanding{
+		SettingsFault:         nilSettingsFault(standing.SettingsFault),
+		SettingsStoppedAt:     nilTimestamp(standing.SettingsStoppedAt),
 		ReportedMaxPerSecond:  nilInt32(standing.PerSecond),
 		ReportedMaxPerDay:     nilInt32(standing.PerDay),
 		Enforcement:           nilEnforcement(standing.Enforcement),
@@ -1668,6 +1672,19 @@ func connectionStanding(c Converter, v *ent.Connection) externalapi.ConnectionSt
 			return c.ConnectionStandingWarningToResource(w)
 		}),
 	}
+}
+
+// nilSettingsFault is why the app cannot use the stored settings (ADR 0349): null while it can.
+func nilSettingsFault(v providers.SettingsFault) externalapi.NilConnectionSettingsFault {
+	switch v {
+	case providers.SettingsUnreadable:
+		return externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultUnreadable)
+	case providers.SettingsUnsupportedVersion:
+		return externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultUnsupportedVersion)
+	case providers.SettingsInvalid:
+		return externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultInvalid)
+	}
+	return externalapi.NilConnectionSettingsFault{Null: true}
 }
 
 // nilEnforcement is what the provider is doing about the account's sending: null for nothing.
@@ -2066,6 +2083,16 @@ func automationGoal(goal *eventmatcher.Matcher) (externalapi.NilEventMatcher, er
 // ruleCondition maps a Rule's Condition into the typed DTO, failing as segmentCondition does.
 func ruleCondition(g conditiontree.Rule) (externalapi.RuleCondition, error) {
 	return convert.Document[externalapi.RuleCondition](g)
+}
+
+// optSyncRunError leaves the failure of a run that had none out.
+func optSyncRunError(c Converter, v *connections.SyncRunError) externalapi.OptSyncRunError {
+	if v == nil {
+		return externalapi.OptSyncRunError{}
+	}
+	return externalapi.NewOptSyncRunError(externalapi.SyncRunError{
+		Code: c.SyncRunErrorCodeToResource(v.Code), Action: c.SyncRunActionToResource(v.Action),
+	})
 }
 
 func optTimestamp(v *time.Time) externalapi.OptTimestamp {
@@ -2956,6 +2983,17 @@ func optCallbackSetup(c Converter, v messaging.CallbackSetup) externalapi.OptCal
 	return externalapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
 }
 
-func importStarted(phase importstream.Phase) bool  { return phase != importstream.Idle }
-func importComplete(phase importstream.Phase) bool { return phase == importstream.Complete }
-func importFailed(phase importstream.Phase) bool   { return phase == importstream.Failed }
+func streamImportState(phase importstream.Phase) externalapi.StreamImportState {
+	switch phase {
+	case importstream.InProgress:
+		return externalapi.StreamImportStateRunning
+	case importstream.Paused:
+		return externalapi.StreamImportStatePaused
+	case importstream.Complete:
+		return externalapi.StreamImportStateComplete
+	case importstream.Failed:
+		return externalapi.StreamImportStateFailed
+	case importstream.Idle:
+	}
+	return externalapi.StreamImportStateIdle
+}

@@ -26,8 +26,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -622,6 +625,29 @@ func init() {
 	connectionDescMaxPerDay := connectionFields[10].Descriptor()
 	// connection.MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
 	connection.MaxPerDayValidator = connectionDescMaxPerDay.Validators[0].(func(int) error)
+	connectionimportstreamMixin := schema.ConnectionImportStream{}.Mixin()
+	connectionimportstreamMixinFields0 := connectionimportstreamMixin[0].Fields()
+	_ = connectionimportstreamMixinFields0
+	connectionimportstreamFields := schema.ConnectionImportStream{}.Fields()
+	_ = connectionimportstreamFields
+	// connectionimportstreamDescCreatedAt is the schema descriptor for created_at field.
+	connectionimportstreamDescCreatedAt := connectionimportstreamMixinFields0[0].Descriptor()
+	// connectionimportstream.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectionimportstream.DefaultCreatedAt = connectionimportstreamDescCreatedAt.Default.(func() time.Time)
+	// connectionimportstreamDescUpdatedAt is the schema descriptor for updated_at field.
+	connectionimportstreamDescUpdatedAt := connectionimportstreamMixinFields0[1].Descriptor()
+	// connectionimportstream.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectionimportstream.DefaultUpdatedAt = connectionimportstreamDescUpdatedAt.Default.(func() time.Time)
+	// connectionimportstream.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectionimportstream.UpdateDefaultUpdatedAt = connectionimportstreamDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// connectionimportstreamDescStreamID is the schema descriptor for stream_id field.
+	connectionimportstreamDescStreamID := connectionimportstreamFields[2].Descriptor()
+	// connectionimportstream.StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
+	connectionimportstream.StreamIDValidator = connectionimportstreamDescStreamID.Validators[0].(func(string) error)
+	// connectionimportstreamDescRevision is the schema descriptor for revision field.
+	connectionimportstreamDescRevision := connectionimportstreamFields[8].Descriptor()
+	// connectionimportstream.DefaultRevision holds the default value on creation for the revision field.
+	connectionimportstream.DefaultRevision = connectionimportstreamDescRevision.Default.(int64)
 	connectionlimiterMixin := schema.ConnectionLimiter{}.Mixin()
 	connectionlimiterMixinFields0 := connectionlimiterMixin[0].Fields()
 	_ = connectionlimiterMixinFields0
@@ -652,6 +678,60 @@ func init() {
 	connectionproviderstate.DefaultUpdatedAt = connectionproviderstateDescUpdatedAt.Default.(func() time.Time)
 	// connectionproviderstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connectionproviderstate.UpdateDefaultUpdatedAt = connectionproviderstateDescUpdatedAt.UpdateDefault.(func() time.Time)
+	connectionsyncrunMixin := schema.ConnectionSyncRun{}.Mixin()
+	connectionsyncrunMixinFields0 := connectionsyncrunMixin[0].Fields()
+	_ = connectionsyncrunMixinFields0
+	connectionsyncrunFields := schema.ConnectionSyncRun{}.Fields()
+	_ = connectionsyncrunFields
+	// connectionsyncrunDescCreatedAt is the schema descriptor for created_at field.
+	connectionsyncrunDescCreatedAt := connectionsyncrunMixinFields0[0].Descriptor()
+	// connectionsyncrun.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectionsyncrun.DefaultCreatedAt = connectionsyncrunDescCreatedAt.Default.(func() time.Time)
+	// connectionsyncrunDescUpdatedAt is the schema descriptor for updated_at field.
+	connectionsyncrunDescUpdatedAt := connectionsyncrunMixinFields0[1].Descriptor()
+	// connectionsyncrun.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectionsyncrun.DefaultUpdatedAt = connectionsyncrunDescUpdatedAt.Default.(func() time.Time)
+	// connectionsyncrun.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectionsyncrun.UpdateDefaultUpdatedAt = connectionsyncrunDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// connectionsyncrunDescStreamID is the schema descriptor for stream_id field.
+	connectionsyncrunDescStreamID := connectionsyncrunFields[2].Descriptor()
+	// connectionsyncrun.StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
+	connectionsyncrun.StreamIDValidator = connectionsyncrunDescStreamID.Validators[0].(func(string) error)
+	// connectionsyncrunDescCreated is the schema descriptor for created field.
+	connectionsyncrunDescCreated := connectionsyncrunFields[6].Descriptor()
+	// connectionsyncrun.DefaultCreated holds the default value on creation for the created field.
+	connectionsyncrun.DefaultCreated = connectionsyncrunDescCreated.Default.(int64)
+	// connectionsyncrunDescUpdated is the schema descriptor for updated field.
+	connectionsyncrunDescUpdated := connectionsyncrunFields[7].Descriptor()
+	// connectionsyncrun.DefaultUpdated holds the default value on creation for the updated field.
+	connectionsyncrun.DefaultUpdated = connectionsyncrunDescUpdated.Default.(int64)
+	// connectionsyncrunDescSkipped is the schema descriptor for skipped field.
+	connectionsyncrunDescSkipped := connectionsyncrunFields[8].Descriptor()
+	// connectionsyncrun.DefaultSkipped holds the default value on creation for the skipped field.
+	connectionsyncrun.DefaultSkipped = connectionsyncrunDescSkipped.Default.(int64)
+	// connectionsyncrunDescProcessed is the schema descriptor for processed field.
+	connectionsyncrunDescProcessed := connectionsyncrunFields[9].Descriptor()
+	// connectionsyncrun.DefaultProcessed holds the default value on creation for the processed field.
+	connectionsyncrun.DefaultProcessed = connectionsyncrunDescProcessed.Default.(int64)
+	connectiontopicsubscriptionMixin := schema.ConnectionTopicSubscription{}.Mixin()
+	connectiontopicsubscriptionMixinFields0 := connectiontopicsubscriptionMixin[0].Fields()
+	_ = connectiontopicsubscriptionMixinFields0
+	connectiontopicsubscriptionFields := schema.ConnectionTopicSubscription{}.Fields()
+	_ = connectiontopicsubscriptionFields
+	// connectiontopicsubscriptionDescCreatedAt is the schema descriptor for created_at field.
+	connectiontopicsubscriptionDescCreatedAt := connectiontopicsubscriptionMixinFields0[0].Descriptor()
+	// connectiontopicsubscription.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectiontopicsubscription.DefaultCreatedAt = connectiontopicsubscriptionDescCreatedAt.Default.(func() time.Time)
+	// connectiontopicsubscriptionDescUpdatedAt is the schema descriptor for updated_at field.
+	connectiontopicsubscriptionDescUpdatedAt := connectiontopicsubscriptionMixinFields0[1].Descriptor()
+	// connectiontopicsubscription.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectiontopicsubscription.DefaultUpdatedAt = connectiontopicsubscriptionDescUpdatedAt.Default.(func() time.Time)
+	// connectiontopicsubscription.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectiontopicsubscription.UpdateDefaultUpdatedAt = connectiontopicsubscriptionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// connectiontopicsubscriptionDescTopicID is the schema descriptor for topic_id field.
+	connectiontopicsubscriptionDescTopicID := connectiontopicsubscriptionFields[2].Descriptor()
+	// connectiontopicsubscription.TopicIDValidator is a validator for the "topic_id" field. It is called by the builders before save.
+	connectiontopicsubscription.TopicIDValidator = connectiontopicsubscriptionDescTopicID.Validators[0].(func(string) error)
 	consentrecordMixin := schema.ConsentRecord{}.Mixin()
 	consentrecordMixinFields0 := consentrecordMixin[0].Fields()
 	_ = consentrecordMixinFields0

@@ -16,6 +16,7 @@ public enum MessageOutcomeReason implements ValuedEnum {
     Frequency_cap("frequency_cap"),
     Invalid_content("invalid_content"),
     Provider_refused("provider_refused"),
+    Settings_unusable("settings_unusable"),
     Retries_exhausted("retries_exhausted"),
     Recipient_failed("recipient_failed"),
     Provider_answer_unknown("provider_answer_unknown"),
@@ -41,6 +42,7 @@ public enum MessageOutcomeReason implements ValuedEnum {
             case "frequency_cap": return Frequency_cap;
             case "invalid_content": return Invalid_content;
             case "provider_refused": return Provider_refused;
+            case "settings_unusable": return Settings_unusable;
             case "retries_exhausted": return Retries_exhausted;
             case "recipient_failed": return Recipient_failed;
             case "provider_answer_unknown": return Provider_answer_unknown;

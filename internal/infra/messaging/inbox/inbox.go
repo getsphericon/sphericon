@@ -73,7 +73,7 @@ type adapter struct{}
 
 func (adapter) Manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
-		ProviderId: string(ID), DisplayName: "Test inbox", SettingsVersion: 1, BuiltIn: true,
+		ProviderId: string(ID), DisplayName: "Test inbox", SettingsVersion: 1, SettingsVersionsRead: []uint32{1}, BuiltIn: true,
 		Description:       "Keeps every email it is sent in the app and delivers nothing outside.",
 		Maturity:          integrationv1.Maturity_MATURITY_STABLE,
 		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_MANY,

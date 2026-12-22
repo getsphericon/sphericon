@@ -132,6 +132,7 @@ class TopicSubscription implements AdditionalDataHolder, BackedModel, Parsable
             'displayName' => fn(ParseNode $n) => $o->setDisplayName($n->getStringValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'issue' => fn(ParseNode $n) => $o->setIssue($n->getEnumValue(ConnectionCheckIssue::class)),
+            'offered' => fn(ParseNode $n) => $o->setOffered($n->getBooleanValue()),
             'parameters' => fn(ParseNode $n) => $o->setParameters($n->getObjectValue([ConnectionSettings::class, 'createFromDiscriminatorValue'])),
             'parametersSchema' => fn(ParseNode $n) => $o->setParametersSchema($n->getStringValue()),
             'state' => fn(ParseNode $n) => $o->setState($n->getEnumValue(TopicSubscriptionState::class)),
@@ -160,6 +161,18 @@ class TopicSubscription implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'issue'");
+    }
+
+    /**
+     * Gets the offered property value. False when the service no longer offers the topic: it cannot be changed, only removed here,and the service may keep the registration it made.
+     * @return bool|null
+    */
+    public function getOffered(): ?bool {
+        $val = $this->getBackingStore()->get('offered');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'offered'");
     }
 
     /**
@@ -210,6 +223,7 @@ class TopicSubscription implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('displayName', $this->getDisplayName());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeEnumValue('issue', $this->getIssue());
+        $writer->writeBooleanValue('offered', $this->getOffered());
         $writer->writeObjectValue('parameters', $this->getParameters());
         $writer->writeStringValue('parametersSchema', $this->getParametersSchema());
         $writer->writeEnumValue('state', $this->getState());
@@ -286,6 +300,14 @@ class TopicSubscription implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setIssue(?ConnectionCheckIssue $value): void {
         $this->getBackingStore()->set('issue', $value);
+    }
+
+    /**
+     * Sets the offered property value. False when the service no longer offers the topic: it cannot be changed, only removed here,and the service may keep the registration it made.
+     * @param bool|null $value Value to set for the offered property.
+    */
+    public function setOffered(?bool $value): void {
+        $this->getBackingStore()->set('offered', $value);
     }
 
     /**

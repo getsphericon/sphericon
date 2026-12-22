@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // OrderHooks receives verified Business events for Connections.
@@ -48,7 +49,7 @@ func (m *OrderHooks) ReceiveDirect(ctx context.Context, rawID string, in Callbac
 	}
 	address := in.URL
 	if row.ReceptionKey != in.Key {
-		address, err = m.connections.TopicCallbackAddress(row, in.Key)
+		address, err = m.connections.TopicCallbackAddress(ctx, m.client.Scoped(row.WorkspaceID), row, in.Key)
 		if err != nil {
 			return Answer{}, inboundfacts.ErrUnavailable
 		}
@@ -65,7 +66,7 @@ func (m *OrderHooks) ReceiveDirect(ctx context.Context, rawID string, in Callbac
 		return Answer{}, inboundfacts.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: string(row.ProviderID), Method: in.Method, Url: in.URL, Body: in.Body,
+		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Method: in.Method, Url: in.URL, Body: in.Body,
 		Oauth: oauth, Settings: verification.Settings, Headers: callbackHeaders(in.Header, verification.Headers),
 	}
 	return m.verifyBusinessEvents(ctx, row, req, in.Key)

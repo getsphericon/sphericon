@@ -344,7 +344,6 @@ const (
 	RequireConfirmedOptIn                         = "requireConfirmedOptIn"
 	RequireTrackerConsent                         = "requireTrackerConsent"
 	Reset                                         = "reset"
-	Restart                                       = "restart"
 	RetentionDays                                 = "retentionDays"
 	RetireSecrets                                 = "retireSecrets"
 	ReturnTo                                      = "return_to"

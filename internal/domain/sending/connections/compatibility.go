@@ -1,7 +1,9 @@
 package connections
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"maps"
 	"math"
 	"slices"
@@ -9,6 +11,8 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -19,179 +23,231 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
-
-const migrationTimeout = 30 * time.Second
 
 type SaveSenderSettings func(ctx context.Context, scope *ent.Scoped, row *ent.Integration, sealed string) error
 
-// Compatibility checks the selected executor against every kept Connection and use across Workspaces.
-type Compatibility struct {
-	client     *ent.Unscoped
-	cipher     *secrets.Cipher
-	saveSender SaveSenderSettings
-}
-
-func NewCompatibility(client *ent.Unscoped, cipher *secrets.Cipher, save SaveSenderSettings) providerexecutor.CompatibilityCheck {
-	return (&Compatibility{client: client, cipher: cipher, saveSender: save}).activate
-}
-
-// activate enables a manifest only after all of its stored configurations can be used.
-// Changes to account settings and dependent sending settings commit together.
-func (c *Compatibility) activate(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) providerexecutor.Status {
-	ctx, cancel := context.WithTimeout(ctx, migrationTimeout)
-	defer cancel()
-	return c.check(ctx, executor, previous, candidate)
-}
-
-func (c *Compatibility) check(ctx context.Context, executor providerexec.Executor, previous, candidate *v1.ProviderManifest) providerexecutor.Status {
-	setup, setupKind := providercatalog.ManifestSetup(candidate)
+// CheckManifest judges a candidate manifest itself, the only thing its activation looks at beside the
+// operator's policy and the executor's reach: no stored settings are read, which the background job
+// judges and rewrites row by row (ADR 0349).
+func CheckManifest(candidate *v1.ProviderManifest) providerexecutor.Status {
+	_, setupKind := providercatalog.ManifestSetup(candidate)
 	// A Built-in provider has no account and no Connection (ADR 0319), so a sending manifest without
 	// an account schema is no upgrade to wait for.
 	upgrade := setupKind == providercatalog.SetupUpgradeRequired && !candidate.GetBuiltIn()
-	if upgrade || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 {
+	if upgrade || candidate.GetSettingsVersion() == 0 || candidate.GetSettingsVersion() > math.MaxInt32 ||
+		!providerexec.ReadsSettings(candidate, candidate.GetSettingsVersion()) {
 		return providerexecutor.UpgradeRequired
 	}
-	tx, err := c.client.Tx(ctx)
+	return ""
+}
+
+var senderFields = []string{
+	integration.FieldID, integration.FieldConnectionID, integration.FieldChannel,
+	integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted,
+}
+
+// judgment is what a manifest makes of one Connection: the fault that stops it, else the rewrites
+// that bring its account (blank when it stays) and senders to the version the manifest writes.
+type judgment struct {
+	fault   providers.SettingsFault
+	account string
+	senders []senderRewrite
+}
+
+type senderRewrite struct {
+	row    *ent.Integration
+	sealed string
+}
+
+func stopped(fault providers.SettingsFault) (judgment, providerexecutor.Status) {
+	return judgment{fault: fault}, ""
+}
+
+// stops and restores are what the judgment changes of the standing the Connection has.
+func (j judgment) stops(state *ent.ConnectionProviderState) bool {
+	return j.fault != "" && (state.SettingsFault == nil || *state.SettingsFault != j.fault)
+}
+
+func (j judgment) restores(state *ent.ConnectionProviderState) bool {
+	return j.fault == "" && state.SettingsStoppedAt != nil
+}
+
+// writes reports whether recording the judgment of the row changes anything of it.
+func (j judgment) writes(row *ent.Connection) (bool, error) {
+	state, err := row.Edges.ProviderStateOrErr()
 	if err != nil {
-		return providerexecutor.Unavailable
+		return false, err
 	}
-	defer func() { _ = tx.Rollback() }()
-	client := c.client.InTx(tx)
-	rows, err := client.Connection.Query().Where(connection.ProviderID(providercatalog.ManifestID(candidate)), connection.DiscardedAtIsNil()).
-		Order(ent.Asc(connection.FieldID)).
-		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion,
-			connection.FieldAuthorizationEncrypted, connection.FieldImportStreams,
-			connection.FieldTopicSubscriptionsEncrypted).
-		WithIntegrations(func(q *ent.IntegrationQuery) {
-			q.Where(integration.DiscardedAtIsNil()).Select(integration.FieldID, integration.FieldConnectionID,
-				integration.FieldChannel, integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted)
-		}).All(ctx)
+	return j.stops(state) || j.restores(state) || j.account != "" || len(j.senders) != 0, nil
+}
+
+// record stores the judgment of the row, made at the moment at, on the transaction of s, and says
+// whether it did. A Connection whose authorization changed since it was read, or one that gained a
+// sender a rewrite of the account would leave behind, is left alone: the judgment is of settings it
+// no longer has. A judgment that changes nothing takes no lock and writes nothing: a write of the
+// standing would move the state a send's refusal is conditioned on (RecordRefused).
+func (j judgment) record(ctx context.Context, s *ent.Scoped, row *ent.Connection, version uint32, at time.Time, save SaveSenderSettings) (bool, error) {
+	writes, err := j.writes(row)
+	if err != nil || !writes {
+		return false, err
+	}
+	_, err = s.Connection().Query().
+		Where(connection.ID(row.ID), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
+		ForUpdate().OnlyID(ctx)
+	if ent.IsNotFound(err) {
+		return false, nil
+	}
 	if err != nil {
-		return providerexecutor.Unavailable
+		return false, err
 	}
-	check := candidateSettings{executor: executor, manifest: candidate, previous: previous, setup: setup, kind: setupKind}
-	for _, row := range rows {
-		if status := c.checkConnection(ctx, client.Scoped(row.WorkspaceID), check, row); status != "" {
-			return status
+	if j.fault != "" {
+		return true, stopSettings(ctx, s, row.ID, j.fault, at)
+	}
+	if j.account != "" {
+		// Read under the lock, which a sender's insert waits for: its foreign key takes the row.
+		kept, err := senders(s, row.ID).IDs(ctx)
+		if err != nil || slices.ContainsFunc(kept, func(id int64) bool {
+			return !slices.ContainsFunc(row.Edges.Integrations, func(judged *ent.Integration) bool { return judged.ID == id })
+		}) {
+			return false, err
 		}
 	}
-	if err := tx.Commit(); err != nil {
-		return providerexecutor.Unavailable
+	if err := restoreSettings(ctx, s, row.ID); err != nil {
+		return false, err
 	}
-	return ""
+	for _, sender := range j.senders {
+		if err := save(ctx, s, sender.row, sender.sealed); err != nil {
+			return false, err
+		}
+	}
+	if j.account == "" {
+		return true, nil
+	}
+	return true, s.Connection().UpdateOneID(row.ID).
+		SetSettingsVersion(narrow.Int32(int64(version))).SetAuthorizationEncrypted(j.account).Exec(ctx)
 }
 
 type candidateSettings struct {
 	executor providerexec.Executor
+	cipher   *secrets.Cipher
 	manifest *v1.ProviderManifest
-	previous *v1.ProviderManifest
 	setup    providercatalog.Setup
 	kind     providercatalog.SetupStatus
+	// trustNewer takes settings of a newer version the manifest reads as they are: the release that
+	// wrote them judged them, and only the edit of one translates it down.
+	trustNewer bool
+	// adopt takes sender values of a version no longer read as they are, where the written schema
+	// accepts them whole: what a new authorization does, which has nothing to translate them with.
+	adopt bool
 }
 
-func (c *Compatibility) checkConnection(ctx context.Context, scope *ent.Scoped, check candidateSettings, row *ent.Connection) providerexecutor.Status {
-	for id := range row.ImportStreams {
-		settings := row.ImportStreams[id].Settings
-		if settings.Mode == customerimportmode.Disabled {
-			continue
-		}
-		if !slices.ContainsFunc(check.manifest.GetDataSource().GetImportStreams(), func(declaration *v1.ImportStream) bool {
-			return declaration.GetId() == id && slices.Contains(declaration.GetSyncModes(), settings.SyncMode)
-		}) {
-			return providerexecutor.SettingsIncompatible
-		}
+// candidate judges stored settings against what manifest would read of them.
+func (m *Module) candidate(manifest *v1.ProviderManifest, setup providercatalog.Setup) candidateSettings {
+	return candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
+}
+
+// connection judges one Connection's account and senders. A stream or a topic the manifest no
+// longer offers is no fault of the Connection (NotOffered). The Status is not blank when the executor could not be asked,
+// which says nothing of the row.
+func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) (judgment, providerexecutor.Status) {
+	if c.setup.AccountFree && row.AuthorizationEncrypted != "" {
+		return stopped(providers.SettingsInvalid)
 	}
-	if !topicSubscriptionsCompatible(c.cipher, row, check.manifest) {
-		return providerexecutor.SettingsIncompatible
-	}
-	if check.setup.AccountFree && row.AuthorizationEncrypted != "" {
-		return providerexecutor.SettingsIncompatible
-	}
-	if check.kind == providercatalog.SetupOAuth || check.setup.AccountFree {
-		if narrow.Uint32(int64(row.SettingsVersion)) != check.setup.Version || len(row.Edges.Integrations) != 0 {
-			return providerexecutor.SettingsIncompatible
-		}
+	from := narrow.Uint32(int64(row.SettingsVersion))
+	if c.kind == providercatalog.SetupOAuth || c.setup.AccountFree {
 		// Neither setup uses account settings. OAuth execution separately requires an access token.
-		return ""
+		if !providerexec.ReadsSettings(c.manifest, from) {
+			return stopped(providers.SettingsUnsupportedVersion)
+		}
+		if len(row.Edges.Integrations) != 0 {
+			return stopped(providers.SettingsInvalid)
+		}
+		if row.AuthorizationEncrypted != "" {
+			if _, err := c.cipher.Decrypt(row.AuthorizationEncrypted); err != nil {
+				return stopped(providers.SettingsUnreadable)
+			}
+		}
+		return judgment{}, ""
 	}
-	if !providercatalog.UsesAccountSettings(check.kind) {
-		return providerexecutor.SettingsIncompatible
+	if !providercatalog.UsesAccountSettings(c.kind) {
+		return stopped(providers.SettingsInvalid)
 	}
 	values, err := secrets.OpenJSON[map[string]string](c.cipher, row.AuthorizationEncrypted)
 	if err != nil {
-		return providerexecutor.AuthorizationRequired
+		return stopped(providers.SettingsUnreadable)
 	}
-	from := narrow.Uint32(int64(row.SettingsVersion))
-	account, status := check.translate(ctx, from, v1.Capability_CAPABILITY_UNSPECIFIED, values)
-	if status != "" {
-		return status
+	if c.trustNewer && from > c.setup.Version && providerexec.ReadsSettings(c.manifest, from) {
+		return c.sendersOpen(row), ""
 	}
-	if check.setup.ValidateAccount(account) != nil {
-		return providerexecutor.AuthorizationRequired
+	account, fault, issue := c.translate(ctx, from, v1.Capability_CAPABILITY_UNSPECIFIED, values)
+	if issue != "" || fault != "" {
+		return judgment{fault: fault}, issue
 	}
-	if !sameSettingsIdentity(check.previous, check.setup.Account, from, values, account) {
-		return providerexecutor.SettingsIncompatible
+	if c.setup.ValidateAccount(c.setup.Account.Known(account)) != nil || !c.setup.Account.SameIdentity(values, account) {
+		return stopped(providers.SettingsInvalid)
 	}
+	var found judgment
 	for _, use := range row.Edges.Integrations {
-		if status := c.checkUse(ctx, scope, check, from, use); status != "" {
-			return status
+		sealed, apart, fault, issue := c.use(ctx, from, use)
+		// A sender of another version than its account is not sent through, whatever its account
+		// does, so one that cannot be translated stops nothing else.
+		if apart && fault != "" && issue == "" {
+			continue
+		}
+		if issue != "" || fault != "" {
+			return judgment{fault: fault}, issue
+		}
+		if sealed != "" {
+			found.senders = append(found.senders, senderRewrite{row: use, sealed: sealed})
 		}
 	}
-	if from == check.setup.Version {
-		return ""
+	if from != c.setup.Version {
+		if found.account, err = secrets.SealJSON(c.cipher, account); err != nil {
+			return judgment{}, providerexecutor.Unavailable
+		}
 	}
-	sealed, err := secrets.SealJSON(c.cipher, account)
-	if err != nil {
-		return providerexecutor.Unavailable
-	}
-	if err := scope.Connection().UpdateOneID(row.ID).
-		Where(connection.SettingsVersionEQ(row.SettingsVersion), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
-		SetSettingsVersion(narrow.Int32(int64(check.setup.Version))).SetAuthorizationEncrypted(sealed).Exec(ctx); err != nil {
-		return providerexecutor.Unavailable
-	}
-	return ""
+	return found, ""
 }
 
-func sameSettingsIdentity(previous *v1.ProviderManifest, target *providercatalog.Schema, from uint32, before, after map[string]string) bool {
-	source := target
-	if previous.GetSettingsVersion() == from {
-		setup, _ := providercatalog.ManifestSetup(previous)
-		if setup.Account == nil {
-			return false
-		}
-		source = setup.Account
-	}
-	if len(source.Identity) != len(target.Identity) {
-		return false
-	}
-	for i, field := range source.Identity {
-		if value, present := before[field]; present && source.IdentityOf(field, value) != target.IdentityOf(target.Identity[i], after[target.Identity[i]]) {
-			return false
+// sendersOpen is the judgment of an account that is not translated: its senders must still open.
+func (c candidateSettings) sendersOpen(row *ent.Connection) judgment {
+	for _, use := range row.Edges.Integrations {
+		if _, err := secrets.OpenJSON[messaging.GenericSenderConfig](c.cipher, use.ConfigEncrypted); err != nil {
+			return judgment{fault: providers.SettingsUnreadable}
 		}
 	}
-	return true
+	return judgment{}
 }
 
-func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check candidateSettings, from uint32, row *ent.Integration) providerexecutor.Status {
-	schema, capability := providercatalog.ManifestSenderSchema(check.manifest, row.Channel)
-	if schema == nil || (row.InboundAdapter != nil && !slices.ContainsFunc(check.manifest.GetInboundAdapters(), func(adapter *v1.InboundAdapter) bool {
+// use judges the settings of one sender of an account at version from; sealed is their rewrite in
+// the version the manifest writes, blank when they stay as they are. apart marks values saved in
+// another version than the account's, which are judged and translated from their own.
+func (c candidateSettings) use(ctx context.Context, from uint32, row *ent.Integration) (sealed string, apart bool, fault providers.SettingsFault, issue providerexecutor.Status) {
+	schema, capability := providercatalog.ManifestSenderSchema(c.manifest, row.Channel)
+	if schema == nil || (row.InboundAdapter != nil && !slices.ContainsFunc(c.manifest.GetInboundAdapters(), func(adapter *v1.InboundAdapter) bool {
 		return adapter.GetName() == string(*row.InboundAdapter)
 	})) {
-		return providerexecutor.SettingsIncompatible
+		return "", false, providers.SettingsInvalid, ""
 	}
 	stored, err := secrets.OpenJSON[messaging.GenericSenderConfig](c.cipher, row.ConfigEncrypted)
 	if err != nil {
-		return providerexecutor.SettingsIncompatible
+		return "", false, providers.SettingsUnreadable, ""
 	}
-	selected, issue := check.translate(ctx, from, capability, stored.Values)
-	if issue != "" {
-		return issue
+	version := cmp.Or(stored.SettingsVersion, from)
+	apart = version != from
+	selected, fault, issue := c.translate(ctx, version, capability, stored.Values)
+	if c.adopt && fault == providers.SettingsUnsupportedVersion && len(schema.Unknown(stored.Values)) == 0 {
+		// The checks below refuse values the schema does not accept.
+		selected, fault = stored.Values, ""
 	}
-	if schema.Validate(selected) != nil || schema.Address(selected) != stored.Address ||
+	if fault != "" || issue != "" {
+		return "", apart, fault, issue
+	}
+	if schema.Validate(schema.Known(selected)) != nil || schema.Address(selected) != stored.Address ||
 		selected[schema.SenderName] != stored.FromName {
-		return providerexecutor.SettingsIncompatible
+		return "", apart, providers.SettingsInvalid, ""
 	}
 	switch row.Channel {
 	case channels.Email, channels.Telegram:
@@ -199,62 +255,53 @@ func (c *Compatibility) checkUse(ctx context.Context, scope *ent.Scoped, check c
 		options := schema.Properties[schema.AddressField(selected)].Options
 		exclusive := options != nil && options.Exclusive
 		if exclusive != stored.Claimed || (exclusive && !maps.Equal(stored.Values, selected)) {
-			return providerexecutor.SettingsIncompatible
+			return "", apart, providers.SettingsInvalid, ""
 		}
 	}
-	if from == check.setup.Version {
-		return ""
+	if version == c.setup.Version {
+		return "", apart, "", ""
 	}
-	stored.Values = selected
-	sealed, err := secrets.SealJSON(c.cipher, stored)
+	stored.Values, stored.SettingsVersion = selected, c.setup.Version
+	sealed, err = secrets.SealJSON(c.cipher, stored)
 	if err != nil {
-		return providerexecutor.Unavailable
+		return "", apart, "", providerexecutor.Unavailable
 	}
-	if err := c.saveSender(ctx, scope, row, sealed); err != nil {
-		return providerexecutor.Unavailable
-	}
-	return ""
+	return sealed, apart, "", ""
 }
 
-func (c candidateSettings) translate(ctx context.Context, from uint32, capability v1.Capability, settings map[string]string) (translated map[string]string, status providerexecutor.Status) {
+func (c candidateSettings) translate(ctx context.Context, from uint32, capability v1.Capability, settings map[string]string) (map[string]string, providers.SettingsFault, providerexecutor.Status) {
 	if from == c.setup.Version {
-		return settings, ""
+		return settings, "", ""
 	}
 	migrator, ok := c.executor.(providerexec.SettingsMigrator)
-	if !ok || !slices.Contains(c.manifest.GetSettingsMigrationFrom(), from) {
-		return nil, providerexecutor.SettingsIncompatible
+	if !ok || !providerexec.ReadsSettings(c.manifest, from) {
+		return nil, providers.SettingsUnsupportedVersion, ""
 	}
 	result, err := migrator.MigrateSettings(ctx, &v1.MigrateSettingsRequest{
 		ProviderId: c.manifest.GetProviderId(), FromVersion: from, ToVersion: c.setup.Version, Capability: capability, Settings: settings,
 	})
 	switch {
-	case err != nil || result == nil || result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
-		return nil, providerexecutor.Unavailable
-	case result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED ||
-		result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS ||
-		result.GetIssue() == v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
-		return nil, providerexecutor.AuthorizationRequired
-	case result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
-		return nil, providerexecutor.SettingsIncompatible
+	case unreached(ctx, err) || providerexecutor.Busy(result.GetIssue()):
+		return nil, "", providerexecutor.Unavailable
+	case err != nil || result == nil || result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
+		return nil, providers.SettingsInvalid, ""
 	default:
-		return result.GetSettings(), ""
+		return result.GetSettings(), "", ""
 	}
 }
 
-func topicSubscriptionsCompatible(cipher *secrets.Cipher, row *ent.Connection, candidate *v1.ProviderManifest) bool {
-	saved, err := openTopicSubscriptions(cipher, row)
-	if err != nil {
+// unreached is whether a call failed for the executor's reach rather than for what it was asked.
+func unreached(ctx context.Context, err error) bool {
+	if err == nil {
 		return false
 	}
-	for id, state := range saved {
-		definitions := candidate.GetDataSource().GetSubscriptionTopics()
-		i := slices.IndexFunc(definitions, func(topic *v1.SubscriptionTopic) bool { return topic.GetId() == id })
-		if i < 0 {
-			return false
-		}
-		if state.DesiredActive && providercatalog.ValidateTopicParameters(definitions[i].GetParametersSchemaJson(), state.Parameters) != nil {
-			return false
-		}
+	if ctx.Err() != nil || errors.Is(err, context.DeadlineExceeded) || providerexecutor.NotHandedOver(err) {
+		return true
 	}
-	return true
+	switch status.Code(err) {
+	case codes.Unavailable, codes.DeadlineExceeded, codes.Canceled, codes.ResourceExhausted:
+		return true
+	default:
+		return false
+	}
 }

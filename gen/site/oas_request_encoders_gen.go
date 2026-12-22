@@ -360,20 +360,6 @@ func encodeSiteConnectionsCreateRequest(
 	return nil
 }
 
-func encodeSiteConnectionsCreateCustomerImportPreviewRequest(
-	req *CustomerImportPageInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteConnectionsCreateOAuthAttemptRequest(
 	req *SiteStartConnectionOAuthInput,
 	r *http.Request,
@@ -458,48 +444,6 @@ func encodeSiteConnectionsPutTopicSubscriptionRequest(
 	return nil
 }
 
-func encodeSiteConnectionsRunCustomerImportRequest(
-	req *RunCustomerImportInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteConnectionsRunEventImportRequest(
-	req *RunEventImportInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteConnectionsRunOrderImportRequest(
-	req *RunOrderImportInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeSiteConnectionsSenderOptionsRequest(
 	req *ConnectionOptionsInput,
 	r *http.Request,
@@ -516,34 +460,6 @@ func encodeSiteConnectionsSenderOptionsRequest(
 
 func encodeSiteConnectionsUpdateRequest(
 	req *SiteUpdateConnectionInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteConnectionsUpdateCustomerImportRequest(
-	req *SetCustomerImportInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteConnectionsUpdateEventImportRequest(
-	req *SetEventImportInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1474,6 +1390,34 @@ func encodeSiteSendingWindowForecastsCreateRequest(
 
 func encodeSiteSignUpSurveyAnswersCreateRequest(
 	req *SiteSignupSurveyInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteStreamImportsCreatePreviewRequest(
+	req *CustomerImportPageInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteStreamImportsUpdateRequest(
+	req *SetStreamImportInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

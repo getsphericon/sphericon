@@ -21,6 +21,7 @@ var ErrNoJobQueue = errors.New("events: the bus has no job queue")
 type JobQueue interface {
 	InsertTx(ctx context.Context, tx *sql.Tx, args river.JobArgs, opts *river.InsertOpts) (*rivertype.JobInsertResult, error)
 	InsertManyTx(ctx context.Context, tx *sql.Tx, params []river.InsertManyParams) ([]*rivertype.JobInsertResult, error)
+	JobRetryTx(ctx context.Context, tx *sql.Tx, jobID int64) (*rivertype.JobRow, error)
 	JobDeleteManyTx(ctx context.Context, tx *sql.Tx, params *river.JobDeleteManyParams) (*river.JobDeleteManyResult, error)
 }
 
@@ -33,6 +34,9 @@ type Enqueuer interface {
 	// EnqueueNew is Enqueue for a job unique by its options: false when a job they match stands
 	// already, which is left as it is and none inserted.
 	EnqueueNew(ctx context.Context, args river.JobArgs, opts *river.InsertOpts) (bool, error)
+	// EnqueueNow is Enqueue for a job unique by its options that must not wait: a job they match
+	// that was put off runs at once. A running one is left as it is.
+	EnqueueNow(ctx context.Context, args river.JobArgs, opts *river.InsertOpts) error
 }
 
 // UseJobs gives the Bus the queue its transactional enqueues insert into and its purges
@@ -70,6 +74,19 @@ func (p *txPublisher) EnqueueNew(ctx context.Context, args river.JobArgs, opts *
 		return false, err
 	}
 	return !res.UniqueSkippedAsDuplicate, nil
+}
+
+// EnqueueNow inserts a job, or makes the one standing for it run now (Enqueuer).
+func (p *txPublisher) EnqueueNow(ctx context.Context, args river.JobArgs, opts *river.InsertOpts) error {
+	if p.bus.jobs == nil {
+		return ErrNoJobQueue
+	}
+	res, err := p.bus.jobs.InsertTx(ctx, p.tx.SQL(), args, opts)
+	if err != nil || !res.UniqueSkippedAsDuplicate {
+		return err
+	}
+	_, err = p.bus.jobs.JobRetryTx(ctx, p.tx.SQL(), res.Job.ID)
+	return err
 }
 
 // insertMany inserts the jobs of params on the publisher's transaction, none when params is empty.

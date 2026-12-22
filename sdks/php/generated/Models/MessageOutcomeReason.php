@@ -16,6 +16,7 @@ class MessageOutcomeReason extends Enum {
     public const FREQUENCY_CAP = "frequency_cap";
     public const INVALID_CONTENT = "invalid_content";
     public const PROVIDER_REFUSED = "provider_refused";
+    public const SETTINGS_UNUSABLE = "settings_unusable";
     public const RETRIES_EXHAUSTED = "retries_exhausted";
     public const RECIPIENT_FAILED = "recipient_failed";
     public const PROVIDER_ANSWER_UNKNOWN = "provider_answer_unknown";

@@ -139,6 +139,14 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		if err != nil {
 			return nil, err
 		}
+		if account := row.Edges.Connection; account != nil && cfg.Generic != nil {
+			if version := cfg.Generic.SettingsVersion; version != 0 && int64(version) != int64(account.SettingsVersion) {
+				cfg.Generic.Warnings = append(cfg.Generic.Warnings, connections.CheckWarning{Code: connections.WarningSettingsOutdated})
+			}
+			cfg.Generic.Values = m.connections.PresentSettings(ctx, connections.PresentSettingsInput{
+				Account: account, Channel: row.Channel, Values: cfg.Generic.Values, Version: cfg.Generic.SettingsVersion,
+			})
+		}
 		inb, err := m.inboundView(row)
 		if err != nil {
 			return nil, err
@@ -206,7 +214,7 @@ func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) err
 	accounts, err := s.Connection().QueryWithDiscarded().
 		Where(entconnection.IDIn(slices.Collect(maps.Keys(unconnected))...)).
 		WithProviderState().
-		Select(entconnection.FieldID).
+		Select(entconnection.FieldID, entconnection.FieldProviderID, entconnection.FieldSettingsVersion).
 		All(ctx)
 	if err != nil {
 		return err

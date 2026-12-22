@@ -217,6 +217,21 @@ func (env *TestEnv) RetryJobs(t *testing.T, only ...river.JobArgs) {
 	}
 }
 
+// RunScheduledJobs makes the jobs of the kinds of only that were put off to a later time available
+// at once, so the next PerformEnqueuedJobs works them, as river does when their time comes.
+func (env *TestEnv) RunScheduledJobs(t *testing.T, only ...river.JobArgs) {
+	t.Helper()
+	require.NotEmpty(t, only)
+	rc := env.riverClient
+	res, err := rc.JobList(t.Context(), river.NewJobListParams().Kinds(kindsOf(only)...).
+		States(rivertype.JobStateScheduled).First(maxQueuedJobs))
+	require.NoError(t, err)
+	for _, job := range res.Jobs {
+		_, err := rc.JobRetry(t.Context(), job.ID)
+		require.NoError(t, err)
+	}
+}
+
 // EditionJobs are the jobs of the Enterprise Edition's consumers, the Audit log's, for
 // PerformEnqueuedJobs.
 var EditionJobs = []river.JobArgs{eejobs.EntryEventArgs{}}

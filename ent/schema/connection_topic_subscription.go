@@ -1,0 +1,72 @@
+package schema
+
+import (
+	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
+)
+
+// ConnectionTopicSubscription is what the app keeps of one topic subscription of a Connection
+// (ADR 0350): its parameters, its desired and actual state and its own callback key. One row per
+// topic the Provider holds, or may hold, a registration of; a confirmed removal deletes it.
+type ConnectionTopicSubscription struct {
+	ent.Schema
+}
+
+func (ConnectionTopicSubscription) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "connection_topic_subscriptions"},
+	}
+}
+
+func (ConnectionTopicSubscription) Mixin() []ent.Mixin {
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "connection_topic_subscriptions"}}
+}
+
+func (ConnectionTopicSubscription) Fields() []ent.Field {
+	return []ent.Field{
+		field.Int64("id").Immutable(),
+		field.Int64("connection_id").Immutable(),
+		// The stable identifier of the topic in the adapter's manifest.
+		field.String("topic_id").NotEmpty().Immutable(),
+		field.JSON("parameters", map[string]string{}).Optional().Sensitive(),
+		field.Bool("desired_active").
+			Annotations(Attribute("what the Member last asked for")),
+		field.Bool("active").
+			Annotations(Attribute("what the Provider last confirmed")),
+		field.Enum("subscription_state").
+			GoType(topicstate.State("")).
+			Annotations(Machine()),
+		// Names the change in flight, so that only its own answer settles it; unset once answered.
+		field.String("operation").Optional().Sensitive(),
+		// Why the Provider did not confirm the last change.
+		field.String("issue").Optional(),
+		field.Time("registered_at").Immutable().
+			Annotations(Attribute("cutoff between imported history and live deliveries")),
+		// The callback key of the subscription and the address built over it, sealed.
+		field.String("callback_encrypted").Sensitive().Annotations(Sensitive{}),
+	}
+}
+
+func (ConnectionTopicSubscription) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("connection", Connection.Type).
+			Ref("topic_subscriptions").
+			Field("connection_id").
+			Unique().
+			Required().
+			Immutable(),
+	}
+}
+
+func (ConnectionTopicSubscription) Indexes() []ent.Index {
+	return []ent.Index{
+		// Also serves both foreign keys: the Workspace's and the Connection's composite one.
+		index.Fields("workspace_id", "connection_id", "topic_id").Unique(),
+	}
+}

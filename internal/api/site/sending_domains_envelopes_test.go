@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/foxcpp/go-mockdns"
 	providerexec "github.com/getsphericon/integrations"
@@ -235,7 +236,7 @@ func newEnvelopeJourneyExecutor(t *testing.T, registry *providerexec.Registry, m
 	t.Helper()
 	embedded := registry
 	remotes := map[string]providerexec.Executor{}
-	policy := providerexecutor.Policy{}
+	policy := providerexecutor.Policy{Now: time.Now}
 	if mode == "remote" {
 		embedded = providerexec.NewRegistry()
 		remotes["service"] = integrationstest.Remote(t, registry)

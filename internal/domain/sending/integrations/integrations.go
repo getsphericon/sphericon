@@ -123,6 +123,16 @@ func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, 
 	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: cfg.Hooks, appURL: cfg.AppURL, now: now}
 }
 
+// SealedConfig is the sealed settings of the Integration id as they stand now, a deleted one's
+// among them: what a send reads again when its account was rewritten beside it (ADR 0349).
+func (m *Module) SealedConfig(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
+	row, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).Select(integration.FieldConfigEncrypted).Only(ctx)
+	if err != nil {
+		return "", err
+	}
+	return row.ConfigEncrypted, nil
+}
+
 // Get returns one Integration of the Workspace, with its provider state (ADR 0168). An unknown id
 // is ErrNotFound.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
@@ -197,6 +207,11 @@ func (m *Module) createOnAccount(ctx context.Context, s *ent.Scoped, in CreateIn
 }
 
 func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
+	if account == nil {
+		if _, err := m.rewriteAccount(ctx, s, senderConnection(&in.Config)); err != nil {
+			return View{}, err
+		}
+	}
 	channel, plaintext, err := m.encode(ctx, s, in.Config)
 	if err != nil {
 		return View{}, err
@@ -242,6 +257,9 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 			if err := m.requireSenderCapability(ctx, ts, channel, senderConnection(&in.Config), validation.Nested(fieldname.Config, fieldname.ConnectionID)); err != nil {
 				return err
 			}
+		}
+		if err := m.requireAccountVersion(ctx, ts, senderConnection(&in.Config), plaintext); err != nil {
+			return err
 		}
 		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
 		connected, release, err := m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
@@ -324,6 +342,18 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 	})
 }
 
+// requireSealedVersion is requireAccountVersion for a config an edit writes, none where it writes none.
+func (m *Module) requireSealedVersion(ctx context.Context, s *ent.Scoped, account *int64, sealed *string) error {
+	if sealed == nil {
+		return nil
+	}
+	plaintext, err := m.cipher.Decrypt(*sealed)
+	if err != nil {
+		return err
+	}
+	return m.requireAccountVersion(ctx, s, account, plaintext)
+}
+
 // Update applies a partial edit and answers the View of the result. An unknown id, or a deleted
 // Integration's, is ErrNotFound. An edit made on a revision the Integration has moved past is
 // ErrRevisionChanged (ADR 0119): refused before a provider is asked anything about new
@@ -340,6 +370,17 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 
 	// Validate and collect the changes up front so a refusal short-circuits before the
 	// transaction opens.
+	if cfg := in.Config.Ptr(); cfg != nil {
+		moved, err := m.rewriteAccount(ctx, s, cmp.Or(senderConnection(cfg), row.ConnectionID))
+		if err != nil {
+			return View{}, err
+		}
+		// The rewrite moved the revision of the sender the caller read.
+		if in.Revision != nil && slices.Contains(moved, id) {
+			in.Revision = new(*in.Revision + 1)
+		}
+	}
+
 	var name *string
 	if raw, ok := in.Name.Get(); ok {
 		n, err := validation.Name(raw)
@@ -372,7 +413,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		sealed := edit.sealed
 		providerID, err := providerOf(m.cipher, row)
 		if err != nil {
 			return err
@@ -387,7 +427,10 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		sealed = edit.sealed
+		sealed := edit.sealed
+		if err := m.requireSealedVersion(ctx, wl.Scope(), cmp.Or(connectionID, row.ConnectionID), sealed); err != nil {
+			return err
+		}
 		updated, err = saveEdit(ctx, wl, row, in.Revision, promote, func(upd *ent.IntegrationScopedUpdateOne) {
 			applyEdit(upd, in, name, sealed, inb)
 			upd.SetNillableConnectionID(connectionID)
@@ -413,6 +456,15 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		edit.afterCommit(ctx, s, updated)
 	}
 	return m.viewOf(ctx, s, updated)
+}
+
+// rewriteAccount brings the account a sender is about to be saved through to the version its
+// settings are written in (connections.Module.RewriteSettings); nil is a sender with no account.
+func (m *Module) rewriteAccount(ctx context.Context, s *ent.Scoped, connectionID *int64) ([]int64, error) {
+	if connectionID == nil {
+		return nil, nil
+	}
+	return m.connections.RewriteSettings(ctx, s, *connectionID, SenderSettingsWriter())
 }
 
 func (m *Module) editableRevision(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Integration, error) {
@@ -530,6 +582,9 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *e
 		return nil, err
 	}
 	if err := m.refuseGenericChange(row, *cfg.Generic); err != nil {
+		return nil, err
+	}
+	if plaintext, err = m.keepUnknown(ctx, row, *cfg.Generic, plaintext); err != nil {
 		return nil, err
 	}
 	enc, err := m.cipher.Encrypt(plaintext)

@@ -26,7 +26,7 @@ type SystemMailFixture struct {
 
 func (*SystemMailFixture) Manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
-		ProviderId: SystemFixtureProvider, DisplayName: "Example Courier", SettingsVersion: 7,
+		ProviderId: SystemFixtureProvider, DisplayName: "Example Courier", SettingsVersion: 7, SettingsVersionsRead: []uint32{7},
 		Capabilities:      []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND},
 		AccountSchemaJson: `{"type":"object","required":["permit"],"properties":{"permit":{"type":"string","minLength":4,"writeOnly":true}}}`,
 		UseSchemasJson: map[string]string{
@@ -70,7 +70,7 @@ func ConfigureSystemMailFixture(cfg *config.Config) {
 // WithSystemMailProvider enables the production System sender with an offline catalog adapter.
 func WithSystemMailProvider(provider providerexec.Provider) Option {
 	return func(s *setup) {
-		s.embeddedProvider = provider
+		s.embeddedProviders = append(s.embeddedProviders, provider)
 		s.useSystemMailProvider = true
 	}
 }

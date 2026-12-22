@@ -91,6 +91,9 @@ const webhookEndpointsPath = "internal/domain/orchestration/webhookendpoints"
 // beside it.
 const workspacesPath = "internal/domain/identity/workspaces"
 
+// connectionsPath is the module of the Connections and of their streams, topics and Sync runs.
+const connectionsPath = "internal/domain/sending/connections"
+
 // owners names, for each ent entity, the package that owns its table: the only one that writes it
 // (ADR 0102). A domain module owns the tables of its domain; the infrastructure owns the few that
 // belong to no domain (the Events of the bus, the Login throttle's attempts, the schema state the
@@ -115,10 +118,13 @@ var owners = map[string]string{
 	"Confirmation":                  "internal/domain/contacts/confirmations",
 	"ConsentRecord":                 "internal/domain/identity/consentrecords",
 	"ConsentStamp":                  "internal/domain/contacts/consentstamps",
-	"Connection":                    "internal/domain/sending/connections",
+	"Connection":                    connectionsPath,
+	"ConnectionImportStream":        connectionsPath,
+	"ConnectionSyncRun":             connectionsPath,
 	"ConnectionLimiter":             "internal/domain/sending/providerlimit",
-	"ConnectionProviderState":       "internal/domain/sending/connections",
-	"ProviderOAuthAttempt":          "internal/domain/sending/connections",
+	"ConnectionProviderState":       connectionsPath,
+	"ConnectionTopicSubscription":   connectionsPath,
+	"ProviderOAuthAttempt":          connectionsPath,
 	"Contact":                       "internal/domain/contacts/contacts",
 	"ContactDate":                   "internal/domain/contacts/contacts",
 	"ContactImport":                 "internal/domain/contacts/contactimports",

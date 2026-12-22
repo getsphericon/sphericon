@@ -4,7 +4,6 @@ package connections
 import (
 	"context"
 	"errors"
-	"fmt"
 	"maps"
 	"slices"
 	"strconv"
@@ -15,6 +14,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -36,6 +37,7 @@ import (
 var (
 	ErrNotFound            = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
 	errSettingsChanged     = validation.Conflict("connections: settings changed", i18n.ErrorsConnectionSettingsChanged)
+	errSettingsUnusable    = validation.Conflict("connections: settings unusable", i18n.ErrorsConnectionSettingsUnusable)
 	errDifferentAccount    = validation.Conflict("connections: replacement account differs", i18n.ErrorsConnectionDifferentAccount)
 	errReplacementRejected = validation.Conflict("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
 	// errAuthorizationRejected is the refusal of credentials the Provider's check rejected when they
@@ -160,6 +162,20 @@ func (m *Module) sealSettings(setup providercatalog.Setup, authorization map[str
 	return secrets.SealJSON(m.cipher, authorization)
 }
 
+// sealEdited seals the authorization an edit saves. The changes the Member submits are validated
+// whole, and the values carried over from the saved one by the fields this release names.
+func (m *Module) sealEdited(setup providercatalog.Setup, authorization, changes map[string]string) (string, error) {
+	if setup.AccountFree {
+		return m.sealSettings(setup, authorization)
+	}
+	checked := setup.Account.Known(authorization)
+	maps.Copy(checked, changes)
+	if err := setup.ValidateAccount(checked); err != nil {
+		return "", err
+	}
+	return secrets.SealJSON(m.cipher, authorization)
+}
+
 // All reads the Connections of the Workspace in name order.
 func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, error) {
 	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
@@ -274,6 +290,20 @@ type PreparedUpdate struct {
 	// previous is the sealed authorization the edit was checked against and sealed its replacement,
 	// both blank when the edit keeps the authorization.
 	previous, sealed string
+	// version is the settings version of sealed.
+	version int32
+	senders []senderRewrite
+}
+
+// RewriteSenders stores, through save on the transaction s, the senders' settings that a new
+// authorization brought to the version it was made in.
+func (m *Module) RewriteSenders(ctx context.Context, s *ent.Scoped, p *PreparedUpdate, save SaveSenderSettings) error {
+	for _, sender := range p.senders {
+		if err := save(ctx, s, sender.row, sender.sealed); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // ReplacesAuthorization reports whether the edit stores a new authorization.
@@ -306,26 +336,30 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, err
 	}
-	if narrow.Int32(int64(setup.Version)) != current.SettingsVersion {
-		return nil, errSettingsChanged
-	}
-	authorization, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
+	state, err := readState(ctx, s, id)
 	if err != nil {
-		return nil, fmt.Errorf("open Connection %d: %w", id, err)
+		return nil, err
+	}
+	from := narrow.Uint32(int64(current.SettingsVersion))
+	previous, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
+	// A Connection whose settings cannot be used (ADR 0349), stopped for them or not yet judged, takes
+	// a new authorization in place of one that may not open or be of another version.
+	unusable := state.SettingsStoppedAt != nil || err != nil || !setup.Reads(from)
+	outdated := setup.Version != from
+	authorization, previous, err := m.mergedAuthorization(ctx, setup, authorizationEdit{from: from, unusable: unusable, previous: previous, changes: changes})
+	if err != nil {
+		return nil, err
 	}
 	if current.ProviderAccountID == "" {
-		if len(setup.Account.Identity) == 0 {
+		// Without an identity to compare, only an account the app can no longer use is replaced.
+		if len(setup.Account.Identity) == 0 && !unusable {
 			return nil, errVerificationUnavailable
 		}
-		before := setup.Account.IdentityValue(authorization)
-		maps.Copy(authorization, changes)
-		if setup.Account.IdentityValue(authorization) != before {
+		if !setup.Account.SameIdentity(previous, authorization) {
 			return nil, errDifferentAccount
 		}
-	} else {
-		maps.Copy(authorization, changes)
 	}
-	sealed, err := m.sealSettings(setup, authorization)
+	sealed, err := m.sealEdited(setup, authorization, changes)
 	if err != nil {
 		return nil, err
 	}
@@ -342,7 +376,91 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, errDifferentAccount
 	}
 
-	return &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed}, nil
+	prepared := &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, version: narrow.Int32(int64(setup.Version))}
+	if outdated {
+		if prepared.senders, err = m.translateSenders(ctx, s, setup, id, from); err != nil {
+			return nil, err
+		}
+	}
+	return prepared, nil
+}
+
+// authorizationEdit is a new authorization beside the one saved, which is of version from.
+type authorizationEdit struct {
+	from              uint32
+	unusable          bool
+	previous, changes map[string]string
+}
+
+// mergedAuthorization is what an edit saves: the changes over the saved values, and those values in
+// the version the edit is made in.
+func (m *Module) mergedAuthorization(ctx context.Context, setup providercatalog.Setup, edit authorizationEdit) (merged, previous map[string]string, err error) {
+	previous = edit.previous
+	outdated := edit.from != setup.Version
+	// The edit is saved in the written version, so the values the Member does not change are
+	// translated to it.
+	if outdated && !edit.unusable {
+		if previous, err = m.translateAccount(ctx, setup, edit.from, previous); err != nil {
+			return nil, nil, err
+		}
+	}
+	merged = map[string]string{}
+	if !outdated || !edit.unusable {
+		maps.Copy(merged, previous)
+	}
+	maps.Copy(merged, edit.changes)
+	return merged, previous, nil
+}
+
+// translateAccount is the settings of an account of version from in the version the setup writes.
+func (m *Module) translateAccount(ctx context.Context, setup providercatalog.Setup, from uint32, settings map[string]string) (map[string]string, error) {
+	manifest, err := m.manifestOf(ctx, setup.ProviderID)
+	if err != nil {
+		return nil, err
+	}
+	if manifest == nil {
+		return nil, errVerificationUnavailable
+	}
+	check := m.candidate(manifest, setup)
+	translated, fault, issue := check.translate(ctx, from, integrationv1.Capability_CAPABILITY_UNSPECIFIED, settings)
+	switch {
+	case issue != "":
+		return nil, errVerificationUnavailable
+	case fault != "":
+		return nil, errSettingsUnusable
+	}
+	return translated, nil
+}
+
+// translateSenders brings the senders of the account id from the version from to the one a new
+// authorization is made in, so that none has to be set up again. One the adapter cannot translate
+// stays as it is, labelled with its own version: nothing is sent through it until its Member saves it
+// again.
+func (m *Module) translateSenders(ctx context.Context, s *ent.Scoped, setup providercatalog.Setup, id int64, from uint32) ([]senderRewrite, error) {
+	rows, err := senders(s, id).Order(ent.Asc(integration.FieldID)).Select(senderFields...).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	manifest, err := m.manifestOf(ctx, setup.ProviderID)
+	if err != nil {
+		return nil, err
+	}
+	if manifest == nil {
+		return nil, errVerificationUnavailable
+	}
+	check := m.candidate(manifest, setup)
+	check.adopt = true
+	var rewrites []senderRewrite
+	for _, row := range rows {
+		sealed, _, _, issue := check.use(ctx, from, row)
+		if issue != "" {
+			return nil, errVerificationUnavailable
+		}
+		if sealed != "" {
+			rewrites = append(rewrites, senderRewrite{row: row, sealed: sealed})
+		}
+	}
+	return rewrites, nil
 }
 
 // ApplyUpdate saves a prepared edit on the transaction s. A new authorization replaces only the one
@@ -358,7 +476,7 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 		}
 		return row, err
 	}
-	row, err := update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).Save(ctx)
+	row, err := update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).SetSettingsVersion(p.version).Save(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errSettingsChanged
 	}
@@ -400,7 +518,7 @@ func checkProviderLimit(perSecond, perDay *int) error {
 var metadataFields = []string{
 	connection.FieldID, connection.FieldName, connection.FieldProviderID, connection.FieldSettingsVersion,
 	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
-	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldTopicSubscriptionsEncrypted,
+	connection.FieldCanSetPause, connection.FieldCanDelete,
 	connection.FieldMaxPerSecond, connection.FieldMaxPerDay,
 	connection.FieldCreatedAt,
 }
@@ -466,11 +584,14 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 	if err != nil {
 		return Dependencies{}, err
 	}
-	hasTopicSubscriptions := topicSubscriptionsInUse(current)
+	subscribed, err := topicSubscriptionsInUse(ctx, s, id)
+	if err != nil {
+		return Dependencies{}, err
+	}
 	return Dependencies{
 		Senders:            rows,
-		TopicSubscriptions: hasTopicSubscriptions,
-		DeleteBlockedBy:    deleteBlocker(current, len(rows) > 0),
+		TopicSubscriptions: subscribed,
+		DeleteBlockedBy:    deleteBlocker(current, subscribed, len(rows) > 0),
 	}, nil
 }
 
@@ -490,7 +611,11 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err != nil {
 			return err
 		}
-		switch deleteBlocker(current, used) {
+		subscribed, err := topicSubscriptionsInUse(ctx, scope, id)
+		if err != nil {
+			return err
+		}
+		switch deleteBlocker(current, subscribed, used) {
 		case DeleteBlockerManaged:
 			return errManagedAction
 		case DeleteBlockerTopicSubscriptions, DeleteBlockerSenders:
@@ -501,25 +626,28 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		if err := scope.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
 			return err
 		}
+		// Nothing runs or reads the streams of a discarded Connection, so their rows go with it.
+		if _, err := scope.ConnectionImportStream().Delete().Where(connectionimportstream.ConnectionID(id)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := scope.ConnectionSyncRun().Delete().Where(connectionsyncrun.ConnectionID(id)).Exec(ctx); err != nil {
+			return err
+		}
 		return scope.Connection().Discard(ctx, id, m.now())
 	})
 }
 
-func deleteBlocker(current *ent.Connection, hasSenders bool) DeleteBlocker {
+func deleteBlocker(current *ent.Connection, subscribed, hasSenders bool) DeleteBlocker {
 	switch {
 	case !current.CanDelete:
 		return DeleteBlockerManaged
-	case topicSubscriptionsInUse(current):
+	case subscribed:
 		return DeleteBlockerTopicSubscriptions
 	case hasSenders:
 		return DeleteBlockerSenders
 	default:
 		return ""
 	}
-}
-
-func topicSubscriptionsInUse(current *ent.Connection) bool {
-	return current.TopicSubscriptionsEncrypted != ""
 }
 
 func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {

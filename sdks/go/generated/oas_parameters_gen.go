@@ -204,14 +204,6 @@ type ConnectionsCreateCheckParams struct {
 	ConnectionID EntityID
 }
 
-// ConnectionsCreateCustomerImportPreviewParams is parameters of Connections_createCustomerImportPreview operation.
-type ConnectionsCreateCustomerImportPreviewParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
-}
-
 // ConnectionsDeleteParams is parameters of Connections_delete operation.
 type ConnectionsDeleteParams struct {
 	// The Connection ID.
@@ -234,30 +226,6 @@ type ConnectionsDependenciesParams struct {
 type ConnectionsGetParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-}
-
-// ConnectionsGetCustomerImportParams is parameters of Connections_getCustomerImport operation.
-type ConnectionsGetCustomerImportParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
-}
-
-// ConnectionsGetEventImportParams is parameters of Connections_getEventImport operation.
-type ConnectionsGetEventImportParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
-}
-
-// ConnectionsGetOrderImportParams is parameters of Connections_getOrderImport operation.
-type ConnectionsGetOrderImportParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
 }
 
 // ConnectionsListParams is parameters of Connections_list operation.
@@ -290,36 +258,6 @@ type ConnectionsResumeParams struct {
 	ConnectionID EntityID
 }
 
-// ConnectionsRunCustomerImportParams is parameters of Connections_runCustomerImport operation.
-type ConnectionsRunCustomerImportParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
-}
-
-// ConnectionsRunEventImportParams is parameters of Connections_runEventImport operation.
-type ConnectionsRunEventImportParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
-}
-
-// ConnectionsRunOrderImportParams is parameters of Connections_runOrderImport operation.
-type ConnectionsRunOrderImportParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
-}
-
 // ConnectionsSenderOptionsParams is parameters of Connections_senderOptions operation.
 type ConnectionsSenderOptionsParams struct {
 	// The Connection ID.
@@ -330,22 +268,6 @@ type ConnectionsSenderOptionsParams struct {
 type ConnectionsUpdateParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-}
-
-// ConnectionsUpdateCustomerImportParams is parameters of Connections_updateCustomerImport operation.
-type ConnectionsUpdateCustomerImportParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
-}
-
-// ConnectionsUpdateEventImportParams is parameters of Connections_updateEventImport operation.
-type ConnectionsUpdateEventImportParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-	// Stable Import stream identifier declared by the Data source.
-	StreamID string
 }
 
 // ConnectionsUpdateTopicSubscriptionParams is parameters of Connections_updateTopicSubscription operation.
@@ -1032,6 +954,72 @@ type StoreOrderDeliveriesRetryParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
 	StoreOrderDeliveryID EntityID
+}
+
+// StreamImportsCreatePreviewParams is parameters of StreamImports_createPreview operation.
+type StreamImportsCreatePreviewParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// StreamImportsGetParams is parameters of StreamImports_get operation.
+type StreamImportsGetParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// StreamImportsListSyncRunsParams is parameters of StreamImports_listSyncRuns operation.
+type StreamImportsListSyncRunsParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
+// StreamImportsPauseParams is parameters of StreamImports_pause operation.
+type StreamImportsPauseParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// StreamImportsResumeParams is parameters of StreamImports_resume operation.
+type StreamImportsResumeParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// StreamImportsStartParams is parameters of StreamImports_start operation.
+type StreamImportsStartParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// StreamImportsUpdateParams is parameters of StreamImports_update operation.
+type StreamImportsUpdateParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // SuppressionsCreateParams is parameters of Suppressions_create operation.

@@ -8,6 +8,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -85,18 +86,32 @@ func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuth
 	}
 	result, err := executor.OAuth(ctx, request)
 	if err != nil || result == nil {
+		if _, held := providerexecutor.Postponed(err); held {
+			return nil, errors.Join(errCatalogUnavailable, err)
+		}
 		return nil, errCatalogUnavailable
 	}
 	return result, nil
 }
 
-func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) *v1.CheckConnectionResponse {
-	checker, ok := m.executor.(providerexec.ConnectionChecker)
-	if ok {
+// Inspection is one check of an account. Held is why a check got no word of the account for now, which
+// background work waits out (providerexecutor.Postponed); nil of a check that was not held back.
+type Inspection struct {
+	Report *v1.CheckConnectionResponse
+	Held   error
+}
+
+// InspectConnection checks an account. One that could not be asked is temporarily unavailable.
+func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) Inspection {
+	var held error
+	if checker, ok := m.executor.(providerexec.ConnectionChecker); ok {
 		report, err := checker.CheckConnection(ctx, request)
 		if err == nil && report != nil {
-			return report
+			return Inspection{Report: report, Held: providerexecutor.Throttle(report.GetIssue(), nil)}
+		}
+		if _, ok := providerexecutor.Postponed(err); ok {
+			held = err
 		}
 	}
-	return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}
+	return Inspection{Report: &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, Held: held}
 }

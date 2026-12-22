@@ -153,10 +153,10 @@ forbid_symbol:
       - internal/domain/identity/workspacefeed/*.go
       - internal/domain/sending/callbackinterpretation/*.go
       - internal/domain/sending/capturedmessages/*.go
-      - internal/domain/sending/connections/compatibility.go
-      - internal/domain/sending/connections/order_sync.go # the store Connections the order sweep reconciles, across Workspaces
       - internal/domain/sending/connections/quota_due.go # the Connections the hourly tick reads the quota of, across Workspaces
       - internal/domain/sending/connections/secrets.go
+      - internal/domain/sending/connections/settings_review.go # the Connections whose stored settings the sweep judges, across Workspaces
+      - internal/domain/sending/connections/stream_import_due.go # the streams the sweeps queue: running imports and due reconciliations, across Workspaces
       - internal/domain/sending/connections/withdrawal.go
       - internal/domain/sending/frequencycap/*.go
       - internal/domain/sending/holds/*.go

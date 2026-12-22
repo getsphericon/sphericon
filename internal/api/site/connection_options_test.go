@@ -151,7 +151,7 @@ type directoryProvider struct{}
 
 func (directoryProvider) Manifest() *integrationv1.ProviderManifest {
 	return &integrationv1.ProviderManifest{
-		ProviderId: directoryProviderID, DisplayName: "Directory Mail", SettingsVersion: 1,
+		ProviderId: directoryProviderID, DisplayName: "Directory Mail", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		Maturity:     integrationv1.Maturity_MATURITY_STABLE,
 		Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND},
 		AccountSchemaJson: `{

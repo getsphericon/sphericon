@@ -112,6 +112,34 @@ export const KINDS = {
     action: 'connection',
     say: byObjects('connectionProviderRefused'),
   },
+  connectionSettingsUnusable: {
+    grouped: true,
+    action: 'connection',
+    say: byObjects('connectionSettingsUnusable'),
+  },
+  // A stream or a topic the adapter no longer offers stops alone, so each has its own row.
+  connectionImportStreamNotOffered: {
+    grouped: false,
+    action: 'connection',
+    say: (t, [item]) => {
+      const options = { name: nameOf(item), stream: item.streamId ?? '' }
+      return {
+        title: t(($) => $.attention.kinds.connectionImportStreamNotOffered.title, options),
+        detail: t(($) => $.attention.kinds.connectionImportStreamNotOffered.detail),
+      }
+    },
+  },
+  connectionTopicNotOffered: {
+    grouped: false,
+    action: 'connection',
+    say: (t, [item]) => {
+      const options = { name: nameOf(item), topic: item.topicId ?? '' }
+      return {
+        title: t(($) => $.attention.kinds.connectionTopicNotOffered.title, options),
+        detail: t(($) => $.attention.kinds.connectionTopicNotOffered.detail),
+      }
+    },
+  },
   // A hold's detail is what lifts it, and without a reason what follows from it.
   broadcastHeld: {
     grouped: true,
@@ -332,7 +360,8 @@ export function attentionRows(items: SiteAttentionItem[]): AttentionRow[] {
       return `${item.kind}:${item.abuse.domain}:${item.abuse.metric}`
     }
     const id = item.subject?.type === 'eventSource' ? item.subject.inputId : item.subject?.id
-    return `${item.kind}:${id ?? ''}:${item.mailboxProvider ?? ''}`
+    const part = item.mailboxProvider ?? item.streamId ?? item.topicId ?? ''
+    return `${item.kind}:${id ?? ''}:${part}`
   })
   return [...groups].flatMap(([key, [first, ...rest]]) =>
     first === undefined ? [] : [{ key, items: [first, ...rest] }],

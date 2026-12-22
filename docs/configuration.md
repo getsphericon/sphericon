@@ -48,6 +48,32 @@ every minute, and each time the catalog is fetched. Give each app replica a pers
 `SPHERICON_PROVIDER_CATALOG_CACHE` file in a writable directory. An outage leaves the last
 known metadata visible. Sends, bot operations and callback verification stay bound to the selected executor.
 
+### Several copies of a service
+
+Run several copies of a service to add capacity and to restart them one by one. Each replica of the
+app spreads its calls over every address the host of `address` resolves to, so that name has to
+resolve to all the copies: a Kubernetes
+[headless Service](https://kubernetes.io/docs/concepts/services-networking/service/#headless-services)
+(`clusterIP: None`), or a DNS name with one A or AAAA record per copy. A Service with a cluster IP
+hides the copies behind one address, and each replica stays with one of them. Every copy needs a
+server certificate for that name. One host that resolves to one address works too.
+
+A copy gets calls while the standard gRPC health service reports it `SERVING` (a service without
+health checks counts as serving). With no serving copy, its Providers are unavailable. The
+[integrations service](https://github.com/getsphericon/integrations#several-copies) reports
+`NOT_SERVING` when told to stop and finishes the calls it has, within 35 seconds. The app never
+retries a call that a copy may have processed.
+
+The app resolves the name again when a connection closes, at most once in 30 seconds. The
+integrations service closes each connection after a minute, so a copy added to the name gets calls
+within about a minute, plus the time DNS takes to publish it. A service that never closes
+connections is not asked again until a copy stops. A copy that comes back at the same address is
+reconnected within about 5 seconds.
+
+Restart copies one at a time. When a restarted copy comes up at a new address, as a Kubernetes Pod
+does, leave two minutes before the next one (`minReadySeconds: 120` on a Deployment), so that every
+replica has found it, and set `terminationGracePeriodSeconds: 40`.
+
 Run `sphericon providers affected vonage` before removing a Provider from the allowlist or
 withdrawing its route. The command lists every affected Workspace and Connection so you can
 prepare for the change. Removing a previously discovered remote route preserves its cached
@@ -331,6 +357,12 @@ adapters define the available options and validate them at startup.
 "address", "caFile", "certFile" and "keyFile". The "routes" map selects a service name
 or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
 Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
+ - `SPHERICON_PROVIDER_WORKER_SHARE_PERCENT` (default: `50`) - The percent of the workers that call Providers which one Provider may take, so that a service
+that hangs leaves room for the others: of the workers of each job queue (Broadcast sends, other
+jobs, imports and reconciliations) on each replica, rounded down and at least one. Work over the
+share waits and is done later. `100` lets one Provider take them all, for an Instance that has
+only one. A call a person waits for, such as a connection check, takes none of this share, and
+one account still makes two calls at once. A value outside 1 to 100 stops the start.
  - `SPHERICON_PROVIDER_OAUTH_SECRETS` - JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
 "clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
  - `SPHERICON_PROVIDER_CATALOG_CACHE` - Path to a writable, persistent catalog cache. Required with SPHERICON_PROVIDER_EXECUTION

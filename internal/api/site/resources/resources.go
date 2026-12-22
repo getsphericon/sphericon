@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -132,6 +133,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -255,6 +257,7 @@ import (
 // goverter:extend nilEventReference
 // goverter:extend nilEventBroadcastReference
 // goverter:extend optTimestamp
+// goverter:extend optSyncRunError
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
 // goverter:extend nilAttentionSubject
@@ -570,6 +573,9 @@ type Converter interface {
 	// What needs attention maps whole from the module's items; an absent subject, start, hold
 	// reason or rate is left out.
 	AttentionItemsToResources(source []needsattentionreport.Item) []siteapi.SiteAttentionItem
+	// goverter:map StreamID StreamID | optNonEmpty
+	// goverter:map TopicID TopicID | optNonEmpty
+	AttentionItemToResource(source needsattentionreport.Item) siteapi.SiteAttentionItem
 	// The arms of what an item is about, the one of its type that attentionSubject wraps; a
 	// Broadcast's and an Integration's carry their Channel.
 	AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionBroadcastSubject
@@ -949,26 +955,24 @@ type Converter interface {
 	ProviderUnsupportedToResource(source providercatalog.Unsupported) siteapi.ProviderUnsupported
 	// goverter:enum:transform value
 	ProviderCategoryToResource(source providercatalog.Category) siteapi.ProviderCategory
-	CustomerImportSettingsToResource(source connections.CustomerImportSettings) siteapi.CustomerImportSettings
 	// goverter:enum:transform value
 	CustomerImportModeToResource(source customerimportmode.Mode) siteapi.CustomerImportMode
 	CustomerImportPreviewToResource(source customerimport.Preview) siteapi.CustomerImportPreview
-	// goverter:map Phase Started | importStarted
-	// goverter:map Phase Complete | importComplete
-	// goverter:map Phase Failed | importFailed
-	CustomerImportPageToResource(source importstream.Progress) siteapi.CustomerImportPage
-	EventImportSettingsToResource(source connections.EventImportSettings) siteapi.EventImportSettings
-	// goverter:map Created Recorded
-	// goverter:map Phase Started | importStarted
-	// goverter:map Phase Complete | importComplete
-	// goverter:map Phase Failed | importFailed
-	EventImportProgressToResource(source importstream.Progress) siteapi.EventImportProgress
-	// goverter:map Progress.Phase Started | importStarted
-	// goverter:map Progress.Phase Complete | importComplete
-	// goverter:map Progress.Phase Failed | importFailed
-	// goverter:map Progress.Processed Processed
+	// goverter:map State State | streamImportState
 	// goverter:useEmptyOnNil:map
-	OrderImportProgressToResource(source connections.OrderImportProgress) siteapi.OrderImportProgress
+	// goverter:useEmptyOnNil:slice
+	StreamImportToResource(source connections.StreamImport) siteapi.StreamImport
+	SyncRunToResource(source connections.SyncRun) siteapi.SyncRun
+	// goverter:enum:transform value
+	SyncRunKindToResource(source syncrun.Kind) siteapi.SyncRunKind
+	// goverter:enum:transform value
+	SyncRunStateToResource(source syncrun.State) siteapi.SyncRunState
+	// goverter:enum:transform value
+	SyncRunErrorCodeToResource(source syncrun.ErrorCode) siteapi.SyncRunErrorCode
+	// goverter:enum:transform value
+	SyncRunActionToResource(source syncrun.Action) siteapi.SyncRunAction
+	// A page of a stream's Sync runs read by number (ADR 0342).
+	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
@@ -1957,10 +1961,20 @@ func dataSourceOut(definition *v1.DataSourceDefinition) siteapi.OptSiteDataSourc
 		}
 		out.ImportStreams = append(out.ImportStreams, siteapi.SiteImportStream{
 			ID: stream.GetId(), DisplayName: stream.GetDisplayName(), ParametersSchema: stream.GetParametersSchemaJson(),
-			SyncModes: stream.GetSyncModes(), Reader: reader,
+			SyncModes: stream.GetSyncModes(), Reader: reader, Reconciliation: reconciliationOut(stream),
 		})
 	}
 	return siteapi.NewOptSiteDataSourceDefinition(out)
+}
+
+func reconciliationOut(stream *v1.ImportStream) siteapi.OptSiteStreamReconciliation {
+	if !stream.GetReadsChanges() {
+		return siteapi.OptSiteStreamReconciliation{}
+	}
+	return siteapi.NewOptSiteStreamReconciliation(siteapi.SiteStreamReconciliation{
+		EveryMinutes:    narrow.Int32(int64(providerfeatures.ReconciliationInterval(stream) / time.Minute)),
+		WhileSubscribed: stream.GetLiveTopicId() != "",
+	})
 }
 
 func setupKindOut(c Converter, entry providercatalog.Entry) siteapi.ProviderSetupKind {
@@ -2010,6 +2024,8 @@ func connectionProviderLimit(c Converter, v *ent.Connection, usage map[int64]int
 func connectionStanding(c Converter, v *ent.Connection) siteapi.ConnectionStanding {
 	standing := providerlimit.StandingOf(v)
 	return siteapi.ConnectionStanding{
+		SettingsFault:         nilSettingsFault(standing.SettingsFault),
+		SettingsStoppedAt:     nilTimestamp(standing.SettingsStoppedAt),
 		ReportedMaxPerSecond:  nilInt32(standing.PerSecond),
 		ReportedMaxPerDay:     nilInt32(standing.PerDay),
 		Enforcement:           nilEnforcement(standing.Enforcement),
@@ -2022,6 +2038,19 @@ func connectionStanding(c Converter, v *ent.Connection) siteapi.ConnectionStandi
 			return c.ConnectionStandingWarningToResource(w)
 		}),
 	}
+}
+
+// nilSettingsFault is why the app cannot use the stored settings (ADR 0349): null while it can.
+func nilSettingsFault(v providers.SettingsFault) siteapi.NilConnectionSettingsFault {
+	switch v {
+	case providers.SettingsUnreadable:
+		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultUnreadable)
+	case providers.SettingsUnsupportedVersion:
+		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultUnsupportedVersion)
+	case providers.SettingsInvalid:
+		return siteapi.NewNilConnectionSettingsFault(siteapi.ConnectionSettingsFaultInvalid)
+	}
+	return siteapi.NilConnectionSettingsFault{Null: true}
 }
 
 // nilEnforcement is what the provider is doing about the account's sending: null for nothing.
@@ -2721,6 +2750,16 @@ func automationGoal(goal *eventmatcher.Matcher) (siteapi.NilEventMatcher, error)
 // ruleCondition maps a Rule's Condition into the typed DTO, failing as segmentCondition does.
 func ruleCondition(g conditiontree.Rule) (siteapi.RuleCondition, error) {
 	return convert.Document[siteapi.RuleCondition](g)
+}
+
+// optSyncRunError leaves the failure of a run that had none out.
+func optSyncRunError(c Converter, v *connections.SyncRunError) siteapi.OptSyncRunError {
+	if v == nil {
+		return siteapi.OptSyncRunError{}
+	}
+	return siteapi.NewOptSyncRunError(siteapi.SyncRunError{
+		Code: c.SyncRunErrorCodeToResource(v.Code), Action: c.SyncRunActionToResource(v.Action),
+	})
 }
 
 func optTimestamp(v *time.Time) siteapi.OptTimestamp {
@@ -3892,6 +3931,17 @@ func toConsentForms(forms []*v1.ConsentForm) []siteapi.SiteConsentForm {
 	return result
 }
 
-func importStarted(phase importstream.Phase) bool  { return phase != importstream.Idle }
-func importComplete(phase importstream.Phase) bool { return phase == importstream.Complete }
-func importFailed(phase importstream.Phase) bool   { return phase == importstream.Failed }
+func streamImportState(phase importstream.Phase) siteapi.StreamImportState {
+	switch phase {
+	case importstream.InProgress:
+		return siteapi.StreamImportStateRunning
+	case importstream.Paused:
+		return siteapi.StreamImportStatePaused
+	case importstream.Complete:
+		return siteapi.StreamImportStateComplete
+	case importstream.Failed:
+		return siteapi.StreamImportStateFailed
+	case importstream.Idle:
+	}
+	return siteapi.StreamImportStateIdle
+}

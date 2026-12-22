@@ -14,6 +14,15 @@ enum AttentionKind {
   /** The provider refused the Connection's credentials at send time (a revoked bot token): every send through it, by every Integration of the Connection, is held until the Connection gets working ones (ADR 0327). The item is about the Connection. */
   connectionProviderRefused,
 
+  /** The app cannot use the stored settings of the Connection (ADR 0349): every send through it, by every Integration of the Connection, is held until the Connection gets a new authorization. The item is about the Connection. */
+  connectionSettingsUnusable,
+
+  /** An Import stream the Connection has configured or run is one its adapter no longer offers, or no longer offers in the sync mode saved (ADR 0349): it is not read, by a Member or by the schedule, and its settings and position are kept until an adapter offers it again. The rest of the Connection works. The item is about the Connection; `streamId` names the stream. */
+  connectionImportStreamNotOffered,
+
+  /** A topic the Connection is subscribed to is one its adapter no longer offers (ADR 0349): the subscription is kept, and works again once an adapter offers the topic. The rest of the Connection works. The item is about the Connection; `topicId` names the topic. */
+  connectionTopicNotOffered,
+
   /** A Broadcast is held by a check of its own: no Integration can send it, its Sending domain is
    * not verified, or its provider stopped the account. `holdReason` says which. */
   broadcastHeld,

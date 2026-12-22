@@ -10,12 +10,14 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/riverqueue/river"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -104,33 +106,37 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 			}, siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
 			require.NoError(t, err)
 			for _, stream := range []string{"orders", "other-orders"} {
-				run := siteapi.SiteConnectionsRunOrderImportParams{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: stream}
+				run := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: stream}
 				// test writes: the stream declares a required parameter for its custom sync mode.
-				_, err = owner.SiteConnectionsRunOrderImport(ctx, &siteapi.RunOrderImportInput{
+				_, err = owner.SiteStreamImportsUpdate(ctx, &siteapi.SetStreamImportInput{
 					SyncMode: "window", Parameters: siteapi.ImportStreamParameters{},
-				}, run)
+				}, siteapi.SiteStreamImportsUpdateParams(run))
 				testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 				// test writes: finish the empty historical run with the configuration used to reconcile.
-				saved, err := owner.SiteConnectionsRunOrderImport(ctx, &siteapi.RunOrderImportInput{
+				saveStreamImport(t, owner, run, &siteapi.SetStreamImportInput{
 					SyncMode: "window", Parameters: siteapi.ImportStreamParameters{"region": "west"},
-				}, run)
-				require.NoError(t, err)
-				assert.True(t, saved.Complete)
+				})
+				saved := runStreamImport(t, env, owner, run)
+				assert.Equal(t, siteapi.StreamImportStateComplete, saved.State)
 				assert.Equal(t, "window", saved.SyncMode)
 				assert.Equal(t, siteapi.ImportStreamParameters{"region": "west"}, saved.Parameters)
 			}
 			clock.Advance(4 * time.Minute)
 			query := siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)
 			initial := revenueOf(t, owner, workspace, query)
-			for _, want := range []int64{2, 4} {
-				env.EnqueueJob(t, jobs.SweepStoreOrdersArgs{})
-				env.PerformEnqueuedJobs(t, jobs.SweepStoreOrdersArgs{}, jobs.ReconcileStoreOrdersArgs{}, jobs.OrderEventArgs{})
+			for _, want := range []int64{4, 4} {
+				reconcileStreams(t, env, jobs.OrderEventArgs{})
 				revenue := revenueOf(t, owner, workspace, query)
-				// weak assert: each sweep adds exactly two orders on top of unrelated fixture revenue.
+				// weak assert: the first reconciliation reads both pages of both streams, the next nothing new.
 				require.EqualValues(t, want, revenue.Current.Orders-initial.Current.Orders)
-				// weak assert: each sweep adds the value of the two recovered orders.
+				// weak assert: the recovered orders count once each.
 				assert.Equal(t, want*900, revenue.Current.Total-initial.Current.Total)
 			}
+			runs := syncRuns(t, owner, streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"})
+			assert.Equal(t, []ran{
+				reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Processed: 2}),
+				importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{}),
+			}, ranOf(runs), "the two pages of the window are one run")
 		})
 	}
 }
@@ -141,4 +147,16 @@ func reconciliationExecutor(t *testing.T, adapter reconciliationStore, mode stri
 		return configuredProviderExecution(t, adapter)
 	}
 	return testhelper.WithEmbeddedProvider(adapter)
+}
+
+// reconcileStreams is the periodic sweep and every reconciliation it finds due, with the jobs of
+// after their records queue.
+func reconcileStreams(t *testing.T, env *testhelper.TestEnv, after ...river.JobArgs) {
+	t.Helper()
+	only := append([]river.JobArgs{jobs.QueueStreamReconciliationArgs{}, connections.StreamReadArgs{}}, after...)
+	env.EnqueueJob(t, jobs.SweepStreamReconciliationsArgs{})
+	env.PerformEnqueuedJobs(t, jobs.SweepStreamReconciliationsArgs{})
+	env.PerformEnqueuedJobs(t, only...)
+	env.RunScheduledJobs(t, jobs.QueueStreamReconciliationArgs{})
+	env.PerformEnqueuedJobs(t, only...)
 }

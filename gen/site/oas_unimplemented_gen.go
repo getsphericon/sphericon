@@ -861,15 +861,6 @@ func (UnimplementedHandler) SiteConnectionsCreate(ctx context.Context, req *Site
 	return r, ht.ErrNotImplemented
 }
 
-// SiteConnectionsCreateCustomerImportPreview implements SiteConnections_createCustomerImportPreview operation.
-//
-// Preview the fields in a page from the connected store.
-//
-// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/previews
-func (UnimplementedHandler) SiteConnectionsCreateCustomerImportPreview(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsCreateCustomerImportPreviewParams) (r *CustomerImportPreview, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteConnectionsCreateOAuthAttempt implements SiteConnections_createOAuthAttempt operation.
 //
 // Start authorizing a Provider account: answers where to send the browser.
@@ -931,33 +922,6 @@ func (UnimplementedHandler) SiteConnectionsDiscardStoreOrderEvent(ctx context.Co
 //
 // GET /workspaces/{workspaceId}/connections/{connectionId}
 func (UnimplementedHandler) SiteConnectionsGet(ctx context.Context, params SiteConnectionsGetParams) (r *ConnectionDetails, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsGetCustomerImport implements SiteConnections_getCustomerImport operation.
-//
-// Read the saved import mode and the fields selected for manual import.
-//
-// GET /workspaces/{workspaceId}/connections/{connectionId}/customer-import
-func (UnimplementedHandler) SiteConnectionsGetCustomerImport(ctx context.Context, params SiteConnectionsGetCustomerImportParams) (r *CustomerImportSettings, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsGetEventImport implements SiteConnections_getEventImport operation.
-//
-// Read the saved configuration and progress of a historical Event stream.
-//
-// GET /workspaces/{workspaceId}/connections/{connectionId}/event-import
-func (UnimplementedHandler) SiteConnectionsGetEventImport(ctx context.Context, params SiteConnectionsGetEventImportParams) (r *EventImportSettings, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
-//
-// Read the saved progress of this store's historical order import.
-//
-// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
-func (UnimplementedHandler) SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (r *OrderImportProgress, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1068,33 +1032,6 @@ func (UnimplementedHandler) SiteConnectionsRetryStoreOrderEvent(ctx context.Cont
 	return ht.ErrNotImplemented
 }
 
-// SiteConnectionsRunCustomerImport implements SiteConnections_runCustomerImport operation.
-//
-// Import one page of customers using the saved configuration.
-//
-// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
-func (UnimplementedHandler) SiteConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params SiteConnectionsRunCustomerImportParams) (r *CustomerImportPage, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsRunEventImport implements SiteConnections_runEventImport operation.
-//
-// Import one page of historical Events using the saved configuration.
-//
-// POST /workspaces/{workspaceId}/connections/{connectionId}/event-import/run
-func (UnimplementedHandler) SiteConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params SiteConnectionsRunEventImportParams) (r *EventImportProgress, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsRunOrderImport implements SiteConnections_runOrderImport operation.
-//
-// Import the next page of historical orders, resuming at the saved checkpoint.
-//
-// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
-func (UnimplementedHandler) SiteConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params SiteConnectionsRunOrderImportParams) (r *OrderImportProgress, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteConnectionsSenderOptions implements SiteConnections_senderOptions operation.
 //
 // Read the sender choices authorized for this Connection and the selected use settings.
@@ -1111,25 +1048,6 @@ func (UnimplementedHandler) SiteConnectionsSenderOptions(ctx context.Context, re
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}
 func (UnimplementedHandler) SiteConnectionsUpdate(ctx context.Context, req *SiteUpdateConnectionInput, params SiteConnectionsUpdateParams) (r *ConnectionResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsUpdateCustomerImport implements SiteConnections_updateCustomerImport operation.
-//
-// Save the import mode and the fields selected for manual import. The answer reads back what was
-// saved.
-//
-// PUT /workspaces/{workspaceId}/connections/{connectionId}/customer-import
-func (UnimplementedHandler) SiteConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsUpdateCustomerImportParams) (r *CustomerImportSettings, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteConnectionsUpdateEventImport implements SiteConnections_updateEventImport operation.
-//
-// Save the configuration of a historical Event stream.
-//
-// PUT /workspaces/{workspaceId}/connections/{connectionId}/event-import
-func (UnimplementedHandler) SiteConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params SiteConnectionsUpdateEventImportParams) (r *EventImportSettings, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2996,6 +2914,73 @@ func (UnimplementedHandler) SiteSignUpSurveyAnswersCreate(ctx context.Context, r
 //
 // GET /workspaces/{workspaceId}/automations/{automationId}/skipped-entries
 func (UnimplementedHandler) SiteSkippedEntriesList(ctx context.Context, params SiteSkippedEntriesListParams) (r *SiteSkippedEntriesListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteStreamImportsCreatePreview implements SiteStreamImports_createPreview operation.
+//
+// Preview the fields in a page of a stream of customers.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/previews
+func (UnimplementedHandler) SiteStreamImportsCreatePreview(ctx context.Context, req *CustomerImportPageInput, params SiteStreamImportsCreatePreviewParams) (r *CustomerImportPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteStreamImportsGet implements SiteStreamImports_get operation.
+//
+// Read the saved configuration of an import and the progress of its run, whoever started it.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import
+func (UnimplementedHandler) SiteStreamImportsGet(ctx context.Context, params SiteStreamImportsGetParams) (r *StreamImport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteStreamImportsListSyncRuns implements SiteStreamImports_listSyncRuns operation.
+//
+// List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/sync-runs
+func (UnimplementedHandler) SiteStreamImportsListSyncRuns(ctx context.Context, params SiteStreamImportsListSyncRunsParams) (r *SiteStreamImportsListSyncRunsOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteStreamImportsPause implements SiteStreamImports_pause operation.
+//
+// Stop reading until resumed; the position is kept. Pausing an import that does not run changes
+// nothing. A stream of customers also takes Contact import permission.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/pause
+func (UnimplementedHandler) SiteStreamImportsPause(ctx context.Context, params SiteStreamImportsPauseParams) (r *StreamImport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteStreamImportsResume implements SiteStreamImports_resume operation.
+//
+// Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A
+// stream of customers also takes Contact import permission.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/resume
+func (UnimplementedHandler) SiteStreamImportsResume(ctx context.Context, params SiteStreamImportsResumeParams) (r *StreamImport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteStreamImportsStart implements SiteStreamImports_start operation.
+//
+// Start a run from the beginning with the saved configuration. Refused while one runs. A stream of
+// customers also takes Contact import permission.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/start
+func (UnimplementedHandler) SiteStreamImportsStart(ctx context.Context, params SiteStreamImportsStartParams) (r *StreamImport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteStreamImportsUpdate implements SiteStreamImports_update operation.
+//
+// Save what the import reads. Changed settings stop a run and forget its position. A stream of
+// customers also takes Contact import permission.
+//
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import
+func (UnimplementedHandler) SiteStreamImportsUpdate(ctx context.Context, req *SetStreamImportInput, params SiteStreamImportsUpdateParams) (r *StreamImport, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

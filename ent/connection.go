@@ -3,7 +3,6 @@
 package ent
 
 import (
-	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -14,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -55,8 +53,6 @@ type Connection struct {
 	ExternalAccount *string `json:"external_account,omitempty"`
 	// ProviderAccountID holds the value of the "provider_account_id" field.
 	ProviderAccountID string `json:"provider_account_id,omitempty"`
-	// TopicSubscriptionsEncrypted holds the value of the "topic_subscriptions_encrypted" field.
-	TopicSubscriptionsEncrypted string `json:"-"`
 	// ReceptionKey holds the value of the "reception_key" field.
 	ReceptionKey string `json:"-"`
 	// ReceptionVerificationEncrypted holds the value of the "reception_verification_encrypted" field.
@@ -65,10 +61,6 @@ type Connection struct {
 	LastStoreSyncAt *time.Time `json:"last_store_sync_at,omitempty"`
 	// AuthorizationEncrypted holds the value of the "authorization_encrypted" field.
 	AuthorizationEncrypted string `json:"-"`
-	// ImportStreams holds the value of the "import_streams" field.
-	ImportStreams map[string]importstream.State `json:"-"`
-	// OrderReconciliation holds the value of the "order_reconciliation" field.
-	OrderReconciliation map[string]importstream.Reconciliation `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConnectionQuery when eager-loading is set.
 	Edges        ConnectionEdges `json:"edges"`
@@ -85,11 +77,17 @@ type ConnectionEdges struct {
 	Integrations []*Integration `json:"integrations,omitempty"`
 	// Limiter holds the value of the limiter edge.
 	Limiter *ConnectionLimiter `json:"limiter,omitempty"`
+	// ImportStreams holds the value of the import_streams edge.
+	ImportStreams []*ConnectionImportStream `json:"import_streams,omitempty"`
+	// SyncRuns holds the value of the sync_runs edge.
+	SyncRuns []*ConnectionSyncRun `json:"sync_runs,omitempty"`
+	// TopicSubscriptions holds the value of the topic_subscriptions edge.
+	TopicSubscriptions []*ConnectionTopicSubscription `json:"topic_subscriptions,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
 	ProviderState *ConnectionProviderState `json:"provider_state,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [8]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -132,12 +130,39 @@ func (e ConnectionEdges) LimiterOrErr() (*ConnectionLimiter, error) {
 	return nil, &NotLoadedError{edge: "limiter"}
 }
 
+// ImportStreamsOrErr returns the ImportStreams value or an error if the edge
+// was not loaded in eager-loading.
+func (e ConnectionEdges) ImportStreamsOrErr() ([]*ConnectionImportStream, error) {
+	if e.loadedTypes[4] {
+		return e.ImportStreams, nil
+	}
+	return nil, &NotLoadedError{edge: "import_streams"}
+}
+
+// SyncRunsOrErr returns the SyncRuns value or an error if the edge
+// was not loaded in eager-loading.
+func (e ConnectionEdges) SyncRunsOrErr() ([]*ConnectionSyncRun, error) {
+	if e.loadedTypes[5] {
+		return e.SyncRuns, nil
+	}
+	return nil, &NotLoadedError{edge: "sync_runs"}
+}
+
+// TopicSubscriptionsOrErr returns the TopicSubscriptions value or an error if the edge
+// was not loaded in eager-loading.
+func (e ConnectionEdges) TopicSubscriptionsOrErr() ([]*ConnectionTopicSubscription, error) {
+	if e.loadedTypes[6] {
+		return e.TopicSubscriptions, nil
+	}
+	return nil, &NotLoadedError{edge: "topic_subscriptions"}
+}
+
 // ProviderStateOrErr returns the ProviderState value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) {
 	if e.ProviderState != nil {
 		return e.ProviderState, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[7] {
 		return nil, &NotFoundError{label: connectionproviderstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_state"}
@@ -148,13 +173,11 @@ func (*Connection) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case connection.FieldImportStreams, connection.FieldOrderReconciliation:
-			values[i] = new([]byte)
 		case connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization, connection.FieldCanSetPause, connection.FieldCanDelete:
 			values[i] = new(sql.NullBool)
 		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion, connection.FieldMaxPerSecond, connection.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldTopicSubscriptionsEncrypted, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted:
+		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted:
 			values[i] = new(sql.NullString)
 		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldLastStoreSyncAt:
 			values[i] = new(sql.NullTime)
@@ -279,12 +302,6 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ProviderAccountID = value.String
 			}
-		case connection.FieldTopicSubscriptionsEncrypted:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field topic_subscriptions_encrypted", values[i])
-			} else if value.Valid {
-				_m.TopicSubscriptionsEncrypted = value.String
-			}
 		case connection.FieldReceptionKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reception_key", values[i])
@@ -309,22 +326,6 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field authorization_encrypted", values[i])
 			} else if value.Valid {
 				_m.AuthorizationEncrypted = value.String
-			}
-		case connection.FieldImportStreams:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field import_streams", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.ImportStreams); err != nil {
-					return fmt.Errorf("unmarshal field import_streams: %w", err)
-				}
-			}
-		case connection.FieldOrderReconciliation:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field order_reconciliation", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.OrderReconciliation); err != nil {
-					return fmt.Errorf("unmarshal field order_reconciliation: %w", err)
-				}
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -357,6 +358,21 @@ func (_m *Connection) QueryIntegrations() *IntegrationQuery {
 // QueryLimiter queries the "limiter" edge of the Connection entity.
 func (_m *Connection) QueryLimiter() *ConnectionLimiterQuery {
 	return NewConnectionClient(_m.config).QueryLimiter(_m)
+}
+
+// QueryImportStreams queries the "import_streams" edge of the Connection entity.
+func (_m *Connection) QueryImportStreams() *ConnectionImportStreamQuery {
+	return NewConnectionClient(_m.config).QueryImportStreams(_m)
+}
+
+// QuerySyncRuns queries the "sync_runs" edge of the Connection entity.
+func (_m *Connection) QuerySyncRuns() *ConnectionSyncRunQuery {
+	return NewConnectionClient(_m.config).QuerySyncRuns(_m)
+}
+
+// QueryTopicSubscriptions queries the "topic_subscriptions" edge of the Connection entity.
+func (_m *Connection) QueryTopicSubscriptions() *ConnectionTopicSubscriptionQuery {
+	return NewConnectionClient(_m.config).QueryTopicSubscriptions(_m)
 }
 
 // QueryProviderState queries the "provider_state" edge of the Connection entity.
@@ -443,8 +459,6 @@ func (_m *Connection) String() string {
 	builder.WriteString("provider_account_id=")
 	builder.WriteString(_m.ProviderAccountID)
 	builder.WriteString(", ")
-	builder.WriteString("topic_subscriptions_encrypted=<sensitive>")
-	builder.WriteString(", ")
 	builder.WriteString("reception_key=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("reception_verification_encrypted=<sensitive>")
@@ -455,10 +469,6 @@ func (_m *Connection) String() string {
 	}
 	builder.WriteString(", ")
 	builder.WriteString("authorization_encrypted=<sensitive>")
-	builder.WriteString(", ")
-	builder.WriteString("import_streams=<sensitive>")
-	builder.WriteString(", ")
-	builder.WriteString("order_reconciliation=<sensitive>")
 	builder.WriteByte(')')
 	return builder.String()
 }

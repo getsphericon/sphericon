@@ -11,5 +11,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         SettingNotFound,
         #pragma warning restore CS1591
+        [EnumMember(Value = "settingsOutdated")]
+        #pragma warning disable CS1591
+        SettingsOutdated,
+        #pragma warning restore CS1591
     }
 }

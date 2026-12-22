@@ -86,6 +86,15 @@ module Sphericon
           @backing_store.set("issue", value)
         end
 
+        # False when the service no longer offers the topic: it cannot be changed, only removed here,and the service may keep the registration it made.
+        def offered
+          @backing_store.get("offered")
+        end
+
+        def offered=(value)
+          @backing_store.set("offered", value)
+        end
+
         # Write-only account settings. Field names come from the installed Provider manifest.
         def parameters
           @backing_store.get("parameters")
@@ -140,6 +149,7 @@ module Sphericon
             "displayName" => ->(n) { @backing_store.set("displayName", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "issue" => ->(n) { @backing_store.set("issue", n.get_enum_value(Sphericon::Generated::Models::ConnectionCheckIssue)) },
+            "offered" => ->(n) { @backing_store.set("offered", n.get_boolean_value) },
             "parameters" => ->(n) { @backing_store.set("parameters", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionSettings.create_from_discriminator_value(pn) })) },
             "parametersSchema" => ->(n) { @backing_store.set("parametersSchema", n.get_string_value) },
             "state" => ->(n) { @backing_store.set("state", n.get_enum_value(Sphericon::Generated::Models::TopicSubscriptionState)) }
@@ -159,6 +169,7 @@ module Sphericon
           writer.write_string_value("displayName", @backing_store.get("displayName"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_enum_value("issue", @backing_store.get("issue"))
+          writer.write_boolean_value("offered", @backing_store.get("offered"))
           writer.write_object_value("parameters", @backing_store.get("parameters"))
           writer.write_string_value("parametersSchema", @backing_store.get("parametersSchema"))
           writer.write_enum_value("state", @backing_store.get("state"))

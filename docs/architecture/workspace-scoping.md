@@ -249,7 +249,7 @@ there), so the grants that were once "only this function of the package" are now
 reports, ADR 0138), `Module.ActiveErasures` (`segments`, the Instance-wide recovery sweep for
 Segment Erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Pruner.Prune` of `analyticsstore` (ADR 0347: the removals of every Workspace, over the `*ent.Unscoped` its constructor takes; `RecordContact` and `RecordWorkspace` take the erasure transaction's through `Bus.UnscopedIn`, and the `Removed` hook of `internal/app/entclient` records a hard delete on the mutation's own client), `Module.Purge` of `capturedmessages` (the Test inbox's
 retention, which holds no `*ent.Unscoped` of its own) and `PruneAttempts` of the bus,
-`Module.DueForQuotaRefresh` of `connections` (through `integrations`) and `ByIngestKey` of `integrations` (an ingest key
+`Module.DueForQuotaRefresh` of `connections` (through `integrations`), its `Module.PruneSyncRuns` (the daily removal of old Sync runs) and `ByIngestKey` of `integrations` (an ingest key
 names an Integration and its Workspace before any scope exists), `SecretSweeps` of `automations`,
 `rules`, `webhookendpoints`, `sendingdomains`, `connections`, `integrations` and `erasures` (the Secret
 re-encryption), `Module.DateDue` of `automations`, `Module.AttentionDue` of `webhookendpoints`,
@@ -261,10 +261,12 @@ a Workspace is known (`eventsources`, `invitations`, `apitokens`, `joindomains`,
 `holds`, `providerlimit`, `mailboxproviders`, `sendingdomains`,
 `trackingdomains`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
 over an `*ent.Unscoped` through its constructor. `connections.Withdrawal` reads affected
-Connections across Workspaces for the operator’s withdrawal preview. `connections.Compatibility` reads the
-Provider's affected uses across Workspaces before an executor switch and persists translations within their scopes.
-`connections.Module.OrderSyncDue` lists the store Connections that take their orders across
-Workspaces, which the periodic order sweep queues a reconciliation of. A job that loads the row naming a Workspace takes
+Connections across Workspaces for the operator’s withdrawal preview.
+`connections.Module.ReviewSettings` judges and rewrites the stored settings of every Connection,
+one row at a time within its Workspace's scope.
+`connections.Module.ImportsDue` lists the running imports of Import streams across Workspaces and
+`connections.Module.ReconciliationsDue` the streams whose reconciliation is due, which their sweeps
+queue a job for. A job that loads the row naming a Workspace takes
 one and builds the scope from it (`internal/jobs`); the checks of a Join domain and a Tracking domain
 (`Recheck`) take the scope of the Workspace their job's args name and read the row through it. A
 function that knows its Workspace takes the `*ent.Scoped`.

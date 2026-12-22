@@ -5,10 +5,10 @@ import { userEvent } from 'vitest/browser'
 import type {
   ConnectionDetails,
   ConnectionResource,
-  OrderImportProgress,
   SiteStartConnectionOAuthInput,
   SiteProviderCatalogEntry,
   SiteTopicSubscription,
+  StreamImport,
 } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogMockHandler,
@@ -19,17 +19,17 @@ import {
   getSiteConnectionsListTopicSubscriptionsMockHandler,
   getSiteConnectionsPutTopicSubscriptionMockHandler,
   getSiteConnectionsListStoreOrderEventsMockHandler,
-  getSiteConnectionsGetOrderImportMockHandler,
   getSiteConnectionsDependenciesMockHandler,
   getSiteConnectionsCheckMockHandler,
+  getSiteStreamImportsGetMockHandler,
+  getSiteStreamImportsListSyncRunsMockHandler,
+  getSiteStreamImportsResumeMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsListUrl,
   getSiteConnectionsCheckUrl,
   getSiteConnectionsGetUrl,
   getSiteConnectionsPutTopicSubscriptionUrl,
-  getSiteConnectionsGetOrderImportUrl,
-  getSiteConnectionsRunOrderImportUrl,
   getSiteConnectionsPauseUrl,
   getSiteConnectionsCreateOAuthAttemptUrl,
   getSiteConnectionsDiscardStoreOrderEventUrl,
@@ -91,6 +91,7 @@ const activeOrderTopic: SiteTopicSubscription = {
   desiredActive: true,
   canActivate: true,
   canRemove: true,
+  offered: true,
 }
 
 const inactiveOrderTopic: SiteTopicSubscription = {
@@ -99,9 +100,19 @@ const inactiveOrderTopic: SiteTopicSubscription = {
   active: false,
   desiredActive: false,
   canRemove: false,
+  offered: true,
 }
 
 beforeEach(() => {
+  worker.use(
+    getSiteStreamImportsListSyncRunsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 10,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+  )
   worker.use(getSiteConnectionsGetReceptionMockHandler({ address: null, consentQuestions: {} }))
 })
 
@@ -152,14 +163,7 @@ test('a Member can read store authorization and callback verification rules', as
 
 test('starts live order delivery independently and resumes a failed historical import', async () => {
   let subscription = inactiveOrderTopic
-  let progress: OrderImportProgress = {
-    syncMode: 'backfill',
-    parameters: {},
-    started: true,
-    complete: false,
-    failed: false,
-    processed: 12,
-  }
+  let run = orderRun('failed', 12)
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
@@ -210,31 +214,11 @@ test('starts live order delivery independently and resumes a failed historical i
       totalItems: 0,
       totalPages: 0,
     }),
-    http.get<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsGetOrderImportUrl(':workspaceId', ':connectionId', {
-        streamId: 'orders',
-      }).replace('?streamId=orders', ''),
-      () => HttpResponse.json(progress),
-    ),
-    http.post<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId', {
-        streamId: 'orders',
-      }).replace('?streamId=orders', ''),
-      () => {
-        progress = { ...progress, failed: true }
-        return HttpResponse.json(progress)
-      },
-      { once: true },
-    ),
-    http.post<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId', {
-        streamId: 'orders',
-      }).replace('?streamId=orders', ''),
-      () => {
-        progress = { ...progress, started: true, complete: true, failed: false, processed: 16 }
-        return HttpResponse.json(progress)
-      },
-    ),
+    getSiteStreamImportsGetMockHandler(() => run),
+    getSiteStreamImportsResumeMockHandler(() => {
+      run = orderRun('complete', 16)
+      return run
+    }),
   )
 
   const { screen } = await openStore()
@@ -260,9 +244,6 @@ test('starts live order delivery independently and resumes a failed historical i
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
 
   await screen.getByRole('button', { name: 'Resume import' }).click()
-  await expect.element(screen.getByText('Order import interrupted')).toBeVisible()
-  await expect.element(screen.getByText('12 orders processed')).toBeVisible()
-  await screen.getByRole('button', { name: 'Resume import' }).click()
   await expect.element(screen.getByText('Import complete')).toBeVisible()
   await expect.element(screen.getByText('16 orders processed')).toBeVisible()
   await expectAccessible()
@@ -273,67 +254,33 @@ test('starts live order delivery independently and resumes a failed historical i
   await expectAccessible()
 })
 
-test('pausing historical import keeps a live subscription and its event history', async () => {
-  const nextPage = Promise.withResolvers<Response>()
+test("a Member sees how far a store's import is and cannot drive it", async () => {
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
-    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
-    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsListStoreOrderEventsMockHandler({
-      items: [
-        {
-          id: testId(56),
-          kind: 'orderPaid',
-          outcome: 'applied',
-          operations: [{ kind: 'order', outcome: 'accepted' }],
-          receivedAt: '2026-12-17T10:00:00Z',
-        },
-      ],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: true,
-      complete: false,
-      failed: false,
-      processed: 12,
-    }),
-    http.post<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId', {
-        streamId: 'orders',
-      }).replace('?streamId=orders', ''),
-      async () => nextPage.promise,
-      { once: true },
-    ),
+    getSiteStreamImportsGetMockHandler(orderRun('running', 12)),
   )
 
   const { screen } = await openStore()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
-    .toBeVisible()
-  await expect.element(screen.getByText('Order · Accepted', { exact: true })).toBeVisible()
   await screen.getByRole('button', { name: 'Orders', exact: true }).click()
-  await screen.getByRole('button', { name: 'Resume import' }).click()
-  await screen.getByRole('button', { name: 'Pause import' }).click()
-  nextPage.resolve(
-    HttpResponse.json({ started: true, complete: false, failed: false, processed: 12 }),
-  )
-
-  await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeVisible()
-  await expect.element(screen.getByText('12 orders processed')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Orders' })
+  await expect.element(dialog.getByText('12 orders processed')).toBeVisible()
+  await expect.element(dialog.getByRole('button', { name: 'Pause import' })).not.toBeInTheDocument()
   await expectAccessible()
-  await userEvent.keyboard('{Escape}')
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
-    .toBeVisible()
-  await expect.element(screen.getByText('Order · Accepted', { exact: true })).toBeVisible()
 })
+
+function orderRun(state: StreamImport['state'], processed: number): StreamImport {
+  return {
+    state,
+    syncMode: 'backfill',
+    parameters: {},
+    mode: 'disabled',
+    fields: [],
+    progress: { created: 0, updated: 0, skipped: 0, processed },
+  }
+}
 
 test('reviews all affected store and sending uses before pausing the account', async () => {
   let record: ConnectionResource = store
@@ -354,14 +301,6 @@ test('reviews all affected store and sending uses before pausing the account', a
       pageSize: 25,
       totalItems: 0,
       totalPages: 0,
-    }),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: false,
-      complete: false,
-      failed: false,
-      processed: 0,
     }),
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: true,
@@ -417,14 +356,6 @@ test('offers to reauthorize the same store when the connection check reports a m
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: false,
-      complete: false,
-      failed: false,
-      processed: 0,
-    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({
       items: [],
       page: 1,
@@ -483,15 +414,8 @@ test('a store the catalog declares by capabilities and setup gets the same scree
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([example]),
     getSiteConnectionsGetMockHandler(example),
+    getSiteStreamImportsGetMockHandler(orderRun('idle', 0)),
     getSiteConnectionsListTopicSubscriptionsMockHandler([inactiveOrderTopic]),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: false,
-      complete: false,
-      failed: false,
-      processed: 0,
-    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({
       items: [],
       page: 1,
@@ -546,14 +470,6 @@ test('a store whose setup is not OAuth offers no revoke and no callback verifica
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: false,
-      complete: false,
-      failed: false,
-      processed: 0,
-    }),
   )
 
   const { screen } = await openStore()
@@ -577,14 +493,6 @@ test('a Member who manages Connections inspects operation outcomes and recovers 
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: true,
-      complete: true,
-      failed: false,
-      processed: 12,
-    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({
       items: [
         {
@@ -672,14 +580,6 @@ test('a Member without the right to manage Connections sees no delivery to settl
     getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: false,
-      complete: false,
-      failed: false,
-      processed: 0,
-    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({
       items: [
         {
@@ -834,6 +734,7 @@ test('renders subscription settings and recovers from a failed topic change', as
     desiredActive: false,
     canActivate: true,
     canRemove: false,
+    offered: true,
   }
   const updated: SiteTopicSubscription = {
     ...subscription,
@@ -842,6 +743,7 @@ test('renders subscription settings and recovers from a failed topic change', as
     active: true,
     desiredActive: true,
     canRemove: true,
+    offered: true,
   }
   const nextResponse = inTurn<SiteTopicSubscription>(
     () => ({ ...updated, state: 'failed', active: false, issue: 'temporarilyUnavailable' }),
@@ -911,14 +813,6 @@ test("pages a store's order events by number, the page in the URL, with the tota
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: true,
-      complete: true,
-      failed: false,
-      processed: 12,
-    }),
     getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     http.get<{ workspaceId: string; connectionId: string }>(
       getSiteConnectionsListStoreOrderEventsUrl(':workspaceId', ':connectionId'),
@@ -947,14 +841,6 @@ test("opens the order events page of the route's search", async () => {
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: 'backfill',
-      parameters: {},
-      started: true,
-      complete: true,
-      failed: false,
-      processed: 12,
-    }),
     getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     http.get<{ workspaceId: string; connectionId: string }>(
       getSiteConnectionsListStoreOrderEventsUrl(':workspaceId', ':connectionId'),
@@ -981,4 +867,31 @@ test("opens the order events page of the route's search", async () => {
   const { screen } = await openStore(store.providerId, '2')
   await expect.element(screen.getByText('order.refunded')).toBeVisible()
   expect(asked).toContain('2')
+})
+
+test('a subscription the service no longer offers can only be removed', async () => {
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([
+      { ...activeOrderTopic, offered: false, canActivate: false },
+    ]),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
+  )
+  const { screen } = await openStore()
+  await expect
+    .element(
+      screen.getByText('The service no longer offers this subscription. It can only be removed.'),
+    )
+    .toBeVisible()
+  await screen.getByRole('button', { name: 'Remove subscription' }).click()
+  await expect.element(screen.getByText(/may still hold the registration/)).toBeVisible()
 })

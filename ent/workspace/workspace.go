@@ -295,6 +295,12 @@ const (
 	EdgeIntegrationProviderStates = "integration_provider_states"
 	// EdgeConnectionProviderStates holds the string denoting the connection_provider_states edge name in mutations.
 	EdgeConnectionProviderStates = "connection_provider_states"
+	// EdgeConnectionImportStreams holds the string denoting the connection_import_streams edge name in mutations.
+	EdgeConnectionImportStreams = "connection_import_streams"
+	// EdgeConnectionSyncRuns holds the string denoting the connection_sync_runs edge name in mutations.
+	EdgeConnectionSyncRuns = "connection_sync_runs"
+	// EdgeConnectionTopicSubscriptions holds the string denoting the connection_topic_subscriptions edge name in mutations.
+	EdgeConnectionTopicSubscriptions = "connection_topic_subscriptions"
 	// EdgeSendingDomainEnvelopes holds the string denoting the sending_domain_envelopes edge name in mutations.
 	EdgeSendingDomainEnvelopes = "sending_domain_envelopes"
 	// EdgeWebhookAttempts holds the string denoting the webhook_attempts edge name in mutations.
@@ -981,6 +987,27 @@ const (
 	ConnectionProviderStatesInverseTable = "connection_provider_state"
 	// ConnectionProviderStatesColumn is the table column denoting the connection_provider_states relation/edge.
 	ConnectionProviderStatesColumn = "workspace_id"
+	// ConnectionImportStreamsTable is the table that holds the connection_import_streams relation/edge.
+	ConnectionImportStreamsTable = "connection_import_streams"
+	// ConnectionImportStreamsInverseTable is the table name for the ConnectionImportStream entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionimportstream" package.
+	ConnectionImportStreamsInverseTable = "connection_import_streams"
+	// ConnectionImportStreamsColumn is the table column denoting the connection_import_streams relation/edge.
+	ConnectionImportStreamsColumn = "workspace_id"
+	// ConnectionSyncRunsTable is the table that holds the connection_sync_runs relation/edge.
+	ConnectionSyncRunsTable = "connection_sync_runs"
+	// ConnectionSyncRunsInverseTable is the table name for the ConnectionSyncRun entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionsyncrun" package.
+	ConnectionSyncRunsInverseTable = "connection_sync_runs"
+	// ConnectionSyncRunsColumn is the table column denoting the connection_sync_runs relation/edge.
+	ConnectionSyncRunsColumn = "workspace_id"
+	// ConnectionTopicSubscriptionsTable is the table that holds the connection_topic_subscriptions relation/edge.
+	ConnectionTopicSubscriptionsTable = "connection_topic_subscriptions"
+	// ConnectionTopicSubscriptionsInverseTable is the table name for the ConnectionTopicSubscription entity.
+	// It exists in this package in order to avoid circular dependency with the "connectiontopicsubscription" package.
+	ConnectionTopicSubscriptionsInverseTable = "connection_topic_subscriptions"
+	// ConnectionTopicSubscriptionsColumn is the table column denoting the connection_topic_subscriptions relation/edge.
+	ConnectionTopicSubscriptionsColumn = "workspace_id"
 	// SendingDomainEnvelopesTable is the table that holds the sending_domain_envelopes relation/edge.
 	SendingDomainEnvelopesTable = "sending_domain_envelopes"
 	// SendingDomainEnvelopesInverseTable is the table name for the SendingDomainEnvelope entity.
@@ -2716,6 +2743,48 @@ func ByConnectionProviderStates(term sql.OrderTerm, terms ...sql.OrderTerm) Orde
 	}
 }
 
+// ByConnectionImportStreamsCount orders the results by connection_import_streams count.
+func ByConnectionImportStreamsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionImportStreamsStep(), opts...)
+	}
+}
+
+// ByConnectionImportStreams orders the results by connection_import_streams terms.
+func ByConnectionImportStreams(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionImportStreamsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByConnectionSyncRunsCount orders the results by connection_sync_runs count.
+func ByConnectionSyncRunsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionSyncRunsStep(), opts...)
+	}
+}
+
+// ByConnectionSyncRuns orders the results by connection_sync_runs terms.
+func ByConnectionSyncRuns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionSyncRunsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByConnectionTopicSubscriptionsCount orders the results by connection_topic_subscriptions count.
+func ByConnectionTopicSubscriptionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionTopicSubscriptionsStep(), opts...)
+	}
+}
+
+// ByConnectionTopicSubscriptions orders the results by connection_topic_subscriptions terms.
+func ByConnectionTopicSubscriptions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionTopicSubscriptionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingDomainEnvelopesCount orders the results by sending_domain_envelopes count.
 func BySendingDomainEnvelopesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3457,6 +3526,27 @@ func newConnectionProviderStatesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionProviderStatesTable, ConnectionProviderStatesColumn),
 	)
 }
+func newConnectionImportStreamsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionImportStreamsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionImportStreamsTable, ConnectionImportStreamsColumn),
+	)
+}
+func newConnectionSyncRunsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionSyncRunsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionSyncRunsTable, ConnectionSyncRunsColumn),
+	)
+}
+func newConnectionTopicSubscriptionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionTopicSubscriptionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionTopicSubscriptionsTable, ConnectionTopicSubscriptionsColumn),
+	)
+}
 func newSendingDomainEnvelopesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3886,6 +3976,18 @@ const (
 	ReadsOf_HasConnectionProviderStatesWith       = "ConnectionProviderState"
 	ReadsOf_ByConnectionProviderStatesCount       = "ConnectionProviderState"
 	ReadsOf_ByConnectionProviderStates            = "ConnectionProviderState"
+	ReadsOf_HasConnectionImportStreams            = "ConnectionImportStream"
+	ReadsOf_HasConnectionImportStreamsWith        = "ConnectionImportStream"
+	ReadsOf_ByConnectionImportStreamsCount        = "ConnectionImportStream"
+	ReadsOf_ByConnectionImportStreams             = "ConnectionImportStream"
+	ReadsOf_HasConnectionSyncRuns                 = "ConnectionSyncRun"
+	ReadsOf_HasConnectionSyncRunsWith             = "ConnectionSyncRun"
+	ReadsOf_ByConnectionSyncRunsCount             = "ConnectionSyncRun"
+	ReadsOf_ByConnectionSyncRuns                  = "ConnectionSyncRun"
+	ReadsOf_HasConnectionTopicSubscriptions       = "ConnectionTopicSubscription"
+	ReadsOf_HasConnectionTopicSubscriptionsWith   = "ConnectionTopicSubscription"
+	ReadsOf_ByConnectionTopicSubscriptionsCount   = "ConnectionTopicSubscription"
+	ReadsOf_ByConnectionTopicSubscriptions        = "ConnectionTopicSubscription"
 	ReadsOf_HasSendingDomainEnvelopes             = "SendingDomainEnvelope"
 	ReadsOf_HasSendingDomainEnvelopesWith         = "SendingDomainEnvelope"
 	ReadsOf_BySendingDomainEnvelopesCount         = "SendingDomainEnvelope"

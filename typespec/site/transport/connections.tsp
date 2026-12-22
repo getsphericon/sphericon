@@ -117,6 +117,18 @@ enum ConnectionStandingWarning {
   providerSandbox,
 }
 
+/** Why the app cannot use a Connection's stored settings (ADR 0349). */
+enum ConnectionSettingsFault {
+  /** The stored settings do not open. */
+  unreadable,
+
+  /** The settings are of a version the adapter does not read. */
+  unsupportedVersion,
+
+  /** The settings fail the adapter's schema. */
+  invalid,
+}
+
 /** What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it. */
 model ConnectionStanding {
   /** The most messages per second the provider reports the account allows; null when it reports none. */
@@ -140,7 +152,13 @@ model ConnectionStanding {
   /** When a send found the provider refusing the Connection's credentials; null while none has. */
   refusedAt: Timestamp | null;
 
-  /** Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none. */
+  /** Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can. */
+  settingsFault: ConnectionSettingsFault | null;
+
+  /** Since when the app cannot use the stored settings; null while it can. */
+  settingsStoppedAt: Timestamp | null;
+
+  /** Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none. */
   hold: HoldReason | null;
 
   /** What is worth flagging about the account; empty when nothing is. */
@@ -242,6 +260,9 @@ enum ConnectionCheckIssue {
 enum SenderWarningCode {
   /** The Provider has no resource of the name the property holds. */
   settingNotFound,
+
+  /** The sender's settings are of a version its account has left and could not be translated: nothing is sent through it until it is saved again. It concerns no one property, which is empty. */
+  settingsOutdated,
 }
 
 /** A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns. */
@@ -306,8 +327,6 @@ enum ProviderSetup {
   executorUnconfigured,
   restricted,
   retired,
-  authorizationRequired,
-  settingsIncompatible,
 }
 
 /** Account checks are independent of stored activation state. */
@@ -429,53 +448,11 @@ enum CustomerImportMode {
 @openMap
 model ImportStreamParameters is Record<string>;
 
-/** Selection and saved progress of a Connection's customer Import stream. */
-@example(#{
-  mode: CustomerImportMode.all,
-  fields: #[],
-  syncMode: "all",
-  parameters: #{},
-  progress: #{
-    started: false,
-    complete: false,
-    failed: false,
-    created: 0,
-    updated: 0,
-    skipped: 0,
-  },
-})
-model CustomerImportSettings {
-  mode: CustomerImportMode;
-  fields: string[];
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: CustomerImportPage;
-}
-
-@example(#{
-  mode: CustomerImportMode.all,
-  fields: #[],
-  syncMode: "all",
-  parameters: #{},
-})
-model SetCustomerImportInput {
-  mode: CustomerImportMode;
-  fields: string[];
-  syncMode: string;
-  parameters: ImportStreamParameters;
-}
-
 @example(#{ syncMode: "all", parameters: #{} })
 model CustomerImportPageInput {
   syncMode: string;
   parameters: ImportStreamParameters;
   pageToken?: string;
-}
-
-@example(#{})
-model RunCustomerImportInput {
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
 }
 
 model CustomerImportField {
@@ -487,74 +464,155 @@ model CustomerImportField {
 }
 
 @example(#{
-  settings: #{
-    mode: CustomerImportMode.all,
-    fields: #[],
-    syncMode: "all",
-    parameters: #{},
-    progress: #{
-      started: false,
-      complete: false,
-      failed: false,
-      created: 0,
-      updated: 0,
-      skipped: 0,
-    },
-  },
   fields: #[#{ key: "email", example: "customer@example.com" }],
   nextPageToken: "",
 })
 model CustomerImportPreview {
-  settings: CustomerImportSettings;
   fields: CustomerImportField[];
   nextPageToken: string;
 }
 
-/** Counts and status of the saved run. */
-@example(#{
-  started: true,
-  complete: true,
-  failed: false,
-  created: 10,
-  updated: 2,
-  skipped: 1,
-})
-model CustomerImportPage {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
+/** Where a stream's import stands. */
+enum StreamImportState {
+  /** Never started, or its settings changed since. */
+  idle,
+
+  running,
+
+  /** Paused by a Member, or waiting for its paused Connection. */
+  paused,
+
+  complete,
+
+  /** Stopped by a failure that did not pass; it resumes from the last committed page. */
+  failed,
+}
+
+/** What the run has applied up to its last committed page. */
+model StreamImportProgress {
+  /** Contacts created, or Events recorded. */
   created: int64;
+
+  /** Contacts updated. */
   updated: int64;
+
+  /** Records left out. */
   skipped: int64;
-}
 
-@example(#{ syncMode: "backfill", parameters: #{} })
-model RunOrderImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
-}
-
-/** Saved progress for a Connection's historical order import. */
-@example(#{
-  started: true,
-  complete: false,
-  failed: false,
-  processed: 100,
-  syncMode: "backfill",
-  parameters: #{},
-})
-model OrderImportProgress {
-  /** The saved sync mode. Empty before a run is started. */
-  syncMode: string;
-
-  parameters: ImportStreamParameters;
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
+  /** Order operations processed. */
   processed: int64;
+}
+
+/** What started a Sync run: a Member's import, or the schedule's reconciliation. */
+enum SyncRunKind {
+  `import`,
+  reconciliation,
+}
+
+/** Where a Sync run stands, or how it ended. */
+enum SyncRunState {
+  /** Reading, or waiting to try a page again. */
+  running,
+
+  /** Paused by a Member, or waiting for its paused or stopped Connection. */
+  paused,
+
+  succeeded,
+
+  /** A read failed. A failed import resumes into the same run; a reconciliation is tried again by
+   * itself, and its failed run lasts until its window is read again. */
+  failed,
+
+  /** Ended short of its end by a change of the settings or by a start from the beginning. */
+  stopped,
+}
+
+/** Why a read of a Sync run failed, from the app's own closed set. */
+enum SyncRunErrorCode {
+  authorizationRejected: "authorization_rejected",
+  permissionDenied: "permission_denied",
+  setupRequired: "setup_required",
+  settingsRejected: "settings_rejected",
+  recordsRejected: "records_rejected",
+  streamUnsupported: "stream_unsupported",
+  serviceUnavailable: "service_unavailable",
+}
+
+/** What to do about a failure: try again, authorize the Connection again, or wait. */
+enum SyncRunAction {
+  retry,
+  authorize,
+  wait,
+}
+
+/** A safe reason of a failed read: it carries no text of the Provider. */
+model SyncRunError {
+  code: SyncRunErrorCode;
+  action: SyncRunAction;
+}
+
+/** One execution of an Import stream (ADR 0350), kept for 30 days after it finished. */
+@example(#{
+  id: "0192f5a1-7c3e-7000-8000-000000000001",
+  kind: SyncRunKind.reconciliation,
+  runState: SyncRunState.failed,
+  startedAt: "2026-01-02T10:00:00Z",
+  finishedAt: "2026-01-02T10:00:05Z",
+  counts: #{ created: 0, updated: 0, skipped: 0, processed: 0 },
+  error: #{
+    code: SyncRunErrorCode.serviceUnavailable,
+    action: SyncRunAction.wait,
+  },
+})
+model SyncRun {
+  id: EntityId;
+  kind: SyncRunKind;
+  runState: SyncRunState;
+  startedAt: Timestamp;
+
+  /** Left out while the run goes on. */
+  finishedAt?: Timestamp;
+
+  counts: StreamImportProgress;
+
+  /** The last failed read: of a failed run, or of a running one that waits to try again. */
+  error?: SyncRunError;
+}
+
+/** The saved configuration and the run of one Import stream. */
+@example(#{
+  state: StreamImportState.running,
+  syncMode: "all",
+  parameters: #{},
+  mode: CustomerImportMode.all,
+  fields: #[],
+  progress: #{ created: 10, updated: 2, skipped: 1, processed: 0 },
+})
+model StreamImport {
+  state: StreamImportState;
+
+  /** The saved sync mode. Empty before the configuration is saved. */
+  syncMode: string;
+
+  parameters: ImportStreamParameters;
+
+  /** Which fields a stream of customers takes; `disabled` for other streams until they are saved. */
+  mode: CustomerImportMode;
+
+  fields: string[];
+  progress: StreamImportProgress;
+}
+
+@example(#{ syncMode: "all", parameters: #{} })
+model SetStreamImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+
+  /** Required for a stream of customers. */
+  mode?: CustomerImportMode;
+
+  /** The fields of the `manual` mode. */
+  fields?: string[];
 }
 
 /** Outcome of one verified store order delivery. */
@@ -640,35 +698,9 @@ const exampleConnection: ConnectionResource = #{
     quotaCheckedAt: null,
     quotaUnavailableSince: null,
     refusedAt: null,
+    settingsFault: null,
+    settingsStoppedAt: null,
     hold: null,
     warnings: #[],
   },
 };
-
-/** Saved configuration and progress of a historical Event stream. */
-model EventImportSettings {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: EventImportProgress;
-}
-
-/** A source-declared historical Event stream configuration. */
-model SetEventImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-}
-
-/** Run one page from the saved position. */
-model RunEventImportInput {
-  @doc("Start a new run if the previous run completed.")
-  restart?: boolean;
-}
-
-/** Progress committed for a single historical Event stream. */
-model EventImportProgress {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  recorded: int64;
-  skipped: int64;
-}

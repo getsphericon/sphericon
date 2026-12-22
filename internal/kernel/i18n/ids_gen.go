@@ -219,6 +219,7 @@ var (
 	ErrorsConnectionReplacementRejected                   = ID{key: "errors.connection_replacement_rejected"}
 	ErrorsConnectionSenderRequired                        = ID{key: "errors.connection_sender_required"}
 	ErrorsConnectionSettingsChanged                       = ID{key: "errors.connection_settings_changed"}
+	ErrorsConnectionSettingsUnusable                      = ID{key: "errors.connection_settings_unusable"}
 	ErrorsConnectionVerificationUnavailable               = ID{key: "errors.connection_verification_unavailable"}
 	ErrorsConsentBrandEmpty                               = ID{key: "errors.consent_brand_empty"}
 	ErrorsConsentSourceEmpty                              = ID{key: "errors.consent_source_empty"}
@@ -416,7 +417,6 @@ var (
 	ErrorsOptionalConsentStale                            = ID{key: "errors.optional_consent_stale"}
 	ErrorsOrderEventInvalid                               = ID{key: "errors.order_event_invalid"}
 	ErrorsOrderImportAccess                               = ID{key: "errors.order_import_access"}
-	ErrorsOrderImportUnavailable                          = ID{key: "errors.order_import_unavailable"}
 	ErrorsOutOfRange                                      = ID{key: "errors.out_of_range"}
 	ErrorsPasskeyCheckFailed                              = ID{key: "errors.passkey_check_failed"}
 	ErrorsPasskeyLastSignIn                               = ID{key: "errors.passkey_last_sign_in"}
@@ -560,7 +560,12 @@ var (
 	ErrorsStaffSignInOff                                  = ID{key: "errors.staff_sign_in_off"}
 	ErrorsStaffTotpReconfirmationRequired                 = ID{key: "errors.staff_totp_reconfirmation_required"}
 	ErrorsStoreOrderDeliveryNotFailed                     = ID{key: "errors.store_order_delivery_not_failed"}
+	ErrorsStreamImportConnectionPaused                    = ID{key: "errors.stream_import_connection_paused"}
+	ErrorsStreamImportNotOffered                          = ID{key: "errors.stream_import_not_offered"}
+	ErrorsStreamImportNotPaused                           = ID{key: "errors.stream_import_not_paused"}
+	ErrorsStreamImportRunning                             = ID{key: "errors.stream_import_running"}
 	ErrorsSubjectIdExists                                 = ID{key: "errors.subject_id_exists"}
+	ErrorsSubscriptionTopicNotOffered                     = ID{key: "errors.subscription_topic_not_offered"}
 	ErrorsSuppressionNotFound                             = ID{key: "errors.suppression_not_found"}
 	ErrorsSuspensionActorInvalid                          = ID{key: "errors.suspension_actor_invalid"}
 	ErrorsSuspensionReasonRequired                        = ID{key: "errors.suspension_reason_required"}

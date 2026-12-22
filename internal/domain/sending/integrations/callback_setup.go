@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -57,7 +58,7 @@ func (m *Module) configureSMSCallback(ctx context.Context, account connections.S
 		req.PreviousUrl = m.hookURL(previousKey)
 	}
 	reply, err := m.hooks.ConfigureHook(ctx, req)
-	if err != nil || reply == nil || reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE {
+	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
 		if m.inspectHook(ctx, req) == HookOwned {
 			return messaging.CallbacksRegistered, nil
 		}

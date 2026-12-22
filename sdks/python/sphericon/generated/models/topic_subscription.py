@@ -34,6 +34,8 @@ class TopicSubscription(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # What an account check found standing in the account's way.
     issue: Optional[ConnectionCheckIssue] = None
+    # False when the service no longer offers the topic: it cannot be changed, only removed here,and the service may keep the registration it made.
+    offered: Optional[bool] = None
     # Write-only account settings. Field names come from the installed Provider manifest.
     parameters: Optional[ConnectionSettings] = None
     # The parametersSchema property
@@ -73,6 +75,7 @@ class TopicSubscription(AdditionalDataHolder, BackedModel, Parsable):
             "displayName": lambda n : setattr(self, 'display_name', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "issue": lambda n : setattr(self, 'issue', n.get_enum_value(ConnectionCheckIssue)),
+            "offered": lambda n : setattr(self, 'offered', n.get_bool_value()),
             "parameters": lambda n : setattr(self, 'parameters', n.get_object_value(ConnectionSettings)),
             "parametersSchema": lambda n : setattr(self, 'parameters_schema', n.get_str_value()),
             "state": lambda n : setattr(self, 'state', n.get_enum_value(TopicSubscriptionState)),
@@ -94,6 +97,7 @@ class TopicSubscription(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_str_value("displayName", self.display_name)
         writer.write_str_value("id", self.id)
         writer.write_enum_value("issue", self.issue)
+        writer.write_bool_value("offered", self.offered)
         writer.write_object_value("parameters", self.parameters)
         writer.write_str_value("parametersSchema", self.parameters_schema)
         writer.write_enum_value("state", self.state)

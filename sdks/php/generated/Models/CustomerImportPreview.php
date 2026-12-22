@@ -65,7 +65,6 @@ class CustomerImportPreview implements AdditionalDataHolder, BackedModel, Parsab
         return  [
             'fields' => fn(ParseNode $n) => $o->setFields($n->getCollectionOfObjectValues([CustomerImportField::class, 'createFromDiscriminatorValue'])),
             'nextPageToken' => fn(ParseNode $n) => $o->setNextPageToken($n->getStringValue()),
-            'settings' => fn(ParseNode $n) => $o->setSettings($n->getObjectValue([CustomerImportSettings::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
@@ -96,25 +95,12 @@ class CustomerImportPreview implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the settings property value. Selection and saved progress of a Connection's customer Import stream.
-     * @return CustomerImportSettings|null
-    */
-    public function getSettings(): ?CustomerImportSettings {
-        $val = $this->getBackingStore()->get('settings');
-        if (is_null($val) || $val instanceof CustomerImportSettings) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'settings'");
-    }
-
-    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('fields', $this->getFields());
         $writer->writeStringValue('nextPageToken', $this->getNextPageToken());
-        $writer->writeObjectValue('settings', $this->getSettings());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -148,14 +134,6 @@ class CustomerImportPreview implements AdditionalDataHolder, BackedModel, Parsab
     */
     public function setNextPageToken(?string $value): void {
         $this->getBackingStore()->set('nextPageToken', $value);
-    }
-
-    /**
-     * Sets the settings property value. Selection and saved progress of a Connection's customer Import stream.
-     * @param CustomerImportSettings|null $value Value to set for the settings property.
-    */
-    public function setSettings(?CustomerImportSettings $value): void {
-        $this->getBackingStore()->set('settings', $value);
     }
 
 }

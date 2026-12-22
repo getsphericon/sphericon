@@ -594,6 +594,12 @@ test("pages the Instance audit log by the route's search, and an action change r
     withSearch(PAGE, { page: '2' }),
   )
   await expect.element(screen.getByText('ops-2@example.com')).toBeVisible()
+  // The sections above the log load on their own and push it down, which would hide an open list.
+  await expect.element(screen.getByRole('heading', { name: 'Sign-up' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('region', { name: 'Email in the last 30 days' }))
+    .toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Instance activity' })).toBeVisible()
   expect(asked).toContainEqual(['2', '25', null])
 
   await screen.getByRole('button', { name: 'Next page' }).click()

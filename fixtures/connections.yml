@@ -72,7 +72,6 @@
   can_set_pause: true
   can_delete: true
   paused: true
-  topic_subscriptions_encrypted: '{{ encrypt "{\"orders\":{\"Status\":\"active\",\"Key\":\"fixture-order-key\",\"URL\":\"https://app.example.com/hooks/events/985007/fixture-order-key\",\"DesiredActive\":true,\"Active\":true}}" }}'
   provider_id: shopify
   external_account: acme-subscribed.myshopify.com
   settings_version: 1
@@ -89,7 +88,6 @@
   can_set_pause: true
   can_delete: true
   paused: true
-  topic_subscriptions_encrypted: '{{ encrypt "{\"orders\":{\"Status\":\"active\",\"Key\":\"fixture-initech-order-key\",\"URL\":\"https://app.example.com/hooks/events/985009/fixture-initech-order-key\",\"DesiredActive\":true,\"Active\":true}}" }}'
   provider_id: shopify
   external_account: initech.myshopify.com
   settings_version: 1
@@ -174,7 +172,7 @@
   can_delete: true
   provider_id: plivo
   settings_version: 1
-  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-callback\",\"apiSecret\":\"fixture-secret-callback\"}" }}'
+  authorization_encrypted: '{{ encrypt "{\"authId\":\"FIXTUREACCOUNT000001\",\"authToken\":\"fixture-secret-callback\"}" }}'
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
 - id: 985102 # fixture: ConnectionAcmeTwilioSetup

@@ -59,7 +59,7 @@ type providerExecutionConfig struct {
 	Experimental []string                         `json:"experimental"`
 }
 
-func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders) (providerexec.Executor, error) {
+func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders, now Clock) (providerexec.Executor, error) {
 	embedded, err := newEmbeddedCatalog(cfg)
 	if err != nil {
 		return nil, err
@@ -87,7 +87,7 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 		remote[name] = executor
 	}
 	router, err := providerexecutor.New(embeddedProviders(embedded), remote, providerexecutor.Policy{
-		Routes: policy.Routes, Allowed: policy.Allowed, Experimental: policy.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check,
+		Routes: policy.Routes, Allowed: policy.Allowed, Experimental: policy.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check, Now: now, SharePercent: cfg.ProviderWorkerSharePercent,
 	})
 	if err != nil {
 		return nil, errors.Join(err, closeExecutors(remote))
@@ -156,10 +156,7 @@ func newRemoteProviderExecutor(cfg config.RemoteExecutor) (remoteProviderExecuto
 		Certificates: []tls.Certificate{cert},
 		MinVersion:   tls.VersionTLS12,
 	})
-	// The caller owns send disposition. Ignore DNS service config and disable
-	// configured RPC retries so it cannot replay an ambiguously completed send.
-	conn, err := grpc.NewClient("dns:///"+cfg.Address,
-		grpc.WithTransportCredentials(transport), grpc.WithDisableServiceConfig(), grpc.WithDisableRetry(),
+	conn, err := providerexecutor.NewConn("dns:///"+cfg.Address, grpc.WithTransportCredentials(transport),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(otelgrpc.WithPropagators(propagation.TraceContext{}))))
 	if err != nil {
 		return remoteProviderExecutor{}, fmt.Errorf("configure gRPC client: %w", err)

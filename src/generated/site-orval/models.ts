@@ -269,6 +269,9 @@ export const AttentionKind = {
   sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
   connectionProviderStopped: 'connectionProviderStopped',
   connectionProviderRefused: 'connectionProviderRefused',
+  connectionSettingsUnusable: 'connectionSettingsUnusable',
+  connectionImportStreamNotOffered: 'connectionImportStreamNotOffered',
+  connectionTopicNotOffered: 'connectionTopicNotOffered',
   broadcastHeld: 'broadcastHeld',
   automationCannotSend: 'automationCannotSend',
   deliverabilityWarning: 'deliverabilityWarning',
@@ -6511,6 +6514,7 @@ export type SenderWarningCode = typeof SenderWarningCode[keyof typeof SenderWarn
 
 export const SenderWarningCode = {
   settingNotFound: 'settingNotFound',
+  settingsOutdated: 'settingsOutdated',
 } as const;
 
 /**
@@ -6624,6 +6628,18 @@ export const ProviderEnforcement = {
 } as const;
 
 /**
+ * Why the app cannot use a Connection's stored settings (ADR 0349).
+ */
+export type ConnectionSettingsFault = typeof ConnectionSettingsFault[keyof typeof ConnectionSettingsFault];
+
+
+export const ConnectionSettingsFault = {
+  unreadable: 'unreadable',
+  unsupportedVersion: 'unsupportedVersion',
+  invalid: 'invalid',
+} as const;
+
+/**
  * Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its
  * status and its remaining recipients send once it lifts, and an Automation's email steps wait.
  */
@@ -6639,6 +6655,7 @@ export const HoldReason = {
   unverified_domain: 'unverified_domain',
   provider_stopped: 'provider_stopped',
   provider_refused: 'provider_refused',
+  settings_unusable: 'settings_unusable',
   high_bounces: 'high_bounces',
   content_refused: 'content_refused',
 } as const;
@@ -6674,7 +6691,11 @@ export interface ConnectionStanding {
   quotaUnavailableSince: Timestamp | null;
   /** When a send found the provider refusing the Connection's credentials; null while none has. */
   refusedAt: Timestamp | null;
-  /** Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none. */
+  /** Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can. */
+  settingsFault: ConnectionSettingsFault | null;
+  /** Since when the app cannot use the stored settings; null while it can. */
+  settingsStoppedAt: Timestamp | null;
+  /** Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none. */
   hold: HoldReason | null;
   /** What is worth flagging about the account; empty when nothing is. */
   warnings: ConnectionStandingWarning[];
@@ -9005,18 +9026,6 @@ export const CustomerImportMode = {
 } as const;
 
 /**
- * Counts and status of the saved run.
- */
-export interface CustomerImportPage {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  created: number;
-  updated: number;
-  skipped: number;
-}
-
-/**
  * Named string values declared by the Import stream.
  */
 export interface ImportStreamParameters {[key: string]: string}
@@ -9027,19 +9036,7 @@ export interface CustomerImportPageInput {
   pageToken?: string;
 }
 
-/**
- * Selection and saved progress of a Connection's customer Import stream.
- */
-export interface CustomerImportSettings {
-  mode: CustomerImportMode;
-  fields: string[];
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: CustomerImportPage;
-}
-
 export interface CustomerImportPreview {
-  settings: CustomerImportSettings;
   fields: CustomerImportField[];
   nextPageToken: string;
 }
@@ -9967,26 +9964,6 @@ export interface SystemEventSelection {
 export type EventActionSelection = SystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
 
 /**
- * Progress committed for a single historical Event stream.
- */
-export interface EventImportProgress {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  recorded: number;
-  skipped: number;
-}
-
-/**
- * Saved configuration and progress of a historical Event stream.
- */
-export interface EventImportSettings {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: EventImportProgress;
-}
-
-/**
  * A name that distinguishes this feed on the platform page.
  * @maxLength 100
  * @pattern \S
@@ -10569,6 +10546,7 @@ export const MessageOutcomeReason = {
   frequency_cap: 'frequency_cap',
   invalid_content: 'invalid_content',
   provider_refused: 'provider_refused',
+  settings_unusable: 'settings_unusable',
   retries_exhausted: 'retries_exhausted',
   recipient_failed: 'recipient_failed',
   provider_answer_unknown: 'provider_answer_unknown',
@@ -10879,19 +10857,6 @@ export const OrderFeed = {
   direct: 'direct',
   forwarded: 'forwarded',
 } as const;
-
-/**
- * Saved progress for a Connection's historical order import.
- */
-export interface OrderImportProgress {
-  /** The saved sync mode. Empty before a run is started. */
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  processed: number;
-}
 
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
 
@@ -11249,8 +11214,6 @@ export const ProviderSetup = {
   executorUnconfigured: 'executorUnconfigured',
   restricted: 'restricted',
   retired: 'retired',
-  authorizationRequired: 'authorizationRequired',
-  settingsIncompatible: 'settingsIncompatible',
 } as const;
 
 /**
@@ -11724,26 +11687,6 @@ export interface RuleVersion {
   actions: RuleAction[];
 }
 
-export interface RunCustomerImportInput {
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
-}
-
-/**
- * Run one page from the saved position.
- */
-export interface RunEventImportInput {
-  /** Start a new run if the previous run completed. */
-  restart?: boolean;
-}
-
-export interface RunOrderImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
-}
-
 /**
  * A saved target of the Workspace, including one that is no longer offered.
  */
@@ -12110,21 +12053,6 @@ export interface SendingWindowWeek {
   sunday: SendingWindowDay;
 }
 
-export interface SetCustomerImportInput {
-  mode: CustomerImportMode;
-  fields: string[];
-  syncMode: string;
-  parameters: ImportStreamParameters;
-}
-
-/**
- * A source-declared historical Event stream configuration.
- */
-export interface SetEventImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-}
-
 /**
  * How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated
  */
@@ -12136,6 +12064,15 @@ export const SetFieldValueKind = {
   clear: 'clear',
   property: 'property',
 } as const;
+
+export interface SetStreamImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  /** Required for a stream of customers. */
+  mode?: CustomerImportMode;
+  /** The fields of the `manual` mode. */
+  fields?: string[];
+}
 
 /**
  * Set the Workspace's Tracking domain
@@ -13219,6 +13156,10 @@ export interface SiteAttentionItem {
   bounces: AttentionBounces | null;
   /** The figures of an SMS broadcast held for repeated content refusals (ADR 0290). */
   contentRefusals?: AttentionContentRefusals;
+  /** The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier */
+  streamId?: string;
+  /** The topic a `connectionTopicNotOffered` item is about, by its stable identifier */
+  topicId?: string;
   /** The rate behind a deliverability warning, with the counts: one item per Sending domain and rate */
   abuse: AbuseWarning | null;
   /**
@@ -13911,6 +13852,14 @@ export interface SiteConnectionDependencies {
   topicSubscriptions: boolean;
   /** Null when there is no business blocker. */
   deleteBlockedBy: ConnectionDeleteBlocker | null;
+}
+
+/**
+ * An Import stream of a Connection, named by the stable identifier its Data source declares.
+ */
+export interface SiteConnectionImportStream {
+  /** Stable Import stream identifier declared by the Data source. */
+  id: string;
 }
 
 export interface SiteConnectionOAuthRedirect {
@@ -14944,12 +14893,21 @@ export const SiteImportStreamReader = {
   events: 'events',
 } as const;
 
+export interface SiteStreamReconciliation {
+  /** The time between two reads of the changes. */
+  everyMinutes: number;
+  /** Whether the reads go on while the live topic of the stream is subscribed, rather than after an import. */
+  whileSubscribed: boolean;
+}
+
 export interface SiteImportStream {
   id: string;
   displayName: string;
   parametersSchema: string;
   syncModes: string[];
   reader: SiteImportStreamReader;
+  /** How the stream's later changes are read again; absent of a stream a Member imports again by hand. */
+  reconciliation?: SiteStreamReconciliation;
 }
 
 export interface SiteDataSourceDefinition {
@@ -18999,6 +18957,11 @@ export interface SiteTopicSubscription {
   issue?: ConnectionCheckIssue;
   canActivate: boolean;
   canRemove: boolean;
+  /**
+     * False when the service no longer offers the topic: it cannot be changed, only removed here,
+     * and the service may keep the registration it made.
+     */
+  offered: boolean;
 }
 
 export interface SiteTopicSubscriptionChange {
@@ -20419,6 +20382,48 @@ export interface StoreOrderEvent {
 }
 
 /**
+ * Where a stream's import stands.
+ */
+export type StreamImportState = typeof StreamImportState[keyof typeof StreamImportState];
+
+
+export const StreamImportState = {
+  idle: 'idle',
+  running: 'running',
+  paused: 'paused',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
+/**
+ * What the run has applied up to its last committed page.
+ */
+export interface StreamImportProgress {
+  /** Contacts created, or Events recorded. */
+  created: number;
+  /** Contacts updated. */
+  updated: number;
+  /** Records left out. */
+  skipped: number;
+  /** Order operations processed. */
+  processed: number;
+}
+
+/**
+ * The saved configuration and the run of one Import stream.
+ */
+export interface StreamImport {
+  state: StreamImportState;
+  /** The saved sync mode. Empty before the configuration is saved. */
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  /** Which fields a stream of customers takes; `disabled` for other streams until they are saved. */
+  mode: CustomerImportMode;
+  fields: string[];
+  progress: StreamImportProgress;
+}
+
+/**
  * The origin of an effective Suppression transition.
  */
 export type SuppressionOrigin = typeof SuppressionOrigin[keyof typeof SuppressionOrigin];
@@ -20429,6 +20434,82 @@ export const SuppressionOrigin = {
   provider: 'provider',
   imported: 'imported',
 } as const;
+
+/**
+ * What started a Sync run: a Member's import, or the schedule's reconciliation.
+ */
+export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
+
+
+export const SyncRunKind = {
+  import: 'import',
+  reconciliation: 'reconciliation',
+} as const;
+
+/**
+ * Where a Sync run stands, or how it ended.
+ */
+export type SyncRunState = typeof SyncRunState[keyof typeof SyncRunState];
+
+
+export const SyncRunState = {
+  running: 'running',
+  paused: 'paused',
+  succeeded: 'succeeded',
+  failed: 'failed',
+  stopped: 'stopped',
+} as const;
+
+/**
+ * Why a read of a Sync run failed, from the app's own closed set.
+ */
+export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
+
+
+export const SyncRunErrorCode = {
+  authorization_rejected: 'authorization_rejected',
+  permission_denied: 'permission_denied',
+  setup_required: 'setup_required',
+  settings_rejected: 'settings_rejected',
+  records_rejected: 'records_rejected',
+  stream_unsupported: 'stream_unsupported',
+  service_unavailable: 'service_unavailable',
+} as const;
+
+/**
+ * What to do about a failure: try again, authorize the Connection again, or wait.
+ */
+export type SyncRunAction = typeof SyncRunAction[keyof typeof SyncRunAction];
+
+
+export const SyncRunAction = {
+  retry: 'retry',
+  authorize: 'authorize',
+  wait: 'wait',
+} as const;
+
+/**
+ * A safe reason of a failed read: it carries no text of the Provider.
+ */
+export interface SyncRunError {
+  code: SyncRunErrorCode;
+  action: SyncRunAction;
+}
+
+/**
+ * One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
+ */
+export interface SyncRun {
+  id: EntityId;
+  kind: SyncRunKind;
+  runState: SyncRunState;
+  startedAt: Timestamp;
+  /** Left out while the run goes on. */
+  finishedAt?: Timestamp;
+  counts: StreamImportProgress;
+  /** The last failed read: of a failed run, or of a running one that waits to try again. */
+  error?: SyncRunError;
+}
 
 /**
  * The Channel the content is for
@@ -21343,39 +21424,34 @@ export type SiteCapturedMessagesList200 = {
   totalPages: number;
 };
 
-export type SiteConnectionsGetCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
+export type SiteStreamImportsListSyncRunsParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
 };
 
-export type SiteConnectionsUpdateCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsCreateCustomerImportPreviewParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsRunCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsGetEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsUpdateEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsRunEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
+/**
+ * Paginated response
+ */
+export type SiteStreamImportsListSyncRuns200 = {
+  /** List of items */
+  items: SyncRun[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
 };
 
 export type SiteConnectionsListStoreOrderEventsParams = {
@@ -21406,16 +21482,6 @@ export type SiteConnectionsListStoreOrderEvents200 = {
   totalItems: number;
   /** Total number of pages */
   totalPages: number;
-};
-
-export type SiteConnectionsGetOrderImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsRunOrderImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
 };
 
 export type SiteContactsListParams = {

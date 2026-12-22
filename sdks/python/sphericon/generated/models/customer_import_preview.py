@@ -7,7 +7,6 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .customer_import_field import CustomerImportField
-    from .customer_import_settings import CustomerImportSettings
 
 @dataclass
 class CustomerImportPreview(AdditionalDataHolder, BackedModel, Parsable):
@@ -20,8 +19,6 @@ class CustomerImportPreview(AdditionalDataHolder, BackedModel, Parsable):
     fields: Optional[list[CustomerImportField]] = None
     # The nextPageToken property
     next_page_token: Optional[str] = None
-    # Selection and saved progress of a Connection's customer Import stream.
-    settings: Optional[CustomerImportSettings] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> CustomerImportPreview:
@@ -40,15 +37,12 @@ class CustomerImportPreview(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .customer_import_field import CustomerImportField
-        from .customer_import_settings import CustomerImportSettings
 
         from .customer_import_field import CustomerImportField
-        from .customer_import_settings import CustomerImportSettings
 
         fields: dict[str, Callable[[Any], None]] = {
             "fields": lambda n : setattr(self, 'fields', n.get_collection_of_object_values(CustomerImportField)),
             "nextPageToken": lambda n : setattr(self, 'next_page_token', n.get_str_value()),
-            "settings": lambda n : setattr(self, 'settings', n.get_object_value(CustomerImportSettings)),
         }
         return fields
     
@@ -62,7 +56,6 @@ class CustomerImportPreview(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_collection_of_object_values("fields", self.fields)
         writer.write_str_value("nextPageToken", self.next_page_token)
-        writer.write_object_value("settings", self.settings)
         writer.write_additional_data_value(self.additional_data)
     
 

@@ -44,8 +44,15 @@ func RealDB(t *testing.T) *sql.DB {
 // test): the URL of the test's own database at the fixture state, dropped with the test.
 func RealDBURL(t *testing.T) string {
 	t.Helper()
+	return cloneURL(t, baselineDB(t).name)
+}
+
+// cloneURL is the URL of a copy of the database source, the baseline or a dataset's, dropped with the
+// test.
+func cloneURL(t *testing.T, source string) string {
+	t.Helper()
 	base := baselineDB(t)
-	name := fmt.Sprintf("%s_c%d", base.name, cloneSeq.Add(1))
+	name := base.cloneName()
 	ctx := context.WithoutCancel(t.Context())
 
 	// The test's own connection to the shared test database, closed with it: a pool that outlived
@@ -56,9 +63,9 @@ func RealDBURL(t *testing.T) string {
 
 	// A database cannot be cloned while another clone of the same template is being made.
 	cloneMu.Lock()
-	err = cloneBaseline(ctx, admin, name, base.name)
+	err = cloneBaseline(ctx, admin, name, source)
 	cloneMu.Unlock()
-	require.NoError(t, err, "clone the baseline database")
+	require.NoError(t, err, "clone the database %s", source)
 	t.Cleanup(func() {
 		require.NoError(t, dropDatabase(ctx, admin, name), "drop the clone %s", name)
 	})
@@ -123,6 +130,65 @@ type baselineHandle struct {
 	// the lease, and a session nothing refers to is closed by the garbage collector, which would
 	// give the worker to another process while this one still clones from it.
 	lease *dbcleaner.Cleaner
+}
+
+// cloneName is a new name for a database of this process: dropClones finds it when the process dies
+// before it drops it.
+func (b baselineHandle) cloneName() string { return fmt.Sprintf("%s_c%d", b.name, cloneSeq.Add(1)) }
+
+// datasets holds, for each opt-in fixture dataset a test of this process asked for, the function that
+// builds its database once and names it.
+var (
+	datasetsMu sync.Mutex
+	datasets   = map[string]func() (string, error){}
+)
+
+// datasetDB is the database of the opt-in fixture dataset, built on the first call of the process and,
+// like the baseline, only cloned from: the load costs seconds, a clone tens of milliseconds.
+func datasetDB(t *testing.T, dataset string) string {
+	t.Helper()
+	base := baselineDB(t)
+	datasetsMu.Lock()
+	build, ok := datasets[dataset]
+	if !ok {
+		build = sync.OnceValues(func() (string, error) { return buildDataset(base, dataset) })
+		datasets[dataset] = build
+	}
+	datasetsMu.Unlock()
+	name, err := build()
+	require.NoError(t, err, "load the fixture dataset %s", dataset)
+	return name
+}
+
+// buildDataset creates a database with the fixtures and the dataset. It is named as a clone of the
+// baseline, so the next process that leases the baseline's worker drops it.
+func buildDataset(base baselineHandle, dataset string) (string, error) {
+	ctx := context.Background()
+	cfg, err := config.Load(config.EnvTest)
+	if err != nil {
+		return "", err
+	}
+	admin, err := sql.Open("pgx", base.shared)
+	if err != nil {
+		return "", err
+	}
+	defer cleanup.Close(admin, "dataset admin")
+	name := base.cloneName()
+	// raw sql: CREATE DATABASE is server DDL; ent models tables, not databases.
+	if _, err := admin.ExecContext(ctx, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize()); err != nil {
+		return "", err
+	}
+	u, err := url.Parse(base.url)
+	if err != nil {
+		return "", err
+	}
+	u.Path = "/" + name
+	database, err := sql.Open("pgx", u.String())
+	if err != nil {
+		return "", err
+	}
+	defer cleanup.Close(database, "dataset database")
+	return name, migrateFixtures(ctx, database, cfg, dataset)
 }
 
 // baselineDB leases, on the first call of the process, a database of its own (a dbcleaner

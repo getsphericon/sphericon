@@ -581,6 +581,7 @@ var pageNumberReads = slices.Concat(
 	pageNumberRead("Tags_list", "Tags"),
 	pageNumberRead("Connections_list", "Connections"),
 	pageNumberRead("StoreOrderDeliveries_list", "order deliveries of a Connection"),
+	pageNumberRead("StreamImports_listSyncRuns", "Sync runs of a stream"),
 	pageNumberRead("Integrations_list", "Integrations"),
 	pageNumberRead("SendingDomains_list", "Sending domains"),
 	pageNumberRead("Webhooks_list", "Webhook endpoints"),

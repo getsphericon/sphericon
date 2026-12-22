@@ -101,6 +101,10 @@ func (q refusingEventQueue) InsertManyTx(context.Context, *sql.Tx, []river.Inser
 	return nil, q.fault
 }
 
+func (q refusingEventQueue) JobRetryTx(context.Context, *sql.Tx, int64) (*rivertype.JobRow, error) {
+	return nil, q.fault
+}
+
 func TestFailureCountersRollbackWhenTheDisableEventCannotBeRecorded(t *testing.T) {
 	r := newRecording(t)
 	fault := errors.New("event queue unavailable")

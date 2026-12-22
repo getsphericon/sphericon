@@ -56,10 +56,16 @@ type Tx struct {
 	Confirmation *ConfirmationClient
 	// Connection is the client for interacting with the Connection builders.
 	Connection *ConnectionClient
+	// ConnectionImportStream is the client for interacting with the ConnectionImportStream builders.
+	ConnectionImportStream *ConnectionImportStreamClient
 	// ConnectionLimiter is the client for interacting with the ConnectionLimiter builders.
 	ConnectionLimiter *ConnectionLimiterClient
 	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
 	ConnectionProviderState *ConnectionProviderStateClient
+	// ConnectionSyncRun is the client for interacting with the ConnectionSyncRun builders.
+	ConnectionSyncRun *ConnectionSyncRunClient
+	// ConnectionTopicSubscription is the client for interacting with the ConnectionTopicSubscription builders.
+	ConnectionTopicSubscription *ConnectionTopicSubscriptionClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
 	ConsentRecord *ConsentRecordClient
 	// ConsentStamp is the client for interacting with the ConsentStamp builders.
@@ -440,8 +446,11 @@ func (tx *Tx) init() {
 	tx.CapturedMessage = NewCapturedMessageClient(tx.config)
 	tx.Confirmation = NewConfirmationClient(tx.config)
 	tx.Connection = NewConnectionClient(tx.config)
+	tx.ConnectionImportStream = NewConnectionImportStreamClient(tx.config)
 	tx.ConnectionLimiter = NewConnectionLimiterClient(tx.config)
 	tx.ConnectionProviderState = NewConnectionProviderStateClient(tx.config)
+	tx.ConnectionSyncRun = NewConnectionSyncRunClient(tx.config)
+	tx.ConnectionTopicSubscription = NewConnectionTopicSubscriptionClient(tx.config)
 	tx.ConsentRecord = NewConsentRecordClient(tx.config)
 	tx.ConsentStamp = NewConsentStampClient(tx.config)
 	tx.Contact = NewContactClient(tx.config)

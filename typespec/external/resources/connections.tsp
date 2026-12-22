@@ -9,6 +9,10 @@ namespace Sphericon;
 @example(#{ items: #[exampleConnection], totalItems: 1, totalPages: 1 })
 model ConnectionPage is NumberedPage<ConnectionResource>;
 
+/** A page of the Sync runs of a stream, newest first, with the exact totals (ADR 0342) */
+@example(#{ items: #[exampleSyncRun], totalItems: 1, totalPages: 1 })
+model SyncRunPage is NumberedPage<SyncRun>;
+
 @tag("Connections")
 namespace Connections {
   /** List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only. */
@@ -147,156 +151,101 @@ namespace Connections {
   op deleteAuthorization(...ResourceParameters<ConnectionResource>):
     | NoContentRateLimited
     | ApiProblem;
+}
 
-  /** Preview the fields in a page from the connected store. */
+/** An Import stream of a Connection, named by the stable identifier its Data source declares. */
+@resource("import-streams")
+@segment("import-streams")
+model ConnectionImportStream {
+  /** Stable Import stream identifier declared by the Data source. */
+  @key("streamId")
+  id: string;
+}
+
+@@parentResource(ConnectionImportStream, ConnectionResource);
+
+/** The import of one stream of a Connection: a background run of the app that reads it page by page
+ * (ADR 0350). Every operation takes `integrations:write`; a stream of customers also takes
+ * `contacts:import` and a stream of Events `events:write`. */
+@tag("Connections")
+namespace StreamImports {
+  /** Read the saved configuration of an import and the progress of its run, whoever started it. A stream of customers also takes `contacts:import` and a stream of Events `events:write`; a stream the Provider no longer offers takes both. */
+  @segment("import")
+  @get
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  op get(...ResourceParameters<ConnectionImportStream>):
+    | RateLimited<StreamImport>
+    | ApiProblem;
+
+  /** Save what the import reads. Changed settings stop a run and forget its position. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @segment("import")
+  @patch
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.change)
+  op update(
+    ...ResourceParameters<ConnectionImportStream>,
+    ...MergePatchBody<SetStreamImportInput>,
+  ): RateLimited<StreamImport> | ApiProblem;
+
+  /** Start a run from the beginning with the saved configuration and answer at once; poll the import for its progress. Refused with `409` while one runs. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @action("import/start")
   @post
-  @action("customer-import/previews")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.change)
+  op start(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<ConnectionImportStream>,
+  ): RateLimited<StreamImport> | ApiProblem;
+
+  /** Stop reading until resumed; the position is kept. Pausing an import that does not run changes nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @action("import/pause")
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.change)
+  op pause(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<ConnectionImportStream>,
+  ): RateLimited<StreamImport> | ApiProblem;
+
+  /** Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @action("import/resume")
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.change)
+  op resume(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<ConnectionImportStream>,
+  ): RateLimited<StreamImport> | ApiProblem;
+
+  /** List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). A run is removed 30 days after it finished. A stream of customers also takes `contacts:import` and a stream of Events `events:write`. */
+  @segment("sync-runs")
+  @get
+  @list
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  op listSyncRuns(
+    ...ResourceParameters<ConnectionImportStream>,
+    ...NumberedQuery,
+  ): RateLimited<SyncRunPage> | ApiProblem;
+
+  /** Preview the fields in a page of a stream of customers. */
+  @action("import/previews")
+  @post
   @autoRoute
   @requiresScopes(#[
     ApiTokenScope.integrationsWrite,
     ApiTokenScope.contactsImport
   ])
   @effect(Effect.read)
-  op createCustomerImportPreview(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
+  op createPreview(
+    ...ResourceParameters<ConnectionImportStream>,
     @body body: CustomerImportPageInput,
   ): RateLimited<CustomerImportPreview> | ApiProblem;
-
-  /** Read the saved import mode and the fields selected for manual import. */
-  @get
-  @action("customer-import")
-  @autoRoute
-  @requiresScopes(#[
-    ApiTokenScope.integrationsWrite,
-    ApiTokenScope.contactsImport
-  ])
-  op getCustomerImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-  ): RateLimited<CustomerImportSettings> | ApiProblem;
-
-  /** Save the import mode and the fields selected for manual import. The answer reads back what was saved. */
-  @patch
-  @action("customer-import")
-  @autoRoute
-  @requiresScopes(#[
-    ApiTokenScope.integrationsWrite,
-    ApiTokenScope.contactsImport
-  ])
-  @effect(Effect.change)
-  op updateCustomerImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    ...MergePatchBody<SetCustomerImportInput>,
-  ): RateLimited<CustomerImportSettings> | ApiProblem;
-
-  /** Import one page of customers using the saved configuration. */
-  @post
-  @action("customer-import/run")
-  @autoRoute
-  @requiresScopes(#[
-    ApiTokenScope.integrationsWrite,
-    ApiTokenScope.contactsImport
-  ])
-  @effect(Effect.change)
-  op runCustomerImport(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    @body body: RunCustomerImportInput,
-  ): RateLimited<CustomerImportPage> | ApiProblem;
-
-  /** Read the saved configuration and progress of a historical Event stream. */
-  @get
-  @action("event-import")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite, ApiTokenScope.eventsWrite])
-  op getEventImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-  ): RateLimited<EventImportSettings> | ApiProblem;
-
-  /** Save the configuration of a historical Event stream. */
-  @patch
-  @action("event-import")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite, ApiTokenScope.eventsWrite])
-  @effect(Effect.change)
-  op updateEventImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    ...MergePatchBody<SetEventImportInput>,
-  ): RateLimited<EventImportSettings> | ApiProblem;
-
-  /** Import one page of historical Events using the saved configuration. */
-  @post
-  @action("event-import/run")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite, ApiTokenScope.eventsWrite])
-  @effect(Effect.change)
-  op runEventImport(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    @body body: RunEventImportInput,
-  ): RateLimited<EventImportProgress> | ApiProblem;
-
-  /** Read the saved progress of this store's historical order import. */
-  @get
-  @action("order-import")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  op getOrderImport(
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-  ): RateLimited<OrderImportProgress> | ApiProblem;
-
-  /** Import the next page of historical orders, resuming at the saved checkpoint. */
-  @post
-  @action("order-import/run")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  @effect(Effect.change)
-  op runOrderImport(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<ConnectionResource>,
-
-    @doc("Stable Import stream identifier declared by the Data source.")
-    @query
-    streamId: string,
-
-    @body body: RunOrderImportInput,
-  ): RateLimited<OrderImportProgress> | ApiProblem;
 }
 
 model FirstSenderGenericConfig is OmitProperties<

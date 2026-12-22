@@ -11,12 +11,14 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -187,20 +189,6 @@ func (_c *ConnectionCreate) SetNillableProviderAccountID(v *string) *ConnectionC
 	return _c
 }
 
-// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
-func (_c *ConnectionCreate) SetTopicSubscriptionsEncrypted(v string) *ConnectionCreate {
-	_c.mutation.SetTopicSubscriptionsEncrypted(v)
-	return _c
-}
-
-// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
-func (_c *ConnectionCreate) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionCreate {
-	if v != nil {
-		_c.SetTopicSubscriptionsEncrypted(*v)
-	}
-	return _c
-}
-
 // SetReceptionKey sets the "reception_key" field.
 func (_c *ConnectionCreate) SetReceptionKey(v string) *ConnectionCreate {
 	_c.mutation.SetReceptionKey(v)
@@ -246,18 +234,6 @@ func (_c *ConnectionCreate) SetNillableLastStoreSyncAt(v *time.Time) *Connection
 // SetAuthorizationEncrypted sets the "authorization_encrypted" field.
 func (_c *ConnectionCreate) SetAuthorizationEncrypted(v string) *ConnectionCreate {
 	_c.mutation.SetAuthorizationEncrypted(v)
-	return _c
-}
-
-// SetImportStreams sets the "import_streams" field.
-func (_c *ConnectionCreate) SetImportStreams(v map[string]importstream.State) *ConnectionCreate {
-	_c.mutation.SetImportStreams(v)
-	return _c
-}
-
-// SetOrderReconciliation sets the "order_reconciliation" field.
-func (_c *ConnectionCreate) SetOrderReconciliation(v map[string]importstream.Reconciliation) *ConnectionCreate {
-	_c.mutation.SetOrderReconciliation(v)
 	return _c
 }
 
@@ -319,6 +295,51 @@ func (_c *ConnectionCreate) SetNillableLimiterID(id *int64) *ConnectionCreate {
 // SetLimiter sets the "limiter" edge to the ConnectionLimiter entity.
 func (_c *ConnectionCreate) SetLimiter(v *ConnectionLimiter) *ConnectionCreate {
 	return _c.SetLimiterID(v.ID)
+}
+
+// AddImportStreamIDs adds the "import_streams" edge to the ConnectionImportStream entity by IDs.
+func (_c *ConnectionCreate) AddImportStreamIDs(ids ...int64) *ConnectionCreate {
+	_c.mutation.AddImportStreamIDs(ids...)
+	return _c
+}
+
+// AddImportStreams adds the "import_streams" edges to the ConnectionImportStream entity.
+func (_c *ConnectionCreate) AddImportStreams(v ...*ConnectionImportStream) *ConnectionCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddImportStreamIDs(ids...)
+}
+
+// AddSyncRunIDs adds the "sync_runs" edge to the ConnectionSyncRun entity by IDs.
+func (_c *ConnectionCreate) AddSyncRunIDs(ids ...int64) *ConnectionCreate {
+	_c.mutation.AddSyncRunIDs(ids...)
+	return _c
+}
+
+// AddSyncRuns adds the "sync_runs" edges to the ConnectionSyncRun entity.
+func (_c *ConnectionCreate) AddSyncRuns(v ...*ConnectionSyncRun) *ConnectionCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddSyncRunIDs(ids...)
+}
+
+// AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
+func (_c *ConnectionCreate) AddTopicSubscriptionIDs(ids ...int64) *ConnectionCreate {
+	_c.mutation.AddTopicSubscriptionIDs(ids...)
+	return _c
+}
+
+// AddTopicSubscriptions adds the "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (_c *ConnectionCreate) AddTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTopicSubscriptionIDs(ids...)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
@@ -547,10 +568,6 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 		_spec.SetField(connection.FieldProviderAccountID, field.TypeString, value)
 		_node.ProviderAccountID = value
 	}
-	if value, ok := _c.mutation.TopicSubscriptionsEncrypted(); ok {
-		_spec.SetField(connection.FieldTopicSubscriptionsEncrypted, field.TypeString, value)
-		_node.TopicSubscriptionsEncrypted = value
-	}
 	if value, ok := _c.mutation.ReceptionKey(); ok {
 		_spec.SetField(connection.FieldReceptionKey, field.TypeString, value)
 		_node.ReceptionKey = value
@@ -566,14 +583,6 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AuthorizationEncrypted(); ok {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
 		_node.AuthorizationEncrypted = value
-	}
-	if value, ok := _c.mutation.ImportStreams(); ok {
-		_spec.SetField(connection.FieldImportStreams, field.TypeJSON, value)
-		_node.ImportStreams = value
-	}
-	if value, ok := _c.mutation.OrderReconciliation(); ok {
-		_spec.SetField(connection.FieldOrderReconciliation, field.TypeJSON, value)
-		_node.OrderReconciliation = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -633,6 +642,54 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ImportStreamsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.ImportStreamsTable,
+			Columns: []string{connection.ImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SyncRunsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.SyncRunsTable,
+			Columns: []string{connection.SyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TopicSubscriptionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.TopicSubscriptionsTable,
+			Columns: []string{connection.TopicSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -513,6 +513,10 @@ func (q failingQueue) InsertManyTx(context.Context, *sql.Tx, []river.InsertManyP
 	return nil, q.err
 }
 
+func (q failingQueue) JobRetryTx(context.Context, *sql.Tx, int64) (*rivertype.JobRow, error) {
+	return nil, q.err
+}
+
 // The Enrollment and the job that starts stepping it commit together: when the queue refuses the
 // first step, no Enrollment is left behind, so the trigger's retry enrolls and queues it.
 func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollment(t *testing.T) {

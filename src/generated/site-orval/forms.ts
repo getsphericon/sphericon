@@ -144,7 +144,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'connectionProviderProbation', 'connectionProviderSandbox', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -3819,7 +3819,7 @@ export const ConnectionResourceAccess = zod.object({
 export type ConnectionResourceAccess = zod.input<typeof ConnectionResourceAccess>;
 export type ConnectionResourceAccessOutput = zod.output<typeof ConnectionResourceAccess>;
 
-export const SenderWarningCode = zod.enum(['settingNotFound']).describe('What a check or a sender\'s setting found wrong, from a closed set the console words itself from the code and the title of the property.');
+export const SenderWarningCode = zod.enum(['settingNotFound', 'settingsOutdated']).describe('What a check or a sender\'s setting found wrong, from a closed set the console words itself from the code and the title of the property.');
 
 export type SenderWarningCode = zod.input<typeof SenderWarningCode>;
 export type SenderWarningCodeOutput = zod.output<typeof SenderWarningCode>;
@@ -3904,7 +3904,12 @@ export const ProviderEnforcement = zod.enum(['probation', 'shutdown']).describe(
 export type ProviderEnforcement = zod.input<typeof ProviderEnforcement>;
 export type ProviderEnforcementOutput = zod.output<typeof ProviderEnforcement>;
 
-export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'no_connection', 'unverified_domain', 'provider_stopped', 'provider_refused', 'high_bounces', 'content_refused']).describe('Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation\'s email steps wait.');
+export const ConnectionSettingsFault = zod.enum(['unreadable', 'unsupportedVersion', 'invalid']).describe('Why the app cannot use a Connection\'s stored settings (ADR 0349).');
+
+export type ConnectionSettingsFault = zod.input<typeof ConnectionSettingsFault>;
+export type ConnectionSettingsFaultOutput = zod.output<typeof ConnectionSettingsFault>;
+
+export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_deletion', 'staff_hold', 'no_integration', 'no_connection', 'unverified_domain', 'provider_stopped', 'provider_refused', 'settings_unusable', 'high_bounces', 'content_refused']).describe('Why a send is held (a Hold). A hold is reversible and not a failure: a held Broadcast keeps its\nstatus and its remaining recipients send once it lifts, and an Automation\'s email steps wait.');
 
 export type HoldReason = zod.input<typeof HoldReason>;
 export type HoldReasonOutput = zod.output<typeof HoldReason>;
@@ -3922,7 +3927,9 @@ export const ConnectionStanding = zod.object({
   "quotaCheckedAt": zod.union([Timestamp,zod.null()]).describe('When the quota was last read, successfully or not; null before the first read.'),
   "quotaUnavailableSince": zod.union([Timestamp,zod.null()]).describe('When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.'),
   "refusedAt": zod.union([Timestamp,zod.null()]).describe('When a send found the provider refusing the Connection\'s credentials; null while none has.'),
-  "hold": zod.union([HoldReason,zod.null()]).describe('Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.'),
+  "settingsFault": zod.union([ConnectionSettingsFault,zod.null()]).describe('Why the app cannot use the stored settings, which holds every Integration through the Connection until a new authorization; null while it can.'),
+  "settingsStoppedAt": zod.union([Timestamp,zod.null()]).describe('Since when the app cannot use the stored settings; null while it can.'),
+  "hold": zod.union([HoldReason,zod.null()]).describe('Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.'),
   "warnings": zod.array(ConnectionStandingWarning).describe('What is worth flagging about the account; empty when nothing is.')
 }).describe('What the provider says about a Connection\'s account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it.');
 
@@ -5340,18 +5347,6 @@ export const CustomerImportMode = zod.enum(['disabled', 'all', 'manual']);
 export type CustomerImportMode = zod.input<typeof CustomerImportMode>;
 export type CustomerImportModeOutput = zod.output<typeof CustomerImportMode>;
 
-export const CustomerImportPage = zod.object({
-  "started": zod.boolean(),
-  "complete": zod.boolean(),
-  "failed": zod.boolean(),
-  "created": zod.int(),
-  "updated": zod.int(),
-  "skipped": zod.int()
-}).describe('Counts and status of the saved run.');
-
-export type CustomerImportPage = zod.input<typeof CustomerImportPage>;
-export type CustomerImportPageOutput = zod.output<typeof CustomerImportPage>;
-
 export const ImportStreamParameters = zod.record(zod.string(), zod.string()).describe('Named string values declared by the Import stream.');
 
 export type ImportStreamParameters = zod.input<typeof ImportStreamParameters>;
@@ -5366,19 +5361,7 @@ export const CustomerImportPageInput = zod.object({
 export type CustomerImportPageInput = zod.input<typeof CustomerImportPageInput>;
 export type CustomerImportPageInputOutput = zod.output<typeof CustomerImportPageInput>;
 
-export const CustomerImportSettings = zod.object({
-  "mode": CustomerImportMode,
-  "fields": zod.array(zod.string()),
-  "syncMode": zod.string(),
-  "parameters": ImportStreamParameters,
-  "progress": CustomerImportPage
-}).describe('Selection and saved progress of a Connection\'s customer Import stream.');
-
-export type CustomerImportSettings = zod.input<typeof CustomerImportSettings>;
-export type CustomerImportSettingsOutput = zod.output<typeof CustomerImportSettings>;
-
 export const CustomerImportPreview = zod.object({
-  "settings": CustomerImportSettings,
   "fields": zod.array(CustomerImportField),
   "nextPageToken": zod.string()
 });
@@ -5929,26 +5912,6 @@ export const EventActionSelection = zod.discriminatedUnion('kind', [SystemEventS
 export type EventActionSelection = zod.input<typeof EventActionSelection>;
 export type EventActionSelectionOutput = zod.output<typeof EventActionSelection>;
 
-export const EventImportProgress = zod.object({
-  "started": zod.boolean(),
-  "complete": zod.boolean(),
-  "failed": zod.boolean(),
-  "recorded": zod.int(),
-  "skipped": zod.int()
-}).describe('Progress committed for a single historical Event stream.');
-
-export type EventImportProgress = zod.input<typeof EventImportProgress>;
-export type EventImportProgressOutput = zod.output<typeof EventImportProgress>;
-
-export const EventImportSettings = zod.object({
-  "syncMode": zod.string(),
-  "parameters": ImportStreamParameters,
-  "progress": EventImportProgress
-}).describe('Saved configuration and progress of a historical Event stream.');
-
-export type EventImportSettings = zod.input<typeof EventImportSettings>;
-export type EventImportSettingsOutput = zod.output<typeof EventImportSettings>;
-
 export const EventSourceInputLabelMax = 100;
 
 
@@ -6345,7 +6308,7 @@ export const MessageDeliveredHistoryEvent = zod.object({
 export type MessageDeliveredHistoryEvent = zod.input<typeof MessageDeliveredHistoryEvent>;
 export type MessageDeliveredHistoryEventOutput = zod.output<typeof MessageDeliveredHistoryEvent>;
 
-export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
+export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'unconfirmed', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'settings_unusable', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
 
 export type MessageOutcomeReason = zod.input<typeof MessageOutcomeReason>;
 export type MessageOutcomeReasonOutput = zod.output<typeof MessageOutcomeReason>;
@@ -6562,18 +6525,6 @@ export const OrderFeed = zod.enum(['direct', 'forwarded']).describe('The intake 
 export type OrderFeed = zod.input<typeof OrderFeed>;
 export type OrderFeedOutput = zod.output<typeof OrderFeed>;
 
-export const OrderImportProgress = zod.object({
-  "syncMode": zod.string().describe('The saved sync mode. Empty before a run is started.'),
-  "parameters": ImportStreamParameters,
-  "started": zod.boolean(),
-  "complete": zod.boolean(),
-  "failed": zod.boolean(),
-  "processed": zod.int()
-}).describe('Saved progress for a Connection\'s historical order import.');
-
-export type OrderImportProgress = zod.input<typeof OrderImportProgress>;
-export type OrderImportProgressOutput = zod.output<typeof OrderImportProgress>;
-
 export const PathPreviewVersion = zod.enum(['draft', 'live']);
 
 export type PathPreviewVersion = zod.input<typeof PathPreviewVersion>;
@@ -6780,7 +6731,7 @@ export const ProviderCategory = zod.enum(['messaging', 'sms', 'email', 'chat', '
 export type ProviderCategory = zod.input<typeof ProviderCategory>;
 export type ProviderCategoryOutput = zod.output<typeof ProviderCategory>;
 
-export const ProviderSetup = zod.enum(['oauth', 'oauthNotConfigured', 'accountSchema', 'eventSource', 'guideOnly', 'unsupportedProvider', 'unavailable', 'upgradeRequired', 'executorUnavailable', 'executorUnconfigured', 'restricted', 'retired', 'authorizationRequired', 'settingsIncompatible']).describe('How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter\'s manifest or its executor holds it back.');
+export const ProviderSetup = zod.enum(['oauth', 'oauthNotConfigured', 'accountSchema', 'eventSource', 'guideOnly', 'unsupportedProvider', 'unavailable', 'upgradeRequired', 'executorUnavailable', 'executorUnconfigured', 'restricted', 'retired']).describe('How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter\'s manifest or its executor holds it back.');
 
 export type ProviderSetup = zod.input<typeof ProviderSetup>;
 export type ProviderSetupOutput = zod.output<typeof ProviderSetup>;
@@ -7080,29 +7031,6 @@ export const RuleVersion = zod.object({
 export type RuleVersion = zod.input<typeof RuleVersion>;
 export type RuleVersionOutput = zod.output<typeof RuleVersion>;
 
-export const RunCustomerImportInput = zod.object({
-  "restart": zod.boolean().exactOptional().describe('Start another run when the preceding run completed.')
-});
-
-export type RunCustomerImportInput = zod.input<typeof RunCustomerImportInput>;
-export type RunCustomerImportInputOutput = zod.output<typeof RunCustomerImportInput>;
-
-export const RunEventImportInput = zod.object({
-  "restart": zod.boolean().exactOptional().describe('Start a new run if the previous run completed.')
-}).describe('Run one page from the saved position.');
-
-export type RunEventImportInput = zod.input<typeof RunEventImportInput>;
-export type RunEventImportInputOutput = zod.output<typeof RunEventImportInput>;
-
-export const RunOrderImportInput = zod.object({
-  "syncMode": zod.string(),
-  "parameters": ImportStreamParameters,
-  "restart": zod.boolean().exactOptional().describe('Start another run when the preceding run completed.')
-});
-
-export type RunOrderImportInput = zod.input<typeof RunOrderImportInput>;
-export type RunOrderImportInputOutput = zod.output<typeof RunOrderImportInput>;
-
 export const SavedEnrollmentTarget = zod.object({
   "id": EntityId,
   "name": Name,
@@ -7355,28 +7283,20 @@ export const SendingWindowWeek = zod.object({
 export type SendingWindowWeek = zod.input<typeof SendingWindowWeek>;
 export type SendingWindowWeekOutput = zod.output<typeof SendingWindowWeek>;
 
-export const SetCustomerImportInput = zod.object({
-  "mode": CustomerImportMode,
-  "fields": zod.array(zod.string()),
-  "syncMode": zod.string(),
-  "parameters": ImportStreamParameters
-});
-
-export type SetCustomerImportInput = zod.input<typeof SetCustomerImportInput>;
-export type SetCustomerImportInputOutput = zod.output<typeof SetCustomerImportInput>;
-
-export const SetEventImportInput = zod.object({
-  "syncMode": zod.string(),
-  "parameters": ImportStreamParameters
-}).describe('A source-declared historical Event stream configuration.');
-
-export type SetEventImportInput = zod.input<typeof SetEventImportInput>;
-export type SetEventImportInputOutput = zod.output<typeof SetEventImportInput>;
-
 export const SetFieldValueKind = zod.enum(['literal', 'clear', 'property']).describe('How a set_field of the console gets its value, as the contract\'s `SetFieldValue` is discriminated');
 
 export type SetFieldValueKind = zod.input<typeof SetFieldValueKind>;
 export type SetFieldValueKindOutput = zod.output<typeof SetFieldValueKind>;
+
+export const SetStreamImportInput = zod.object({
+  "syncMode": zod.string(),
+  "parameters": ImportStreamParameters,
+  "mode": CustomerImportMode.exactOptional().describe('Required for a stream of customers.'),
+  "fields": zod.array(zod.string()).exactOptional().describe('The fields of the `manual` mode.')
+});
+
+export type SetStreamImportInput = zod.input<typeof SetStreamImportInput>;
+export type SetStreamImportInputOutput = zod.output<typeof SetStreamImportInput>;
 
 export const setTrackingDomainInputHostMin = 1;
 
@@ -8014,6 +7934,8 @@ export const SiteAttentionItem = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is held, set on a `broadcastHeld` item (the Broadcast\'s own hold reason) and an\n`automationCannotSend` item (what a send of the Automation would be held for now) only. Only a\nreason of the object\'s own source makes an item: a Workspace-level hold is the layout\'s banner'),
   "bounces": zod.union([AttentionBounces,zod.null()]).describe('The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces,\nset on a `broadcastHeld` item whose `holdReason` is `high_bounces` only'),
   "contentRefusals": AttentionContentRefusals.exactOptional().describe('The figures of an SMS broadcast held for repeated content refusals (ADR 0290).'),
+  "streamId": zod.string().exactOptional().describe('The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier'),
+  "topicId": zod.string().exactOptional().describe('The topic a `connectionTopicNotOffered` item is about, by its stable identifier'),
   "abuse": zod.union([AbuseWarning,zod.null()]).describe('The rate behind a deliverability warning, with the counts: one item per Sending domain and rate'),
   "mailboxProvider": zod.union([MailboxProvider,zod.null()]).describe('The Mailbox provider that rejects the Sending domain\'s mail, set on a\n`mailboxProviderRejectsSendingDomain` item only'),
   "statusCode": zod.union([zod.string(),zod.null()]).describe('The most frequent enhanced status code of the rejections, set on a\n`mailboxProviderRejectsSendingDomain` item only'),
@@ -8428,6 +8350,13 @@ export const SiteConnectionDependencies = zod.object({
 
 export type SiteConnectionDependencies = zod.input<typeof SiteConnectionDependencies>;
 export type SiteConnectionDependenciesOutput = zod.output<typeof SiteConnectionDependencies>;
+
+export const SiteConnectionImportStream = zod.object({
+  "id": zod.string().describe('Stable Import stream identifier declared by the Data source.')
+}).describe('An Import stream of a Connection, named by the stable identifier its Data source declares.');
+
+export type SiteConnectionImportStream = zod.input<typeof SiteConnectionImportStream>;
+export type SiteConnectionImportStreamOutput = zod.output<typeof SiteConnectionImportStream>;
 
 export const SiteConnectionOAuthRedirect = zod.object({
   "authorizationUrl": zod.string()
@@ -9174,12 +9103,21 @@ export const SiteSubscriptionTopic = zod.object({
 export type SiteSubscriptionTopic = zod.input<typeof SiteSubscriptionTopic>;
 export type SiteSubscriptionTopicOutput = zod.output<typeof SiteSubscriptionTopic>;
 
+export const SiteStreamReconciliation = zod.object({
+  "everyMinutes": zod.int().describe('The time between two reads of the changes.'),
+  "whileSubscribed": zod.boolean().describe('Whether the reads go on while the live topic of the stream is subscribed, rather than after an import.')
+});
+
+export type SiteStreamReconciliation = zod.input<typeof SiteStreamReconciliation>;
+export type SiteStreamReconciliationOutput = zod.output<typeof SiteStreamReconciliation>;
+
 export const SiteImportStream = zod.object({
   "id": zod.string(),
   "displayName": zod.string(),
   "parametersSchema": zod.string(),
   "syncModes": zod.array(zod.string()),
-  "reader": zod.enum(['customers', 'orders', 'events'])
+  "reader": zod.enum(['customers', 'orders', 'events']),
+  "reconciliation": SiteStreamReconciliation.exactOptional().describe('How the stream\'s later changes are read again; absent of a stream a Member imports again by hand.')
 });
 
 export type SiteImportStream = zod.input<typeof SiteImportStream>;
@@ -11801,7 +11739,8 @@ export const SiteTopicSubscription = zod.object({
   "desiredActive": zod.boolean(),
   "issue": ConnectionCheckIssue.exactOptional(),
   "canActivate": zod.boolean(),
-  "canRemove": zod.boolean()
+  "canRemove": zod.boolean(),
+  "offered": zod.boolean().describe('False when the service no longer offers the topic: it cannot be changed, only removed here,\nand the service may keep the registration it made.')
 }).describe('The desired settings and last confirmed state of a topic.');
 
 export type SiteTopicSubscription = zod.input<typeof SiteTopicSubscription>;
@@ -12557,10 +12496,78 @@ export const StoreOrderEvent = zod.object({
 export type StoreOrderEvent = zod.input<typeof StoreOrderEvent>;
 export type StoreOrderEventOutput = zod.output<typeof StoreOrderEvent>;
 
+export const StreamImportState = zod.enum(['idle', 'running', 'paused', 'complete', 'failed']).describe('Where a stream\'s import stands.');
+
+export type StreamImportState = zod.input<typeof StreamImportState>;
+export type StreamImportStateOutput = zod.output<typeof StreamImportState>;
+
+export const StreamImportProgress = zod.object({
+  "created": zod.int().describe('Contacts created, or Events recorded.'),
+  "updated": zod.int().describe('Contacts updated.'),
+  "skipped": zod.int().describe('Records left out.'),
+  "processed": zod.int().describe('Order operations processed.')
+}).describe('What the run has applied up to its last committed page.');
+
+export type StreamImportProgress = zod.input<typeof StreamImportProgress>;
+export type StreamImportProgressOutput = zod.output<typeof StreamImportProgress>;
+
+export const StreamImport = zod.object({
+  "state": StreamImportState,
+  "syncMode": zod.string().describe('The saved sync mode. Empty before the configuration is saved.'),
+  "parameters": ImportStreamParameters,
+  "mode": CustomerImportMode.describe('Which fields a stream of customers takes; `disabled` for other streams until they are saved.'),
+  "fields": zod.array(zod.string()),
+  "progress": StreamImportProgress
+}).describe('The saved configuration and the run of one Import stream.');
+
+export type StreamImport = zod.input<typeof StreamImport>;
+export type StreamImportOutput = zod.output<typeof StreamImport>;
+
 export const SuppressionOrigin = zod.enum(['manual', 'provider', 'imported']).describe('The origin of an effective Suppression transition.');
 
 export type SuppressionOrigin = zod.input<typeof SuppressionOrigin>;
 export type SuppressionOriginOutput = zod.output<typeof SuppressionOrigin>;
+
+export const SyncRunKind = zod.enum(['import', 'reconciliation']).describe('What started a Sync run: a Member\'s import, or the schedule\'s reconciliation.');
+
+export type SyncRunKind = zod.input<typeof SyncRunKind>;
+export type SyncRunKindOutput = zod.output<typeof SyncRunKind>;
+
+export const SyncRunState = zod.enum(['running', 'paused', 'succeeded', 'failed', 'stopped']).describe('Where a Sync run stands, or how it ended.');
+
+export type SyncRunState = zod.input<typeof SyncRunState>;
+export type SyncRunStateOutput = zod.output<typeof SyncRunState>;
+
+export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'records_rejected', 'stream_unsupported', 'service_unavailable']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
+
+export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
+export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;
+
+export const SyncRunAction = zod.enum(['retry', 'authorize', 'wait']).describe('What to do about a failure: try again, authorize the Connection again, or wait.');
+
+export type SyncRunAction = zod.input<typeof SyncRunAction>;
+export type SyncRunActionOutput = zod.output<typeof SyncRunAction>;
+
+export const SyncRunError = zod.object({
+  "code": SyncRunErrorCode,
+  "action": SyncRunAction
+}).describe('A safe reason of a failed read: it carries no text of the Provider.');
+
+export type SyncRunError = zod.input<typeof SyncRunError>;
+export type SyncRunErrorOutput = zod.output<typeof SyncRunError>;
+
+export const SyncRun = zod.object({
+  "id": EntityId,
+  "kind": SyncRunKind,
+  "runState": SyncRunState,
+  "startedAt": Timestamp,
+  "finishedAt": Timestamp.exactOptional().describe('Left out while the run goes on.'),
+  "counts": StreamImportProgress,
+  "error": SyncRunError.exactOptional().describe('The last failed read: of a failed run, or of a running one that waits to try again.')
+}).describe('One execution of an Import stream (ADR 0350), kept for 30 days after it finished.');
+
+export type SyncRun = zod.input<typeof SyncRun>;
+export type SyncRunOutput = zod.output<typeof SyncRun>;
 
 export const TelegramBroadcastContent = zod.object({
   "channel": zod.enum(['telegram']).describe('The Channel the content is for'),
@@ -14645,72 +14652,6 @@ export const SiteConnectionsCheckResponse = ConnectionCheck
 
 
 /**
- * Read the saved import mode and the fields selected for manual import.
- */
-export const SiteConnectionsGetCustomerImportParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsGetCustomerImportQueryParams = zod.object({
-  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
-})
-
-export const SiteConnectionsGetCustomerImportResponse = CustomerImportSettings
-
-
-/**
- * Save the import mode and the fields selected for manual import. The answer reads back what was saved.
- */
-export const SiteConnectionsUpdateCustomerImportParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsUpdateCustomerImportQueryParams = zod.object({
-  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
-})
-
-export const SiteConnectionsUpdateCustomerImportBody = SetCustomerImportInput
-
-export const SiteConnectionsUpdateCustomerImportResponse = CustomerImportSettings
-
-
-/**
- * Preview the fields in a page from the connected store.
- */
-export const SiteConnectionsCreateCustomerImportPreviewParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsCreateCustomerImportPreviewQueryParams = zod.object({
-  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
-})
-
-export const SiteConnectionsCreateCustomerImportPreviewBody = CustomerImportPageInput
-
-export const SiteConnectionsCreateCustomerImportPreviewResponse = CustomerImportPreview
-
-
-/**
- * Import one page of customers using the saved configuration.
- */
-export const SiteConnectionsRunCustomerImportParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsRunCustomerImportQueryParams = zod.object({
-  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
-})
-
-export const SiteConnectionsRunCustomerImportBody = RunCustomerImportInput
-
-export const SiteConnectionsRunCustomerImportResponse = CustomerImportPage
-
-
-/**
  * List affected uses and explain what currently blocks deletion.
  */
 export const SiteConnectionsDependenciesParams = zod.object({
@@ -14722,52 +14663,111 @@ export const SiteConnectionsDependenciesResponse = SiteConnectionDependencies
 
 
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it.
  */
-export const SiteConnectionsGetEventImportParams = zod.object({
+export const SiteStreamImportsGetParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsGetEventImportQueryParams = zod.object({
+  "connectionId": EntityId,
   "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
 })
 
-export const SiteConnectionsGetEventImportResponse = EventImportSettings
+export const SiteStreamImportsGetResponse = StreamImport
 
 
 /**
- * Save the configuration of a historical Event stream.
+ * Save what the import reads. Changed settings stop a run and forget its position. A stream of customers also takes Contact import permission.
  */
-export const SiteConnectionsUpdateEventImportParams = zod.object({
+export const SiteStreamImportsUpdateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsUpdateEventImportQueryParams = zod.object({
+  "connectionId": EntityId,
   "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
 })
 
-export const SiteConnectionsUpdateEventImportBody = SetEventImportInput
+export const SiteStreamImportsUpdateBody = SetStreamImportInput
 
-export const SiteConnectionsUpdateEventImportResponse = EventImportSettings
+export const SiteStreamImportsUpdateResponse = StreamImport
 
 
 /**
- * Import one page of historical Events using the saved configuration.
+ * Stop reading until resumed; the position is kept. Pausing an import that does not run changes nothing. A stream of customers also takes Contact import permission.
  */
-export const SiteConnectionsRunEventImportParams = zod.object({
+export const SiteStreamImportsPauseParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsRunEventImportQueryParams = zod.object({
+  "connectionId": EntityId,
   "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
 })
 
-export const SiteConnectionsRunEventImportBody = RunEventImportInput
+export const SiteStreamImportsPauseResponse = StreamImport
 
-export const SiteConnectionsRunEventImportResponse = EventImportProgress
+
+/**
+ * Preview the fields in a page of a stream of customers.
+ */
+export const SiteStreamImportsCreatePreviewParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId,
+  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
+})
+
+export const SiteStreamImportsCreatePreviewBody = CustomerImportPageInput
+
+export const SiteStreamImportsCreatePreviewResponse = CustomerImportPreview
+
+
+/**
+ * Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A stream of customers also takes Contact import permission.
+ */
+export const SiteStreamImportsResumeParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId,
+  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
+})
+
+export const SiteStreamImportsResumeResponse = StreamImport
+
+
+/**
+ * Start a run from the beginning with the saved configuration. Refused while one runs. A stream of customers also takes Contact import permission.
+ */
+export const SiteStreamImportsStartParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId,
+  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
+})
+
+export const SiteStreamImportsStartResponse = StreamImport
+
+
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ */
+export const SiteStreamImportsListSyncRunsParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId,
+  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
+})
+
+export const siteStreamImportsListSyncRunsQueryPageDefault = 1;
+export const siteStreamImportsListSyncRunsQueryPageMin = 1;
+
+export const siteStreamImportsListSyncRunsQueryPageSizeDefault = 25;
+export const siteStreamImportsListSyncRunsQueryPageSizeMin = 1;
+export const siteStreamImportsListSyncRunsQueryPageSizeMax = 100;
+
+
+
+export const SiteStreamImportsListSyncRunsQueryParams = zod.object({
+  "page": zod.int().min(siteStreamImportsListSyncRunsQueryPageMin).default(siteStreamImportsListSyncRunsQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteStreamImportsListSyncRunsQueryPageSizeMin).max(siteStreamImportsListSyncRunsQueryPageSizeMax).default(siteStreamImportsListSyncRunsQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteStreamImportsListSyncRunsResponse = zod.object({
+  "items": zod.array(SyncRun).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**
@@ -14799,38 +14799,6 @@ export const SiteConnectionsListStoreOrderEventsResponse = zod.object({
   "totalItems": zod.int().describe('Total number of elements'),
   "totalPages": zod.int().describe('Total number of pages')
 }).describe('Paginated response')
-
-
-/**
- * Read the saved progress of this store's historical order import.
- */
-export const SiteConnectionsGetOrderImportParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsGetOrderImportQueryParams = zod.object({
-  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
-})
-
-export const SiteConnectionsGetOrderImportResponse = OrderImportProgress
-
-
-/**
- * Import the next page of historical orders, resuming at the saved checkpoint.
- */
-export const SiteConnectionsRunOrderImportParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const SiteConnectionsRunOrderImportQueryParams = zod.object({
-  "streamId": zod.string().describe('Stable Import stream identifier declared by the Data source.')
-})
-
-export const SiteConnectionsRunOrderImportBody = RunOrderImportInput
-
-export const SiteConnectionsRunOrderImportResponse = OrderImportProgress
 
 
 /**

@@ -117,6 +117,9 @@ type Item struct {
 	// reason is holdreason.HighBounces only (ADR 0269).
 	Bounces         *Bounces
 	ContentRefusals *ContentRefusals
+	// StreamID and TopicID name the Import stream or topic the Connection's adapter no longer offers.
+	StreamID string
+	TopicID  string
 	// Abuse is the rate behind a deliverability warning: the Sending domain, the rate and the counts.
 	Abuse *reputation.Warning
 	// EstimatedCompletionAt is when the Send cap is expected to have let a Broadcast over it out.
@@ -143,14 +146,15 @@ func severitiesOf(kind Kind) []Severity {
 	switch kind {
 	case KindSendingDomainEnvelopeBroken:
 		return lo.Uniq(lo.Values(severityOnMXFailure))
-	case KindSendingDomainVerificationLost, KindConnectionProviderStopped, KindConnectionProviderRefused,
+	case KindSendingDomainVerificationLost, KindConnectionSettingsUnusable, KindConnectionProviderStopped, KindConnectionProviderRefused,
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing, KindConsentStatementMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
 		KindConnectionProviderProbation, KindConnectionProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
 		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook:
 		return []Severity{SeverityDegraded}
-	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
+	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindConnectionImportStreamNotOffered,
+		KindConnectionTopicNotOffered:
 		return []Severity{SeverityNotice}
 	}
 	panic("needsattentionreport: no severity for kind " + string(kind))
@@ -255,8 +259,9 @@ func (m *UseCase) readers() []reader {
 	return []reader{
 		{m.domainsLost, []Kind{KindSendingDomainVerificationLost}},
 		{m.brokenEnvelopes, []Kind{KindSendingDomainEnvelopeBroken}},
-		{m.connectionStandings, []Kind{KindConnectionProviderRefused, KindConnectionProviderStopped,
+		{m.connectionStandings, []Kind{KindConnectionSettingsUnusable, KindConnectionProviderRefused, KindConnectionProviderStopped,
 			KindConnectionProviderProbation, KindConnectionProviderSandbox}},
+		{m.notOffered, []Kind{KindConnectionImportStreamNotOffered, KindConnectionTopicNotOffered}},
 		{m.providerLimitSpent, []Kind{KindProviderLimitSpent}},
 		{m.integrationsWithoutInboundAdapter, []Kind{KindIntegrationNoInboundAdapter}},
 		{m.integrationsWithSilentIngestHooks, []Kind{KindIntegrationSilentIngestHook}},
@@ -376,6 +381,9 @@ func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) 
 	var items []Item
 	for _, st := range standings {
 		subject := &Subject{Type: ObjectConnection, ID: st.Connection.ID, Name: st.Connection.Name}
+		if st.Standing.SettingsFault != "" {
+			items = append(items, Item{Kind: KindConnectionSettingsUnusable, Count: 1, Subject: subject, Since: st.Standing.SettingsStoppedAt})
+		}
 		if st.Standing.RefusedAt != nil {
 			items = append(items, Item{Kind: KindConnectionProviderRefused, Count: 1, Subject: subject, Since: st.Standing.RefusedAt})
 		}
@@ -391,6 +399,25 @@ func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) 
 		}
 	}
 	return items, nil
+}
+
+// notOffered reads the streams and topics the adapter of their Connection no longer offers, each one
+// item: the Connection's other uses go on (ADR 0349). Nothing stores since when.
+func (m *UseCase) notOffered(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	stopped, err := m.connections.NotOffered(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(stopped, func(n connections.NotOffered, _ int) Item {
+		item := Item{
+			Kind: KindConnectionImportStreamNotOffered, Count: 1, StreamID: n.StreamID, TopicID: n.TopicID,
+			Subject: &Subject{Type: ObjectConnection, ID: n.Connection.ID, Name: n.Connection.Name},
+		}
+		if n.TopicID != "" {
+			item.Kind = KindConnectionTopicNotOffered
+		}
+		return item
+	}), nil
 }
 
 // providerLimitSpent reads the Connections that sent their Provider limit over the last 24 hours: one
