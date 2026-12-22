@@ -10,15 +10,11 @@ import (
 )
 
 // The report, review and Segment of a Broadcast are read and written at its Channel's own address
-// (ADR 0344). Each finds the Broadcast on that Channel first (onItsChannel), so one of another
+// (ADR 0344). Each finds the Broadcast on that Channel first (the domain's `...On` operations), so one of another
 // Channel is a 404 as one that does not exist (ADR 0210), then does what the flat operation does.
 
 func (h *Handlers) reviewOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastReview, error) {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
-	r, err := h.Broadcasts.Review(ctx, auth.TokenScoped(ctx), key)
+	r, err := h.Broadcasts.ReviewOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id))
 	if err != nil {
 		return nil, err
 	}
@@ -27,11 +23,7 @@ func (h *Handlers) reviewOn(ctx context.Context, ch channels.Channel, id externa
 }
 
 func (h *Handlers) reportOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastReport, error) {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
-	r, err := h.BroadcastViews.Report(ctx, auth.TokenScoped(ctx), key)
+	r, err := h.BroadcastViews.ReportOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id))
 	if err != nil {
 		return nil, err
 	}
@@ -40,35 +32,23 @@ func (h *Handlers) reportOn(ctx context.Context, ch channels.Channel, id externa
 }
 
 func (h *Handlers) getSegmentOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
-	return summarized(h.BroadcastViews.Get(ctx, auth.TokenScoped(ctx), key))
+	return summarized(h.BroadcastViews.SummaryOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id)))
 }
 
 func (h *Handlers) setSegmentOn(ctx context.Context, ch channels.Channel, req *externalapi.SetBroadcastSegmentInput, id externalapi.EntityID, ifMatch string) (*externalapi.BroadcastSummaryHeaders, error) {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
 	in, err := inputs.BroadcastSetSegment(req, ifMatch)
 	if err != nil {
 		return nil, err
 	}
-	return summarized(h.BroadcastViews.SetSegment(ctx, auth.TokenScoped(ctx), key, in))
+	return summarized(h.BroadcastViews.SetSegmentOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), in))
 }
 
 func (h *Handlers) clearSegmentOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID, ifMatch string) error {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return err
-	}
 	revision, err := response.RevisionOf(ifMatch)
 	if err != nil {
 		return err
 	}
-	_, err = h.Broadcasts.ClearSegment(ctx, auth.TokenScoped(ctx), key, revision)
+	_, err = h.Broadcasts.ClearSegmentOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), revision)
 	return err
 }
 

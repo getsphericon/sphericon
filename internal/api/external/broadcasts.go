@@ -159,30 +159,12 @@ func (h *Handlers) TelegramBroadcastsUpdate(ctx context.Context, req *externalap
 // Broadcast on that Channel first, so one of another Channel is a 404 as one that does not exist
 // (ADR 0210), then runs the lifecycle operation.
 
-// onItsChannel is the id of the Broadcast the Channel's address names, ErrNotFound when it is on
-// another Channel.
-func (h *Handlers) onItsChannel(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (int64, error) {
-	b, err := h.Broadcasts.GetOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id))
-	if err != nil {
-		return 0, err
-	}
-	return b.ID, nil
-}
-
 func (h *Handlers) archiveOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
-	return summarized(h.BroadcastViews.Archive(ctx, auth.TokenScoped(ctx), key))
+	return summarized(h.BroadcastViews.ArchiveOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id)))
 }
 
 func (h *Handlers) unarchiveOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
-	return summarized(h.BroadcastViews.Unarchive(ctx, auth.TokenScoped(ctx), key))
+	return summarized(h.BroadcastViews.UnarchiveOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id)))
 }
 
 func (h *Handlers) scheduleOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID, req *externalapi.ScheduleBroadcastInput, ifMatch string) (*externalapi.BroadcastSummaryHeaders, error) {
@@ -190,27 +172,15 @@ func (h *Handlers) scheduleOn(ctx context.Context, ch channels.Channel, id exter
 	if err != nil {
 		return nil, err
 	}
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
-	return summarized(h.BroadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), key, in))
+	return summarized(h.BroadcastViews.ScheduleAtOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id), in))
 }
 
 func (h *Handlers) unscheduleOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
-	return summarized(h.BroadcastViews.Unschedule(ctx, auth.TokenScoped(ctx), key))
+	return summarized(h.BroadcastViews.UnscheduleOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id)))
 }
 
 func (h *Handlers) cancelOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {
-	key, err := h.onItsChannel(ctx, ch, id)
-	if err != nil {
-		return nil, err
-	}
-	return summarized(h.BroadcastViews.Cancel(ctx, auth.TokenScoped(ctx), key))
+	return summarized(h.BroadcastViews.CancelOn(ctx, auth.TokenScoped(ctx), onChannel(ch, id)))
 }
 
 func (h *Handlers) EmailBroadcastsArchive(ctx context.Context, params externalapi.EmailBroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
