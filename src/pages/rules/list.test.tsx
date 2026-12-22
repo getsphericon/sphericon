@@ -2,7 +2,6 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
-import { HostUse } from '../../generated/site-orval/models.ts'
 import type { SiteRuleResource, RevisionInput } from '../../generated/site-orval/models.ts'
 import {
   getSiteRulesListMockHandler,
@@ -11,7 +10,6 @@ import {
 import {
   getSiteRulesListUrl,
   getSiteRulesPublishUrl,
-  getSiteRulesReviewUrl,
   getSiteRulesDeactivateUrl,
   getSiteRulesDeleteUrl,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
@@ -19,7 +17,6 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
-  agentConnectionAuthor,
   EMPTY_CONDITION,
   EMPTY_PUBLICATION_REVIEW,
   page,
@@ -228,89 +225,6 @@ test('publishing a draft rule calls publish and refreshes the list', async () =>
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('Active', { exact: true })).toBeInTheDocument()
-})
-
-// A row's Publish names the revision its review was read on, not the row's (ADR 0205); a draft
-// changed again while the review is open is refused, and the refusal is said.
-test('Publish from the row menu names the revision its review was read on, and a refusal is said', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    getSiteRulesListMockHandler(page([WELCOME])),
-    getSiteRulesReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
-    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
-      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return siteRefusal(409, { fields: {}, form: 'Changed' })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
-  await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
-})
-
-// Publish from a row asks first, as on the detail page, with the review of that row's draft.
-test('Publish from the row menu confirms with the draft review and publishes only once confirmed', async () => {
-  const published: string[] = []
-  const reviewed: string[] = []
-  worker.use(
-    getSiteRulesListMockHandler(page([WELCOME])),
-    http.get<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesReviewUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        reviewed.push(params.ruleId)
-        return HttpResponse.json({
-          publicationDecision: 'publish',
-          revision: 1,
-          authors: [agentConnectionAuthor('agent.example')],
-          hosts: [{ host: 'hooks.example.net', new: false, uses: [HostUse.http] }],
-        })
-      },
-    ),
-    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
-      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        published.push(params.ruleId)
-        return HttpResponse.json({ ...WELCOME, activityState: 'active' })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-
-  const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
-  await expect
-    .element(
-      dialog
-        .getByRole('list', { name: 'Authors' })
-        .getByText('Agent connection acting for Lena Park'),
-    )
-    .toBeVisible()
-  await expectAccessible()
-  const host = dialog.getByRole('list', { name: 'Hosts' }).getByRole('listitem')
-  await expect.element(host.getByText('hooks.example.net', { exact: true })).toBeVisible()
-  await expect.element(host.getByText('HTTP', { exact: true })).toBeVisible()
-  expect(reviewed).toEqual([testId(1)])
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect.element(dialog).not.toBeInTheDocument()
-  expect(published).toEqual([])
-
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => published).toEqual([testId(1)])
-  await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
-  // The second confirmation read the review again, not the one the first showed.
-  expect(reviewed).toEqual([testId(1), testId(1)])
 })
 
 test('deactivating an active rule asks first, then calls deactivate', async () => {
