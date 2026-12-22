@@ -121,33 +121,45 @@ func (s *APITokenInfo) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/ApiTokenList
-type APITokenList struct {
+// A page of the Workspace's API tokens, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/ApiTokenPage
+type APITokenPage struct {
+	// The items of the page, in the order of the list.
 	Items []APITokenInfo `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *APITokenList) GetItems() []APITokenInfo {
+func (s *APITokenPage) GetItems() []APITokenInfo {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *APITokenList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *APITokenPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *APITokenPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *APITokenList) SetItems(val []APITokenInfo) {
+func (s *APITokenPage) SetItems(val []APITokenInfo) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *APITokenList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *APITokenPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *APITokenPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Every API token scope: the one vocabulary of the external API.
@@ -16956,36 +16968,6 @@ func (s *ConnectionHookState) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its fields carry
-// TypeSpec's paging decorators, so an operation marked `@list` that answers it and spreads
-// `CursorQuery` is one an SDK generator can page through.
-// Ref: #/components/schemas/ConnectionList
-type ConnectionList struct {
-	Items []ConnectionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *ConnectionList) GetItems() []ConnectionResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *ConnectionList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *ConnectionList) SetItems(val []ConnectionResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *ConnectionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // Ref: #/components/schemas/ConnectionOption
 type ConnectionOption struct {
 	Value string `json:"value"`
@@ -17098,6 +17080,48 @@ func (s *ConnectionOptionsPage) SetOptions(val []ConnectionOption) {
 // SetNextPageToken sets the value of NextPageToken.
 func (s *ConnectionOptionsPage) SetNextPageToken(val string) {
 	s.NextPageToken = val
+}
+
+// A page of the Workspace's Connections, ordered by name with the id as the tiebreaker, with the exact
+// totals (ADR 0342).
+// Ref: #/components/schemas/ConnectionPage
+type ConnectionPage struct {
+	// The items of the page, in the order of the list.
+	Items []ConnectionResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *ConnectionPage) GetItems() []ConnectionResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *ConnectionPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ConnectionPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *ConnectionPage) SetItems(val []ConnectionResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *ConnectionPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ConnectionPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Ref: #/components/schemas/ConnectionPermissionCheck
@@ -32411,35 +32435,6 @@ func (s *IntegrationKeyRotation) SetIntegration(val IntegrationResource) {
 	s.Integration = val
 }
 
-// A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/IntegrationList
-type IntegrationList struct {
-	Items []IntegrationResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *IntegrationList) GetItems() []IntegrationResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *IntegrationList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *IntegrationList) SetItems(val []IntegrationResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *IntegrationList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // The upstream settings that determine the available resources.
 // Ref: #/components/schemas/IntegrationOptionDependencies
 type IntegrationOptionDependencies map[string]string
@@ -32451,6 +32446,47 @@ func (s *IntegrationOptionDependencies) init() IntegrationOptionDependencies {
 		*s = m
 	}
 	return m
+}
+
+// A page of the Workspace's Integrations, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/IntegrationPage
+type IntegrationPage struct {
+	// The items of the page, in the order of the list.
+	Items []IntegrationResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *IntegrationPage) GetItems() []IntegrationResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *IntegrationPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *IntegrationPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *IntegrationPage) SetItems(val []IntegrationResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *IntegrationPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *IntegrationPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // A Sending integration. Provider authorization for a connected sender is managed on its Connection.
@@ -58814,35 +58850,6 @@ func (s *SendingDomainEnvelopeState) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/SendingDomainList
-type SendingDomainList struct {
-	Items []SendingDomainResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *SendingDomainList) GetItems() []SendingDomainResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *SendingDomainList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *SendingDomainList) SetItems(val []SendingDomainResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *SendingDomainList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // The custom MAIL FROM reported by the Provider.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
@@ -58882,6 +58889,47 @@ func (s *SendingDomainMailFrom) SetStatus(val MailFromStatus) {
 // SetOnMxFailure sets the value of OnMxFailure.
 func (s *SendingDomainMailFrom) SetOnMxFailure(val MxFailureBehavior) {
 	s.OnMxFailure = val
+}
+
+// A page of the Workspace's Sending domains, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/SendingDomainPage
+type SendingDomainPage struct {
+	// The items of the page, in the order of the list.
+	Items []SendingDomainResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SendingDomainPage) GetItems() []SendingDomainResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SendingDomainPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SendingDomainPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SendingDomainPage) SetItems(val []SendingDomainResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SendingDomainPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SendingDomainPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // The Sending domains' rates: one row per Sending domain, every row in one response (ADR 0222).
@@ -63575,14 +63623,18 @@ func (s *StoreOrderEvent) SetAcknowledgedBy(val OptEntityID) {
 	s.AcknowledgedBy = val
 }
 
-// A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its fields carry
-// TypeSpec's paging decorators, so an operation marked `@list` that answers it and spreads
-// `CursorQuery` is one an SDK generator can page through.
+// A page of a list read by number, with the exact totals of the list. A page past the last one has no
+// `items` and the same totals. Its query carries TypeSpec's page-number paging decorators, so an
+// operation marked `@list` that answers it and spreads `NumberedQuery` is one an SDK generator can
+// page through.
 // Ref: #/components/schemas/StoreOrderEventHistory
 type StoreOrderEventHistory struct {
+	// The items of the page, in the order of the list.
 	Items []StoreOrderEvent `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
@@ -63590,9 +63642,14 @@ func (s *StoreOrderEventHistory) GetItems() []StoreOrderEvent {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *StoreOrderEventHistory) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *StoreOrderEventHistory) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *StoreOrderEventHistory) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
@@ -63600,9 +63657,14 @@ func (s *StoreOrderEventHistory) SetItems(val []StoreOrderEvent) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *StoreOrderEventHistory) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *StoreOrderEventHistory) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *StoreOrderEventHistory) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Outcome of one verified store order delivery.
@@ -71385,35 +71447,6 @@ func (s *WebhookFailure) SetStatus(val OptInt32) {
 	s.Status = val
 }
 
-// A page of the Workspace's Webhook endpoints. Newest first with the id as the tiebreaker (ADR 0222);
-// it counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/WebhookList
-type WebhookList struct {
-	Items []WebhookResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *WebhookList) GetItems() []WebhookResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *WebhookList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *WebhookList) SetItems(val []WebhookResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *WebhookList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // Operational Events available by explicit subscription.
 // Ref: #/components/schemas/WebhookOperationalAction
 type WebhookOperationalAction string
@@ -71476,6 +71509,47 @@ func (s *WebhookOperationalAction) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A page of the Workspace's Webhook endpoints, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/WebhookPage
+type WebhookPage struct {
+	// The items of the page, in the order of the list.
+	Items []WebhookResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *WebhookPage) GetItems() []WebhookResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *WebhookPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *WebhookPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *WebhookPage) SetItems(val []WebhookResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *WebhookPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *WebhookPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Outbound webhook endpoint. The HMAC signing secret is deliberately absent: it is never returned

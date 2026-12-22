@@ -120,38 +120,8 @@ interface Integrations
       ApiTokenScope.integrationsWrite,
       ApiTokenScope.integrationsWrite,
       {},
-<<<<<<< HEAD
-      IntegrationPage,
-      NumberedQuery
-    > {}
-||||||| parent of 79fe80d (refactor: remove the cursor form from lists (ADR 0342))
-      IntegrationPage,
-      NumberedQuery
-    > {
-  /** Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP. */
-  @action("regenerate-key")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  @effect(Effect.change)
-  regenerateKey(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<IntegrationResource>,
-  ): ETagged<IntegrationResource> | ApiProblem;
-}
-=======
       IntegrationPage
-    > {
-  /** Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP. */
-  @action("regenerate-key")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  @effect(Effect.change)
-  regenerateKey(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<IntegrationResource>,
-  ): ETagged<IntegrationResource> | ApiProblem;
-}
->>>>>>> 79fe80d (refactor: remove the cursor form from lists (ADR 0342))
+    > {}
 
 @@doc(Integrations.list, "List integrations, a page at a time");
 @@doc(Integrations.create, "Create an integration");

@@ -20,7 +20,7 @@ import {
 
 import type {
   ApiTokenInfo,
-  ApiTokenList,
+  ApiTokenPage,
   ApplyTagInput,
   AttentionList,
   AuditEntriesListParams,
@@ -55,9 +55,9 @@ import type {
   ConfirmationsListParams,
   ConnectionCheck,
   ConnectionDependencies,
-  ConnectionList,
   ConnectionOptionsInput,
   ConnectionOptionsPage,
+  ConnectionPage,
   ConnectionResource,
   ConnectionsCreateCustomerImportPreviewParams,
   ConnectionsCreateHeaders,
@@ -149,7 +149,7 @@ import type {
   EventsCreateHeaders,
   IntegrationKeyRotation,
   IntegrationKeyRotationsCreateHeaders,
-  IntegrationList,
+  IntegrationPage,
   IntegrationResource,
   IntegrationsCreateHeaders,
   IntegrationsListParams,
@@ -203,7 +203,7 @@ import type {
   SegmentsUnarchiveHeaders,
   SegmentsUpdateHeaders,
   SendTransactionalEmailInput,
-  SendingDomainList,
+  SendingDomainPage,
   SendingDomainRatesList,
   SendingDomainRatesListParams,
   SendingDomainResource,
@@ -298,7 +298,7 @@ import type {
   UpsertContactsResult,
   VersionNumber,
   VisitorsDeleteParams,
-  WebhookList,
+  WebhookPage,
   WebhookResource,
   WebhookTestResult,
   WebhooksCreateHeaders,
@@ -1829,7 +1829,7 @@ export const confirmationsGet = async (confirmationId: string, options?: Request
 
 
 export type connectionsListResponse200 = {
-  data: ConnectionList
+  data: ConnectionPage
   status: 200
 }
 
@@ -1868,7 +1868,7 @@ export const getConnectionsListUrl = (params?: ConnectionsListParams,) => {
 }
 
 /**
- * List the Workspace's Connections, newest first. Credentials are write-only.
+ * List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
  */
 export const connectionsList = async (params?: ConnectionsListParams, options?: RequestInit): Promise<connectionsListResponse> => {
 
@@ -2773,7 +2773,7 @@ export const getConnectionsListStoreOrderEventsUrl = (connectionId: string,
 }
 
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection's deliveries (ADR 0342).
  */
 export const connectionsListStoreOrderEvents = async (connectionId: string,
     params?: ConnectionsListStoreOrderEventsParams, options?: RequestInit): Promise<connectionsListStoreOrderEventsResponse> => {
@@ -5886,7 +5886,7 @@ export const initialTokensCreate = async (createApiTokenInput: CreateApiTokenInp
 
 
 export type integrationsListResponse200 = {
-  data: IntegrationList
+  data: IntegrationPage
   status: 200
 }
 
@@ -5925,7 +5925,7 @@ export const getIntegrationsListUrl = (params?: IntegrationsListParams,) => {
 }
 
 /**
- * List integrations with pagination
+ * List integrations, a page at a time
  */
 export const integrationsList = async (params?: IntegrationsListParams, options?: RequestInit): Promise<integrationsListResponse> => {
 
@@ -7880,7 +7880,7 @@ export const segmentVersionsGet = async (segmentId: EntityId,
 
 
 export type sendingDomainsListResponse200 = {
-  data: SendingDomainList
+  data: SendingDomainPage
   status: 200
 }
 
@@ -7919,7 +7919,7 @@ export const getSendingDomainsListUrl = (params?: SendingDomainsListParams,) => 
 }
 
 /**
- * List resources with pagination
+ * List resources, a page at a time
  */
 export const sendingDomainsList = async (params?: SendingDomainsListParams, options?: RequestInit): Promise<sendingDomainsListResponse> => {
 
@@ -10525,7 +10525,7 @@ export const tokensCreate = async (createApiTokenInput: CreateApiTokenInput,
 
 
 export type tokensListResponse200 = {
-  data: ApiTokenList
+  data: ApiTokenPage
   status: 200
 }
 
@@ -10564,7 +10564,7 @@ export const getTokensListUrl = (params?: TokensListParams,) => {
 }
 
 /**
- * List the Workspace's API tokens, newest first, a page at a time
+ * List the Workspace's API tokens, ascending by id, a page at a time
  */
 export const tokensList = async (params?: TokensListParams, options?: RequestInit): Promise<tokensListResponse> => {
 
@@ -11636,7 +11636,7 @@ export const visitorsDelete = async (visitorId: string,
 
 
 export type webhooksListResponse200 = {
-  data: WebhookList
+  data: WebhookPage
   status: 200
 }
 

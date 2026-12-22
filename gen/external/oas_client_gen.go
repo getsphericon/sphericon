@@ -347,13 +347,14 @@ type Invoker interface {
 	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams, options ...RequestOption) (*OrderImportProgress, error)
 	// ConnectionsList invokes Connections_list operation.
 	//
-	// List the Workspace's Connections, newest first. Credentials are write-only.
+	// List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
 	//
 	// GET /connections
-	ConnectionsList(ctx context.Context, params ConnectionsListParams, options ...RequestOption) (*ConnectionList, error)
+	ConnectionsList(ctx context.Context, params ConnectionsListParams, options ...RequestOption) (*ConnectionPage, error)
 	// ConnectionsListStoreOrderEvents invokes Connections_listStoreOrderEvents operation.
 	//
-	// Read a page of verified order deliveries for this Connection, newest first.
+	// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of
+	// this Connection's deliveries (ADR 0342).
 	//
 	// GET /connections/{connectionId}/order-events
 	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams, options ...RequestOption) (*StoreOrderEventHistory, error)
@@ -829,10 +830,10 @@ type Invoker interface {
 	IntegrationsGet(ctx context.Context, params IntegrationsGetParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsList invokes Integrations_list operation.
 	//
-	// List integrations with pagination.
+	// List integrations, a page at a time.
 	//
 	// GET /integrations
-	IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationList, error)
+	IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationPage, error)
 	// IntegrationsUpdate invokes Integrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404.
@@ -1175,10 +1176,10 @@ type Invoker interface {
 	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams, options ...RequestOption) (*SendingDomainResource, error)
 	// SendingDomainsList invokes SendingDomains_list operation.
 	//
-	// List resources with pagination.
+	// List resources, a page at a time.
 	//
 	// GET /sending-domains
-	SendingDomainsList(ctx context.Context, params SendingDomainsListParams, options ...RequestOption) (*SendingDomainList, error)
+	SendingDomainsList(ctx context.Context, params SendingDomainsListParams, options ...RequestOption) (*SendingDomainPage, error)
 	// SendingDomainsUpdate invokes SendingDomains_update operation.
 	//
 	// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
@@ -1427,10 +1428,10 @@ type Invoker interface {
 	TokensGet(ctx context.Context, params TokensGetParams, options ...RequestOption) (*APITokenInfo, error)
 	// TokensList invokes Tokens_list operation.
 	//
-	// List the Workspace's API tokens, newest first, a page at a time.
+	// List the Workspace's API tokens, ascending by id, a page at a time.
 	//
 	// GET /tokens
-	TokensList(ctx context.Context, params TokensListParams, options ...RequestOption) (*APITokenList, error)
+	TokensList(ctx context.Context, params TokensListParams, options ...RequestOption) (*APITokenPage, error)
 	// TopicsArchive invokes Topics_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
@@ -1585,7 +1586,7 @@ type Invoker interface {
 	// List resources, a page at a time.
 	//
 	// GET /webhooks
-	WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookList, error)
+	WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookPage, error)
 	// WebhooksRegenerateSecret invokes Webhooks_regenerateSecret operation.
 	//
 	// Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never
@@ -7676,15 +7677,15 @@ func (c *Client) sendConnectionsGetOrderImport(ctx context.Context, params Conne
 
 // ConnectionsList invokes Connections_list operation.
 //
-// List the Workspace's Connections, newest first. Credentials are write-only.
+// List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
 //
 // GET /connections
-func (c *Client) ConnectionsList(ctx context.Context, params ConnectionsListParams, options ...RequestOption) (*ConnectionList, error) {
+func (c *Client) ConnectionsList(ctx context.Context, params ConnectionsListParams, options ...RequestOption) (*ConnectionPage, error) {
 	res, err := c.sendConnectionsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsListParams, requestOptions ...RequestOption) (res *ConnectionList, err error) {
+func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsListParams, requestOptions ...RequestOption) (res *ConnectionPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Connections_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -7738,16 +7739,16 @@ func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsList
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -7755,15 +7756,15 @@ func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsList
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -7853,7 +7854,8 @@ func (c *Client) sendConnectionsList(ctx context.Context, params ConnectionsList
 
 // ConnectionsListStoreOrderEvents invokes Connections_listStoreOrderEvents operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first.
+// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of
+// this Connection's deliveries (ADR 0342).
 //
 // GET /connections/{connectionId}/order-events
 func (c *Client) ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams, options ...RequestOption) (*StoreOrderEventHistory, error) {
@@ -7937,16 +7939,16 @@ func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -7954,15 +7956,15 @@ func (c *Client) sendConnectionsListStoreOrderEvents(ctx context.Context, params
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -17954,15 +17956,15 @@ func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGet
 
 // IntegrationsList invokes Integrations_list operation.
 //
-// List integrations with pagination.
+// List integrations, a page at a time.
 //
 // GET /integrations
-func (c *Client) IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationList, error) {
+func (c *Client) IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationPage, error) {
 	res, err := c.sendIntegrationsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsListParams, requestOptions ...RequestOption) (res *IntegrationList, err error) {
+func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsListParams, requestOptions ...RequestOption) (res *IntegrationPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Integrations_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -18016,16 +18018,16 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -18033,15 +18035,15 @@ func (c *Client) sendIntegrationsList(ctx context.Context, params IntegrationsLi
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -25825,15 +25827,15 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 
 // SendingDomainsList invokes SendingDomains_list operation.
 //
-// List resources with pagination.
+// List resources, a page at a time.
 //
 // GET /sending-domains
-func (c *Client) SendingDomainsList(ctx context.Context, params SendingDomainsListParams, options ...RequestOption) (*SendingDomainList, error) {
+func (c *Client) SendingDomainsList(ctx context.Context, params SendingDomainsListParams, options ...RequestOption) (*SendingDomainPage, error) {
 	res, err := c.sendSendingDomainsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomainsListParams, requestOptions ...RequestOption) (res *SendingDomainList, err error) {
+func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomainsListParams, requestOptions ...RequestOption) (res *SendingDomainPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SendingDomains_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -25887,16 +25889,16 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -25904,15 +25906,15 @@ func (c *Client) sendSendingDomainsList(ctx context.Context, params SendingDomai
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -31760,15 +31762,15 @@ func (c *Client) sendTokensGet(ctx context.Context, params TokensGetParams, requ
 
 // TokensList invokes Tokens_list operation.
 //
-// List the Workspace's API tokens, newest first, a page at a time.
+// List the Workspace's API tokens, ascending by id, a page at a time.
 //
 // GET /tokens
-func (c *Client) TokensList(ctx context.Context, params TokensListParams, options ...RequestOption) (*APITokenList, error) {
+func (c *Client) TokensList(ctx context.Context, params TokensListParams, options ...RequestOption) (*APITokenPage, error) {
 	res, err := c.sendTokensList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendTokensList(ctx context.Context, params TokensListParams, requestOptions ...RequestOption) (res *APITokenList, err error) {
+func (c *Client) sendTokensList(ctx context.Context, params TokensListParams, requestOptions ...RequestOption) (res *APITokenPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Tokens_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -31822,16 +31824,16 @@ func (c *Client) sendTokensList(ctx context.Context, params TokensListParams, re
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -31839,15 +31841,15 @@ func (c *Client) sendTokensList(ctx context.Context, params TokensListParams, re
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
@@ -35304,12 +35306,12 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams, 
 // List resources, a page at a time.
 //
 // GET /webhooks
-func (c *Client) WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookList, error) {
+func (c *Client) WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookPage, error) {
 	res, err := c.sendWebhooksList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams, requestOptions ...RequestOption) (res *WebhookList, err error) {
+func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams, requestOptions ...RequestOption) (res *WebhookPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Webhooks_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -35363,16 +35365,16 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -35380,15 +35382,15 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
