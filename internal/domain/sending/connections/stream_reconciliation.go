@@ -185,7 +185,7 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *
 			return err
 		}
 		fresh, reconciled := windows[streamID]
-		if held || !live || stored.Settings.Mode != read.settings.Mode || !slices.Equal(stored.Settings.Fields, read.settings.Fields) ||
+		if held || !live || !sameSettings(stored.Settings, read.settings) ||
 			binding.ProviderID != current.ProviderID || int64(binding.Version) != int64(current.SettingsVersion) ||
 			binding.sealed != current.AuthorizationEncrypted || !reconciled || !sameReconciliation(read.saved, fresh) {
 			return nil
@@ -273,6 +273,10 @@ func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read *re
 		return true, jobrun.Outcome{Err: err}
 	}
 	return true, jobrun.Outcome{Cancel: cause}
+}
+
+func sameSettings(a, b importstream.Settings) bool {
+	return a.Mode == b.Mode && a.SyncMode == b.SyncMode && slices.Equal(a.Fields, b.Fields) && maps.Equal(a.Parameters, b.Parameters)
 }
 
 func sameReconciliation(a, b importstream.Reconciliation) bool {

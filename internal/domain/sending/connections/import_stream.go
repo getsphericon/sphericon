@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
-	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -86,8 +85,7 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 		if err != nil {
 			return err
 		}
-		if saved.Settings.Mode != nextSettings.Mode || saved.Settings.SyncMode != nextSettings.SyncMode ||
-			!slices.Equal(saved.Settings.Fields, nextSettings.Fields) || !maps.Equal(saved.Settings.Parameters, nextSettings.Parameters) {
+		if !sameSettings(saved.Settings, nextSettings) {
 			stream, err := providercatalog.ImportStream(binding.definition, streamID)
 			if err != nil {
 				return err
@@ -110,12 +108,29 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 }
 
 // endChangedStream stops the import's run of a stream whose settings changed, and ends the
-// reconciliation of one the change disabled.
+// reconciliation of one the change disabled. A window read under the old settings starts over, from
+// where it began, under the new ones.
 func (m *Module) endChangedStream(ctx context.Context, s *ent.Scoped, target ImportTarget, disabled bool) error {
-	if err := stopRun(ctx, s, target, syncrun.Import, m.now()); err != nil || !disabled {
+	if err := stopRun(ctx, s, target, syncrun.Import, m.now()); err != nil {
 		return err
 	}
-	if err := writeReconciliation(ctx, s, target.ConnectionID, target.StreamID, nil, time.Time{}); err != nil {
+	windows, err := reconciliations(ctx, s, target.ConnectionID)
+	if err != nil {
+		return err
+	}
+	window, reconciled := windows[target.StreamID]
+	switch {
+	case !reconciled:
+		return nil
+	case disabled:
+		err = writeReconciliation(ctx, s, target.ConnectionID, target.StreamID, nil, time.Time{})
+	case window.Until.IsZero():
+		return nil
+	default:
+		window = importstream.Reconciliation{Topic: window.Topic, Since: window.Since, From: window.From}
+		err = writeReconciliation(ctx, s, target.ConnectionID, target.StreamID, &window, m.now())
+	}
+	if err != nil {
 		return err
 	}
 	return stopRun(ctx, s, target, syncrun.Reconciliation, m.now())

@@ -3,6 +3,7 @@ package site_test
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -343,4 +344,70 @@ func TestTheCatalogSaysHowAStreamGetsLaterChanges(t *testing.T) {
 	shop := streams(shopify.ID)
 	assert.Equal(t, every(60, false), shop["customers"])
 	assert.Equal(t, every(5, true), shop["orders"])
+}
+
+// groupedFeed is the changing feed whose customers stream takes the group to read, named in each
+// customer's address.
+type groupedFeed struct {
+	*integrationstest.ChangingFeed
+
+	// afterWindowPage, when set, runs once, after the next page of a window is read.
+	afterWindowPage func()
+}
+
+func (f *groupedFeed) Manifest() *v1.ProviderManifest {
+	manifest := f.ChangingFeed.Manifest()
+	manifest.DataSource.ImportStreams[0].ParametersSchemaJson = `{"type":"object","additionalProperties":false,"required":["group"],` +
+		`"properties":{"group":{"type":"string","title":"Group","enum":["members","guests"]}}}`
+	return manifest
+}
+
+func (f *groupedFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	page, err := f.ChangingFeed.ReadImportPage(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	page.Operations = lo.Filter(page.GetOperations(), func(op *v1.ImportOperation, _ int) bool {
+		return strings.HasPrefix(op.GetCustomer().GetEmail(), req.GetParameters()["group"])
+	})
+	if hook := f.afterWindowPage; hook != nil && req.GetWindow().GetUpdatedFrom() != "" {
+		f.afterWindowPage = nil
+		hook()
+	}
+	return page, nil
+}
+
+func TestReconciliationTakesTheSettingsSavedWhileItRead(t *testing.T) {
+	feed := &groupedFeed{ChangingFeed: &integrationstest.ChangingFeed{Interval: time.Hour}}
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(feed), testhelper.WithClock(clock.Now))
+	f := &feedImport{env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+	// test writes: authorize the account the test imports from.
+	account, err := f.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
+		ProviderID: integrationstest.ChangingFeedID, Name: "Feed",
+		Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: f.workspace})
+	require.NoError(t, err)
+	f.connection = account.ID
+	people := f.stream(integrationstest.ChangingFeedPeople)
+	save := func(group string) {
+		saveStreamImport(t, f.owner, people, &siteapi.SetStreamImportInput{
+			SyncMode: "all", Parameters: siteapi.ImportStreamParameters{"group": group},
+			Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll),
+		})
+	}
+	save("members")
+	done := runStreamImport(t, env, f.owner, people)
+	require.Equal(t, siteapi.StreamImportStateComplete, done.State)
+	for _, email := range []string{"members-late@example.com", "guests-late@example.com"} {
+		feed.ChangeCustomer(&v1.Customer{ExternalId: email, Email: email, FirstName: "Late"}, clock.Now())
+	}
+
+	feed.afterWindowPage = func() { save("guests") }
+	f.later(t, time.Hour)
+	f.later(t, time.Hour)
+
+	members := f.contacts(t, "members-late@example.com")
+	assert.Empty(t, members, "a page read with the old settings is not applied")
+	f.contact(t, "guests-late@example.com")
 }
