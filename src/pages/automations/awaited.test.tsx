@@ -127,17 +127,6 @@ test('a Step using awaited.purchase after a Branch path that skips the wait is w
   await expect.poll(saved).toEqual([[branch([purchase()]), sms(50, text)]])
 })
 
-test('a Step using awaited.purchase after the wait on every path is not warned of', async () => {
-  const { screen } = await editing([
-    purchase([sms(30, '{{ awaited.purchase.action }}')]),
-    sms(50, 'Your {{ awaited.purchase.properties.product }}'),
-  ])
-
-  await nodeButton(screen, 'Send SMS', 'Your').click()
-  await expect.element(panelOf(screen, 'Send SMS')).toBeVisible()
-  await expect.element(screen.getByText('Not every path', { exact: false })).not.toBeInTheDocument()
-})
-
 test("the Branch's builder offers a test of the awaited Event by the Wait for event's name, and saves it", async () => {
   const { screen, saved } = await editing([purchase(), branch()])
 

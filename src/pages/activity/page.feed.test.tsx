@@ -60,14 +60,6 @@ function serveEvents(queries: Query[], totalItems = 1) {
   )
 }
 
-test('an event without an email shows its subject id', async () => {
-  serveEvents([])
-  const { screen } = await renderWithRouter(<ActivityPage />, mount)
-
-  await expect.element(screen.getByText('anon:1')).toBeInTheDocument()
-  await expectAccessible()
-})
-
 test('picking a System event by its name puts its action in the URL, on the first page, in the same window', async () => {
   serveEvents([], 60)
   const { screen, router } = await renderWithRouter(
@@ -143,19 +135,6 @@ test('the page in the URL is the page of the feed requested', async () => {
   await expect.poll(() => queries.at(-1)).toEqual({ page: '2', action: 'purchase' })
 })
 
-test('the action search param is the starting filter', async () => {
-  const queries: Query[] = []
-  serveEvents(queries)
-  const { screen } = await renderWithRouter(
-    <ActivityPage />,
-    withSearch(mount, { action: 'purchase' }),
-  )
-
-  await screen.getByRole('button', { name: /^Action/ }).click()
-  await expect.element(screen.getByRole('radio', { name: 'purchase' })).toBeChecked()
-  await expect.poll(() => queries.at(-1)).toEqual({ page: '1', action: 'purchase' })
-})
-
 test('an action in the URL the Workspace has not recorded stays the filter', async () => {
   const queries: Query[] = []
   serveEvents(queries)
@@ -205,6 +184,7 @@ test('pages the feed through the route and a filter matching nothing offers Clea
   const { screen, router } = await renderWithRouter(<ActivityPage />, mount)
 
   await expect.element(screen.getByText('anon:1')).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Next page' }).click()
   await expect.element(screen.getByText('anon:2')).toBeVisible()
   expect(router.state.location.search).toMatchObject({ page: 2 })

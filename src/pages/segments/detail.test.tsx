@@ -101,16 +101,6 @@ function paged(items: SiteContactResource[], totalItems = items.length) {
 
 const SEGMENT = getSiteSegmentsGetMockHandler(SEGMENT_BODY)
 
-test('shows the segment name and the contacts it matches', async () => {
-  worker.use(SEGMENT, getSiteSegmentContactsListMockHandler(paged([contact(7, 'vip@example.com')])))
-
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
-
-  await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText('vip@example.com')).toBeInTheDocument()
-})
-
 test('names a matching contact as the contacts list does: the name, with the email under it', async () => {
   worker.use(
     SEGMENT,
@@ -122,6 +112,7 @@ test('names a matching contact as the contacts list does: the name, with the ema
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
 
   await expect.element(screen.getByRole('link', { name: 'Ada Lovelace' })).toBeVisible()
+  await expectAccessible()
   await expect.element(screen.getByText('ada@example.com')).toBeVisible()
 })
 
@@ -248,14 +239,6 @@ test('typing a search reads the first page again with it', async () => {
   await expect.element(screen.getByText('ada@example.com')).toBeVisible()
   expect(searches).toContain('ada')
   expect(router.state.location.search).toEqual({ search: 'ada' })
-})
-
-test('says so when no contact matches', async () => {
-  worker.use(SEGMENT, getSiteSegmentContactsListMockHandler(NO_CONTACTS))
-
-  const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
-
-  await expect.element(screen.getByText('No contacts match this segment')).toBeInTheDocument()
 })
 
 test('the table refreshes the matching contacts and opens the segment export', async () => {

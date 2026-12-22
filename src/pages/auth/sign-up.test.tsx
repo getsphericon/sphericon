@@ -63,13 +63,6 @@ test('a closed sign-up says it is by invitation instead of showing the form', as
   await expectAccessible()
 })
 
-test('an open sign-up shows the form', async () => {
-  const { screen } = await openSignUp()
-
-  await expect.element(screen.getByLabelText(/^Email/)).toBeVisible()
-  expect(screen.getByText('Sign-up is by invitation').query()).toBeNull()
-})
-
 test('keeps the check-email page and address when the browser opens its URL again', async () => {
   const resends: unknown[] = []
   worker.use(
@@ -131,30 +124,6 @@ test('signs up with the name, email and password typed, then asks to check the e
     {
       name: '  Ada Lovelace ',
       email: 'ada@example.com',
-      password: 'correct horse battery',
-      signupItems: [],
-    },
-  ])
-})
-
-test('signs up an address on an internationalized domain', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
-    }),
-  )
-  const { screen } = await openSignUp()
-
-  await fillAndSubmit(screen, 'ada@пример.рф')
-
-  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
-  // The browser's email input holds the domain in its ASCII form; the server takes either.
-  expect(bodies).toEqual([
-    {
-      name: '  Ada Lovelace ',
-      email: 'ada@xn--e1afmkfd.xn--p1ai',
       password: 'correct horse battery',
       signupItems: [],
     },

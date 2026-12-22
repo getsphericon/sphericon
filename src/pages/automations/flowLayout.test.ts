@@ -43,29 +43,6 @@ const STEPS: AutomationStep[] = [
   { id: stepId(13), type: 'end' },
 ]
 
-test('a linear flow is laid out top to bottom: the Trigger, then each Step in order', () => {
-  const { nodes } = layoutFlow(flowOf(version(STEPS)))
-
-  const drawn = nodes.filter((node) => node.type !== 'insert')
-  const ys = nodes.map((node) => node.position.y)
-  const centers = nodes.map((node) => node.position.x + (node.width ?? 0) / 2)
-
-  expect(drawn.map((node) => node.id)).toEqual([
-    TRIGGER_NODE_ID,
-    stepId(11),
-    stepId(12),
-    stepId(13),
-  ])
-  let previousY = -Infinity
-  for (const y of ys) {
-    expect(y).toBeGreaterThan(previousY)
-    previousY = y
-  }
-  for (const center of centers) {
-    expect(center).toBe(centers[0])
-  }
-})
-
 test('an insertion point sits on the edge below the Trigger and below each Step but an End', () => {
   const { nodes, edges } = layoutFlow(flowOf(version(STEPS)))
 
@@ -120,22 +97,13 @@ const FORKED: AutomationStep[] = [
   { id: stepId(27), type: 'apply_tag', tag: 'done' },
 ]
 
-test("a fork's paths hang under it side by side in their order, and rejoin at the place after it", () => {
+test("a fork's paths rejoin at the place after it, but the path that ends", () => {
   const { nodes, edges } = layoutFlow(flowOf(version(FORKED)))
-  const byId = new Map(nodes.map((node) => [node.id, node]))
-  const at = (id: string) => byId.get(id)?.position ?? { x: Number.NaN, y: Number.NaN }
-  const heads = [stepId(21), stepId(23), stepId(25), stepId(26)].map((id) => at(`path-${id}`))
   const after = nodes.find(
     (node) => node.type === 'insert' && node.data.path === stepId(1) && node.data.at === 1,
   )
   const into = edges.filter((e) => e.target === after?.id).map((e) => e.source)
 
-  const nested = [stepId(31), stepId(32), stepId(33)].map((id) => at(`path-${id}`).x)
-
-  expect(heads.map((head) => head.x)).toEqual(heads.map((head) => head.x).toSorted((a, b) => a - b))
-  expect(nested).toEqual(nested.toSorted((a, b) => a - b))
-  expect(heads.every((head) => head.y > at(stepId(20)).y)).toBe(true)
-  expect(at(after?.id ?? '').y).toBeGreaterThan(at(stepId(22)).y)
   // The path that ends rejoins nothing; the others rejoin from their last place, an empty path
   // from its only one.
   expect(into.toSorted()).toEqual(

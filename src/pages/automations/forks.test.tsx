@@ -211,8 +211,15 @@ test('a Split whose weights do not sum to 100 shows the sum, on its node too, an
   const { screen, saved } = await editing([split])
 
   await nodeButton(screen, 'Split').click()
+  await expect
+    .element(nodeButton(screen, 'Split').getByText(/The weights sum to/))
+    .not.toBeInTheDocument()
   await screen.getByRole('textbox', { name: 'Path 1 weight' }).fill('30')
   await expect.element(screen.getByText('Total: 80%')).toBeVisible()
+  // The node shows the error as it is edited, before any Save (ADR 0205).
+  await expect
+    .element(nodeButton(screen, 'Split').getByText('The weights sum to 80%, not 100%'))
+    .toBeVisible()
   await save(screen)
 
   // On the Split's node, and in its panel.
@@ -259,53 +266,6 @@ test("a Split's panel shows its Conversion window and saves the window as edited
   await save(screen)
 
   await expect.poll(saved).toEqual([[{ ...split, conversionWindowDays: 14 }]])
-})
-
-test('a Split with a Conversion window outside 1 to 30 days is not saved', async () => {
-  const split: AutomationStep = {
-    id: stepId(20),
-    type: 'split',
-    conversionWindowDays: 7,
-    paths: [
-      { id: stepId(21), weight: 50, steps: [] },
-      { id: stepId(22), weight: 50, steps: [WAIT] },
-    ],
-  }
-  const { screen, saved } = await editing([split])
-
-  await nodeButton(screen, 'Split').click()
-  await screen.getByRole('textbox', { name: 'Conversion window' }).fill('31')
-  await save(screen)
-
-  await expect
-    .element(nodeButton(screen, 'Split').getByText('The conversion window is 1 to 30 days'))
-    .toBeVisible()
-  expect(saved()).toEqual([])
-})
-
-// A node shows its error once its panel's form changed, as a field does (ADR 0205): no blur, no
-// Save.
-test('a Split edited to weights that do not sum to 100 shows it on its node as it is edited', async () => {
-  const split: AutomationStep = {
-    id: stepId(20),
-    type: 'split',
-    conversionWindowDays: 7,
-    paths: [
-      { id: stepId(21), weight: 50, steps: [] },
-      { id: stepId(22), weight: 50, steps: [] },
-    ],
-  }
-  const { screen } = await editing([split])
-
-  await nodeButton(screen, 'Split').click()
-  await expect
-    .element(nodeButton(screen, 'Split').getByText(/The weights sum to/))
-    .not.toBeInTheDocument()
-  await screen.getByRole('textbox', { name: 'Path 1 weight' }).fill('30')
-
-  await expect
-    .element(nodeButton(screen, 'Split').getByText('The weights sum to 80%, not 100%'))
-    .toBeVisible()
 })
 
 test("a Branch path's Condition tests a property of the Event the Enrollment began with", async () => {

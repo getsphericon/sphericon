@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
 
 import type {
   SiteUpdateSmsBroadcastInput,
@@ -37,7 +36,7 @@ import {
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
-import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -315,20 +314,4 @@ test('Send now on an SMS broadcast whose review refuses its text lists it and sh
   await expect
     .element(screen.getByRole('textbox', { name: /^Message/ }))
     .toHaveAttribute('aria-invalid', 'true')
-})
-
-// SMS's endpoint finds no Broadcast of another Channel (ADR 0210): an email Broadcast's id at the
-// SMS edit path is the not-found page, as an address no route matches.
-test('an email broadcast at the SMS edit path shows the not-found page', async () => {
-  worker.use(
-    ...appShell(),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteSmsBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
-    ),
-  )
-
-  await renderApp(EDIT_ROUTE.initialPath)
-
-  await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })

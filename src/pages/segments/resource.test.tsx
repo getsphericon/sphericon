@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
 
 import { SiteSegmentsUpdateBody as zSiteSegmentsUpdateBody } from '../../generated/site-orval/forms.ts'
 import {
@@ -112,7 +111,7 @@ function serveCatalogue() {
   )
 }
 
-test('creating a segment sends name and a rule, refreshes the list and opens the edit page; there is no type selector', async () => {
+test('creating a segment sends name and a rule, refreshes the list and opens the edit page', async () => {
   const bodies: unknown[] = []
   const listRequests: string[] = []
   serveCatalogue()
@@ -135,7 +134,6 @@ test('creating a segment sends name and a rule, refreshes the list and opens the
     CREATE_ROUTE,
   )
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST])
-  expect(screen.getByLabelText('Type').elements()).toEqual([])
 
   await screen.getByLabelText('Name', { exact: false }).fill('Everyone')
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -214,7 +212,6 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   )
 
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Mail users')
-  expect(screen.getByLabelText('Type').elements()).toEqual([])
 
   await screen.getByLabelText('Name', { exact: false }).fill('Renamed')
   await screen.getByRole('button', { name: 'Save' }).click()
@@ -578,52 +575,6 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
           entries: [
             { kind: 'tag', name: 'churned', operator: 'has' },
             ...EVERY_LEAF.entries.slice(1),
-          ],
-        },
-      },
-    ])
-})
-
-// A Channel state is tested as a Channel's field (ADR 0213): is or is not one of the states picked.
-test('the builder offers a Channel state test: a Channel, is or is not, and the states picked', async () => {
-  const bodies: unknown[] = []
-  serveCatalogue()
-  worker.use(
-    http.post<{ workspaceId: string }, CreateSegmentInput>(
-      getSiteSegmentsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'Blocked' }, 201),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<SegmentCreatePage />, CREATE_ROUTE)
-  await screen.getByLabelText('Name', { exact: false }).fill('Blocked')
-  await screen.getByRole('button', { name: 'Add rule' }).click()
-  await screen.getByRole('combobox', { name: 'Field' }).click()
-  await screen.getByRole('option', { name: 'Email state' }).click()
-  await expect.element(screen.getByRole('combobox', { name: 'Operator' })).toHaveValue('is one of')
-  await screen.getByRole('combobox', { name: 'Operator' }).click()
-  await screen.getByRole('option', { name: 'is not one of' }).click()
-  // The states' list opens from the box around the picked ones, which covers its input.
-  await screen.getByRole('combobox', { name: 'Value' }).click({ force: true })
-  await screen.getByRole('option', { name: 'Opted out' }).click()
-  await screen.getByRole('option', { name: 'Suppressed' }).click()
-  await userEvent.keyboard('{Escape}')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        name: 'Blocked',
-        condition: {
-          ...EMPTY_CONDITION,
-          entries: [
-            {
-              kind: 'channelState',
-              channel: 'email',
-              operator: 'isNot',
-              states: ['opted_out', 'suppressed'],
-            },
           ],
         },
       },

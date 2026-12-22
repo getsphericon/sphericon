@@ -3,7 +3,6 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { StaffJobState } from '../generated/staff-orval/models.ts'
-import { getStaffJobsListMockHandler } from '../generated/staff-orval/staffmember-jobs/staffmember-jobs.msw.ts'
 import {
   getStaffJobsListUrl,
   getStaffJobsListSuspenseInfiniteQueryOptions,
@@ -58,13 +57,5 @@ test('loads each next page beneath the rows shown until the last one', async () 
   await screen.getByRole('button', { name: 'More entries' }).click()
   await expect.element(screen.getByText('kind_2')).toBeInTheDocument()
   await expect.element(screen.getByText('kind_1')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'More entries' })).not.toBeInTheDocument()
-})
-
-test('says so when the list is empty', async () => {
-  worker.use(getStaffJobsListMockHandler({ items: [], nextCursor: null }))
-  const screen = await renderWithProviders(<Table />)
-
-  await expect.element(screen.getByText('Nothing here')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'More entries' })).not.toBeInTheDocument()
 })

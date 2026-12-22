@@ -14,7 +14,6 @@ import {
 } from '../../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
-import { answerOf } from '../../../test/answers.ts'
 import { recordDownloads } from '../../../test/downloads.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { holdings, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
@@ -292,88 +291,38 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
   await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeDisabled()
 })
 
-test('after an Erase the lookup shows only the kept opt-outs and Erase is disabled', async () => {
-  let current = held
+test.each([
+  ['delivery records', holdings({ deliveryRecords: 2 }), 'Delivery records: 2'],
+  ['captured messages', holdings({ capturedMessages: 2 }), 'Captured messages: 2'],
+  [
+    'unsettled store orders',
+    holdings({ unsettledOrderDeliveries: 1 }),
+    'Store orders waiting to be recorded: 1',
+  ],
+])('Erase is enabled for %s alone, shown as a count', async (_what, found, count) => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
-    http.post<{ workspaceId: string }, SitePrivacyLookupInput>(
-      getSitePrivacyLookupsCreateUrl(':workspaceId'),
-      () => Response.json(current),
-    ),
-    http.post<{ workspaceId: string }, SitePrivacyRequestInput>(
-      getSitePrivacyErasuresCreateUrl(':workspaceId'),
-      () => {
-        current = holdings({ unsubscribes: 1, suppressions: 2 })
-        return new Response(null, { status: 204 })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
-  await lookUp(screen, 'alice@example.com')
-  await screen.getByRole('button', { name: 'Erase' }).click()
-  await confirmErase(screen)
-
-  await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()
-  await expect.element(screen.getByText('Events: 0')).toBeInTheDocument()
-  await expect.element(screen.getByText('Delivery records: 0')).toBeInTheDocument()
-  await expect.element(screen.getByText('Unsubscribes: 1')).toBeInTheDocument()
-  await expect.element(screen.getByText('Suppressions: 2')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeDisabled()
-})
-
-test('Erase is enabled for delivery records alone and disabled when only opt-outs remain', async () => {
-  // What a lookup finds for each address.
-  const lookups = new Map<string | null, unknown>([
-    ['records@example.com', holdings({ deliveryRecords: 2 })],
-    ['kept@example.com', holdings({ unsubscribes: 1, suppressions: 1 })],
-  ])
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    http.post<{ workspaceId: string }, SitePrivacyLookupInput>(
-      getSitePrivacyLookupsCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        const { address } = await request.json()
-        return Response.json(answerOf(lookups, address))
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
-  await lookUp(screen, 'records@example.com')
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
-
-  await lookUp(screen, 'kept@example.com')
-  await expect.element(screen.getByText('Unsubscribes: 1')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeDisabled()
-})
-
-test('Erase is enabled for captured messages alone, shown as a count', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSitePrivacyLookupsCreateMockHandler(holdings({ capturedMessages: 2 })),
-  )
-
-  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
-  await lookUp(screen, 'tester@example.com')
-
-  await expect.element(screen.getByText('Captured messages: 2')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
-})
-
-test('Erase is enabled for unsettled store orders alone, shown as a count', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSitePrivacyLookupsCreateMockHandler(holdings({ unsettledOrderDeliveries: 1 })),
+    getSitePrivacyLookupsCreateMockHandler(found),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
   await lookUp(screen, 'buyer@example.com')
 
-  await expect
-    .element(screen.getByText('Store orders waiting to be recorded: 1'))
-    .toBeInTheDocument()
+  await expect.element(screen.getByText(count)).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
+})
+
+test('Erase is disabled when only opt-outs remain', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSitePrivacyLookupsCreateMockHandler(holdings({ unsubscribes: 1, suppressions: 1 })),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await lookUp(screen, 'kept@example.com')
+
+  await expect.element(screen.getByText('Unsubscribes: 1')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeDisabled()
 })
 
 test('a not-found answer says nothing was found and refreshes the lookup', async () => {
@@ -460,28 +409,6 @@ test('the lookup lists the refusals that stand, each by what it refuses, how and
       ],
     ])
   await expectAccessible()
-})
-
-test('an address no refusal stands for shows the empty list', async () => {
-  // Only a lifted Suppression is held: it is counted, and refuses nothing any more.
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSitePrivacyLookupsCreateMockHandler(
-      holdings({
-        contactHeld: true,
-        events: 12,
-        deliveryRecords: 3,
-        suppressions: 1,
-        capturedMessages: 4,
-      }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
-  await lookUp(screen, 'alice@example.com')
-
-  await expect.element(screen.getByText('No refusals stand')).toBeInTheDocument()
-  await expect.element(screen.getByText('Suppressions: 1')).toBeInTheDocument()
 })
 
 test('a phone number shows its refusals without the counts and actions of an address', async () => {

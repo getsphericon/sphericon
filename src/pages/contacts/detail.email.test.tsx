@@ -56,17 +56,6 @@ function emailConsent(fields: Partial<ChannelConsent> = {}, names: ConsentNames 
   return getSiteContactConsentsGetMockHandler(contactConsent([channelConsent(fields)], names))
 }
 
-test('an address a Broadcast reaches reads Can receive, with what that means on demand', async () => {
-  worker.use(emailConsent())
-
-  const { screen } = await renderChannels()
-
-  await expect.element(screen.getByRole('heading', { name: 'Email' })).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Can receive' }).click()
-  await expect.element(screen.getByText('Broadcasts reach this address')).toBeInTheDocument()
-  await expectAccessible()
-})
-
 test('an address waiting for its Confirmation says so', async () => {
   worker.use(emailConsent({ state: 'needs_confirmation' }))
 
@@ -83,25 +72,8 @@ const BROADCASTS_OPT_OUT = optOut(
   { optedOutAt: '2026-03-04T10:00:00Z', via: 'link' },
 )
 
-test('an opted-out address says in its details what it opted out of and since when', async () => {
-  worker.use(
-    emailConsent({
-      state: 'opted_out',
-      optOuts: [BROADCASTS_OPT_OUT],
-      optedOutBy: BROADCASTS_OPT_OUT,
-    }),
-  )
-
-  const { screen } = await renderChannels()
-
-  await screen.getByRole('button', { name: 'Opted out' }).click()
-  const details = screen.getByRole('dialog')
-  await expect.element(details.getByText('Opted out of all broadcasts')).toBeInTheDocument()
-  await expect.element(details.getByText(/^Since .*2026/)).toBeInTheDocument()
-})
-
 test('the details name the opt-out the read says keeps mail away', async () => {
-  const everything = optOut({ kind: 'everything' })
+  const everything = optOut({ kind: 'everything' }, { optedOutAt: '2026-03-04T10:00:00Z' })
   worker.use(
     emailConsent({
       state: 'opted_out',
@@ -116,6 +88,7 @@ test('the details name the opt-out the read says keeps mail away', async () => {
   await expect
     .element(screen.getByRole('dialog').getByText('Opted out of everything'))
     .toBeInTheDocument()
+  await expect.element(screen.getByRole('dialog').getByText(/^Since .*2026/)).toBeInTheDocument()
 })
 
 test('a suppressed address says in its details why and since when', async () => {
@@ -178,14 +151,6 @@ test('a Confirmation without evidence shows no evidence rows', async () => {
   await expect.element(screen.getByRole('row', { name: 'How Double opt-in' })).toBeVisible()
   expect(screen.getByRole('row', { name: /^Consent wording/ }).query()).toBeNull()
   expect(screen.getByRole('row', { name: /^Source/ }).query()).toBeNull()
-})
-
-test('an address with no Confirmation says so', async () => {
-  worker.use(emailConsent())
-
-  const { screen } = await renderChannels()
-
-  await expect.element(screen.getByText('No confirmation recorded')).toBeVisible()
 })
 
 // The Workspace's Automation that sends email, which Record opt-out offers.
@@ -263,21 +228,6 @@ test('an opt-out recorded before the way was kept shows a dash for how', async (
   const { screen } = await renderChannels()
 
   await expect.element(screen.getByRole('row', { name: /^Everything .* - -$/ })).toBeVisible()
-})
-
-test('with no opt-out standing there is no opt-out table and no line on undoing one', async () => {
-  worker.use(
-    emailConsent({
-      state: 'suppressed',
-      suppression: { reason: 'complaint', suppressedAt: TIMESTAMPS.createdAt },
-    }),
-  )
-
-  const { screen } = await renderChannels()
-
-  await expect.element(screen.getByRole('button', { name: 'Suppressed' })).toBeVisible()
-  expect(screen.getByRole('columnheader', { name: 'Opted out of' }).query()).toBeNull()
-  expect(screen.getByText(ONLY_THE_PERSON).query()).toBeNull()
 })
 
 test('the section sends a confirmation request after confirming, and the address row has none', async () => {

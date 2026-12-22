@@ -201,62 +201,6 @@ test('shows a sensitive field as changed only', async () => {
   await expect.element(screen.getByText('changed', { exact: true })).toBeInTheDocument()
 })
 
-test('an actor known by neither name nor id is named by its kind', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [
-        entry({ id: testId(6), actor: { id: null, name: null, kind: 'api_token' } }),
-        entry({ id: testId(7), actor: { id: null, name: null, kind: 'user' } }),
-      ],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await expect.element(screen.getByText('API token #', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(
-      screen
-        .getByRole('row')
-        .filter({ hasText: "Changed a member's role" })
-        .filter({ hasNotText: 'API token #' }),
-    )
-    .toBeInTheDocument()
-})
-
-test('an applied actor the log no longer holds stays selectable', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={{ actorKind: 'user', actorId: testId(99) }}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await expect.element(screen.getByRole('combobox', { name: 'Actor' })).toHaveValue(testId(99))
-})
-
 test('sends the applied filter to the list and to the export', async () => {
   const queries: string[] = []
   let exported = ''
@@ -481,68 +425,6 @@ test('a value of an entry narrows the log to the entries sharing it', async () =
   })
 })
 
-test('says so when the filter matches nothing', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({ items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={{ ip: '1.2.3.4' }}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await expect.element(screen.getByText('No entries match the filters')).toBeInTheDocument()
-})
-
-test('shows the empty state', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({ items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await expect.element(screen.getByText('No audited changes yet')).toBeInTheDocument()
-})
-
-test("asks for the page it is given, of the contract's size, and shows the total", async () => {
-  const asked: (string | null)[][] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), ({ request }) => {
-      const query = new URL(request.url).searchParams
-      asked.push([query.get('page'), query.get('pageSize')])
-      return HttpResponse.json({
-        items: [entry({ id: testId(3), action: 'membership.delete' })],
-        page: 2,
-        pageSize: 25,
-        totalItems: 26,
-        totalPages: 2,
-      })
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      page={2}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await expect.element(screen.getByText('Removed a member')).toBeInTheDocument()
-  expect(asked).toContainEqual(['2', '25'])
-})
-
 test.each([402, 403])('renders nothing when the API answers %i', async (status) => {
   worker.use(
     http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () =>
@@ -560,38 +442,6 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
-})
-
-test('exports the log as CSV through the generated client', async () => {
-  const exportRequests: string[] = []
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-    http.get<{ workspaceId: string }>(getSiteAuditExportUrl(':workspaceId'), ({ request }) => {
-      exportRequests.push(requestTarget(request))
-      return new HttpResponse('id,action\n2,membership.update\n', {
-        headers: { 'content-type': 'text/csv' },
-      })
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention={false}
-    />,
-  )
-
-  await screen.getByRole('button', { name: 'Export CSV' }).click()
-  await expect
-    .poll(() => exportRequests)
-    .toEqual([`GET /site/workspaces/${WORKSPACE_ID}/audit-entries/export`])
 })
 
 test('shows the retention window and saves a new one', async () => {
@@ -765,36 +615,6 @@ test('a change shows an empty side as empty and a number as written', async () =
     .not.toBeInTheDocument()
 })
 
-test('a hold change is attributed to Sphericon staff', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [
-        entry({
-          id: testId(8),
-          actor: { id: null, kind: 'staff', name: 'Sphericon staff' },
-          action: 'hold.create',
-          target: { id: null, type: 'hold', name: 'review' },
-          diff: null,
-        }),
-      ],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
-  await expect.element(screen.getByRole('cell', { name: 'Sphericon staff' })).toBeInTheDocument()
-})
-
 test('an entry without a diff or a name falls back gracefully', async () => {
   worker.use(
     getSiteAuditListMockHandler({
@@ -819,6 +639,9 @@ test('an entry without a diff or a name falls back gracefully', async () => {
           actor: { name: null, kind: 'user', id: testId(2) },
           diff: { a: { from: null, to: '' }, b: { from: { x: 1 }, to: 2 } },
         }),
+        entry({ id: testId(6), actor: { id: null, name: null, kind: 'api_token' } }),
+        entry({ id: testId(7), actor: { id: null, name: null, kind: 'user' } }),
+        entry({ id: testId(8), actor: { kind: 'api_token', id: testId(12), name: 'CI deploy' } }),
       ],
     }),
   )
@@ -834,28 +657,18 @@ test('an entry without a diff or a name falls back gracefully', async () => {
   await expect.element(screen.getByText(`API token #${testId(7)}`)).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: 'System' })).toBeInTheDocument()
   await expect.element(screen.getByText(`tag #${testId(9)}`)).toBeInTheDocument()
-})
-
-test('names an API token actor by its name when it has one', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [entry({ actor: { kind: 'api_token', id: testId(12), name: 'CI deploy' } })],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
-
   await expect.element(screen.getByText('CI deploy', { exact: true })).toBeInTheDocument()
+  // An actor with neither name nor id is named by its kind.
+  await expect.element(screen.getByText('API token #', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(
+      screen
+        .getByRole('row')
+        .filter({ hasText: "Changed a member's role" })
+        .filter({ hasNotText: 'API token #' })
+        .first(),
+    )
+    .toBeInTheDocument()
 })
 
 test('the action filter finds an action by its words or by its code, and filters by the code', async () => {

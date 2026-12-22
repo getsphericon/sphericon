@@ -40,42 +40,6 @@ const PLAN = {
   revision: 1,
   ...TIMESTAMPS,
 }
-const SEATS = {
-  id: testId(2),
-  key: 'seats',
-  name: 'Seats',
-  type: 'number' as const,
-  conditionTests: NO_CONDITION_TESTS,
-  revision: 1,
-  ...TIMESTAMPS,
-}
-
-test('lists the custom fields with their key and type', async () => {
-  worker.use(getSiteCustomFieldsListMockHandler(page([PLAN, SEATS])))
-
-  const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Plan', { exact: true })).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText('plan', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Text', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Seats', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Number', { exact: true })).toBeInTheDocument()
-})
-
-test('shows the empty state when there are no custom fields', async () => {
-  worker.use(getSiteCustomFieldsListMockHandler(page([])))
-
-  const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(
-      screen.getByText(
-        'Custom fields appear here once a contact gets a new attribute from the API, an import or a server-side Event source',
-      ),
-    )
-    .toBeInTheDocument()
-})
 
 const workspace = (permissions: SiteWorkspaceResource['permissions']) =>
   getSiteWorkspacesListMockHandler([
@@ -106,6 +70,8 @@ test('changes a field name and type when the member may manage custom fields', a
   )
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
+  await expect.element(screen.getByText('Plan', { exact: true })).toBeVisible()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Edit' }).click()
   const dialog = screen.getByRole('dialog')

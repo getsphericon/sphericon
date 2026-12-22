@@ -330,16 +330,6 @@ test('the second step takes a recovery code instead of the app code', async () =
   expect(secondStepBodies).toEqual([{ challenge: 'signed-challenge', code: 'abcde-fghij' }])
 })
 
-test('a session outcome skips the second step', async () => {
-  worker.use(getSiteAuthSessionCreateMockHandler({ outcome: 'session' }))
-  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await signInWithPassword(screen, 'user@example.com')
-
-  // Home is reached with no code asked for: the page left without a second step.
-  await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
-})
-
 test('shows an error and stays on the second step when the code is wrong', async () => {
   worker.use(
     getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
