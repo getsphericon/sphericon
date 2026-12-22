@@ -67,7 +67,12 @@ func (m *Module) reviewRow(ctx context.Context, s *ent.Scoped, manifest *v1.Prov
 	if issue != "" {
 		return nil
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	// Most rows of most passes are as they were: they cost no transaction.
+	writes, err := found.writes(row)
+	if err != nil || !writes {
+		return err
+	}
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return found.record(ctx, ts, row, setup.Version, m.now(), save)
 	})
 	// A sender saved or removed meanwhile rolls the whole row back.

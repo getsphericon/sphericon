@@ -3,6 +3,7 @@ package site_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -15,8 +16,10 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // translatingMail is the VersionedMail adapter with a test's hand in its translations: before answers
@@ -252,4 +255,18 @@ func TestSettingsSweepStoppedInTheMiddleGoesOnWithWhatIsLeft(t *testing.T) {
 	adapter.before = nil
 	apps.sweep()
 	apps.assertStored(second, 2, "")
+}
+
+// A pass over rows it has nothing to write to opens no transaction: it would take one of the
+// Instance for every Connection, and the module here has none to give.
+func TestSettingsSweepOpensNoTransactionWhenNothingChanged(t *testing.T) {
+	apps := newVersionedApps(t, false)
+	account := apps.connect("Gazette account")
+	accounts := connections.New(apps.env.Cipher, testhelper.Module[*providercatalog.Module](apps.env), nil, time.Now, "", apps.active)
+
+	// test writes: the background job over settings already judged is the operation under test.
+	err := accounts.ReviewSettings(t.Context(), apps.env.Unscoped, integrations.SenderSettingsWriter())
+
+	require.NoError(t, err)
+	apps.assertStored(account, 1, "")
 }

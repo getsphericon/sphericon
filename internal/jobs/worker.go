@@ -428,7 +428,11 @@ func corePeriodic(deps Deps) []periodic {
 	return []periodic{
 		// Rewrite the stored settings of an older version row by row and stop the Connections whose
 		// settings cannot be used (ADR 0349): a release starts as fast with many accounts as with few.
-		scheduled[SweepConnectionSettingsArgs](every(time.Minute), NewSweepConnectionSettingsWorker(unscoped, deps.Connections)),
+		// A judgment changes with the release or the key set, which restart the app, so the pass the
+		// next leader queues at start sees them, or with the manifest of a remote executor, which an
+		// hour is soon enough for: nothing waits for the rewrite, since an adapter reads older
+		// settings, and a send holds an account it cannot open without it.
+		scheduled[SweepConnectionSettingsArgs](every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Connections)),
 		scheduled[SweepStreamReconciliationsArgs](every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
 		scheduled[SweepStreamImportsArgs](every(time.Minute), NewSweepStreamImportsWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record

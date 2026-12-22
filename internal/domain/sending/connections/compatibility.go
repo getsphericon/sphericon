@@ -65,19 +65,32 @@ func stopped(fault providers.SettingsFault) (judgment, providerexecutor.Status) 
 	return judgment{fault: fault}, ""
 }
 
+// stops and restores are what the judgment changes of the standing the Connection has.
+func (j judgment) stops(state *ent.ConnectionProviderState) bool {
+	return j.fault != "" && (state.SettingsFault == nil || *state.SettingsFault != j.fault)
+}
+
+func (j judgment) restores(state *ent.ConnectionProviderState) bool {
+	return j.fault == "" && state.SettingsStoppedAt != nil
+}
+
+// writes reports whether recording the judgment of the row changes anything of it.
+func (j judgment) writes(row *ent.Connection) (bool, error) {
+	state, err := row.Edges.ProviderStateOrErr()
+	if err != nil {
+		return false, err
+	}
+	return j.stops(state) || j.restores(state) || j.account != "" || len(j.senders) != 0, nil
+}
+
 // record stores the judgment of the row, made at the moment at, on the transaction of s. A Connection
 // whose authorization changed since it was read is left alone: the judgment is of settings it no
 // longer has. A judgment that changes nothing takes no lock and writes nothing: a write of the
 // standing would move the state a send's refusal is conditioned on (RecordRefused).
 func (j judgment) record(ctx context.Context, s *ent.Scoped, row *ent.Connection, version uint32, at time.Time, save SaveSenderSettings) error {
-	state, err := row.Edges.ProviderStateOrErr()
-	if err != nil {
+	writes, err := j.writes(row)
+	if err != nil || !writes {
 		return err
-	}
-	stops := j.fault != "" && (state.SettingsFault == nil || *state.SettingsFault != j.fault)
-	restores := j.fault == "" && state.SettingsStoppedAt != nil
-	if !stops && !restores && j.account == "" && len(j.senders) == 0 {
-		return nil
 	}
 	_, err = s.Connection().Query().
 		Where(connection.ID(row.ID), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
