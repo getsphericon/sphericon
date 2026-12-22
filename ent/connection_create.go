@@ -11,12 +11,12 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -249,18 +249,6 @@ func (_c *ConnectionCreate) SetAuthorizationEncrypted(v string) *ConnectionCreat
 	return _c
 }
 
-// SetImportStreams sets the "import_streams" field.
-func (_c *ConnectionCreate) SetImportStreams(v map[string]importstream.State) *ConnectionCreate {
-	_c.mutation.SetImportStreams(v)
-	return _c
-}
-
-// SetOrderReconciliation sets the "order_reconciliation" field.
-func (_c *ConnectionCreate) SetOrderReconciliation(v map[string]importstream.Reconciliation) *ConnectionCreate {
-	_c.mutation.SetOrderReconciliation(v)
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *ConnectionCreate) SetID(v int64) *ConnectionCreate {
 	_c.mutation.SetID(v)
@@ -319,6 +307,21 @@ func (_c *ConnectionCreate) SetNillableLimiterID(id *int64) *ConnectionCreate {
 // SetLimiter sets the "limiter" edge to the ConnectionLimiter entity.
 func (_c *ConnectionCreate) SetLimiter(v *ConnectionLimiter) *ConnectionCreate {
 	return _c.SetLimiterID(v.ID)
+}
+
+// AddImportStreamIDs adds the "import_streams" edge to the ConnectionImportStream entity by IDs.
+func (_c *ConnectionCreate) AddImportStreamIDs(ids ...int64) *ConnectionCreate {
+	_c.mutation.AddImportStreamIDs(ids...)
+	return _c
+}
+
+// AddImportStreams adds the "import_streams" edges to the ConnectionImportStream entity.
+func (_c *ConnectionCreate) AddImportStreams(v ...*ConnectionImportStream) *ConnectionCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddImportStreamIDs(ids...)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
@@ -567,14 +570,6 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 		_spec.SetField(connection.FieldAuthorizationEncrypted, field.TypeString, value)
 		_node.AuthorizationEncrypted = value
 	}
-	if value, ok := _c.mutation.ImportStreams(); ok {
-		_spec.SetField(connection.FieldImportStreams, field.TypeJSON, value)
-		_node.ImportStreams = value
-	}
-	if value, ok := _c.mutation.OrderReconciliation(); ok {
-		_spec.SetField(connection.FieldOrderReconciliation, field.TypeJSON, value)
-		_node.OrderReconciliation = value
-	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -633,6 +628,22 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionlimiter.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ImportStreamsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.ImportStreamsTable,
+			Columns: []string{connection.ImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

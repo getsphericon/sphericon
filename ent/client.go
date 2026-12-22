@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
@@ -193,6 +194,8 @@ type Client struct {
 	Confirmation *ConfirmationClient
 	// Connection is the client for interacting with the Connection builders.
 	Connection *ConnectionClient
+	// ConnectionImportStream is the client for interacting with the ConnectionImportStream builders.
+	ConnectionImportStream *ConnectionImportStreamClient
 	// ConnectionLimiter is the client for interacting with the ConnectionLimiter builders.
 	ConnectionLimiter *ConnectionLimiterClient
 	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
@@ -442,6 +445,7 @@ func (c *Client) init() {
 	c.CapturedMessage = NewCapturedMessageClient(c.config)
 	c.Confirmation = NewConfirmationClient(c.config)
 	c.Connection = NewConnectionClient(c.config)
+	c.ConnectionImportStream = NewConnectionImportStreamClient(c.config)
 	c.ConnectionLimiter = NewConnectionLimiterClient(c.config)
 	c.ConnectionProviderState = NewConnectionProviderStateClient(c.config)
 	c.ConsentRecord = NewConsentRecordClient(c.config)
@@ -663,6 +667,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
 		Connection:                    NewConnectionClient(cfg),
+		ConnectionImportStream:        NewConnectionImportStreamClient(cfg),
 		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConnectionProviderState:       NewConnectionProviderStateClient(cfg),
 		ConsentRecord:                 NewConsentRecordClient(cfg),
@@ -811,6 +816,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
 		Connection:                    NewConnectionClient(cfg),
+		ConnectionImportStream:        NewConnectionImportStreamClient(cfg),
 		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConnectionProviderState:       NewConnectionProviderStateClient(cfg),
 		ConsentRecord:                 NewConsentRecordClient(cfg),
@@ -954,8 +960,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
 		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
 		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.Connection,
-		c.ConnectionLimiter, c.ConnectionProviderState, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
+		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
@@ -995,8 +1001,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
 		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
 		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.Connection,
-		c.ConnectionLimiter, c.ConnectionProviderState, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
+		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
@@ -1070,6 +1076,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Confirmation.mutate(ctx, m)
 	case *ConnectionMutation:
 		return c.Connection.mutate(ctx, m)
+	case *ConnectionImportStreamMutation:
+		return c.ConnectionImportStream.mutate(ctx, m)
 	case *ConnectionLimiterMutation:
 		return c.ConnectionLimiter.mutate(ctx, m)
 	case *ConnectionProviderStateMutation:
@@ -4952,6 +4960,22 @@ func (c *ConnectionClient) QueryLimiter(_m *Connection) *ConnectionLimiterQuery 
 	return query
 }
 
+// QueryImportStreams queries the import_streams edge of a Connection.
+func (c *ConnectionClient) QueryImportStreams(_m *Connection) *ConnectionImportStreamQuery {
+	query := (&ConnectionImportStreamClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(connectionimportstream.Table, connectionimportstream.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.ImportStreamsTable, connection.ImportStreamsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryProviderState queries the provider_state edge of a Connection.
 func (c *ConnectionClient) QueryProviderState(_m *Connection) *ConnectionProviderStateQuery {
 	query := (&ConnectionProviderStateClient{config: c.config}).Query()
@@ -4990,6 +5014,171 @@ func (c *ConnectionClient) mutate(ctx context.Context, m *ConnectionMutation) (V
 		return (&ConnectionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Connection mutation op: %q", m.Op())
+	}
+}
+
+// ConnectionImportStreamClient is a client for the ConnectionImportStream schema.
+type ConnectionImportStreamClient struct {
+	config
+}
+
+// NewConnectionImportStreamClient returns a client for the ConnectionImportStream from the given config.
+func NewConnectionImportStreamClient(c config) *ConnectionImportStreamClient {
+	return &ConnectionImportStreamClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `connectionimportstream.Hooks(f(g(h())))`.
+func (c *ConnectionImportStreamClient) Use(hooks ...Hook) {
+	c.hooks.ConnectionImportStream = append(c.hooks.ConnectionImportStream, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `connectionimportstream.Intercept(f(g(h())))`.
+func (c *ConnectionImportStreamClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConnectionImportStream = append(c.inters.ConnectionImportStream, interceptors...)
+}
+
+// Create returns a builder for creating a ConnectionImportStream entity.
+func (c *ConnectionImportStreamClient) Create() *ConnectionImportStreamCreate {
+	mutation := newConnectionImportStreamMutation(c.config, OpCreate)
+	return &ConnectionImportStreamCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConnectionImportStream entities.
+func (c *ConnectionImportStreamClient) CreateBulk(builders ...*ConnectionImportStreamCreate) *ConnectionImportStreamCreateBulk {
+	return &ConnectionImportStreamCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConnectionImportStreamClient) MapCreateBulk(slice any, setFunc func(*ConnectionImportStreamCreate, int)) *ConnectionImportStreamCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConnectionImportStreamCreateBulk{err: fmt.Errorf("calling to ConnectionImportStreamClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConnectionImportStreamCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConnectionImportStreamCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConnectionImportStream.
+func (c *ConnectionImportStreamClient) Update() *ConnectionImportStreamUpdate {
+	mutation := newConnectionImportStreamMutation(c.config, OpUpdate)
+	return &ConnectionImportStreamUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConnectionImportStreamClient) UpdateOne(_m *ConnectionImportStream) *ConnectionImportStreamUpdateOne {
+	mutation := newConnectionImportStreamMutation(c.config, OpUpdateOne, withConnectionImportStream(_m))
+	return &ConnectionImportStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConnectionImportStreamClient) UpdateOneID(id int64) *ConnectionImportStreamUpdateOne {
+	mutation := newConnectionImportStreamMutation(c.config, OpUpdateOne, withConnectionImportStreamID(id))
+	return &ConnectionImportStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConnectionImportStream.
+func (c *ConnectionImportStreamClient) Delete() *ConnectionImportStreamDelete {
+	mutation := newConnectionImportStreamMutation(c.config, OpDelete)
+	return &ConnectionImportStreamDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConnectionImportStreamClient) DeleteOne(_m *ConnectionImportStream) *ConnectionImportStreamDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConnectionImportStreamClient) DeleteOneID(id int64) *ConnectionImportStreamDeleteOne {
+	builder := c.Delete().Where(connectionimportstream.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ConnectionImportStreamDeleteOne{builder}
+}
+
+// Query returns a query builder for ConnectionImportStream.
+func (c *ConnectionImportStreamClient) Query() *ConnectionImportStreamQuery {
+	return &ConnectionImportStreamQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConnectionImportStream},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConnectionImportStream entity by its id.
+func (c *ConnectionImportStreamClient) Get(ctx context.Context, id int64) (*ConnectionImportStream, error) {
+	return c.Query().Where(connectionimportstream.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConnectionImportStreamClient) GetX(ctx context.Context, id int64) *ConnectionImportStream {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ConnectionImportStream.
+func (c *ConnectionImportStreamClient) QueryWorkspace(_m *ConnectionImportStream) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionimportstream.Table, connectionimportstream.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, connectionimportstream.WorkspaceTable, connectionimportstream.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a ConnectionImportStream.
+func (c *ConnectionImportStreamClient) QueryConnection(_m *ConnectionImportStream) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionimportstream.Table, connectionimportstream.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, connectionimportstream.ConnectionTable, connectionimportstream.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ConnectionImportStreamClient) Hooks() []Hook {
+	return c.hooks.ConnectionImportStream
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConnectionImportStreamClient) Interceptors() []Interceptor {
+	return c.inters.ConnectionImportStream
+}
+
+func (c *ConnectionImportStreamClient) mutate(ctx context.Context, m *ConnectionImportStreamMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConnectionImportStreamCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConnectionImportStreamUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConnectionImportStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConnectionImportStreamDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConnectionImportStream mutation op: %q", m.Op())
 	}
 }
 
@@ -24874,6 +25063,22 @@ func (c *WorkspaceClient) QueryConnectionProviderStates(_m *Workspace) *Connecti
 	return query
 }
 
+// QueryConnectionImportStreams queries the connection_import_streams edge of a Workspace.
+func (c *WorkspaceClient) QueryConnectionImportStreams(_m *Workspace) *ConnectionImportStreamQuery {
+	query := (&ConnectionImportStreamClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(connectionimportstream.Table, connectionimportstream.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionImportStreamsTable, workspace.ConnectionImportStreamsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySendingDomainEnvelopes queries the sending_domain_envelopes edge of a Workspace.
 func (c *WorkspaceClient) QuerySendingDomainEnvelopes(_m *Workspace) *SendingDomainEnvelopeQuery {
 	query := (&SendingDomainEnvelopeClient{config: c.config}).Query()
@@ -25135,12 +25340,13 @@ type (
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
-		Confirmation, Connection, ConnectionLimiter, ConnectionProviderState,
-		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
-		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
-		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
+		Confirmation, Connection, ConnectionImportStream, ConnectionLimiter,
+		ConnectionProviderState, ConsentRecord, ConsentStamp, Contact, ContactDate,
+		ContactImport, ContactImportChunk, ContactImportReportRow, ContactTag,
+		ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
+		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
+		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
+		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,
@@ -25165,12 +25371,13 @@ type (
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
-		Confirmation, Connection, ConnectionLimiter, ConnectionProviderState,
-		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
-		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
-		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
+		Confirmation, Connection, ConnectionImportStream, ConnectionLimiter,
+		ConnectionProviderState, ConsentRecord, ConsentStamp, Contact, ContactDate,
+		ContactImport, ContactImportChunk, ContactImportReportRow, ContactTag,
+		ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
+		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
+		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
+		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,

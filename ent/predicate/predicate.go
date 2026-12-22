@@ -66,6 +66,9 @@ type Confirmation func(*sql.Selector)
 // Connection is the predicate function for connection builders.
 type Connection func(*sql.Selector)
 
+// ConnectionImportStream is the predicate function for connectionimportstream builders.
+type ConnectionImportStream func(*sql.Selector)
+
 // ConnectionLimiter is the predicate function for connectionlimiter builders.
 type ConnectionLimiter func(*sql.Selector)
 

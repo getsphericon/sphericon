@@ -10,7 +10,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -41,8 +40,6 @@ type Mutation struct {
 	reception_verification_encrypted *string
 	last_store_sync_at               *time.Time
 	authorization_encrypted          *string
-	import_streams                   *map[string]importstream.State
-	order_reconciliation             *map[string]importstream.Reconciliation
 	clearedFields                    map[string]struct{}
 	workspace                        *int64
 	clearedworkspace                 bool
@@ -54,6 +51,9 @@ type Mutation struct {
 	clearedintegrations              bool
 	limiter                          *int64
 	clearedlimiter                   bool
+	import_streams                   map[int64]struct{}
+	removedimport_streams            map[int64]struct{}
+	clearedimport_streams            bool
 	provider_state                   *int64
 	clearedprovider_state            bool
 	predicates                       []predicate.Connection
@@ -651,70 +651,6 @@ func (m *Mutation) ResetAuthorizationEncrypted() {
 	m.authorization_encrypted = nil
 }
 
-// SetImportStreams sets the "import_streams" field.
-func (m *Mutation) SetImportStreams(value map[string]importstream.State) {
-	m.import_streams = &value
-}
-
-// ImportStreams returns the value of the "import_streams" field in the mutation.
-func (m *Mutation) ImportStreams() (r map[string]importstream.State, exists bool) {
-	v := m.import_streams
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearImportStreams clears the value of the "import_streams" field.
-func (m *Mutation) ClearImportStreams() {
-	m.import_streams = nil
-	m.clearedFields[FieldImportStreams] = struct{}{}
-}
-
-// ImportStreamsCleared returns if the "import_streams" field was cleared in this mutation.
-func (m *Mutation) ImportStreamsCleared() bool {
-	_, ok := m.clearedFields[FieldImportStreams]
-	return ok
-}
-
-// ResetImportStreams resets all changes to the "import_streams" field.
-func (m *Mutation) ResetImportStreams() {
-	m.import_streams = nil
-	delete(m.clearedFields, FieldImportStreams)
-}
-
-// SetOrderReconciliation sets the "order_reconciliation" field.
-func (m *Mutation) SetOrderReconciliation(value map[string]importstream.Reconciliation) {
-	m.order_reconciliation = &value
-}
-
-// OrderReconciliation returns the value of the "order_reconciliation" field in the mutation.
-func (m *Mutation) OrderReconciliation() (r map[string]importstream.Reconciliation, exists bool) {
-	v := m.order_reconciliation
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearOrderReconciliation clears the value of the "order_reconciliation" field.
-func (m *Mutation) ClearOrderReconciliation() {
-	m.order_reconciliation = nil
-	m.clearedFields[FieldOrderReconciliation] = struct{}{}
-}
-
-// OrderReconciliationCleared returns if the "order_reconciliation" field was cleared in this mutation.
-func (m *Mutation) OrderReconciliationCleared() bool {
-	_, ok := m.clearedFields[FieldOrderReconciliation]
-	return ok
-}
-
-// ResetOrderReconciliation resets all changes to the "order_reconciliation" field.
-func (m *Mutation) ResetOrderReconciliation() {
-	m.order_reconciliation = nil
-	delete(m.clearedFields, FieldOrderReconciliation)
-}
-
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -889,6 +825,60 @@ func (m *Mutation) ResetLimiter() {
 	m.clearedlimiter = false
 }
 
+// AddImportStreamIDs adds the "import_streams" edge to the ConnectionImportStream entity by ids.
+func (m *Mutation) AddImportStreamIDs(ids ...int64) {
+	if m.import_streams == nil {
+		m.import_streams = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.import_streams[ids[i]] = struct{}{}
+	}
+}
+
+// ClearImportStreams clears the "import_streams" edge to the ConnectionImportStream entity.
+func (m *Mutation) ClearImportStreams() {
+	m.clearedimport_streams = true
+}
+
+// ImportStreamsCleared reports if the "import_streams" edge to the ConnectionImportStream entity was cleared.
+func (m *Mutation) ImportStreamsCleared() bool {
+	return m.clearedimport_streams
+}
+
+// RemoveImportStreamIDs removes the "import_streams" edge to the ConnectionImportStream entity by IDs.
+func (m *Mutation) RemoveImportStreamIDs(ids ...int64) {
+	if m.removedimport_streams == nil {
+		m.removedimport_streams = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.import_streams, ids[i])
+		m.removedimport_streams[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedImportStreams returns the removed IDs of the "import_streams" edge to the ConnectionImportStream entity.
+func (m *Mutation) RemovedImportStreamsIDs() (ids []int64) {
+	for id := range m.removedimport_streams {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ImportStreamsIDs returns the "import_streams" edge IDs in the mutation.
+func (m *Mutation) ImportStreamsIDs() (ids []int64) {
+	for id := range m.import_streams {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetImportStreams resets all changes to the "import_streams" edge.
+func (m *Mutation) ResetImportStreams() {
+	m.import_streams = nil
+	m.clearedimport_streams = false
+	m.removedimport_streams = nil
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by id.
 func (m *Mutation) SetProviderStateID(id int64) {
 	m.provider_state = &id
@@ -962,7 +952,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 23)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1026,12 +1016,6 @@ func (m *Mutation) Fields() []string {
 	if m.authorization_encrypted != nil {
 		fields = append(fields, FieldAuthorizationEncrypted)
 	}
-	if m.import_streams != nil {
-		fields = append(fields, FieldImportStreams)
-	}
-	if m.order_reconciliation != nil {
-		fields = append(fields, FieldOrderReconciliation)
-	}
 	return fields
 }
 
@@ -1082,10 +1066,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LastStoreSyncAt()
 	case FieldAuthorizationEncrypted:
 		return m.AuthorizationEncrypted()
-	case FieldImportStreams:
-		return m.ImportStreams()
-	case FieldOrderReconciliation:
-		return m.OrderReconciliation()
 	}
 	return nil, false
 }
@@ -1249,20 +1229,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAuthorizationEncrypted(v)
 		return nil
-	case FieldImportStreams:
-		v, ok := value.(map[string]importstream.State)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetImportStreams(v)
-		return nil
-	case FieldOrderReconciliation:
-		v, ok := value.(map[string]importstream.Reconciliation)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrderReconciliation(v)
-		return nil
 	}
 	return fmt.Errorf("unknown Connection field %s", name)
 }
@@ -1359,12 +1325,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldLastStoreSyncAt) {
 		fields = append(fields, FieldLastStoreSyncAt)
 	}
-	if m.FieldCleared(FieldImportStreams) {
-		fields = append(fields, FieldImportStreams)
-	}
-	if m.FieldCleared(FieldOrderReconciliation) {
-		fields = append(fields, FieldOrderReconciliation)
-	}
 	return fields
 }
 
@@ -1405,12 +1365,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLastStoreSyncAt:
 		m.ClearLastStoreSyncAt()
-		return nil
-	case FieldImportStreams:
-		m.ClearImportStreams()
-		return nil
-	case FieldOrderReconciliation:
-		m.ClearOrderReconciliation()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection nullable field %s", name)
@@ -1483,19 +1437,13 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldAuthorizationEncrypted:
 		m.ResetAuthorizationEncrypted()
 		return nil
-	case FieldImportStreams:
-		m.ResetImportStreams()
-		return nil
-	case FieldOrderReconciliation:
-		m.ResetOrderReconciliation()
-		return nil
 	}
 	return fmt.Errorf("unknown Connection field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1507,6 +1455,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.limiter != nil {
 		edges = append(edges, EdgeLimiter)
+	}
+	if m.import_streams != nil {
+		edges = append(edges, EdgeImportStreams)
 	}
 	if m.provider_state != nil {
 		edges = append(edges, EdgeProviderState)
@@ -1538,6 +1489,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.limiter; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeImportStreams:
+		ids := make([]ent.Value, 0, len(m.import_streams))
+		for id := range m.import_streams {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeProviderState:
 		if id := m.provider_state; id != nil {
 			return []ent.Value{*id}
@@ -1548,12 +1505,15 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.removedstore_order_events != nil {
 		edges = append(edges, EdgeStoreOrderEvents)
 	}
 	if m.removedintegrations != nil {
 		edges = append(edges, EdgeIntegrations)
+	}
+	if m.removedimport_streams != nil {
+		edges = append(edges, EdgeImportStreams)
 	}
 	return edges
 }
@@ -1574,13 +1534,19 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeImportStreams:
+		ids := make([]ent.Value, 0, len(m.removedimport_streams))
+		for id := range m.removedimport_streams {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1592,6 +1558,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedlimiter {
 		edges = append(edges, EdgeLimiter)
+	}
+	if m.clearedimport_streams {
+		edges = append(edges, EdgeImportStreams)
 	}
 	if m.clearedprovider_state {
 		edges = append(edges, EdgeProviderState)
@@ -1611,6 +1580,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedintegrations
 	case EdgeLimiter:
 		return m.clearedlimiter
+	case EdgeImportStreams:
+		return m.clearedimport_streams
 	case EdgeProviderState:
 		return m.clearedprovider_state
 	}
@@ -1649,6 +1620,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeLimiter:
 		m.ResetLimiter()
+		return nil
+	case EdgeImportStreams:
+		m.ResetImportStreams()
 		return nil
 	case EdgeProviderState:
 		m.ResetProviderState()

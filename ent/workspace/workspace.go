@@ -295,6 +295,8 @@ const (
 	EdgeIntegrationProviderStates = "integration_provider_states"
 	// EdgeConnectionProviderStates holds the string denoting the connection_provider_states edge name in mutations.
 	EdgeConnectionProviderStates = "connection_provider_states"
+	// EdgeConnectionImportStreams holds the string denoting the connection_import_streams edge name in mutations.
+	EdgeConnectionImportStreams = "connection_import_streams"
 	// EdgeSendingDomainEnvelopes holds the string denoting the sending_domain_envelopes edge name in mutations.
 	EdgeSendingDomainEnvelopes = "sending_domain_envelopes"
 	// EdgeWebhookAttempts holds the string denoting the webhook_attempts edge name in mutations.
@@ -979,6 +981,13 @@ const (
 	ConnectionProviderStatesInverseTable = "connection_provider_state"
 	// ConnectionProviderStatesColumn is the table column denoting the connection_provider_states relation/edge.
 	ConnectionProviderStatesColumn = "workspace_id"
+	// ConnectionImportStreamsTable is the table that holds the connection_import_streams relation/edge.
+	ConnectionImportStreamsTable = "connection_import_streams"
+	// ConnectionImportStreamsInverseTable is the table name for the ConnectionImportStream entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionimportstream" package.
+	ConnectionImportStreamsInverseTable = "connection_import_streams"
+	// ConnectionImportStreamsColumn is the table column denoting the connection_import_streams relation/edge.
+	ConnectionImportStreamsColumn = "workspace_id"
 	// SendingDomainEnvelopesTable is the table that holds the sending_domain_envelopes relation/edge.
 	SendingDomainEnvelopesTable = "sending_domain_envelopes"
 	// SendingDomainEnvelopesInverseTable is the table name for the SendingDomainEnvelope entity.
@@ -2707,6 +2716,20 @@ func ByConnectionProviderStates(term sql.OrderTerm, terms ...sql.OrderTerm) Orde
 	}
 }
 
+// ByConnectionImportStreamsCount orders the results by connection_import_streams count.
+func ByConnectionImportStreamsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionImportStreamsStep(), opts...)
+	}
+}
+
+// ByConnectionImportStreams orders the results by connection_import_streams terms.
+func ByConnectionImportStreams(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionImportStreamsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingDomainEnvelopesCount orders the results by sending_domain_envelopes count.
 func BySendingDomainEnvelopesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3434,6 +3457,13 @@ func newConnectionProviderStatesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionProviderStatesTable, ConnectionProviderStatesColumn),
 	)
 }
+func newConnectionImportStreamsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionImportStreamsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionImportStreamsTable, ConnectionImportStreamsColumn),
+	)
+}
 func newSendingDomainEnvelopesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3856,6 +3886,10 @@ const (
 	ReadsOf_HasConnectionProviderStatesWith       = "ConnectionProviderState"
 	ReadsOf_ByConnectionProviderStatesCount       = "ConnectionProviderState"
 	ReadsOf_ByConnectionProviderStates            = "ConnectionProviderState"
+	ReadsOf_HasConnectionImportStreams            = "ConnectionImportStream"
+	ReadsOf_HasConnectionImportStreamsWith        = "ConnectionImportStream"
+	ReadsOf_ByConnectionImportStreamsCount        = "ConnectionImportStream"
+	ReadsOf_ByConnectionImportStreams             = "ConnectionImportStream"
 	ReadsOf_HasSendingDomainEnvelopes             = "SendingDomainEnvelope"
 	ReadsOf_HasSendingDomainEnvelopesWith         = "SendingDomainEnvelope"
 	ReadsOf_BySendingDomainEnvelopesCount         = "SendingDomainEnvelope"

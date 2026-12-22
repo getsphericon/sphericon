@@ -8,7 +8,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -62,8 +61,6 @@ func (Connection) Fields() []ent.Field {
 		field.Time("last_store_sync_at").Optional().Nillable().
 			Annotations(Attribute("most recent successful store synchronization for display")),
 		field.String("authorization_encrypted").Sensitive().Annotations(Sensitive{}),
-		field.JSON("import_streams", map[string]importstream.State{}).Optional().Sensitive().Annotations(Sensitive{}),
-		field.JSON("order_reconciliation", map[string]importstream.Reconciliation{}).Optional().Sensitive().Annotations(Sensitive{}),
 	}
 }
 
@@ -72,6 +69,7 @@ func (Connection) Edges() []ent.Edge {
 		edge.To("store_order_events", StoreOrderEvent.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("integrations", Integration.Type).Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("limiter", ConnectionLimiter.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("import_streams", ConnectionImportStream.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		// What the provider last said about the account (ADR 0327, ADR 0168) dies with it.
 		edge.To("provider_state", ConnectionProviderState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}

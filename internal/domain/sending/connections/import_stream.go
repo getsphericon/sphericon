@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
@@ -35,19 +36,11 @@ type CustomerImportSettings struct {
 }
 
 func (m *Module) CustomerImportSettings(ctx context.Context, s *ent.Scoped, id int64, streamID string) (CustomerImportSettings, error) {
-	row, err := readConnection(ctx, s, id, []string{connection.FieldImportStreams})
-	if err != nil {
+	if _, err := readConnection(ctx, s, id, []string{connection.FieldID}); err != nil {
 		return CustomerImportSettings{}, err
 	}
-	return customerSettings(streamState(row, streamID)), nil
-}
-
-func streamState(row *ent.Connection, streamID string) importstream.State {
-	state := row.ImportStreams[streamID]
-	if state.Settings.Mode == "" {
-		state.Settings.Mode = customerimportmode.Disabled
-	}
-	return state
+	state, err := readStreamState(ctx, s, id, streamID)
+	return customerSettings(state), err
 }
 
 func customerSettings(state importstream.State) CustomerImportSettings {
@@ -94,15 +87,14 @@ func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, 
 func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) (importstream.State, error) {
 	var result importstream.State
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
-		row, err := m.readImportConnection(ctx, lock.Scope(), id)
+		_, saved, err := m.readImportStream(ctx, lock.Scope(), id, streamID)
 		if err != nil {
 			return err
 		}
-		saved := streamState(row, streamID)
 		if saved.Settings.Mode != nextSettings.Mode || saved.Settings.SyncMode != nextSettings.SyncMode ||
 			!slices.Equal(saved.Settings.Fields, nextSettings.Fields) || !maps.Equal(saved.Settings.Parameters, nextSettings.Parameters) {
 			saved = importstream.State{Settings: nextSettings, Revision: saved.Revision + 1}
-			if err := m.saveStreamIn(ctx, lock, row, binding, streamUpdate{id: streamID, state: saved}); err != nil {
+			if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 				return err
 			}
 		}
@@ -115,9 +107,19 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 func (m *Module) readImportConnection(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
 	return readConnection(ctx, s, id, []string{
 		connection.FieldID, connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldPaused,
-		connection.FieldAuthorizationEncrypted, connection.FieldImportStreams,
+		connection.FieldAuthorizationEncrypted,
 		connection.FieldTopicSubscriptionsEncrypted,
 	})
+}
+
+// readImportStream is the Connection an import reads through and what is kept of one of its streams.
+func (m *Module) readImportStream(ctx context.Context, s *ent.Scoped, id int64, streamID string) (*ent.Connection, importstream.State, error) {
+	row, err := m.readImportConnection(ctx, s, id)
+	if err != nil {
+		return nil, importstream.State{}, err
+	}
+	state, err := readStreamState(ctx, s, id, streamID)
+	return row, state, err
 }
 
 type ImportTarget struct {
@@ -201,11 +203,10 @@ func (m *Module) RunImportPage(ctx context.Context, s *ent.Scoped, in ImportPage
 func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPageInput, config *importstream.Settings) (importstream.Progress, error) {
 	id, streamID := in.Run.Target.ConnectionID, in.Run.Target.StreamID
 	reader := in.Reader
-	row, err := m.readImportConnection(ctx, s, id)
+	row, saved, err := m.readImportStream(ctx, s, id, streamID)
 	if err != nil {
 		return importstream.Progress{}, err
 	}
-	saved := streamState(row, streamID)
 	if config == nil && saved.Settings.Mode == customerimportmode.Disabled {
 		return saved.Progress, errCustomerImportDisabled
 	}
@@ -244,11 +245,10 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPage
 	progress := saved.Progress
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := lock.Scope()
-		current, err := m.readImportConnection(ctx, ts, id)
+		current, actual, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil {
 			return err
 		}
-		actual := streamState(current, streamID)
 		if actual.Revision != saved.Revision {
 			progress = actual.Progress
 			return nil
@@ -280,7 +280,7 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPage
 			}
 		}
 		progress = next.Progress
-		return m.saveStreamIn(ctx, lock, current, binding, streamUpdate{id: streamID, state: next, synced: next.Progress.Phase != importstream.Failed})
+		return m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: next, synced: next.Progress.Phase != importstream.Failed})
 	})
 	return progress, err
 }
@@ -291,24 +291,28 @@ type streamUpdate struct {
 	synced bool
 }
 
-func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, row *ent.Connection, binding AccountBinding, change streamUpdate) error {
-	streams := row.ImportStreams
-	if streams == nil {
-		streams = make(map[string]importstream.State)
-	}
-	streams[change.id] = change.state
-	update := lock.Scope().Connection().UpdateOneID(row.ID).Where(
-		connection.Paused(false), connection.ProviderID(binding.ProviderID),
+// saveStreamIn saves a stream's settings and position while the account they were read under is
+// still the Connection's and it is not paused.
+func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, connectionID int64, binding AccountBinding, change streamUpdate) error {
+	s := lock.Scope()
+	// The lock an update of the row takes, so no change of the account passes under the write.
+	_, err := s.Connection().Query().Where(
+		connection.ID(connectionID), connection.Paused(false), connection.ProviderID(binding.ProviderID),
 		connection.SettingsVersionEQ(narrow.Int32(int64(binding.Version))), connection.AuthorizationEncrypted(binding.sealed),
-	).SetImportStreams(streams)
-	if change.synced {
-		update.SetLastStoreSyncAt(m.now())
-	}
-	err := update.Exec(ctx)
+	).ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).OnlyID(ctx)
 	if ent.IsNotFound(err) {
 		return errImportUnavailable
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	if err := writeStreamState(ctx, s, connectionID, change.id, change.state); err != nil {
+		return err
+	}
+	if !change.synced {
+		return nil
+	}
+	return s.Connection().UpdateOneID(connectionID).SetLastStoreSyncAt(m.now()).Exec(ctx)
 }
 
 func (m *Module) importWindow(row *ent.Connection, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, liveTopic string, initialCutoff bool, err error) {
