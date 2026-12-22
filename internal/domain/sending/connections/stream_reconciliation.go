@@ -28,7 +28,7 @@ type reconciliationRead struct {
 	target  ImportTarget
 	binding AccountBinding
 	stream  *v1.ImportStream
-	live    topicSubscription
+	live    *ent.ConnectionTopicSubscription
 	// saved is the window the stream held when the page was asked for, next what its commit keeps.
 	saved, next importstream.Reconciliation
 	due         time.Time
@@ -47,7 +47,7 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, in WorkStream
 	case !ok:
 		return true, jobrun.Outcome{}
 	}
-	page, apply, err := m.readWindow(ctx, &read, in.Reconcile(read.live.Since))
+	page, apply, err := m.readWindow(ctx, &read, in.Reconcile(read.live.RegisteredAt))
 	if err != nil {
 		return m.failReconciliation(ctx, s, read, err)
 	}
@@ -84,12 +84,11 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 		return read, false, nil
 	}
 	read.stream = streams[index]
-	subscriptions, err := m.openTopicSubscriptions(row)
+	read.live, err = topicRow(ctx, s, target.ConnectionID, read.stream.GetLiveTopicId())
 	if err != nil {
 		return read, false, err
 	}
-	read.live = subscriptions[read.stream.GetLiveTopicId()]
-	if !SyncsOrders(row, read.live.Active) {
+	if read.live == nil || !SyncsOrders(row, read.live.Active) {
 		return read, false, nil
 	}
 	if read.next.Until.IsZero() {
@@ -141,7 +140,7 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read r
 		if err != nil {
 			return err
 		}
-		subscriptions, err := m.openTopicSubscriptions(current)
+		live, err := topicRow(ctx, ts, id, read.stream.GetLiveTopicId())
 		if err != nil {
 			return err
 		}
@@ -150,8 +149,7 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read r
 			return err
 		}
 		fresh, reconciled := windows[streamID]
-		live := subscriptions[read.stream.GetLiveTopicId()]
-		if held || live.Key != read.live.Key || !SyncsOrders(current, live.Active) ||
+		if held || live == nil || live.ID != read.live.ID || !SyncsOrders(current, live.Active) ||
 			binding.ProviderID != current.ProviderID || int64(binding.Version) != int64(current.SettingsVersion) ||
 			binding.sealed != current.AuthorizationEncrypted || !reconciled || !sameReconciliation(read.saved, fresh) {
 			return nil

@@ -35,7 +35,6 @@ type Mutation struct {
 	addmax_per_day                   *int
 	external_account                 *string
 	provider_account_id              *string
-	topic_subscriptions_encrypted    *string
 	reception_key                    *string
 	reception_verification_encrypted *string
 	last_store_sync_at               *time.Time
@@ -54,6 +53,9 @@ type Mutation struct {
 	import_streams                   map[int64]struct{}
 	removedimport_streams            map[int64]struct{}
 	clearedimport_streams            bool
+	topic_subscriptions              map[int64]struct{}
+	removedtopic_subscriptions       map[int64]struct{}
+	clearedtopic_subscriptions       bool
 	provider_state                   *int64
 	clearedprovider_state            bool
 	predicates                       []predicate.Connection
@@ -504,38 +506,6 @@ func (m *Mutation) ResetProviderAccountID() {
 	delete(m.clearedFields, FieldProviderAccountID)
 }
 
-// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
-func (m *Mutation) SetTopicSubscriptionsEncrypted(s string) {
-	m.topic_subscriptions_encrypted = &s
-}
-
-// TopicSubscriptionsEncrypted returns the value of the "topic_subscriptions_encrypted" field in the mutation.
-func (m *Mutation) TopicSubscriptionsEncrypted() (r string, exists bool) {
-	v := m.topic_subscriptions_encrypted
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearTopicSubscriptionsEncrypted clears the value of the "topic_subscriptions_encrypted" field.
-func (m *Mutation) ClearTopicSubscriptionsEncrypted() {
-	m.topic_subscriptions_encrypted = nil
-	m.clearedFields[FieldTopicSubscriptionsEncrypted] = struct{}{}
-}
-
-// TopicSubscriptionsEncryptedCleared returns if the "topic_subscriptions_encrypted" field was cleared in this mutation.
-func (m *Mutation) TopicSubscriptionsEncryptedCleared() bool {
-	_, ok := m.clearedFields[FieldTopicSubscriptionsEncrypted]
-	return ok
-}
-
-// ResetTopicSubscriptionsEncrypted resets all changes to the "topic_subscriptions_encrypted" field.
-func (m *Mutation) ResetTopicSubscriptionsEncrypted() {
-	m.topic_subscriptions_encrypted = nil
-	delete(m.clearedFields, FieldTopicSubscriptionsEncrypted)
-}
-
 // SetReceptionKey sets the "reception_key" field.
 func (m *Mutation) SetReceptionKey(s string) {
 	m.reception_key = &s
@@ -879,6 +849,60 @@ func (m *Mutation) ResetImportStreams() {
 	m.removedimport_streams = nil
 }
 
+// AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by ids.
+func (m *Mutation) AddTopicSubscriptionIDs(ids ...int64) {
+	if m.topic_subscriptions == nil {
+		m.topic_subscriptions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.topic_subscriptions[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTopicSubscriptions clears the "topic_subscriptions" edge to the ConnectionTopicSubscription entity.
+func (m *Mutation) ClearTopicSubscriptions() {
+	m.clearedtopic_subscriptions = true
+}
+
+// TopicSubscriptionsCleared reports if the "topic_subscriptions" edge to the ConnectionTopicSubscription entity was cleared.
+func (m *Mutation) TopicSubscriptionsCleared() bool {
+	return m.clearedtopic_subscriptions
+}
+
+// RemoveTopicSubscriptionIDs removes the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
+func (m *Mutation) RemoveTopicSubscriptionIDs(ids ...int64) {
+	if m.removedtopic_subscriptions == nil {
+		m.removedtopic_subscriptions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.topic_subscriptions, ids[i])
+		m.removedtopic_subscriptions[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTopicSubscriptions returns the removed IDs of the "topic_subscriptions" edge to the ConnectionTopicSubscription entity.
+func (m *Mutation) RemovedTopicSubscriptionsIDs() (ids []int64) {
+	for id := range m.removedtopic_subscriptions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TopicSubscriptionsIDs returns the "topic_subscriptions" edge IDs in the mutation.
+func (m *Mutation) TopicSubscriptionsIDs() (ids []int64) {
+	for id := range m.topic_subscriptions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTopicSubscriptions resets all changes to the "topic_subscriptions" edge.
+func (m *Mutation) ResetTopicSubscriptions() {
+	m.topic_subscriptions = nil
+	m.clearedtopic_subscriptions = false
+	m.removedtopic_subscriptions = nil
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by id.
 func (m *Mutation) SetProviderStateID(id int64) {
 	m.provider_state = &id
@@ -952,7 +976,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1000,9 +1024,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.provider_account_id != nil {
 		fields = append(fields, FieldProviderAccountID)
-	}
-	if m.topic_subscriptions_encrypted != nil {
-		fields = append(fields, FieldTopicSubscriptionsEncrypted)
 	}
 	if m.reception_key != nil {
 		fields = append(fields, FieldReceptionKey)
@@ -1056,8 +1077,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ExternalAccount()
 	case FieldProviderAccountID:
 		return m.ProviderAccountID()
-	case FieldTopicSubscriptionsEncrypted:
-		return m.TopicSubscriptionsEncrypted()
 	case FieldReceptionKey:
 		return m.ReceptionKey()
 	case FieldReceptionVerificationEncrypted:
@@ -1194,13 +1213,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetProviderAccountID(v)
 		return nil
-	case FieldTopicSubscriptionsEncrypted:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTopicSubscriptionsEncrypted(v)
-		return nil
 	case FieldReceptionKey:
 		v, ok := value.(string)
 		if !ok {
@@ -1313,9 +1325,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldProviderAccountID) {
 		fields = append(fields, FieldProviderAccountID)
 	}
-	if m.FieldCleared(FieldTopicSubscriptionsEncrypted) {
-		fields = append(fields, FieldTopicSubscriptionsEncrypted)
-	}
 	if m.FieldCleared(FieldReceptionKey) {
 		fields = append(fields, FieldReceptionKey)
 	}
@@ -1353,9 +1362,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldProviderAccountID:
 		m.ClearProviderAccountID()
-		return nil
-	case FieldTopicSubscriptionsEncrypted:
-		m.ClearTopicSubscriptionsEncrypted()
 		return nil
 	case FieldReceptionKey:
 		m.ClearReceptionKey()
@@ -1422,9 +1428,6 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldProviderAccountID:
 		m.ResetProviderAccountID()
 		return nil
-	case FieldTopicSubscriptionsEncrypted:
-		m.ResetTopicSubscriptionsEncrypted()
-		return nil
 	case FieldReceptionKey:
 		m.ResetReceptionKey()
 		return nil
@@ -1443,7 +1446,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1458,6 +1461,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.import_streams != nil {
 		edges = append(edges, EdgeImportStreams)
+	}
+	if m.topic_subscriptions != nil {
+		edges = append(edges, EdgeTopicSubscriptions)
 	}
 	if m.provider_state != nil {
 		edges = append(edges, EdgeProviderState)
@@ -1495,6 +1501,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeTopicSubscriptions:
+		ids := make([]ent.Value, 0, len(m.topic_subscriptions))
+		for id := range m.topic_subscriptions {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeProviderState:
 		if id := m.provider_state; id != nil {
 			return []ent.Value{*id}
@@ -1505,7 +1517,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.removedstore_order_events != nil {
 		edges = append(edges, EdgeStoreOrderEvents)
 	}
@@ -1514,6 +1526,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedimport_streams != nil {
 		edges = append(edges, EdgeImportStreams)
+	}
+	if m.removedtopic_subscriptions != nil {
+		edges = append(edges, EdgeTopicSubscriptions)
 	}
 	return edges
 }
@@ -1540,13 +1555,19 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeTopicSubscriptions:
+		ids := make([]ent.Value, 0, len(m.removedtopic_subscriptions))
+		for id := range m.removedtopic_subscriptions {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1561,6 +1582,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedimport_streams {
 		edges = append(edges, EdgeImportStreams)
+	}
+	if m.clearedtopic_subscriptions {
+		edges = append(edges, EdgeTopicSubscriptions)
 	}
 	if m.clearedprovider_state {
 		edges = append(edges, EdgeProviderState)
@@ -1582,6 +1606,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedlimiter
 	case EdgeImportStreams:
 		return m.clearedimport_streams
+	case EdgeTopicSubscriptions:
+		return m.clearedtopic_subscriptions
 	case EdgeProviderState:
 		return m.clearedprovider_state
 	}
@@ -1623,6 +1649,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeImportStreams:
 		m.ResetImportStreams()
+		return nil
+	case EdgeTopicSubscriptions:
+		m.ResetTopicSubscriptions()
 		return nil
 	case EdgeProviderState:
 		m.ResetProviderState()

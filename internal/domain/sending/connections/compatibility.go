@@ -69,9 +69,8 @@ func (c *Compatibility) check(ctx context.Context, executor providerexec.Executo
 	rows, err := client.Connection.Query().Where(connection.ProviderID(providercatalog.ManifestID(candidate)), connection.DiscardedAtIsNil()).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion,
-			connection.FieldAuthorizationEncrypted,
-			connection.FieldTopicSubscriptionsEncrypted).
-		WithImportStreams().
+			connection.FieldAuthorizationEncrypted).
+		WithImportStreams().WithTopicSubscriptions().
 		WithIntegrations(func(q *ent.IntegrationQuery) {
 			q.Where(integration.DiscardedAtIsNil()).Select(senderFields...)
 		}).WithProviderState().All(ctx)
@@ -331,17 +330,16 @@ func unreached(ctx context.Context, err error) bool {
 
 // topicsFault judges the topic subscriptions saved with the Connection.
 func (c candidateSettings) topicsFault(row *ent.Connection) providers.SettingsFault {
-	saved, err := openTopicSubscriptions(c.cipher, row)
-	if err != nil {
-		return providers.SettingsUnreadable
-	}
 	definitions := c.manifest.GetDataSource().GetSubscriptionTopics()
-	for id, state := range saved {
-		i := slices.IndexFunc(definitions, func(topic *v1.SubscriptionTopic) bool { return topic.GetId() == id })
+	for _, saved := range row.Edges.TopicSubscriptions {
+		if _, err := openTopicCallback(c.cipher, saved); err != nil {
+			return providers.SettingsUnreadable
+		}
+		i := slices.IndexFunc(definitions, func(topic *v1.SubscriptionTopic) bool { return topic.GetId() == saved.TopicID })
 		if i < 0 {
 			return providers.SettingsNotOffered
 		}
-		if state.DesiredActive && providercatalog.ValidateTopicParameters(definitions[i].GetParametersSchemaJson(), state.Parameters) != nil {
+		if saved.DesiredActive && providercatalog.ValidateTopicParameters(definitions[i].GetParametersSchemaJson(), saved.Parameters) != nil {
 			return providers.SettingsInvalid
 		}
 	}

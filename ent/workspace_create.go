@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -2114,6 +2115,21 @@ func (_c *WorkspaceCreate) AddConnectionImportStreams(v ...*ConnectionImportStre
 	return _c.AddConnectionImportStreamIDs(ids...)
 }
 
+// AddConnectionTopicSubscriptionIDs adds the "connection_topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
+func (_c *WorkspaceCreate) AddConnectionTopicSubscriptionIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddConnectionTopicSubscriptionIDs(ids...)
+	return _c
+}
+
+// AddConnectionTopicSubscriptions adds the "connection_topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (_c *WorkspaceCreate) AddConnectionTopicSubscriptions(v ...*ConnectionTopicSubscription) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddConnectionTopicSubscriptionIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_c *WorkspaceCreate) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -4149,6 +4165,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionTopicSubscriptionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionTopicSubscriptionsTable,
+			Columns: []string{workspace.ConnectionTopicSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

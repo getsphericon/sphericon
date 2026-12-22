@@ -53,8 +53,6 @@ type Connection struct {
 	ExternalAccount *string `json:"external_account,omitempty"`
 	// ProviderAccountID holds the value of the "provider_account_id" field.
 	ProviderAccountID string `json:"provider_account_id,omitempty"`
-	// TopicSubscriptionsEncrypted holds the value of the "topic_subscriptions_encrypted" field.
-	TopicSubscriptionsEncrypted string `json:"-"`
 	// ReceptionKey holds the value of the "reception_key" field.
 	ReceptionKey string `json:"-"`
 	// ReceptionVerificationEncrypted holds the value of the "reception_verification_encrypted" field.
@@ -81,11 +79,13 @@ type ConnectionEdges struct {
 	Limiter *ConnectionLimiter `json:"limiter,omitempty"`
 	// ImportStreams holds the value of the import_streams edge.
 	ImportStreams []*ConnectionImportStream `json:"import_streams,omitempty"`
+	// TopicSubscriptions holds the value of the topic_subscriptions edge.
+	TopicSubscriptions []*ConnectionTopicSubscription `json:"topic_subscriptions,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
 	ProviderState *ConnectionProviderState `json:"provider_state,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -137,12 +137,21 @@ func (e ConnectionEdges) ImportStreamsOrErr() ([]*ConnectionImportStream, error)
 	return nil, &NotLoadedError{edge: "import_streams"}
 }
 
+// TopicSubscriptionsOrErr returns the TopicSubscriptions value or an error if the edge
+// was not loaded in eager-loading.
+func (e ConnectionEdges) TopicSubscriptionsOrErr() ([]*ConnectionTopicSubscription, error) {
+	if e.loadedTypes[5] {
+		return e.TopicSubscriptions, nil
+	}
+	return nil, &NotLoadedError{edge: "topic_subscriptions"}
+}
+
 // ProviderStateOrErr returns the ProviderState value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) {
 	if e.ProviderState != nil {
 		return e.ProviderState, nil
-	} else if e.loadedTypes[5] {
+	} else if e.loadedTypes[6] {
 		return nil, &NotFoundError{label: connectionproviderstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_state"}
@@ -157,7 +166,7 @@ func (*Connection) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion, connection.FieldMaxPerSecond, connection.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
-		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldTopicSubscriptionsEncrypted, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted:
+		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted:
 			values[i] = new(sql.NullString)
 		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldLastStoreSyncAt:
 			values[i] = new(sql.NullTime)
@@ -282,12 +291,6 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ProviderAccountID = value.String
 			}
-		case connection.FieldTopicSubscriptionsEncrypted:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field topic_subscriptions_encrypted", values[i])
-			} else if value.Valid {
-				_m.TopicSubscriptionsEncrypted = value.String
-			}
 		case connection.FieldReceptionKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reception_key", values[i])
@@ -349,6 +352,11 @@ func (_m *Connection) QueryLimiter() *ConnectionLimiterQuery {
 // QueryImportStreams queries the "import_streams" edge of the Connection entity.
 func (_m *Connection) QueryImportStreams() *ConnectionImportStreamQuery {
 	return NewConnectionClient(_m.config).QueryImportStreams(_m)
+}
+
+// QueryTopicSubscriptions queries the "topic_subscriptions" edge of the Connection entity.
+func (_m *Connection) QueryTopicSubscriptions() *ConnectionTopicSubscriptionQuery {
+	return NewConnectionClient(_m.config).QueryTopicSubscriptions(_m)
 }
 
 // QueryProviderState queries the "provider_state" edge of the Connection entity.
@@ -434,8 +442,6 @@ func (_m *Connection) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("provider_account_id=")
 	builder.WriteString(_m.ProviderAccountID)
-	builder.WriteString(", ")
-	builder.WriteString("topic_subscriptions_encrypted=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("reception_key=<sensitive>")
 	builder.WriteString(", ")

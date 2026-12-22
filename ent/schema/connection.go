@@ -55,7 +55,6 @@ func (Connection) Fields() []ent.Field {
 		field.String("external_account").Optional().Nillable().Immutable(),
 		field.String("provider_account_id").Optional().Immutable().
 			Annotations(Attribute("stable Provider identity verified for a credential-based Data source account")),
-		field.String("topic_subscriptions_encrypted").Optional().Sensitive().Annotations(Sensitive{}),
 		field.String("reception_key").Optional().Sensitive().Annotations(Sensitive{}),
 		field.String("reception_verification_encrypted").Optional().Sensitive().Annotations(Sensitive{}),
 		field.Time("last_store_sync_at").Optional().Nillable().
@@ -70,6 +69,7 @@ func (Connection) Edges() []ent.Edge {
 		edge.To("integrations", Integration.Type).Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("limiter", ConnectionLimiter.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("import_streams", ConnectionImportStream.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("topic_subscriptions", ConnectionTopicSubscription.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		// What the provider last said about the account (ADR 0327, ADR 0168) dies with it.
 		edge.To("provider_state", ConnectionProviderState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}

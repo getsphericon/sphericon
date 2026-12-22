@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -47,8 +48,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(ids...)).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldProviderID, connection.FieldPaused, connection.FieldAuthorizationEncrypted,
-			connection.FieldLastStoreSyncAt, connection.FieldReceptionKey,
-			connection.FieldTopicSubscriptionsEncrypted).All(ctx)
+			connection.FieldLastStoreSyncAt, connection.FieldReceptionKey).All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
@@ -77,22 +77,31 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 		unsettledIDs[id] = true
 	}
 
+	// A subscription whose change the Provider has not answered needs the Member.
+	var unanswered []int64
+	err = s.ConnectionTopicSubscription().Query().Where(
+		connectiontopicsubscription.ConnectionIDIn(connectionIDs...), connectiontopicsubscription.OperationNotNil(),
+	).GroupBy(connectiontopicsubscription.FieldConnectionID).Scan(ctx, &unanswered)
+	if err != nil {
+		return nil, err
+	}
+	unansweredIDs := make(map[int64]bool, len(unanswered))
+	for _, id := range unanswered {
+		unansweredIDs[id] = true
+	}
+
 	result := make([]ConnectionActivity, 0, len(rows))
 	for _, row := range rows {
 		ready := authorizationAvailable[row.ProviderID] && (accountFree[row.ProviderID] || row.AuthorizationEncrypted != "")
 		if manualReception[row.ProviderID] {
 			ready = authorizationAvailable[row.ProviderID] && row.ReceptionKey != ""
 		}
-		topicNeedsAttention, err := m.topicChangesNeedAttention(row)
-		if err != nil {
-			return nil, err
-		}
 		result = append(result, ConnectionActivity{
 			ConnectionID: row.ID,
 			ProviderID:   row.ProviderID,
 			Enabled:      !row.Paused && (!manualReception[row.ProviderID] || ready),
 			NeedsAttention: datasourcehealth.StoreNeedsAttention(ready,
-				unsettledIDs[row.ID]) || topicNeedsAttention,
+				unsettledIDs[row.ID]) || unansweredIDs[row.ID],
 			LastActivityAt: datasourcehealth.LastActivity(row.LastStoreSyncAt, deliveries[row.ID]),
 		})
 	}
@@ -115,17 +124,4 @@ func lastStoreDeliveries(ctx context.Context, s *ent.Scoped, ids []int64) (map[i
 		latest[id] = &row.CreatedAt
 	}
 	return latest, nil
-}
-
-func (m *Module) topicChangesNeedAttention(row *ent.Connection) (bool, error) {
-	topics, err := m.openTopicSubscriptions(row)
-	if err != nil {
-		return false, err
-	}
-	for _, topic := range topics {
-		if topic.Operation != "" {
-			return true, nil
-		}
-	}
-	return false, nil
 }

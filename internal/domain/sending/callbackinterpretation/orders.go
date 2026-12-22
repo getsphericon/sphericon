@@ -49,7 +49,7 @@ func (m *OrderHooks) ReceiveDirect(ctx context.Context, rawID string, in Callbac
 	}
 	address := in.URL
 	if row.ReceptionKey != in.Key {
-		address, err = m.connections.TopicCallbackAddress(row, in.Key)
+		address, err = m.connections.TopicCallbackAddress(ctx, m.client.Scoped(row.WorkspaceID), row, in.Key)
 		if err != nil {
 			return Answer{}, inboundfacts.ErrUnavailable
 		}

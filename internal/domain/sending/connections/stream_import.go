@@ -350,7 +350,7 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 	if err != nil {
 		return m.failPage(ctx, s, in.Target, saved.Revision, err)
 	}
-	step, err := m.readStep(ctx, row, importStep{target: in.Target, access: access, saved: saved, next: saved}, in.Prepare(access.stream.GetReader()))
+	step, err := m.readStep(ctx, s, row, importStep{target: in.Target, access: access, saved: saved, next: saved}, in.Prepare(access.stream.GetReader()))
 	if err != nil {
 		return true, jobrun.Outcome{Err: err}
 	}

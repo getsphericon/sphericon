@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -160,6 +161,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
+	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
@@ -379,6 +381,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"connection_import_streams", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"connection_import_streams", "connection_id"}]["Connection"] = edgeRef{edge: "import_streams", entity: "ConnectionImportStream"}
+	if serves[column{"connection_topic_subscriptions", "connection_id"}] == nil {
+		serves[column{"connection_topic_subscriptions", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"connection_topic_subscriptions", "connection_id"}]["Connection"] = edgeRef{edge: "topic_subscriptions", entity: "ConnectionTopicSubscription"}
 	if serves[column{"connection_provider_state", "connection_id"}] == nil {
 		serves[column{"connection_provider_state", "connection_id"}] = map[string]edgeRef{}
 	}
@@ -395,6 +401,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"connection_provider_state", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"connection_provider_state", "connection_id"}]["ConnectionProviderState"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"connection_topic_subscriptions", "connection_id"}] == nil {
+		serves[column{"connection_topic_subscriptions", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"connection_topic_subscriptions", "connection_id"}]["ConnectionTopicSubscription"] = edgeRef{edge: "connection", entity: "Connection"}
 	if serves[column{"consent_stamps", "automation_id"}] == nil {
 		serves[column{"consent_stamps", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -25724,6 +25734,19 @@ func (s *Scoped) refusedParentsConnection(ctx context.Context, err error, ms ...
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.TopicSubscriptionsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ConnectionTopicSubscription.Query().Where(connectiontopicsubscription.IDIn(ids...), connectiontopicsubscription.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("topic_subscriptions: ConnectionTopicSubscription: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			if id, ok := m.ProviderStateID(); ok {
 				ids = append(ids, id)
 			}
@@ -26056,24 +26079,6 @@ func (x *ConnectionScopedCreate) SetNillableProviderAccountID(v *string) *Connec
 
 const RoleOf_ConnectionScopedCreate_SetNillableProviderAccountID = RoleStep
 
-// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
-func (x *ConnectionScopedCreate) SetTopicSubscriptionsEncrypted(v string) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetTopicSubscriptionsEncrypted(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetTopicSubscriptionsEncrypted = RoleStep
-
-// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionScopedCreate {
-	if v != nil {
-		x.SetTopicSubscriptionsEncrypted(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetNillableTopicSubscriptionsEncrypted = RoleStep
-
 // SetReceptionKey sets the "reception_key" field.
 func (x *ConnectionScopedCreate) SetReceptionKey(v string) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetReceptionKey(v) })
@@ -26209,6 +26214,22 @@ func (x *ConnectionScopedCreate) AddImportStreams(v ...*ConnectionImportStream) 
 }
 
 const RoleOf_ConnectionScopedCreate_AddImportStreams = RoleStep
+
+// AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
+func (x *ConnectionScopedCreate) AddTopicSubscriptionIDs(ids ...int64) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.AddTopicSubscriptionIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_AddTopicSubscriptionIDs = RoleStep
+
+// AddTopicSubscriptions adds the "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (x *ConnectionScopedCreate) AddTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.AddTopicSubscriptions(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_AddTopicSubscriptions = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedCreate) SetProviderStateID(id int64) *ConnectionScopedCreate {
@@ -26520,32 +26541,6 @@ func (x *ConnectionScopedUpdateOne) ClearMaxPerDay() *ConnectionScopedUpdateOne 
 
 const RoleOf_ConnectionScopedUpdateOne_ClearMaxPerDay = RoleStep
 
-// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
-func (x *ConnectionScopedUpdateOne) SetTopicSubscriptionsEncrypted(v string) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetTopicSubscriptionsEncrypted(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetTopicSubscriptionsEncrypted = RoleStep
-
-// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetTopicSubscriptionsEncrypted(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetNillableTopicSubscriptionsEncrypted = RoleStep
-
-// ClearTopicSubscriptionsEncrypted clears the value of the "topic_subscriptions_encrypted" field.
-func (x *ConnectionScopedUpdateOne) ClearTopicSubscriptionsEncrypted() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearTopicSubscriptionsEncrypted() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_ClearTopicSubscriptionsEncrypted = RoleStep
-
 // SetReceptionKey sets the "reception_key" field.
 func (x *ConnectionScopedUpdateOne) SetReceptionKey(v string) *ConnectionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetReceptionKey(v) })
@@ -26795,6 +26790,46 @@ func (x *ConnectionScopedUpdateOne) RemoveImportStreams(v ...*ConnectionImportSt
 }
 
 const RoleOf_ConnectionScopedUpdateOne_RemoveImportStreams = RoleStep
+
+// AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
+func (x *ConnectionScopedUpdateOne) AddTopicSubscriptionIDs(ids ...int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddTopicSubscriptionIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_AddTopicSubscriptionIDs = RoleStep
+
+// AddTopicSubscriptions adds the "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (x *ConnectionScopedUpdateOne) AddTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddTopicSubscriptions(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_AddTopicSubscriptions = RoleStep
+
+// ClearTopicSubscriptions clears the "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (x *ConnectionScopedUpdateOne) ClearTopicSubscriptions() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearTopicSubscriptions() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearTopicSubscriptions = RoleStep
+
+// RemoveTopicSubscriptionIDs removes the "topic_subscriptions" edge to ConnectionTopicSubscription entities by IDs.
+func (x *ConnectionScopedUpdateOne) RemoveTopicSubscriptionIDs(ids ...int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveTopicSubscriptionIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_RemoveTopicSubscriptionIDs = RoleStep
+
+// RemoveTopicSubscriptions removes "topic_subscriptions" edges to ConnectionTopicSubscription entities.
+func (x *ConnectionScopedUpdateOne) RemoveTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveTopicSubscriptions(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_RemoveTopicSubscriptions = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedUpdateOne) SetProviderStateID(id int64) *ConnectionScopedUpdateOne {
@@ -27082,32 +27117,6 @@ func (x *ConnectionScopedUpdate) ClearMaxPerDay() *ConnectionScopedUpdate {
 
 const RoleOf_ConnectionScopedUpdate_ClearMaxPerDay = RoleStep
 
-// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
-func (x *ConnectionScopedUpdate) SetTopicSubscriptionsEncrypted(v string) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetTopicSubscriptionsEncrypted(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetTopicSubscriptionsEncrypted = RoleStep
-
-// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetTopicSubscriptionsEncrypted(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetNillableTopicSubscriptionsEncrypted = RoleStep
-
-// ClearTopicSubscriptionsEncrypted clears the value of the "topic_subscriptions_encrypted" field.
-func (x *ConnectionScopedUpdate) ClearTopicSubscriptionsEncrypted() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearTopicSubscriptionsEncrypted() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_ClearTopicSubscriptionsEncrypted = RoleStep
-
 // SetReceptionKey sets the "reception_key" field.
 func (x *ConnectionScopedUpdate) SetReceptionKey(v string) *ConnectionScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetReceptionKey(v) })
@@ -27357,6 +27366,46 @@ func (x *ConnectionScopedUpdate) RemoveImportStreams(v ...*ConnectionImportStrea
 }
 
 const RoleOf_ConnectionScopedUpdate_RemoveImportStreams = RoleStep
+
+// AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
+func (x *ConnectionScopedUpdate) AddTopicSubscriptionIDs(ids ...int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddTopicSubscriptionIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_AddTopicSubscriptionIDs = RoleStep
+
+// AddTopicSubscriptions adds the "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (x *ConnectionScopedUpdate) AddTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddTopicSubscriptions(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_AddTopicSubscriptions = RoleStep
+
+// ClearTopicSubscriptions clears the "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (x *ConnectionScopedUpdate) ClearTopicSubscriptions() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearTopicSubscriptions() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearTopicSubscriptions = RoleStep
+
+// RemoveTopicSubscriptionIDs removes the "topic_subscriptions" edge to ConnectionTopicSubscription entities by IDs.
+func (x *ConnectionScopedUpdate) RemoveTopicSubscriptionIDs(ids ...int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveTopicSubscriptionIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_RemoveTopicSubscriptionIDs = RoleStep
+
+// RemoveTopicSubscriptions removes "topic_subscriptions" edges to ConnectionTopicSubscription entities.
+func (x *ConnectionScopedUpdate) RemoveTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveTopicSubscriptions(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_RemoveTopicSubscriptions = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedUpdate) SetProviderStateID(id int64) *ConnectionScopedUpdate {
@@ -30364,6 +30413,866 @@ const (
 	RoleOf_ConnectionProviderStateScopedUpdate_Modify = RoleStep
 	RoleOf_ConnectionProviderStateScopedUpdate_Save   = RoleStep
 	RoleOf_ConnectionProviderStateScopedUpdate_Exec   = RoleStep
+)
+
+// ConnectionTopicSubscriptionScoped reaches ConnectionTopicSubscription entities of one Workspace.
+type ConnectionTopicSubscriptionScoped struct{ s *Scoped }
+
+// ConnectionTopicSubscription returns the ConnectionTopicSubscription entities of the Workspace.
+func (s *Scoped) ConnectionTopicSubscription() *ConnectionTopicSubscriptionScoped {
+	return &ConnectionTopicSubscriptionScoped{s: s}
+}
+
+const (
+	TypeOf_ConnectionTopicSubscriptionScoped             = TypeWrapper
+	EntityOf_ConnectionTopicSubscriptionScoped           = "ConnectionTopicSubscription"
+	RoleOf_Scoped_ConnectionTopicSubscription            = RoleNone
+	RoleOf_ConnectionTopicSubscriptionScoped_Query       = RoleRead
+	RoleOf_ConnectionTopicSubscriptionScoped_Get         = RoleRead
+	RoleOf_ConnectionTopicSubscriptionScoped_DeleteOneID = RoleStart
+	RoleOf_ConnectionTopicSubscriptionScoped_UpdateOneID = RoleStart
+	RoleOf_ConnectionTopicSubscriptionScoped_Delete      = RoleStart
+	RoleOf_ConnectionTopicSubscriptionScoped_Create      = RoleStart
+	RoleOf_ConnectionTopicSubscriptionScoped_CreateBulk  = RoleStart
+	RoleOf_ConnectionTopicSubscriptionScoped_Update      = RoleStart
+)
+
+// inConnectionTopicSubscription confines predicates of ConnectionTopicSubscription rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inConnectionTopicSubscription(ps ...predicate.ConnectionTopicSubscription) []predicate.ConnectionTopicSubscription {
+	return append([]predicate.ConnectionTopicSubscription{connectiontopicsubscription.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a ConnectionTopicSubscription query already confined to the Workspace.
+func (t *ConnectionTopicSubscriptionScoped) Query() *ConnectionTopicSubscriptionQuery {
+	return t.s.c.ConnectionTopicSubscription.Query().Where(t.s.inConnectionTopicSubscription()...)
+}
+
+// Get returns the ConnectionTopicSubscription with the id; a row of another Workspace is not found.
+func (t *ConnectionTopicSubscriptionScoped) Get(ctx context.Context, id int64) (*ConnectionTopicSubscription, error) {
+	return t.Query().Where(connectiontopicsubscription.ID(id)).Only(ctx)
+}
+
+// writeConnectionTopicSubscription runs a write of ConnectionTopicSubscription rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeConnectionTopicSubscription(ctx context.Context, verb string, where []predicate.ConnectionTopicSubscription, unchanged unchangedRows, run func(s *Scoped) (wrote[ConnectionTopicSubscription], error)) error {
+	return refusedReference(s.unrefusedWriteConnectionTopicSubscription(ctx, verb, where, unchanged, run), "ConnectionTopicSubscription")
+}
+
+// refusedParentsConnectionTopicSubscription is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// ConnectionTopicSubscription rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsConnectionTopicSubscription(ctx context.Context, err error, ms ...*ConnectionTopicSubscriptionMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteConnectionTopicSubscription is writeConnectionTopicSubscription before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteConnectionTopicSubscription(ctx context.Context, verb string, where []predicate.ConnectionTopicSubscription, unchanged unchangedRows, run func(s *Scoped) (wrote[ConnectionTopicSubscription], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// ConnectionTopicSubscriptionScopedDeleteOne deletes one ConnectionTopicSubscription: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type ConnectionTopicSubscriptionScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ConnectionTopicSubscription
+}
+
+// DeleteOneID deletes the ConnectionTopicSubscription with the id; a row of another Workspace is not found.
+func (t *ConnectionTopicSubscriptionScoped) DeleteOneID(id int64) *ConnectionTopicSubscriptionScopedDeleteOne {
+	return &ConnectionTopicSubscriptionScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ConnectionTopicSubscriptionScopedDeleteOne) Where(ps ...predicate.ConnectionTopicSubscription) *ConnectionTopicSubscriptionScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ConnectionTopicSubscriptionScopedDeleteOne       = TypeScopedDelete
+	EntityOf_ConnectionTopicSubscriptionScopedDeleteOne     = "ConnectionTopicSubscription"
+	RoleOf_ConnectionTopicSubscriptionScopedDeleteOne_Where = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *ConnectionTopicSubscriptionScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inConnectionTopicSubscription(x.where...)
+	return x.s.writeConnectionTopicSubscription(ctx, "delete", append([]predicate.ConnectionTopicSubscription{connectiontopicsubscription.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ConnectionTopicSubscription], error) {
+		return wrote[ConnectionTopicSubscription]{gone: true}, s.c.ConnectionTopicSubscription.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// ConnectionTopicSubscriptionScopedDelete deletes the ConnectionTopicSubscription rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type ConnectionTopicSubscriptionScopedDelete struct {
+	s     *Scoped
+	where []predicate.ConnectionTopicSubscription
+}
+
+// Delete deletes the ConnectionTopicSubscription entities of the Workspace that match the predicates.
+func (t *ConnectionTopicSubscriptionScoped) Delete() *ConnectionTopicSubscriptionScopedDelete {
+	return &ConnectionTopicSubscriptionScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ConnectionTopicSubscriptionScopedDelete) Where(ps ...predicate.ConnectionTopicSubscription) *ConnectionTopicSubscriptionScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ConnectionTopicSubscriptionScopedDelete       = TypeScopedDelete
+	EntityOf_ConnectionTopicSubscriptionScopedDelete     = "ConnectionTopicSubscription"
+	RoleOf_ConnectionTopicSubscriptionScopedDelete_Where = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *ConnectionTopicSubscriptionScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inConnectionTopicSubscription(x.where...)
+	var n int
+	err := x.s.writeConnectionTopicSubscription(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ConnectionTopicSubscription], error) {
+		var err error
+		n, err = s.c.ConnectionTopicSubscription.Delete().Where(where...).Exec(ctx)
+		return wrote[ConnectionTopicSubscription]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// ConnectionTopicSubscriptionScopedCreate creates a ConnectionTopicSubscription of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type ConnectionTopicSubscriptionScopedCreate struct {
+	s   *Scoped
+	set []func(*ConnectionTopicSubscriptionCreate)
+}
+
+// Create starts a ConnectionTopicSubscription in the Workspace.
+func (t *ConnectionTopicSubscriptionScoped) Create() *ConnectionTopicSubscriptionScopedCreate {
+	return &ConnectionTopicSubscriptionScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *ConnectionTopicSubscriptionScopedCreate) raw(s *Scoped) *ConnectionTopicSubscriptionCreate {
+	b := s.c.ConnectionTopicSubscription.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *ConnectionTopicSubscriptionScopedCreate) build(s *Scoped) *ConnectionTopicSubscriptionCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetCreatedAt(v time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableCreatedAt(v *time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetUpdatedAt(v time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetConnectionID sets the "connection_id" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetConnectionID(v int64) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetConnectionID = RoleStep
+
+// SetTopicID sets the "topic_id" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetTopicID(v string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetTopicID(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetTopicID = RoleStep
+
+// SetParameters sets the "parameters" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetParameters(v map[string]string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetParameters(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetParameters = RoleStep
+
+// SetDesiredActive sets the "desired_active" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetDesiredActive(v bool) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetDesiredActive(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetDesiredActive = RoleStep
+
+// SetActive sets the "active" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetActive(v bool) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetActive(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetActive = RoleStep
+
+// SetNillableActive sets the "active" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableActive(v *bool) *ConnectionTopicSubscriptionScopedCreate {
+	if v != nil {
+		x.SetActive(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableActive = RoleStep
+
+// SetSubscriptionState sets the "subscription_state" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetSubscriptionState(v topicstate.State) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetSubscriptionState(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetSubscriptionState = RoleStep
+
+// SetOperation sets the "operation" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetOperation(v string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableOperation(v *string) *ConnectionTopicSubscriptionScopedCreate {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableOperation = RoleStep
+
+// SetIssue sets the "issue" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetIssue(v string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetIssue(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetIssue = RoleStep
+
+// SetNillableIssue sets the "issue" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetNillableIssue(v *string) *ConnectionTopicSubscriptionScopedCreate {
+	if v != nil {
+		x.SetIssue(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetNillableIssue = RoleStep
+
+// SetRegisteredAt sets the "registered_at" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetRegisteredAt(v time.Time) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetRegisteredAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetRegisteredAt = RoleStep
+
+// SetCallbackEncrypted sets the "callback_encrypted" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetCallbackEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetCallbackEncrypted = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetConnection(v *Connection) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetConnection = RoleStep
+
+const (
+	TypeOf_ConnectionTopicSubscriptionScopedCreate      = TypeScopedCreate
+	EntityOf_ConnectionTopicSubscriptionScopedCreate    = "ConnectionTopicSubscription"
+	RoleOf_ConnectionTopicSubscriptionScopedCreate_Save = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedCreate_Exec = RoleStep
+)
+
+// Save creates the ConnectionTopicSubscription.
+func (x *ConnectionTopicSubscriptionScopedCreate) Save(ctx context.Context) (*ConnectionTopicSubscription, error) {
+	var created *ConnectionTopicSubscription
+	err := x.s.writeConnectionTopicSubscription(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConnectionTopicSubscription], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsConnectionTopicSubscription(ctx, err, b.Mutation())
+			return wrote[ConnectionTopicSubscription]{}, err
+		}
+		return wrote[ConnectionTopicSubscription]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ConnectionTopicSubscriptionScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// ConnectionTopicSubscriptionScopedCreateBulk creates several ConnectionTopicSubscription entities of one Workspace at once.
+type ConnectionTopicSubscriptionScopedCreateBulk struct {
+	s  *Scoped
+	xs []*ConnectionTopicSubscriptionScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *ConnectionTopicSubscriptionScoped) CreateBulk(xs ...*ConnectionTopicSubscriptionScopedCreate) *ConnectionTopicSubscriptionScopedCreateBulk {
+	return &ConnectionTopicSubscriptionScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *ConnectionTopicSubscriptionScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("ConnectionTopicSubscription: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *ConnectionTopicSubscriptionScopedCreateBulk) build(s *Scoped) *ConnectionTopicSubscriptionCreateBulk {
+	builders := make([]*ConnectionTopicSubscriptionCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.ConnectionTopicSubscription.CreateBulk(builders...)
+}
+
+// Save creates the ConnectionTopicSubscription entities.
+func (b *ConnectionTopicSubscriptionScopedCreateBulk) Save(ctx context.Context) ([]*ConnectionTopicSubscription, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ConnectionTopicSubscription
+	err := b.s.writeConnectionTopicSubscription(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConnectionTopicSubscription], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsConnectionTopicSubscription(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[ConnectionTopicSubscription]{}, err
+		}
+		return wrote[ConnectionTopicSubscription]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *ConnectionTopicSubscriptionScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionTopicSubscriptionScopedCreateBulk      = TypeScopedCreate
+	EntityOf_ConnectionTopicSubscriptionScopedCreateBulk    = "ConnectionTopicSubscription"
+	RoleOf_ConnectionTopicSubscriptionScopedCreateBulk_Save = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// ConnectionTopicSubscriptionScopedUpdateOne updates one ConnectionTopicSubscription. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type ConnectionTopicSubscriptionScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ConnectionTopicSubscription
+	set   []func(*ConnectionTopicSubscriptionUpdateOne)
+}
+
+// UpdateOneID updates the ConnectionTopicSubscription with the id; a row of another Workspace is not found.
+func (t *ConnectionTopicSubscriptionScoped) UpdateOneID(id int64) *ConnectionTopicSubscriptionScopedUpdateOne {
+	return &ConnectionTopicSubscriptionScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) Where(ps ...predicate.ConnectionTopicSubscription) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetUpdatedAt(v time.Time) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetParameters sets the "parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetParameters(v map[string]string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetParameters(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetParameters = RoleStep
+
+// ClearParameters clears the value of the "parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearParameters() *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.ClearParameters() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearParameters = RoleStep
+
+// SetDesiredActive sets the "desired_active" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetDesiredActive(v bool) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetDesiredActive(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetDesiredActive = RoleStep
+
+// SetNillableDesiredActive sets the "desired_active" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableDesiredActive(v *bool) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetDesiredActive(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableDesiredActive = RoleStep
+
+// SetActive sets the "active" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetActive(v bool) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetActive(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetActive = RoleStep
+
+// SetNillableActive sets the "active" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableActive(v *bool) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetActive(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableActive = RoleStep
+
+// SetSubscriptionState sets the "subscription_state" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetSubscriptionState(v topicstate.State) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetSubscriptionState(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetSubscriptionState = RoleStep
+
+const SetsState_ConnectionTopicSubscriptionScopedUpdateOne_SetSubscriptionState = "SubscriptionState"
+
+// SetNillableSubscriptionState sets the "subscription_state" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableSubscriptionState(v *topicstate.State) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetSubscriptionState(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableSubscriptionState = RoleStep
+
+const SetsState_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableSubscriptionState = "SubscriptionState"
+
+// SetOperation sets the "operation" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetOperation(v string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableOperation(v *string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableOperation = RoleStep
+
+// ClearOperation clears the value of the "operation" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearOperation() *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.ClearOperation() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearOperation = RoleStep
+
+// SetIssue sets the "issue" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetIssue(v string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetIssue(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetIssue = RoleStep
+
+// SetNillableIssue sets the "issue" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableIssue(v *string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetIssue(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableIssue = RoleStep
+
+// ClearIssue clears the value of the "issue" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearIssue() *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.ClearIssue() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearIssue = RoleStep
+
+// SetCallbackEncrypted sets the "callback_encrypted" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetCallbackEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetCallbackEncrypted = RoleStep
+
+// SetNillableCallbackEncrypted sets the "callback_encrypted" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableCallbackEncrypted(v *string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetCallbackEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableCallbackEncrypted = RoleStep
+
+// Save updates the ConnectionTopicSubscription.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) Save(ctx context.Context) (*ConnectionTopicSubscription, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) build(s *Scoped) *ConnectionTopicSubscriptionUpdateOne {
+	b := s.c.ConnectionTopicSubscription.UpdateOneID(x.id).Where(s.inConnectionTopicSubscription(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ConnectionTopicSubscription, error) {
+	where := x.s.inConnectionTopicSubscription(x.where...)
+	var updated *ConnectionTopicSubscription
+	err := x.s.writeConnectionTopicSubscription(ctx, verb, append([]predicate.ConnectionTopicSubscription{connectiontopicsubscription.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ConnectionTopicSubscription], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsConnectionTopicSubscription(ctx, err, b.Mutation())
+		return wrote[ConnectionTopicSubscription]{rows: []*ConnectionTopicSubscription{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionTopicSubscriptionScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_ConnectionTopicSubscriptionScopedUpdateOne     = "ConnectionTopicSubscription"
+	RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_Where = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_Save  = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_Exec  = RoleStep
+)
+
+// ConnectionTopicSubscriptionScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type ConnectionTopicSubscriptionScopedUpdate struct {
+	s     *Scoped
+	where []predicate.ConnectionTopicSubscription
+	set   []func(*ConnectionTopicSubscriptionUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the ConnectionTopicSubscription entities of the Workspace that match the predicates.
+func (t *ConnectionTopicSubscriptionScoped) Update() *ConnectionTopicSubscriptionScopedUpdate {
+	return &ConnectionTopicSubscriptionScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ConnectionTopicSubscriptionScopedUpdate) Where(ps ...predicate.ConnectionTopicSubscription) *ConnectionTopicSubscriptionScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *ConnectionTopicSubscriptionScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ConnectionTopicSubscriptionScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(connectiontopicsubscription.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetUpdatedAt(v time.Time) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetParameters sets the "parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetParameters(v map[string]string) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetParameters(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetParameters = RoleStep
+
+// ClearParameters clears the value of the "parameters" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) ClearParameters() *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.ClearParameters() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearParameters = RoleStep
+
+// SetDesiredActive sets the "desired_active" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetDesiredActive(v bool) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetDesiredActive(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetDesiredActive = RoleStep
+
+// SetNillableDesiredActive sets the "desired_active" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableDesiredActive(v *bool) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetDesiredActive(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableDesiredActive = RoleStep
+
+// SetActive sets the "active" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetActive(v bool) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetActive(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetActive = RoleStep
+
+// SetNillableActive sets the "active" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableActive(v *bool) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetActive(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableActive = RoleStep
+
+// SetSubscriptionState sets the "subscription_state" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetSubscriptionState(v topicstate.State) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetSubscriptionState(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetSubscriptionState = RoleStep
+
+const SetsState_ConnectionTopicSubscriptionScopedUpdate_SetSubscriptionState = "SubscriptionState"
+
+// SetNillableSubscriptionState sets the "subscription_state" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableSubscriptionState(v *topicstate.State) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetSubscriptionState(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableSubscriptionState = RoleStep
+
+const SetsState_ConnectionTopicSubscriptionScopedUpdate_SetNillableSubscriptionState = "SubscriptionState"
+
+// SetOperation sets the "operation" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetOperation(v string) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableOperation(v *string) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableOperation = RoleStep
+
+// ClearOperation clears the value of the "operation" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) ClearOperation() *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.ClearOperation() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearOperation = RoleStep
+
+// SetIssue sets the "issue" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetIssue(v string) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetIssue(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetIssue = RoleStep
+
+// SetNillableIssue sets the "issue" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableIssue(v *string) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetIssue(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableIssue = RoleStep
+
+// ClearIssue clears the value of the "issue" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) ClearIssue() *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.ClearIssue() })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearIssue = RoleStep
+
+// SetCallbackEncrypted sets the "callback_encrypted" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetCallbackEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetCallbackEncrypted = RoleStep
+
+// SetNillableCallbackEncrypted sets the "callback_encrypted" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableCallbackEncrypted(v *string) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetCallbackEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableCallbackEncrypted = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *ConnectionTopicSubscriptionScopedUpdate) build(s *Scoped) *ConnectionTopicSubscriptionUpdate {
+	b := s.c.ConnectionTopicSubscription.Update().Where(s.inConnectionTopicSubscription(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *ConnectionTopicSubscriptionScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inConnectionTopicSubscription(x.where...)
+	var n int
+	err := x.s.writeConnectionTopicSubscription(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ConnectionTopicSubscription], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsConnectionTopicSubscription(ctx, err, b.Mutation())
+		return wrote[ConnectionTopicSubscription]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *ConnectionTopicSubscriptionScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionTopicSubscriptionScopedUpdate        = TypeScopedUpdate
+	EntityOf_ConnectionTopicSubscriptionScopedUpdate      = "ConnectionTopicSubscription"
+	RoleOf_ConnectionTopicSubscriptionScopedUpdate_Where  = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedUpdate_Modify = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedUpdate_Save   = RoleStep
+	RoleOf_ConnectionTopicSubscriptionScopedUpdate_Exec   = RoleStep
 )
 
 // ConsentStampScoped reaches ConsentStamp entities of one Workspace.
