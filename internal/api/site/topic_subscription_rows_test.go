@@ -281,7 +281,7 @@ func TestSiteAnAbandonedSubscriptionRequestIsSettled(t *testing.T) {
 	<-answer.arrived
 	leave()
 	close(answer.released)
-	<-done
+	t.Logf("the abandoned request ended with: %v", <-done)
 	require.Eventually(t, func() bool { return d.states()["ticket-closed"] != siteapi.TopicSubscriptionStatePending },
 		10*time.Second, 50*time.Millisecond)
 	d.subscribe("ticket-closed")
