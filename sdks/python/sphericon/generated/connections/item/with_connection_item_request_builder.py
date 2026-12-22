@@ -19,10 +19,8 @@ if TYPE_CHECKING:
     from ...models.update_connection_input import UpdateConnectionInput
     from .authorization.authorization_request_builder import AuthorizationRequestBuilder
     from .checks.checks_request_builder import ChecksRequestBuilder
-    from .customer_import.customer_import_request_builder import CustomerImportRequestBuilder
     from .dependencies.dependencies_request_builder import DependenciesRequestBuilder
-    from .event_import.event_import_request_builder import EventImportRequestBuilder
-    from .order_import.order_import_request_builder import OrderImportRequestBuilder
+    from .import_streams.import_streams_request_builder import ImportStreamsRequestBuilder
     from .pause.pause_request_builder import PauseRequestBuilder
     from .resume.resume_request_builder import ResumeRequestBuilder
     from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
@@ -172,15 +170,6 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         return ChecksRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def customer_import(self) -> CustomerImportRequestBuilder:
-        """
-        The customerImport property
-        """
-        from .customer_import.customer_import_request_builder import CustomerImportRequestBuilder
-
-        return CustomerImportRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
     def dependencies(self) -> DependenciesRequestBuilder:
         """
         The dependencies property
@@ -190,22 +179,13 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         return DependenciesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def event_import(self) -> EventImportRequestBuilder:
+    def import_streams(self) -> ImportStreamsRequestBuilder:
         """
-        The eventImport property
+        The importStreams property
         """
-        from .event_import.event_import_request_builder import EventImportRequestBuilder
+        from .import_streams.import_streams_request_builder import ImportStreamsRequestBuilder
 
-        return EventImportRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def order_import(self) -> OrderImportRequestBuilder:
-        """
-        The orderImport property
-        """
-        from .order_import.order_import_request_builder import OrderImportRequestBuilder
-
-        return OrderImportRequestBuilder(self.request_adapter, self.path_parameters)
+        return ImportStreamsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def pause(self) -> PauseRequestBuilder:

@@ -25637,67 +25637,6 @@ func (s *CustomerImportPage) SetSkipped(val int64) {
 	s.Skipped = val
 }
 
-// CustomerImportPageHeaders wraps CustomerImportPage with response headers.
-type CustomerImportPageHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           CustomerImportPage
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CustomerImportPageHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *CustomerImportPageHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CustomerImportPageHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CustomerImportPageHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *CustomerImportPageHeaders) GetResponse() CustomerImportPage {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CustomerImportPageHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CustomerImportPageHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CustomerImportPageHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CustomerImportPageHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *CustomerImportPageHeaders) SetResponse(val CustomerImportPage) {
-	s.Response = val
-}
-
-func (*CustomerImportPageHeaders) connectionsRunCustomerImportRes() {}
-
 // Ref: #/components/schemas/CustomerImportPageInput
 type CustomerImportPageInput struct {
 	SyncMode   string                 `json:"syncMode"`
@@ -25831,7 +25770,7 @@ func (s *CustomerImportPreviewHeaders) SetResponse(val CustomerImportPreview) {
 	s.Response = val
 }
 
-func (*CustomerImportPreviewHeaders) connectionsCreateCustomerImportPreviewRes() {}
+func (*CustomerImportPreviewHeaders) streamImportsCreatePreviewRes() {}
 
 // Selection and saved progress of a Connection's customer Import stream.
 // Ref: #/components/schemas/CustomerImportSettings
@@ -25892,68 +25831,6 @@ func (s *CustomerImportSettings) SetParameters(val ImportStreamParameters) {
 func (s *CustomerImportSettings) SetProgress(val CustomerImportPage) {
 	s.Progress = val
 }
-
-// CustomerImportSettingsHeaders wraps CustomerImportSettings with response headers.
-type CustomerImportSettingsHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           CustomerImportSettings
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CustomerImportSettingsHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *CustomerImportSettingsHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CustomerImportSettingsHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *CustomerImportSettingsHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *CustomerImportSettingsHeaders) GetResponse() CustomerImportSettings {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CustomerImportSettingsHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *CustomerImportSettingsHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CustomerImportSettingsHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *CustomerImportSettingsHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *CustomerImportSettingsHeaders) SetResponse(val CustomerImportSettings) {
-	s.Response = val
-}
-
-func (*CustomerImportSettingsHeaders) connectionsGetCustomerImportRes()    {}
-func (*CustomerImportSettingsHeaders) connectionsUpdateCustomerImportRes() {}
 
 // A customer action in a customer-owned namespace.
 // Ref: #/components/schemas/CustomerWebhookSelectionInput
@@ -32235,227 +32112,6 @@ func NewSentByLeafEventFilterNodeSum(v SentByLeaf) EventFilterNodeSum {
 	s.SetSentByLeaf(v)
 	return s
 }
-
-// Progress committed for a single historical Event stream.
-// Ref: #/components/schemas/EventImportProgress
-type EventImportProgress struct {
-	Started  bool  `json:"started"`
-	Complete bool  `json:"complete"`
-	Failed   bool  `json:"failed"`
-	Recorded int64 `json:"recorded"`
-	Skipped  int64 `json:"skipped"`
-}
-
-// GetStarted returns the value of Started.
-func (s *EventImportProgress) GetStarted() bool {
-	return s.Started
-}
-
-// GetComplete returns the value of Complete.
-func (s *EventImportProgress) GetComplete() bool {
-	return s.Complete
-}
-
-// GetFailed returns the value of Failed.
-func (s *EventImportProgress) GetFailed() bool {
-	return s.Failed
-}
-
-// GetRecorded returns the value of Recorded.
-func (s *EventImportProgress) GetRecorded() int64 {
-	return s.Recorded
-}
-
-// GetSkipped returns the value of Skipped.
-func (s *EventImportProgress) GetSkipped() int64 {
-	return s.Skipped
-}
-
-// SetStarted sets the value of Started.
-func (s *EventImportProgress) SetStarted(val bool) {
-	s.Started = val
-}
-
-// SetComplete sets the value of Complete.
-func (s *EventImportProgress) SetComplete(val bool) {
-	s.Complete = val
-}
-
-// SetFailed sets the value of Failed.
-func (s *EventImportProgress) SetFailed(val bool) {
-	s.Failed = val
-}
-
-// SetRecorded sets the value of Recorded.
-func (s *EventImportProgress) SetRecorded(val int64) {
-	s.Recorded = val
-}
-
-// SetSkipped sets the value of Skipped.
-func (s *EventImportProgress) SetSkipped(val int64) {
-	s.Skipped = val
-}
-
-// EventImportProgressHeaders wraps EventImportProgress with response headers.
-type EventImportProgressHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           EventImportProgress
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EventImportProgressHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EventImportProgressHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EventImportProgressHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EventImportProgressHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EventImportProgressHeaders) GetResponse() EventImportProgress {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EventImportProgressHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EventImportProgressHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EventImportProgressHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EventImportProgressHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EventImportProgressHeaders) SetResponse(val EventImportProgress) {
-	s.Response = val
-}
-
-func (*EventImportProgressHeaders) connectionsRunEventImportRes() {}
-
-// Saved configuration and progress of a historical Event stream.
-// Ref: #/components/schemas/EventImportSettings
-type EventImportSettings struct {
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-	Progress   EventImportProgress    `json:"progress"`
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *EventImportSettings) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *EventImportSettings) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// GetProgress returns the value of Progress.
-func (s *EventImportSettings) GetProgress() EventImportProgress {
-	return s.Progress
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *EventImportSettings) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *EventImportSettings) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// SetProgress sets the value of Progress.
-func (s *EventImportSettings) SetProgress(val EventImportProgress) {
-	s.Progress = val
-}
-
-// EventImportSettingsHeaders wraps EventImportSettings with response headers.
-type EventImportSettingsHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           EventImportSettings
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EventImportSettingsHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EventImportSettingsHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EventImportSettingsHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EventImportSettingsHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EventImportSettingsHeaders) GetResponse() EventImportSettings {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EventImportSettingsHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EventImportSettingsHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EventImportSettingsHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EventImportSettingsHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EventImportSettingsHeaders) SetResponse(val EventImportSettings) {
-	s.Response = val
-}
-
-func (*EventImportSettingsHeaders) connectionsGetEventImportRes()    {}
-func (*EventImportSettingsHeaders) connectionsUpdateEventImportRes() {}
 
 // Event payload.
 // Ref: #/components/schemas/EventInput
@@ -45455,6 +45111,71 @@ func (o OptCustomFieldType) Ptr() *CustomFieldType {
 	return &v
 }
 
+// NewOptCustomerImportMode returns new OptCustomerImportMode with value set to v.
+func NewOptCustomerImportMode(v CustomerImportMode) OptCustomerImportMode {
+	return OptCustomerImportMode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptCustomerImportMode is optional CustomerImportMode.
+type OptCustomerImportMode struct {
+	Value CustomerImportMode
+	Set   bool
+}
+
+// IsSet returns true if OptCustomerImportMode was set.
+func (o OptCustomerImportMode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptCustomerImportMode) Reset() {
+	var v CustomerImportMode
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptCustomerImportMode) SetTo(v CustomerImportMode) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptCustomerImportMode) Get() (v CustomerImportMode, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptCustomerImportMode) Or(d CustomerImportMode) CustomerImportMode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptCustomerImportModeFromPtr returns new OptCustomerImportMode with value set to *v.
+//
+// A nil v is not set.
+func NewOptCustomerImportModeFromPtr(v *CustomerImportMode) OptCustomerImportMode {
+	if v == nil {
+		return OptCustomerImportMode{}
+	}
+	return NewOptCustomerImportMode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptCustomerImportMode) Ptr() *CustomerImportMode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptDeferralCause returns new OptDeferralCause with value set to v.
 func NewOptDeferralCause(v DeferralCause) OptDeferralCause {
 	return OptDeferralCause{
@@ -51277,140 +50998,6 @@ func (s *OrderCountTestMeasure) UnmarshalText(data []byte) error {
 	}
 }
 
-// Saved progress for a Connection's historical order import.
-// Ref: #/components/schemas/OrderImportProgress
-type OrderImportProgress struct {
-	// The saved sync mode. Empty before a run is started.
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-	Started    bool                   `json:"started"`
-	Complete   bool                   `json:"complete"`
-	Failed     bool                   `json:"failed"`
-	Processed  int64                  `json:"processed"`
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *OrderImportProgress) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *OrderImportProgress) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// GetStarted returns the value of Started.
-func (s *OrderImportProgress) GetStarted() bool {
-	return s.Started
-}
-
-// GetComplete returns the value of Complete.
-func (s *OrderImportProgress) GetComplete() bool {
-	return s.Complete
-}
-
-// GetFailed returns the value of Failed.
-func (s *OrderImportProgress) GetFailed() bool {
-	return s.Failed
-}
-
-// GetProcessed returns the value of Processed.
-func (s *OrderImportProgress) GetProcessed() int64 {
-	return s.Processed
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *OrderImportProgress) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *OrderImportProgress) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// SetStarted sets the value of Started.
-func (s *OrderImportProgress) SetStarted(val bool) {
-	s.Started = val
-}
-
-// SetComplete sets the value of Complete.
-func (s *OrderImportProgress) SetComplete(val bool) {
-	s.Complete = val
-}
-
-// SetFailed sets the value of Failed.
-func (s *OrderImportProgress) SetFailed(val bool) {
-	s.Failed = val
-}
-
-// SetProcessed sets the value of Processed.
-func (s *OrderImportProgress) SetProcessed(val int64) {
-	s.Processed = val
-}
-
-// OrderImportProgressHeaders wraps OrderImportProgress with response headers.
-type OrderImportProgressHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           OrderImportProgress
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *OrderImportProgressHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *OrderImportProgressHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *OrderImportProgressHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *OrderImportProgressHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *OrderImportProgressHeaders) GetResponse() OrderImportProgress {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *OrderImportProgressHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *OrderImportProgressHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *OrderImportProgressHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *OrderImportProgressHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *OrderImportProgressHeaders) SetResponse(val OrderImportProgress) {
-	s.Response = val
-}
-
-func (*OrderImportProgressHeaders) connectionsGetOrderImportRes() {}
-func (*OrderImportProgressHeaders) connectionsRunOrderImportRes() {}
-
 // A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled ones,
 // matches none of them (ADR 0162).
 // Ref: #/components/schemas/OrderLastTest
@@ -55265,208 +54852,205 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
 
-func (*ProblemDetailsStatusCodeWithHeaders) attentionGetRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) auditEntriesListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationPathPreviewsPreviewRes()          {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsArchiveRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsCreateRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsDeactivateRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsGetRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsListRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsPublishRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsReportRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsRevertRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsReviewRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsUnarchiveRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) automationsUpdateRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) brandKitGetRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsListRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteAllRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesGetRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesListRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) confirmationRequestsCreateRes()             {}
-func (*ProblemDetailsStatusCodeWithHeaders) confirmationsCreateRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) confirmationsGetRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) confirmationsListRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCheckRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCustomerImportPreviewRes() {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteAuthorizationRes()         {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsDependenciesRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetCustomerImportRes()           {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetEventImportRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetOrderImportRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsListRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsListTopicSubscriptionsRes()      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsPauseRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsResumeRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunCustomerImportRes()           {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunEventImportRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunOrderImportRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsSenderOptionsRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateCustomerImportRes()        {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateEventImportRes()           {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateTopicSubscriptionRes()     {}
-func (*ProblemDetailsStatusCodeWithHeaders) contactConsentsGetRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) contactDataExportsCreateRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) contactsBatchUpsertRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) contactsCreateRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) contactsDeleteRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) contactsGetRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) contactsListRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) contactsUpdateRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) customFieldsGetRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) customFieldsListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUnreadCountRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUpdateRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) destinationLookupsCreateRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsArchiveRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsCancelRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsCreateRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsDeleteSegmentRes()           {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsGetRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsGetSegmentRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsReportRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsReviewRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsScheduleRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsSetSegmentRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsTestSendRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUnarchiveRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUnscheduleRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUpdateRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailLintReportsCreateRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailSchemaGetRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) emailsSendRes()                             {}
-func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGetRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGrantsCreateRes()         {}
-func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingListRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingRefusalsCreateRes()       {}
-func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsGetRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsListRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsTimelineRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) eventActionsListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) eventsCreateRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) integrationKeyRotationsCreateRes()          {}
-func (*ProblemDetailsStatusCodeWithHeaders) integrationsCreateRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) integrationsDeleteRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) integrationsGetRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) integrationsListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) preferenceLinksCreateRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) privacyDataExportsCreateRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) privacyErasuresCreateRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) providersListRes()                          {}
-func (*ProblemDetailsStatusCodeWithHeaders) ruleFiringsListRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesCreateRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesDeactivateRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesDeleteRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesGetRes()                               {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesListRes()                              {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesPublishRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesRevertRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesReviewRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) rulesUpdateRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsArchiveRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsCancelRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsCreateRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsDeleteSegmentRes()             {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsGetRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsGetSegmentRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsReportRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsReviewRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsScheduleRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsSetSegmentRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsTestSendRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUnarchiveRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUnscheduleRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUpdateRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentUsesListRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsGetRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsListRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentsArchiveRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentsCreateRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentsGetRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentsListRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentsPreviewRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentsUnarchiveRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) segmentsUpdateRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainRatesListRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsCreateRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsDeleteRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsGetRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsListRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsUpdateRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsVerifyRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) skippedEntriesListRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesGetRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesListRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesRetryRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) suppressionsCreateRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) suppressionsGetRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) suppressionsListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) tagsApplyRes()                              {}
-func (*ProblemDetailsStatusCodeWithHeaders) tagsDeleteRes()                             {}
-func (*ProblemDetailsStatusCodeWithHeaders) tagsListForContactRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) tagsListRes()                               {}
-func (*ProblemDetailsStatusCodeWithHeaders) tagsRemoveRes()                             {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsArchiveRes()              {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsCancelRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsCreateRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsDeleteSegmentRes()        {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsGetRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsGetSegmentRes()           {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsReportRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsReviewRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsScheduleRes()             {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsSetSegmentRes()           {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUnarchiveRes()            {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUnscheduleRes()           {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUpdateRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) telegramStartLinksIssueRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) templatesCreateRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) templatesDeleteRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) templatesGetRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) templatesListRes()                          {}
-func (*ProblemDetailsStatusCodeWithHeaders) templatesUpdateRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) tokensCreateRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) tokensDeleteRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) tokensGetRes()                              {}
-func (*ProblemDetailsStatusCodeWithHeaders) tokensListRes()                             {}
-func (*ProblemDetailsStatusCodeWithHeaders) topicsArchiveRes()                          {}
-func (*ProblemDetailsStatusCodeWithHeaders) topicsCreateRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) topicsGetRes()                              {}
-func (*ProblemDetailsStatusCodeWithHeaders) topicsListRes()                             {}
-func (*ProblemDetailsStatusCodeWithHeaders) topicsUnarchiveRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) topicsUpdateRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsCreateRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsGetRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsListRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsRemoveRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsVerifyRes()                  {}
-func (*ProblemDetailsStatusCodeWithHeaders) unsubscribeLiftsCreateRes()                 {}
-func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesCreateRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                        {}
-func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()             {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()               {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()            {}
-func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) workspaceSendingRulesRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) attentionGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) auditEntriesListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationPathPreviewsPreviewRes()      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsArchiveRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsDeactivateRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsPublishRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsReportRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsRevertRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsReviewRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsUnarchiveRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsUpdateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) brandKitGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsListRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteAllRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesGetRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesListRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationRequestsCreateRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsCreateRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsGetRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsListRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCheckRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteAuthorizationRes()     {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDependenciesRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListTopicSubscriptionsRes()  {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsPauseRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsResumeRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsSenderOptionsRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateTopicSubscriptionRes() {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactConsentsGetRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactDataExportsCreateRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsBatchUpsertRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsDeleteRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsGetRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUnreadCountRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUpdateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) destinationLookupsCreateRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsArchiveRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsCancelRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsCreateRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsDeleteSegmentRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsGetRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsGetSegmentRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsReportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsReviewRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsScheduleRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsSetSegmentRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsTestSendRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUnarchiveRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUnscheduleRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUpdateRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailLintReportsCreateRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailSchemaGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailsSendRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGetRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGrantsCreateRes()     {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingListRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingRefusalsCreateRes()   {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsTimelineRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventActionsListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventsCreateRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationKeyRotationsCreateRes()      {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsDeleteRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsGetRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) preferenceLinksCreateRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) privacyDataExportsCreateRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) privacyErasuresCreateRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) providersListRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) ruleFiringsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesCreateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesDeactivateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesDeleteRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesListRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesPublishRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesRevertRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesReviewRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesUpdateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsArchiveRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsCancelRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsCreateRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsDeleteSegmentRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsGetRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsGetSegmentRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsReportRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsReviewRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsScheduleRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsSetSegmentRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsTestSendRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUnarchiveRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUnscheduleRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUpdateRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentUsesListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsGetRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsListRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsArchiveRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsPreviewRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsUnarchiveRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainRatesListRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsDeleteRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsGetRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsListRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsUpdateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsVerifyRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) skippedEntriesListRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesGetRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesListRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) storeOrderDeliveriesRetryRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) streamImportsCreatePreviewRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) streamImportsGetRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) streamImportsPauseRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) streamImportsResumeRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) streamImportsStartRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) streamImportsUpdateRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsGetRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsApplyRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsListForContactRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsRemoveRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsArchiveRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsCancelRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsCreateRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsDeleteSegmentRes()    {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsGetRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsGetSegmentRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsReportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsReviewRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsScheduleRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsSetSegmentRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUnarchiveRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUnscheduleRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUpdateRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramStartLinksIssueRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesDeleteRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesListRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesUpdateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensCreateRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensDeleteRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensGetRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensListRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsArchiveRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsCreateRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsGetRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsListRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsUnarchiveRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsUpdateRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsCreateRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsGetRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsListRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsRemoveRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsVerifyRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribeLiftsCreateRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceSendingRulesRes()              {}
 
 // What a property test asks of the property's value, by `kind`. A key the Event lacks fails every
 // test; a text test fails on a value that is not text; set holds for a text value and notSet for an
@@ -61200,77 +60784,6 @@ type RulesUpdatePreconditionRequired ProblemDetailsHeaders
 
 func (*RulesUpdatePreconditionRequired) rulesUpdateRes() {}
 
-// Ref: #/components/schemas/RunCustomerImportInput
-type RunCustomerImportInput struct {
-	// Start another run when the preceding run completed.
-	Restart OptBool `json:"restart"`
-}
-
-// GetRestart returns the value of Restart.
-func (s *RunCustomerImportInput) GetRestart() OptBool {
-	return s.Restart
-}
-
-// SetRestart sets the value of Restart.
-func (s *RunCustomerImportInput) SetRestart(val OptBool) {
-	s.Restart = val
-}
-
-// Run one page from the saved position.
-// Ref: #/components/schemas/RunEventImportInput
-type RunEventImportInput struct {
-	// Start a new run if the previous run completed.
-	Restart OptBool `json:"restart"`
-}
-
-// GetRestart returns the value of Restart.
-func (s *RunEventImportInput) GetRestart() OptBool {
-	return s.Restart
-}
-
-// SetRestart sets the value of Restart.
-func (s *RunEventImportInput) SetRestart(val OptBool) {
-	s.Restart = val
-}
-
-// Ref: #/components/schemas/RunOrderImportInput
-type RunOrderImportInput struct {
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-	// Start another run when the preceding run completed.
-	Restart OptBool `json:"restart"`
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *RunOrderImportInput) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *RunOrderImportInput) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// GetRestart returns the value of Restart.
-func (s *RunOrderImportInput) GetRestart() OptBool {
-	return s.Restart
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *RunOrderImportInput) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *RunOrderImportInput) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// SetRestart sets the value of Restart.
-func (s *RunOrderImportInput) SetRestart(val OptBool) {
-	s.Restart = val
-}
-
 // SMS's content of a Broadcast as stored.
 // Ref: #/components/schemas/SmsBroadcastContent
 type SMSBroadcastContent struct {
@@ -65264,81 +64777,6 @@ func (s *SetBroadcastSegmentInput) SetSegmentID(val EntityID) {
 	s.SegmentID = val
 }
 
-// Ref: #/components/schemas/SetCustomerImportInput
-type SetCustomerImportInput struct {
-	Mode       CustomerImportMode     `json:"mode"`
-	Fields     []string               `json:"fields"`
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-}
-
-// GetMode returns the value of Mode.
-func (s *SetCustomerImportInput) GetMode() CustomerImportMode {
-	return s.Mode
-}
-
-// GetFields returns the value of Fields.
-func (s *SetCustomerImportInput) GetFields() []string {
-	return s.Fields
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *SetCustomerImportInput) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *SetCustomerImportInput) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// SetMode sets the value of Mode.
-func (s *SetCustomerImportInput) SetMode(val CustomerImportMode) {
-	s.Mode = val
-}
-
-// SetFields sets the value of Fields.
-func (s *SetCustomerImportInput) SetFields(val []string) {
-	s.Fields = val
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *SetCustomerImportInput) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *SetCustomerImportInput) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
-// A source-declared historical Event stream configuration.
-// Ref: #/components/schemas/SetEventImportInput
-type SetEventImportInput struct {
-	SyncMode   string                 `json:"syncMode"`
-	Parameters ImportStreamParameters `json:"parameters"`
-}
-
-// GetSyncMode returns the value of SyncMode.
-func (s *SetEventImportInput) GetSyncMode() string {
-	return s.SyncMode
-}
-
-// GetParameters returns the value of Parameters.
-func (s *SetEventImportInput) GetParameters() ImportStreamParameters {
-	return s.Parameters
-}
-
-// SetSyncMode sets the value of SyncMode.
-func (s *SetEventImportInput) SetSyncMode(val string) {
-	s.SyncMode = val
-}
-
-// SetParameters sets the value of Parameters.
-func (s *SetEventImportInput) SetParameters(val ImportStreamParameters) {
-	s.Parameters = val
-}
-
 // An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
 // Custom field and never writes a core attribute.
 // Ref: #/components/schemas/SetFieldAction
@@ -66649,6 +66087,56 @@ func NewSetFieldPropertySetFieldValueSum(v SetFieldProperty) SetFieldValueSum {
 	var s SetFieldValueSum
 	s.SetSetFieldProperty(v)
 	return s
+}
+
+// Ref: #/components/schemas/SetStreamImportInput
+type SetStreamImportInput struct {
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	// Required the first time for a stream of customers; left out, it keeps its value.
+	Mode OptCustomerImportMode `json:"mode"`
+	// The fields of the `manual` mode; left out, they keep their value.
+	Fields []string `json:"fields"`
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *SetStreamImportInput) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *SetStreamImportInput) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
+// GetMode returns the value of Mode.
+func (s *SetStreamImportInput) GetMode() OptCustomerImportMode {
+	return s.Mode
+}
+
+// GetFields returns the value of Fields.
+func (s *SetStreamImportInput) GetFields() []string {
+	return s.Fields
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *SetStreamImportInput) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *SetStreamImportInput) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
+}
+
+// SetMode sets the value of Mode.
+func (s *SetStreamImportInput) SetMode(val OptCustomerImportMode) {
+	s.Mode = val
+}
+
+// SetFields sets the value of Fields.
+func (s *SetStreamImportInput) SetFields(val []string) {
+	s.Fields = val
 }
 
 // Set the Workspace's Tracking domain.
@@ -69445,6 +68933,261 @@ func (s *StoreOrderDeliveryResourceHeaders) SetResponse(val StoreOrderDeliveryRe
 
 func (*StoreOrderDeliveryResourceHeaders) storeOrderDeliveriesGetRes()   {}
 func (*StoreOrderDeliveryResourceHeaders) storeOrderDeliveriesRetryRes() {}
+
+// The saved configuration and the run of one Import stream.
+// Ref: #/components/schemas/StreamImport
+type StreamImport struct {
+	State StreamImportState `json:"state"`
+	// The saved sync mode. Empty before the configuration is saved.
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	// Which fields a stream of customers takes; `disabled` for other streams until they are saved.
+	Mode     CustomerImportMode   `json:"mode"`
+	Fields   []string             `json:"fields"`
+	Progress StreamImportProgress `json:"progress"`
+}
+
+// GetState returns the value of State.
+func (s *StreamImport) GetState() StreamImportState {
+	return s.State
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *StreamImport) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *StreamImport) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
+// GetMode returns the value of Mode.
+func (s *StreamImport) GetMode() CustomerImportMode {
+	return s.Mode
+}
+
+// GetFields returns the value of Fields.
+func (s *StreamImport) GetFields() []string {
+	return s.Fields
+}
+
+// GetProgress returns the value of Progress.
+func (s *StreamImport) GetProgress() StreamImportProgress {
+	return s.Progress
+}
+
+// SetState sets the value of State.
+func (s *StreamImport) SetState(val StreamImportState) {
+	s.State = val
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *StreamImport) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *StreamImport) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
+}
+
+// SetMode sets the value of Mode.
+func (s *StreamImport) SetMode(val CustomerImportMode) {
+	s.Mode = val
+}
+
+// SetFields sets the value of Fields.
+func (s *StreamImport) SetFields(val []string) {
+	s.Fields = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *StreamImport) SetProgress(val StreamImportProgress) {
+	s.Progress = val
+}
+
+// StreamImportHeaders wraps StreamImport with response headers.
+type StreamImportHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           StreamImport
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *StreamImportHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *StreamImportHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *StreamImportHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *StreamImportHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *StreamImportHeaders) GetResponse() StreamImport {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *StreamImportHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *StreamImportHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *StreamImportHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *StreamImportHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *StreamImportHeaders) SetResponse(val StreamImport) {
+	s.Response = val
+}
+
+func (*StreamImportHeaders) streamImportsGetRes()    {}
+func (*StreamImportHeaders) streamImportsPauseRes()  {}
+func (*StreamImportHeaders) streamImportsResumeRes() {}
+func (*StreamImportHeaders) streamImportsStartRes()  {}
+func (*StreamImportHeaders) streamImportsUpdateRes() {}
+
+// What the run has applied up to its last committed page.
+// Ref: #/components/schemas/StreamImportProgress
+type StreamImportProgress struct {
+	// Contacts created, or Events recorded.
+	Created int64 `json:"created"`
+	// Contacts updated.
+	Updated int64 `json:"updated"`
+	// Records left out.
+	Skipped int64 `json:"skipped"`
+	// Order operations processed.
+	Processed int64 `json:"processed"`
+}
+
+// GetCreated returns the value of Created.
+func (s *StreamImportProgress) GetCreated() int64 {
+	return s.Created
+}
+
+// GetUpdated returns the value of Updated.
+func (s *StreamImportProgress) GetUpdated() int64 {
+	return s.Updated
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *StreamImportProgress) GetSkipped() int64 {
+	return s.Skipped
+}
+
+// GetProcessed returns the value of Processed.
+func (s *StreamImportProgress) GetProcessed() int64 {
+	return s.Processed
+}
+
+// SetCreated sets the value of Created.
+func (s *StreamImportProgress) SetCreated(val int64) {
+	s.Created = val
+}
+
+// SetUpdated sets the value of Updated.
+func (s *StreamImportProgress) SetUpdated(val int64) {
+	s.Updated = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *StreamImportProgress) SetSkipped(val int64) {
+	s.Skipped = val
+}
+
+// SetProcessed sets the value of Processed.
+func (s *StreamImportProgress) SetProcessed(val int64) {
+	s.Processed = val
+}
+
+// Where a stream's import stands.
+// Ref: #/components/schemas/StreamImportState
+type StreamImportState string
+
+const (
+	StreamImportStateIdle     StreamImportState = "idle"
+	StreamImportStateRunning  StreamImportState = "running"
+	StreamImportStatePaused   StreamImportState = "paused"
+	StreamImportStateComplete StreamImportState = "complete"
+	StreamImportStateFailed   StreamImportState = "failed"
+)
+
+// AllValues returns all StreamImportState values.
+func (StreamImportState) AllValues() []StreamImportState {
+	return []StreamImportState{
+		StreamImportStateIdle,
+		StreamImportStateRunning,
+		StreamImportStatePaused,
+		StreamImportStateComplete,
+		StreamImportStateFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StreamImportState) MarshalText() ([]byte, error) {
+	switch s {
+	case StreamImportStateIdle:
+		return []byte(s), nil
+	case StreamImportStateRunning:
+		return []byte(s), nil
+	case StreamImportStatePaused:
+		return []byte(s), nil
+	case StreamImportStateComplete:
+		return []byte(s), nil
+	case StreamImportStateFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StreamImportState) UnmarshalText(data []byte) error {
+	switch StreamImportState(data) {
+	case StreamImportStateIdle:
+		*s = StreamImportStateIdle
+		return nil
+	case StreamImportStateRunning:
+		*s = StreamImportStateRunning
+		return nil
+	case StreamImportStatePaused:
+		*s = StreamImportStatePaused
+		return nil
+	case StreamImportStateComplete:
+		*s = StreamImportStateComplete
+		return nil
+	case StreamImportStateFailed:
+		*s = StreamImportStateFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // A Channel a destination can be suppressed on.
 // Ref: #/components/schemas/SuppressionChannel

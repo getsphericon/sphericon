@@ -23,7 +23,7 @@ import (
 // it, and a job reads it page by page, committing each page with its position.
 
 var (
-	// ErrImportRunning means a start, or a page run one by one, of an import that runs.
+	// ErrImportRunning means a start of an import that runs.
 	ErrImportRunning = validation.Conflict("connections: the import is already running", i18n.ErrorsStreamImportRunning)
 	// ErrImportNotPaused means a resume of an import that was never started or has finished.
 	ErrImportNotPaused = validation.Conflict("connections: the import has nothing to resume", i18n.ErrorsStreamImportNotPaused)
@@ -88,8 +88,15 @@ func streamImport(state importstream.State, held bool) StreamImport {
 	}
 }
 
-// ReadStreamImport reads what is kept of a stream's import. It calls no Provider.
-func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, target ImportTarget) (StreamImport, error) {
+// ReadStreamImport reads what is kept of a stream's import. It calls no Provider. A command with no
+// Allow reads for whoever the surface admitted.
+func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
+	if command.Allow != nil {
+		if err := m.allow(ctx, s, command); err != nil {
+			return StreamImport{}, err
+		}
+	}
+	target := command.Target
 	row, state, err := m.readImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	if err != nil {
 		return StreamImport{}, err
@@ -101,25 +108,26 @@ func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, target Imp
 	return streamImport(state, held), nil
 }
 
-// StreamImportCommand names a stream's import a Member drives. Allow refuses the Member by what the
-// stream reads, which only its Provider declares.
+// StreamImportCommand names a stream's import a caller reads or drives. Allow refuses the caller by
+// what the stream reads, which only its Provider declares.
 type StreamImportCommand struct {
 	Target ImportTarget
 	Allow  func(v1.ImportReader) error
 }
 
-// allow asks command.Allow about what the stream reads.
+// allow asks command.Allow about what the stream reads: UNSPECIFIED of a stream the Provider no
+// longer offers.
 func (m *Module) allow(ctx context.Context, s *ent.Scoped, command StreamImportCommand) error {
 	row, err := m.readImportConnection(ctx, s, command.Target.ConnectionID)
 	if err != nil {
 		return err
 	}
 	source, err := m.catalog.DataSource(ctx, row.ProviderID)
-	if err != nil {
+	if err != nil && !errors.Is(err, providercatalog.ErrSetupUnsupported) {
 		return err
 	}
 	stream, err := providercatalog.ImportStream(source, command.Target.StreamID)
-	if err != nil {
+	if err != nil && !errors.Is(err, providercatalog.ErrSetupUnsupported) {
 		return err
 	}
 	return command.Allow(stream.GetReader())
@@ -158,7 +166,31 @@ func (m *Module) SaveStreamImport(ctx context.Context, s *ent.Scoped, command St
 	if _, err := m.saveImportSettings(ctx, s, target.ConnectionID, access.account, target.StreamID, next); err != nil {
 		return StreamImport{}, err
 	}
-	return m.ReadStreamImport(ctx, s, target)
+	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})
+}
+
+// StreamImportPatch is a change of a stream's saved import: a Mode or Fields left out keeps its value.
+type StreamImportPatch struct {
+	SyncMode   string
+	Parameters map[string]string
+	Mode       *customerimportmode.Mode
+	Fields     []string
+}
+
+// PatchStreamImport saves a change of what a stream's import reads, as SaveStreamImport does.
+func (m *Module) PatchStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand, patch StreamImportPatch) (StreamImport, error) {
+	saved, err := m.ReadStreamImport(ctx, s, command)
+	if err != nil {
+		return StreamImport{}, err
+	}
+	next := importstream.Settings{SyncMode: patch.SyncMode, Parameters: patch.Parameters, Mode: saved.Mode, Fields: saved.Fields}
+	if patch.Mode != nil {
+		next.Mode = *patch.Mode
+	}
+	if patch.Fields != nil {
+		next.Fields = patch.Fields
+	}
+	return m.SaveStreamImport(ctx, s, command, next)
 }
 
 // StartStreamImport starts a run from the beginning with the saved settings.
@@ -232,7 +264,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 	if err != nil {
 		return StreamImport{}, err
 	}
-	return m.ReadStreamImport(ctx, s, target)
+	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})
 }
 
 // PauseStreamImport stops a run until it is resumed. A page being read is dropped. An import that
@@ -256,7 +288,7 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 	if err != nil {
 		return StreamImport{}, err
 	}
-	return m.ReadStreamImport(ctx, s, target)
+	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})
 }
 
 // WorkImportInput is one try of a stream's import job: the stream, how the records of what it reads
@@ -315,7 +347,7 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkImportInput
 	if step.err != nil {
 		return m.failPage(ctx, s, in.Target, saved.Revision, step.err)
 	}
-	progress, err := m.commitStep(ctx, s, step, importstream.InProgress)
+	progress, err := m.commitStep(ctx, s, step)
 	switch {
 	case errors.Is(err, errImportUnavailable):
 		// The account changed under the page: the next one is read with what it holds now.

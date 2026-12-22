@@ -35,7 +35,7 @@ func importCommand(ctx context.Context, connectionID siteapi.EntityID, streamID 
 }
 
 func (h *Handlers) SiteStreamImportsGet(ctx context.Context, params siteapi.SiteStreamImportsGetParams) (*siteapi.StreamImport, error) {
-	return streamImportResource(h.Connections.ReadStreamImport(ctx, workspaceScope(ctx), streamTarget(params.ConnectionID, params.StreamID)))
+	return streamImportResource(h.Connections.ReadStreamImport(ctx, workspaceScope(ctx), connections.StreamImportCommand{Target: streamTarget(params.ConnectionID, params.StreamID)}))
 }
 
 func (h *Handlers) SiteStreamImportsUpdate(ctx context.Context, req *siteapi.SetStreamImportInput, params siteapi.SiteStreamImportsUpdateParams) (*siteapi.StreamImport, error) {

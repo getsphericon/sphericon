@@ -1,0 +1,73 @@
+package testhelper
+
+import (
+	"context"
+	"time"
+
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	"github.com/getsphericon/sphericon/internal/fixtures"
+)
+
+// The streams of ImportStore, one of each kind of record.
+const (
+	ImportStoreCustomers = "people"
+	ImportStoreEvents    = "history"
+	ImportStoreOrders    = "orders"
+)
+
+// ImportStoreNewEmail is the customer of ImportStore that no Workspace of the fixtures holds.
+const ImportStoreNewEmail = "new-customer@example.com"
+
+// ImportStore is a made-up store with an Import stream of each kind, on the account of
+// integrationstest.CustomerFeed. Its two pages of customers, both subscribed by the store's record,
+// hold a new one, then an unsubscribed and a suppressed Contact of Acme.
+type ImportStore struct{ integrationstest.CustomerFeed }
+
+// Manifest is the customer feed's with a stream of Events and one of orders.
+func (s ImportStore) Manifest() *v1.ProviderManifest {
+	manifest := s.CustomerFeed.Manifest()
+	manifest.DataSource.ImportStreams = append(manifest.DataSource.ImportStreams,
+		&v1.ImportStream{Id: ImportStoreEvents, DisplayName: "History", SyncModes: []string{"backfill"}, Reader: v1.ImportReader_IMPORT_READER_EVENTS},
+		&v1.ImportStream{Id: ImportStoreOrders, DisplayName: "Orders", SyncModes: []string{"backfill"}, Reader: v1.ImportReader_IMPORT_READER_ORDERS},
+	)
+	return manifest
+}
+
+// ReadImportPage answers the page of the stream the request names.
+func (s ImportStore) ReadImportPage(_ context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	at := time.Date(2024, time.December, 1, 12, 0, 0, 0, time.UTC)
+	switch {
+	case req.GetStreamId() == ImportStoreCustomers && len(req.GetCheckpoint()) == 0:
+		return &v1.ReadImportPageResponse{Checkpoint: []byte("second"), Operations: []*v1.ImportOperation{
+			importStoreCustomer("person-1", ImportStoreNewEmail, at),
+		}}, nil
+	case req.GetStreamId() == ImportStoreCustomers:
+		return &v1.ReadImportPageResponse{Complete: true, Operations: []*v1.ImportOperation{
+			importStoreCustomer("person-2", fixtures.ContactUnsubscribedEverythingEmail, at),
+			importStoreCustomer("person-3", fixtures.ContactBouncedEmail, at),
+		}}, nil
+	case req.GetStreamId() == ImportStoreEvents:
+		return &v1.ReadImportPageResponse{Complete: true, Operations: []*v1.ImportOperation{
+			{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{
+				MessageId: "history-1", Email: fixtures.ContactAliceEmail, Call: v1.EventSourceCall_EVENT_SOURCE_CALL_TRACK, OccurredAt: timestamppb.New(at),
+				Operation: &v1.EventSourceResult_Track{Track: &v1.EventSourceTrack{Action: "Store Visited"}},
+			}}},
+		}}, nil
+	default:
+		return &v1.ReadImportPageResponse{Complete: true, Operations: []*v1.ImportOperation{
+			{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{Operation: &v1.EventSourceResult_Order{Order: &v1.Order{
+				ExternalId: "order-1", Email: fixtures.ContactAliceEmail, OccurredAt: at.Format(time.RFC3339), Currency: "USD", Total: "9.00",
+			}}}}},
+		}}, nil
+	}
+}
+
+func importStoreCustomer(id, email string, subscribedAt time.Time) *v1.ImportOperation {
+	return &v1.ImportOperation{Effect: &v1.ImportOperation_Customer{Customer: &v1.Customer{
+		ExternalId: id, Email: email,
+		EmailSubscription: &v1.EmailSubscription{RecordedAt: timestamppb.New(subscribedAt)},
+	}}}
+}

@@ -50,22 +50,6 @@ func customerSettings(state importstream.State) CustomerImportSettings {
 	}
 }
 
-func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, target ImportTarget, settings CustomerImportSettings) (CustomerImportSettings, error) {
-	id, streamID := target.ConnectionID, target.StreamID
-	access, err := m.requireImportStream(ctx, s, id, streamID)
-	if err != nil {
-		return CustomerImportSettings{}, err
-	}
-	nextSettings, err := customerSelection(access.account, access.stream, importstream.Settings{
-		Mode: settings.Mode, Fields: settings.Fields, SyncMode: settings.SyncMode, Parameters: settings.Parameters,
-	})
-	if err != nil {
-		return CustomerImportSettings{}, err
-	}
-	saved, err := m.saveImportSettings(ctx, s, id, access.account, streamID, nextSettings)
-	return customerSettings(saved), err
-}
-
 // customerSelection checks what a stream of customers is to read and takes.
 func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings importstream.Settings) (importstream.Settings, error) {
 	if err := providercatalog.ValidateImportStream(stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, settings.SyncMode, settings.Parameters); err != nil {
@@ -135,11 +119,6 @@ type ImportTarget struct {
 	StreamID     string
 }
 
-type ImportRun struct {
-	Target  ImportTarget
-	Restart bool
-}
-
 type ImportOptions struct {
 	SyncMode   string
 	Parameters map[string]string
@@ -198,58 +177,6 @@ func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, targe
 // PrepareImportEffects assembles a page's effects before the transaction that applies them and its checkpoint.
 type PrepareImportEffects func(context.Context, AccountBinding, importstream.Settings, *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error)
 
-type ImportPageInput struct {
-	Run     ImportRun
-	Reader  v1.ImportReader
-	Prepare PrepareImportEffects
-}
-
-func (m *Module) RunImportPage(ctx context.Context, s *ent.Scoped, in ImportPageInput) (importstream.Progress, error) {
-	return m.runImportPage(ctx, s, in, nil)
-}
-
-func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPageInput, config *importstream.Settings) (importstream.Progress, error) {
-	id, streamID := in.Run.Target.ConnectionID, in.Run.Target.StreamID
-	row, saved, err := m.readImportStream(ctx, s, id, streamID)
-	if err != nil {
-		return importstream.Progress{}, err
-	}
-	if saved.Progress.Phase == importstream.InProgress {
-		return saved.Progress, ErrImportRunning
-	}
-	if config == nil && saved.Settings.Mode == customerimportmode.Disabled {
-		return saved.Progress, errCustomerImportDisabled
-	}
-	next := saved
-	changed := config != nil && (config.SyncMode != saved.Settings.SyncMode || !maps.Equal(config.Parameters, saved.Settings.Parameters))
-	if changed {
-		next.Settings = *config
-	}
-
-	access, err := m.requireImportStream(ctx, s, id, streamID)
-	if err != nil {
-		return saved.Progress, err
-	}
-	if err := providercatalog.ValidateImportStream(access.stream, in.Reader, next.Settings.SyncMode, next.Settings.Parameters); err != nil {
-		return saved.Progress, err
-	}
-	if saved.Progress.Phase == importstream.Complete && !in.Run.Restart && !changed {
-		return saved.Progress, nil
-	}
-	if saved.Progress.Phase == importstream.Complete || changed {
-		next.Progress = importstream.Progress{}
-		next.Checkpoint = nil
-		next.OccurredBefore = nil
-	}
-	step, err := m.readStep(ctx, row, importStep{target: in.Run.Target, access: access, saved: saved, next: next}, in.Prepare)
-	if err != nil {
-		return saved.Progress, err
-	}
-	// A page run one by one has no job behind it, so what it leaves unfinished waits to be resumed.
-	progress, err := m.commitStep(ctx, s, step, importstream.Paused)
-	return progress, err
-}
-
 // importStep is one page of a stream read outside any transaction, waiting to be committed.
 type importStep struct {
 	target ImportTarget
@@ -280,10 +207,9 @@ func (m *Module) readStep(ctx context.Context, row *ent.Connection, step importS
 	return step, nil
 }
 
-// commitStep commits a step's records, counts and position together, leaving a run short of its end
-// in the phase unfinished. A page read before another write of the stream is dropped; so is, with
+// commitStep commits a step's records, counts and position together. A page read before another write of the stream is dropped; so is, with
 // errImportUnavailable, one read before the Connection was paused or authorized anew.
-func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step importStep, unfinished importstream.Phase) (importstream.Progress, error) {
+func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step importStep) (importstream.Progress, error) {
 	id, streamID := step.target.ConnectionID, step.target.StreamID
 	binding, next := step.access.account, step.next
 	progress := step.saved.Progress
@@ -319,7 +245,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step importStep,
 		if step.err == nil {
 			applied := next.Progress
 			if err := ts.Savepoint(ctx, func() error { return step.apply(ctx, ts, &applied) }); err == nil {
-				applied.Phase, applied.Failures = unfinished, 0
+				applied.Phase, applied.Failures = importstream.InProgress, 0
 				if step.page.GetComplete() {
 					applied.Phase = importstream.Complete
 				}
