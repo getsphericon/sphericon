@@ -26,7 +26,7 @@ import { Route as consoleInvitationsRoute } from '../routes/console/_authed/invi
 import { Route as consoleJobsRoute } from '../routes/console/_authed/jobs.tsx'
 import { Route as consoleMembersRoute } from '../routes/console/_authed/members.tsx'
 import { Route as consoleAuthedRoute } from '../routes/console/_authed/route.tsx'
-import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.index.tsx'
+import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.tsx'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { InstanceNotice } from './InstanceNotice.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'

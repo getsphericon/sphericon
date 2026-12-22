@@ -178,8 +178,8 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
   await expect
     .poll(() => linkTarget(setUp.element()))
     .toMatchObject({
-      path: '/workspaces/101/settings/sending-providers',
-      search: { setup: 'email' },
+      path: '/workspaces/101/settings/sending-providers/new/email',
+      search: {},
     })
   await expect.element(setUp).toHaveAttribute('target', '_blank')
   await expect.element(setUp).toHaveAccessibleName('Set up sender (opens in a new tab)')

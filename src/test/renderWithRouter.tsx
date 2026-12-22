@@ -26,6 +26,9 @@ interface RenderWithRouterOptions {
   // param so components calling useParams({ strict: false }) see one, matching
   // the app's workspace-scoped routes.
   initialPath?: string
+  // A history of the browser's kind in place of the one in memory, whose Back asks no blocker: it
+  // starts where it is, not on `initialPath`.
+  history?: RouterHistory
   // The real route the component is the page of (from routeMount): the test router mirrors
   // its ancestry, so route ids, `route.useParams()` and `useParams({ from })` resolve as in
   // the app. Without it the component is mounted flat under `/workspaces/$workspaceId`.
@@ -109,11 +112,16 @@ function flatTree(ui: ReactElement) {
 // outside the mirrored tree renders nothing, and its location is still the target.
 export async function renderWithRouter(
   ui: ReactElement,
-  { initialPath = '/workspaces/101', route, destinations = [] }: RenderWithRouterOptions = {},
+  {
+    initialPath = '/workspaces/101',
+    history = createMemoryHistory({ initialEntries: [initialPath] }),
+    route,
+    destinations = [],
+  }: RenderWithRouterOptions = {},
 ) {
   const router = createRouter({
     routeTree: route ? mirroredTree([{ route, ui }, ...destinations]) : flatTree(ui),
-    history: createMemoryHistory({ initialEntries: [initialPath] }),
+    history,
     // The page a navigation leaves for is not in the test's tree: nothing renders there.
     defaultNotFoundComponent: () => null,
   })

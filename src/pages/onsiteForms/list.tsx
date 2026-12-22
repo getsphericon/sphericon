@@ -1,24 +1,24 @@
 import { Menu } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { useDisclosure } from '@mantine/hooks'
 import { IconChartBar } from '@tabler/icons-react'
-import { linkOptions } from '@tanstack/react-router'
+import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButton } from '../../components/PageHeader.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
 import { getSiteOnsiteFormsListQueryOptions } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
-import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/new.tsx'
+import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { onsiteFormsListParams } from '../../utils/listParams.ts'
 import { FormLifecycleActions } from './actions.tsx'
-import { OnsiteFormCreateModal } from './create.tsx'
 import { OnsiteFormReportModal } from './report.tsx'
 import { FormFormat, FormStatus } from './state.tsx'
 
@@ -27,7 +27,6 @@ export function OnsiteFormsListPage() {
   const { formatNumber, formatPercent } = useFormat()
   const [reportForm, setReportForm] = useState<SiteOnsiteFormStatus | null>(null)
   const { workspaceId } = listRoute.useParams()
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure()
   const search = listRoute.useSearch()
   const navigate = listRoute.useNavigate()
   const detail = (form: SiteOnsiteFormStatus) =>
@@ -35,11 +34,6 @@ export function OnsiteFormsListPage() {
 
   return (
     <>
-      <OnsiteFormCreateModal
-        opened={createOpened}
-        onClose={closeCreate}
-        workspaceId={workspaceId}
-      />
       <OnsiteFormReportModal
         form={reportForm}
         workspaceId={workspaceId}
@@ -52,11 +46,25 @@ export function OnsiteFormsListPage() {
         loadErrorTitle={t(($) => $.onsiteForms.loadError)}
         collection={t(($) => $.nav.onsiteForms)}
         pageHeader={{
-          add: <AddButton label={t(($) => $.onsiteForms.add)} onClick={openCreate} />,
+          add: (
+            <AddButtonLink
+              label={t(($) => $.onsiteForms.add)}
+              to={newRoute.to}
+              params={{ workspaceId }}
+              search
+            />
+          ),
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
           toolbar: <DataGrid.ToggleFilter column="archived" />,
         }}
-        empty={{ title: t(($) => $.onsiteForms.none) }}
+        empty={{
+          title: t(($) => $.onsiteForms.none),
+          action: (
+            <ButtonLink variant="default" to={newRoute.to} params={{ workspaceId }} search>
+              {t(($) => $.onsiteForms.add)}
+            </ButtonLink>
+          ),
+        }}
         columnVisibility={{ archived: false }}
         rowClick={{ link: detail }}
         columns={[
@@ -119,6 +127,7 @@ export function OnsiteFormsListPage() {
           },
         ]}
       />
+      <Outlet />
     </>
   )
 }

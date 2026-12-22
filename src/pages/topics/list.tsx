@@ -1,13 +1,14 @@
-import { Button, Group, Menu, Stack } from '@mantine/core'
+import { Group, Menu, Stack } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconArchive, IconArchiveOff, IconPencil } from '@tabler/icons-react'
+import { Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButton } from '../../components/PageHeader.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import type { SiteTopicResource } from '../../generated/site-orval/models.ts'
@@ -17,25 +18,24 @@ import {
   useSiteTopicsUnarchive,
 } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import {
   Route as topicsRoute,
   topicListParams,
-} from '../../routes/workspaces/$workspaceId/topics/index.tsx'
+} from '../../routes/workspaces/$workspaceId/topics.tsx'
+import { Route as newTopicRoute } from '../../routes/workspaces/$workspaceId/topics/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { TopicModal } from './TopicModal.tsx'
 
-type Editing = SiteTopicResource | 'new' | null
-
-// The Topics of the Workspace (ADR 0276): created and renamed in a modal, archived and restored
+// The Topics of the Workspace (ADR 0276): created and renamed in a modal (the new one at an address of its own, ADR 0348), archived and restored
 // from a row, never deleted. An archived Topic is read-only until it is restored (ADR 0100).
 export function TopicsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = topicsRoute.useParams()
   const listSearch = topicsRoute.useSearch()
   const routeNavigate = topicsRoute.useNavigate()
-  const [editing, setEditing] = useState<Editing>(null)
+  const [editing, setEditing] = useState<SiteTopicResource | null>(null)
 
   const feedback = useMutationFeedback()
   const archiveTopic = useSiteTopicsArchive({
@@ -56,7 +56,6 @@ export function TopicsListPage() {
         ),
     },
   })
-  const openCreate = () => setEditing('new')
 
   return (
     <Stack flex={1}>
@@ -68,16 +67,23 @@ export function TopicsListPage() {
         collection={t(($) => $.nav.topics)}
         pageHeader={{
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
-          add: <AddButton label={t(($) => $.topics.addTopic)} onClick={openCreate} />,
+          add: (
+            <AddButtonLink
+              label={t(($) => $.topics.addTopic)}
+              to={newTopicRoute.to}
+              params={{ workspaceId }}
+              search
+            />
+          ),
           toolbar: <DataGrid.ToggleFilter column="archived" />,
         }}
         empty={{
           title: t(($) => $.topics.noRecords),
           description: t(($) => $.topics.emptyState),
           action: (
-            <Button variant="default" onClick={openCreate}>
+            <ButtonLink variant="default" to={newTopicRoute.to} params={{ workspaceId }} search>
               {t(($) => $.topics.addTopic)}
-            </Button>
+            </ButtonLink>
           ),
         }}
         columnVisibility={{ archived: false }}
@@ -195,12 +201,9 @@ export function TopicsListPage() {
         ]}
       />
       {editing !== null && (
-        <TopicModal
-          key={editing === 'new' ? editing : editing.id}
-          topic={editing === 'new' ? null : editing}
-          onClose={() => setEditing(null)}
-        />
+        <TopicModal key={editing.id} topic={editing} onClose={() => setEditing(null)} />
       )}
+      <Outlet />
     </Stack>
   )
 }

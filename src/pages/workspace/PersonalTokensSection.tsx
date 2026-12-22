@@ -1,11 +1,10 @@
 import { Box, Button, EmptyState, Modal, Stack, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
+import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -24,9 +23,12 @@ import {
   useSitePersonalTokensCreate,
   useSitePersonalTokensDelete,
 } from '../../generated/site-orval/site-personal-tokens/site-personal-tokens.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePickerField } from './ScopePicker.tsx'
 
@@ -191,6 +193,9 @@ function PersonalTokenCreate({
           </Button>
         </Modal.Footer>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }
@@ -203,12 +208,6 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
 
   const { t } = useTranslation()
   const workspaceId = workspace.id
-  const [newSecret, setNewSecret] = useState<string | null>(null)
-  const [createOpened, { open: openCreate, close }] = useDisclosure(false)
-  const closeCreate = () => {
-    close()
-    setNewSecret(null)
-  }
 
   const revokeMutation = useSitePersonalTokensDelete({
     mutation: {
@@ -230,7 +229,12 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
   return (
     <Box>
       <PageHeader order={4} title={t(($) => $.settings.personalTokens.title)}>
-        <AddButton label={t(($) => $.settings.personalTokens.add)} onClick={openCreate} />
+        <AddButtonLink
+          label={t(($) => $.settings.personalTokens.add)}
+          to={newRoute.to}
+          params={{ workspaceId }}
+          search
+        />
       </PageHeader>
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.personalTokens.whose)}
@@ -241,20 +245,30 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
       >
         <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
       </QueryBoundary>
-      <Modal
-        opened={createOpened}
-        onClose={closeCreate}
-        title={t(($) => $.settings.personalTokens.create)}
-      >
-        {newSecret ? (
-          <OneTimeSecret
-            title={t(($) => $.settings.personalTokens.secretNotice)}
-            value={newSecret}
-          />
-        ) : (
-          <PersonalTokenCreate workspaceId={workspaceId} onCreated={setNewSecret} />
-        )}
-      </Modal>
     </Box>
+  )
+}
+
+// NewPersonalTokenModal is the form of a new Personal token over the page, at an address of its own
+// (ADR 0348). Any member may mint one of their own, as its Add is offered to all, so it asks no
+// Permission. The secret is its own state, never the address or the history.
+export function NewPersonalTokenModal() {
+  const { t } = useTranslation()
+  const { workspaceId } = newRoute.useParams()
+  const close = useCloseDialog(listRoute.to)
+  const [secret, setSecret] = useState<string | null>(null)
+  return (
+    <Modal
+      opened
+      // Past a created token the form is sent, so Back does not return to it.
+      onClose={() => close({ replace: secret !== null })}
+      title={t(($) => $.settings.personalTokens.create)}
+    >
+      {secret ? (
+        <OneTimeSecret title={t(($) => $.settings.personalTokens.secretNotice)} value={secret} />
+      ) : (
+        <PersonalTokenCreate workspaceId={workspaceId} onCreated={setSecret} />
+      )}
+    </Modal>
   )
 }

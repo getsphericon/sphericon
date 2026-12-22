@@ -1,8 +1,7 @@
-import { Button, Group, Menu, Stack, Text } from '@mantine/core'
+import { Group, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
-import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
-import { linkOptions } from '@tanstack/react-router'
+import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { BroadcastHoldBadge } from '../../components/BroadcastHoldBadge.tsx'
@@ -14,8 +13,8 @@ import {
 } from '../../components/BroadcastSummaryCells.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButton } from '../../components/PageHeader.tsx'
-import { MenuItemLink } from '../../components/RouterLink.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
+import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import {
@@ -29,12 +28,12 @@ import {
   getSiteBroadcastsListQueryOptions,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
+import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { broadcastsListParams } from '../../utils/listParams.ts'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
-import { CreateBroadcastModal } from './CreateBroadcastModal.tsx'
 
 export function BroadcastsListPage() {
   const actionFeedback = useMutationFeedback()
@@ -68,21 +67,19 @@ export function BroadcastsListPage() {
     },
   })
   const cancelBroadcast = useCancelBroadcast(workspaceId)
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const search = broadcastsRoute.useSearch()
   const routeNavigate = broadcastsRoute.useNavigate()
   const empty = {
     title: t(($) => $.broadcasts.noRecords),
     action: (
-      <Button variant="default" onClick={openCreate}>
+      <ButtonLink variant="default" to={newBroadcastRoute.to} params={{ workspaceId }} search>
         {t(($) => $.broadcasts.addBroadcast)}
-      </Button>
+      </ButtonLink>
     ),
   }
 
   return (
     <Stack flex={1}>
-      <CreateBroadcastModal opened={createOpened} onClose={closeCreate} />
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={getSiteBroadcastsListQueryOptions(workspaceId, broadcastsListParams(search))}
@@ -90,7 +87,14 @@ export function BroadcastsListPage() {
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{
-          add: <AddButton label={t(($) => $.broadcasts.addBroadcast)} onClick={openCreate} />,
+          add: (
+            <AddButtonLink
+              label={t(($) => $.broadcasts.addBroadcast)}
+              to={newBroadcastRoute.to}
+              params={{ workspaceId }}
+              search
+            />
+          ),
           toolbar: (
             <>
               <DataGrid.SelectFilter
@@ -225,6 +229,7 @@ export function BroadcastsListPage() {
           },
         ]}
       />
+      <Outlet />
     </Stack>
   )
 }

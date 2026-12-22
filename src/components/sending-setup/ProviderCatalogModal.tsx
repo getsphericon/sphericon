@@ -1,5 +1,5 @@
 import { Badge, Modal, SimpleGrid, Stack, Title } from '@mantine/core'
-import { useSuspenseQueries } from '@tanstack/react-query'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { IntegrationChannel as zIntegrationChannel } from '../../generated/site-orval/forms.ts'
@@ -9,9 +9,16 @@ import {
   getSiteConnectionsListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as channelRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.tsx'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as newAccountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
+import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 import { ChoiceLink } from '../ChoiceTile.tsx'
+import { MissingPermission } from '../MissingPermission.tsx'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { providerGroups, sendingChannels } from './providerGroups.ts'
@@ -19,47 +26,50 @@ import { SendingProviderLogo } from './ProviderHeader.tsx'
 import { useUnsupportedMessage } from './UnsupportedMessage.tsx'
 
 // The catalog of Providers to send through (ADR 0319), grouped by Channel: Email, SMS and
-// Messengers. A Provider the Workspace already uses carries a Connected badge and opens its page;
-// a new one opens Add account. Opened for one Channel it shows that Channel alone.
-export function ProviderCatalogModal({
-  workspaceId,
-  channel,
-  onClose,
-}: {
-  workspaceId: string
-  channel?: IntegrationChannel
-  onClose: () => void
-}) {
+// Messengers, over their list at an address of its own (ADR 0348). A Provider the Workspace already
+// uses carries a Connected badge and opens its page; a new one opens Add account. At the address of
+// one Channel it shows that Channel alone.
+export function ProviderCatalogModal({ channel }: { channel?: IntegrationChannel }) {
   const { t } = useTranslation()
+  const { workspaceId } = workspaceRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const close = useCloseDialog(listRoute.to)
   return (
     <Modal
       opened
       size="xl"
-      onClose={onClose}
+      onClose={close}
       title={t(($) => $.settings.sendingProviders.addProvider)}
     >
-      <QueryBoundary
-        fallback={<BlockSkeleton />}
-        errorTitle={t(($) => $.settings.integrations.loadError)}
-      >
-        <Catalog
-          workspaceId={workspaceId}
-          channels={channel ? [channel] : zIntegrationChannel.options}
-          onClose={onClose}
-        />
-      </QueryBoundary>
+      {can(workspace, 'integrations:manage') ? (
+        <QueryBoundary
+          fallback={<BlockSkeleton />}
+          errorTitle={t(($) => $.settings.integrations.loadError)}
+        >
+          <Catalog
+            workspaceId={workspaceId}
+            channels={channel ? [channel] : zIntegrationChannel.options}
+          />
+        </QueryBoundary>
+      ) : (
+        <MissingPermission />
+      )}
     </Modal>
   )
+}
+
+export function ChannelProviderCatalogModal() {
+  const { channel } = channelRoute.useParams()
+  // The route refuses any other name as a page not found.
+  return <ProviderCatalogModal channel={zIntegrationChannel.parse(channel)} />
 }
 
 function Catalog({
   workspaceId,
   channels,
-  onClose,
 }: {
   workspaceId: string
   channels: readonly IntegrationChannel[]
-  onClose: () => void
 }) {
   const { t } = useTranslation()
   const unsupportedMessage = useUnsupportedMessage()
@@ -114,7 +124,6 @@ function Catalog({
                   </Badge>
                 ) : undefined,
                 params: { workspaceId, providerId: entry.providerId },
-                onClick: onClose,
               }
               // A Built-in provider has no account to add: its page adds its senders.
               return isConnected || entry.builtIn ? (

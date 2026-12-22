@@ -1,4 +1,5 @@
 import { Stack } from '@mantine/core'
+import { Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
@@ -21,6 +22,7 @@ export function ApiKeysPage() {
         <Stack gap="xl">
           <ApiKeysSection workspaceId={workspace.id} canManage={can(workspace, 'tokens:manage')} />
           <PersonalTokensSection workspace={workspace} />
+          <Outlet />
         </Stack>
       )}
     </SettingsFrame>

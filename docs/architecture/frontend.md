@@ -28,6 +28,13 @@ orders or pages the screen, or carries a one-time value from outside (a mailed t
 Add opens is a child route ending in `/new`, drawn in the list's `<Outlet />`; a tab with an address is
 a path.
 
+**A routed dialog** is a Mantine `Modal`, always `opened`. Its Add is a link there (`AddButtonLink`,
+and a `ButtonLink` in the empty state) that passes `search`, so the list's search and page stay. It
+closes, and replaces the history entry once it has created, through `useCloseDialog`; its form has a
+`LeaveGuard`; without the Add's Permission it shows `MissingPermission` in place of the form. The list
+is the parent route (`settings/domains.tsx`); where sibling pages share its path they are un-nested
+with a `_` suffix (`data-sources_/`), so the list does not wrap them.
+
 **A search param at its default stays out of the URL**, so a page opened plainly keeps a bare URL
 and a param in it is always a pick. The schema carries the default (`.default(value).catch(value)`:
 absent and unreadable alike read as it), and the route strips it from every link and navigation

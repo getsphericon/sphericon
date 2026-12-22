@@ -18,17 +18,30 @@ import {
   useSiteTopicsCreate,
   useSiteTopicsUpdate,
 } from '../../generated/site-orval/site-topics/site-topics.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics.tsx'
 
 type TopicToRename = Pick<SiteTopicResource, 'id' | 'name'>
 
+// The new Topic's dialog is over the list, at an address of its own (ADR 0348).
+export function NewTopicModal() {
+  const close = useCloseDialog(topicsRoute.to)
+  return (
+    <TopicModal topic={null} onClose={() => close()} onSaved={() => close({ replace: true })} />
+  )
+}
+
+// TopicModal creates a Topic (`topic` null) or renames one.
 export function TopicModal({
   topic,
   onClose,
+  onSaved = onClose,
 }: {
   topic: TopicToRename | null
   onClose: () => void
+  onSaved?: () => void
 }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
@@ -47,7 +60,7 @@ export function TopicModal({
           } else {
             SiteTopicsCreateResponse.parse(await create.mutateAsync({ workspaceId, data: value }))
           }
-          onClose()
+          onSaved()
           return undefined
         } catch (error) {
           feedback.error(
@@ -64,12 +77,13 @@ export function TopicModal({
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
-  // The Topic task explicitly protects dirty edits on dialog dismissal as well as navigation.
+  // A rename protects dirty edits on dismissal as well as on navigation. A dialog with an address
+  // drops what was typed without asking (ADR 0348).
   const requestClose = () => {
     if (pending || confirmClose) {
       return
     }
-    if (changed) {
+    if (topic && changed) {
       setConfirmClose(true)
     } else {
       onClose()

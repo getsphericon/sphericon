@@ -22,8 +22,8 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import type { SiteAnalyticsRange, SiteBroadcastSummary } from '../../generated/site-orval/models.ts'
 import { getSiteAnalyticsOverviewSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { getSiteBroadcastsListSuspenseQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 
 const LIMIT = 5

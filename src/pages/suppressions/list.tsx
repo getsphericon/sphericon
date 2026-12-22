@@ -1,15 +1,17 @@
 import { Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
-import { useDisclosure } from '@mantine/hooks'
 import { IconLockOpen } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { Outlet } from '@tanstack/react-router'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { MissingPermission } from '../../components/MissingPermission.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButton } from '../../components/PageHeader.tsx'
+import { AddButtonLink } from '../../components/PageHeader.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -26,9 +28,11 @@ import {
   useSiteSuppressionsCreate,
   getSiteSuppressionsListQueryOptions,
 } from '../../generated/site-orval/site-suppressions/site-suppressions.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'
+import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions.tsx'
+import { Route as newSuppressionRoute } from '../../routes/workspaces/$workspaceId/suppressions/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { suppressionsListParams } from '../../utils/listParams.ts'
@@ -98,8 +102,6 @@ export function SuppressionsListPage() {
   const { workspaceId } = suppressionsRoute.useParams()
   const search = suppressionsRoute.useSearch()
   const navigate = suppressionsRoute.useNavigate()
-  const setPage = (next: number) => void navigate({ search: withPage(next) })
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canManage = can(workspace, 'suppressions:manage')
 
@@ -122,14 +124,19 @@ export function SuppressionsListPage() {
   return (
     <Stack flex={1}>
       <PagedTable
-        onPageChange={setPage}
+        onPageChange={(next) => void navigate({ search: withPage(next) })}
         options={getSiteSuppressionsListQueryOptions(workspaceId, suppressionsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.suppressions.loadError)}
         collection={t(($) => $.suppressions.title)}
         pageHeader={{
           add: canManage ? (
-            <AddButton label={t(($) => $.suppressions.addSuppression)} onClick={openCreate} />
+            <AddButtonLink
+              label={t(($) => $.suppressions.addSuppression)}
+              to={newSuppressionRoute.to}
+              params={{ workspaceId }}
+              search
+            />
           ) : null,
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchDestination)} />,
           toolbar: <DataGrid.ToggleFilter column="lifted" />,
@@ -137,9 +144,14 @@ export function SuppressionsListPage() {
         empty={{
           title: t(($) => $.suppressions.empty),
           action: canManage ? (
-            <Button variant="default" onClick={openCreate}>
+            <ButtonLink
+              variant="default"
+              to={newSuppressionRoute.to}
+              params={{ workspaceId }}
+              search
+            >
               {t(($) => $.suppressions.addSuppression)}
-            </Button>
+            </ButtonLink>
           ) : undefined,
         }}
         columnVisibility={{ lifted: false }}
@@ -211,16 +223,38 @@ export function SuppressionsListPage() {
           },
         ]}
       />
-      <Modal opened={createOpened} onClose={closeCreate} title={t(($) => $.suppressions.create)}>
+      <Outlet />
+    </Stack>
+  )
+}
+
+// NewSuppressionModal is the form of a new suppression over the list, at an address of its own
+// (ADR 0348).
+export function NewSuppressionModal() {
+  const { t } = useTranslation()
+  const { workspaceId } = suppressionsRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const close = useCloseDialog(suppressionsRoute.to)
+  const navigate = suppressionsRoute.useNavigate()
+  return (
+    <Modal opened onClose={() => close()} title={t(($) => $.suppressions.create)}>
+      {can(workspace, 'suppressions:manage') ? (
         <SuppressionCreate
           workspaceId={workspaceId}
-          onDone={() => {
-            closeCreate()
-            setPage(1) // newest is first (id desc), so jump to page 1 to show it
-          }}
+          // The newest is first (id desc), so the list opens at page 1 to show it.
+          onDone={() =>
+            void navigate({
+              to: suppressionsRoute.to,
+              search: withPage(1),
+              replace: true,
+              ignoreBlocker: true,
+            })
+          }
         />
-      </Modal>
-    </Stack>
+      ) : (
+        <MissingPermission />
+      )}
+    </Modal>
   )
 }
 
@@ -297,6 +331,9 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
           {t(($) => $.suppressions.create)}
         </Button>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

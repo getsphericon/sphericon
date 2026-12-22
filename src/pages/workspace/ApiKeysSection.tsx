@@ -1,12 +1,12 @@
 import { Box, EmptyState, Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
 import { IconBan, IconPencil } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { AddButton, PageHeader } from '../../components/PageHeader.tsx'
+import { MissingPermission } from '../../components/MissingPermission.tsx'
+import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
@@ -30,9 +30,14 @@ import {
   useSiteTokensCreate,
   useSiteTokensDelete,
 } from '../../generated/site-orval/site-tokens/site-tokens.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
+import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 import { ScopePickerField } from './ScopePicker.tsx'
 
@@ -235,6 +240,9 @@ function TokenCreate({
           {t(($) => $.settings.tokens.create)}
         </Button>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }
@@ -253,12 +261,6 @@ export function ApiKeysSection({
 
   const { t } = useTranslation()
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
-  const [newSecret, setNewSecret] = useState<string | null>(null)
-  const [createOpened, { open: openCreate, close }] = useDisclosure(false)
-  const closeCreate = () => {
-    close()
-    setNewSecret(null)
-  }
 
   const revokeMutation = useSiteTokensDelete({
     mutation: {
@@ -280,7 +282,12 @@ export function ApiKeysSection({
     <Box>
       <PageHeader order={4} title={t(($) => $.settings.tokens.title)}>
         {canManage ? (
-          <AddButton label={t(($) => $.settings.tokens.add)} onClick={openCreate} />
+          <AddButtonLink
+            label={t(($) => $.settings.tokens.add)}
+            to={newRoute.to}
+            params={{ workspaceId }}
+            search
+          />
         ) : null}
       </PageHeader>
       <Text variant="description" c="dimmed" size="sm" mb="sm">
@@ -313,13 +320,47 @@ export function ApiKeysSection({
           />
         ) : null}
       </Modal>
-      <Modal opened={createOpened} onClose={closeCreate} title={t(($) => $.settings.tokens.create)}>
-        {newSecret ? (
-          <OneTimeSecret title={t(($) => $.settings.tokens.secretNotice)} value={newSecret} />
-        ) : (
-          <TokenCreate workspaceId={workspaceId} onCreated={setNewSecret} />
-        )}
-      </Modal>
     </Box>
+  )
+}
+
+// NewApiToken is the form of a new token, then its secret in the form's place.
+function NewApiToken({
+  workspaceId,
+  secret,
+  onCreated,
+}: {
+  workspaceId: string
+  secret: string | null
+  onCreated: (secret: string) => void
+}) {
+  const { t } = useTranslation()
+  if (secret) {
+    return <OneTimeSecret title={t(($) => $.settings.tokens.secretNotice)} value={secret} />
+  }
+  return <TokenCreate workspaceId={workspaceId} onCreated={onCreated} />
+}
+
+// NewApiTokenModal is the form of a new API token over the page, at an address of its own
+// (ADR 0348). The secret is its own state, never the address or the history.
+export function NewApiTokenModal() {
+  const { t } = useTranslation()
+  const { workspaceId } = newRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const close = useCloseDialog(listRoute.to)
+  const [secret, setSecret] = useState<string | null>(null)
+  return (
+    <Modal
+      opened
+      // Past a created token the form is sent, so Back does not return to it.
+      onClose={() => close({ replace: secret !== null })}
+      title={t(($) => $.settings.tokens.create)}
+    >
+      {can(workspace, 'tokens:manage') ? (
+        <NewApiToken workspaceId={workspaceId} secret={secret} onCreated={setSecret} />
+      ) : (
+        <MissingPermission />
+      )}
+    </Modal>
   )
 }

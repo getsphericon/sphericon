@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import type {
+  Permission,
   SiteJoinDomainResource,
   SiteAddJoinDomainInput,
   SiteSetDomainJoinInput,
@@ -16,9 +17,12 @@ import {
   getSiteJoinDomainsRemoveUrl,
   getSiteDomainJoinSetUrl,
 } from '../../generated/site-orval/site-join-domains/site-join-domains.ts'
+import { getSiteJoinLinkGetMockHandler } from '../../generated/site-orval/site-join-link/site-join-link.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
+import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { JoinDomainsSection } from './JoinDomainsSection.tsx'
@@ -81,24 +85,76 @@ test('says when a pending domain was last checked', async () => {
   await expect.element(screen.getByText(/^Checked .*: not verified yet/)).toBeInTheDocument()
 })
 
-test('adds a domain', async () => {
-  const bodies: unknown[] = []
+const ACCESS = `${TEAM}/access`
+const NEW = `${ACCESS}/join-domains/new`
+
+// The Team page as a Member with these permissions sees it.
+function serveTeam(permissions: Permission[] = ['join_domains:manage']) {
   worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions })]),
     getSiteJoinDomainsListMockHandler([]),
+  )
+}
+
+test('Add leads to the address of a new Join domain', async () => {
+  serveTeam()
+  const { screen, router } = await renderTeam(ACCESS)
+
+  const add = screen.getByRole('link', { name: 'Add domain' })
+  await expect.element(add).toHaveAttribute('href', NEW)
+  await add.click()
+
+  await expect.element(screen.getByRole('dialog', { name: 'Add domain' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(NEW)
+})
+
+test('the path opens the dialog, and closing it returns to the Access tab', async () => {
+  serveTeam()
+  const { screen, router } = await renderTeam(NEW)
+
+  const dialog = screen.getByRole('dialog', { name: 'Add domain' })
+  await expect.element(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeVisible()
+  expect(router.state.location.pathname).toBe(ACCESS)
+})
+
+test('adds a domain and closes the dialog', async () => {
+  const bodies: unknown[] = []
+  serveTeam()
+  worker.use(
     http.post<{ workspaceId: string }, SiteAddJoinDomainInput>(
       getSiteJoinDomainsCreateUrl(':workspaceId'),
       recording(bodies, domain(), 201),
     ),
   )
-  const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
+  const { screen, router } = await renderTeam(NEW)
 
-  await screen.getByRole('button', { name: 'Add domain' }).click()
-  await screen.getByLabelText(/^Domain/).fill(' acme.com ')
+  const dialog = screen.getByRole('dialog', { name: 'Add domain' })
+  await dialog.getByLabelText(/^Domain/).fill(' acme.com ')
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Add domain' }).click()
+  await dialog.getByRole('button', { name: 'Add domain' }).click()
 
   // The domain goes as typed: the server trims it.
   await expect.poll(() => bodies).toEqual([{ domain: ' acme.com ' }])
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(ACCESS)
+})
+
+test.each<{ permissions: Permission[] }>([
+  { permissions: [] },
+  // Managing the members is not managing the Join domains.
+  { permissions: ['members:manage'] },
+])('says why at the path without join_domains:manage, with $permissions', async (given) => {
+  serveTeam(given.permissions)
+  worker.use(getSiteJoinLinkGetMockHandler({}))
+  const { screen } = await renderTeam(NEW)
+
+  const dialog = screen.getByRole('dialog', { name: 'Add domain' })
+  await expect.element(dialog.getByText(/do not have permission to add this/)).toBeVisible()
+  await expect.element(dialog.getByLabelText(/^Domain/)).not.toBeInTheDocument()
 })
 
 test('verifies a pending domain', async () => {

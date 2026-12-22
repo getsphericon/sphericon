@@ -31,7 +31,7 @@ import { getSiteTemplatesListMockHandler } from '../generated/site-orval/site-te
 import { getSiteTopicChoicesListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { AutomationEditPage } from '../pages/automations/edit.tsx'
-import { Route as automationsEditRoute } from '../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
+import { Route as automationsEditRoute } from '../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
 import {
   eventActions,
   eventTrigger,

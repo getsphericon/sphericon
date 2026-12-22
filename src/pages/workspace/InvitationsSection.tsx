@@ -7,6 +7,7 @@ import { z } from 'zod'
 
 import { CopyField } from '../../components/CopyField.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
+import { MissingPermission } from '../../components/MissingPermission.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -29,11 +30,15 @@ import {
   useSiteInvitationsDelete,
   useSiteInvitationsResend,
 } from '../../generated/site-orval/site-invitations/site-invitations.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/team/invitations.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/team/invitations/new.tsx'
 import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 import { JoinLinkField } from './JoinLinkSection.tsx'
 import { OneTimeSecret } from './OneTimeSecret.tsx'
 
@@ -80,24 +85,45 @@ type InviteFormValues = z.input<typeof inviteSchema>
 
 const blankInvitation: InviteFormValues = { emails: '', role: 'member' }
 
-export function InviteMemberModal({
-  workspaceId,
-  onClose,
-}: {
-  workspaceId: string
-  onClose: () => void
-}) {
+// NewInvitationModal is the form of Invitations over their tab, at an address of its own
+// (ADR 0348). The new links stay in its state, shown once.
+export function NewInvitationModal() {
   const { t } = useTranslation()
+  const { workspaceId } = newRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const close = useCloseDialog(listRoute.to)
   const [result, setResult] = useState<SiteCreateInvitationsResponse | null>(null)
 
   return (
-    <Modal opened onClose={onClose} title={t(($) => $.settings.members.invite)}>
-      {result ? (
-        <InviteResult result={result} />
+    // Once sent, closing replaces the entry: Back does not return to the form.
+    <Modal
+      opened
+      onClose={() => close({ replace: result !== null })}
+      title={t(($) => $.settings.members.invite)}
+    >
+      {can(workspace, 'members:manage') ? (
+        <Invite workspaceId={workspaceId} result={result} onInvited={setResult} />
       ) : (
-        <InviteForm workspaceId={workspaceId} onInvited={setResult} />
+        <MissingPermission />
       )}
     </Modal>
+  )
+}
+
+// Invite is the form until it is sent, then what it created.
+function Invite({
+  workspaceId,
+  result,
+  onInvited,
+}: {
+  workspaceId: string
+  result: SiteCreateInvitationsResponse | null
+  onInvited: (result: SiteCreateInvitationsResponse) => void
+}) {
+  return result ? (
+    <InviteResult result={result} />
+  ) : (
+    <InviteForm workspaceId={workspaceId} onInvited={onInvited} />
   )
 }
 
@@ -217,6 +243,9 @@ function InviteForm({
         <Divider />
         <JoinLinkField workspaceId={workspaceId} />
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

@@ -23,7 +23,9 @@ import {
   useSiteTelegramBroadcastsCreate,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
@@ -38,21 +40,17 @@ type CreateBroadcastValues = z.input<typeof createSchema>
 // A new Broadcast is made from what it cannot be without (docs/standards/ui.md, "Page header"):
 // its name and its Channel, which it keeps from then on (ADR 0080). Create makes the draft and opens
 // its editor, where the rest is written, its audience included (ADR 0202).
-export function CreateBroadcastModal({
-  opened,
-  onClose,
-}: {
-  opened: boolean
-  onClose: () => void
-}) {
+// The dialog is over the list, at an address of its own (ADR 0348).
+export function NewBroadcastModal() {
   const { t } = useTranslation()
+  const close = useCloseDialog(broadcastsRoute.to)
   return (
-    <Modal opened={opened} onClose={onClose} title={t(($) => $.broadcasts.createTitle)}>
+    <Modal opened onClose={() => close()} title={t(($) => $.broadcasts.createTitle)}>
       <QueryBoundary
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.broadcasts.channelsLoadError)}
       >
-        <CreateBroadcastBody onClose={onClose} />
+        <CreateBroadcastBody onClose={() => close()} />
       </QueryBoundary>
     </Modal>
   )
@@ -105,6 +103,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         await navigate({
           to: broadcastRoutes.email.edit,
           params: { workspaceId, broadcastId: draft.id },
+          replace: true,
         })
       },
     },
@@ -117,6 +116,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         await navigate({
           to: broadcastRoutes.sms.edit,
           params: { workspaceId, broadcastId: draft.id },
+          replace: true,
         })
       },
     },
@@ -129,6 +129,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         await navigate({
           to: broadcastRoutes.telegram.edit,
           params: { workspaceId, broadcastId: draft.id },
+          replace: true,
         })
       },
     },
@@ -201,6 +202,9 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
           </Button>
         </Group>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

@@ -13,8 +13,10 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteOnsiteFormCreateInput as zSiteOnsiteFormCreateInput } from '../../generated/site-orval/forms.ts'
 import { getSiteBrandKitGetSuspenseQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import { useSiteOnsiteFormsCreate } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
+import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
 import { starterDocument } from './document.ts'
 
 const createPopup = zSiteOnsiteFormCreateInput.pick({ name: true }).extend({
@@ -22,20 +24,15 @@ const createPopup = zSiteOnsiteFormCreateInput.pick({ name: true }).extend({
 })
 type CreatePopupValues = z.infer<typeof createPopup>
 
-export function OnsiteFormCreateModal({
-  opened,
-  onClose,
-  workspaceId,
-}: {
-  opened: boolean
-  onClose: () => void
-  workspaceId: string
-}) {
+// The dialog is over the list, at an address of its own (ADR 0348).
+export function NewOnsiteFormModal() {
   const { t } = useTranslation()
+  const { workspaceId } = listRoute.useParams()
+  const close = useCloseDialog(listRoute.to)
   return (
-    <Modal opened={opened} onClose={onClose} title={t(($) => $.onsiteForms.create)}>
+    <Modal opened onClose={() => close()} title={t(($) => $.onsiteForms.create)}>
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.onsiteForms.loadError)}>
-        <CreatePopupBody onClose={onClose} workspaceId={workspaceId} />
+        <CreatePopupBody onClose={() => close()} workspaceId={workspaceId} />
       </QueryBoundary>
     </Modal>
   )
@@ -61,7 +58,11 @@ function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; worksp
       onSuccess: async (created) => {
         actionFeedback.success(t(($) => $.onsiteForms.created))
 
-        await navigate({ to: editRoute.to, params: { workspaceId, onsiteFormId: created.id } })
+        await navigate({
+          to: editRoute.to,
+          params: { workspaceId, onsiteFormId: created.id },
+          replace: true,
+        })
       },
       onError: (error) =>
         actionFeedback.error(
@@ -110,6 +111,9 @@ function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; worksp
           </Button>
         </Group>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

@@ -1,13 +1,14 @@
 import { Badge, Button, EmptyState, Group, Menu, Modal, Stack, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Outlet } from '@tanstack/react-router'
+import { createContext, use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../components/CopyField.tsx'
 import { DataTable } from '../components/DataTable.tsx'
 import { DetailsBadge } from '../components/DetailsBadge.tsx'
-import { AddButton, PageHeader } from '../components/PageHeader.tsx'
+import { MissingPermission } from '../components/MissingPermission.tsx'
+import { AddButtonLink, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
@@ -29,8 +30,11 @@ import {
   useStaffInvitationsCancel,
   useStaffInvitationsReissue,
 } from '../generated/staff-orval/staff-invitations/staff-invitations.ts'
+import { useCloseDialog } from '../hooks/useCloseDialog.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
+import { Route as newRoute } from '../routes/console/_authed/invitations.new.tsx'
+import { Route as listRoute } from '../routes/console/_authed/invitations.tsx'
 import { formatDateTime } from './format.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
 import { useStaffPermissionLabel } from './useStaffPermissionLabel.ts'
@@ -103,6 +107,9 @@ function InviteStaff({ onIssued }: { onIssued: (issued: StaffInvitationIssued) =
             </Button>
           </Group>
         </Stack>
+        <form.AppForm>
+          <form.LeaveGuard message={t(($) => $.leave.message)} pending={create.isPending} />
+        </form.AppForm>
       </SaveForm>
       {totp.dialog}
     </>
@@ -273,21 +280,42 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
   )
 }
 
+// The list shows the link of what its dialog of a new invitation, its child route, issues.
+const ShowIssuedContext = createContext<(issued: StaffInvitationIssued) => void>(() => undefined)
+
+// NewStaffInvitationModal is the form of a new invitation over the list, at an address of its own
+// (ADR 0348).
+export function NewStaffInvitationModal() {
+  const { t } = useTranslation()
+  const can = useStaffAccess()
+  const close = useCloseDialog(listRoute.to)
+  const showIssued = use(ShowIssuedContext)
+  return (
+    <Modal opened onClose={close} title={t(($) => $.console.invitations.invite)}>
+      {can(StaffPermission.staff_invitationscreate) ? (
+        <InviteStaff
+          onIssued={(issued) => {
+            close({ replace: true })
+            showIssued(issued)
+          }}
+        />
+      ) : (
+        <MissingPermission message={t(($) => $.console.missingPermission)} />
+      )}
+    </Modal>
+  )
+}
+
 export function ConsoleInvitationsPage() {
   const { t } = useTranslation()
   const can = useStaffAccess()
-  const [creating, { open, close }] = useDisclosure()
   const [issued, setIssued] = useState<StaffInvitationIssued>()
   const title = t(($) => $.console.invitations.title)
-  const showIssued = (result: StaffInvitationIssued) => {
-    close()
-    setIssued(result)
-  }
   return (
     <Stack>
       <PageHeader title={title}>
         {can(StaffPermission.staff_invitationscreate) && (
-          <AddButton label={t(($) => $.console.invitations.invite)} onClick={open} />
+          <AddButtonLink label={t(($) => $.console.invitations.invite)} to={newRoute.to} search />
         )}
       </PageHeader>
       {can(StaffPermission.staff_invitationsread) && (
@@ -295,12 +323,12 @@ export function ConsoleInvitationsPage() {
           fallback={<TableSkeleton />}
           errorTitle={t(($) => $.console.invitations.loadError)}
         >
-          <InvitationTable onIssued={showIssued} />
+          <InvitationTable onIssued={setIssued} />
         </QueryBoundary>
       )}
-      <Modal opened={creating} onClose={close} title={t(($) => $.console.invitations.invite)}>
-        <InviteStaff onIssued={showIssued} />
-      </Modal>
+      <ShowIssuedContext value={setIssued}>
+        <Outlet />
+      </ShowIssuedContext>
       <Modal
         opened={issued !== undefined}
         onClose={() => setIssued(undefined)}

@@ -13,7 +13,7 @@ import type {
 import { getSiteAnalyticsNewPeopleSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { useNewPeopleSeries } from './analytics/newPeopleSeries.ts'
 
 // Figure is one labelled figure of the card, with what is under it.

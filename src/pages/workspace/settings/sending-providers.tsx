@@ -1,18 +1,16 @@
-import { Badge, Button, EmptyState, Group, Text } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { Badge, EmptyState, Group, Text } from '@mantine/core'
 import { IconEye, IconPlug, IconPlus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
-import { linkOptions } from '@tanstack/react-router'
+import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
-import { AddButton } from '../../../components/PageHeader.tsx'
+import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { MenuItemLink } from '../../../components/RouterLink.tsx'
+import { ButtonLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
-import { ProviderCatalogModal } from '../../../components/sending-setup/ProviderCatalogModal.tsx'
 import { providerGroups } from '../../../components/sending-setup/providerGroups.ts'
 import type { ProviderGroup } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
@@ -24,6 +22,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { formatList } from '../../../utils/list.ts'
@@ -35,40 +34,32 @@ import { useChannelLabels } from './useChannelLabels.ts'
 // catalog Add provider opens.
 export function SendingProvidersPage() {
   const { workspaceId } = Route.useParams()
-  const { setup } = Route.useSearch()
-  const navigate = Route.useNavigate()
   const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure()
-  function closeCatalog() {
-    close()
-    if (setup) {
-      void navigate({ search: (previous) => ({ ...previous, setup: undefined }), replace: true })
-    }
-  }
   return (
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.sendingProviders.title)}
       renderAdd={(workspace) =>
         can(workspace, 'integrations:manage') && (
-          <AddButton label={t(($) => $.settings.sendingProviders.addProvider)} onClick={open} />
+          <AddButtonLink
+            label={t(($) => $.settings.sendingProviders.addProvider)}
+            to={newRoute.to}
+            params={{ workspaceId }}
+            search
+          />
         )
       }
     >
       {(workspace) => (
-        <QueryBoundary
-          fallback={<TableSkeleton />}
-          errorTitle={t(($) => $.settings.integrations.loadError)}
-        >
-          <ProvidersTable workspace={workspace} onAdd={open} />
-          {(opened || setup) && can(workspace, 'integrations:manage') && (
-            <ProviderCatalogModal
-              workspaceId={workspace.id}
-              {...(setup && { channel: setup })}
-              onClose={closeCatalog}
-            />
-          )}
-        </QueryBoundary>
+        <>
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.settings.integrations.loadError)}
+          >
+            <ProvidersTable workspace={workspace} />
+          </QueryBoundary>
+          <Outlet />
+        </>
       )}
     </SettingsFrame>
   )
@@ -77,13 +68,7 @@ export function SendingProvidersPage() {
 // The height of a row's text, so a logo does not make the row taller.
 const ROW_LOGO = 20
 
-function ProvidersTable({
-  workspace,
-  onAdd,
-}: {
-  workspace: SiteWorkspaceResource
-  onAdd: () => void
-}) {
+function ProvidersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const channelLabels = useChannelLabels()
   const workspaceId = workspace.id
@@ -115,9 +100,9 @@ function ProvidersTable({
         <EmptyState title={t(($) => $.settings.sendingProviders.empty)}>
           {canManage && (
             <EmptyState.Actions>
-              <Button variant="default" onClick={onAdd}>
+              <ButtonLink variant="default" to={newRoute.to} params={{ workspaceId }} search>
                 {t(($) => $.settings.sendingProviders.addProvider)}
-              </Button>
+              </ButtonLink>
             </EmptyState.Actions>
           )}
         </EmptyState>

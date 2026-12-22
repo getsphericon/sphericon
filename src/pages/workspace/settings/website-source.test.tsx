@@ -6,7 +6,7 @@ import {
   getSiteWorkspacesListMockHandler,
   getSiteWorkspacesGetTrackerConsentMockHandler,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/website.tsx'
+import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'

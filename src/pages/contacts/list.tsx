@@ -1,19 +1,10 @@
-import {
-  Button,
-  Group,
-  Menu,
-  Modal,
-  Pill,
-  Stack,
-  ThemeIcon,
-  Tooltip,
-  VisuallyHidden,
-} from '@mantine/core'
+import { Group, Pill, Stack, ThemeIcon, Tooltip, VisuallyHidden } from '@mantine/core'
 import { DataGrid, selectFilterFn, useDataGridContext } from '@mantine/data-grid'
 import type { DataGridColumnDef } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
-import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
+import { Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
@@ -22,7 +13,7 @@ import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddSplitButton } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { MenuItemLink } from '../../components/RouterLink.tsx'
+import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
@@ -35,15 +26,14 @@ import type {
   ChannelStateChannel,
   SiteContactListItem,
 } from '../../generated/site-orval/models.ts'
-import {
-  getSiteContactsListQueryKey,
-  getSiteContactsListQueryOptions,
-} from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
-import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
-import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as newContactRoute } from '../../routes/workspaces/$workspaceId/contacts/new.tsx'
+import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
+import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
+import { Route as newImportRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
@@ -59,9 +49,6 @@ import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { channelStateColors } from './channelConsent.ts'
 import { ContactActionItems } from './ContactActionItems.tsx'
-import { ContactImportDetails } from './importPage.tsx'
-import { ContactImportUpload } from './importUpload.tsx'
-import { ContactCreateModal } from './resource.tsx'
 import { useContactActions } from './useContactActions.ts'
 
 // The filter of the Tags column: the Workspace's Tags (the first hundred), fetched once the chip
@@ -188,46 +175,15 @@ function ChannelStates({
   )
 }
 
-// The `importId` search param is the id of an import, or NEW_IMPORT while a file is being chosen
-// for a new one. The page reads it once as an ImportView, so no branch compares the string.
-const NEW_IMPORT = 'new'
-
-type ImportView = { kind: 'upload' } | { kind: 'details'; importId: string }
-
-function importViewOf(importId: string | undefined): ImportView | undefined {
-  if (!importId) {
-    return undefined
-  }
-  return importId === NEW_IMPORT ? { kind: 'upload' } : { kind: 'details', importId }
-}
-
-function importIdOf(view: ImportView | undefined): string | undefined {
-  if (!view) {
-    return undefined
-  }
-  return view.kind === 'upload' ? NEW_IMPORT : view.importId
-}
-
 export function ContactsListPage() {
-  const queryClient = useQueryClient()
   const navigate = contactsRoute.useNavigate()
   const { t } = useTranslation()
   const { workspaceId } = contactsRoute.useParams()
   const search = contactsRoute.useSearch()
-  const importView = importViewOf(search.importId)
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
   const [exportOpened, { open: openExport, close: closeExport }] = useDisclosure(false)
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
-  const showImport = (next: ImportView | undefined) =>
-    void navigate({
-      search: (prev) => ({
-        ...prev,
-        importId: importIdOf(next),
-      }),
-      replace: true,
-    })
   const stateLabel = (state: ChannelState) => t(($) => $.channelStates[state])
   const stateOptions = zChannelState.options.map((state) => ({
     value: state,
@@ -236,30 +192,6 @@ export function ContactsListPage() {
 
   return (
     <Stack flex={1}>
-      <Modal
-        opened={importView !== undefined}
-        onClose={() => {
-          showImport(undefined)
-          if (importView?.kind === 'details') {
-            void queryClient.invalidateQueries({
-              queryKey: getSiteContactsListQueryKey(workspaceId),
-            })
-          }
-        }}
-        size={importView?.kind === 'upload' ? 'md' : 'xl'}
-        title={t(($) => $.contactImports.uploadTitle)}
-      >
-        {importView?.kind === 'upload' && (
-          <ContactImportUpload
-            workspaceId={workspaceId}
-            onUploaded={(importId) => showImport({ kind: 'details', importId })}
-          />
-        )}
-        {importView?.kind === 'details' && (
-          <ContactImportDetails workspaceId={workspaceId} importId={importView.importId} />
-        )}
-      </Modal>
-      <ContactCreateModal opened={createOpened} onClose={closeCreate} />
       <ContactCsvExportModal
         workspaceId={workspaceId}
         filter={contactsFilterQuery(search)}
@@ -281,16 +213,19 @@ export function ContactsListPage() {
           add: (
             <AddSplitButton
               label={t(($) => $.contacts.addContact)}
-              onClick={openCreate}
+              to={newContactRoute.to}
+              params={{ workspaceId }}
+              search
               moreLabel={t(($) => $.contacts.moreWaysToAdd)}
             >
               {can(workspace, 'contacts:import') && (
-                <Menu.Item
+                <MenuItemLink
                   leftSection={<IconUpload size={16} />}
-                  onClick={() => showImport({ kind: 'upload' })}
+                  to={newImportRoute.to}
+                  params={{ workspaceId }}
                 >
                   {t(($) => $.contacts.importCsv)}
-                </Menu.Item>
+                </MenuItemLink>
               )}
             </AddSplitButton>
           ),
@@ -313,9 +248,9 @@ export function ContactsListPage() {
         empty={{
           title: t(($) => $.contacts.noRecords),
           action: (
-            <Button variant="default" onClick={openCreate}>
+            <ButtonLink variant="default" to={newContactRoute.to} params={{ workspaceId }} search>
               {t(($) => $.contacts.addContact)}
-            </Button>
+            </ButtonLink>
           ),
         }}
         // The Tags and each Channel's state are filtered by, not shown as columns: a row stays one
@@ -410,6 +345,7 @@ export function ContactsListPage() {
           },
         ]}
       />
+      <Outlet />
     </Stack>
   )
 }

@@ -26,12 +26,17 @@ import {
   getStaffSessionSecondFactorCreateUrl,
 } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
 import { getStaffInstanceGetLicenseMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
+import { Route as newInvitationRoute } from '../routes/console/_authed/invitations.new.tsx'
+import { Route as invitationsRoute } from '../routes/console/_authed/invitations.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { staffLicense, staffMe, testId, TIMESTAMPS } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
 import { recording } from '../test/recording.ts'
-import { renderApp } from '../test/renderWithRouter.tsx'
+import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
+import { routeMount } from '../test/routeMount.ts'
+import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
+import { ConsoleInvitationsPage, NewStaffInvitationModal } from './invitations.tsx'
 
 const inviter = staffMe(
   [StaffPermission.staff_invitationsread, StaffPermission.staff_invitationscreate],
@@ -125,7 +130,8 @@ test('Staff can issue an invitation and the recipient can activate and sign in w
   await expect.element(screen.getByText('No pending Staff invitations')).toBeVisible()
   await expectAccessible()
 
-  await screen.getByRole('button', { name: 'Invite Staff member' }).click()
+  await screen.getByRole('link', { name: 'Invite Staff member' }).click()
+  expect(router.state.location.pathname).toBe('/console/invitations/new')
   const createDialog = screen.getByRole('dialog', { name: 'Invite Staff member' })
   await expectAccessible()
   await createDialog.getByLabelText(/^Email/).fill(invitee.email)
@@ -136,6 +142,8 @@ test('Staff can issue an invitation and the recipient can activate and sign in w
   await expect.element(activationLink).toBeVisible()
   await expectAccessible()
   const link = new URL(activationLink.element().getAttribute('value') ?? '')
+  // The link is shown on the list's address and is part of none (ADR 0348).
+  expect(router.state.location.href).toBe('/console/invitations')
   expect(requests.issued).toEqual([{ email: invitee.email, permissions: [] }])
   await issuedDialog.getByRole('button', { name: 'Close' }).click()
   await expect.element(screen.getByText('Direct delivery')).toBeVisible()
@@ -189,4 +197,46 @@ test('an activation with a blank authentication code sends nothing', async () =>
 
   await expect.element(screen.getByText('This field is required')).toBeVisible()
   expect(requests.activated).toEqual([])
+})
+
+const LIST = routeMount(invitationsRoute)
+const NEW = routeMount(newInvitationRoute).initialPath
+
+async function renderInvitations(permissions: StaffPermission[], initialPath = LIST.initialPath) {
+  worker.use(
+    signedInStaff(permissions),
+    http.get(getStaffInvitationsListUrl(), () => HttpResponse.json({ items: [] })),
+  )
+  return renderWithRouter(<ConsoleInvitationsPage />, {
+    ...LIST,
+    initialPath,
+    destinations: [{ route: newInvitationRoute, ui: <NewStaffInvitationModal /> }],
+  })
+}
+
+test('the address of a new invitation opens the form over the list, and closing returns', async () => {
+  const { screen, router } = await renderInvitations(inviter.permissions, NEW)
+
+  const dialog = screen.getByRole('dialog', { name: 'Invite Staff member' })
+  await expect.element(dialog.getByLabelText(/^Email/)).toBeVisible()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST.initialPath)
+})
+
+test('tells a Staff member who may not invite so at the address of a new invitation', async () => {
+  const { screen } = await renderInvitations([StaffPermission.staff_invitationsread], NEW)
+
+  const dialog = screen.getByRole('dialog', { name: 'Invite Staff member' })
+  await expect
+    .element(
+      dialog.getByText('You do not have permission to add this. A Staff member who can grant', {
+        exact: false,
+      }),
+    )
+    .toBeVisible()
+  await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
+  await expectAccessible()
 })

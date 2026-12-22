@@ -1,8 +1,9 @@
-import { useDisclosure } from '@mantine/hooks'
+import { Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { AddButton } from '../../../components/PageHeader.tsx'
+import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { Route as webhooksRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { WebhooksSection } from '../WebhooksSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -12,23 +13,29 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 export function WebhooksPage() {
   const { t } = useTranslation()
   const { workspaceId } = webhooksRoute.useParams()
-
-  const [opened, { open, close }] = useDisclosure(false)
   return (
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.nav.webhooks)}
       renderAdd={(workspace) =>
         can(workspace, 'webhooks:manage') && (
-          <AddButton label={t(($) => $.settings.webhooks.create)} onClick={open} />
+          <AddButtonLink
+            label={t(($) => $.settings.webhooks.create)}
+            to={newRoute.to}
+            params={{ workspaceId }}
+            search
+          />
         )
       }
     >
-      {(workspace) =>
-        can(workspace, 'webhooks:manage') ? (
-          <WebhooksSection workspaceId={workspace.id} createOpened={opened} closeCreate={close} />
-        ) : null
-      }
+      {(workspace) => (
+        <>
+          {can(workspace, 'webhooks:manage') ? (
+            <WebhooksSection workspaceId={workspace.id} />
+          ) : null}
+          <Outlet />
+        </>
+      )}
     </SettingsFrame>
   )
 }

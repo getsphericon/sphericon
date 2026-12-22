@@ -20,8 +20,9 @@ import {
   getSiteOnsiteFormsPreviewUrl,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { getSiteSegmentsGetUrl } from '../../generated/site-orval/site-segments/site-segments.ts'
-import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'
-import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/new.tsx'
+import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
 import { inTurn, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, UNSAVED_BRAND_KIT } from '../../test/payloads.ts'
@@ -29,6 +30,7 @@ import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
+import { NewOnsiteFormModal } from './create.tsx'
 import { OnsiteFormEditorPage } from './editor.tsx'
 import { OnsiteFormsListPage } from './list.tsx'
 
@@ -100,9 +102,12 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
   )
   const { router } = await renderWithRouter(<OnsiteFormsListPage />, {
     ...routeMount(listRoute, { workspaceId }),
-    destinations: [{ route: editRoute, ui: <OnsiteFormEditorPage /> }],
+    destinations: [
+      { route: newRoute, ui: <NewOnsiteFormModal /> },
+      { route: editRoute, ui: <OnsiteFormEditorPage /> },
+    ],
   })
-  await browser.getByRole('button', { name: 'Add on-site form' }).click()
+  await browser.getByRole('link', { name: 'Add on-site form' }).first().click()
   const create = browser.getByRole('dialog', { name: 'Create on-site form' })
   await expectAccessible()
   await create.getByRole('button', { name: 'Continue' }).click()

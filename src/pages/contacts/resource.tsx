@@ -21,10 +21,11 @@ import {
   useSiteContactsCreate,
   useSiteContactsUpdate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
-import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
+import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { contactIdentifier, contactName } from '../../utils/contactName.ts'
 import { channelConsent } from './channelConsent.ts'
@@ -32,19 +33,21 @@ import { ContactFields } from './ContactFields.tsx'
 import { blankContact } from './contactSchema.ts'
 import type { ContactValues } from './contactSchema.ts'
 
-// The create form in a modal over the list: a success closes it, and the list reads the new
-// Contact again (src/queryClient.ts). The body mounts with the modal, so every opening starts blank.
-// It asks for who the Contact is (the keys, the name, the tags); the profile is edited on its page.
-export function ContactCreateModal({ opened, onClose }: { opened: boolean; onClose: () => void }) {
+// The create form over the list, at an address of its own (ADR 0348): a success closes it, and the
+// list reads the new Contact again (src/queryClient.ts). The body mounts with the modal, so every
+// opening starts blank. It asks for who the Contact is (the keys, the name, the tags); the profile
+// is edited on its page. Every Member may add a Contact, so it asks for no Permission.
+export function NewContactModal() {
   const { t } = useTranslation()
+  const close = useCloseDialog(contactsRoute.to)
   return (
-    <Modal opened={opened} onClose={onClose} title={t(($) => $.form.createTitle)}>
-      <ContactCreate onClose={onClose} />
+    <Modal opened onClose={() => close()} title={t(($) => $.form.createTitle)}>
+      <ContactCreate onClose={close} />
     </Modal>
   )
 }
 
-function ContactCreate({ onClose }: { onClose: () => void }) {
+function ContactCreate({ onClose }: { onClose: (options?: { replace?: boolean }) => void }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -61,7 +64,7 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
     mutation: {
       onSuccess: () => {
         actionFeedback.success(t(($) => $.notifications.contactCreated))
-        return onClose()
+        return onClose({ replace: true })
       },
       onError: (error) =>
         actionFeedback.error(
@@ -81,7 +84,7 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
       <Stack>
         <ContactFields form={form} profile={false} phoneNote={false} />
         <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
+          <Button variant="default" onClick={() => onClose()}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={mutation.isPending}>
@@ -89,6 +92,9 @@ function ContactCreate({ onClose }: { onClose: () => void }) {
           </Button>
         </Group>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

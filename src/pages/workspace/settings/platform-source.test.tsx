@@ -25,8 +25,9 @@ import {
   getSiteEventSourcesCreateKeyUrl,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
-import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform_.inputs.$inputId.tsx'
+import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   FORWARDED_DATA_SOURCE,
@@ -36,8 +37,10 @@ import {
   siteProvider,
 } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { NewPlatformInputModal } from './AddPlatformConnection.tsx'
 import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
 
 function sourceEntry(
@@ -72,7 +75,7 @@ const renderPlatform = async (platform: string, inputId?: string) => {
   const [entry, destination] = inputId ? [input, overview] : [overview, input]
   return renderWithRouter(entry.ui, {
     ...routeMount(entry.route, { workspaceId: '101', platform, ...(inputId && { inputId }) }),
-    destinations: [destination],
+    destinations: [destination, { route: newInputRoute, ui: <NewPlatformInputModal /> }],
   })
 }
 
@@ -137,14 +140,14 @@ test('names the first connection and sees its Key only in the creation dialog', 
     .element(screen.getByRole('link', { name: 'How to set up the webhook in Segment' }))
     .toHaveAttribute('href', 'https://getsphericon.com/docs/integrations/segment')
   await expect.element(screen.getByText('Connected', { exact: true })).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Add connection' }).click()
+  await screen.getByRole('link', { name: 'Add connection' }).click()
 
   const add = screen.getByRole('dialog', { name: 'Add connection' })
   await add.getByRole('textbox', { name: 'Input name' }).fill('Cancelled')
   await add.getByRole('button', { name: 'Cancel' }).click()
   expect(writes).toEqual([])
 
-  await screen.getByRole('button', { name: 'Add connection' }).click()
+  await screen.getByRole('link', { name: 'Add connection' }).click()
   await add.getByRole('button', { name: 'Add connection' }).click()
   await expect.element(add.getByRole('textbox', { name: 'Input name' })).toBeInvalid()
   expect(writes).toEqual([])
@@ -157,7 +160,7 @@ test('names the first connection and sees its Key only in the creation dialog', 
   await add.getByRole('button', { name: 'Close' }).click()
   await expect.element(screen.getByRole('button', { name: 'Website' })).toBeVisible()
   await expect.element(screen.getByText('Connected', { exact: true })).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Add connection' }).click()
+  await screen.getByRole('link', { name: 'Add connection' }).click()
   await expect
     .element(add.getByRole('textbox', { name: /^Copy this Key now/ }))
     .not.toBeInTheDocument()
@@ -317,7 +320,7 @@ test('names the platform once, with the instructions of a discovered Event sourc
   await expect.element(screen.getByText('Example CDP', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Set the destination to the URL below.')).toBeVisible()
   await expect.element(screen.getByText('No connections')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Add connection' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Add connection' })).toBeVisible()
   await expectAccessible()
 })
 
@@ -385,9 +388,7 @@ test('a Member opening a manual-only platform directly can read how to authorize
   await expect
     .element(screen.getByRole('tab', { name: 'Catalog destination' }))
     .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Add connection' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -540,7 +541,7 @@ test('adds and renames inputs on one platform page', async () => {
     .getByRole('button', { name: 'Close' })
     .click()
 
-  await screen.getByRole('button', { name: 'Add connection' }).click()
+  await screen.getByRole('link', { name: 'Add connection' }).click()
   const add = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(add.getByRole('textbox', { name: 'Input name' })).toBeVisible()
   await expectAccessible()
@@ -912,3 +913,106 @@ test.each([testId(99), testId(71)])(
     expect(writes).toEqual([])
   },
 )
+
+const PLATFORM = '/workspaces/101/settings/data-sources/platforms/segment'
+
+const renderNewInput = async () =>
+  renderWithRouter(<PlatformSourcePage />, {
+    ...routeMount(Route, { workspaceId: '101', platform: 'segment' }),
+    destinations: [{ route: newInputRoute, ui: <NewPlatformInputModal /> }],
+    initialPath: `${PLATFORM}/inputs/new`,
+  })
+
+test('the address of a new input opens it over the platform, and closing returns', async () => {
+  worker.use(getSiteEventSourcesListMockHandler([segment]))
+
+  const { screen, router } = await renderNewInput()
+
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
+  await expect.element(dialog.getByRole('textbox', { name: 'Input name' })).toHaveFocus()
+  await expect.element(screen.getByText('Default')).toBeInTheDocument()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(PLATFORM)
+  await expect
+    .element(screen.getByRole('link', { name: 'Add connection' }))
+    .toHaveAttribute('href', `${PLATFORM}/inputs/new`)
+})
+
+test('Back after the new Key is closed does not return to the sent form', async () => {
+  let listed: SiteEventSourceResource[] = []
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
+      HttpResponse.json(listed),
+    ),
+    http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>(
+      getSiteEventSourcesAddInputUrl(':workspaceId', ':platform'),
+      () => {
+        listed = [segment]
+        return HttpResponse.json(
+          { key: 'omes_abcdefghij12_secret', resource: segment },
+          { status: 201 },
+        )
+      },
+    ),
+  )
+  const { screen, router } = await renderPlatform('segment')
+  await screen.getByRole('link', { name: 'Add connection' }).click()
+  expect(router.state.location.pathname).toBe(`${PLATFORM}/inputs/new`)
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
+  await dialog.getByRole('textbox', { name: 'Input name' }).fill('Default')
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await expect.element(dialog.getByRole('textbox', { name: /^Copy this Key now/ })).toBeVisible()
+  expect(router.state.location.href).not.toContain('secret')
+
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  router.history.back()
+
+  await expect.poll(() => router.state.location.pathname).toBe(PLATFORM)
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('a Member without the permission reads why an input cannot be added', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteEventSourcesListMockHandler([]),
+  )
+
+  const { screen } = await renderNewInput()
+
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
+  await expect.element(dialog.getByText(/You do not have permission to add this/)).toBeVisible()
+  await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('the dialog of a new input stays open while its write is pending', async () => {
+  const gate = requestGate()
+  worker.use(
+    getSiteEventSourcesListMockHandler([]),
+    http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>(
+      getSiteEventSourcesAddInputUrl(':workspaceId', ':platform'),
+      async () => {
+        await gate.hold()
+        return HttpResponse.json(
+          { key: 'omes_abcdefghij12_secret', resource: segment },
+          { status: 201 },
+        )
+      },
+    ),
+  )
+  const { screen, router } = await renderNewInput()
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
+  await dialog.getByRole('textbox', { name: 'Input name' }).fill('Default')
+  await dialog.getByRole('button', { name: 'Add connection' }).click()
+  await gate.received
+
+  await userEvent.keyboard('{Escape}')
+
+  await expect.element(dialog.getByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`${PLATFORM}/inputs/new`)
+  gate.release()
+  await expect.element(dialog.getByRole('textbox', { name: /^Copy this Key now/ })).toBeVisible()
+})

@@ -9,9 +9,10 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { CreateAutomationInput as zCreateAutomationInput } from '../../generated/site-orval/forms.ts'
 import { useSiteAutomationsCreate } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
+import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
 import { automationStartSelection } from './eventSelection.ts'
 import { DEFAULT_TRIGGER_EVENT } from './triggerEvents.ts'
 
@@ -20,18 +21,14 @@ const createAutomation = zCreateAutomationInput.pick({ name: true })
 type CreateAutomationValues = z.infer<typeof createAutomation>
 
 // Create captures only the name, then redirects into the visual builder (edit) where the
-// trigger and the steps are designed on the canvas — so the builder always has an id.
-export function AutomationCreateModal({
-  opened,
-  onClose,
-}: {
-  opened: boolean
-  onClose: () => void
-}) {
+// trigger and the steps are designed on the canvas — so the builder always has an id. The dialog is
+// over the list, at an address of its own (ADR 0348).
+export function NewAutomationModal() {
   const { t } = useTranslation()
+  const close = useCloseDialog(automationsRoute.to)
   return (
-    <Modal opened={opened} onClose={onClose} title={t(($) => $.automations.createTitle)}>
-      <AutomationCreateBody onClose={onClose} />
+    <Modal opened onClose={() => close()} title={t(($) => $.automations.createTitle)}>
+      <AutomationCreateBody onClose={() => close()} />
     </Modal>
   )
 }
@@ -60,6 +57,7 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
         return navigate({
           to: automationsEditRoute.to,
           params: { workspaceId, automationId: created.id },
+          replace: true,
         })
       },
       onError: (error) =>
@@ -102,6 +100,9 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
           </Button>
         </Group>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

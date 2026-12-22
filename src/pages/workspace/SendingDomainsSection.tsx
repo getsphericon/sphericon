@@ -1,11 +1,15 @@
 import { Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconPencil, IconRefresh, IconTrash } from '@tabler/icons-react'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { Outlet } from '@tanstack/react-router'
 import { uniq } from 'es-toolkit'
-import { useState } from 'react'
+import { createContext, use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { MissingPermission } from '../../components/MissingPermission.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import {
@@ -32,12 +36,16 @@ import {
   useSiteSendingDomainsUpdate,
   getSiteSendingDomainsListQueryOptions,
 } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/domains/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { sendingDomainsListParams } from '../../utils/listParams.ts'
+import { can } from '../../utils/permissions.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 
 // SendingDomainsTable lists the kept domains and opens the selected domain's detail.
 function SendingDomainsTable({
@@ -76,7 +84,14 @@ function SendingDomainsTable({
         loadErrorTitle={t(($) => $.settings.sendingDomains.loadError)}
         collection={t(($) => $.settings.sendingDomains.title)}
         showToolbarTitle={false}
-        empty={{ title: t(($) => $.settings.sendingDomains.empty) }}
+        empty={{
+          title: t(($) => $.settings.sendingDomains.empty),
+          action: canEdit && (
+            <ButtonLink variant="default" to={newRoute.to} params={{ workspaceId }} search>
+              {t(($) => $.settings.sendingDomains.create)}
+            </ButtonLink>
+          ),
+        }}
         rowClick={{ open: (record) => onShowRecords(record) }}
         columns={[
           {
@@ -179,14 +194,15 @@ function DeleteConsequence({ record }: { record: SendingDomainResource }) {
   )
 }
 
+// The list's dialog of a new domain is its child route: what it adds, the list shows.
+const ShowRecordsContext = createContext<(record: SendingDomainResource) => void>(() => undefined)
+
 export function SendingDomainsSection({
   workspaceId,
   canEdit,
-  create,
 }: {
   workspaceId: string
   canEdit: boolean
-  create: { opened: boolean; close: () => void }
 }) {
   const actionFeedback = useMutationFeedback()
 
@@ -245,20 +261,35 @@ export function SendingDomainsSection({
         ) : null}
       </Modal>
 
-      <Modal
-        opened={create.opened}
-        onClose={create.close}
-        title={t(($) => $.settings.sendingDomains.create)}
-      >
+      <ShowRecordsContext value={setSelected}>
+        <Outlet />
+      </ShowRecordsContext>
+    </>
+  )
+}
+
+// NewSendingDomainModal is the form of a new domain over the list, at an address of its own
+// (ADR 0348).
+export function NewSendingDomainModal() {
+  const { t } = useTranslation()
+  const { workspaceId } = newRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const close = useCloseDialog(listRoute.to)
+  const showRecords = use(ShowRecordsContext)
+  return (
+    <Modal opened onClose={close} title={t(($) => $.settings.sendingDomains.create)}>
+      {can(workspace, 'sending_domains:manage') ? (
         <SendingDomainAdd
           workspaceId={workspaceId}
           onCreated={(created) => {
-            create.close()
-            setSelected(created)
+            close({ replace: true })
+            showRecords(created)
           }}
         />
-      </Modal>
-    </>
+      ) : (
+        <MissingPermission />
+      )}
+    </Modal>
   )
 }
 
@@ -340,6 +371,9 @@ function SendingDomainAdd({
           {t(($) => $.settings.sendingDomains.create)}
         </Button>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </SaveForm>
   )
 }

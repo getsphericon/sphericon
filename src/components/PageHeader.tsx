@@ -117,25 +117,33 @@ export function AddButtonLink({
   )
 }
 
+// AddSplitButton's own props beside the link's, as the component type ValidateLinkOptions reads.
+type AddSplitProps = (props: {
+  label: string
+  moreLabel: string
+  children?: ReactNode
+}) => ReactNode
+
 // Adds one record and, beside it, in other ways (from a file): a split button. Its main part does
 // what every other Add does, so the click never turns into a menu when a list gains a second way;
 // the chevron opens the others, `children` being their Menu.Items. Without any, only the main part
-// shows (docs/standards/ui.md, "Page header").
+// shows (docs/standards/ui.md, "Page header"). The overload is AddButtonLink's.
+export function AddSplitButton<TRouter extends RegisteredRouter, TOptions>(
+  props: ValidateLinkOptions<TRouter, TOptions, string, AddSplitProps>,
+): ReactElement
 export function AddSplitButton({
   label,
-  onClick,
   moreLabel,
   children,
-}: {
-  label: string
-  onClick: () => void
-  moreLabel: string
+  ...link
+}: Omit<ValidateLinkOptions<RegisteredRouter, unknown, string, AddSplitProps>, 'children'> & {
+  // The link's own `children` can be a function of its state; these are Menu.Items.
   children?: ReactNode
-}) {
+}): ReactElement {
   const main = (
-    <Button {...headerControl} leftSection={addIcon} onClick={onClick}>
+    <ButtonLink {...link} {...headerControl} leftSection={addIcon}>
       {label}
-    </Button>
+    </ButtonLink>
   )
   if (!children) {
     return main

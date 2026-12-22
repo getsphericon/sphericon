@@ -1,13 +1,14 @@
 import { Alert, Badge, EmptyState, Menu, Modal, Stack } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
-import { AddButton } from '../../../components/PageHeader.tsx'
+import { MissingPermission } from '../../../components/MissingPermission.tsx'
+import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
+import { ButtonLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -17,62 +18,98 @@ import type {
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsListSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import {
+  getSiteConnectionsCatalogSuspenseQueryOptions,
+  getSiteConnectionsListSuspenseQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
+import { useCloseDialog } from '../../../hooks/useCloseDialog.ts'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
+import { can } from '../../../utils/permissions.ts'
 import { readStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
+import { workspaceOptions } from '../../../utils/workspace.ts'
 import { DataSourceConnectionForm } from './DataSourceConnectionForm.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnectionDetails } from './StoreConnectionDetails.tsx'
 
-function AddStoreConnection({
-  workspaceId,
-  provider,
-  label,
-  onSaved,
-}: {
-  workspaceId: string
-  provider: SiteProviderCatalogEntry
-  label: string
-  onSaved: (id: string) => void
-}) {
-  const [opened, { open, close }] = useDisclosure()
-  const providerId = provider.providerId
-  const attempt = opened ? readStoreOAuth(workspaceId) : undefined
+// The dialog of a new store connection over its platform's page, at an address of its own
+// (ADR 0348). A return from the store's OAuth page lands on the platform, and the next opening
+// starts from the draft kept in this tab.
+export function NewStoreConnectionModal() {
+  const { t } = useTranslation()
+  const { workspaceId, platform } = newRoute.useParams()
+  const navigate = newRoute.useNavigate()
+  const [{ data: workspace }, { data: catalog }] = useSuspenseQueries({
+    queries: [
+      workspaceOptions(workspaceId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+    ],
+  })
+  const provider = catalog.find(
+    ({ providerId, dataSource }) => providerId === platform && dataSource !== undefined,
+  )
+  const close = useCloseDialog(platformRoute.to)
+  const attempt = readStoreOAuth(workspaceId)
+
+  function content() {
+    if (!can(workspace, 'integrations:manage')) {
+      return <MissingPermission />
+    }
+    if (!provider?.canAuthorizeAccount && !provider?.canCreateConnection) {
+      // Neither kind of setup has a notice of its own: it says nothing about a store.
+      return provider?.setup === 'eventSource' || provider?.setup === 'guideOnly' ? (
+        <Alert>{t(($) => $.settings.store.setupUnavailable)}</Alert>
+      ) : (
+        <ProviderSetupNotice entry={provider} />
+      )
+    }
+    if (provider.setup === ProviderSetup.oauth) {
+      return (
+        <OAuthConnectionForm
+          key={platform}
+          onCancel={close}
+          workspaceId={workspaceId}
+          providerId={platform}
+          accountSchema={provider.accountSchema}
+          draft={attempt?.providerId === platform ? attempt.draft : undefined}
+          onRedirect={(url, draft) =>
+            rememberStoreOAuth(workspaceId, url, { providerId: platform, draft })
+          }
+        />
+      )
+    }
+    return (
+      <DataSourceConnectionForm
+        key={platform}
+        workspaceId={workspaceId}
+        provider={provider}
+        onCancel={close}
+        onSaved={(id) =>
+          void navigate({
+            to: platformRoute.to,
+            params: { workspaceId, platform },
+            search: { connectionId: id, page: 1 },
+            replace: true,
+            resetScroll: false,
+            ignoreBlocker: true,
+          })
+        }
+      />
+    )
+  }
+
   return (
-    <>
-      <AddButton label={label} onClick={open} />
-      <Modal opened={opened} onClose={close} title={label}>
-        {provider.setup === ProviderSetup.oauth ? (
-          <OAuthConnectionForm
-            key={providerId}
-            onCancel={close}
-            workspaceId={workspaceId}
-            providerId={providerId}
-            accountSchema={provider.accountSchema}
-            draft={attempt?.providerId === providerId ? attempt.draft : undefined}
-            onRedirect={(url, draft) => rememberStoreOAuth(workspaceId, url, { providerId, draft })}
-          />
-        ) : (
-          <DataSourceConnectionForm
-            workspaceId={workspaceId}
-            provider={provider}
-            onCancel={close}
-            onSaved={(id) => {
-              close()
-              onSaved(id)
-            }}
-          />
-        )}
-      </Modal>
-    </>
+    <Modal opened onClose={close} title={t(($) => $.settings.store.addConnection)}>
+      {content()}
+    </Modal>
   )
 }
 
 interface StoreConnectionsProps {
   workspace: SiteWorkspaceResource
   provider: SiteProviderCatalogEntry
-  addLabel: string
   connectionId?: string | undefined
   onSelect: (connectionId?: string) => void
 }
@@ -92,7 +129,6 @@ export function StoreConnections(props: StoreConnectionsProps) {
 function StoreConnectionTable({
   workspace,
   provider,
-  addLabel,
   connectionId,
   onSelect,
 }: StoreConnectionsProps) {
@@ -113,14 +149,13 @@ function StoreConnectionTable({
   const openStore = (store: ConnectionResource) => onSelect(store.id)
   const close = () => onSelect()
   const canAdd = provider.canAuthorizeAccount || provider.canCreateConnection
-  const addButton = canAdd && (
-    <AddStoreConnection
-      workspaceId={workspace.id}
-      provider={provider}
-      label={addLabel}
-      onSaved={onSelect}
-    />
-  )
+  const addLabel = t(($) => $.settings.store.addConnection)
+  const addLink = {
+    to: newRoute.to,
+    params: { workspaceId: workspace.id, platform: provider.providerId },
+    search: true,
+    resetScroll: false,
+  } as const
 
   return (
     <Stack>
@@ -133,10 +168,18 @@ function StoreConnectionTable({
         search={false}
         refreshQueryKey={options.queryKey}
         refreshAlsoQueryKeys={[activityOptions.queryKey]}
-        tableActions={stores.length > 0 && addButton}
+        tableActions={
+          stores.length > 0 && canAdd && <AddButtonLink label={addLabel} {...addLink} />
+        }
         emptyState={
           <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
-            {addButton && <EmptyState.Actions>{addButton}</EmptyState.Actions>}
+            {canAdd && (
+              <EmptyState.Actions>
+                <ButtonLink variant="default" {...addLink}>
+                  {addLabel}
+                </ButtonLink>
+              </EmptyState.Actions>
+            )}
           </EmptyState>
         }
         columns={[

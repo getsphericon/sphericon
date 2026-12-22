@@ -30,6 +30,7 @@ import * as z from 'zod'
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { headerControl } from '../../components/headerControl.ts'
+import { MissingPermission } from '../../components/MissingPermission.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
@@ -69,6 +70,7 @@ import {
   getSiteWebhooksListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
+import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import {
@@ -79,6 +81,7 @@ import {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { Route as newRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
 import { Route as webhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { actionFilter } from '../../utils/actionFilter.ts'
@@ -655,15 +658,7 @@ export function WebhookActions({
   )
 }
 
-export function WebhooksSection({
-  workspaceId,
-  createOpened,
-  closeCreate,
-}: {
-  workspaceId: string
-  createOpened: boolean
-  closeCreate: () => void
-}) {
+export function WebhooksSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
 
   return (
@@ -674,15 +669,25 @@ export function WebhooksSection({
       >
         <WebhooksTable workspaceId={workspaceId} />
       </QueryBoundary>
-
-      <Modal
-        opened={createOpened}
-        onClose={closeCreate}
-        title={t(($) => $.settings.webhooks.create)}
-      >
-        <WebhookForm workspaceId={workspaceId} onDone={closeCreate} />
-      </Modal>
     </Stack>
+  )
+}
+
+// NewWebhookModal is the form of a new endpoint over the list, at an address of its own
+// (ADR 0348).
+export function NewWebhookModal() {
+  const { t } = useTranslation()
+  const { workspaceId } = newRoute.useParams()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const close = useCloseDialog(listRoute.to)
+  return (
+    <Modal opened onClose={close} title={t(($) => $.settings.webhooks.create)}>
+      {can(workspace, 'webhooks:manage') ? (
+        <WebhookForm workspaceId={workspaceId} onDone={() => close({ replace: true })} />
+      ) : (
+        <MissingPermission />
+      )}
+    </Modal>
   )
 }
 
@@ -778,6 +783,9 @@ function LoadedWebhookForm({
           {record ? t(($) => $.actions.save) : t(($) => $.settings.webhooks.create)}
         </Button>
       </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+      </form.AppForm>
     </SaveForm>
   )
 }
