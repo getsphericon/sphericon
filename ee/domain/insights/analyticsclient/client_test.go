@@ -1,6 +1,7 @@
 package analyticsclient_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -22,6 +23,7 @@ func tests() []condition.SetTest {
 }
 
 func serve(t *testing.T, h http.HandlerFunc) *analyticsclient.Client {
+	t.Helper()
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
 	return analyticsclient.New(analyticsclient.Config{URL: srv.URL, Token: "secret", Lag: 15 * time.Minute, Timeout: time.Second}, func() time.Time { return now }, http.DefaultClient)
@@ -39,7 +41,12 @@ func answering(readAt time.Time, sets ...[]int64) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Content-Type", analyticsclient.AnswerType)
-		_ = analyticsclient.WriteAnswer(w, analyticsclient.Answer{Sets: sets, Horizon: 9, ReadAt: readAt})
+		body, err := analyticsclient.EncodeAnswer(analyticsclient.Answer{Sets: sets, Horizon: 9, ReadAt: readAt})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		_, _ = w.Write(body)
 	}
 }
 
@@ -57,16 +64,16 @@ func TestWhateverStopsTheStoreAnsweringFallsBackToPostgres(t *testing.T) {
 	refuse := func(code int, state analyticsclient.State) http.HandlerFunc {
 		return func(w http.ResponseWriter, _ *http.Request) {
 			w.WriteHeader(code)
-			_ = json.NewEncoder(w).Encode(map[string]string{"state": string(state)})
+			assert.NoError(t, json.NewEncoder(w).Encode(map[string]string{"state": string(state)}))
 		}
 	}
 	cases := map[string]http.HandlerFunc{
 		"still loading": refuse(http.StatusConflict, analyticsclient.Loading),
 		"unsupported":   refuse(http.StatusUnprocessableEntity, analyticsclient.Unsupported),
 		"standby":       refuse(http.StatusServiceUnavailable, analyticsclient.Standby),
-		"erring":        func(w http.ResponseWriter, _ *http.Request) { http.Error(w, "boom", 500) },
+		"erring":        func(w http.ResponseWriter, _ *http.Request) { http.Error(w, "boom", http.StatusInternalServerError) },
 		"behind":        answering(now.Add(-time.Hour), []int64{1}),
-		"timing out": func(w http.ResponseWriter, r *http.Request) {
+		"timing out": func(_ http.ResponseWriter, r *http.Request) {
 			select {
 			case <-r.Context().Done():
 			case <-time.After(5 * time.Second):
@@ -96,10 +103,10 @@ func TestAStoppedStoreFallsBackToPostgres(t *testing.T) {
 }
 
 func TestTheAnswerRoundTrips(t *testing.T) {
-	buf := httptest.NewRecorder()
 	in := analyticsclient.Answer{Sets: [][]int64{{}, {1, 2, 9000000000}}, Horizon: 1 << 40, ReadAt: now}
-	require.NoError(t, analyticsclient.WriteAnswer(buf, in))
-	out, err := analyticsclient.ReadAnswer(buf.Body)
+	body, err := analyticsclient.EncodeAnswer(in)
+	require.NoError(t, err)
+	out, err := analyticsclient.ReadAnswer(bytes.NewReader(body))
 	require.NoError(t, err)
 	assert.Equal(t, in, out)
 }

@@ -16,7 +16,7 @@ import (
 )
 
 // The routes and headers of the store's API. A Workspace's tests are POSTed as JSON, a
-// []condition.SetTest, and answered in the binary format of WriteAnswer.
+// []condition.SetTest, and answered in the binary format of EncodeAnswer.
 const (
 	// SetsPath is the route that answers a Workspace's tests; the Workspace's id is appended.
 	SetsPath = "/v1/workspaces/"
@@ -48,33 +48,29 @@ type Answer struct {
 	ReadAt  time.Time
 }
 
-// WriteAnswer writes a as: the horizon (8 bytes), the read moment in Unix nanoseconds (8 bytes), the
+// EncodeAnswer encodes a as: the horizon (8 bytes), the read moment in Unix nanoseconds (8 bytes), the
 // number of sets (uvarint), then each set as its length and the differences of its ascending ids, all
 // uvarints.
-func WriteAnswer(w io.Writer, a Answer) error {
-	bw := bufio.NewWriter(w)
-	var head [16]byte
-	binary.BigEndian.PutUint64(head[:8], a.Horizon)
-	binary.BigEndian.PutUint64(head[8:], uint64(a.ReadAt.UnixNano()))
-	bw.Write(head[:])
-	var buf [binary.MaxVarintLen64]byte
-	put := func(v uint64) { bw.Write(buf[:binary.PutUvarint(buf[:], v)]) }
-	put(uint64(len(a.Sets)))
+func EncodeAnswer(a Answer) ([]byte, error) {
+	out := make([]byte, 16, 16+len(a.Sets)*binary.MaxVarintLen32)
+	binary.BigEndian.PutUint64(out[:8], a.Horizon)
+	binary.BigEndian.PutUint64(out[8:], uint64(a.ReadAt.UnixNano()))
+	out = binary.AppendUvarint(out, uint64(len(a.Sets)))
 	for _, set := range a.Sets {
-		put(uint64(len(set)))
+		out = binary.AppendUvarint(out, uint64(len(set)))
 		prev := int64(0)
 		for _, id := range set {
-			if id <= prev && prev != 0 {
-				return fmt.Errorf("analyticsclient: a set is not ascending at %d", id)
+			if id <= prev {
+				return nil, fmt.Errorf("analyticsclient: a set is not ascending at %d", id)
 			}
-			put(uint64(id - prev))
+			out = binary.AppendUvarint(out, uint64(id-prev)) //nolint:gosec // ids ascend, so the difference is positive
 			prev = id
 		}
 	}
-	return bw.Flush()
+	return out, nil
 }
 
-// ReadAnswer reads what WriteAnswer wrote.
+// ReadAnswer reads what EncodeAnswer wrote.
 func ReadAnswer(r io.Reader) (Answer, error) {
 	br := bufio.NewReader(r)
 	var head [16]byte
@@ -83,7 +79,7 @@ func ReadAnswer(r io.Reader) (Answer, error) {
 	}
 	a := Answer{
 		Horizon: binary.BigEndian.Uint64(head[:8]),
-		ReadAt:  time.Unix(0, int64(binary.BigEndian.Uint64(head[8:]))).UTC(),
+		ReadAt:  time.Unix(0, int64(binary.BigEndian.Uint64(head[8:]))).UTC(), //nolint:gosec // the nanoseconds were written from an int64
 	}
 	n, err := binary.ReadUvarint(br)
 	if err != nil {
@@ -102,7 +98,7 @@ func ReadAnswer(r io.Reader) (Answer, error) {
 			if err != nil {
 				return Answer{}, errors.Join(errors.New("analyticsclient: read an id"), err)
 			}
-			prev += int64(d)
+			prev += int64(d) //nolint:gosec // a difference written from a positive int64
 			set = append(set, prev)
 		}
 		a.Sets = append(a.Sets, set)

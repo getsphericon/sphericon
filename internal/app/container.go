@@ -2021,6 +2021,8 @@ func licenseFeatureOf(f licensekey.Feature) instancestates.LicenseFeature {
 		return instancestates.LicenseRetention
 	case licensekey.FeatureStaff:
 		return instancestates.LicenseStaff
+	case licensekey.FeatureAnalyticsStore:
+		return instancestates.LicenseAnalyticsStore
 	}
 	panic("app: unknown License feature " + string(f))
 }

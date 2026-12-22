@@ -55,7 +55,7 @@ func (c *Client) Sets(ctx context.Context, workspace int64, tests []condition.Se
 }
 
 // ask is the store's answer, or the reason it gave none.
-func (c *Client) ask(ctx context.Context, workspace int64, tests []condition.SetTest) (Answer, string) {
+func (c *Client) ask(ctx context.Context, workspace int64, tests []condition.SetTest) (answer Answer, reason string) {
 	ctx, cancel := context.WithTimeout(ctx, c.cfg.Timeout)
 	defer cancel()
 	body, err := json.Marshal(tests)
@@ -78,8 +78,7 @@ func (c *Client) ask(ctx context.Context, workspace int64, tests []condition.Set
 		var refusal struct {
 			State State `json:"state"`
 		}
-		_ = json.NewDecoder(resp.Body).Decode(&refusal)
-		if refusal.State != "" {
+		if err := json.NewDecoder(resp.Body).Decode(&refusal); err == nil && refusal.State != "" {
 			return Answer{}, string(refusal.State)
 		}
 		return Answer{}, fmt.Sprintf("status %d", resp.StatusCode)

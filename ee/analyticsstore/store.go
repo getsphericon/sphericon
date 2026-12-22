@@ -1,0 +1,158 @@
+package analyticsstore
+
+import (
+	"context"
+	"crypto/ed25519"
+	"database/sql"
+	"errors"
+	"fmt"
+	"log/slog"
+	"sync"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
+
+	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
+)
+
+// Config is what the store reads: the database address, its data directory, the shared token, the
+// license key, the memory limit and the threads (ADR 0347).
+type Config struct {
+	// DatabaseURL is the Instance's Postgres, read over a read-only connection.
+	DatabaseURL string
+	// Dir is the data directory, on a local disk: one DuckDB file per Workspace.
+	Dir string
+	// Token is the shared token the app presents; it must not be empty.
+	Token string
+	// LicenseKey is the same setting as the app's, verified against VerifyingKey.
+	LicenseKey   string
+	VerifyingKey ed25519.PublicKey
+	// MemoryLimit (such as "2GB") and Threads bound DuckDB; zero leaves its defaults.
+	MemoryLimit string
+	Threads     int
+	// Sweep is how often a pass brings every Workspace's file up to the horizon.
+	Sweep time.Duration
+	// Now is the clock the watermark's moment is read from; time.Now when nil.
+	Now func() time.Time
+}
+
+// Store is the Analytics store.
+type Store struct {
+	cfg   Config
+	pg    *sql.DB
+	files *files
+	now   func() time.Time
+
+	mu     sync.Mutex
+	ready  bool
+	states map[int64]meta
+}
+
+// New builds the store. It refuses to serve without the `analytics_store` license feature, read from
+// the app's own setting (ADR 0014, ADR 0035): an expired key licenses nothing.
+func New(cfg Config) (*Store, error) {
+	if cfg.Token == "" {
+		return nil, errors.New("analyticsstore: a shared token is required")
+	}
+	now := cfg.Now
+	if now == nil {
+		now = time.Now
+	}
+	lic, err := licensekey.Load(cfg.LicenseKey, cfg.VerifyingKey, now(), slog.Default())
+	if err != nil {
+		return nil, fmt.Errorf("analyticsstore: %w", err)
+	}
+	if !lic.Has(licensekey.FeatureAnalyticsStore) {
+		return nil, fmt.Errorf("analyticsstore: the license key does not include the %s feature: the store does not serve", licensekey.FeatureAnalyticsStore)
+	}
+	pgConfig, err := pgx.ParseConfig(cfg.DatabaseURL)
+	if err != nil {
+		return nil, fmt.Errorf("analyticsstore: the database address: %w", err)
+	}
+	// The store never writes to Postgres.
+	pgConfig.RuntimeParams["default_transaction_read_only"] = "on"
+	pg := stdlib.OpenDB(*pgConfig)
+	f, err := openFiles(cfg.Dir, cfg.MemoryLimit, cfg.Threads)
+	if err != nil {
+		_ = pg.Close()
+		return nil, err
+	}
+	return &Store{cfg: cfg, pg: pg, files: f, now: now, states: map[int64]meta{}}, nil
+}
+
+// Run holds the writer's lock, then keeps every Workspace's file up to date until ctx ends. A second
+// process waits for the lock and serves nothing meanwhile (ADR 0347).
+func (s *Store) Run(ctx context.Context) error {
+	defer func() { _ = s.files.close(); _ = s.pg.Close() }()
+	conn, err := s.pg.Conn(ctx)
+	if err != nil {
+		return fmt.Errorf("analyticsstore: connect to Postgres: %w", err)
+	}
+	defer func() { _ = conn.Close() }()
+	// raw sql: a session advisory lock is held by the connection until it closes, which ends with the
+	// process: a crashed writer frees it.
+	if _, err := conn.ExecContext(ctx, "SELECT pg_advisory_lock($1)", postgres.WorkspaceKey("analytics-store", 0)); err != nil {
+		return fmt.Errorf("analyticsstore: take the writer's lock: %w", err)
+	}
+	s.mu.Lock()
+	s.ready = true
+	s.mu.Unlock()
+	sweep := s.cfg.Sweep
+	if sweep <= 0 {
+		sweep = 30 * time.Second
+	}
+	for {
+		s.sweep(ctx)
+		select {
+		case <-ctx.Done():
+			return nil
+		case <-time.After(sweep):
+		}
+	}
+}
+
+// sweep passes over every Workspace, one at a time; a failure of one is logged and does not stop the
+// rest.
+func (s *Store) sweep(ctx context.Context) {
+	rows, err := s.pg.QueryContext(ctx, "SELECT id FROM workspaces ORDER BY id")
+	if err != nil {
+		slog.ErrorContext(ctx, "analytics store: list the Workspaces", "error", err)
+		return
+	}
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			slog.ErrorContext(ctx, "analytics store: list the Workspaces", "error", err)
+			break
+		}
+		ids = append(ids, id)
+	}
+	_ = rows.Close()
+	for _, ws := range ids {
+		if ctx.Err() != nil {
+			return
+		}
+		m, err := s.pass(ctx, ws)
+		if ctx.Err() != nil {
+			return
+		}
+		if err != nil {
+			slog.ErrorContext(ctx, "analytics store: a pass failed", "workspace", ws, "error", err)
+			continue
+		}
+		s.mu.Lock()
+		s.states[ws] = m
+		s.mu.Unlock()
+	}
+}
+
+// state is the Workspace's watermark once loaded, and whether the process serves yet.
+func (s *Store) state(ws int64) (m meta, loaded, ready bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	m, ok := s.states[ws]
+	return m, ok && m.Loaded, s.ready
+}

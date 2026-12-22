@@ -218,6 +218,12 @@ Instance activity a fact, a pure mapping the consumer's filter and its use case 
 Telemetry report are `instancestates`' own operations (ADR 0112). An
 orchestration module imports no insights or instance package, and an insights package no
 instance module.
+The Analytics store (ADR 0347) is two parts. Its client, `ee/domain/insights/analyticsclient`, fills the
+Condition compiler's Event set port over the store's HTTP API and builds with the main module, cgo-free;
+the Edition hands it to Segments. The store itself, `ee/analyticsstore`, is a Go module of its own
+(its own `go.mod`, built with cgo by `mise run test:analyticsstore` and its own CI job, imaged by
+`Dockerfile.analytics-store`): the only code that links DuckDB. It imports the client package for the wire
+format and the core's vocabulary for the tests, and the main module never imports it.
 The Enterprise Edition's domain modules (`ee/domain/<context>/<module>`, ADR 0102) sit in the core's contexts
 and import the core's modules of their context and of those below, never one above. Identity
 (`ee-domain-identity`): `servicecredentials`, the Service credentials, the machine identity of the

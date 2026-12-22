@@ -1,0 +1,25 @@
+# The Analytics store's image (ADR 0347, Enterprise: ee/LICENSE). DuckDB needs cgo, so the store is
+# built in its own module (ee/analyticsstore) on glibc, apart from the static main binary and its
+# image, which never link it.
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS build
+
+WORKDIR /src
+COPY go.mod go.sum ./
+COPY ee/analyticsstore/go.mod ee/analyticsstore/go.sum ee/analyticsstore/
+# The store's module replaces the main module with the checkout, so the checkout is needed to resolve it.
+COPY . .
+RUN cd ee/analyticsstore && go mod download
+RUN cd ee/analyticsstore && CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o /analytics-store ./cmd/analytics-store \
+    && mkdir -p /data
+
+FROM gcr.io/distroless/cc-debian12@sha256:e5d81ddde149641e2a9ba55be4545bc125c67de07508b03ba4c22e6eb0ded5aa
+COPY LICENSE LICENSING.md /usr/share/licenses/sphericon/
+COPY ee/LICENSE /usr/share/licenses/sphericon/ee/
+COPY --from=build /analytics-store /analytics-store
+# The data directory a volume mounts on: a new volume takes its owner, so the unprivileged process
+# can write the Workspaces' files there.
+COPY --from=build --chown=65532:65532 /data /data
+USER 65532:65532
+ENV SPHERICON_ANALYTICS_STORE_DIR=/data
+EXPOSE 8090
+ENTRYPOINT ["/analytics-store"]
