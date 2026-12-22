@@ -16,11 +16,10 @@ import (
 // errUnsupported is a test the store does not answer yet; the app answers the read from Postgres.
 var errUnsupported = errors.New("the store does not answer this test yet")
 
-// supported is whether the store answers t: an Event count of an action, with its channels, and no
-// filter, no window and no Instance activity.
+// supported is whether the store answers t: an Event count of an action, with its channels, its
+// window and its property filter.
 func supported(t condition.SetTest) bool {
-	e := t.Event
-	return e != nil && t.Order == nil && e.Since == nil && e.Filter == nil && !e.InstanceActivity
+	return t.Event != nil && t.Order == nil
 }
 
 // answer is the sorted Contact ids that pass t over the Workspace's file. The Events are the file's;
@@ -53,6 +52,24 @@ func (s *Store) answer(ctx context.Context, ws int64, t condition.SetTest) ([]in
 	if events.IsEngagement(e.Action) {
 		// A machine open or click is in the log and in no count (ADR 0053).
 		where = append(where, "NOT machine")
+	}
+	if e.InstanceActivity {
+		// The Instance's natural ids are always in its own namespace.
+		where = append(where, "starts_with(source_id, ?)")
+		args = append(args, events.InstanceSourceIDPrefix(ws))
+	}
+	if e.Since != nil {
+		where = append(where, "occurred_at >= ?")
+		args = append(args, *e.Since)
+	}
+	if e.Filter != nil {
+		path, err := condition.CompileSelectedEventFilter(e.Action, e.Channels, *e.Filter)
+		if err != nil {
+			return nil, fmt.Errorf("filter: %w", err)
+		}
+		holds, filterArgs := path.JSONSQL("CAST(COALESCE(properties, '{}') AS JSON)")
+		where = append(where, holds)
+		args = append(args, filterArgs...)
 	}
 	op, bound := ">=", e.Times
 	if atMost {

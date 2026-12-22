@@ -11,8 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition/conditioncorpus"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/fixtures/conditioncorpus"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -67,11 +67,11 @@ func TestCorpusThroughTheSetPath(t *testing.T) {
 	for _, c := range conditioncorpus.Cases() {
 		t.Run(c.Name, func(t *testing.T) {
 			s := env.DB.Scoped(c.Workspace)
-			var source *conditioncorpus.Postgres
+			var source *postgresSource
 			var matched, leftOut []int64
 			err := bus.WithinSnapshotTx(t.Context(), s, func(ts *ent.Scoped) error {
 				// The source reads through the transaction: the test database holds one connection.
-				source = conditioncorpus.NewPostgres(condition.New(time.Now), ts)
+				source = newPostgresSource(condition.New(time.Now), ts)
 				m, err := condition.New(time.Now).UseSets(source).WithSetsOf(t.Context(), ts, c.Condition)
 				require.NoError(t, err)
 				matched, leftOut = verdictsOf(t, m, ts, c)
@@ -128,4 +128,35 @@ func TestASourceAnsweringNoneLeavesTheReadOnPostgres(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, []int64{fixtures.MassiveAnnID}, matched)
+}
+
+// postgresSource is the source newPostgresSource makes.
+type postgresSource struct {
+	m     *condition.Module
+	s     *ent.Scoped
+	Asked [][]condition.SetTest
+}
+
+// newPostgresSource is a source of the port that answers each test from Postgres, by the correlated
+// subqueries of m over the Workspace of s: the set path proven equal to the compiler's own before any
+// store exists. It records what it was asked in Asked.
+func newPostgresSource(m *condition.Module, s *ent.Scoped) *postgresSource {
+	return &postgresSource{m: m, s: s}
+}
+
+// Sets answers every test of one call.
+func (p *postgresSource) Sets(ctx context.Context, _ int64, tests []condition.SetTest) (condition.SetAnswer, error) {
+	p.Asked = append(p.Asked, tests)
+	sets := make([][]int64, len(tests))
+	for i, t := range tests {
+		got, err := p.m.Contacts(ctx, p.s, t)
+		if err != nil {
+			return condition.SetAnswer{}, err
+		}
+		if got == nil {
+			got = []int64{}
+		}
+		sets[i] = got
+	}
+	return condition.SetAnswer{Sets: sets}, nil
 }

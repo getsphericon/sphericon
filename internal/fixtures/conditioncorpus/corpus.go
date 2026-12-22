@@ -6,13 +6,11 @@
 package conditioncorpus
 
 import (
-	"context"
 	"encoding/json"
 	"math"
 	"slices"
+	"strconv"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -104,6 +102,36 @@ func attribute(name string, test leaf) leaf {
 
 func text(op, value string) leaf { return leaf{kind: "text", operator: op, "value": value} }
 
+// filtered is the event leaf l that counts only the Events whose properties pass entries (ADR 0153).
+func filtered(l leaf, entries ...any) leaf {
+	l["filter"] = group(conditiontree.And, false, entries...)
+	return l
+}
+
+// property tests the property key; a test with no key tests the element of a list.
+func property(key string, test leaf) leaf {
+	l := leaf{kind: "property", "test": test}
+	if key != "" {
+		l["key"] = key
+	}
+	return l
+}
+
+func number(op string, value float64) leaf { return leaf{kind: "number", operator: op, "value": value} }
+
+func presence(op string) leaf { return leaf{kind: "presence", operator: op} }
+
+func boolean(op string) leaf { return leaf{kind: "boolean", operator: op} }
+
+// elements tests a list's elements, one of which must pass all of entries.
+func elements(entries ...any) leaf {
+	return leaf{kind: "list", "filter": group(conditiontree.And, false, entries...)}
+}
+
+func sentBy(sender string, id int) leaf {
+	return leaf{kind: "sentBy", "sender": sender, "id": strconv.Itoa(id)}
+}
+
 func ids(v ...int) []int64 {
 	out := make([]int64, len(v))
 	for i, x := range v {
@@ -171,7 +199,56 @@ func Cases() []Case {
 		{Name: "ordered before the 29th", Workspace: fixtures.DomBeirutID, Condition: segment(orderLast(moment("before", "2026-03-29"))), Matched: ids(fixtures.BeirutEveningID)},
 		{Name: "ordered after the 28th", Workspace: fixtures.DomBeirutID, Condition: segment(orderLast(moment("after", "2026-03-28"))), Matched: ids(fixtures.BeirutMorningID)},
 	}
-	return slices.Concat(cases, unknownEngagement())
+	return slices.Concat(cases, propertyFilters(), unknownEngagement())
+}
+
+// propertyFilters is the cases of an Event test that filters the Events it counts by their properties
+// (ADR 0153, ADR 0180) over Dunder's Events (fixtures/events.yml): a property the Event lacks, holds
+// as JSON null or holds with another type fails its test, so a negation over it holds.
+func propertyFilters() []Case {
+	const survey = "survey_answered"
+	pricing, blog, promo, archived := fixtures.DunderPricingClickerID, fixtures.DunderBlogClickerID, fixtures.DunderPromoClickerID, fixtures.DunderArchivedClickerID
+	paid, pending, statusless := fixtures.DunderPaidBuyerID, fixtures.DunderPendingBuyerID, fixtures.DunderStatuslessBuyerID
+	among := ids(pricing, blog, promo, archived, paid, pending, statusless)
+	dunder := func(name string, l leaf, want ...int) Case {
+		return Case{Name: name, Workspace: fixtures.DunderID, Condition: segment(l), Among: among, Matched: ids(want...)}
+	}
+	score := func(op string, v float64) leaf { return property("score", number(op, v)) }
+	asked := func(op string, times, days int, entries ...any) leaf {
+		return filtered(eventLeaf(survey, op, times, days), entries...)
+	}
+	return []Case{
+		dunder("a number above a bound, not the same number as text", asked("atLeast", 1, 0, score("gt", 5)), pricing, paid, pending),
+		dunder("a number above a bound within a week", asked("atLeast", 1, 7, score("gt", 5)), pricing, pending),
+		dunder("no number above a bound", asked("atMost", 0, 0, score("gt", 5)), blog, promo, archived, statusless),
+		dunder("a number at most a bound", asked("atLeast", 1, 0, score("lte", 4)), archived, paid),
+		dunder("not a number above a bound: missing, null, text and below", asked("atLeast", 1, 0, group(conditiontree.And, true, score("gt", 5))), blog, promo, archived, paid, pending, statusless),
+		dunder("a text equal to a value, case-sensitive", asked("atLeast", 1, 0, property("comment", text("eq", "great"))), promo),
+		dunder("a text different from a value, not a missing or null one", asked("atLeast", 1, 0, property("comment", text("neq", "great"))), pricing, archived),
+		dunder("a text containing a value, case-insensitive", asked("atLeast", 1, 0, property("comment", text("contains", "GREAT"))), pricing, promo, archived),
+		dunder("a text beginning with a value, case-sensitive", asked("atLeast", 1, 0, property("comment", text("beginsWith", "Great"))), pricing),
+		dunder("a property that is JSON null, not a missing one", asked("atLeast", 1, 0, property("comment", presence("notSet"))), blog),
+		dunder("a property that is a text", asked("atLeast", 1, 0, property("comment", presence("set"))), pricing, promo, archived),
+		dunder("a boolean property that is true, not the text", asked("atLeast", 1, 0, property("vip", boolean("isTrue"))), pricing),
+		dunder("a boolean property that is false", asked("atLeast", 1, 0, property("vip", boolean("isFalse"))), archived),
+		dunder("a property with a quote in its key", asked("atLeast", 1, 0, property(`say "hi"`, boolean("isTrue"))), pending),
+		dunder("a list with an element that passes", asked("atLeast", 1, 0, property("tags", elements(property("", text("contains", "vip"))))), paid, pending),
+		dunder("a list with an element that passes within a week", asked("atLeast", 1, 7, property("tags", elements(property("", text("contains", "vip"))))), pending),
+		dunder("a list with an element equal to a value, not a text where a list is", asked("atLeast", 1, 0, property("tags", elements(property("", text("eq", "VIP"))))), paid),
+		dunder("a list with an element that has a key", asked("atLeast", 1, 0, property("tags", elements(property("x", number("gt", 0))))), pending),
+		dunder("an event that passes one of two tests",
+			asked("atLeast", 1, 0, group(conditiontree.Or, false, score("gt", 8), property("comment", text("eq", "great")))), pricing, promo, paid),
+		dunder("at most one event that passes", asked("atMost", 1, 0, score("gt", 5)), pricing, blog, promo, archived, paid, pending, statusless),
+		dunder("a click sent by a Broadcast", filtered(clickLeaf("email", "atLeast", 1, 0), sentBy("broadcast", fixtures.BroadcastDunderNewsletterID)), pricing, blog),
+		dunder("a click sent by a Broadcast, of a link", filtered(clickLeaf("email", "atLeast", 1, 0),
+			sentBy("broadcast", fixtures.BroadcastDunderNewsletterID), property("url", text("contains", "/pricing"))), pricing),
+		dunder("a click of a link beginning with an address", filtered(clickLeaf("email", "atLeast", 1, 7),
+			property("url", text("beginsWith", "https://dunder.test/pricing"))), pricing, promo, archived),
+		dunder("an Order of a status", filtered(eventLeaf("order.completed", "atLeast", 1, 0), property("status", text("eq", "paid"))), paid),
+		dunder("an Order of another status, not one with none", filtered(eventLeaf("order.completed", "atLeast", 1, 0), property("status", text("neq", "paid"))), pending),
+		dunder("an Order not of a status", filtered(eventLeaf("order.completed", "atLeast", 1, 0), group(conditiontree.And, true, property("status", text("eq", "paid")))), pending, statusless),
+		dunder("an Order of a total", filtered(eventLeaf("order.completed", "atLeast", 1, 0), property("total", number("gte", 80))), paid, pending),
+	}
 }
 
 // unknownEngagement is the cases of an opens or clicks count of a Destination that is not tracked
@@ -222,33 +299,4 @@ func unknownEngagement() []Case {
 			Condition: segment(eventLeaf(opened, "atMost", 0, 90)), Matched: ids(fixtures.TrackOffNinaID, fixtures.TrackOffNoelID),
 		},
 	}
-}
-
-// Postgres is the source NewPostgres makes.
-type Postgres struct {
-	m     *condition.Module
-	s     *ent.Scoped
-	Asked [][]condition.SetTest
-}
-
-// NewPostgres is a source of the port that answers each test from Postgres, by the correlated
-// subqueries of m over the Workspace of s: the set path proven equal to the compiler's own before any
-// store exists. It records what it was asked in Asked.
-func NewPostgres(m *condition.Module, s *ent.Scoped) *Postgres { return &Postgres{m: m, s: s} }
-
-// Sets answers every test of one call.
-func (p *Postgres) Sets(ctx context.Context, _ int64, tests []condition.SetTest) (condition.SetAnswer, error) {
-	p.Asked = append(p.Asked, tests)
-	sets := make([][]int64, len(tests))
-	for i, t := range tests {
-		got, err := p.m.Contacts(ctx, p.s, t)
-		if err != nil {
-			return condition.SetAnswer{}, err
-		}
-		if got == nil {
-			got = []int64{}
-		}
-		sets[i] = got
-	}
-	return condition.SetAnswer{Sets: sets}, nil
 }

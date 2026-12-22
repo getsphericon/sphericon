@@ -9,6 +9,8 @@ const (
 	Workspace = "workspace_id"
 	// Revision is RevisionMixin's revision.
 	Revision = "revision"
+	// WrittenXID is WrittenXIDMixin's column, the transaction that wrote the row (ADR 0347).
+	WrittenXID = "written_xid"
 )
 
 // OwnerKey is an owner key declared on an edge, resolved to storage names: the foreign key of

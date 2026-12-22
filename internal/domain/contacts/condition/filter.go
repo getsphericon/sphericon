@@ -220,6 +220,9 @@ type Path struct {
 	// contains are the filter's contains tests, which the statement decides on the object and
 	// hands the path as variables of their own (pathBuilder.contains).
 	contains []containsTest
+	// tree is the filter the path was compiled from, which JSONSQL renders for an engine that
+	// runs no SQL/JSON path.
+	tree filterGroup
 }
 
 // containsTest binds the answer for one property, or the matching text values from one list.
@@ -307,8 +310,15 @@ func compileEventFilter(action string, f conditiontree.EventFilter, check func(f
 			return Path{}, err
 		}
 	}
+	return pathOf(tree)
+}
+
+// pathOf is the path of a decoded filter.
+func pathOf(tree filterGroup) (Path, error) {
 	b := newPathBuilder()
-	return b.path(b.group(tree))
+	p, err := b.path(b.group(tree))
+	p.tree = tree
+	return p, err
 }
 
 // CompileLineFilter reads the filter of the lines of an Order, an `order` test's (ADR 0162), refusing a
@@ -322,8 +332,7 @@ func CompileLineFilter(f conditiontree.LineFilter) (Path, error) {
 	if err := checkLineKeys(tree); err != nil {
 		return Path{}, err
 	}
-	b := newPathBuilder()
-	return b.path(b.group(tree))
+	return pathOf(tree)
 }
 
 // On is the SQL predicate that the path holds on target, which writes the JSON object the filter

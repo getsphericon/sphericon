@@ -22,7 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition/conditioncorpus"
+	"github.com/getsphericon/sphericon/internal/fixtures/conditioncorpus"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -144,11 +144,12 @@ func answeredBy(calls []call) int {
 	return len(lo.Filter(calls, func(c call, _ int) bool { return c.answered }))
 }
 
-// plain is a test the store answers: an Event count with no filter, no window and no Instance
-// activity. It is written here, from the ticket, not read from the store.
-func plain(tests []condition.SetTest) bool {
+// onlyEvents is whether every test is an Event test, which the store answers with its window and property
+// filter; an Order test it does not answer yet. It is written here, from the ticket, not read from
+// the store.
+func onlyEvents(tests []condition.SetTest) bool {
 	for _, t := range tests {
-		if t.Event == nil || t.Event.Since != nil || t.Event.Filter != nil || t.Event.InstanceActivity {
+		if t.Event == nil {
 			return false
 		}
 	}
@@ -162,7 +163,7 @@ func orNil(ids []int64) []int64 {
 	return ids
 }
 
-// The corpus gives the Postgres Contacts through the port, plain Event counts from the store.
+// The corpus gives the Postgres Contacts through the port, every Event test from the store.
 func TestTheCorpusGivesTheSameContactsThroughTheStore(t *testing.T) {
 	env := testhelper.Setup(t)
 	bus := testhelper.Module[*events.Bus](env)
@@ -198,10 +199,10 @@ func TestTheCorpusGivesTheSameContactsThroughTheStore(t *testing.T) {
 
 			assert.Equal(t, orNil(c.Matched), orNil(matched))
 			assert.Equal(t, orNil(c.LeftOut), orNil(leftOut))
-			assert.Equal(t, plain(got.tests), got.answered, "the store answers exactly the plain Event counts")
+			assert.Equal(t, onlyEvents(got.tests), got.answered, "the store answers every Event test")
 		})
 	}
-	assert.GreaterOrEqual(t, answeredBy(asked), 10, "the corpus's plain Event counts were read from the store")
+	assert.GreaterOrEqual(t, answeredBy(asked), 50, "the corpus's Event tests were read from the store")
 }
 
 func TestAStoreWithoutTheLicenseRefusesToServe(t *testing.T) {

@@ -15,7 +15,6 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
@@ -145,7 +144,7 @@ func stamp(ctx context.Context, tx *db.Tx, m ent.Mutation, next ent.Mutator) (en
 	if err != nil {
 		return nil, err
 	}
-	if err := m.SetField(schema.WrittenXIDColumn, xid); err != nil {
+	if err := m.SetField(tablecolumn.WrittenXID, xid); err != nil {
 		return nil, fmt.Errorf("stamping the writing transaction of %s: %w", m.Type(), err)
 	}
 	return next.Mutate(ctx, m)
