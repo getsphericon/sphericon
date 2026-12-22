@@ -236,14 +236,19 @@ func (d *Delivery) freezeAudience(ctx context.Context, s *ent.Scoped, b *ent.Bro
 }
 
 func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current *ent.Broadcast) error {
-	audience, err := d.audiences.of(ctx, s, current)
-	if err != nil {
+	// The audience is read in one transaction with the sets its Condition's tests are answered with
+	// (ADR 0347); the rows are written after it, through s.
+	var planned []plannedRecipient
+	err := d.audiences.reading(ctx, s, func(ts *ent.Scoped) error {
+		audience, err := d.audiences.of(ctx, ts, current)
+		if err != nil {
+			return err
+		}
+		// Each Recipient is created with its due moment under a Local-time schedule (ADR 0157), in the
+		// order they fall due, so the ids follow the timeline. Under a moment there is none.
+		planned, err = d.recipientsOf(ctx, ts, current, audience)
 		return err
-	}
-
-	// Each Recipient is created with its due moment under a Local-time schedule (ADR 0157), in the
-	// order they fall due, so the ids follow the timeline. Under a moment there is none.
-	planned, err := d.recipientsOf(ctx, s, current, audience)
+	})
 	if err != nil {
 		return err
 	}
@@ -343,11 +348,29 @@ var ErrNoAudience = errors.New("broadcasts: the audience of the broadcast cannot
 // Contacts, and its Condition compiles over the Instance clock, which a relative date counts back
 // from.
 type audiences struct {
+	bus        *events.Bus
 	conditions *condition.Module
 }
 
-func newAudiences(now func() time.Time) audiences {
-	return audiences{conditions: condition.New(now)}
+func newAudiences(bus *events.Bus, now func() time.Time) audiences {
+	return audiences{bus: bus, conditions: condition.New(now)}
+}
+
+// useEventSets is a reading the Event and Order tests of a plan's and a count's Condition from src
+// (ADR 0347); without it every test is read from Postgres.
+func (a audiences) useEventSets(src condition.EventSets) audiences {
+	a.conditions = a.conditions.UseSets(src)
+	return a
+}
+
+// reading runs fn, which reads an audience through of, in one transaction: the temporary tables
+// holding the sets that of copies live in it, and the count and the rows read one snapshot, with the
+// store or Postgres throughout. s already in a transaction is read in it.
+func (a audiences) reading(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+	if _, ok := s.Underlying(); ok {
+		return fn(s)
+	}
+	return a.bus.WithinSnapshotTx(ctx, s, fn)
 }
 
 // of is the Contacts the plan of the Broadcast b, which has left draft, takes: the
@@ -368,7 +391,15 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 	if err != nil {
 		return nil, err
 	}
-	audience, err := a.matching(ctx, s, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), cond)
+	// The sets of its tests, which the query it returns reads: s must be the scope of reading.
+	conditions, err := a.conditions.WithSetsOf(ctx, s, cond)
+	if errors.Is(err, condition.ErrInvalid) {
+		return nil, fmt.Errorf("broadcasts: broadcast %d: %w: condition: %w", b.ID, ErrNoAudience, err)
+	}
+	if err != nil {
+		return nil, err
+	}
+	audience, err := a.audience(ctx, s, conditions, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), cond)
 	if err != nil {
 		return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 	}
@@ -382,6 +413,12 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 // plan and the share outside the Sending window both read the audience through it, so the two
 // cannot drift.
 func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, topicID int64, cond conditiontree.Segment) (*ent.ContactQuery, error) {
+	return a.audience(ctx, s, a.conditions, ch, integrationID, topicID, cond)
+}
+
+// audience is matching with the Condition compiled by conditions: a module that reads the sets of
+// the Condition's tests (of), or the one that reads every test from Postgres.
+func (a audiences) audience(ctx context.Context, s *ent.Scoped, conditions *condition.Module, ch channels.Channel, integrationID *int64, topicID int64, cond conditiontree.Segment) (*ent.ContactQuery, error) {
 	resolvedID, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, ch, integrationID)
 	if err != nil {
 		return nil, err
@@ -391,7 +428,7 @@ func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Chan
 		return nil, err
 	}
 	audience := s.Contact().Query().Where(reached)
-	pred, err := a.conditions.Compile(ctx, s, cond)
+	pred, err := conditions.Compile(ctx, s, cond)
 	if errors.Is(err, condition.ErrInvalid) {
 		return nil, fmt.Errorf("%w: condition: %w", ErrNoAudience, err)
 	}
@@ -405,11 +442,16 @@ func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Chan
 // if it ran now, on the Instance clock: an estimate for a scheduled Broadcast, whose audience is
 // taken when it starts. ErrNoAudience when its plan would fail it instead.
 func (m *Module) AudienceSize(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (int, error) {
-	audience, err := m.audiences.of(ctx, s, b)
-	if err != nil {
-		return 0, err
-	}
-	return audience.Count(ctx)
+	var n int
+	err := m.audiences.reading(ctx, s, func(ts *ent.Scoped) error {
+		audience, err := m.audiences.of(ctx, ts, b)
+		if err != nil {
+			return err
+		}
+		n, err = audience.Count(ctx)
+		return err
+	})
+	return n, err
 }
 
 // callsPerRecipient is how many calls to the provider each of the recipients makes, in their

@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -55,7 +56,14 @@ type Delivery struct {
 // send module, and the scheduler it hands a planned Broadcast's sends to.
 func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, now func() time.Time) *Delivery {
 	segs := segments.New(bus, now)
-	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(now), segments: segs}
+	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(bus, now), segments: segs}
+}
+
+// UseEventSets makes the plan read the Event and Order tests of its audience's Condition from src
+// (ADR 0347); without it every test is read from Postgres. It returns the Delivery.
+func (d *Delivery) UseEventSets(src condition.EventSets) *Delivery {
+	d.audiences = d.audiences.useEventSets(src)
+	return d
 }
 
 // SendRecipient hands one recipient's email to Outbound send, then settles the Broadcast if
