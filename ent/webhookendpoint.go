@@ -56,11 +56,13 @@ type WebhookEndpointEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Attempts holds the value of the attempts edge.
 	Attempts []*WebhookAttempt `json:"attempts,omitempty"`
+	// Deliveries holds the value of the deliveries edge.
+	Deliveries []*WebhookDelivery `json:"deliveries,omitempty"`
 	// Health holds the value of the health edge.
 	Health *WebhookEndpointHealth `json:"health,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -83,12 +85,21 @@ func (e WebhookEndpointEdges) AttemptsOrErr() ([]*WebhookAttempt, error) {
 	return nil, &NotLoadedError{edge: "attempts"}
 }
 
+// DeliveriesOrErr returns the Deliveries value or an error if the edge
+// was not loaded in eager-loading.
+func (e WebhookEndpointEdges) DeliveriesOrErr() ([]*WebhookDelivery, error) {
+	if e.loadedTypes[2] {
+		return e.Deliveries, nil
+	}
+	return nil, &NotLoadedError{edge: "deliveries"}
+}
+
 // HealthOrErr returns the Health value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e WebhookEndpointEdges) HealthOrErr() (*WebhookEndpointHealth, error) {
 	if e.Health != nil {
 		return e.Health, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: webhookendpointhealth.Label}
 	}
 	return nil, &NotLoadedError{edge: "health"}
@@ -220,6 +231,11 @@ func (_m *WebhookEndpoint) QueryWorkspace() *WorkspaceQuery {
 // QueryAttempts queries the "attempts" edge of the WebhookEndpoint entity.
 func (_m *WebhookEndpoint) QueryAttempts() *WebhookAttemptQuery {
 	return NewWebhookEndpointClient(_m.config).QueryAttempts(_m)
+}
+
+// QueryDeliveries queries the "deliveries" edge of the WebhookEndpoint entity.
+func (_m *WebhookEndpoint) QueryDeliveries() *WebhookDeliveryQuery {
+	return NewWebhookEndpointClient(_m.config).QueryDeliveries(_m)
 }
 
 // QueryHealth queries the "health" edge of the WebhookEndpoint entity.

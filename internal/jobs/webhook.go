@@ -2,7 +2,7 @@ package jobs
 
 import (
 	"context"
-	"encoding/json"
+	"time"
 
 	"github.com/riverqueue/river"
 
@@ -21,11 +21,10 @@ import (
 type DeliverWebhookArgs struct {
 	jobkind.Workspace
 
-	EndpointID int64  `json:"endpoint_id" river:"unique"`
-	EventName  string `json:"event_name"`
+	EndpointID int64 `json:"endpoint_id" river:"unique"`
+	// DeliveryID names the kept Webhook delivery (ADR 0345): the event type and the signed body
+	// are read from it, so the args hold no personal data.
 	DeliveryID string `json:"delivery_id" river:"unique"`
-	// Body is the signed JSON payload, kept as JSON in the args, where Erasure matches inside it.
-	Body json.RawMessage `json:"body"`
 }
 
 func (DeliverWebhookArgs) Kind() string { return "deliver_webhook" }
@@ -66,8 +65,7 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 		return err
 	}
 	x, err := w.mod.Deliver(ctx, s, job.Args.EndpointID, webhookendpoints.DeliverInput{
-		EventName: job.Args.EventName, DeliveryID: job.Args.DeliveryID, Body: job.Args.Body,
-		Attempt: attemptOf(job.JobRow),
+		DeliveryID: job.Args.DeliveryID, Attempt: attemptOf(job.JobRow),
 	})
 	if err != nil {
 		return err
@@ -77,12 +75,14 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 
 // NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the river
 // client of the job it runs in.
-func NewWebhookDispatcher() events.WebhookDispatcher {
-	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions()}
+// The deliveries it keeps are dated by now, the Instance clock.
+func NewWebhookDispatcher(now func() time.Time) events.WebhookDispatcher {
+	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions(), now: now}
 }
 
 type webhookDispatcher struct {
 	subscriptions *webhookendpoints.Subscriptions
+	now           func() time.Time
 }
 
 // Dispatch fans a domain event out to every endpoint of the workspace that receives it
@@ -97,13 +97,13 @@ func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery
 	if err != nil {
 		return err
 	}
+	err = d.subscriptions.RecordDeliveries(ctx, s, endpoints, webhookendpoints.RecordInput{
+		DeliveryID: delivery.ID, EventType: delivery.Name, ContactID: delivery.ContactID, Body: body, At: d.now(),
+	})
+	if err != nil {
+		return err
+	}
 	return jobextension.QueueEach(ctx, endpoints, func(e *ent.WebhookEndpoint) river.JobArgs {
-		return DeliverWebhookArgs{
-			WorkspaceID: e.WorkspaceID,
-			EndpointID:  e.ID,
-			EventName:   delivery.Name,
-			DeliveryID:  delivery.ID,
-			Body:        body,
-		}
+		return DeliverWebhookArgs{WorkspaceID: e.WorkspaceID, EndpointID: e.ID, DeliveryID: delivery.ID}
 	})
 }

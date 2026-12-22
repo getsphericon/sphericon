@@ -55,10 +55,10 @@ func TestTelegramUnboundIsCountedByViaAndDeliveredForBothCauses(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
-	deliveries := lo.Filter(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs, _ int) bool {
+	deliveries := lo.Filter(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery, _ int) bool {
 		return d.EndpointID == fixtures.WebhookCodebasicsTelegramUnboundID && d.EventName == systemevent.TelegramUnbound
 	})
-	data := lo.Map(deliveries, func(d jobs.DeliverWebhookArgs, _ int) any { return bodyOf(t, d)["data"] })
+	data := lo.Map(deliveries, func(d testhelper.QueuedDelivery, _ int) any { return bodyOf(t, d)["data"] })
 	assert.ElementsMatch(t, []any{
 		map[string]any{"contactId": testhelper.ID(fixtures.ContactAliceID), "email": fixtures.ContactAliceEmail, "integrationId": testhelper.ID(fixtures.IntegrationAcmeTelegramID), "via": "gone", "machine": true},
 		map[string]any{"contactId": testhelper.ID(fixtures.ContactBobID), "email": fixtures.ContactBobEmail, "integrationId": testhelper.ID(fixtures.IntegrationAcmeTelegramID), "via": "moved", "machine": false},

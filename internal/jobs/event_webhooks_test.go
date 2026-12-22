@@ -63,15 +63,15 @@ func TestOnlyLiveEventsAndOptInChangesAreHandedToTheWebhooksConsumer(t *testing.
 }
 
 // deliveryTo is the queued delivery to the endpoint, failing the test when there is none.
-func deliveryTo(t *testing.T, env *testhelper.TestEnv, endpointID int64) jobs.DeliverWebhookArgs {
+func deliveryTo(t *testing.T, env *testhelper.TestEnv, endpointID int64) testhelper.QueuedDelivery {
 	t.Helper()
-	d, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == endpointID })
+	d, ok := lo.Find(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery) bool { return d.EndpointID == endpointID })
 	require.True(t, ok, "a delivery to endpoint %d", endpointID)
 	return d
 }
 
 // bodyOf is a delivery's body, decoded.
-func bodyOf(t *testing.T, d jobs.DeliverWebhookArgs) map[string]any {
+func bodyOf(t *testing.T, d testhelper.QueuedDelivery) map[string]any {
 	t.Helper()
 	var body map[string]any
 	require.NoError(t, json.Unmarshal(d.Body, &body))
@@ -79,8 +79,8 @@ func bodyOf(t *testing.T, d jobs.DeliverWebhookArgs) map[string]any {
 }
 
 // deliveryEndpoints are the endpoint of each delivery, in order.
-func deliveryEndpoints(queued []jobs.DeliverWebhookArgs) []int64 {
-	return lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) int64 { return d.EndpointID })
+func deliveryEndpoints(queued []testhelper.QueuedDelivery) []int64 {
+	return lo.Map(queued, func(d testhelper.QueuedDelivery, _ int) int64 { return d.EndpointID })
 }
 
 // A customer-facing event inserts one webhooks job; working it queues a delivery to every enabled
@@ -120,7 +120,7 @@ func TestAProviderNotificationKeepsItsSemanticIdentityAcrossRedelivery(t *testin
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
 	queued := env.QueuedDeliveries(t)
-	deliveryIDs := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.DeliveryID })
+	deliveryIDs := lo.Map(queued, func(d testhelper.QueuedDelivery, _ int) string { return d.DeliveryID })
 	require.Equal(t, []string{systemevent.EmailBounced + ":" + bounce.DedupID}, deliveryIDs)
 	assert.EqualValues(t, fixtures.WebhookAcmeBouncesID, queued[0].EndpointID)
 	body := bodyOf(t, queued[0])
@@ -211,9 +211,9 @@ func TestAttentionChangesDeliverPublicDetailsAndStableIDs(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
 	queued := env.QueuedDeliveries(t)
-	names := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.EventName })
+	names := lo.Map(queued, func(d testhelper.QueuedDelivery, _ int) string { return d.EventName })
 	require.ElementsMatch(t, []string{"needs_attention.opened", "needs_attention.resolved", "needs_attention.opened"}, names)
-	deliveryIDs := lo.Map(queued, func(d jobs.DeliverWebhookArgs, _ int) string { return d.DeliveryID })
+	deliveryIDs := lo.Map(queued, func(d testhelper.QueuedDelivery, _ int) string { return d.DeliveryID })
 	assert.Equal(t, lo.Uniq(deliveryIDs), deliveryIDs, "each change has an id of its own")
 	byName := make(map[string][]any)
 	object := map[string]any{"type": "workspace", "id": testhelper.ID(fixtures.PacedID)}
@@ -368,4 +368,30 @@ func webhookFixtureAction(name string) string {
 		return "purchase"
 	}
 	return name
+}
+
+// A Webhook delivery is kept for 30 days with its body, by the Instance clock: the prune takes the
+// one older than that and leaves the younger (ADR 0345).
+func TestWebhookDeliveriesOlderThanThirtyDaysArePruned(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, Source: "manual"})
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
+	older := env.KeptWebhookDeliveries(t, fixtures.AcmeID)
+	require.NotEmpty(t, older)
+
+	clock.Advance(20 * 24 * time.Hour)
+	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, Email: fixtures.ContactBobEmail, Source: "manual"})
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
+	newer := lo.Reject(env.KeptWebhookDeliveries(t, fixtures.AcmeID), func(d testhelper.QueuedDelivery, _ int) bool { return d.DeliveryID == older[0].DeliveryID })
+	require.NotEmpty(t, newer)
+	clock.Advance(11 * 24 * time.Hour)
+
+	env.EnqueueJob(t, jobs.PruneWebhookDeliveriesArgs{})
+	env.PerformEnqueuedJobs(t, jobs.PruneWebhookDeliveriesArgs{})
+
+	kept := env.KeptWebhookDeliveries(t, fixtures.AcmeID)
+	keptIDs := lo.Map(kept, func(d testhelper.QueuedDelivery, _ int) string { return d.DeliveryID })
+	assert.NotContains(t, keptIDs, older[0].DeliveryID, "the delivery of 31 days is pruned")
+	assert.Equal(t, []string{newer[0].DeliveryID}, keptIDs, "the delivery of 11 days stays")
 }

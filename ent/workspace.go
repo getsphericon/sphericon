@@ -313,6 +313,8 @@ type WorkspaceEdges struct {
 	SendingDomainEnvelopes []*SendingDomainEnvelope `json:"sending_domain_envelopes,omitempty"`
 	// WebhookAttempts holds the value of the webhook_attempts edge.
 	WebhookAttempts []*WebhookAttempt `json:"webhook_attempts,omitempty"`
+	// WebhookDeliveries holds the value of the webhook_deliveries edge.
+	WebhookDeliveries []*WebhookDelivery `json:"webhook_deliveries,omitempty"`
 	// WebhookEndpointHealths holds the value of the webhook_endpoint_healths edge.
 	WebhookEndpointHealths []*WebhookEndpointHealth `json:"webhook_endpoint_healths,omitempty"`
 	// Standing holds the value of the standing edge.
@@ -321,7 +323,7 @@ type WorkspaceEdges struct {
 	ConsentStater *User `json:"consent_stater,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [100]bool
+	loadedTypes [101]bool
 }
 
 // ContactsOrErr returns the Contacts value or an error if the edge
@@ -1199,10 +1201,19 @@ func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
 	return nil, &NotLoadedError{edge: "webhook_attempts"}
 }
 
+// WebhookDeliveriesOrErr returns the WebhookDeliveries value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) WebhookDeliveriesOrErr() ([]*WebhookDelivery, error) {
+	if e.loadedTypes[97] {
+		return e.WebhookDeliveries, nil
+	}
+	return nil, &NotLoadedError{edge: "webhook_deliveries"}
+}
+
 // WebhookEndpointHealthsOrErr returns the WebhookEndpointHealths value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth, error) {
-	if e.loadedTypes[97] {
+	if e.loadedTypes[98] {
 		return e.WebhookEndpointHealths, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
@@ -1213,7 +1224,7 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[98] {
+	} else if e.loadedTypes[99] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1224,7 +1235,7 @@ func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 func (e WorkspaceEdges) ConsentStaterOrErr() (*User, error) {
 	if e.ConsentStater != nil {
 		return e.ConsentStater, nil
-	} else if e.loadedTypes[99] {
+	} else if e.loadedTypes[100] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "consent_stater"}
@@ -2052,6 +2063,11 @@ func (_m *Workspace) QuerySendingDomainEnvelopes() *SendingDomainEnvelopeQuery {
 // QueryWebhookAttempts queries the "webhook_attempts" edge of the Workspace entity.
 func (_m *Workspace) QueryWebhookAttempts() *WebhookAttemptQuery {
 	return NewWorkspaceClient(_m.config).QueryWebhookAttempts(_m)
+}
+
+// QueryWebhookDeliveries queries the "webhook_deliveries" edge of the Workspace entity.
+func (_m *Workspace) QueryWebhookDeliveries() *WebhookDeliveryQuery {
+	return NewWorkspaceClient(_m.config).QueryWebhookDeliveries(_m)
 }
 
 // QueryWebhookEndpointHealths queries the "webhook_endpoint_healths" edge of the Workspace entity.

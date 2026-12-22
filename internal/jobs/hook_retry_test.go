@@ -80,6 +80,8 @@ type hookRetryHarness struct {
 	now    time.Time
 	// endpointID is the endpoint the job delivers to, WebhookCodebasics unless a test names another.
 	endpointID int64
+	// kept is whether the delivery the jobs send is kept (ADR 0345), which the first job does.
+	kept bool
 }
 
 func newHookRetryHarness(t *testing.T, status int, retryAfter string) *hookRetryHarness {
@@ -114,8 +116,12 @@ func newHookRetryHarnessAt(t *testing.T, status int, retryAfter string, now time
 // worker's own (a failed delivery), the result what river stored.
 func (h *hookRetryHarness) work(maxAttempts int) (*rivertest.WorkResult, error) {
 	h.t.Helper()
+	if !h.kept {
+		h.env.KeepWebhookDelivery(h.t, fixtures.AcmeID, h.endpointID, "msg_1", systemevent.EmailOpened, []byte(`{}`))
+		h.kept = true
+	}
 	inserted, err := h.env.queue.InsertTx(context.Background(), h.tx, jobs.DeliverWebhookArgs{
-		WorkspaceID: fixtures.AcmeID, EndpointID: h.endpointID, EventName: systemevent.EmailOpened, DeliveryID: "msg_1", Body: []byte(`{}`),
+		WorkspaceID: fixtures.AcmeID, EndpointID: h.endpointID, DeliveryID: "msg_1",
 	}, &river.InsertOpts{MaxAttempts: maxAttempts})
 	require.NoError(h.t, err)
 	// The clock moves only after the insert, so a test can age the job.
