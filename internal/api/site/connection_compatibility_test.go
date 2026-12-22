@@ -120,7 +120,7 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		"type":"object","additionalProperties":false,"required":["senderAlias"],"x-identity":["senderAlias"],
 		"properties":{"senderAlias":{"type":"string","minLength":1}}
 	}`
-	newManifest.SettingsMigrationFrom = []uint32{1}
+	newManifest.SettingsVersionsRead = []uint32{1, 2}
 	newManifest.RequiredCapabilities = []v1.Capability{1234}
 	candidate := migrationVonage{Provider: versionedManifest{newManifest}, refusedSender: "Second"}
 	assert.Equal(t, providerexecutor.UpgradeRequired, activate(candidate))

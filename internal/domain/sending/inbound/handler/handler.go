@@ -36,8 +36,10 @@ func New(executor providerexec.CallbackExecutor) *Handler { return &Handler{exec
 // Integration it came to and the Integration's settings of the adapter.
 type Source struct {
 	ProviderID string
-	Channel    channels.Channel
-	Settings   inbound.Settings
+	// Version is the settings version the Provider's manifest writes.
+	Version  uint32
+	Channel  channels.Channel
+	Settings inbound.Settings
 }
 
 // Handle has the Provider's adapter verify the request and reads its reply into facts. Nothing is
@@ -71,7 +73,7 @@ func (h *Handler) Handle(ctx context.Context, in inbound.Request, from Source) (
 // URL the callback was posted to and the headers the adapter can read.
 func request(in inbound.Request, from Source) *v1.VerifyCallbackRequest {
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: from.ProviderID, Method: in.Method, Url: in.URL, Body: in.Body,
+		ProviderId: from.ProviderID, SettingsVersion: from.Version, Method: in.Method, Url: in.URL, Body: in.Body,
 		Settings:    map[string]string{settingAdapter: string(from.Settings.Adapter)},
 		Credentials: make(map[string]string, 2*len(from.Settings.Secrets)),
 	}

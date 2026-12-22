@@ -103,9 +103,12 @@ type OptionSource struct {
 }
 
 type Setup struct {
-	Capabilities      []integrationv1.Capability
-	ProviderID        providers.ID
+	Capabilities []integrationv1.Capability
+	ProviderID   providers.ID
+	// Version is the settings version the manifest writes and VersionsRead those it reads, the
+	// written one among them (ADR 0349).
 	Version           uint32
+	VersionsRead      []uint32
 	Account           *Schema
 	DataSource        *integrationv1.DataSourceDefinition
 	AccountFree       bool
@@ -120,6 +123,9 @@ type Setup struct {
 	// is the sender itself, so no other account of the Provider, in any Workspace, has its identity.
 	SendersPerAccount SendersPerAccount
 }
+
+// Reads says the adapter takes settings saved in version: such an account is served as it is.
+func (s Setup) Reads(version uint32) bool { return slices.Contains(s.VersionsRead, version) }
 
 func (s Setup) compatibleSMS() bool {
 	if s.Account == nil || s.SMS == nil || len(s.SMS.Identity) != 1 {

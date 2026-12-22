@@ -199,6 +199,8 @@ github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c h1:kIlJMjPArjX
 github.com/getsphericon/ent v0.14.7-0.20261214014930-7bed5d8f115c/go.mod h1:xe3q6rFAL/v9KX8WaS5zKwKn359eokoI3qtGMzVJzWI=
 github.com/getsphericon/integrations v0.2.1-0.20261221202354-3c844b574d83 h1:dyoapm2MgxfKP6GmiAHnaKZNTgBhDykZbPGcHAerDWE=
 github.com/getsphericon/integrations v0.2.1-0.20261221202354-3c844b574d83/go.mod h1:UFIPjLELqAb1/gDuyXTt/FvBjx0TSYZVmpwSqo1SF0o=
+github.com/getsphericon/integrations v0.2.1-0.20261222063636-5be19a4184be h1:+WK1Z9FuOdbOB5OzwcVJwr3TWRDxgPEIQIrgKcNENbI=
+github.com/getsphericon/integrations v0.2.1-0.20261222063636-5be19a4184be/go.mod h1:UFIPjLELqAb1/gDuyXTt/FvBjx0TSYZVmpwSqo1SF0o=
 github.com/ghodss/yaml v1.0.0 h1:wQHKEahhL6wmXdzwWG11gIVCkOv05bNOh+Rxn0yngAk=
 github.com/ghodss/yaml v1.0.0/go.mod h1:4dBDuWmgqj2HViK6kFavaiC9ZROes6MMH2rRYeMEF04=
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=

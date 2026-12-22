@@ -642,6 +642,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		AccountFree:       connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
 		SMS:               sms,
 		Version:           manifest.GetSettingsVersion(),
+		VersionsRead:      manifest.GetSettingsVersionsRead(),
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		DisplayName:       manifest.GetDisplayName(),
 		SendersPerAccount: sendersPerAccountOf(manifest),
@@ -652,7 +653,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	// cannot be set up, and nothing of the schema is dropped silently.
 	if (accountErr != nil || smsErr != nil) && (status == SetupOAuth || UsesAccountSettings(status)) {
 		return manifestReading{
-			settings: Setup{ProviderID: settings.ProviderID, Version: settings.Version},
+			settings: Setup{ProviderID: settings.ProviderID, Version: settings.Version, VersionsRead: settings.VersionsRead},
 			status:   SetupUnsupportedProvider,
 			problem:  errors.Join(accountErr, smsErr),
 		}
@@ -774,6 +775,8 @@ func httpsURL(raw string) string {
 }
 
 type CheckAccountInput struct {
+	// Version is the settings version the Credentials are in.
+	Version     uint32
 	Credentials map[string]string
 	// ExpectedHookURL is where the account's callbacks should reach the app, blank when none is meant.
 	ExpectedHookURL string
@@ -788,7 +791,7 @@ func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccou
 		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}
 	}
 	report, err := checker.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
-		ProviderId: string(setup.ProviderID), SettingsVersion: setup.Version, Credentials: input.Credentials,
+		ProviderId: string(setup.ProviderID), SettingsVersion: input.Version, Credentials: input.Credentials,
 		ExpectedHookUrl: input.ExpectedHookURL, UseSettings: input.UseSettings,
 	})
 	if err != nil || report == nil {
