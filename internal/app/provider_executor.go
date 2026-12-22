@@ -156,10 +156,7 @@ func newRemoteProviderExecutor(cfg config.RemoteExecutor) (remoteProviderExecuto
 		Certificates: []tls.Certificate{cert},
 		MinVersion:   tls.VersionTLS12,
 	})
-	// The caller owns send disposition. Ignore DNS service config and disable
-	// configured RPC retries so it cannot replay an ambiguously completed send.
-	conn, err := grpc.NewClient("dns:///"+cfg.Address,
-		grpc.WithTransportCredentials(transport), grpc.WithDisableServiceConfig(), grpc.WithDisableRetry(),
+	conn, err := providerexecutor.NewConn("dns:///"+cfg.Address, grpc.WithTransportCredentials(transport),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler(otelgrpc.WithPropagators(propagation.TraceContext{}))))
 	if err != nil {
 		return remoteProviderExecutor{}, fmt.Errorf("configure gRPC client: %w", err)

@@ -48,6 +48,32 @@ every minute, and each time the catalog is fetched. Give each app replica a pers
 `SPHERICON_PROVIDER_CATALOG_CACHE` file in a writable directory. An outage leaves the last
 known metadata visible. Sends, bot operations and callback verification stay bound to the selected executor.
 
+### Several copies of a service
+
+Run several copies of a service to add capacity and to restart them one by one. Each replica of the
+app spreads its calls over every address the host of `address` resolves to, so that name has to
+resolve to all the copies: a Kubernetes
+[headless Service](https://kubernetes.io/docs/concepts/services-networking/service/#headless-services)
+(`clusterIP: None`), or a DNS name with one A or AAAA record per copy. A Service with a cluster IP
+hides the copies behind one address, and each replica stays with one of them. Every copy needs a
+server certificate for that name. One host that resolves to one address works too.
+
+A copy gets calls while the standard gRPC health service reports it `SERVING` (a service without
+health checks counts as serving). With no serving copy, its Providers are unavailable. The
+[integrations service](https://github.com/getsphericon/integrations#several-copies) reports
+`NOT_SERVING` when told to stop and finishes the calls it has, within 35 seconds. The app never
+retries a call that a copy may have processed.
+
+The app resolves the name again when a connection closes, at most once in 30 seconds. The
+integrations service closes each connection after a minute, so a copy added to the name gets calls
+within about a minute, plus the time DNS takes to publish it. A service that never closes
+connections is not asked again until a copy stops. A copy that comes back at the same address is
+reconnected within about 5 seconds.
+
+Restart copies one at a time. When a restarted copy comes up at a new address, as a Kubernetes Pod
+does, leave two minutes before the next one (`minReadySeconds: 120` on a Deployment), so that every
+replica has found it, and set `terminationGracePeriodSeconds: 40`.
+
 Run `sphericon providers affected vonage` before removing a Provider from the allowlist or
 withdrawing its route. The command lists every affected Workspace and Connection so you can
 prepare for the change. Removing a previously discovered remote route preserves its cached

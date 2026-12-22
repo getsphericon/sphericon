@@ -1,0 +1,357 @@
+package providerexecutor_test
+
+import (
+	"context"
+	"fmt"
+	"net"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	providerexec "github.com/getsphericon/integrations"
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/health"
+	healthpb "google.golang.org/grpc/health/grpc_health_v1"
+	"google.golang.org/grpc/keepalive"
+	"google.golang.org/grpc/resolver"
+	"google.golang.org/grpc/resolver/manual"
+	"google.golang.org/grpc/status"
+	"google.golang.org/grpc/test/bufconn"
+
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+)
+
+// copiedExecutor is the in-memory copies of one remote executor, under one name. It records the
+// recipient of every send a copy was asked for, and that copy.
+type copiedExecutor struct {
+	fixtureExecutor
+
+	mu      sync.Mutex
+	copies  map[string]*executorCopy
+	asked   []string          // the recipients, once for each time a copy was asked
+	by      map[string]string // the copy that was asked last for each recipient
+	options []grpc.ServerOption
+}
+
+type executorCopy struct {
+	providerexec.Executor
+
+	name     string
+	all      *copiedExecutor
+	listener *bufconn.Listener
+	server   *grpc.Server
+	health   *health.Server
+	// send answers a send in place of accepting it.
+	send func(context.Context) error
+}
+
+func newCopies(options ...grpc.ServerOption) *copiedExecutor {
+	all := &copiedExecutor{copies: map[string]*executorCopy{}, by: map[string]string{}, options: options}
+	all.manifest = manifest("SMS", 1, integrationv1.Maturity_MATURITY_STABLE)
+	return all
+}
+
+type oneCopy struct {
+	fixtureExecutor
+
+	copy *executorCopy
+}
+
+func (c *oneCopy) SendSMS(ctx context.Context, r *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
+	all := c.copy.all
+	all.mu.Lock()
+	all.asked = append(all.asked, r.GetTo())
+	all.by[r.GetTo()] = c.copy.name
+	send := c.copy.send
+	all.mu.Unlock()
+	if send != nil {
+		if err := send(ctx); err != nil {
+			return nil, err
+		}
+	}
+	return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
+}
+
+// start runs the copy called name, anew if it was stopped.
+func (all *copiedExecutor) start(t *testing.T, name string) *executorCopy {
+	t.Helper()
+	c := &executorCopy{name: name, all: all, listener: bufconn.Listen(1 << 16), server: grpc.NewServer(all.options...), health: health.NewServer()}
+	providerexec.RegisterServer(c.server, &oneCopy{fixtureExecutor: all.fixtureExecutor, copy: c})
+	healthpb.RegisterHealthServer(c.server, c.health)
+	done := make(chan error, 1)
+	go func() { done <- c.server.Serve(c.listener) }()
+	all.mu.Lock()
+	all.copies[name] = c
+	all.mu.Unlock()
+	t.Cleanup(func() {
+		c.server.Stop()
+		if err := <-done; err != nil {
+			// A copy stopped before Serve began says so.
+			assert.ErrorIs(t, err, grpc.ErrServerStopped)
+		}
+	})
+	return c
+}
+
+// stop stops the copy as cmd/integrationsd does on a signal.
+func (c *executorCopy) stop() {
+	c.health.Shutdown()
+	c.server.GracefulStop()
+}
+
+func (all *copiedExecutor) dial(ctx context.Context, name string) (net.Conn, error) {
+	all.mu.Lock()
+	c := all.copies[name]
+	all.mu.Unlock()
+	return c.listener.DialContext(ctx)
+}
+
+// connect is the app's client of a name that resolves to names.
+func (all *copiedExecutor) connect(t *testing.T, name *manual.Resolver, names ...string) providerexec.Executor {
+	t.Helper()
+	name.InitialState(resolvesTo(names...))
+	conn, err := providerexecutor.NewConn(name.Scheme()+":///executor", grpc.WithResolvers(name),
+		grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(all.dial))
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, conn.Close()) })
+	return providerexec.NewRemote(conn)
+}
+
+func resolvesTo(names ...string) resolver.State {
+	state := resolver.State{}
+	for _, name := range names {
+		state.Endpoints = append(state.Endpoints, resolver.Endpoint{Addresses: []resolver.Address{{Addr: name}}})
+	}
+	return state
+}
+
+// askedFor is every time a copy was asked to send to a recipient with prefix, in order of the
+// recipients.
+func (all *copiedExecutor) askedFor(prefix string) []string {
+	all.mu.Lock()
+	defer all.mu.Unlock()
+	asked := slices.DeleteFunc(slices.Clone(all.asked), func(to string) bool { return !strings.HasPrefix(to, prefix) })
+	slices.Sort(asked)
+	return asked
+}
+
+func (all *copiedExecutor) takerOf(to string) string {
+	all.mu.Lock()
+	defer all.mu.Unlock()
+	return all.by[to]
+}
+
+var recipients struct {
+	sync.Mutex
+
+	n int
+}
+
+// sendOne sends to a recipient of its own and answers the copy that took it.
+func (all *copiedExecutor) sendOne(t *testing.T, client providerexec.Executor) (string, error) {
+	t.Helper()
+	recipients.Lock()
+	recipients.n++
+	to := fmt.Sprintf("+1555%07d", recipients.n)
+	recipients.Unlock()
+	_, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: to, Body: "hi"})
+	if err != nil {
+		return "", err
+	}
+	return all.takerOf(to), nil
+}
+
+// takenBy is how many of n sends each copy took; every send must be accepted.
+func (all *copiedExecutor) takenBy(t *testing.T, client providerexec.Executor, n int) map[string]int {
+	t.Helper()
+	taken := map[string]int{}
+	for range n {
+		by, err := all.sendOne(t, client)
+		require.NoError(t, err)
+		taken[by]++
+	}
+	return taken
+}
+
+func (all *copiedExecutor) requireTakes(t *testing.T, client providerexec.Executor, names ...string) {
+	t.Helper()
+	require.EventuallyWithT(t, func(collect *assert.CollectT) {
+		taken := all.takenBy(t, client, 4*len(names))
+		for _, name := range names {
+			assert.Positive(collect, taken[name], name)
+		}
+	}, 5*time.Second, 10*time.Millisecond)
+}
+
+func TestCallsReachEveryCopyOfAnExecutor(t *testing.T) {
+	all := newCopies()
+	all.start(t, "a")
+	all.start(t, "b")
+	client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
+	all.requireTakes(t, client, "a", "b")
+}
+
+func TestACopyThatDoesNotServeGetsNoCallsUntilItRecovers(t *testing.T) {
+	all := newCopies()
+	all.start(t, "a")
+	b := all.start(t, "b")
+	client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
+	all.requireTakes(t, client, "a", "b")
+
+	b.health.SetServingStatus("", healthpb.HealthCheckResponse_NOT_SERVING)
+	require.Eventually(t, func() bool { return all.takenBy(t, client, 4)["b"] == 0 }, 5*time.Second, 10*time.Millisecond)
+	taken := all.takenBy(t, client, 20)
+	assert.Equal(t, map[string]int{"a": 20}, taken)
+
+	b.health.SetServingStatus("", healthpb.HealthCheckResponse_SERVING)
+	all.requireTakes(t, client, "a", "b")
+}
+
+func TestWithNoServingCopyCallsFailAtOnceAndTheProviderIsUnavailable(t *testing.T) {
+	all := newCopies()
+	a, b := all.start(t, "a"), all.start(t, "b")
+	a.health.SetServingStatus("", healthpb.HealthCheckResponse_NOT_SERVING)
+	b.health.SetServingStatus("", healthpb.HealthCheckResponse_NOT_SERVING)
+	client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
+	router, err := providerexecutor.New(&fixtureExecutor{manifest: all.manifest},
+		map[string]providerexec.Executor{"remote": client}, providerexecutor.Policy{Routes: map[string]string{"vonage": "remote"}})
+	require.NoError(t, err)
+
+	started := time.Now()
+	_, err = all.sendOne(t, client)
+	require.Equal(t, codes.Unavailable, status.Code(err), err)
+	_, err = router.Refresh(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, providerexecutor.Unavailable, router.ResolutionStatus(t.Context(), "vonage"))
+	assert.Less(t, time.Since(started), 2*time.Second)
+}
+
+func TestCopiesRestartedOneByOneLoseNoSendAndRepeatNone(t *testing.T) {
+	all := newCopies()
+	running := map[string]*executorCopy{"a": all.start(t, "a"), "b": all.start(t, "b")}
+	client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
+	all.requireTakes(t, client, "a", "b")
+
+	stop := make(chan struct{})
+	var senders sync.WaitGroup
+	var sends struct {
+		sync.Mutex
+
+		to     []string
+		failed []error
+	}
+	for worker := range 10 {
+		senders.Go(func() {
+			pace := time.NewTicker(time.Millisecond)
+			defer pace.Stop()
+			for i := 0; ; i++ {
+				select {
+				case <-stop:
+					return
+				case <-pace.C:
+				}
+				to := fmt.Sprintf("broadcast-%d-%d", worker, i)
+				response, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: to, Body: "hi"})
+				sends.Lock()
+				sends.to = append(sends.to, to)
+				if err != nil || response.GetOutcome() != accepted {
+					sends.failed = append(sends.failed, fmt.Errorf("%s: %v: %w", to, response.GetOutcome(), err))
+				}
+				sends.Unlock()
+			}
+		})
+	}
+	for range 3 {
+		for _, name := range []string{"a", "b"} {
+			running[name].stop()
+			running[name] = all.start(t, name)
+			// The next copy stops once this one serves again, as a rolling update waits.
+			all.requireTakes(t, client, name)
+		}
+	}
+	close(stop)
+	senders.Wait()
+
+	require.Empty(t, sends.failed)
+	require.NotEmpty(t, sends.to)
+	asked := all.askedFor("broadcast-")
+	slices.Sort(sends.to)
+	require.Equal(t, sends.to, asked)
+}
+
+func TestACallWithAnUnknownOutcomeIsNotRetried(t *testing.T) {
+	all := newCopies()
+	running := map[string]*executorCopy{"a": all.start(t, "a"), "b": all.start(t, "b")}
+	client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
+	all.requireTakes(t, client, "a", "b")
+
+	// The copy that takes the send dies with the call in it.
+	for _, c := range running {
+		all.mu.Lock()
+		c.send = func(ctx context.Context) error {
+			go c.server.Stop()
+			<-ctx.Done()
+			return ctx.Err()
+		}
+		all.mu.Unlock()
+	}
+	_, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: "once", Body: "hi"})
+	require.Error(t, err)
+	asked := all.askedFor("once")
+	assert.Equal(t, []string{"once"}, asked)
+}
+
+func TestOneCopyDownDoesNotPauseTheProvider(t *testing.T) {
+	all := newCopies()
+	all.start(t, "a")
+	b := all.start(t, "b")
+	client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
+	router, err := providerexecutor.New(&fixtureExecutor{manifest: all.manifest},
+		map[string]providerexec.Executor{"remote": client}, providerexecutor.Policy{Routes: map[string]string{"vonage": "remote"}})
+	require.NoError(t, err)
+	all.requireTakes(t, client, "a", "b")
+	b.server.Stop()
+	all.requireTakes(t, client, "a")
+
+	for i := range 40 {
+		response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{
+			ProviderId: "vonage", SettingsVersion: 1, ApiKey: strconv.Itoa(i % 4), To: fmt.Sprintf("down-%d", i), Body: "hi",
+		})
+		require.NoError(t, err)
+		require.Equal(t, accepted, response.GetOutcome(), response.GetDiagnostic())
+	}
+}
+
+// A name is resolved again when a connection closes, so a copy it gained is found once an
+// executor closes connections by age, which cmd/integrationsd does.
+func TestACopyTheNameGainsIsFoundWhenAConnectionCloses(t *testing.T) {
+	all := newCopies(grpc.KeepaliveParams(keepalive.ServerParameters{MaxConnectionAge: 200 * time.Millisecond, MaxConnectionAgeGrace: time.Second}))
+	all.start(t, "a")
+	name := manual.NewBuilderWithScheme("copies")
+	var mu sync.Mutex
+	gained := false
+	name.ResolveNowCallback = func(resolver.ResolveNowOptions) {
+		mu.Lock()
+		defer mu.Unlock()
+		if gained {
+			// ResolveNow is called with the connection's lock held.
+			go name.UpdateState(resolvesTo("a", "b"))
+		}
+	}
+	client := all.connect(t, name, "a")
+	all.requireTakes(t, client, "a")
+
+	all.start(t, "b")
+	mu.Lock()
+	gained = true
+	mu.Unlock()
+	all.requireTakes(t, client, "a", "b")
+}
