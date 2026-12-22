@@ -113,7 +113,8 @@ type KeyRotation struct {
 
 // Of is the status and the body err is answered with, and it logs the answer: a server fault at
 // error level, whose detail the client never sees, and a refusal, which is no fault of the
-// application, at debug level with its detail.
+// application, at debug level with its detail. Work that stopped because the client hung up is no
+// fault either, and nobody reads its answer: debug too.
 func Of(ctx context.Context, err error) Failure {
 	ex, _ := ctx.Value(exchangeKey{}).(*exchange)
 	body := decide(ctx, ex, err)
@@ -123,9 +124,13 @@ func Of(ctx context.Context, err error) Failure {
 	if ex != nil {
 		method, path = ex.r.Method, logging.RedactedPath(ex.r.URL.Path)
 	}
-	if status >= http.StatusInternalServerError {
+	hungUp := errors.Is(ctx.Err(), context.Canceled) && errors.Is(err, context.Canceled)
+	switch {
+	case hungUp:
+		slog.DebugContext(ctx, "request canceled by the client", "method", method, "path", path, "error", err)
+	case status >= http.StatusInternalServerError:
 		slog.ErrorContext(ctx, "request failed", "method", method, "path", path, "error", err)
-	} else {
+	default:
 		slog.DebugContext(ctx, "request refused", "method", method, "path", path, "status", status, "detail", err.Error())
 	}
 	return body
