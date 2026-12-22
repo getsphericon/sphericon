@@ -66,3 +66,22 @@ func TestReleaseWebhookOfAnIntegrationNotDeletedTouchesNoBot(t *testing.T) {
 	require.NoError(t, gone)
 	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.DeleteWebhook))
 }
+
+// A release over the Provider's share has not been refused, so the job waits and releases later.
+func TestReleaseWebhookOverTheShareWaits(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := goneBot(env)
+	free := env.OccupyProvider(t, "telegram", release)
+	env.EnqueueJob(t, release)
+
+	env.PerformEnqueuedJobs(t, release)
+	early := env.Telegram.RequestsOf(telegramtest.DeleteWebhook)
+	assert.Empty(t, early)
+
+	free()
+	env.RunScheduledJobs(t, release)
+	env.PerformEnqueuedJobs(t, release)
+	deleted, ok := env.Telegram.Last(telegramtest.DeleteWebhook)
+	require.True(t, ok, "the bot's webhook is deleted")
+	assert.Equal(t, token, deleted.Token)
+}

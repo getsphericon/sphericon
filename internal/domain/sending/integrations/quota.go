@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -64,6 +65,10 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 	quota, lookupErr := reader.SendQuota(lookupCtx)
 
 	now := m.now()
+	if _, held := providerexecutor.Postponed(lookupErr); held {
+		// Not asked for now, which says nothing of the account: the job is put off.
+		return lookupErr
+	}
 	if lookupErr != nil {
 		started, err := m.connections.RecordQuotaUnavailable(ctx, s, id, now)
 		if err != nil {

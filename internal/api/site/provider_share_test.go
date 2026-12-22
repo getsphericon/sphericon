@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -101,4 +102,25 @@ func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) 
 	}, 10*time.Second, 100*time.Millisecond, "the Broadcast is sent while the other Provider hangs")
 	held := adapter.waiting.Load()
 	assert.Equal(t, int32(5), held, "the hanging Provider holds half of the ten workers")
+}
+
+func TestAnImportOverTheShareWaitsAndCountsNoFailure(t *testing.T) {
+	d := setupDeskImport(t, "embedded")
+	free := d.env.OccupyProvider(t, integrationstest.SupportDeskProviderID, connections.StreamReadArgs{})
+	_, err := d.start(t.Context(), d.owner)
+	require.NoError(t, err, "a Member's start takes none of the share")
+
+	// More tries than a run has failures to spend.
+	for range 10 {
+		d.work(t)
+		d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
+	}
+	waiting := d.read(t, d.owner)
+	assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
+
+	free()
+	d.work(t)
+	done := d.read(t, d.owner)
+	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+	d.assertRecordedOnce(t)
 }

@@ -161,6 +161,8 @@ var process = sync.OnceValues(func() (testProcess, error) {
 })
 
 type TestEnv struct {
+	// holds are the calls OccupyProvider keeps waiting.
+	holds *providerHolds
 	// DB is the plain client the modules under test get, transaction-bound and rolled back when
 	// the test finishes. Like production's (internal/app/entclient) it refuses a change the Workspace
 	// feed, the User feed, the Tracking host log or, with the `staff` license, the Usage peak would
@@ -251,6 +253,7 @@ type setup struct {
 	oauthFetcher                 webhook.Doer
 	providerExecutor             providerexec.Executor
 	embeddedProviders            []providerexec.Provider
+	holds                        *providerHolds
 	useSystemMailProvider        bool
 	remoteProviderExecution      bool
 	workspaceMailThroughExecutor bool
@@ -626,7 +629,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	cfg := testConfig(proc.cfg)
 	cfg.StaffJWTSecret = newStaffSecret()
-	st := &setup{cfg: &cfg, now: time.Now, version: buildinfo.Current().Version}
+	st := &setup{cfg: &cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds()}
 	for _, opt := range opts {
 		opt(st)
 	}
@@ -773,6 +776,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		DB:            do.MustInvoke[*ent.Client](injector),
 		Unscoped:      do.MustInvoke[*ent.Unscoped](injector),
 		SQLDB:         txDB,
+		holds:         st.holds,
 		Bus:           do.MustInvoke[*events.Bus](injector),
 		Server:        handler.Handler,
 		Internal:      internal.Handler,

@@ -145,8 +145,8 @@ func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id 
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, StreamId: id, SyncMode: options.SyncMode, Parameters: options.Parameters, Checkpoint: checkpoint, Window: window,
 	})
-	if paused, ok := errors.AsType[*providerexecutor.PausedError](err); ok {
-		return nil, errors.Join(errImportUnavailable, paused)
+	if _, held := providerexecutor.Postponed(err); held {
+		return nil, errors.Join(errImportUnavailable, err)
 	}
 	if err != nil || page == nil {
 		return nil, errImportUnavailable

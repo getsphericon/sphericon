@@ -98,3 +98,30 @@ func TestRefreshConnectionQuotaOfAnIntegrationDeletedAfterItWasQueuedChangesNoth
 	assert.Nil(t, state.ProviderQuotaCheckedAt)
 	assert.Nil(t, state.ProviderMaxPerSecond)
 }
+
+// An hourly refresh queues every account at once: those over their Provider's share wait, and are
+// not recorded as accounts whose quota cannot be read.
+func TestRefreshConnectionQuotaOverTheShareWaits(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
+	account := *env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSesID).ConnectionID
+	row := func() *ent.Integration {
+		row, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).
+			WithProviderState().WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).Only(ctx)
+		require.NoError(t, err)
+		return row
+	}
+	free := env.OccupyProvider(t, "ses", integrations.RefreshQuotaArgs{})
+	env.EnqueueJob(t, integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: account})
+
+	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
+	waiting := providerlimit.StandingOfSender(row())
+	assert.False(t, waiting.QuotaUnavailable)
+
+	free()
+	env.RunScheduledJobs(t, integrations.RefreshQuotaArgs{})
+	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
+	quota := providerlimit.EffectiveOf(row())
+	assert.Equal(t, providerlimit.Value{Limit: new(14), Source: providerlimit.SourceProvider}, quota.PerSecond)
+}

@@ -218,12 +218,13 @@ func (m *Module) startReconciliation(ctx context.Context, s *ent.Scoped, target 
 
 // failReconciliation puts off a window whose page was not read, for longer with every failure in a
 // row, and ends the job: a job waiting to try again would hold up a Member's import of the stream.
-// A page the Provider's breaker held back leaves the window due, for a later sweep (ADR 0351).
+// A page held back, by the Provider's breaker or its share of the workers, leaves the window due,
+// for a later sweep (ADR 0351).
 func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read reconciliationRead, cause error) (bool, jobrun.Outcome) {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return true, jobrun.Outcome{Err: cause}
 	}
-	if _, ok := errors.AsType[*providerexecutor.PausedError](cause); ok {
+	if _, held := providerexecutor.Postponed(cause); held {
 		return true, jobrun.Outcome{}
 	}
 	id, streamID := read.target.ConnectionID, read.target.StreamID
