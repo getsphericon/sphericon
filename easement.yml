@@ -169,6 +169,7 @@ forbid_symbol:
       - internal/domain/orchestration/rules/*.go
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/instance/instancestates/*.go
+      - internal/domain/insights/analyticsstore/*.go # the removals and the horizon the Analytics store's loader reads span every Workspace (ADR 0347)
       - internal/usecase/userdeletion/*.go
       - internal/usecase/contacterasure/*.go
       - internal/usecase/marketingarmingupgrade/*.go
