@@ -18,6 +18,8 @@ const (
 	FieldCreatedAt = "created_at"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
+	// FieldWrittenXid holds the string denoting the written_xid field in the database.
+	FieldWrittenXid = "written_xid"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
 	// FieldSourceID holds the string denoting the source_id field in the database.
@@ -146,6 +148,7 @@ var Columns = []string{
 	FieldID,
 	FieldCreatedAt,
 	FieldUpdatedAt,
+	FieldWrittenXid,
 	FieldWorkspaceID,
 	FieldSourceID,
 	FieldContactID,
@@ -233,6 +236,11 @@ func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByUpdatedAt orders the results by the updated_at field.
 func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
+}
+
+// ByWrittenXid orders the results by the written_xid field.
+func ByWrittenXid(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWrittenXid, opts...).ToFunc()
 }
 
 // ByWorkspaceID orders the results by the workspace_id field.

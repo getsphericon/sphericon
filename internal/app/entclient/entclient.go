@@ -15,6 +15,7 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/schema"
 	"github.com/getsphericon/sphericon/internal/domain/identity/usertombstones"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
@@ -52,6 +53,7 @@ func (c Clients) New(sqlDB *sql.DB) *ent.Client {
 	client.Use(Revision)
 	client.Use(c.logs...)
 	client.Use(unchanged)
+	client.Use(WrittenXID)
 	return client
 }
 
@@ -84,6 +86,69 @@ func Revision(next ent.Mutator) ent.Mutator {
 		}
 		return v, err
 	})
+}
+
+// WrittenXID is the hook that stamps the id of the transaction on every create and update of a type
+// the Analytics store reads (ent.Kinds: Streamed, ADR 0347), bulk ones included, on every client of the
+// application, so no writer can forget it. The transaction reads its id once. The stamp overrides any
+// value the write set. A write outside a transaction commits by itself, and the row must take the id
+// of the transaction that wrote it, or a page could pass it:
+//   - a create sets nothing: it is one INSERT statement (a bulk one too, whose builders run this
+//     hook each, on the context the bulk was saved with, so none could open a transaction the rest
+//     share), and the column's default is the id of the transaction that runs it;
+//   - an update is made in a transaction the hook opens for it, the context joined to it (db.WithTx).
+func WrittenXID(next ent.Mutator) ent.Mutator {
+	return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+		if !ent.Kinds[m.Type()].Streamed || !m.Op().Is(ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne) {
+			return next.Mutate(ctx, m)
+		}
+		if tx, ok := db.Of(m); ok {
+			return stamp(ctx, tx, m, next)
+		}
+		if tx, ok := db.Joined(ctx); ok {
+			return stamp(ctx, tx, m, next)
+		}
+		if m.Op().Is(ent.OpCreate) {
+			return next.Mutate(ctx, m)
+		}
+		cm, ok := m.(interface{ Client() *ent.Client })
+		if !ok {
+			return nil, fmt.Errorf("stamping the writing transaction of %s: the mutation has no client", m.Type())
+		}
+		entTx, err := cm.Client().Tx(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("opening the transaction of a %s write: %w", m.Type(), err)
+		}
+		tx, ok := entTx.Underlying().(*db.Tx)
+		if !ok {
+			return nil, errors.Join(fmt.Errorf("stamping the writing transaction of %s: the client runs on another driver", m.Type()), entTx.Rollback())
+		}
+		// a panic between the transaction and its commit rolls it back too
+		committed := false
+		defer func() {
+			if !committed {
+				_ = entTx.Rollback()
+			}
+		}()
+		v, err := stamp(db.WithTx(ctx, tx), tx, m, next)
+		if err != nil {
+			return nil, err
+		}
+		committed = true
+		return v, entTx.Commit()
+	})
+}
+
+// stamp sets the transaction's id on m and runs it on next.
+func stamp(ctx context.Context, tx *db.Tx, m ent.Mutation, next ent.Mutator) (ent.Value, error) {
+	xid, err := tx.XID(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := m.SetField(schema.WrittenXIDColumn, xid); err != nil {
+		return nil, fmt.Errorf("stamping the writing transaction of %s: %w", m.Type(), err)
+	}
+	return next.Mutate(ctx, m)
 }
 
 // conditionKey is the context key of the condition Revision put on an update (condition).

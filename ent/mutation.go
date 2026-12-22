@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -219,6 +220,7 @@ const (
 
 	// Node types.
 	TypeAPIToken                      = "APIToken"
+	TypeAnalyticsRemoval              = "AnalyticsRemoval"
 	TypeAttentionBaseline             = "AttentionBaseline"
 	TypeAttentionItem                 = "AttentionItem"
 	TypeAuditEntry                    = "AuditEntry"
@@ -714,6 +716,221 @@ func (m *APITokenMutation) OldField(ctx context.Context, name string) (ent.Value
 		return m.OldOauthClientID(ctx)
 	}
 	return nil, fmt.Errorf("unknown APIToken field %s", name)
+}
+
+// AnalyticsRemovalMutation represents an operation that mutates the AnalyticsRemoval nodes in the graph.
+type AnalyticsRemovalMutation struct {
+	analyticsremoval.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*AnalyticsRemoval, error)
+}
+
+var _ ent.Mutation = (*AnalyticsRemovalMutation)(nil)
+
+// analyticsremovalOption allows management of the mutation configuration using functional options.
+type analyticsremovalOption func(*AnalyticsRemovalMutation)
+
+// newAnalyticsRemovalMutation creates new mutation for the AnalyticsRemoval entity.
+func newAnalyticsRemovalMutation(c config, op Op, opts ...analyticsremovalOption) *AnalyticsRemovalMutation {
+	m := &AnalyticsRemovalMutation{
+		Mutation: *analyticsremoval.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AnalyticsRemoval entities.
+func (m *AnalyticsRemovalMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AnalyticsRemovalMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withAnalyticsRemovalID sets the ID field of the mutation.
+func withAnalyticsRemovalID(id int64) analyticsremovalOption {
+	return func(m *AnalyticsRemovalMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AnalyticsRemoval
+		)
+		m.oldValue = func(ctx context.Context) (*AnalyticsRemoval, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AnalyticsRemoval.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAnalyticsRemoval sets the old AnalyticsRemoval of the mutation.
+func withAnalyticsRemoval(node *AnalyticsRemoval) analyticsremovalOption {
+	return func(m *AnalyticsRemovalMutation) {
+		m.oldValue = func(context.Context) (*AnalyticsRemoval, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AnalyticsRemovalMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AnalyticsRemovalMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AnalyticsRemovalMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().AnalyticsRemoval.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AnalyticsRemoval entity.
+// If the AnalyticsRemoval object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsRemovalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AnalyticsRemoval entity.
+// If the AnalyticsRemoval object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsRemovalMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWrittenXid returns the old "written_xid" field's value of the AnalyticsRemoval entity.
+// If the AnalyticsRemoval object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsRemovalMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the AnalyticsRemoval entity.
+// If the AnalyticsRemoval object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsRemovalMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldContactID returns the old "contact_id" field's value of the AnalyticsRemoval entity.
+// If the AnalyticsRemoval object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AnalyticsRemovalMutation) OldContactID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContactID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContactID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContactID: %w", err)
+	}
+	return oldValue.ContactID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AnalyticsRemovalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case analyticsremoval.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case analyticsremoval.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case analyticsremoval.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
+	case analyticsremoval.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case analyticsremoval.FieldContactID:
+		return m.OldContactID(ctx)
+	}
+	return nil, fmt.Errorf("unknown AnalyticsRemoval field %s", name)
 }
 
 // AttentionBaselineMutation represents an operation that mutates the AttentionBaseline nodes in the graph.
@@ -14440,6 +14657,23 @@ func (m *EventMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err erro
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the Event entity.
+// If the Event object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EventMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -14925,6 +15159,8 @@ func (m *EventMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreatedAt(ctx)
 	case event.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case event.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case event.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case event.FieldSourceID:
@@ -24125,6 +24361,23 @@ func (m *OrderMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err erro
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the Order entity.
+// If the Order object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the Order entity.
 // If the Order object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -24372,6 +24625,8 @@ func (m *OrderMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldCreatedAt(ctx)
 	case order.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case order.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case order.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case order.FieldOrderID:
@@ -25188,6 +25443,23 @@ func (m *OrderMovementMutation) OldUpdatedAt(ctx context.Context) (v time.Time, 
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the OrderMovement entity.
+// If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrderMovementMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the OrderMovement entity.
 // If the OrderMovement object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -25299,6 +25571,8 @@ func (m *OrderMovementMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldCreatedAt(ctx)
 	case ordermovement.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case ordermovement.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case ordermovement.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case ordermovement.FieldOrderID:

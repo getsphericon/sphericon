@@ -58,6 +58,12 @@ func (_c *OrderCreate) SetNillableUpdatedAt(v *time.Time) *OrderCreate {
 	return _c
 }
 
+// SetWrittenXid sets the "written_xid" field.
+func (_c *OrderCreate) SetWrittenXid(v uint64) *OrderCreate {
+	_c.mutation.SetWrittenXid(v)
+	return _c
+}
+
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *OrderCreate) SetWorkspaceID(v int64) *OrderCreate {
 	_c.mutation.SetWorkspaceID(v)
@@ -396,6 +402,10 @@ func (_c *OrderCreate) createSpec() (*Order, *sqlgraph.CreateSpec) {
 		_spec.SetField(order.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
+	if value, ok := _c.mutation.WrittenXid(); ok {
+		_spec.SetField(order.FieldWrittenXid, field.TypeUint64, value)
+		_node.WrittenXid = value
+	}
 	if value, ok := _c.mutation.OrderID(); ok {
 		_spec.SetField(order.FieldOrderID, field.TypeString, value)
 		_node.OrderID = value
@@ -594,6 +604,24 @@ func (u *OrderUpsert) SetUpdatedAt(v time.Time) *OrderUpsert {
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *OrderUpsert) UpdateUpdatedAt() *OrderUpsert {
 	u.SetExcluded(order.FieldUpdatedAt)
+	return u
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *OrderUpsert) SetWrittenXid(v uint64) *OrderUpsert {
+	u.Set(order.FieldWrittenXid, v)
+	return u
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *OrderUpsert) UpdateWrittenXid() *OrderUpsert {
+	u.SetExcluded(order.FieldWrittenXid)
+	return u
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *OrderUpsert) AddWrittenXid(v uint64) *OrderUpsert {
+	u.Add(order.FieldWrittenXid, v)
 	return u
 }
 
@@ -857,6 +885,27 @@ func (u *OrderUpsertOne) SetUpdatedAt(v time.Time) *OrderUpsertOne {
 func (u *OrderUpsertOne) UpdateUpdatedAt() *OrderUpsertOne {
 	return u.Update(func(s *OrderUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *OrderUpsertOne) SetWrittenXid(v uint64) *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *OrderUpsertOne) AddWrittenXid(v uint64) *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *OrderUpsertOne) UpdateWrittenXid() *OrderUpsertOne {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 
@@ -1317,6 +1366,27 @@ func (u *OrderUpsertBulk) SetUpdatedAt(v time.Time) *OrderUpsertBulk {
 func (u *OrderUpsertBulk) UpdateUpdatedAt() *OrderUpsertBulk {
 	return u.Update(func(s *OrderUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *OrderUpsertBulk) SetWrittenXid(v uint64) *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.SetWrittenXid(v)
+	})
+}
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *OrderUpsertBulk) AddWrittenXid(v uint64) *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.AddWrittenXid(v)
+	})
+}
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *OrderUpsertBulk) UpdateWrittenXid() *OrderUpsertBulk {
+	return u.Update(func(s *OrderUpsert) {
+		s.UpdateWrittenXid()
 	})
 }
 

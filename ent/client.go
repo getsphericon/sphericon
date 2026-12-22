@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -155,6 +156,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// APIToken is the client for interacting with the APIToken builders.
 	APIToken *APITokenClient
+	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
+	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
 	AttentionBaseline *AttentionBaselineClient
 	// AttentionItem is the client for interacting with the AttentionItem builders.
@@ -423,6 +426,7 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.APIToken = NewAPITokenClient(c.config)
+	c.AnalyticsRemoval = NewAnalyticsRemovalClient(c.config)
 	c.AttentionBaseline = NewAttentionBaselineClient(c.config)
 	c.AttentionItem = NewAttentionItemClient(c.config)
 	c.AuditEntry = NewAuditEntryClient(c.config)
@@ -644,6 +648,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:                           ctx,
 		config:                        cfg,
 		APIToken:                      NewAPITokenClient(cfg),
+		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
 		AuditEntry:                    NewAuditEntryClient(cfg),
@@ -792,6 +797,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:                           ctx,
 		config:                        cfg,
 		APIToken:                      NewAPITokenClient(cfg),
+		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
 		AuditEntry:                    NewAuditEntryClient(cfg),
@@ -949,16 +955,16 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
-		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
-		c.AutomationRun, c.AutomationSegmentObservation, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.CapturedMessage,
-		c.Confirmation, c.Connection, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.APIToken, c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem,
+		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
+		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSegmentObservation,
+		c.AutomationSkippedEntry, c.AutomationStepRecord, c.AutomationVersion,
+		c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
+		c.CapturedMessage, c.Confirmation, c.Connection, c.ConnectionLimiter,
+		c.ConnectionProviderState, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -990,16 +996,16 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIToken, c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
-		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
-		c.AutomationRun, c.AutomationSegmentObservation, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.CapturedMessage,
-		c.Confirmation, c.Connection, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.APIToken, c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem,
+		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
+		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSegmentObservation,
+		c.AutomationSkippedEntry, c.AutomationStepRecord, c.AutomationVersion,
+		c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
+		c.CapturedMessage, c.Confirmation, c.Connection, c.ConnectionLimiter,
+		c.ConnectionProviderState, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1032,6 +1038,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *APITokenMutation:
 		return c.APIToken.mutate(ctx, m)
+	case *AnalyticsRemovalMutation:
+		return c.AnalyticsRemoval.mutate(ctx, m)
 	case *AttentionBaselineMutation:
 		return c.AttentionBaseline.mutate(ctx, m)
 	case *AttentionItemMutation:
@@ -1487,6 +1495,139 @@ func (c *APITokenClient) mutate(ctx context.Context, m *APITokenMutation) (Value
 		return (&APITokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown APIToken mutation op: %q", m.Op())
+	}
+}
+
+// AnalyticsRemovalClient is a client for the AnalyticsRemoval schema.
+type AnalyticsRemovalClient struct {
+	config
+}
+
+// NewAnalyticsRemovalClient returns a client for the AnalyticsRemoval from the given config.
+func NewAnalyticsRemovalClient(c config) *AnalyticsRemovalClient {
+	return &AnalyticsRemovalClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `analyticsremoval.Hooks(f(g(h())))`.
+func (c *AnalyticsRemovalClient) Use(hooks ...Hook) {
+	c.hooks.AnalyticsRemoval = append(c.hooks.AnalyticsRemoval, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `analyticsremoval.Intercept(f(g(h())))`.
+func (c *AnalyticsRemovalClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AnalyticsRemoval = append(c.inters.AnalyticsRemoval, interceptors...)
+}
+
+// Create returns a builder for creating a AnalyticsRemoval entity.
+func (c *AnalyticsRemovalClient) Create() *AnalyticsRemovalCreate {
+	mutation := newAnalyticsRemovalMutation(c.config, OpCreate)
+	return &AnalyticsRemovalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AnalyticsRemoval entities.
+func (c *AnalyticsRemovalClient) CreateBulk(builders ...*AnalyticsRemovalCreate) *AnalyticsRemovalCreateBulk {
+	return &AnalyticsRemovalCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AnalyticsRemovalClient) MapCreateBulk(slice any, setFunc func(*AnalyticsRemovalCreate, int)) *AnalyticsRemovalCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AnalyticsRemovalCreateBulk{err: fmt.Errorf("calling to AnalyticsRemovalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AnalyticsRemovalCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AnalyticsRemovalCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AnalyticsRemoval.
+func (c *AnalyticsRemovalClient) Update() *AnalyticsRemovalUpdate {
+	mutation := newAnalyticsRemovalMutation(c.config, OpUpdate)
+	return &AnalyticsRemovalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AnalyticsRemovalClient) UpdateOne(_m *AnalyticsRemoval) *AnalyticsRemovalUpdateOne {
+	mutation := newAnalyticsRemovalMutation(c.config, OpUpdateOne, withAnalyticsRemoval(_m))
+	return &AnalyticsRemovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AnalyticsRemovalClient) UpdateOneID(id int64) *AnalyticsRemovalUpdateOne {
+	mutation := newAnalyticsRemovalMutation(c.config, OpUpdateOne, withAnalyticsRemovalID(id))
+	return &AnalyticsRemovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AnalyticsRemoval.
+func (c *AnalyticsRemovalClient) Delete() *AnalyticsRemovalDelete {
+	mutation := newAnalyticsRemovalMutation(c.config, OpDelete)
+	return &AnalyticsRemovalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AnalyticsRemovalClient) DeleteOne(_m *AnalyticsRemoval) *AnalyticsRemovalDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AnalyticsRemovalClient) DeleteOneID(id int64) *AnalyticsRemovalDeleteOne {
+	builder := c.Delete().Where(analyticsremoval.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &AnalyticsRemovalDeleteOne{builder}
+}
+
+// Query returns a query builder for AnalyticsRemoval.
+func (c *AnalyticsRemovalClient) Query() *AnalyticsRemovalQuery {
+	return &AnalyticsRemovalQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAnalyticsRemoval},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AnalyticsRemoval entity by its id.
+func (c *AnalyticsRemovalClient) Get(ctx context.Context, id int64) (*AnalyticsRemoval, error) {
+	return c.Query().Where(analyticsremoval.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AnalyticsRemovalClient) GetX(ctx context.Context, id int64) *AnalyticsRemoval {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *AnalyticsRemovalClient) Hooks() []Hook {
+	return c.hooks.AnalyticsRemoval
+}
+
+// Interceptors returns the client interceptors.
+func (c *AnalyticsRemovalClient) Interceptors() []Interceptor {
+	return c.inters.AnalyticsRemoval
+}
+
+func (c *AnalyticsRemovalClient) mutate(ctx context.Context, m *AnalyticsRemovalMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AnalyticsRemovalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AnalyticsRemovalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AnalyticsRemovalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AnalyticsRemovalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AnalyticsRemoval mutation op: %q", m.Op())
 	}
 }
 
@@ -25147,11 +25288,11 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
-		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
-		AutomationSegmentObservation, AutomationSkippedEntry, AutomationStepRecord,
-		AutomationVersion, Binding, BrandKit, Broadcast, BroadcastAuthor,
-		BroadcastRecipient, CapturedMessage, Confirmation, Connection,
+		APIToken, AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry,
+		AuthAttempt, Automation, AutomationAuthor, AutomationOccurrenceCursor,
+		AutomationRun, AutomationSegmentObservation, AutomationSkippedEntry,
+		AutomationStepRecord, AutomationVersion, Binding, BrandKit, Broadcast,
+		BroadcastAuthor, BroadcastRecipient, CapturedMessage, Confirmation, Connection,
 		ConnectionLimiter, ConnectionProviderState, ConsentRecord, ConsentStamp,
 		Contact, ContactDate, ContactImport, ContactImportChunk,
 		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
@@ -25177,11 +25318,11 @@ type (
 		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
-		APIToken, AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
-		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
-		AutomationSegmentObservation, AutomationSkippedEntry, AutomationStepRecord,
-		AutomationVersion, Binding, BrandKit, Broadcast, BroadcastAuthor,
-		BroadcastRecipient, CapturedMessage, Confirmation, Connection,
+		APIToken, AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry,
+		AuthAttempt, Automation, AutomationAuthor, AutomationOccurrenceCursor,
+		AutomationRun, AutomationSegmentObservation, AutomationSkippedEntry,
+		AutomationStepRecord, AutomationVersion, Binding, BrandKit, Broadcast,
+		BroadcastAuthor, BroadcastRecipient, CapturedMessage, Confirmation, Connection,
 		ConnectionLimiter, ConnectionProviderState, ConsentRecord, ConsentStamp,
 		Contact, ContactDate, ContactImport, ContactImportChunk,
 		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
