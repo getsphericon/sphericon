@@ -194,16 +194,17 @@ func stopSettings(ctx context.Context, s *ent.Scoped, id int64, fault providers.
 	if err != nil {
 		return err
 	}
-	m, rewrite := lifecycle.Loaded(settingsStandingOf(state), func(ctx context.Context, from, to settingsStanding) (bool, error) {
-		update := stateOf(s, id).SetSettingsFault(fault)
-		if from != to {
-			update.Where(connectionproviderstate.SettingsStoppedAtIsNil()).SetSettingsStoppedAt(at)
-		}
-		n, err := update.Save(ctx)
-		return n == 1, err
+	m := settingsMachine(lifecycle.Storage[settingsStanding]{
+		Read: func(context.Context) (settingsStanding, error) { return settingsStandingOf(state), nil },
+		Write: func(ctx context.Context, _, _ settingsStanding) (bool, error) {
+			n, err := stateOf(s, id).Where(connectionproviderstate.SettingsStoppedAtIsNil()).
+				SetSettingsStoppedAt(at).SetSettingsFault(fault).Save(ctx)
+			return n == 1, err
+		},
 	})
-	configureSettings(m)
-	m.Configure(settingsStopped).InternalTransition(triggerStop, rewrite)
+	m.Configure(settingsStopped).InternalTransition(triggerStop, func(ctx context.Context, _ ...any) error {
+		return wroteState(stateOf(s, id).SetSettingsFault(fault).Save(ctx))
+	})
 	return m.FireCtx(ctx, triggerStop)
 }
 
@@ -214,13 +215,14 @@ func restoreSettings(ctx context.Context, s *ent.Scoped, id int64) error {
 	if err != nil {
 		return err
 	}
-	m, _ := lifecycle.Loaded(settingsStandingOf(state), func(ctx context.Context, _, _ settingsStanding) (bool, error) {
-		n, err := stateOf(s, id).Where(connectionproviderstate.SettingsStoppedAtNotNil()).
-			ClearSettingsStoppedAt().ClearSettingsFault().Save(ctx)
-		return n == 1, err
-	})
-	configureSettings(m)
-	return m.FireCtx(ctx, triggerRestore)
+	return settingsMachine(lifecycle.Storage[settingsStanding]{
+		Read: func(context.Context) (settingsStanding, error) { return settingsStandingOf(state), nil },
+		Write: func(ctx context.Context, _, _ settingsStanding) (bool, error) {
+			n, err := stateOf(s, id).Where(connectionproviderstate.SettingsStoppedAtNotNil()).
+				ClearSettingsStoppedAt().ClearSettingsFault().Save(ctx)
+			return n == 1, err
+		},
+	}).FireCtx(ctx, triggerRestore)
 }
 
 func readState(ctx context.Context, s *ent.Scoped, id int64) (*ent.ConnectionProviderState, error) {
@@ -252,14 +254,16 @@ func settingsStandingOf(state *ent.ConnectionProviderState) settingsStanding {
 	return settingsUsable
 }
 
-// configureSettings is the table of the settings' standing: usable settings judged usable again
-// change nothing. The stop of an already stopped Connection is stopSettings's own.
-func configureSettings(m *stateless.StateMachine) {
+// settingsMachine is the table of the settings' standing: usable settings judged usable again change
+// nothing. The stop of an already stopped Connection is stopSettings's own.
+func settingsMachine(storage lifecycle.Storage[settingsStanding]) *stateless.StateMachine {
+	m := lifecycle.New(storage)
 	m.Configure(settingsUsable).
 		Permit(triggerStop, settingsStopped).
 		Ignore(triggerRestore)
 	m.Configure(settingsStopped).
 		Permit(triggerRestore, settingsUsable)
+	return m
 }
 
 // refusal is the provider's standing of a Connection's credentials, kept as provider_refused_at: a

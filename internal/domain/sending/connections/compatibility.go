@@ -72,7 +72,7 @@ func (c *Compatibility) check(ctx context.Context, executor providerexec.Executo
 			connection.FieldTopicSubscriptionsEncrypted).
 		WithIntegrations(func(q *ent.IntegrationQuery) {
 			q.Where(integration.DiscardedAtIsNil()).Select(senderFields...)
-		}).All(ctx)
+		}).WithProviderState().All(ctx)
 	if err != nil {
 		return providerexecutor.Unavailable
 	}
@@ -115,9 +115,17 @@ func stopped(fault providers.SettingsFault) (judgment, providerexecutor.Status) 
 }
 
 // record stores the judgment of the row on the transaction of s. A Connection whose authorization
-// changed since it was read is left alone: the judgment is of settings it no longer has.
+// changed since it was read is left alone: the judgment is of settings it no longer has. A judgment
+// that changes nothing takes no lock on the row.
 func (c *Compatibility) record(ctx context.Context, s *ent.Scoped, row *ent.Connection, version uint32, found judgment) error {
-	_, err := s.Connection().Query().
+	state, err := row.Edges.ProviderStateOrErr()
+	if err != nil {
+		return err
+	}
+	if found.fault == "" && found.account == "" && len(found.senders) == 0 && state.SettingsStoppedAt == nil {
+		return nil
+	}
+	_, err = s.Connection().Query().
 		Where(connection.ID(row.ID), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
 		ForUpdate().OnlyID(ctx)
 	if ent.IsNotFound(err) {

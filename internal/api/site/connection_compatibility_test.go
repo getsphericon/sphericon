@@ -13,8 +13,6 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -25,9 +23,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -401,6 +401,7 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	connect := func(c *siteapi.Client, workspace siteapi.EntityID, key, mailbox string) (account, sender siteapi.EntityID) {
 		t.Helper()
 		input := firstSenderOf(providerID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"mailbox": mailbox, "byline": "News"})
+		// test writes: the accounts of the two Workspaces that the new release of the adapter judges.
 		created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 			ProviderID: providerID, Name: siteapi.Name(mailbox), Authorization: siteapi.ConnectionSettings{"key": key}, Sender: input,
 		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
@@ -409,11 +410,13 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	}
 	makeDefault := func(c *siteapi.Client, workspace, sender siteapi.EntityID) {
 		t.Helper()
+		// test writes: choose the account the next send goes through.
 		_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
 			siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: sender})
 		require.NoError(t, err)
 	}
 	stale, staleSender := connect(owner, acme(), "old-key", "news@mail.acme.com")
+	// test writes: a second sender of the account to be stopped, which raises no item of its own.
 	_, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 			siteapi.SiteGenericConfigInput{
@@ -488,6 +491,7 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	afterHold := adapter.sent()
 	assert.Equal(t, before, afterHold, "held, not sent")
 
+	// test writes: the new authorization is what releases the held sends.
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name: "news@mail.acme.com", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"key": "good-again"}),
 	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: stale})

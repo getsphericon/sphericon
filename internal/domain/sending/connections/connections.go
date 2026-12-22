@@ -282,7 +282,7 @@ type PreparedUpdate struct {
 
 // RewriteSenders stores, through save on the transaction s, the senders' settings that a new
 // authorization brought to the version it was made in.
-func (p *PreparedUpdate) RewriteSenders(ctx context.Context, s *ent.Scoped, save SaveSenderSettings) error {
+func (m *Module) RewriteSenders(ctx context.Context, s *ent.Scoped, p *PreparedUpdate, save SaveSenderSettings) error {
 	for _, sender := range p.senders {
 		if err := save(ctx, s, sender.row, sender.sealed); err != nil {
 			return err
@@ -339,6 +339,13 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	authorization := map[string]string{}
 	if !outdated {
 		maps.Copy(authorization, previous)
+	}
+	if unusable {
+		// A field the adapter no longer declares would fail its schema again.
+		maps.DeleteFunc(authorization, func(field, _ string) bool {
+			_, declared := setup.Account.Properties[field]
+			return !declared
+		})
 	}
 	maps.Copy(authorization, changes)
 	if current.ProviderAccountID == "" {

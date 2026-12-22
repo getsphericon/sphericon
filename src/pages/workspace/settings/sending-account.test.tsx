@@ -482,13 +482,14 @@ test('says that an account without senders has none and adds a sender on the acc
 })
 
 test('says why the stored settings cannot be used and asks for a new authorization', async () => {
-  const { screen } = await mount([], [], {
+  const { screen } = await mount([], [getSiteIntegrationsListMockHandler([])], {
     record: { ...account, standing: unreadableStanding },
   })
   const alert = screen.getByRole('alert').filter({ hasText: 'Settings cannot be used' })
   await expect.element(alert).toBeVisible()
-  await expect.element(alert).toHaveTextContent('The stored settings cannot be opened.')
-  await expect.element(alert).toHaveTextContent('Enter the authorization again')
+  await expect
+    .element(alert.getByText(/cannot be opened.*Enter the authorization again/))
+    .toBeVisible()
 })
 
 test('a Member without the permission to manage integrations reads the page and changes nothing', async () => {

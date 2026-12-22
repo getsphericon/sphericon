@@ -174,7 +174,7 @@
   can_delete: true
   provider_id: plivo
   settings_version: 1
-  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-callback\",\"apiSecret\":\"fixture-secret-callback\"}" }}'
+  authorization_encrypted: '{{ encrypt "{\"authId\":\"FIXTUREACCOUNT000001\",\"authToken\":\"fixture-secret-callback\"}" }}'
   created_at: '{{hoursAgo 720}}'
   updated_at: '{{hoursAgo 720}}'
 - id: 985102 # fixture: ConnectionAcmeTwilioSetup
