@@ -356,7 +356,7 @@ func TestEveryDocumentOfTheRepositoryIsScanned(t *testing.T) {
 
 	_, err = boundgen.Generate(specs, bounds, transport)
 
-	require.ErrorContains(t, err, "staff operation StaffInstance_listAuditEntries parameter limit")
+	require.ErrorContains(t, err, "staff operation StaffJobs_list parameter limit")
 	require.ErrorContains(t, err, "staffee StaffSuspendInput.reason")
 	require.ErrorContains(t, err, "telemetry TelemetryReport.instanceId")
 }

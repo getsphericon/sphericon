@@ -1939,6 +1939,13 @@ func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInp
 	}
 	return workspaceviewSetSecondFactorRequirementInput
 }
+func (c *InputsImpl) SegmentContactsList(source site.SiteSegmentContactsListParams) segments.ContactsListInput {
+	var segmentsContactsListInput segments.ContactsListInput
+	segmentsContactsListInput.SegmentID = EntityKey(source.SegmentID)
+	segmentsContactsListInput.Search = stringIn(source.Search)
+	// segmentsContactsListInput.Page: ignore
+	return segmentsContactsListInput
+}
 func (c *InputsImpl) SegmentCreate(source *site.CreateSegmentInput) (segments.CreateInput, error) {
 	var segmentsCreateInput segments.CreateInput
 	if source != nil {

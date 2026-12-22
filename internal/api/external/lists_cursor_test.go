@@ -67,12 +67,12 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 			fixtures.SxCursorWebhookBID, fixtures.SxCursorWebhookAID)
 	})
 	t.Run("API tokens", func(t *testing.T) {
-		// SxCursor's tokens are the thirteen of the scopes above, so the list pages over exactly them.
+		// SxCursor's tokens are the thirteen of the scopes above and the two the MCP tests read, so the list pages over exactly them.
 		c := sxCursor(t, env, apitokens.ScopeTokensRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.APITokenList, error) {
 			return c.TokensList(t.Context(), externalapi.TokensListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
 		}, func(it externalapi.APITokenInfo) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenTokensID, fixtures.SxCursorTokenWebhooksID, fixtures.SxCursorTokenTemplatesID,
+			fixtures.SxCursorTokenContactsCustomFieldsID, fixtures.SxCursorTokenAutomationsEnrollmentsID, fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenTokensID, fixtures.SxCursorTokenWebhooksID, fixtures.SxCursorTokenTemplatesID,
 			fixtures.SxCursorTokenSendingDomainsID, fixtures.SxCursorTokenSegmentsID, fixtures.SxCursorTokenCustomFieldsID, fixtures.SxCursorTokenIntegrationsID,
 			fixtures.SxCursorTokenContactsID, fixtures.SxCursorTokenCapturedMessagesID, fixtures.SxCursorTokenBroadcastsID, fixtures.SxCursorTokenEnrollmentsID,
 			fixtures.SxCursorTokenAutomationsID)

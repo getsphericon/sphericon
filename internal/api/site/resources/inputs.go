@@ -180,6 +180,10 @@ type Inputs interface {
 	// goverter:ignore Opener
 	DomainJoinSet(source *siteapi.SiteSetDomainJoinInput) workspaces.SetDomainJoinInput
 
+	// The page is the request's page and page size, which the handler sets.
+	// goverter:ignore Page
+	SegmentContactsList(source siteapi.SiteSegmentContactsListParams) segments.ContactsListInput
+
 	// goverter:ignore Page
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
 

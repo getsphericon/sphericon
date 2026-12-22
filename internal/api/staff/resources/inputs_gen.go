@@ -8,6 +8,7 @@ import (
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	jobqueue "github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	signupitemkind "github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	staffpermission "github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
@@ -23,6 +24,12 @@ func (c *InputsImpl) ChangePassword(source *staff.StaffChangePasswordInput) staf
 		staffmembersChangePasswordInput.Code = (*source).Code
 	}
 	return staffmembersChangePasswordInput
+}
+func (c *InputsImpl) InstanceAuditEntries(source staff.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput {
+	var instanceauditentriesEntriesInput instanceauditentries.EntriesInput
+	instanceauditentriesEntriesInput.Action = stringIn(source.Action)
+	// instanceauditentriesEntriesInput.Page: ignore
+	return instanceauditentriesEntriesInput
 }
 func (c *InputsImpl) JobList(source staff.StaffJobsListParams) jobqueue.ListInput {
 	var jobqueueListInput jobqueue.ListInput
