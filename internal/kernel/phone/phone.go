@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/nyaruka/phonenumbers"
+	"github.com/nyaruka/phonenumbers/v2"
 )
 
 var (
@@ -71,10 +71,14 @@ func Country(number string) string {
 	return countryOf(n)
 }
 
+// unknownRegion is CLDR's code for no known region, which the library answers with and does not
+// export (its upgrading guide says to keep a copy).
+const unknownRegion = "ZZ"
+
 // countryOf is Country of a number already parsed.
 func countryOf(n *phonenumbers.PhoneNumber) string {
 	switch region := phonenumbers.GetRegionCodeForNumber(n); region {
-	case phonenumbers.UNKNOWN_REGION, phonenumbers.REGION_CODE_FOR_NON_GEO_ENTITY:
+	case unknownRegion, phonenumbers.REGION_CODE_FOR_NON_GEO_ENTITY:
 		return ""
 	default:
 		return region

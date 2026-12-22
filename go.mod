@@ -47,7 +47,7 @@ require (
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
 	github.com/monperrus/crawler-user-agents v1.98.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
-	github.com/nyaruka/phonenumbers v1.8.1
+	github.com/nyaruka/phonenumbers/v2 v2.1.3
 	github.com/ogen-go/ogen v1.27.0
 	github.com/oklog/ulid/v2 v2.1.2
 	github.com/osteele/liquid v1.9.2
