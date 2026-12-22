@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -109,4 +110,51 @@ func TestTheAnswerRoundTrips(t *testing.T) {
 	out, err := analyticsclient.ReadAnswer(bytes.NewReader(body))
 	require.NoError(t, err)
 	assert.Equal(t, in, out)
+}
+
+// Every ask is counted by what answered it, and a fallback by its reason, a bounded set that names
+// no Workspace (ADR 0018).
+func TestAsksAreCountedByAnswerAndByFallbackReason(t *testing.T) {
+	metricstest.StartMetrics(t)
+	refuse := func(code int, state analyticsclient.State) http.HandlerFunc {
+		return func(w http.ResponseWriter, _ *http.Request) {
+			w.WriteHeader(code)
+			assert.NoError(t, json.NewEncoder(w).Encode(map[string]string{"state": string(state)}))
+		}
+	}
+	timingOut := func(_ http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+		case <-time.After(time.Second):
+		}
+	}
+	ask := func(h http.HandlerFunc, timeout time.Duration) {
+		srv := httptest.NewServer(h)
+		defer srv.Close()
+		c := analyticsclient.New(analyticsclient.Config{URL: srv.URL, Token: "secret", Lag: 15 * time.Minute, Timeout: timeout}, func() time.Time { return now }, http.DefaultClient)
+		_, err := c.Sets(t.Context(), 7, tests())
+		require.NoError(t, err)
+	}
+	ask(answering(now.Add(-time.Minute), []int64{1}), time.Second)
+	ask(answering(now.Add(-time.Minute), []int64{1}), time.Second)
+	ask(refuse(http.StatusConflict, analyticsclient.Loading), time.Second)
+	ask(refuse(http.StatusServiceUnavailable, analyticsclient.Standby), time.Second)
+	ask(refuse(http.StatusUnprocessableEntity, analyticsclient.Unsupported), time.Second)
+	ask(answering(now.Add(-time.Hour), []int64{1}), time.Second)
+	ask(func(w http.ResponseWriter, _ *http.Request) { http.Error(w, "boom", http.StatusInternalServerError) }, time.Second)
+	ask(timingOut, 50*time.Millisecond)
+	stopped := httptest.NewServer(http.NotFoundHandler())
+	url := stopped.URL
+	stopped.Close()
+	_, err := analyticsclient.New(analyticsclient.Config{URL: url, Token: "secret", Lag: time.Minute, Timeout: time.Second}, func() time.Time { return now }, http.DefaultClient).Sets(t.Context(), 7, tests())
+	require.NoError(t, err)
+
+	scrape := metricstest.ScrapeMetrics(t)
+	value := scrape.Reader(t)
+	assert.InDelta(t, 2, value("analytics_store_answers_total", nil), 0)
+	for reason, want := range map[string]float64{"loading": 1, "standby": 1, "unsupported": 1, "behind": 1, "error": 1, "timeout": 1, "unreachable": 1} {
+		assert.InDelta(t, want, value("analytics_store_fallbacks_total", map[string]string{"reason": reason}), 0, reason)
+	}
+	workspaceLabels := scrape.LabelValues(t, "workspace")
+	assert.Empty(t, workspaceLabels)
 }

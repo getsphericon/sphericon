@@ -166,3 +166,27 @@ groups:
           summary: Complaint rate through {{ $labels.provider }} is {{ $value | humanizePercentage }}
           description: More than 0.1% of messages accepted by {{ $labels.provider }} drew a spam complaint in the last hour.
           runbook_url: https://getsphericon.com/docs/operations/runbook
+
+  # The Analytics store (ADR 0347) is optional: without it these series do not exist and nothing fires.
+  # Segments keep answering from Postgres when it lags or is down, only slower.
+  - name: sphericon.analytics-store
+    rules:
+      - alert: SphericonAnalyticsStoreBehind
+        expr: max(analytics_store_watermark_age_seconds) > 900
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: The Analytics store is {{ $value | humanizeDuration }} behind Postgres
+          description: The least recently read Workspace of the store is further behind than the default lag of 15 minutes, so the app reads its Segments from Postgres. Check the store's log and its load on Postgres.
+          runbook_url: https://getsphericon.com/docs/operations/runbook
+
+      - alert: SphericonAnalyticsStoreFallingBack
+        expr: sum by (reason) (rate(analytics_store_fallbacks_total[15m])) > 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: The app reads from Postgres instead of the Analytics store ({{ $labels.reason }})
+          description: For 30 minutes the app has fallen back to Postgres for the reason {{ $labels.reason }}; Segments answer as without the store, slower.
+          runbook_url: https://getsphericon.com/docs/operations/runbook

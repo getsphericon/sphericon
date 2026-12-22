@@ -47,6 +47,7 @@ type Store struct {
 	pg    *sql.DB
 	files *files
 	now   func() time.Time
+	met   *metrics
 
 	mu     sync.Mutex
 	ready  bool
@@ -82,7 +83,14 @@ func New(cfg Config) (*Store, error) {
 		_ = pg.Close()
 		return nil, err
 	}
-	return &Store{cfg: cfg, pg: pg, files: f, now: now, states: map[int64]meta{}}, nil
+	s := &Store{cfg: cfg, pg: pg, files: f, now: now, states: map[int64]meta{}}
+	if s.met, err = newMetrics(s); err != nil {
+		_ = f.close()
+		_ = pg.Close()
+		return nil, fmt.Errorf("analyticsstore: register the metrics: %w", err)
+	}
+	f.met = s.met
+	return s, nil
 }
 
 // Run holds the writer's lock, then keeps every Workspace's file up to date until ctx ends. A second
@@ -167,4 +175,20 @@ func (s *Store) state(ws int64) (m meta, loaded, ready bool) {
 	defer s.mu.Unlock()
 	m, ok := s.states[ws]
 	return m, ok && m.Loaded, s.ready
+}
+
+// watermarks is how many Workspaces are loaded and the oldest moment any of them was read as of.
+func (s *Store) watermarks() (count int, oldest time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, m := range s.states {
+		if !m.Loaded {
+			continue
+		}
+		if count == 0 || m.ReadAt.Before(oldest) {
+			oldest = m.ReadAt
+		}
+		count++
+	}
+	return count, oldest
 }

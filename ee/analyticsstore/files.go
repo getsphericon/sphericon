@@ -50,6 +50,8 @@ type files struct {
 	dir string
 	max int
 	now func() time.Time
+	// met records rebuilds; set once by New, before any file opens.
+	met *metrics
 
 	mu       sync.Mutex
 	attached map[int64]*attachment
@@ -196,6 +198,7 @@ func (f *files) acquire(ctx context.Context, ws int64, rebuild bool) (meta, *lea
 			if err := f.remove(ws); err != nil {
 				return meta{}, nil, err
 			}
+			f.met.rebuilt(ctx)
 			if m, err = f.attach(ctx, ws); err != nil {
 				f.detach(ctx, ws)
 				return meta{}, nil, err
@@ -231,6 +234,14 @@ func (f *files) openCount() int {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return len(f.attached)
+}
+
+// memoryBytes is the memory DuckDB holds.
+func (f *files) memoryBytes(ctx context.Context) (int64, error) {
+	var total sql.NullInt64
+	// raw sql: DuckDB's own table function.
+	err := f.db.QueryRowContext(ctx, "SELECT sum(memory_usage_bytes)::BIGINT FROM duckdb_memory()").Scan(&total)
+	return total.Int64, err
 }
 
 func (f *files) peakCount() int {
