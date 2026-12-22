@@ -168,13 +168,14 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			require.Equal(t, rotated.HookURL, rotatedHook)
 			// The previous hook URL keeps reading callbacks through the overlap (ADR 0344); its expiry is
 			// the hooks suite's.
-			replyTwilio(t, env, route.HookURL, authToken, accountSID, "abcdef01", number, sender, "START")
+			subscriber := twilioSubscriber{authToken: authToken, accountSID: accountSID, number: number, sender: sender}
+			subscriber.reply(t, env, route.HookURL, "abcdef01", "START")
 			afterOldHook := canSendMarketingSMS(t, env, number)
 			assert.True(t, afterOldHook)
-			replyTwilio(t, env, rotated.HookURL, authToken, accountSID, "01234567", number, sender, "STOP")
+			subscriber.reply(t, env, rotated.HookURL, "01234567", "STOP")
 			afterRotatedStop := canSendMarketingSMS(t, env, number)
 			assert.False(t, afterRotatedStop)
-			replyTwilio(t, env, rotated.HookURL, authToken, accountSID, "89abcdef", number, sender, "START")
+			subscriber.reply(t, env, rotated.HookURL, "89abcdef", "START")
 			afterStart := canSendMarketingSMS(t, env, number)
 			assert.True(t, afterStart)
 		})
@@ -200,11 +201,14 @@ func canSendMarketingSMS(t *testing.T, env *testhelper.TestEnv, number string) b
 	return state.Eligible
 }
 
-// replyTwilio posts a subscriber's reply (STOP or START) to a callback URL and requires it read.
-func replyTwilio(t *testing.T, env *testhelper.TestEnv, hook, authToken, accountSID, sidTail, number, sender, body string) {
+// twilioSubscriber is a subscriber's number and the Twilio account and sender it writes to.
+type twilioSubscriber struct{ authToken, accountSID, number, sender string }
+
+// reply posts the subscriber's reply (STOP or START) to a callback URL and requires it read.
+func (c twilioSubscriber) reply(t *testing.T, env *testhelper.TestEnv, hook, sidTail, body string) {
 	t.Helper()
-	reply := url.Values{"AccountSid": {accountSID}, "MessageSid": {"SM" + strings.Repeat(sidTail, 4)},
-		"From": {number}, "To": {sender}, "Body": {body}}
-	response := env.PostTwilioCallback(t, hook, authToken, reply)
+	reply := url.Values{"AccountSid": {c.accountSID}, "MessageSid": {"SM" + strings.Repeat(sidTail, 4)},
+		"From": {c.number}, "To": {c.sender}, "Body": {body}}
+	response := env.PostTwilioCallback(t, hook, c.authToken, reply)
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 }

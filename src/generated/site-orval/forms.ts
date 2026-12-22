@@ -9846,6 +9846,7 @@ export type SiteIntegrationResource = zod.input<typeof SiteIntegrationResource>;
 export type SiteIntegrationResourceOutput = zod.output<typeof SiteIntegrationResource>;
 
 export const SiteIntegrationKeyRotationResponse = zod.object({
+  "id": EntityId.describe('The id of the rotation, as `keyRotationId`'),
   "startedAt": Timestamp.describe('When the rotation started'),
   "previousKeyExpiresAt": Timestamp.describe('Until when the previous hook URL keeps accepting callbacks'),
   "integration": SiteIntegrationResource.describe('The integration under its new key')

@@ -78,24 +78,24 @@ export function SenderSettingsForm({
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const confirm = useConfirmation()
-  const regenerate = useSiteIntegrationsCreateKeyRotation({
+  const rotate = useSiteIntegrationsCreateKeyRotation({
     mutation: {
       onSuccess: () =>
-        actionFeedback.success(t(($) => $.settings.integrations.inbound.regenerated)),
+        actionFeedback.success(t(($) => $.settings.integrations.inbound.rotateUrlDone)),
       onError: (error) =>
         actionFeedback.error(
           error,
-          t(($) => $.settings.integrations.inbound.regenerateError),
+          t(($) => $.settings.integrations.inbound.rotateUrlError),
         ),
     },
   })
   function rotateHook() {
     confirm({
-      title: t(($) => $.settings.integrations.inbound.regenerateConfirmTitle),
-      description: t(($) => $.settings.integrations.inbound.regenerateConfirm),
-      confirmLabel: t(($) => $.settings.integrations.inbound.regenerate),
+      title: t(($) => $.settings.integrations.inbound.rotateUrlConfirmTitle),
+      description: t(($) => $.settings.integrations.inbound.rotateUrlConfirm),
+      confirmLabel: t(($) => $.settings.integrations.inbound.rotateUrl),
       onConfirm: () =>
-        regenerate.mutate({ workspaceId: path.workspaceId, integrationId: path.integrationId }),
+        rotate.mutate({ workspaceId: path.workspaceId, integrationId: path.integrationId }),
     })
   }
 
@@ -144,10 +144,10 @@ export function SenderSettingsForm({
               size="compact-sm"
               variant="light"
               disabled={changed || mutation.isPending}
-              loading={regenerate.isPending}
+              loading={rotate.isPending}
               onClick={rotateHook}
             >
-              {t(($) => $.settings.integrations.inbound.regenerate)}
+              {t(($) => $.settings.integrations.inbound.rotateUrl)}
             </Button>
           </Group>
         </Stack>

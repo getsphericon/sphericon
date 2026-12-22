@@ -93,22 +93,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("instance", value); }
         }
 #endif
-        /// <summary>The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.KeyRotationRefusal? KeyRotation
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.KeyRotationRefusal?>("keyRotation"); }
-            set { BackingStore?.Set("keyRotation", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.KeyRotationRefusal KeyRotation
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.KeyRotationRefusal>("keyRotation"); }
-            set { BackingStore?.Set("keyRotation", value); }
-        }
-#endif
         /// <summary>The primary error message.</summary>
         public override string Message { get => base.Message; }
         /// <summary>When the next request of the kind a 429 refused will be accepted; sent only by the Sign-upaddress wait of a verification mail request (ADR 0223)</summary>
@@ -256,7 +240,6 @@ namespace Sphericon.Generated.Models
                 { "detail", n => { Detail = n.GetStringValue(); } },
                 { "errors", n => { Errors = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.FieldProblem>(global::Sphericon.Generated.Models.FieldProblem.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "instance", n => { Instance = n.GetStringValue(); } },
-                { "keyRotation", n => { KeyRotation = n.GetObjectValue<global::Sphericon.Generated.Models.KeyRotationRefusal>(global::Sphericon.Generated.Models.KeyRotationRefusal.CreateFromDiscriminatorValue); } },
                 { "nextRequestAt", n => { NextRequestAt = n.GetDateTimeOffsetValue(); } },
                 { "retryAfter", n => { RetryAfter = n.GetIntValue(); } },
                 { "servedVersions", n => { ServedVersions = n.GetCollectionOfEnumValues<global::Sphericon.Generated.Models.ApiVersion>()?.AsList(); } },
@@ -280,7 +263,6 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("detail", Detail);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.FieldProblem>("errors", Errors);
             writer.WriteStringValue("instance", Instance);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.KeyRotationRefusal>("keyRotation", KeyRotation);
             writer.WriteDateTimeOffsetValue("nextRequestAt", NextRequestAt);
             writer.WriteIntValue("retryAfter", RetryAfter);
             writer.WriteCollectionOfEnumValues<global::Sphericon.Generated.Models.ApiVersion>("servedVersions", ServedVersions);

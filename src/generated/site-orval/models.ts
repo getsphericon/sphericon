@@ -16061,6 +16061,8 @@ export interface SiteIntegrationResource {
  * A started Key rotation, with the integration as it stands under the new key.
  */
 export interface SiteIntegrationKeyRotationResponse {
+  /** The id of the rotation, as `keyRotationId` */
+  id: EntityId;
   /** When the rotation started */
   startedAt: Timestamp;
   /** Until when the previous hook URL keeps accepting callbacks */

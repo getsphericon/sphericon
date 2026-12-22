@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -161,6 +162,7 @@ type WorkspaceQuery struct {
 	withEventSources                   *EventSourceQuery
 	withEventSourceInputs              *EventSourceInputQuery
 	withEventSourceKeys                *EventSourceKeyQuery
+	withIntegrationKeyRotations        *IntegrationKeyRotationQuery
 	withEventSourceIdentifies          *EventSourceIdentifyQuery
 	withKnownHosts                     *KnownHostQuery
 	withConnectionLimiters             *ConnectionLimiterQuery
@@ -1089,6 +1091,28 @@ func (_q *WorkspaceQuery) QueryEventSourceKeys() *EventSourceKeyQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(eventsourcekey.Table, eventsourcekey.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.EventSourceKeysTable, workspace.EventSourceKeysColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryIntegrationKeyRotations chains the current query on the "integration_key_rotations" edge.
+func (_q *WorkspaceQuery) QueryIntegrationKeyRotations() *IntegrationKeyRotationQuery {
+	query := (&IntegrationKeyRotationClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(integrationkeyrotation.Table, integrationkeyrotation.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.IntegrationKeyRotationsTable, workspace.IntegrationKeyRotationsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2690,6 +2714,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withEventSources:                   _q.withEventSources.Clone(),
 		withEventSourceInputs:              _q.withEventSourceInputs.Clone(),
 		withEventSourceKeys:                _q.withEventSourceKeys.Clone(),
+		withIntegrationKeyRotations:        _q.withIntegrationKeyRotations.Clone(),
 		withEventSourceIdentifies:          _q.withEventSourceIdentifies.Clone(),
 		withKnownHosts:                     _q.withKnownHosts.Clone(),
 		withConnectionLimiters:             _q.withConnectionLimiters.Clone(),
@@ -3174,6 +3199,17 @@ func (_q *WorkspaceQuery) WithEventSourceKeys(opts ...func(*EventSourceKeyQuery)
 		opt(query)
 	}
 	_q.withEventSourceKeys = query
+	return _q
+}
+
+// WithIntegrationKeyRotations tells the query-builder to eager-load the nodes that are connected to
+// the "integration_key_rotations" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithIntegrationKeyRotations(opts ...func(*IntegrationKeyRotationQuery)) *WorkspaceQuery {
+	query := (&IntegrationKeyRotationClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withIntegrationKeyRotations = query
 	return _q
 }
 
@@ -3937,7 +3973,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [100]bool{
+		loadedTypes = [101]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -3976,6 +4012,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withEventSources != nil,
 			_q.withEventSourceInputs != nil,
 			_q.withEventSourceKeys != nil,
+			_q.withIntegrationKeyRotations != nil,
 			_q.withEventSourceIdentifies != nil,
 			_q.withKnownHosts != nil,
 			_q.withConnectionLimiters != nil,
@@ -4333,6 +4370,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadEventSourceKeys(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.EventSourceKeys = []*EventSourceKey{} },
 			func(n *Workspace, e *EventSourceKey) { n.Edges.EventSourceKeys = append(n.Edges.EventSourceKeys, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withIntegrationKeyRotations; query != nil {
+		if err := _q.loadIntegrationKeyRotations(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.IntegrationKeyRotations = []*IntegrationKeyRotation{} },
+			func(n *Workspace, e *IntegrationKeyRotation) {
+				n.Edges.IntegrationKeyRotations = append(n.Edges.IntegrationKeyRotations, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -5947,6 +5993,36 @@ func (_q *WorkspaceQuery) loadEventSourceKeys(ctx context.Context, query *EventS
 	}
 	query.Where(predicate.EventSourceKey(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.EventSourceKeysColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadIntegrationKeyRotations(ctx context.Context, query *IntegrationKeyRotationQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *IntegrationKeyRotation)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(integrationkeyrotation.FieldWorkspaceID)
+	}
+	query.Where(predicate.IntegrationKeyRotation(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.IntegrationKeyRotationsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

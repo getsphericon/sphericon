@@ -51112,8 +51112,12 @@
       },
       "SiteIntegrationKeyRotationResponse": {
         "type": "object",
-        "required": ["startedAt", "previousKeyExpiresAt", "integration"],
+        "required": ["id", "startedAt", "previousKeyExpiresAt", "integration"],
         "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The id of the rotation, as `keyRotationId`"
+          },
           "startedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the rotation started"

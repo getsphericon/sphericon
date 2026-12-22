@@ -31,7 +31,7 @@ class UnscheduleRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+     * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
      * @param UnscheduleRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<BroadcastSummary|null>
      * @throws Exception
@@ -46,7 +46,7 @@ class UnscheduleRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+     * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
      * @param UnscheduleRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

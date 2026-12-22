@@ -1,6 +1,7 @@
 package hooks_test
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -267,7 +268,7 @@ func TestRotatingASecretKeepsTheOldOneValidUntilItIsRetired(t *testing.T) {
 
 // A Key rotation moves the Integration to a new hook URL at once and keeps the previous one for 24
 // hours (ADR 0344): both read callbacks during the overlap, only the new one after it, and a second
-// rotation during it is refused with the first one's start and the previous key's end.
+// rotation during it is refused with a 409.
 func TestRotatingTheKeyKeepsThePreviousURLForItsOverlap(t *testing.T) {
 	clock := testhelper.NewClock(hookClock)
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
@@ -282,16 +283,14 @@ func TestRotatingTheKeyKeepsThePreviousURLForItsOverlap(t *testing.T) {
 	require.Contains(t, hookURL, "/hooks/omik_", hookURL)
 	require.NotContains(t, hookURL, old)
 	newKey := hookURL[strings.LastIndex(hookURL, "/")+1:]
+	assert.NotEmpty(t, got.ID)
 	assert.True(t, hookClock.Equal(time.Time(got.StartedAt)))
 	assert.True(t, hookClock.Add(24*time.Hour).Equal(time.Time(got.PreviousKeyExpiresAt)))
 
 	clock.Set(hookClock.Add(time.Hour))
 	// test writes: a rotation inside the overlap is refused, which is what is under test
 	_, err = c.IntegrationKeyRotationsCreate(t.Context(), params)
-	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
-	require.True(t, refused.KeyRotation.Set)
-	assert.True(t, hookClock.Equal(time.Time(refused.KeyRotation.Value.StartedAt)))
-	assert.True(t, hookClock.Add(24*time.Hour).Equal(time.Time(refused.KeyRotation.Value.PreviousKeyExpiresAt)))
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
 	clock.Set(hookClock.Add(24*time.Hour - time.Millisecond))
 	body := failureBody("evt_1", "a@example.com", true)
@@ -308,6 +307,30 @@ func TestRotatingTheKeyKeepsThePreviousURLForItsOverlap(t *testing.T) {
 	// test writes: a rotation after the overlap is allowed again, which is what is under test
 	_, err = c.IntegrationKeyRotationsCreate(t.Context(), params)
 	require.NoError(t, err, "a rotation is allowed again once the overlap has ended")
+}
+
+// Two rotations that race are not both accepted: the overlap check and the write share the Workspace
+// lock, so one rotates and the other is refused with a 409.
+func TestRacingKeyRotationsRotateOnce(t *testing.T) {
+	clock := testhelper.NewClock(hookClock)
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	params := externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID)}
+
+	errs := make(chan error, 2)
+	for range 2 {
+		go func() {
+			// test writes: the race of two rotations is the behavior under test
+			_, err := c.IntegrationKeyRotationsCreate(context.WithoutCancel(t.Context()), params)
+			errs <- err
+		}()
+	}
+	results := []error{<-errs, <-errs}
+
+	require.Contains(t, results, nil, "one rotation goes through")
+	refusal, refused := lo.Find(results, func(err error) bool { return err != nil })
+	require.True(t, refused, "the other is refused")
+	testhelper.ExternalRefusal(t, refusal, http.StatusConflict)
 }
 
 // Settings the adapter does not accept are refused, and so is an adapter the provider does not take.

@@ -413,7 +413,7 @@ test('retires the old secrets of a rotating adapter', async () => {
   await expect.element(screen.getByText('Inbound adapter', { exact: true })).toBeInTheDocument()
 })
 
-test('regenerates the hook URL after a confirmation', async () => {
+test('rotates the hook URL after a confirmation', async () => {
   const calls: string[] = []
   worker.use(
     ...list([smtp]),
@@ -423,6 +423,7 @@ test('regenerates the hook URL after a confirmation', async () => {
         calls.push(params.integrationId)
         return HttpResponse.json(
           {
+            id: testId(9),
             startedAt: '2026-12-10T09:00:00Z',
             previousKeyExpiresAt: '2026-12-11T09:00:00Z',
             integration: { ...smtp, hookUrl: 'https://app.test/hooks/omik_two' },
@@ -434,14 +435,12 @@ test('regenerates the hook URL after a confirmation', async () => {
   )
   const screen = await render()
 
-  await screen.getByRole('button', { name: 'Regenerate URL' }).click()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Regenerate the hook URL?' }))
-    .toBeVisible()
+  await screen.getByRole('button', { name: 'Rotate URL' }).click()
+  await expect.element(screen.getByRole('dialog', { name: 'Rotate the hook URL?' })).toBeVisible()
   await expectAccessible()
   await screen
-    .getByRole('dialog', { name: 'Regenerate the hook URL?' })
-    .getByRole('button', { name: 'Regenerate URL' })
+    .getByRole('dialog', { name: 'Rotate the hook URL?' })
+    .getByRole('button', { name: 'Rotate URL' })
     .click()
 
   await expect.poll(() => calls).toEqual([testId(1)])

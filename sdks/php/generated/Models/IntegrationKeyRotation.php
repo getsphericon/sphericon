@@ -66,10 +66,23 @@ class IntegrationKeyRotation implements AdditionalDataHolder, BackedModel, Parsa
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'integration' => fn(ParseNode $n) => $o->setIntegration($n->getObjectValue([IntegrationResource::class, 'createFromDiscriminatorValue'])),
             'previousKeyExpiresAt' => fn(ParseNode $n) => $o->setPreviousKeyExpiresAt($n->getDateTimeValue()),
             'startedAt' => fn(ParseNode $n) => $o->setStartedAt($n->getDateTimeValue()),
         ];
+    }
+
+    /**
+     * Gets the id property value. The id of the rotation, as `keyRotationId`
+     * @return string|null
+    */
+    public function getId(): ?string {
+        $val = $this->getBackingStore()->get('id');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'id'");
     }
 
     /**
@@ -113,6 +126,7 @@ class IntegrationKeyRotation implements AdditionalDataHolder, BackedModel, Parsa
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeStringValue('id', $this->getId());
         $writer->writeObjectValue('integration', $this->getIntegration());
         $writer->writeDateTimeValue('previousKeyExpiresAt', $this->getPreviousKeyExpiresAt());
         $writer->writeDateTimeValue('startedAt', $this->getStartedAt());
@@ -133,6 +147,14 @@ class IntegrationKeyRotation implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the id property value. The id of the rotation, as `keyRotationId`
+     * @param string|null $value Value to set for the id property.
+    */
+    public function setId(?string $value): void {
+        $this->getBackingStore()->set('id', $value);
     }
 
     /**

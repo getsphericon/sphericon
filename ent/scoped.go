@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/identitysecret"
 	"github.com/getsphericon/sphericon/ent/image"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -557,6 +558,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"sending_domain_envelopes", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"sending_domain_envelopes", "integration_id"}]["Integration"] = edgeRef{edge: "envelopes", entity: "SendingDomainEnvelope"}
+	if serves[column{"integration_key_rotations", "integration_id"}] == nil {
+		serves[column{"integration_key_rotations", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"integration_key_rotations", "integration_id"}]["Integration"] = edgeRef{edge: "key_rotations", entity: "IntegrationKeyRotation"}
+	if serves[column{"integration_key_rotations", "integration_id"}] == nil {
+		serves[column{"integration_key_rotations", "integration_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"integration_key_rotations", "integration_id"}]["IntegrationKeyRotation"] = edgeRef{edge: "integration", entity: "Integration"}
 	if serves[column{"integration_provider_state", "integration_id"}] == nil {
 		serves[column{"integration_provider_state", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -54631,6 +54640,19 @@ func (s *Scoped) refusedParentsIntegration(ctx context.Context, err error, ms ..
 			}
 		}
 	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.KeyRotationsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.IntegrationKeyRotation.Query().Where(integrationkeyrotation.IDIn(ids...), integrationkeyrotation.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("key_rotations: IntegrationKeyRotation: %w", ErrNotInWorkspace)
+			}
+		}
+	}
 	return err
 }
 
@@ -54963,60 +54985,6 @@ func (x *IntegrationScopedCreate) SetIngestKey(v string) *IntegrationScopedCreat
 
 const RoleOf_IntegrationScopedCreate_SetIngestKey = RoleStep
 
-// SetPreviousIngestKey sets the "previous_ingest_key" field.
-func (x *IntegrationScopedCreate) SetPreviousIngestKey(v string) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetPreviousIngestKey(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetPreviousIngestKey = RoleStep
-
-// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillablePreviousIngestKey(v *string) *IntegrationScopedCreate {
-	if v != nil {
-		x.SetPreviousIngestKey(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetNillablePreviousIngestKey = RoleStep
-
-// SetKeyRotatedAt sets the "key_rotated_at" field.
-func (x *IntegrationScopedCreate) SetKeyRotatedAt(v time.Time) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetKeyRotatedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetKeyRotatedAt = RoleStep
-
-// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillableKeyRotatedAt(v *time.Time) *IntegrationScopedCreate {
-	if v != nil {
-		x.SetKeyRotatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetNillableKeyRotatedAt = RoleStep
-
-// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
-func (x *IntegrationScopedCreate) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetPreviousIngestKeyExpiresAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetPreviousIngestKeyExpiresAt = RoleStep
-
-// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationScopedCreate {
-	if v != nil {
-		x.SetPreviousIngestKeyExpiresAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetNillablePreviousIngestKeyExpiresAt = RoleStep
-
 // SetEnabled sets the "enabled" field.
 func (x *IntegrationScopedCreate) SetEnabled(v bool) *IntegrationScopedCreate {
 	x.set = append(x.set, func(b *IntegrationCreate) { b.SetEnabled(v) })
@@ -55156,6 +55124,22 @@ func (x *IntegrationScopedCreate) AddEnvelopes(v ...*SendingDomainEnvelope) *Int
 }
 
 const RoleOf_IntegrationScopedCreate_AddEnvelopes = RoleStep
+
+// AddKeyRotationIDs adds the "key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (x *IntegrationScopedCreate) AddKeyRotationIDs(ids ...int64) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.AddKeyRotationIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_AddKeyRotationIDs = RoleStep
+
+// AddKeyRotations adds the "key_rotations" edges to the IntegrationKeyRotation entity.
+func (x *IntegrationScopedCreate) AddKeyRotations(v ...*IntegrationKeyRotation) *IntegrationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationCreate) { b.AddKeyRotations(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedCreate_AddKeyRotations = RoleStep
 
 const (
 	TypeOf_IntegrationScopedCreate      = TypeScopedCreate
@@ -55550,84 +55534,6 @@ func (x *IntegrationScopedUpdateOne) SetNillableIngestKey(v *string) *Integratio
 
 const RoleOf_IntegrationScopedUpdateOne_SetNillableIngestKey = RoleStep
 
-// SetPreviousIngestKey sets the "previous_ingest_key" field.
-func (x *IntegrationScopedUpdateOne) SetPreviousIngestKey(v string) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetPreviousIngestKey(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetPreviousIngestKey = RoleStep
-
-// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillablePreviousIngestKey(v *string) *IntegrationScopedUpdateOne {
-	if v != nil {
-		x.SetPreviousIngestKey(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillablePreviousIngestKey = RoleStep
-
-// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
-func (x *IntegrationScopedUpdateOne) ClearPreviousIngestKey() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearPreviousIngestKey() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_ClearPreviousIngestKey = RoleStep
-
-// SetKeyRotatedAt sets the "key_rotated_at" field.
-func (x *IntegrationScopedUpdateOne) SetKeyRotatedAt(v time.Time) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetKeyRotatedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetKeyRotatedAt = RoleStep
-
-// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillableKeyRotatedAt(v *time.Time) *IntegrationScopedUpdateOne {
-	if v != nil {
-		x.SetKeyRotatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillableKeyRotatedAt = RoleStep
-
-// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
-func (x *IntegrationScopedUpdateOne) ClearKeyRotatedAt() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearKeyRotatedAt() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_ClearKeyRotatedAt = RoleStep
-
-// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
-func (x *IntegrationScopedUpdateOne) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetPreviousIngestKeyExpiresAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetPreviousIngestKeyExpiresAt = RoleStep
-
-// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationScopedUpdateOne {
-	if v != nil {
-		x.SetPreviousIngestKeyExpiresAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillablePreviousIngestKeyExpiresAt = RoleStep
-
-// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
-func (x *IntegrationScopedUpdateOne) ClearPreviousIngestKeyExpiresAt() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearPreviousIngestKeyExpiresAt() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_ClearPreviousIngestKeyExpiresAt = RoleStep
-
 // SetEnabled sets the "enabled" field.
 func (x *IntegrationScopedUpdateOne) SetEnabled(v bool) *IntegrationScopedUpdateOne {
 	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetEnabled(v) })
@@ -55914,6 +55820,46 @@ func (x *IntegrationScopedUpdateOne) RemoveEnvelopes(v ...*SendingDomainEnvelope
 
 const RoleOf_IntegrationScopedUpdateOne_RemoveEnvelopes = RoleStep
 
+// AddKeyRotationIDs adds the "key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (x *IntegrationScopedUpdateOne) AddKeyRotationIDs(ids ...int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddKeyRotationIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_AddKeyRotationIDs = RoleStep
+
+// AddKeyRotations adds the "key_rotations" edges to the IntegrationKeyRotation entity.
+func (x *IntegrationScopedUpdateOne) AddKeyRotations(v ...*IntegrationKeyRotation) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddKeyRotations(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_AddKeyRotations = RoleStep
+
+// ClearKeyRotations clears the "key_rotations" edges to the IntegrationKeyRotation entity.
+func (x *IntegrationScopedUpdateOne) ClearKeyRotations() *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearKeyRotations() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_ClearKeyRotations = RoleStep
+
+// RemoveKeyRotationIDs removes the "key_rotations" edge to IntegrationKeyRotation entities by IDs.
+func (x *IntegrationScopedUpdateOne) RemoveKeyRotationIDs(ids ...int64) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.RemoveKeyRotationIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_RemoveKeyRotationIDs = RoleStep
+
+// RemoveKeyRotations removes "key_rotations" edges to IntegrationKeyRotation entities.
+func (x *IntegrationScopedUpdateOne) RemoveKeyRotations(v ...*IntegrationKeyRotation) *IntegrationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.RemoveKeyRotations(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdateOne_RemoveKeyRotations = RoleStep
+
 // Save updates the Integration.
 func (x *IntegrationScopedUpdateOne) Save(ctx context.Context) (*Integration, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -56176,84 +56122,6 @@ func (x *IntegrationScopedUpdate) SetNillableIngestKey(v *string) *IntegrationSc
 }
 
 const RoleOf_IntegrationScopedUpdate_SetNillableIngestKey = RoleStep
-
-// SetPreviousIngestKey sets the "previous_ingest_key" field.
-func (x *IntegrationScopedUpdate) SetPreviousIngestKey(v string) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetPreviousIngestKey(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetPreviousIngestKey = RoleStep
-
-// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillablePreviousIngestKey(v *string) *IntegrationScopedUpdate {
-	if v != nil {
-		x.SetPreviousIngestKey(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillablePreviousIngestKey = RoleStep
-
-// ClearPreviousIngestKey clears the value of the "previous_ingest_key" field.
-func (x *IntegrationScopedUpdate) ClearPreviousIngestKey() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearPreviousIngestKey() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_ClearPreviousIngestKey = RoleStep
-
-// SetKeyRotatedAt sets the "key_rotated_at" field.
-func (x *IntegrationScopedUpdate) SetKeyRotatedAt(v time.Time) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetKeyRotatedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetKeyRotatedAt = RoleStep
-
-// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillableKeyRotatedAt(v *time.Time) *IntegrationScopedUpdate {
-	if v != nil {
-		x.SetKeyRotatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillableKeyRotatedAt = RoleStep
-
-// ClearKeyRotatedAt clears the value of the "key_rotated_at" field.
-func (x *IntegrationScopedUpdate) ClearKeyRotatedAt() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearKeyRotatedAt() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_ClearKeyRotatedAt = RoleStep
-
-// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
-func (x *IntegrationScopedUpdate) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetPreviousIngestKeyExpiresAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetPreviousIngestKeyExpiresAt = RoleStep
-
-// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationScopedUpdate {
-	if v != nil {
-		x.SetPreviousIngestKeyExpiresAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillablePreviousIngestKeyExpiresAt = RoleStep
-
-// ClearPreviousIngestKeyExpiresAt clears the value of the "previous_ingest_key_expires_at" field.
-func (x *IntegrationScopedUpdate) ClearPreviousIngestKeyExpiresAt() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearPreviousIngestKeyExpiresAt() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_ClearPreviousIngestKeyExpiresAt = RoleStep
 
 // SetEnabled sets the "enabled" field.
 func (x *IntegrationScopedUpdate) SetEnabled(v bool) *IntegrationScopedUpdate {
@@ -56541,6 +56409,46 @@ func (x *IntegrationScopedUpdate) RemoveEnvelopes(v ...*SendingDomainEnvelope) *
 
 const RoleOf_IntegrationScopedUpdate_RemoveEnvelopes = RoleStep
 
+// AddKeyRotationIDs adds the "key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (x *IntegrationScopedUpdate) AddKeyRotationIDs(ids ...int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddKeyRotationIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_AddKeyRotationIDs = RoleStep
+
+// AddKeyRotations adds the "key_rotations" edges to the IntegrationKeyRotation entity.
+func (x *IntegrationScopedUpdate) AddKeyRotations(v ...*IntegrationKeyRotation) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddKeyRotations(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_AddKeyRotations = RoleStep
+
+// ClearKeyRotations clears the "key_rotations" edges to the IntegrationKeyRotation entity.
+func (x *IntegrationScopedUpdate) ClearKeyRotations() *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearKeyRotations() })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_ClearKeyRotations = RoleStep
+
+// RemoveKeyRotationIDs removes the "key_rotations" edge to IntegrationKeyRotation entities by IDs.
+func (x *IntegrationScopedUpdate) RemoveKeyRotationIDs(ids ...int64) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.RemoveKeyRotationIDs(ids...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_RemoveKeyRotationIDs = RoleStep
+
+// RemoveKeyRotations removes "key_rotations" edges to IntegrationKeyRotation entities.
+func (x *IntegrationScopedUpdate) RemoveKeyRotations(v ...*IntegrationKeyRotation) *IntegrationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationUpdate) { b.RemoveKeyRotations(v...) })
+	return x
+}
+
+const RoleOf_IntegrationScopedUpdate_RemoveKeyRotations = RoleStep
+
 // build makes the ent update on the client of s.
 func (x *IntegrationScopedUpdate) build(s *Scoped) *IntegrationUpdate {
 	b := s.c.Integration.Update().Where(s.inIntegration(x.where...)...)
@@ -56581,6 +56489,560 @@ const (
 	RoleOf_IntegrationScopedUpdate_Modify = RoleStep
 	RoleOf_IntegrationScopedUpdate_Save   = RoleStep
 	RoleOf_IntegrationScopedUpdate_Exec   = RoleStep
+)
+
+// IntegrationKeyRotationScoped reaches IntegrationKeyRotation entities of one Workspace.
+type IntegrationKeyRotationScoped struct{ s *Scoped }
+
+// IntegrationKeyRotation returns the IntegrationKeyRotation entities of the Workspace.
+func (s *Scoped) IntegrationKeyRotation() *IntegrationKeyRotationScoped {
+	return &IntegrationKeyRotationScoped{s: s}
+}
+
+const (
+	TypeOf_IntegrationKeyRotationScoped             = TypeWrapper
+	EntityOf_IntegrationKeyRotationScoped           = "IntegrationKeyRotation"
+	RoleOf_Scoped_IntegrationKeyRotation            = RoleNone
+	RoleOf_IntegrationKeyRotationScoped_Query       = RoleRead
+	RoleOf_IntegrationKeyRotationScoped_Get         = RoleRead
+	RoleOf_IntegrationKeyRotationScoped_DeleteOneID = RoleStart
+	RoleOf_IntegrationKeyRotationScoped_UpdateOneID = RoleStart
+	RoleOf_IntegrationKeyRotationScoped_Delete      = RoleStart
+	RoleOf_IntegrationKeyRotationScoped_Create      = RoleStart
+	RoleOf_IntegrationKeyRotationScoped_CreateBulk  = RoleStart
+	RoleOf_IntegrationKeyRotationScoped_Update      = RoleStart
+)
+
+// inIntegrationKeyRotation confines predicates of IntegrationKeyRotation rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inIntegrationKeyRotation(ps ...predicate.IntegrationKeyRotation) []predicate.IntegrationKeyRotation {
+	return append([]predicate.IntegrationKeyRotation{integrationkeyrotation.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a IntegrationKeyRotation query already confined to the Workspace.
+func (t *IntegrationKeyRotationScoped) Query() *IntegrationKeyRotationQuery {
+	return t.s.c.IntegrationKeyRotation.Query().Where(t.s.inIntegrationKeyRotation()...)
+}
+
+// Get returns the IntegrationKeyRotation with the id; a row of another Workspace is not found.
+func (t *IntegrationKeyRotationScoped) Get(ctx context.Context, id int64) (*IntegrationKeyRotation, error) {
+	return t.Query().Where(integrationkeyrotation.ID(id)).Only(ctx)
+}
+
+// writeIntegrationKeyRotation runs a write of IntegrationKeyRotation rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
+// that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
+// joins or opens: the rows where matches are read before the write, then the same rows and the ones
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+func (s *Scoped) writeIntegrationKeyRotation(ctx context.Context, verb string, where []predicate.IntegrationKeyRotation, unchanged unchangedRows, run func(s *Scoped) (wrote[IntegrationKeyRotation], error)) error {
+	return refusedReference(s.unrefusedWriteIntegrationKeyRotation(ctx, verb, where, unchanged, run), "IntegrationKeyRotation")
+}
+
+// refusedParentsIntegrationKeyRotation is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// IntegrationKeyRotation rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsIntegrationKeyRotation(ctx context.Context, err error, ms ...*IntegrationKeyRotationMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteIntegrationKeyRotation is writeIntegrationKeyRotation before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteIntegrationKeyRotation(ctx context.Context, verb string, where []predicate.IntegrationKeyRotation, unchanged unchangedRows, run func(s *Scoped) (wrote[IntegrationKeyRotation], error)) error {
+	if s.auditing() {
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*IntegrationKeyRotation
+			if where != nil {
+				var err error
+				if before, err = ts.c.IntegrationKeyRotation.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*IntegrationKeyRotation, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*IntegrationKeyRotation, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.IntegrationKeyRotation.Query().Where(integrationkeyrotation.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if change, changed := auditChangeIntegrationKeyRotation(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
+					if err := ts.record(ctx, change); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// IntegrationKeyRotationScopedDeleteOne deletes one IntegrationKeyRotation: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type IntegrationKeyRotationScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.IntegrationKeyRotation
+}
+
+// DeleteOneID deletes the IntegrationKeyRotation with the id; a row of another Workspace is not found.
+func (t *IntegrationKeyRotationScoped) DeleteOneID(id int64) *IntegrationKeyRotationScopedDeleteOne {
+	return &IntegrationKeyRotationScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *IntegrationKeyRotationScopedDeleteOne) Where(ps ...predicate.IntegrationKeyRotation) *IntegrationKeyRotationScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_IntegrationKeyRotationScopedDeleteOne       = TypeScopedDelete
+	EntityOf_IntegrationKeyRotationScopedDeleteOne     = "IntegrationKeyRotation"
+	RoleOf_IntegrationKeyRotationScopedDeleteOne_Where = RoleStep
+	RoleOf_IntegrationKeyRotationScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *IntegrationKeyRotationScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inIntegrationKeyRotation(x.where...)
+	return x.s.writeIntegrationKeyRotation(ctx, "delete", append([]predicate.IntegrationKeyRotation{integrationkeyrotation.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[IntegrationKeyRotation], error) {
+		return wrote[IntegrationKeyRotation]{gone: true}, s.c.IntegrationKeyRotation.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// IntegrationKeyRotationScopedDelete deletes the IntegrationKeyRotation rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type IntegrationKeyRotationScopedDelete struct {
+	s     *Scoped
+	where []predicate.IntegrationKeyRotation
+}
+
+// Delete deletes the IntegrationKeyRotation entities of the Workspace that match the predicates.
+func (t *IntegrationKeyRotationScoped) Delete() *IntegrationKeyRotationScopedDelete {
+	return &IntegrationKeyRotationScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *IntegrationKeyRotationScopedDelete) Where(ps ...predicate.IntegrationKeyRotation) *IntegrationKeyRotationScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_IntegrationKeyRotationScopedDelete       = TypeScopedDelete
+	EntityOf_IntegrationKeyRotationScopedDelete     = "IntegrationKeyRotation"
+	RoleOf_IntegrationKeyRotationScopedDelete_Where = RoleStep
+	RoleOf_IntegrationKeyRotationScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *IntegrationKeyRotationScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inIntegrationKeyRotation(x.where...)
+	var n int
+	err := x.s.writeIntegrationKeyRotation(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[IntegrationKeyRotation], error) {
+		var err error
+		n, err = s.c.IntegrationKeyRotation.Delete().Where(where...).Exec(ctx)
+		return wrote[IntegrationKeyRotation]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// IntegrationKeyRotationScopedCreate creates a IntegrationKeyRotation of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type IntegrationKeyRotationScopedCreate struct {
+	s   *Scoped
+	set []func(*IntegrationKeyRotationCreate)
+}
+
+// Create starts a IntegrationKeyRotation in the Workspace.
+func (t *IntegrationKeyRotationScoped) Create() *IntegrationKeyRotationScopedCreate {
+	return &IntegrationKeyRotationScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *IntegrationKeyRotationScopedCreate) raw(s *Scoped) *IntegrationKeyRotationCreate {
+	b := s.c.IntegrationKeyRotation.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *IntegrationKeyRotationScopedCreate) build(s *Scoped) *IntegrationKeyRotationCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *IntegrationKeyRotationScopedCreate) SetCreatedAt(v time.Time) *IntegrationKeyRotationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationKeyRotationCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *IntegrationKeyRotationScopedCreate) SetNillableCreatedAt(v *time.Time) *IntegrationKeyRotationScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationKeyRotationScopedCreate) SetUpdatedAt(v time.Time) *IntegrationKeyRotationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationKeyRotationCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *IntegrationKeyRotationScopedCreate) SetNillableUpdatedAt(v *time.Time) *IntegrationKeyRotationScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetIntegrationID sets the "integration_id" field.
+func (x *IntegrationKeyRotationScopedCreate) SetIntegrationID(v int64) *IntegrationKeyRotationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationKeyRotationCreate) { b.SetIntegrationID(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetIntegrationID = RoleStep
+
+// SetPreviousIngestKey sets the "previous_ingest_key" field.
+func (x *IntegrationKeyRotationScopedCreate) SetPreviousIngestKey(v string) *IntegrationKeyRotationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationKeyRotationCreate) { b.SetPreviousIngestKey(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetPreviousIngestKey = RoleStep
+
+// SetStartedAt sets the "started_at" field.
+func (x *IntegrationKeyRotationScopedCreate) SetStartedAt(v time.Time) *IntegrationKeyRotationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationKeyRotationCreate) { b.SetStartedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetStartedAt = RoleStep
+
+// SetPreviousKeyExpiresAt sets the "previous_key_expires_at" field.
+func (x *IntegrationKeyRotationScopedCreate) SetPreviousKeyExpiresAt(v time.Time) *IntegrationKeyRotationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationKeyRotationCreate) { b.SetPreviousKeyExpiresAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetPreviousKeyExpiresAt = RoleStep
+
+// SetIntegration sets the "integration" edge to the Integration entity.
+func (x *IntegrationKeyRotationScopedCreate) SetIntegration(v *Integration) *IntegrationKeyRotationScopedCreate {
+	x.set = append(x.set, func(b *IntegrationKeyRotationCreate) { b.SetIntegration(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedCreate_SetIntegration = RoleStep
+
+const (
+	TypeOf_IntegrationKeyRotationScopedCreate      = TypeScopedCreate
+	EntityOf_IntegrationKeyRotationScopedCreate    = "IntegrationKeyRotation"
+	RoleOf_IntegrationKeyRotationScopedCreate_Save = RoleStep
+	RoleOf_IntegrationKeyRotationScopedCreate_Exec = RoleStep
+)
+
+// Save creates the IntegrationKeyRotation.
+func (x *IntegrationKeyRotationScopedCreate) Save(ctx context.Context) (*IntegrationKeyRotation, error) {
+	var created *IntegrationKeyRotation
+	err := x.s.writeIntegrationKeyRotation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationKeyRotation], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsIntegrationKeyRotation(ctx, err, b.Mutation())
+			return wrote[IntegrationKeyRotation]{}, err
+		}
+		return wrote[IntegrationKeyRotation]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *IntegrationKeyRotationScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// IntegrationKeyRotationScopedCreateBulk creates several IntegrationKeyRotation entities of one Workspace at once.
+type IntegrationKeyRotationScopedCreateBulk struct {
+	s  *Scoped
+	xs []*IntegrationKeyRotationScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *IntegrationKeyRotationScoped) CreateBulk(xs ...*IntegrationKeyRotationScopedCreate) *IntegrationKeyRotationScopedCreateBulk {
+	return &IntegrationKeyRotationScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *IntegrationKeyRotationScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("IntegrationKeyRotation: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *IntegrationKeyRotationScopedCreateBulk) build(s *Scoped) *IntegrationKeyRotationCreateBulk {
+	builders := make([]*IntegrationKeyRotationCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.IntegrationKeyRotation.CreateBulk(builders...)
+}
+
+// Save creates the IntegrationKeyRotation entities.
+func (b *IntegrationKeyRotationScopedCreateBulk) Save(ctx context.Context) ([]*IntegrationKeyRotation, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*IntegrationKeyRotation
+	err := b.s.writeIntegrationKeyRotation(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[IntegrationKeyRotation], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsIntegrationKeyRotation(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[IntegrationKeyRotation]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[IntegrationKeyRotation]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *IntegrationKeyRotationScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationKeyRotationScopedCreateBulk      = TypeScopedCreate
+	EntityOf_IntegrationKeyRotationScopedCreateBulk    = "IntegrationKeyRotation"
+	RoleOf_IntegrationKeyRotationScopedCreateBulk_Save = RoleStep
+	RoleOf_IntegrationKeyRotationScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// IntegrationKeyRotationScopedUpdateOne updates one IntegrationKeyRotation. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type IntegrationKeyRotationScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.IntegrationKeyRotation
+	set   []func(*IntegrationKeyRotationUpdateOne)
+}
+
+// UpdateOneID updates the IntegrationKeyRotation with the id; a row of another Workspace is not found.
+func (t *IntegrationKeyRotationScoped) UpdateOneID(id int64) *IntegrationKeyRotationScopedUpdateOne {
+	return &IntegrationKeyRotationScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *IntegrationKeyRotationScopedUpdateOne) Where(ps ...predicate.IntegrationKeyRotation) *IntegrationKeyRotationScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationKeyRotationScopedUpdateOne) SetUpdatedAt(v time.Time) *IntegrationKeyRotationScopedUpdateOne {
+	x.set = append(x.set, func(b *IntegrationKeyRotationUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save updates the IntegrationKeyRotation.
+func (x *IntegrationKeyRotationScopedUpdateOne) Save(ctx context.Context) (*IntegrationKeyRotation, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *IntegrationKeyRotationScopedUpdateOne) build(s *Scoped) *IntegrationKeyRotationUpdateOne {
+	b := s.c.IntegrationKeyRotation.UpdateOneID(x.id).Where(s.inIntegrationKeyRotation(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *IntegrationKeyRotationScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*IntegrationKeyRotation, error) {
+	where := x.s.inIntegrationKeyRotation(x.where...)
+	var updated *IntegrationKeyRotation
+	err := x.s.writeIntegrationKeyRotation(ctx, verb, append([]predicate.IntegrationKeyRotation{integrationkeyrotation.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[IntegrationKeyRotation], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsIntegrationKeyRotation(ctx, err, b.Mutation())
+		return wrote[IntegrationKeyRotation]{rows: []*IntegrationKeyRotation{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *IntegrationKeyRotationScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationKeyRotationScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_IntegrationKeyRotationScopedUpdateOne     = "IntegrationKeyRotation"
+	RoleOf_IntegrationKeyRotationScopedUpdateOne_Where = RoleStep
+	RoleOf_IntegrationKeyRotationScopedUpdateOne_Save  = RoleStep
+	RoleOf_IntegrationKeyRotationScopedUpdateOne_Exec  = RoleStep
+)
+
+// IntegrationKeyRotationScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type IntegrationKeyRotationScopedUpdate struct {
+	s     *Scoped
+	where []predicate.IntegrationKeyRotation
+	set   []func(*IntegrationKeyRotationUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the IntegrationKeyRotation entities of the Workspace that match the predicates.
+func (t *IntegrationKeyRotationScoped) Update() *IntegrationKeyRotationScopedUpdate {
+	return &IntegrationKeyRotationScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *IntegrationKeyRotationScopedUpdate) Where(ps ...predicate.IntegrationKeyRotation) *IntegrationKeyRotationScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *IntegrationKeyRotationScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *IntegrationKeyRotationScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(integrationkeyrotation.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *IntegrationKeyRotationUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *IntegrationKeyRotationScopedUpdate) SetUpdatedAt(v time.Time) *IntegrationKeyRotationScopedUpdate {
+	x.set = append(x.set, func(b *IntegrationKeyRotationUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_IntegrationKeyRotationScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *IntegrationKeyRotationScopedUpdate) build(s *Scoped) *IntegrationKeyRotationUpdate {
+	b := s.c.IntegrationKeyRotation.Update().Where(s.inIntegrationKeyRotation(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *IntegrationKeyRotationScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inIntegrationKeyRotation(x.where...)
+	var n int
+	err := x.s.writeIntegrationKeyRotation(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[IntegrationKeyRotation], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsIntegrationKeyRotation(ctx, err, b.Mutation())
+		return wrote[IntegrationKeyRotation]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *IntegrationKeyRotationScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_IntegrationKeyRotationScopedUpdate        = TypeScopedUpdate
+	EntityOf_IntegrationKeyRotationScopedUpdate      = "IntegrationKeyRotation"
+	RoleOf_IntegrationKeyRotationScopedUpdate_Where  = RoleStep
+	RoleOf_IntegrationKeyRotationScopedUpdate_Modify = RoleStep
+	RoleOf_IntegrationKeyRotationScopedUpdate_Save   = RoleStep
+	RoleOf_IntegrationKeyRotationScopedUpdate_Exec   = RoleStep
 )
 
 // IntegrationProviderStateScoped reaches IntegrationProviderState entities of one Workspace.

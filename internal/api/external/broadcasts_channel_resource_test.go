@@ -19,17 +19,16 @@ import (
 // operations have, and a Broadcast addressed through another Channel's resource is a 404.
 func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *testing.T) {
 	env := testhelper.Setup(t)
+	env.AcmeTwilio(t)
+	env.AcmeTelegram(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	readOnly := env.ScopedBearer(t, apitokens.ScopeBroadcastsRead)
 	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
 	for _, channel := range externalapi.BroadcastChannel("").AllValues() {
-		tc := struct{ channel, other, create string }{string(channel), otherChannels(string(channel))[0], draftBody(t, env, channel, false)}
+		tc := struct{ channel, other string }{string(channel), otherChannels(string(channel))[0]}
 		t.Run(tc.channel, func(t *testing.T) {
-			own := "/api/" + tc.channel + "-broadcasts"
-			created := send(t, env, bearer, http.MethodPost, own, tc.create, map[string]string{"Content-Type": jsonType})
-			require.Equal(t, http.StatusCreated, created.Code, created.Body.String())
-			id := bodyOf(t, created)["id"].(string)
-			at := own + "/" + id
+			id := strconv.FormatInt(channelDraftFixtures[channel], 10)
+			at := "/api/" + tc.channel + "-broadcasts/" + id
 			elsewhere := "/api/" + tc.other + "-broadcasts/" + id
 
 			for _, suffix := range []string{"/report", "/review", "/segment"} {
@@ -52,7 +51,7 @@ func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *tes
 			chosen := bodyOf(t, put)
 			assert.NotNil(t, chosen["segment"])
 
-			assertPreconditions(t, env, bearer, http.MethodDelete, at+"/segment", "", nil, etag)
+			assertPreconditions(t, env, bearer, http.MethodDelete, at+"/segment", "", nil, `"999999"`)
 			wrongDelete := send(t, env, bearer, http.MethodDelete, elsewhere+"/segment", "", map[string]string{"If-Match": put.Header().Get("ETag")})
 			assert.Equal(t, http.StatusNotFound, wrongDelete.Code, wrongDelete.Body.String())
 			deleted := send(t, env, bearer, http.MethodDelete, at+"/segment", "", map[string]string{"If-Match": put.Header().Get("ETag")})

@@ -530,7 +530,7 @@ interface ChannelBroadcastLifecycle<R extends {}> {
     @body body: ScheduleBroadcastInput,
   ): ETagged<BroadcastSummary> | ApiProblem;
 
-  /** Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
+  /** Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("unschedule")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
@@ -539,7 +539,7 @@ interface ChannelBroadcastLifecycle<R extends {}> {
     | ETagged<BroadcastSummary>
     | ApiProblem;
 
-  /** Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send. */
+  /** Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send. */
   @action("cancel")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsWrite])

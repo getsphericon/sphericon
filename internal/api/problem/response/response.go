@@ -100,15 +100,7 @@ type Failure struct {
 	RetryAfter    *int32
 	NextRequestAt *time.Time
 	Via           string
-	// KeyRotation is the rotation whose overlap refused a new one, sent with its 409.
-	KeyRotation *KeyRotation
-	Debug       *Diagnostics
-}
-
-// KeyRotation is a Key rotation that is still in its overlap.
-type KeyRotation struct {
-	StartedAt            time.Time
-	PreviousKeyExpiresAt time.Time
+	Debug         *Diagnostics
 }
 
 // Of is the status and the body err is answered with, and it logs the answer: a server fault at

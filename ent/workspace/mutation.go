@@ -178,6 +178,9 @@ type Mutation struct {
 	event_source_keys                        map[int64]struct{}
 	removedevent_source_keys                 map[int64]struct{}
 	clearedevent_source_keys                 bool
+	integration_key_rotations                map[int64]struct{}
+	removedintegration_key_rotations         map[int64]struct{}
+	clearedintegration_key_rotations         bool
 	event_source_identifies                  map[int64]struct{}
 	removedevent_source_identifies           map[int64]struct{}
 	clearedevent_source_identifies           bool
@@ -3655,6 +3658,60 @@ func (m *Mutation) ResetEventSourceKeys() {
 	m.event_source_keys = nil
 	m.clearedevent_source_keys = false
 	m.removedevent_source_keys = nil
+}
+
+// AddIntegrationKeyRotationIDs adds the "integration_key_rotations" edge to the IntegrationKeyRotation entity by ids.
+func (m *Mutation) AddIntegrationKeyRotationIDs(ids ...int64) {
+	if m.integration_key_rotations == nil {
+		m.integration_key_rotations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.integration_key_rotations[ids[i]] = struct{}{}
+	}
+}
+
+// ClearIntegrationKeyRotations clears the "integration_key_rotations" edge to the IntegrationKeyRotation entity.
+func (m *Mutation) ClearIntegrationKeyRotations() {
+	m.clearedintegration_key_rotations = true
+}
+
+// IntegrationKeyRotationsCleared reports if the "integration_key_rotations" edge to the IntegrationKeyRotation entity was cleared.
+func (m *Mutation) IntegrationKeyRotationsCleared() bool {
+	return m.clearedintegration_key_rotations
+}
+
+// RemoveIntegrationKeyRotationIDs removes the "integration_key_rotations" edge to the IntegrationKeyRotation entity by IDs.
+func (m *Mutation) RemoveIntegrationKeyRotationIDs(ids ...int64) {
+	if m.removedintegration_key_rotations == nil {
+		m.removedintegration_key_rotations = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.integration_key_rotations, ids[i])
+		m.removedintegration_key_rotations[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedIntegrationKeyRotations returns the removed IDs of the "integration_key_rotations" edge to the IntegrationKeyRotation entity.
+func (m *Mutation) RemovedIntegrationKeyRotationsIDs() (ids []int64) {
+	for id := range m.removedintegration_key_rotations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// IntegrationKeyRotationsIDs returns the "integration_key_rotations" edge IDs in the mutation.
+func (m *Mutation) IntegrationKeyRotationsIDs() (ids []int64) {
+	for id := range m.integration_key_rotations {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetIntegrationKeyRotations resets all changes to the "integration_key_rotations" edge.
+func (m *Mutation) ResetIntegrationKeyRotations() {
+	m.integration_key_rotations = nil
+	m.clearedintegration_key_rotations = false
+	m.removedintegration_key_rotations = nil
 }
 
 // AddEventSourceIdentifyIDs adds the "event_source_identifies" edge to the EventSourceIdentify entity by ids.
@@ -7963,7 +8020,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 100)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8074,6 +8131,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.event_source_keys != nil {
 		edges = append(edges, EdgeEventSourceKeys)
+	}
+	if m.integration_key_rotations != nil {
+		edges = append(edges, EdgeIntegrationKeyRotations)
 	}
 	if m.event_source_identifies != nil {
 		edges = append(edges, EdgeEventSourceIdentifies)
@@ -8488,6 +8548,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeIntegrationKeyRotations:
+		ids := make([]ent.Value, 0, len(m.integration_key_rotations))
+		for id := range m.integration_key_rotations {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEventSourceIdentifies:
 		ids := make([]ent.Value, 0, len(m.event_source_identifies))
 		for id := range m.event_source_identifies {
@@ -8862,7 +8928,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 100)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8970,6 +9036,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedevent_source_keys != nil {
 		edges = append(edges, EdgeEventSourceKeys)
+	}
+	if m.removedintegration_key_rotations != nil {
+		edges = append(edges, EdgeIntegrationKeyRotations)
 	}
 	if m.removedevent_source_identifies != nil {
 		edges = append(edges, EdgeEventSourceIdentifies)
@@ -9374,6 +9443,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeIntegrationKeyRotations:
+		ids := make([]ent.Value, 0, len(m.removedintegration_key_rotations))
+		for id := range m.removedintegration_key_rotations {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeEventSourceIdentifies:
 		ids := make([]ent.Value, 0, len(m.removedevent_source_identifies))
 		for id := range m.removedevent_source_identifies {
@@ -9740,7 +9815,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 100)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9851,6 +9926,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedevent_source_keys {
 		edges = append(edges, EdgeEventSourceKeys)
+	}
+	if m.clearedintegration_key_rotations {
+		edges = append(edges, EdgeIntegrationKeyRotations)
 	}
 	if m.clearedevent_source_identifies {
 		edges = append(edges, EdgeEventSourceIdentifies)
@@ -10119,6 +10197,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedevent_source_inputs
 	case EdgeEventSourceKeys:
 		return m.clearedevent_source_keys
+	case EdgeIntegrationKeyRotations:
+		return m.clearedintegration_key_rotations
 	case EdgeEventSourceIdentifies:
 		return m.clearedevent_source_identifies
 	case EdgeKnownHosts:
@@ -10378,6 +10458,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeEventSourceKeys:
 		m.ResetEventSourceKeys()
+		return nil
+	case EdgeIntegrationKeyRotations:
+		m.ResetIntegrationKeyRotations()
 		return nil
 	case EdgeEventSourceIdentifies:
 		m.ResetEventSourceIdentifies()

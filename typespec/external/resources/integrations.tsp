@@ -83,11 +83,15 @@ model IntegrationKeyRotationResource {
 
 /** A started Key rotation, with the Integration as it stands under the new key */
 @example(#{
+  id: "ikr_01HZXC1D2E3F4G5H6J7K8M9N0P",
   startedAt: "2026-12-10T09:00:00Z",
   previousKeyExpiresAt: "2026-12-11T09:00:00Z",
   integration: integrationExample,
 })
 model IntegrationKeyRotation {
+  /** The id of the rotation, as `keyRotationId` */
+  id: EntityId;
+
   /** When the rotation started */
   startedAt: Timestamp;
 
@@ -137,7 +141,7 @@ interface Integrations
 
 @tag("Integrations")
 namespace IntegrationKeyRotations {
-  /** Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP. */
+  /** Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409; a deleted integration answers 404. Needs a person: hidden from MCP. */
   @createsResource(IntegrationKeyRotationResource)
   @post
   @autoRoute

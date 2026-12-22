@@ -67,6 +67,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/instanceauditentry"
 	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitationissue"
@@ -271,6 +272,7 @@ const (
 	TypeInstanceAuditEntry            = "InstanceAuditEntry"
 	TypeInstanceState                 = "InstanceState"
 	TypeIntegration                   = "Integration"
+	TypeIntegrationKeyRotation        = "IntegrationKeyRotation"
 	TypeIntegrationProviderState      = "IntegrationProviderState"
 	TypeInvitation                    = "Invitation"
 	TypeInvitationIssue               = "InvitationIssue"
@@ -18838,57 +18840,6 @@ func (m *IntegrationMutation) OldIngestKey(ctx context.Context) (v string, err e
 	return oldValue.IngestKey, nil
 }
 
-// OldPreviousIngestKey returns the old "previous_ingest_key" field's value of the Integration entity.
-// If the Integration object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IntegrationMutation) OldPreviousIngestKey(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldPreviousIngestKey is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldPreviousIngestKey requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPreviousIngestKey: %w", err)
-	}
-	return oldValue.PreviousIngestKey, nil
-}
-
-// OldKeyRotatedAt returns the old "key_rotated_at" field's value of the Integration entity.
-// If the Integration object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IntegrationMutation) OldKeyRotatedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldKeyRotatedAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldKeyRotatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldKeyRotatedAt: %w", err)
-	}
-	return oldValue.KeyRotatedAt, nil
-}
-
-// OldPreviousIngestKeyExpiresAt returns the old "previous_ingest_key_expires_at" field's value of the Integration entity.
-// If the Integration object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IntegrationMutation) OldPreviousIngestKeyExpiresAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldPreviousIngestKeyExpiresAt is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldPreviousIngestKeyExpiresAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPreviousIngestKeyExpiresAt: %w", err)
-	}
-	return oldValue.PreviousIngestKeyExpiresAt, nil
-}
-
 // OldEnabled returns the old "enabled" field's value of the Integration entity.
 // If the Integration object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -18952,18 +18903,265 @@ func (m *IntegrationMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldInboundSettingsEncrypted(ctx)
 	case integration.FieldIngestKey:
 		return m.OldIngestKey(ctx)
-	case integration.FieldPreviousIngestKey:
-		return m.OldPreviousIngestKey(ctx)
-	case integration.FieldKeyRotatedAt:
-		return m.OldKeyRotatedAt(ctx)
-	case integration.FieldPreviousIngestKeyExpiresAt:
-		return m.OldPreviousIngestKeyExpiresAt(ctx)
 	case integration.FieldEnabled:
 		return m.OldEnabled(ctx)
 	case integration.FieldIsDefault:
 		return m.OldIsDefault(ctx)
 	}
 	return nil, fmt.Errorf("unknown Integration field %s", name)
+}
+
+// IntegrationKeyRotationMutation represents an operation that mutates the IntegrationKeyRotation nodes in the graph.
+type IntegrationKeyRotationMutation struct {
+	integrationkeyrotation.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*IntegrationKeyRotation, error)
+}
+
+var _ ent.Mutation = (*IntegrationKeyRotationMutation)(nil)
+
+// integrationkeyrotationOption allows management of the mutation configuration using functional options.
+type integrationkeyrotationOption func(*IntegrationKeyRotationMutation)
+
+// newIntegrationKeyRotationMutation creates new mutation for the IntegrationKeyRotation entity.
+func newIntegrationKeyRotationMutation(c config, op Op, opts ...integrationkeyrotationOption) *IntegrationKeyRotationMutation {
+	m := &IntegrationKeyRotationMutation{
+		Mutation: *integrationkeyrotation.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of IntegrationKeyRotation entities.
+func (m *IntegrationKeyRotationMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *IntegrationKeyRotationMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withIntegrationKeyRotationID sets the ID field of the mutation.
+func withIntegrationKeyRotationID(id int64) integrationkeyrotationOption {
+	return func(m *IntegrationKeyRotationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *IntegrationKeyRotation
+		)
+		m.oldValue = func(ctx context.Context) (*IntegrationKeyRotation, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().IntegrationKeyRotation.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withIntegrationKeyRotation sets the old IntegrationKeyRotation of the mutation.
+func withIntegrationKeyRotation(node *IntegrationKeyRotation) integrationkeyrotationOption {
+	return func(m *IntegrationKeyRotationMutation) {
+		m.oldValue = func(context.Context) (*IntegrationKeyRotation, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m IntegrationKeyRotationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m IntegrationKeyRotationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *IntegrationKeyRotationMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().IntegrationKeyRotation.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the IntegrationKeyRotation entity.
+// If the IntegrationKeyRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationKeyRotationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the IntegrationKeyRotation entity.
+// If the IntegrationKeyRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationKeyRotationMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the IntegrationKeyRotation entity.
+// If the IntegrationKeyRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationKeyRotationMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldIntegrationID returns the old "integration_id" field's value of the IntegrationKeyRotation entity.
+// If the IntegrationKeyRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationKeyRotationMutation) OldIntegrationID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldIntegrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationID: %w", err)
+	}
+	return oldValue.IntegrationID, nil
+}
+
+// OldPreviousIngestKey returns the old "previous_ingest_key" field's value of the IntegrationKeyRotation entity.
+// If the IntegrationKeyRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationKeyRotationMutation) OldPreviousIngestKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPreviousIngestKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPreviousIngestKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPreviousIngestKey: %w", err)
+	}
+	return oldValue.PreviousIngestKey, nil
+}
+
+// OldStartedAt returns the old "started_at" field's value of the IntegrationKeyRotation entity.
+// If the IntegrationKeyRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationKeyRotationMutation) OldStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStartedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedAt: %w", err)
+	}
+	return oldValue.StartedAt, nil
+}
+
+// OldPreviousKeyExpiresAt returns the old "previous_key_expires_at" field's value of the IntegrationKeyRotation entity.
+// If the IntegrationKeyRotation object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IntegrationKeyRotationMutation) OldPreviousKeyExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPreviousKeyExpiresAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPreviousKeyExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPreviousKeyExpiresAt: %w", err)
+	}
+	return oldValue.PreviousKeyExpiresAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *IntegrationKeyRotationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case integrationkeyrotation.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case integrationkeyrotation.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case integrationkeyrotation.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case integrationkeyrotation.FieldIntegrationID:
+		return m.OldIntegrationID(ctx)
+	case integrationkeyrotation.FieldPreviousIngestKey:
+		return m.OldPreviousIngestKey(ctx)
+	case integrationkeyrotation.FieldStartedAt:
+		return m.OldStartedAt(ctx)
+	case integrationkeyrotation.FieldPreviousKeyExpiresAt:
+		return m.OldPreviousKeyExpiresAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown IntegrationKeyRotation field %s", name)
 }
 
 // IntegrationProviderStateMutation represents an operation that mutates the IntegrationProviderState nodes in the graph.

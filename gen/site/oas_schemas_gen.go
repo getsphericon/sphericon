@@ -80666,12 +80666,19 @@ func NewSiteGenericConfigSiteIntegrationConfigSum(v SiteGenericConfig) SiteInteg
 // A started Key rotation, with the integration as it stands under the new key.
 // Ref: #/components/schemas/SiteIntegrationKeyRotationResponse
 type SiteIntegrationKeyRotationResponse struct {
+	// The id of the rotation, as `keyRotationId`.
+	ID EntityID `json:"id"`
 	// When the rotation started.
 	StartedAt Timestamp `json:"startedAt"`
 	// Until when the previous hook URL keeps accepting callbacks.
 	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
 	// The integration under its new key.
 	Integration SiteIntegrationResource `json:"integration"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteIntegrationKeyRotationResponse) GetID() EntityID {
+	return s.ID
 }
 
 // GetStartedAt returns the value of StartedAt.
@@ -80687,6 +80694,11 @@ func (s *SiteIntegrationKeyRotationResponse) GetPreviousKeyExpiresAt() Timestamp
 // GetIntegration returns the value of Integration.
 func (s *SiteIntegrationKeyRotationResponse) GetIntegration() SiteIntegrationResource {
 	return s.Integration
+}
+
+// SetID sets the value of ID.
+func (s *SiteIntegrationKeyRotationResponse) SetID(val EntityID) {
+	s.ID = val
 }
 
 // SetStartedAt sets the value of StartedAt.

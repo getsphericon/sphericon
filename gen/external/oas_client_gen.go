@@ -539,9 +539,11 @@ type Invoker interface {
 	EmailBroadcastsArchive(ctx context.Context, params EmailBroadcastsArchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsCancel invokes EmailBroadcasts_cancel operation.
 	//
-	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+	// message gets one afterwards. A message already handed to the provider goes out, since a provider
+	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+	// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /email-broadcasts/{broadcastId}/cancel
 	EmailBroadcastsCancel(ctx context.Context, params EmailBroadcastsCancelParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
@@ -640,9 +642,9 @@ type Invoker interface {
 	EmailBroadcastsUnarchive(ctx context.Context, params EmailBroadcastsUnarchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// EmailBroadcastsUnschedule invokes EmailBroadcasts_unschedule operation.
 	//
-	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-	// mcp:send over MCP.
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /email-broadcasts/{broadcastId}/unschedule
 	EmailBroadcastsUnschedule(ctx context.Context, params EmailBroadcastsUnscheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
@@ -789,9 +791,8 @@ type Invoker interface {
 	// Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps
 	// accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook
 	// URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A
-	// rotation during an overlap is refused with 409, whose body names when that rotation started and
-	// until when its previous key works; a deleted integration answers 404. Needs a person: hidden from
-	// MCP.
+	// rotation during an overlap is refused with 409; a deleted integration answers 404. Needs a person:
+	// hidden from MCP.
 	//
 	// POST /integrations/{integrationId}/key-rotations
 	IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams, options ...RequestOption) (*IntegrationKeyRotation, error)
@@ -956,9 +957,11 @@ type Invoker interface {
 	SMSBroadcastsArchive(ctx context.Context, params SMSBroadcastsArchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsCancel invokes SmsBroadcasts_cancel operation.
 	//
-	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+	// message gets one afterwards. A message already handed to the provider goes out, since a provider
+	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+	// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /sms-broadcasts/{broadcastId}/cancel
 	SMSBroadcastsCancel(ctx context.Context, params SMSBroadcastsCancelParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
@@ -1054,9 +1057,9 @@ type Invoker interface {
 	SMSBroadcastsUnarchive(ctx context.Context, params SMSBroadcastsUnarchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// SMSBroadcastsUnschedule invokes SmsBroadcasts_unschedule operation.
 	//
-	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-	// mcp:send over MCP.
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /sms-broadcasts/{broadcastId}/unschedule
 	SMSBroadcastsUnschedule(ctx context.Context, params SMSBroadcastsUnscheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
@@ -1274,9 +1277,11 @@ type Invoker interface {
 	TelegramBroadcastsArchive(ctx context.Context, params TelegramBroadcastsArchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsCancel invokes TelegramBroadcasts_cancel operation.
 	//
-	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-	// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-	// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+	// message gets one afterwards. A message already handed to the provider goes out, since a provider
+	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+	// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 	//
 	// POST /telegram-broadcasts/{broadcastId}/cancel
 	TelegramBroadcastsCancel(ctx context.Context, params TelegramBroadcastsCancelParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
@@ -1363,9 +1368,9 @@ type Invoker interface {
 	TelegramBroadcastsUnarchive(ctx context.Context, params TelegramBroadcastsUnarchiveParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
 	// TelegramBroadcastsUnschedule invokes TelegramBroadcasts_unschedule operation.
 	//
-	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-	// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-	// mcp:send over MCP.
+	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /telegram-broadcasts/{broadcastId}/unschedule
 	TelegramBroadcastsUnschedule(ctx context.Context, params TelegramBroadcastsUnscheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error)
@@ -12226,9 +12231,11 @@ func (c *Client) sendEmailBroadcastsArchive(ctx context.Context, params EmailBro
 
 // EmailBroadcastsCancel invokes EmailBroadcasts_cancel operation.
 //
-// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+// message gets one afterwards. A message already handed to the provider goes out, since a provider
+// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 //
 // POST /email-broadcasts/{broadcastId}/cancel
 func (c *Client) EmailBroadcastsCancel(ctx context.Context, params EmailBroadcastsCancelParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
@@ -14145,9 +14152,9 @@ func (c *Client) sendEmailBroadcastsUnarchive(ctx context.Context, params EmailB
 
 // EmailBroadcastsUnschedule invokes EmailBroadcasts_unschedule operation.
 //
-// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-// mcp:send over MCP.
+// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /email-broadcasts/{broadcastId}/unschedule
 func (c *Client) EmailBroadcastsUnschedule(ctx context.Context, params EmailBroadcastsUnscheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
@@ -16925,9 +16932,8 @@ func (c *Client) sendInitialTokensCreate(ctx context.Context, request *CreateAPI
 // Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps
 // accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook
 // URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A
-// rotation during an overlap is refused with 409, whose body names when that rotation started and
-// until when its previous key works; a deleted integration answers 404. Needs a person: hidden from
-// MCP.
+// rotation during an overlap is refused with 409; a deleted integration answers 404. Needs a person:
+// hidden from MCP.
 //
 // POST /integrations/{integrationId}/key-rotations
 func (c *Client) IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams, options ...RequestOption) (*IntegrationKeyRotation, error) {
@@ -20804,9 +20810,11 @@ func (c *Client) sendSMSBroadcastsArchive(ctx context.Context, params SMSBroadca
 
 // SMSBroadcastsCancel invokes SmsBroadcasts_cancel operation.
 //
-// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+// message gets one afterwards. A message already handed to the provider goes out, since a provider
+// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 //
 // POST /sms-broadcasts/{broadcastId}/cancel
 func (c *Client) SMSBroadcastsCancel(ctx context.Context, params SMSBroadcastsCancelParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
@@ -22720,9 +22728,9 @@ func (c *Client) sendSMSBroadcastsUnarchive(ctx context.Context, params SMSBroad
 
 // SMSBroadcastsUnschedule invokes SmsBroadcasts_unschedule operation.
 //
-// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-// mcp:send over MCP.
+// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /sms-broadcasts/{broadcastId}/unschedule
 func (c *Client) SMSBroadcastsUnschedule(ctx context.Context, params SMSBroadcastsUnscheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
@@ -28319,9 +28327,11 @@ func (c *Client) sendTelegramBroadcastsArchive(ctx context.Context, params Teleg
 
 // TelegramBroadcastsCancel invokes TelegramBroadcasts_cancel operation.
 //
-// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`,
-// the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only
-// narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
+// message gets one afterwards. A message already handed to the provider goes out, since a provider
+// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
+// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
+// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
 //
 // POST /telegram-broadcasts/{broadcastId}/cancel
 func (c *Client) TelegramBroadcastsCancel(ctx context.Context, params TelegramBroadcastsCancelParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {
@@ -30051,9 +30061,9 @@ func (c *Client) sendTelegramBroadcastsUnarchive(ctx context.Context, params Tel
 
 // TelegramBroadcastsUnschedule invokes TelegramBroadcasts_unschedule operation.
 //
-// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version.
-// Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and
-// mcp:send over MCP.
+// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
+// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
+// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 //
 // POST /telegram-broadcasts/{broadcastId}/unschedule
 func (c *Client) TelegramBroadcastsUnschedule(ctx context.Context, params TelegramBroadcastsUnscheduleParams, options ...RequestOption) (*BroadcastSummaryHeaders, error) {

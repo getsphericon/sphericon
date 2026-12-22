@@ -3287,6 +3287,29 @@ func HasEventSourceKeysWith(preds ...predicate.EventSourceKey) predicate.Workspa
 	})
 }
 
+// HasIntegrationKeyRotations applies the HasEdge predicate on the "integration_key_rotations" edge.
+func HasIntegrationKeyRotations() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, IntegrationKeyRotationsTable, IntegrationKeyRotationsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasIntegrationKeyRotationsWith applies the HasEdge predicate on the "integration_key_rotations" edge with a given conditions (other predicates).
+func HasIntegrationKeyRotationsWith(preds ...predicate.IntegrationKeyRotation) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newIntegrationKeyRotationsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEventSourceIdentifies applies the HasEdge predicate on the "event_source_identifies" edge.
 func HasEventSourceIdentifies() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
