@@ -8,6 +8,7 @@ import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { workspaceOptions } from '../../../utils/workspace.ts'
 import { WebhooksPage } from './webhooks.tsx'
 
 const workspace: SiteWorkspaceResource = workspacePayload({
@@ -18,7 +19,7 @@ const workspace: SiteWorkspaceResource = workspacePayload({
 test('does not offer the webhooks, whose secrets are read with webhooks:manage, to anyone without it', async () => {
   worker.use(getSiteWorkspacesListMockHandler([{ ...workspace, role: 'member', permissions: [] }]))
 
-  const { screen } = await renderWithRouter(
+  const { screen, queryClient } = await renderWithRouter(
     <WebhooksPage />,
     routeMount(webhooksRoute, { workspaceId: '101' }),
   )
@@ -26,6 +27,8 @@ test('does not offer the webhooks, whose secrets are read with webhooks:manage, 
   await expect
     .element(screen.getByRole('heading', { name: 'Webhooks', level: 1 }))
     .toBeInTheDocument()
+  // The heading renders before the Workspace, whose Permissions decide what follows, is read.
+  await expect.poll(() => queryClient.getQueryData(workspaceOptions('101').queryKey)).toBeDefined()
   await expectAccessible()
   await expect.element(screen.getByRole('link', { name: 'Add endpoint' })).not.toBeInTheDocument()
 })

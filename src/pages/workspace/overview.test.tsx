@@ -321,7 +321,9 @@ test('a finished checklist is not shown', async () => {
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
+  await expect.element(screen.getByText('Nothing sent yet', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Set up your workspace')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
 })
 
 test('one table lists what is going out soonest first, then what went out last with its click rate', async () => {

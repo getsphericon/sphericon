@@ -86,6 +86,31 @@ test('creates a token and reveals the one-time secret', async () => {
   await expectAccessible()
 })
 
+test('a plain member who is forbidden to create a token sees why', async () => {
+  worker.use(
+    http.post<{ workspaceId: string }, SiteCreateTokenInput>(
+      getSiteTokensCreateUrl(':workspaceId'),
+      () =>
+        siteRefusal(403, {
+          fields: {},
+          form: 'your role in this workspace does not allow managing API tokens',
+        }),
+    ),
+    getSiteTokensListMockHandler([]),
+  )
+
+  const { screen } = await renderTokens()
+
+  await screen.getByRole('link', { name: 'Add API token' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Token name/).fill('CI')
+  await dialog.getByRole('button', { name: 'Create token' }).click()
+
+  await expect
+    .element(screen.getByText('your role in this workspace does not allow managing API tokens'))
+    .toBeInTheDocument()
+})
+
 // A refusal of the scopes shows under the scope list, not as a toast: the form keeps it.
 test('a refused scope shows its message under the scopes', async () => {
   worker.use(

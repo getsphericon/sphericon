@@ -196,6 +196,10 @@ test('tells a member without the permission so at the address of a new endpoint'
     .element(dialog.getByText('An Owner or Admin of this Workspace can give it', { exact: false }))
     .toBeVisible()
   await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
+  // The page behind the open dialog is hidden from roles, so the header's link is asked for there.
+  await expect
+    .element(screen.getByRole('link', { name: 'Add endpoint', includeHidden: true }))
+    .not.toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -400,6 +404,24 @@ test('deletes an endpoint after confirmation', async () => {
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)
+})
+
+test('reports a create failure', async () => {
+  worker.use(
+    list([]),
+    http.post<{ workspaceId: string }, CreateWebhookInput>(
+      getSiteWebhooksCreateUrl(':workspaceId'),
+      () => siteRefusal(400, { fields: {}, form: 'url must be https' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+
+  await screen.getByRole('link', { name: 'Add endpoint' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Endpoint URL/).fill('http://x.test')
+  await dialog.getByRole('button', { name: 'Add endpoint' }).click()
+
+  await expect.element(screen.getByText('Failed to create webhook')).toBeInTheDocument()
 })
 
 test('a success that arrives after the person left does not pull them back', async () => {
