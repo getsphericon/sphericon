@@ -31,8 +31,18 @@ type event struct {
 
 // pass brings the Workspace's file up to the safe horizon: the Events written after its cursor and
 // below the horizon, in batches, each committed with its new cursor. The first pass is the Workspace's
-// load from the beginning of its history. It returns the watermark the file ends as of.
+// load from the beginning of its history. The removals below the horizon are applied before the rows,
+// and a file whose deleted bytes have waited long enough or grown past the threshold is then
+// rewritten. It returns the watermark the file ends as of.
 func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
+	m, err := s.load(ctx, ws)
+	if err != nil || !s.rewriteDue(m) {
+		return m, err
+	}
+	return s.files.rewrite(ctx, ws)
+}
+
+func (s *Store) load(ctx context.Context, ws int64) (meta, error) {
 	started := s.now()
 	rows := 0
 	defer func() { s.met.pass(ctx, s.now().Sub(started), rows) }()
@@ -48,6 +58,9 @@ func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
 	readAt := s.now()
 	horizon, err := postgres.SafeHorizon(ctx, s.pg)
 	if err != nil {
+		return meta{}, err
+	}
+	if m, err = s.applyRemovals(ctx, ws, m, horizon); err != nil {
 		return meta{}, err
 	}
 	// A file loaded once replaces the rows it holds by their ids, and so does a load that was cut
@@ -136,9 +149,18 @@ func (s *Store) write(ctx context.Context, ws int64, replace bool, batch []event
 			return fmt.Errorf("append the Events of Workspace %d: %w", ws, err)
 		}
 	}
-	if _, err := tx.ExecContext(ctx, "UPDATE "+a+".meta SET horizon = ?, read_at = ?, cursor_xid = ?, cursor_id = ?, loaded = ?",
-		m.Horizon, m.ReadAt, m.CursorXID, m.CursorID, m.Loaded); err != nil {
-		return fmt.Errorf("commit the watermark of Workspace %d: %w", ws, err)
+	if err := setMeta(ctx, tx, ws, m); err != nil {
+		return err
 	}
 	return tx.Commit()
+}
+
+// setMeta writes the watermark and the cursors of m in the transaction.
+func setMeta(ctx context.Context, tx *sql.Tx, ws int64, m meta) error {
+	// raw sql: DuckDB; the table is the Workspace's.
+	if _, err := tx.ExecContext(ctx, "UPDATE "+alias(ws)+".meta SET horizon = ?, read_at = ?, cursor_xid = ?, cursor_id = ?, loaded = ?, removal_xid = ?, removal_id = ?, deleted = ?",
+		m.Horizon, m.ReadAt, m.CursorXID, m.CursorID, m.Loaded, m.RemovalXID, m.RemovalID, m.Deleted); err != nil {
+		return fmt.Errorf("commit the watermark of Workspace %d: %w", ws, err)
+	}
+	return nil
 }

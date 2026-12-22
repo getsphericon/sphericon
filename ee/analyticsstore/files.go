@@ -20,7 +20,7 @@ import (
 
 // format is the version of a file's layout. A file of another version is deleted and loaded again,
 // as a file DuckDB cannot read is (ADR 0347).
-const format = 1
+const format = 2
 
 var memoryLimit = regexp.MustCompile(`^[0-9]+(\.[0-9]+)? ?[KMGT]i?B$`)
 
@@ -34,6 +34,13 @@ type meta struct {
 	CursorID  int64
 	// Loaded is whether the history was loaded to its end once: until then the Workspace is loading.
 	Loaded bool
+	// RemovalXID and RemovalID are the last removal applied, in the order of the removals' index.
+	RemovalXID uint64
+	RemovalID  int64
+	// Deleted is how many rows the removals applied since the last rewrite deleted: their bytes are
+	// still in the file. RewrittenAt is when the file was last written whole.
+	Deleted     int64
+	RewrittenAt time.Time
 }
 
 // defaultMaxOpen is how many files are kept open when the setting is zero.
@@ -66,6 +73,8 @@ type files struct {
 type attachment struct {
 	pins int
 	used uint64
+	// swapping is a rewrite or a drop waiting for the leases to end: no new lease is given meanwhile.
+	swapping bool
 }
 
 func openFiles(dir, limit string, threads, maxOpen int, now func() time.Time) (*files, error) {
@@ -115,7 +124,8 @@ CREATE TABLE IF NOT EXISTS %[1]s.events (
 	machine BOOLEAN NOT NULL, source_id VARCHAR, properties VARCHAR);
 CREATE TABLE IF NOT EXISTS %[1]s.meta (
 	format INTEGER NOT NULL, horizon UBIGINT NOT NULL, read_at TIMESTAMPTZ NOT NULL,
-	cursor_xid UBIGINT NOT NULL, cursor_id BIGINT NOT NULL, loaded BOOLEAN NOT NULL);`
+	cursor_xid UBIGINT NOT NULL, cursor_id BIGINT NOT NULL, loaded BOOLEAN NOT NULL,
+	removal_xid UBIGINT NOT NULL, removal_id BIGINT NOT NULL, deleted BIGINT NOT NULL, rewritten_at TIMESTAMPTZ NOT NULL);`
 
 // lease is the right to use an attached file: it stays attached until released.
 type lease struct {
@@ -153,6 +163,18 @@ func (f *files) acquire(ctx context.Context, ws int64, rebuild bool) (meta, *lea
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for {
+		if a, ok := f.attached[ws]; ok && a.swapping {
+			released := f.released
+			f.mu.Unlock()
+			select {
+			case <-ctx.Done():
+				f.mu.Lock()
+				return meta{}, nil, ctx.Err()
+			case <-released:
+			}
+			f.mu.Lock()
+			continue
+		}
 		if a, ok := f.attached[ws]; ok {
 			m, err := f.meta(ctx, ws)
 			if err != nil && !rebuild {
@@ -223,7 +245,7 @@ func (f *files) oldestUnpinned() (int64, bool) {
 	var victim int64
 	found := false
 	for ws, a := range f.attached {
-		if a.pins == 0 && (!found || a.used < f.attached[victim].used) {
+		if a.pins == 0 && !a.swapping && (!found || a.used < f.attached[victim].used) {
 			victim, found = ws, true
 		}
 	}
@@ -268,8 +290,8 @@ func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 	m, err := f.meta(ctx, ws)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
-		_, err = f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, 0, to_timestamp(0), 0, 0, false)", alias(ws)), format)
-		return meta{ReadAt: time.Unix(0, 0)}, err
+		_, err = f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, 0, to_timestamp(0), 0, 0, false, 0, 0, 0, ?)", alias(ws)), format, f.now())
+		return meta{ReadAt: time.Unix(0, 0), RewrittenAt: f.now()}, err
 	case err != nil:
 		return meta{}, err
 	}
@@ -281,8 +303,8 @@ func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 func (f *files) meta(ctx context.Context, ws int64) (meta, error) {
 	var m meta
 	var version int
-	err := f.db.QueryRowContext(ctx, fmt.Sprintf("SELECT format, horizon, read_at, cursor_xid, cursor_id, loaded FROM %s.meta", alias(ws))).
-		Scan(&version, &m.Horizon, &m.ReadAt, &m.CursorXID, &m.CursorID, &m.Loaded)
+	err := f.db.QueryRowContext(ctx, fmt.Sprintf("SELECT format, horizon, read_at, cursor_xid, cursor_id, loaded, removal_xid, removal_id, deleted, rewritten_at FROM %s.meta", alias(ws))).
+		Scan(&version, &m.Horizon, &m.ReadAt, &m.CursorXID, &m.CursorID, &m.Loaded, &m.RemovalXID, &m.RemovalID, &m.Deleted, &m.RewrittenAt)
 	if err != nil {
 		return meta{}, err
 	}
@@ -309,6 +331,105 @@ func (f *files) remove(ws int64) error {
 	for _, p := range []string{f.path(ws), f.path(ws) + ".wal"} {
 		if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("delete the file of Workspace %d: %w", ws, err)
+		}
+	}
+	return nil
+}
+
+// rewritten is the suffix of a file being written whole beside the one it replaces.
+const rewritten = ".rewrite"
+
+// rewrite writes the Workspace's file whole into a new file and swaps it in: a DuckDB DELETE leaves
+// the deleted bytes in the file, and a new file has none (ADR 0347). Readers keep reading the old file
+// while the new one is built; the swap waits for their leases to end. It returns the new file's
+// watermark.
+func (f *files) rewrite(ctx context.Context, ws int64) (meta, error) {
+	m, l, err := f.open(ctx, ws)
+	if err != nil {
+		return meta{}, err
+	}
+	fresh := f.path(ws) + rewritten
+	tmp := alias(ws) + "_rw"
+	built := func() error {
+		defer l.release()
+		if err := removeAll(fresh, fresh+".wal"); err != nil {
+			return err
+		}
+		// raw sql: DuckDB's ATTACH, DDL and a copy; the path and alias come from the Workspace's id.
+		if _, err := f.db.ExecContext(ctx, fmt.Sprintf("ATTACH '%s' AS %s", fresh, tmp)); err != nil {
+			return fmt.Errorf("attach the new file of Workspace %d: %w", ws, err)
+		}
+		// The detach checkpoints the new file.
+		defer func() { _, _ = f.db.ExecContext(context.WithoutCancel(ctx), "DETACH "+tmp) }()
+		for _, stmt := range strings.Split(fmt.Sprintf(schema, tmp), ";") {
+			if strings.TrimSpace(stmt) == "" {
+				continue
+			}
+			if _, err := f.db.ExecContext(ctx, stmt); err != nil {
+				return fmt.Errorf("create the new tables of Workspace %d: %w", ws, err)
+			}
+		}
+		if _, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.events SELECT * FROM %s.events", tmp, alias(ws))); err != nil {
+			return fmt.Errorf("copy the Events of Workspace %d: %w", ws, err)
+		}
+		m.Deleted, m.RewrittenAt = 0, f.now()
+		_, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", tmp),
+			format, m.Horizon, m.ReadAt, m.CursorXID, m.CursorID, m.Loaded, m.RemovalXID, m.RemovalID, m.Deleted, m.RewrittenAt)
+		return err
+	}()
+	if built != nil {
+		_ = removeAll(fresh, fresh+".wal")
+		return meta{}, built
+	}
+	if err := f.swap(ctx, ws, func() error {
+		if err := removeAll(f.path(ws) + ".wal"); err != nil {
+			return err
+		}
+		return os.Rename(fresh, f.path(ws))
+	}); err != nil {
+		return meta{}, err
+	}
+	f.met.rewrote(ctx)
+	return m, nil
+}
+
+// drop deletes the Workspace's file, after the leases on it end: its Workspace was erased.
+func (f *files) drop(ctx context.Context, ws int64) error {
+	return f.swap(ctx, ws, func() error {
+		return errors.Join(f.remove(ws), removeAll(f.path(ws)+rewritten, f.path(ws)+rewritten+".wal"))
+	})
+}
+
+// swap detaches the Workspace's file once no lease holds it, runs change on the closed file, and
+// leaves it detached: the next lease attaches what change left.
+func (f *files) swap(ctx context.Context, ws int64, change func() error) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if a, ok := f.attached[ws]; ok {
+		a.swapping = true
+		for a.pins > 0 {
+			released := f.released
+			f.mu.Unlock()
+			select {
+			case <-ctx.Done():
+				f.mu.Lock()
+				a.swapping = false
+				return ctx.Err()
+			case <-released:
+			}
+			f.mu.Lock()
+		}
+		f.detach(ctx, ws)
+		// Readers waiting on the swap start again.
+		defer func() { close(f.released); f.released = make(chan struct{}) }()
+	}
+	return change()
+}
+
+func removeAll(paths ...string) error {
+	for _, p := range paths {
+		if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
 		}
 	}
 	return nil
