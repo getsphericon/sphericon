@@ -105,7 +105,7 @@ func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalo
 		return authorizationCheck{}, nil
 	}
 	account := SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: values}
-	raw := m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Credentials: account.SendCredentials()})
+	raw := m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Version: account.Version, Credentials: account.SendCredentials()})
 	report := checkReport(raw, setup.Capabilities, len(account.CallbackCredentials()) != 0)
 	if report.Issue == IssueInvalidCredentials {
 		return authorizationCheck{}, errAuthorizationRejected

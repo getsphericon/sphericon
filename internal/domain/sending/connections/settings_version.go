@@ -35,9 +35,17 @@ func (m *Module) manifestOf(ctx context.Context, provider providers.ID) (*v1.Pro
 	return manifests[i], nil
 }
 
+// PresentSettingsInput is the saved values of one sender and the account it sends through.
+type PresentSettingsInput struct {
+	Account *ent.Connection
+	Channel channels.Channel
+	Values  map[string]string
+}
+
 // PresentSettings is what the form of a sender of the account shows: its values in the version the
 // manifest writes. A read never fails for it, so values the adapter cannot translate show as saved.
-func (m *Module) PresentSettings(ctx context.Context, account *ent.Connection, channel channels.Channel, values map[string]string) map[string]string {
+func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) map[string]string {
+	account, values := in.Account, in.Values
 	if m.executor == nil {
 		return values
 	}
@@ -46,7 +54,7 @@ func (m *Module) PresentSettings(ctx context.Context, account *ent.Connection, c
 	if err != nil || manifest == nil || from == manifest.GetSettingsVersion() {
 		return values
 	}
-	_, capability := providercatalog.ManifestSenderSchema(manifest, channel)
+	_, capability := providercatalog.ManifestSenderSchema(manifest, in.Channel)
 	setup, _ := providercatalog.ManifestSetup(manifest)
 	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
 	present, fault, issue := check.translate(ctx, from, capability, values)

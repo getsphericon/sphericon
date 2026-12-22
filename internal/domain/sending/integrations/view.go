@@ -140,7 +140,9 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			return nil, err
 		}
 		if account := row.Edges.Connection; account != nil && cfg.Generic != nil {
-			cfg.Generic.Values = m.connections.PresentSettings(ctx, account, row.Channel, cfg.Generic.Values)
+			cfg.Generic.Values = m.connections.PresentSettings(ctx, connections.PresentSettingsInput{
+				Account: account, Channel: row.Channel, Values: cfg.Generic.Values,
+			})
 		}
 		inb, err := m.inboundView(row)
 		if err != nil {

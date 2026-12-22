@@ -74,6 +74,7 @@ func (a *versionedApps) connect(name string) siteapi.EntityID {
 	sender := firstSenderOf(integrationstest.VersionedMailProviderID, siteapi.IntegrationChannelEmail,
 		siteapi.SiteSenderValues{"from": versionedSenderAddress, "byline": "Acme Gazette", "pool": "shared"})
 	sender.Value.IsDefault = siteapi.NewOptBool(true)
+	// test writes: connecting through the app of one version is the operation under test.
 	account, err := a.owner.SiteConnectionsCreate(a.t.Context(), &siteapi.SiteCreateConnectionInput{
 		ProviderID: integrationstest.VersionedMailProviderID, Name: siteapi.Name(name),
 		Authorization: siteapi.ConnectionSettings{"server": "eu", "key": "first-key"}, Sender: sender,
@@ -111,6 +112,7 @@ func (a *versionedApps) saveSender(account siteapi.EntityID, changes siteapi.Sit
 	values := siteapi.SiteSenderValues(lo.Assign(map[string]string(config.Values), map[string]string(changes)))
 	input := genericEmailSender(integrationstest.VersionedMailProviderID, account, "")
 	input.Values = values
+	// test writes: saving a sender of an account of another version is the operation under test.
 	_, err := a.owner.SiteIntegrationsSaveCredentials(a.t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(input)},
 	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: acme(), IntegrationID: row.ID})
@@ -207,6 +209,7 @@ func TestExternalEditOfASenderOfAnOlderAccountKeepsItsRevision(t *testing.T) {
 
 	newer := apps.app(2)
 	id := externalapi.EntityID(sender.ID)
+	// test writes: the edit on a revision is the operation under test.
 	_, err := apps.env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite).IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
 			OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(externalapi.GenericConfigInput{
@@ -237,6 +240,7 @@ func TestSiteUndeclaredSettingsVersionStopsItsConnectionOnly(t *testing.T) {
 
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(readsOnlyNewest{integrationstest.NewVersionedMail(2)}))
+	// test writes: the activation of the new manifest is what stops the Connection.
 	check := connections.NewCompatibility(apps.env.Unscoped, apps.env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: check})
 	require.NoError(t, err)
