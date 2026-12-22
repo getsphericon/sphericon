@@ -10,9 +10,15 @@ import (
 )
 
 const (
-	operationTimeout    = 15 * time.Second
-	maxCallsPerProvider = 16
-	maxCallsPerAccount  = 2
+	operationTimeout = 15 * time.Second
+	// maxRequestsPerProvider is how many calls to a Provider the requests of a replica make at once.
+	// Its workers are held to their share instead, so that background work never takes a request's room.
+	maxRequestsPerProvider = 16
+	maxCallsPerAccount     = 2
+	// DefaultSharePercent is the share of a queue's workers one Provider takes (ADR 0351).
+	DefaultSharePercent = 50
+	// busyWait is how long work that found no room waits.
+	busyWait = 30 * time.Second
 )
 
 // errSaturated is a local refusal before handoff, answered with DIAGNOSTIC_EXECUTOR_SATURATED. A provider
@@ -26,35 +32,74 @@ func NotHandedOver(err error) bool {
 	return paused || errors.Is(err, errUnavailable) || errors.Is(err, errSaturated)
 }
 
+// Postponed is how long work waits whose call was held back for now, by a pause or for want of room:
+// it is put off, and no attempt of it counts as failed (ADR 0351).
+func Postponed(err error) (time.Duration, bool) {
+	if paused, ok := errors.AsType[*PausedError](err); ok {
+		return paused.Wait, true
+	}
+	if errors.Is(err, errSaturated) {
+		return busyWait, true
+	}
+	return 0, false
+}
+
+// pool is the workers of one queue, the zero pool what no worker makes: a request.
+type pool struct {
+	queue   string
+	workers int
+}
+
+type poolKey struct{}
+
+// InWorkers marks ctx as the work of one of the workers of queue, of which there are workers.
+func InWorkers(ctx context.Context, queue string, workers int) context.Context {
+	return context.WithValue(ctx, poolKey{}, pool{queue: queue, workers: workers})
+}
+
+type providerPool struct{ provider, queue string }
+
 type accountKey struct {
 	provider string
 	identity [sha256.Size]byte
 }
 
 type admission struct {
+	// share is the percent of a queue's workers one Provider takes.
+	share int
+
 	mu        sync.Mutex
-	providers map[string]int
+	providers map[providerPool]int
 	accounts  map[accountKey]int
 }
 
-func (a *admission) acquire(key accountKey) (func(), bool) {
+// limit is how many calls to one Provider the pool makes at once.
+func (a *admission) limit(of pool) int {
+	if of == (pool{}) {
+		return maxRequestsPerProvider
+	}
+	return max(1, of.workers*a.share/100)
+}
+
+func (a *admission) acquire(key accountKey, of pool) (func(), bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	if a.providers[key.provider] >= maxCallsPerProvider || a.accounts[key] >= maxCallsPerAccount {
+	taken := providerPool{provider: key.provider, queue: of.queue}
+	if a.providers[taken] >= a.limit(of) || a.accounts[key] >= maxCallsPerAccount {
 		return nil, false
 	}
 	if a.providers == nil {
-		a.providers = make(map[string]int)
+		a.providers = make(map[providerPool]int)
 		a.accounts = make(map[accountKey]int)
 	}
-	a.providers[key.provider]++
+	a.providers[taken]++
 	a.accounts[key]++
 	return func() {
 		a.mu.Lock()
 		defer a.mu.Unlock()
-		a.providers[key.provider]--
-		if a.providers[key.provider] == 0 {
-			delete(a.providers, key.provider)
+		a.providers[taken]--
+		if a.providers[taken] == 0 {
+			delete(a.providers, taken)
 		}
 		a.accounts[key]--
 		if a.accounts[key] == 0 {
@@ -105,7 +150,12 @@ func execute[Request, Response any](ctx context.Context, r *Router, c call, oper
 	if err != nil {
 		return nil, err
 	}
-	release, ok := r.admission.acquire(key)
+	// A call that reaches no service cannot hang a worker on it, and takes no share.
+	var workers pool
+	if c.judge != nil {
+		workers, _ = ctx.Value(poolKey{}).(pool)
+	}
+	release, ok := r.admission.acquire(key, workers)
 	if !ok {
 		return nil, errSaturated
 	}

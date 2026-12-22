@@ -262,6 +262,13 @@ type Environment struct {
 	// or "embedded" per Provider ID. The optional "allowed" and "experimental" arrays list
 	// Provider IDs. Omit "allowed" to allow all Providers, or use [] to allow none.
 	ProviderExecution string `env:"SPHERICON_PROVIDER_EXECUTION"`
+	// The percent of the workers that call Providers which one Provider may take, so that a service
+	// that hangs leaves room for the others: of the workers of each job queue (Broadcast sends, other
+	// jobs, imports and reconciliations) on each replica, rounded down and at least one. Work over the
+	// share waits and is done later. `100` lets one Provider take them all, for an Instance that has
+	// only one. A call a person waits for, such as a connection check, takes none of this share, and
+	// one account still makes two calls at once. A value outside 1 to 100 stops the start.
+	ProviderWorkerSharePercent int `env:"SPHERICON_PROVIDER_WORKER_SHARE_PERCENT" envDefault:"50"`
 
 	// JSON object of OAuth applications by Provider ID. Each entry has "clientId" and
 	// "clientSecret". Register <SPHERICON_APP_URL>/oauth/provider as the redirect URL.
@@ -439,6 +446,9 @@ func Load(envName string) (*Config, error) {
 	}
 	if err := cfg.Turnstile.validate(); err != nil {
 		return nil, err
+	}
+	if share := cfg.ProviderWorkerSharePercent; share < 1 || share > 100 {
+		return nil, fmt.Errorf("SPHERICON_PROVIDER_WORKER_SHARE_PERCENT must be from 1 to 100, not %d", share)
 	}
 	cfg.ApplyMode(cfg.Mode)
 	return cfg, nil

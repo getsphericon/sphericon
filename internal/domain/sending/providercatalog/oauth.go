@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"maps"
-	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -87,32 +86,32 @@ func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuth
 	}
 	result, err := executor.OAuth(ctx, request)
 	if err != nil || result == nil {
-		if paused, ok := errors.AsType[*providerexecutor.PausedError](err); ok {
-			return nil, errors.Join(errCatalogUnavailable, paused)
+		if _, held := providerexecutor.Postponed(err); held {
+			return nil, errors.Join(errCatalogUnavailable, err)
 		}
 		return nil, errCatalogUnavailable
 	}
 	return result, nil
 }
 
-// Inspection is one check of an account. PausedFor is how long the Provider's calls stay paused,
-// which background work waits out; it is zero of a check that was not held back.
+// Inspection is one check of an account. Held is why a check reached no service for now, which
+// background work waits out (providerexecutor.Postponed); nil of a check that was not held back.
 type Inspection struct {
-	Report    *v1.CheckConnectionResponse
-	PausedFor time.Duration
+	Report *v1.CheckConnectionResponse
+	Held   error
 }
 
 // InspectConnection checks an account. One that could not be asked is temporarily unavailable.
 func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) Inspection {
-	var pausedFor time.Duration
+	var held error
 	if checker, ok := m.executor.(providerexec.ConnectionChecker); ok {
 		report, err := checker.CheckConnection(ctx, request)
 		if err == nil && report != nil {
 			return Inspection{Report: report}
 		}
-		if paused, ok := errors.AsType[*providerexecutor.PausedError](err); ok {
-			pausedFor = paused.Wait
+		if _, ok := providerexecutor.Postponed(err); ok {
+			held = err
 		}
 	}
-	return Inspection{Report: &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, PausedFor: pausedFor}
+	return Inspection{Report: &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, Held: held}
 }

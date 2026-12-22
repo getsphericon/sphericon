@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -149,10 +148,8 @@ func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int6
 	inspection := m.inspectBinding(ctx, binding)
 	report := inspection.Report
 	if err := requireResourceAccess(report, report.GetImportStreams(), streamID, fieldname.SyncMode); err != nil {
-		if inspection.PausedFor > 0 {
-			// A stream's job waits the pause out instead of counting a failed read.
-			err = errors.Join(err, &providerexecutor.PausedError{Wait: inspection.PausedFor})
-		}
+		// A stream's job waits out a check that was held back instead of counting a failed read.
+		err = errors.Join(err, inspection.Held)
 		return importAccess{}, err
 	}
 	return importAccess{account: binding, stream: stream}, nil
