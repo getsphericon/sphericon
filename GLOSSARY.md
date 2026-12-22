@@ -2599,7 +2599,8 @@ besides that Event. It records no consent for a phone typed into it (that comes 
 person sends) and never lifts an `everything` Unsubscribe or a Suppression; returning through a
 form takes the email confirmation link. An address at a domain that cannot receive mail is refused in
 the form, as at Contact intake (ADR 0117). A filling that fails a bot check (a honeypot, a minimum fill
-time) is shown success and is no Form submit: it records nothing but the form's spam count (ADR 0315).
+time) is answered as any other, with success where its answers are accepted, and is no Form submit: it
+records nothing but the form's spam count (ADR 0315).
 _Avoid_: Submission, lead, conversion (that is a figure)
 
 **Display rules**:
