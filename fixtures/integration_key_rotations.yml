@@ -1,0 +1,25 @@
+# Each row's overlap is over, so the previous key is refused and the Integration can rotate again.
+- id: 1 # fixture: IntegrationKeyRotationAcmeGenericB
+  integration_id: 4
+  workspace_id: 1
+  previous_ingest_key: omik_test_rotated_integrationacmegenericb
+  started_at: '{{daysAgo 3}}'
+  previous_key_expires_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 2 # fixture: IntegrationKeyRotationGlobex
+  integration_id: 900
+  workspace_id: 2
+  previous_ingest_key: omik_test_rotated_integrationglobex
+  started_at: '{{daysAgo 3}}'
+  previous_key_expires_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985000
+  integration_id: 985003
+  workspace_id: 985000
+  previous_ingest_key: omik_test_rotated_inrazedall
+  started_at: '{{daysAgo 3}}'
+  previous_key_expires_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
