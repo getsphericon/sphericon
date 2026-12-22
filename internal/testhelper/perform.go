@@ -11,8 +11,15 @@ import (
 	"github.com/riverqueue/river/rivertype"
 	"github.com/stretchr/testify/require"
 
+	"github.com/samber/do/v2"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
+	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 )
 
 // A test works the jobs it queued the way ActiveJob's perform_enqueued_jobs does: the code under
@@ -150,4 +157,17 @@ func (env *TestEnv) widenForWork() (narrow func()) {
 	}
 	env.SQLDB.SetMaxOpenConns(2)
 	return func() { env.SQLDB.SetMaxOpenConns(1) }
+}
+
+// addStreamImportWorkers registers the workers of the Import streams and of their sweep.
+func addStreamImportWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, unscoped *ent.Unscoped) {
+	tb.Helper()
+	add(tb, p, sqlDB, cfg, jobs.NewSweepStreamImportsWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewStreamImportWorker(jobs.Deps{
+		Unscoped: unscoped, Clock: do.MustInvoke[app.Clock](injector),
+		Connections:    do.MustInvoke[*connections.Module](injector),
+		StoreOrderSync: do.MustInvoke[*connections.OrderSync](injector),
+		CustomerImport: do.MustInvoke[*customerimport.UseCase](injector),
+		EventImport:    do.MustInvoke[*eventimport.UseCase](injector),
+	}))
 }

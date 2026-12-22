@@ -3782,22 +3782,6 @@ func (c *ConverterImpl) EventBroadcastReferenceToResource(source eventlog.Broadc
 	siteapiSiteEventBroadcastReference.Channel = c.BroadcastChannelToResource(source.Channel)
 	return siteapiSiteEventBroadcastReference
 }
-func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) site.EventImportProgress {
-	var siteapiEventImportProgress site.EventImportProgress
-	siteapiEventImportProgress.Started = importStarted(source.Phase)
-	siteapiEventImportProgress.Complete = importComplete(source.Phase)
-	siteapiEventImportProgress.Failed = importFailed(source.Phase)
-	siteapiEventImportProgress.Recorded = source.Created
-	siteapiEventImportProgress.Skipped = source.Skipped
-	return siteapiEventImportProgress
-}
-func (c *ConverterImpl) EventImportSettingsToResource(source connections.EventImportSettings) site.EventImportSettings {
-	var siteapiEventImportSettings site.EventImportSettings
-	siteapiEventImportSettings.SyncMode = source.SyncMode
-	siteapiEventImportSettings.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
-	siteapiEventImportSettings.Progress = c.EventImportProgressToResource(source.Progress)
-	return siteapiEventImportSettings
-}
 func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.SiteEventResource {
 	var siteapiSiteEventResource site.SiteEventResource
 	var pInt64 *int64
@@ -5182,16 +5166,6 @@ func (c *ConverterImpl) OrderFeedToResource(source orderorigin.Feed) site.OrderF
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiOrderFeed
-}
-func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) site.OrderImportProgress {
-	var siteapiOrderImportProgress site.OrderImportProgress
-	siteapiOrderImportProgress.SyncMode = source.SyncMode
-	siteapiOrderImportProgress.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
-	siteapiOrderImportProgress.Started = importStarted(source.Progress.Phase)
-	siteapiOrderImportProgress.Complete = importComplete(source.Progress.Phase)
-	siteapiOrderImportProgress.Failed = importFailed(source.Progress.Phase)
-	siteapiOrderImportProgress.Processed = source.Progress.Processed
-	return siteapiOrderImportProgress
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) site.ContactExportOutboundMessage {
 	var siteapiContactExportOutboundMessage site.ContactExportOutboundMessage
@@ -7729,6 +7703,19 @@ func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEven
 	}
 	return siteapiStoreOrderEventList
 }
+func (c *ConverterImpl) StreamImportToResource(source connections.StreamImport) site.StreamImport {
+	var siteapiStreamImport site.StreamImport
+	siteapiStreamImport.State = streamImportState(source.State)
+	siteapiStreamImport.SyncMode = source.SyncMode
+	siteapiStreamImport.Parameters = c.mapStringStringToSiteapiImportStreamParameters(source.Parameters)
+	siteapiStreamImport.Mode = c.CustomerImportModeToResource(source.Mode)
+	siteapiStreamImport.Fields = make([]string, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		siteapiStreamImport.Fields[i] = source.Fields[i]
+	}
+	siteapiStreamImport.Progress = c.importstreamProgressToSiteapiStreamImportProgress(source.Progress)
+	return siteapiStreamImport
+}
 func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) site.SuppressionChannel {
 	var siteapiSuppressionChannel site.SuppressionChannel
 	switch source {
@@ -9198,6 +9185,14 @@ func (c *ConverterImpl) customerimportFieldToSiteapiCustomerImportField(source c
 	siteapiCustomerImportField.Key = source.Key
 	siteapiCustomerImportField.Example = source.Example
 	return siteapiCustomerImportField
+}
+func (c *ConverterImpl) importstreamProgressToSiteapiStreamImportProgress(source importstream.Progress) site.StreamImportProgress {
+	var siteapiStreamImportProgress site.StreamImportProgress
+	siteapiStreamImportProgress.Created = source.Created
+	siteapiStreamImportProgress.Updated = source.Updated
+	siteapiStreamImportProgress.Skipped = source.Skipped
+	siteapiStreamImportProgress.Processed = source.Processed
+	return siteapiStreamImportProgress
 }
 func (c *ConverterImpl) linkclickClicksToSiteapiLinkClicks(source linkclick.Clicks) site.LinkClicks {
 	var siteapiLinkClicks site.LinkClicks

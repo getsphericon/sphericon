@@ -74,6 +74,15 @@ func TopicParameters(raw string, values map[string]string) map[string]string {
 }
 
 func (m *Module) SubscriptionTopics(ctx context.Context, provider providers.ID) ([]*v1.SubscriptionTopic, error) {
+	source, err := m.DataSource(ctx, provider)
+	if err != nil {
+		return nil, err
+	}
+	return source.GetSubscriptionTopics(), nil
+}
+
+// DataSource is what the Provider declares of the data it offers, nil when it offers none.
+func (m *Module) DataSource(ctx context.Context, provider providers.ID) (*v1.DataSourceDefinition, error) {
 	entries, err := m.entries(ctx, false)
 	if err != nil {
 		return nil, err
@@ -81,7 +90,7 @@ func (m *Module) SubscriptionTopics(ctx context.Context, provider providers.ID) 
 	for i := range entries {
 		entry := &entries[i]
 		if entry.ProviderID == provider {
-			return entry.DataSource.GetSubscriptionTopics(), nil
+			return entry.DataSource, nil
 		}
 	}
 	return nil, ErrSetupUnsupported

@@ -197,21 +197,6 @@ func ConnectionsGet(workspaceId, connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}").Link(workspaceId, connectionId)
 }
 
-// ConnectionsGetCustomerImport is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/customer-import (SiteConnections_getCustomerImport).
-func ConnectionsGetCustomerImport(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/customer-import").Link(workspaceId, connectionId)
-}
-
-// ConnectionsGetEventImport is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/event-import (SiteConnections_getEventImport).
-func ConnectionsGetEventImport(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/event-import").Link(workspaceId, connectionId)
-}
-
-// ConnectionsGetOrderImport is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/order-import (SiteConnections_getOrderImport).
-func ConnectionsGetOrderImport(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/order-import").Link(workspaceId, connectionId)
-}
-
 // ConnectionsGetReception is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/reception (SiteConnections_getReception).
 func ConnectionsGetReception(workspaceId, connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/reception").Link(workspaceId, connectionId)
@@ -575,6 +560,11 @@ func SkippedEntriesList(workspaceId, automationId string) applink.Link {
 // SMSBroadcastsGet is the link of GET /site/workspaces/{workspaceId}/sms-broadcasts/{broadcastId} (SiteSmsBroadcasts_get).
 func SMSBroadcastsGet(workspaceId, broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}").Link(workspaceId, broadcastId)
+}
+
+// StreamImportsGet is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import (SiteStreamImports_get).
+func StreamImportsGet(workspaceId, connectionId, streamId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import").Link(workspaceId, connectionId, streamId)
 }
 
 // SuppressionsList is the link of GET /site/workspaces/{workspaceId}/suppressions (SiteSuppressions_list).

@@ -22,11 +22,9 @@ import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
-import { CustomerImport } from './CustomerImport.tsx'
 import { DirectReception } from './DirectReception.tsx'
-import { EventImport } from './EventImport.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
-import { OrderImport } from './OrderImport.tsx'
+import { StreamImport } from './StreamImport.tsx'
 import { TopicSubscriptions } from './TopicSubscriptions.tsx'
 import { useConnectionCheck } from './useAccountAccess.ts'
 
@@ -93,19 +91,15 @@ function StoreDetails({
         <>
           <ConnectionReception workspaceId={workspaceId} store={store} provider={provider} />
           <ConnectionTopics workspaceId={workspaceId} connectionId={store.id} provider={provider} />
-          {(provider.dataSource?.importStreams.length ?? 0) > 0 && (
-            <StoreSync
-              workspaceId={workspaceId}
-              store={store}
-              recordStreams={
-                provider.dataSource?.importStreams.filter(
-                  ({ reader }) => reader !== 'customers' || can(workspace, 'contacts:import'),
-                ) ?? []
-              }
-              report={report}
-            />
-          )}
         </>
+      )}
+      {(provider.dataSource?.importStreams.length ?? 0) > 0 && (
+        <StoreSync
+          workspace={workspace}
+          store={store}
+          recordStreams={provider.dataSource?.importStreams ?? []}
+          report={report}
+        />
       )}
       <StoreSettings
         workspaceId={workspaceId}
@@ -221,12 +215,12 @@ function StoreAuthentication({
 }
 
 function StoreSync({
-  workspaceId,
+  workspace,
   store,
   recordStreams,
   report,
 }: {
-  workspaceId: string
+  workspace: StoreConnectionDetailsProps['workspace']
   store: ConnectionDetails
   recordStreams: SiteImportStream[]
   report: ConnectionCheck | undefined
@@ -239,8 +233,12 @@ function StoreSync({
         <ImportStreamControl
           key={stream.id}
           connectionId={store.id}
-          workspaceId={workspaceId}
+          workspaceId={workspace.id}
           stream={stream}
+          canManage={
+            can(workspace, 'integrations:manage') &&
+            (stream.reader !== 'customers' || can(workspace, 'contacts:import'))
+          }
           unavailable={
             store.paused ||
             report?.access === 'unavailable' ||
@@ -258,6 +256,7 @@ function ImportStreamControl(props: {
   connectionId: string
   workspaceId: string
   stream: SiteImportStream
+  canManage: boolean
   unavailable: boolean
 }) {
   const [opened, { open, close }] = useDisclosure()
@@ -267,9 +266,7 @@ function ImportStreamControl(props: {
         {props.stream.displayName}
       </Button>
       <Modal opened={opened} onClose={close} title={props.stream.displayName}>
-        {props.stream.reader === 'orders' && <OrderImport {...props} />}
-        {props.stream.reader === 'events' && <EventImport {...props} />}
-        {props.stream.reader === 'customers' && <CustomerImport {...props} />}
+        <StreamImport {...props} />
       </Modal>
     </Group>
   )

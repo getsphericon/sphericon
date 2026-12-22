@@ -6,8 +6,8 @@ import type {
   SiteProviderCatalogEntry,
   SiteConnectionDependencies,
   SiteUpdateConnectionInput,
-  CustomerImportSettings,
-  SetCustomerImportInput,
+  SetStreamImportInput,
+  StreamImport,
 } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogMockHandler,
@@ -15,14 +15,11 @@ import {
   getSiteConnectionsListMockHandler,
   getSiteConnectionsCheckMockHandler,
   getSiteConnectionsGetMockHandler,
-  getSiteConnectionsGetOrderImportMockHandler,
   getSiteConnectionsListStoreOrderEventsMockHandler,
-  getSiteConnectionsCreateCustomerImportPreviewMockHandler,
-  getSiteConnectionsGetCustomerImportMockHandler,
-  getSiteConnectionsUpdateCustomerImportMockHandler,
-  getSiteConnectionsRunCustomerImportMockHandler,
-  getSiteConnectionsGetEventImportMockHandler,
-  getSiteConnectionsRunEventImportMockHandler,
+  getSiteStreamImportsCreatePreviewMockHandler,
+  getSiteStreamImportsGetMockHandler,
+  getSiteStreamImportsStartMockHandler,
+  getSiteStreamImportsUpdateMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsListUrl,
@@ -489,19 +486,13 @@ test('configures and runs an import-only Data source using its declared customer
     canDelete: true,
     needsAttention: false,
   }
-  let current: CustomerImportSettings = {
+  let current: StreamImport = {
+    state: 'idle',
     mode: 'disabled',
     fields: [],
     syncMode: '',
     parameters: {},
-    progress: {
-      started: false,
-      complete: false,
-      failed: false,
-      created: 0,
-      updated: 0,
-      skipped: 0,
-    },
+    progress: { created: 0, updated: 0, skipped: 0, processed: 0 },
   }
   worker.use(
     getSiteConnectionsCatalogMockHandler([provider]),
@@ -509,14 +500,6 @@ test('configures and runs an import-only Data source using its declared customer
     getSiteDataSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler({ ...store, waitingOrderEvents: 0 }),
-    getSiteConnectionsGetOrderImportMockHandler({
-      syncMode: '',
-      parameters: {},
-      started: false,
-      complete: false,
-      failed: false,
-      processed: 0,
-    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({
       items: [],
       page: 1,
@@ -524,8 +507,8 @@ test('configures and runs an import-only Data source using its declared customer
       totalItems: 0,
       totalPages: 0,
     }),
-    getSiteConnectionsGetCustomerImportMockHandler(() => current),
-    getSiteConnectionsCreateCustomerImportPreviewMockHandler({
+    getSiteStreamImportsGetMockHandler(() => current),
+    getSiteStreamImportsCreatePreviewMockHandler({
       settings: {
         mode: 'disabled',
         fields: [],
@@ -546,22 +529,20 @@ test('configures and runs an import-only Data source using its declared customer
       ],
       nextPageToken: '',
     }),
-    getSiteConnectionsUpdateCustomerImportMockHandler(async ({ request }) => {
-      const settings: SetCustomerImportInput = await request.json()
+    getSiteStreamImportsUpdateMockHandler(async ({ request }) => {
+      const settings: SetStreamImportInput = await request.json()
       saved.push(settings)
-      current = { ...settings, progress: current.progress }
+      const { syncMode, parameters, mode = 'disabled', fields = [] } = settings
+      current = { ...current, syncMode, parameters, mode, fields }
       return current
     }),
-    getSiteConnectionsRunCustomerImportMockHandler(() => {
-      current.progress = {
-        created: 1,
-        updated: 0,
-        skipped: 0,
-        started: true,
-        complete: true,
-        failed: false,
+    getSiteStreamImportsStartMockHandler(() => {
+      current = {
+        ...current,
+        state: 'complete',
+        progress: { created: 1, updated: 0, skipped: 0, processed: 0 },
       }
-      return current.progress
+      return current
     }),
   )
   const { screen } = await renderWithRouter(
@@ -579,7 +560,7 @@ test('configures and runs an import-only Data source using its declared customer
   await dialog.getByRole('button', { name: 'Preview fields' }).click()
   await expect.element(dialog.getByText('gold', { exact: true })).toBeVisible()
   await expectAccessible()
-  const run = dialog.getByRole('button', { name: 'Run customer import' })
+  const run = dialog.getByRole('button', { name: 'Start import' })
   await expect.element(run).toBeDisabled()
   await dialog.getByRole('radio', { name: 'Include selected fields' }).click()
   await dialog.getByRole('checkbox', { name: 'directory.custom.loyalty' }).click()
@@ -632,21 +613,28 @@ test('runs a declared historical Event stream without a subscription', async () 
     canDelete: true,
     needsAttention: false,
   }
-  let progress = { started: false, complete: false, failed: false, recorded: 0, skipped: 0 }
+  let current: StreamImport = {
+    state: 'idle',
+    mode: 'all',
+    fields: [],
+    syncMode: 'backfill',
+    parameters: {},
+    progress: { created: 0, updated: 0, skipped: 0, processed: 0 },
+  }
   worker.use(
     getSiteConnectionsCatalogMockHandler([provider]),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteDataSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([connection]),
     getSiteConnectionsGetMockHandler({ ...connection, waitingOrderEvents: 0 }),
-    getSiteConnectionsGetEventImportMockHandler(() => ({
-      syncMode: 'backfill',
-      parameters: {},
-      progress,
-    })),
-    getSiteConnectionsRunEventImportMockHandler(() => {
-      progress = { started: true, complete: true, failed: false, recorded: 2, skipped: 1 }
-      return progress
+    getSiteStreamImportsGetMockHandler(() => current),
+    getSiteStreamImportsStartMockHandler(() => {
+      current = {
+        ...current,
+        state: 'complete',
+        progress: { created: 2, updated: 0, skipped: 1, processed: 0 },
+      }
+      return current
     }),
   )
   const { screen } = await renderWithRouter(
@@ -658,7 +646,7 @@ test('runs a declared historical Event stream without a subscription', async () 
   )
   await screen.getByRole('button', { name: 'Ticket closures' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Ticket closures' })
-  await dialog.getByRole('button', { name: 'Run event import' }).click()
+  await dialog.getByRole('button', { name: 'Start import' }).click()
   await expect.element(dialog.getByText('Recorded 2, skipped 1.')).toBeVisible()
   await expect.element(dialog.getByText('Import complete')).toBeVisible()
   await expectAccessible()

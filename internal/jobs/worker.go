@@ -54,7 +54,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
+	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -132,6 +134,9 @@ type Deps struct {
 	// Connections lists the store Connections whose orders the periodic sweep reconciles.
 	Connections    *connections.Module
 	StoreOrderSync *connections.OrderSync
+	// CustomerImport and EventImport apply the pages a stream's import reads (ADR 0350).
+	CustomerImport *customerimport.UseCase
+	EventImport    *eventimport.UseCase
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus queues, in the orders job's transaction, the jobs that wait for the Order (ADR 0235).
@@ -244,6 +249,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
 	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.OrderHooks))
 	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.StoreOrderSync))
+	river.AddWorker(workers, NewStreamImportWorker(deps))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
 	dispatcher := NewWebhookDispatcher()
@@ -421,6 +427,7 @@ func corePeriodic(deps Deps) []periodic {
 	unscoped := deps.Unscoped
 	return []periodic{
 		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped, deps.Connections)),
+		scheduled[SweepStreamImportsArgs](every(time.Minute), NewSweepStreamImportsWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
 		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomainRechecks)),

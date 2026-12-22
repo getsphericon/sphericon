@@ -82,6 +82,10 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, run connections.Import
 	return u.connections.RunImportPage(ctx, s, connections.ImportPageInput{Run: run, Reader: v1.ImportReader_IMPORT_READER_CUSTOMERS, Prepare: u.prepare})
 }
 
+// Prepare applies the pages of customers through Contact intake.
+func (u *UseCase) Prepare() connections.PrepareImportEffects { return u.prepare }
+
+// prepare applies a page of customers (connections.PrepareImportEffects).
 func (u *UseCase) prepare(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
 	store := accountIdentity(binding, page)
 	rows := make([]contacts.IntakeInput, 0, len(page.GetOperations()))

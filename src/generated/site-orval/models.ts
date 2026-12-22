@@ -9986,26 +9986,6 @@ export interface SystemEventSelection {
 export type EventActionSelection = SystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
 
 /**
- * Progress committed for a single historical Event stream.
- */
-export interface EventImportProgress {
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  recorded: number;
-  skipped: number;
-}
-
-/**
- * Saved configuration and progress of a historical Event stream.
- */
-export interface EventImportSettings {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  progress: EventImportProgress;
-}
-
-/**
  * A name that distinguishes this feed on the platform page.
  * @maxLength 100
  * @pattern \S
@@ -10900,19 +10880,6 @@ export const OrderFeed = {
   forwarded: 'forwarded',
 } as const;
 
-/**
- * Saved progress for a Connection's historical order import.
- */
-export interface OrderImportProgress {
-  /** The saved sync mode. Empty before a run is started. */
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  started: boolean;
-  complete: boolean;
-  failed: boolean;
-  processed: number;
-}
-
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
 
 
@@ -11742,26 +11709,6 @@ export interface RuleVersion {
   actions: RuleAction[];
 }
 
-export interface RunCustomerImportInput {
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
-}
-
-/**
- * Run one page from the saved position.
- */
-export interface RunEventImportInput {
-  /** Start a new run if the previous run completed. */
-  restart?: boolean;
-}
-
-export interface RunOrderImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-  /** Start another run when the preceding run completed. */
-  restart?: boolean;
-}
-
 /**
  * A saved target of the Workspace, including one that is no longer offered.
  */
@@ -12128,21 +12075,6 @@ export interface SendingWindowWeek {
   sunday: SendingWindowDay;
 }
 
-export interface SetCustomerImportInput {
-  mode: CustomerImportMode;
-  fields: string[];
-  syncMode: string;
-  parameters: ImportStreamParameters;
-}
-
-/**
- * A source-declared historical Event stream configuration.
- */
-export interface SetEventImportInput {
-  syncMode: string;
-  parameters: ImportStreamParameters;
-}
-
 /**
  * How a set_field of the console gets its value, as the contract's `SetFieldValue` is discriminated
  */
@@ -12154,6 +12086,15 @@ export const SetFieldValueKind = {
   clear: 'clear',
   property: 'property',
 } as const;
+
+export interface SetStreamImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  /** Required for a stream of customers. */
+  mode?: CustomerImportMode;
+  /** The fields of the `manual` mode. */
+  fields?: string[];
+}
 
 /**
  * Set the Workspace's Tracking domain
@@ -13929,6 +13870,14 @@ export interface SiteConnectionDependencies {
   topicSubscriptions: boolean;
   /** Null when there is no business blocker. */
   deleteBlockedBy: ConnectionDeleteBlocker | null;
+}
+
+/**
+ * An Import stream of a Connection, named by the stable identifier its Data source declares.
+ */
+export interface SiteConnectionImportStream {
+  /** Stable Import stream identifier declared by the Data source. */
+  id: string;
 }
 
 export interface SiteConnectionOAuthRedirect {
@@ -20370,6 +20319,48 @@ export interface StoreOrderEvent {
 }
 
 /**
+ * Where a stream's import stands.
+ */
+export type StreamImportState = typeof StreamImportState[keyof typeof StreamImportState];
+
+
+export const StreamImportState = {
+  idle: 'idle',
+  running: 'running',
+  paused: 'paused',
+  complete: 'complete',
+  failed: 'failed',
+} as const;
+
+/**
+ * What the run has applied up to its last committed page.
+ */
+export interface StreamImportProgress {
+  /** Contacts created, or Events recorded. */
+  created: number;
+  /** Contacts updated. */
+  updated: number;
+  /** Records left out. */
+  skipped: number;
+  /** Order operations processed. */
+  processed: number;
+}
+
+/**
+ * The saved configuration and the run of one Import stream.
+ */
+export interface StreamImport {
+  state: StreamImportState;
+  /** The saved sync mode. Empty before the configuration is saved. */
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  /** Which fields a stream of customers takes; `disabled` for other streams until they are saved. */
+  mode: CustomerImportMode;
+  fields: string[];
+  progress: StreamImportProgress;
+}
+
+/**
  * The origin of an effective Suppression transition.
  */
 export type SuppressionOrigin = typeof SuppressionOrigin[keyof typeof SuppressionOrigin];
@@ -21294,41 +21285,6 @@ export type SiteCapturedMessagesList200 = {
   totalPages: number;
 };
 
-export type SiteConnectionsGetCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsUpdateCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsCreateCustomerImportPreviewParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsRunCustomerImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsGetEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsUpdateEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsRunEventImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
 export type SiteConnectionsListStoreOrderEventsParams = {
   /**
    * Page number (1-based)
@@ -21357,16 +21313,6 @@ export type SiteConnectionsListStoreOrderEvents200 = {
   totalItems: number;
   /** Total number of pages */
   totalPages: number;
-};
-
-export type SiteConnectionsGetOrderImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
-};
-
-export type SiteConnectionsRunOrderImportParams = {
-  /** Stable Import stream identifier declared by the Data source. */
-  streamId: string;
 };
 
 export type SiteContactsListParams = {
