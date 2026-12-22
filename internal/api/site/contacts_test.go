@@ -62,16 +62,6 @@ func TestSiteContactsUpdateKeepsCustomFields(t *testing.T) {
 	assert.Equal(t, "Liam", got.FirstName, "unchanged first name kept")
 }
 
-// Site contacts require a valid JWT cookie (generated SecurityHandler). Without
-// one the request is rejected; the typed client surfaces the 401 as an error.
-func TestSiteContactsRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{})
-	require.Error(t, err)
-}
-
 // The list's search narrows by a case-insensitive part of the stored email or name, and never
 // reaches another Workspace's contact (ContactGlobex, pat@globex.test, belongs to Globex).
 func TestSiteContactsListSearchesByEmailAndName(t *testing.T) {

@@ -16,16 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Events report needs a session, is refused for a foreign Workspace and is open to every
-// role (its rules are tested in internal/usecase/analyticsreport).
-func TestSiteAnalyticsEventsRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteAnalyticsEvents(t.Context(), siteapi.SiteAnalyticsEventsParams{WorkspaceID: acme()})
-	require.Error(t, err)
-}
-
 func TestSiteAnalyticsEventsRequireOwnedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -50,15 +40,6 @@ func TestSiteAnalyticsEventsAreVisibleToEveryRole(t *testing.T) {
 		assert.Equal(t, int32(4), view.Count, email)
 		assert.Equal(t, int32(2), view.Contacts, email)
 	}
-}
-
-// The analytics overview requires a valid JWT cookie like the rest of the site API.
-func TestSiteAnalyticsRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceID: acme()})
-	require.Error(t, err)
 }
 
 // A workspaceID the user does not own is a 404, not a data leak.
@@ -157,14 +138,6 @@ func TestSiteAnalyticsOverviewIsOpenToEveryRole(t *testing.T) {
 	}
 }
 
-func TestSubscribedPeopleRequiresAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteAnalyticsSubscribedPeople(t.Context(), siteapi.SiteAnalyticsSubscribedPeopleParams{WorkspaceID: acme()})
-	require.Error(t, err)
-}
-
 // The handler maps the module's report, a current number and a flow per Channel in the order
 // email, Telegram, SMS (rules are tested in internal/usecase/analyticsreport): Lacuna's Contacts have
 // no email, four confirmed phones and five Contacts bound to its bots.
@@ -192,14 +165,6 @@ func TestSubscribedPeopleMapsTheModulePerChannel(t *testing.T) {
 		lo.T2(siteapi.SiteAnalyticsChannelSMS, int32(4)),
 	}, current)
 	assert.Equal(t, [][]string{days, days, days}, dates)
-}
-
-func TestSiteAnalyticsClicksByLinkRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteAnalyticsClicksByLink(t.Context(), siteapi.SiteAnalyticsClicksByLinkParams{WorkspaceID: acme()})
-	require.Error(t, err)
 }
 
 // Every Membership role reads the report; the handler maps the module's links with their

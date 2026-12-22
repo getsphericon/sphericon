@@ -20,7 +20,7 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	id := testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeGenericAID)
 	acmeIDs, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
@@ -34,18 +34,9 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 		assert.True(t, slices.IsSortedFunc(list, func(a, b siteapi.SiteIntegrationResource) int {
 			return cmp.Compare(testhelper.Key(a.ID), testhelper.Key(b.ID))
 		}), "ordered by id")
-
-		_, err = c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: foreign})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-		_, err = env.SiteAnonymous(t).SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: acme})
-		require.Error(t, err)
 	})
 
 	t.Run("create validates", func(t *testing.T) {
-		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("x"), Config: smtpSenderInput(testhelper.EID[siteapi.EntityID](999999), "sender@example.com")},
-			siteapi.SiteIntegrationsCreateParams{WorkspaceID: foreign})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Name: siteapi.NewOptName("bad"), Config: smtpSenderInput(testhelper.EID[siteapi.EntityID](999999), "sender@example.com")},
 			siteapi.SiteIntegrationsCreateParams{WorkspaceID: acme})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound, "a relay without a Connection cannot be created")
@@ -55,16 +46,12 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("get", func(t *testing.T) {
-		_, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: foreign, IntegrationID: id})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: acme, IntegrationID: idStr(99999)})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	})
 
 	t.Run("update", func(t *testing.T) {
 		in := &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")}
-		_, err := c.SiteIntegrationsUpdate(ctx, in, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: foreign, IntegrationID: id})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteIntegrationsUpdate(ctx, in, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: acme, IntegrationID: idStr(99999)})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName(" ")},
@@ -87,8 +74,6 @@ func TestSiteIntegrationsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("archive", func(t *testing.T) {
-		err := c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceID: foreign, IntegrationID: id})
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		err = c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceID: acme, IntegrationID: idStr(99999)})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 

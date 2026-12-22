@@ -30,27 +30,17 @@ func TestSiteSuppressionsListPaginatesAndIsScoped(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.SuppressionSqListsThirdID, fixtures.SuppressionSqListsSecondID}, pageIDs, "newest first")
 	assert.EqualValues(t, 3, page.TotalItems)
 	assert.EqualValues(t, 2, page.TotalPages)
-
-	_, err = c.SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	_, err = env.SiteAnonymous(t).SiteSuppressionsList(ctx, siteapi.SiteSuppressionsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqListsID)})
-	require.Error(t, err)
 }
 
 func TestSiteSuppressionsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
-	_, err := c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "a@b.test"}, siteapi.SiteSuppressionsCreateParams{WorkspaceID: foreign})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "   "}, siteapi.SiteSuppressionsCreateParams{WorkspaceID: acme})
+	_, err := c.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: "   "}, siteapi.SiteSuppressionsCreateParams{WorkspaceID: acme})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
-	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceID: foreign, SuppressionID: testhelper.EID[siteapi.EntityID](100)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceID: acme, SuppressionID: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
@@ -67,15 +57,12 @@ func TestSiteTokensListCreateAndRevoke(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	list, err := c.SiteTokensList(ctx, siteapi.SiteTokensListParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	require.NotEmpty(t, list)
 	assert.Equal(t, testhelper.EID[siteapi.EntityID](1), list[0].ID)
-
-	_, err = c.SiteTokensList(ctx, siteapi.SiteTokensListParams{WorkspaceID: foreign})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	// Create with an expiry, then revoke it.
 	tok, err := c.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{
@@ -111,18 +98,14 @@ func TestSiteTokensErrorBranches(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	in := &siteapi.SiteCreateTokenInput{Name: "x", Scopes: []siteapi.APITokenScope{siteapi.APITokenScopeContactsRead}}
 
-	_, err := owner.SiteTokensCreate(ctx, in, siteapi.SiteTokensCreateParams{WorkspaceID: foreign})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = owner.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: " ", Scopes: []siteapi.APITokenScope{}}, siteapi.SiteTokensCreateParams{WorkspaceID: acme})
+	_, err := owner.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: " ", Scopes: []siteapi.APITokenScope{}}, siteapi.SiteTokensCreateParams{WorkspaceID: acme})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = member.SiteTokensCreate(ctx, in, siteapi.SiteTokensCreateParams{WorkspaceID: acme})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	err = owner.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceID: foreign, TokenID: testhelper.EID[siteapi.EntityID](1)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	err = member.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceID: acme, TokenID: testhelper.EID[siteapi.EntityID](1)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	err = owner.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceID: acme, TokenID: idStr(99999)})

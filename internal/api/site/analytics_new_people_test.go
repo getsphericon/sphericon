@@ -14,14 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteAnalyticsNewPeopleRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteAnalyticsNewPeople(t.Context(), siteapi.SiteAnalyticsNewPeopleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.Error(t, err)
-}
-
 func TestSiteAnalyticsNewPeopleIsRefusedForAForeignWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

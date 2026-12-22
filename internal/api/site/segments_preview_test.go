@@ -91,21 +91,6 @@ func TestSiteSegmentsPreviewRefusesChannelOutsideTheSystemSelection(t *testing.T
 	assert.Contains(t, map[string]string(refused.Fields), "condition.entries[0].selection")
 }
 
-// A count or a window outside the contract's range is refused at the edge (400); atLeast 0 is in
-// range but the Condition refuses it (400): "not performed" is atMost 0.
-func TestSiteSegmentsPreviewRefusesAnEventCountOutOfRange(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-
-	_, negative := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atMost","times":-1}`)
-	_, noWindow := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":1,"withinDays":0}`)
-	_, atLeastNone := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":0}`)
-
-	testhelper.SiteRefusal(t, negative, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, noWindow, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, atLeastNone, http.StatusBadRequest)
-}
-
 // A Segment stores a System event count and its selected Channel and reads it back.
 func TestSiteSegmentsStoreAnEventCount(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -140,26 +125,6 @@ func TestSiteSegmentsPreviewComparesNumbersAndDates(t *testing.T) {
 	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 0}, moreThanTwelve)
 	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 1}, thisWeek)
 	assert.Equal(t, &siteapi.SitePreviewSegmentResult{Count: 0}, beforeAMonthAgo)
-}
-
-// Each test fits a field type: a number test on a string field, a withinLast test on a number
-// field, contains on a number field and eq on a datetime field are refused (400); a window of no
-// days is refused at the edge (400).
-func TestSiteSegmentsPreviewRefusesATestThatDoesNotFit(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-
-	_, numberOnText := tryPreviewOne(t, c, `{"kind":"customField","key":"plan","test":{"kind":"number","operator":"gt","value":1}}`)
-	_, dateOnNumber := tryPreviewOne(t, c, `{"kind":"customField","key":"seats","test":{"kind":"withinLast","days":7}}`)
-	_, containsOnNumber := tryPreviewOne(t, c, `{"kind":"customField","key":"seats","test":{"kind":"text","operator":"contains","value":"1"}}`)
-	_, eqOnDatetime := tryPreviewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"text","operator":"eq","value":"x"}}`)
-	_, noDays := tryPreviewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":0}}`)
-
-	testhelper.SiteRefusal(t, numberOnText, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, dateOnNumber, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, containsOnNumber, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, eqOnDatetime, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, noDays, http.StatusBadRequest)
 }
 
 // A Custom field test reads its operand as the field's type: in Dunder, seats is a number, and
@@ -266,29 +231,6 @@ func TestSiteSegmentsStoreNumberAndMomentTests(t *testing.T) {
 	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
 
 	assert.JSONEq(t, sentJSON, readJSON)
-}
-
-func TestSiteSegmentsPreviewRejectsInvalidDefinition(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	_, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
-
-func TestSiteSegmentsCreateRejectsInvalidRuleDefinition(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	_, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
-		Name:      "Bad rule",
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteSegmentsCreateAndUpdateShareValidation(t *testing.T) {

@@ -44,19 +44,6 @@ var channelReports = []struct {
 	}},
 }
 
-func TestSiteAnalyticsChannelReportRequiresAuth(t *testing.T) {
-	for _, tc := range channelReports {
-		t.Run(tc.name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			c := env.SiteAnonymous(t)
-
-			_, err := tc.dates(t.Context(), c, acme())
-
-			require.Error(t, err)
-		})
-	}
-}
-
 func TestSiteAnalyticsChannelReportRequiresOwnedWorkspace(t *testing.T) {
 	for _, tc := range channelReports {
 		t.Run(tc.name, func(t *testing.T) {

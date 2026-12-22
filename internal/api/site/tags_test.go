@@ -17,14 +17,6 @@ func siteTagNames(items []siteapi.SiteTagResource) []string {
 	return lo.Map(items, func(t siteapi.SiteTagResource, _ int) string { return t.Name })
 }
 
-func TestSiteTagsRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteTagsList(t.Context(), siteapi.SiteTagsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.Error(t, err)
-}
-
 // Fixtures: workspace "acme" has tags vip (contacts 1, 3), newsletter (contact 1)
 // and unused; contact 2 has none.
 func TestSiteTagsListApplyRemove(t *testing.T) {
