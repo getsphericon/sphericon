@@ -76,7 +76,7 @@ require (
 	github.com/tdewolff/parse/v2 v2.25.0
 	github.com/tidwall/sjson v1.2.12
 	github.com/tink-crypto/tink-go/v2 v2.9.0
-	github.com/urfave/cli/v3 v3.16.0
+	github.com/urfave/cli/v3 v3.16.1
 	github.com/veqryn/slog-context v0.9.0
 	github.com/wneessen/go-mail v0.8.2
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.73.0
