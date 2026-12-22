@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
 
 // reconciliationDelay is how far a window ends behind the present, and how far the next one reaches
@@ -42,6 +43,10 @@ type reconciliationRead struct {
 	// saved is the window the stream held when the page was asked for, next what its commit keeps.
 	saved, next importstream.Reconciliation
 	due         time.Time
+	// started is when this read of the window began.
+	started time.Time
+	// gone marks a window of a stream the Provider no longer reconciles.
+	gone bool
 }
 
 // reconcilePage reads and commits one page of the stream's due window; done ends the try with out,
@@ -53,17 +58,21 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, in WorkStream
 		return true, jobrun.Outcome{Err: err}
 	case err != nil:
 		// The account could not be read: a retry of the job would hold up a Member's import.
-		return m.failReconciliation(ctx, s, read, err)
+		return m.failReconciliation(ctx, s, &read, err)
+	case read.gone:
+		return true, jobrun.Outcome{Err: m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+			return stopRun(ctx, lock.Scope(), in.Target, syncrun.Reconciliation, m.now())
+		})}
 	case !ok:
 		return true, jobrun.Outcome{}
 	}
 	page, apply, err := m.readWindow(ctx, &read, in.Reconcile(read.stream.GetReader(), read.liveSince))
 	if err != nil {
-		return m.failReconciliation(ctx, s, read, err)
+		return m.failReconciliation(ctx, s, &read, err)
 	}
-	complete, err := m.commitReconciliation(ctx, s, read, page, apply)
+	complete, err := m.commitReconciliation(ctx, s, &read, page, apply)
 	if errors.Is(err, errReconciliationApply) {
-		return m.failReconciliation(ctx, s, read, err)
+		return m.failReconciliation(ctx, s, &read, err)
 	}
 	if err != nil {
 		return true, jobrun.Outcome{Err: err}
@@ -74,7 +83,7 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, in WorkStream
 // nextReconciliation is the next page to read of the stream's window; ok is false when none is due.
 // A read with its due time set names a window, also beside an error.
 func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target ImportTarget) (reconciliationRead, bool, error) {
-	read := reconciliationRead{target: target}
+	read := reconciliationRead{target: target, started: m.now()}
 	stored, err := streamRow(ctx, s, target.ConnectionID, target.StreamID)
 	if err != nil || stored == nil || stored.Reconciliation == nil || stored.ReconcileAt == nil || stored.ReconcileAt.After(m.now()) {
 		return read, false, err
@@ -91,6 +100,7 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 	streams := providerfeatures.ReconciledStreams(read.binding.definition)
 	index := slices.IndexFunc(streams, func(stream *v1.ImportStream) bool { return stream.GetId() == target.StreamID })
 	if index < 0 {
+		read.gone = true
 		return read, false, nil
 	}
 	read.stream = streams[index]
@@ -131,13 +141,16 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead, prepa
 	settings := read.settings
 	settings.SyncMode, settings.Parameters = next.SyncMode, next.Parameters
 	apply, err := prepare(ctx, read.binding, settings, page)
+	if err != nil {
+		err = errors.Join(errRecordsRejected, err)
+	}
 	return page, apply, err
 }
 
 // commitReconciliation commits a page's records and position together, and moves the window once it
 // is read whole. A page read before the Connection, its subscription or the window changed is
 // dropped.
-func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read reconciliationRead, page *v1.ReadImportPageResponse,
+func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, page *v1.ReadImportPageResponse,
 	apply func(context.Context, *ent.Scoped, *importstream.Progress) error,
 ) (complete bool, err error) {
 	id, streamID, binding := read.target.ConnectionID, read.target.StreamID, read.binding
@@ -174,7 +187,7 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read r
 		}
 		var counts importstream.Progress
 		if err := apply(ctx, ts, &counts); err != nil {
-			return errors.Join(errReconciliationApply, err)
+			return errors.Join(errReconciliationApply, errRecordsRejected, err)
 		}
 		next, due := read.next, read.due
 		next.Checkpoint, next.Failures = page.GetCheckpoint(), 0
@@ -185,6 +198,9 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read r
 		if err := writeReconciliation(ctx, ts, id, streamID, &next, due); err != nil {
 			return err
 		}
+		if err := m.recordReconciliationPage(ctx, ts, read.target, read.started, counts, complete); err != nil {
+			return err
+		}
 		return ts.Connection().UpdateOneID(id).SetLastStoreSyncAt(m.now()).Exec(ctx)
 	})
 	return complete, err
@@ -192,7 +208,7 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read r
 
 // liveUnchanged says whether the read's account may still be reconciled: a stream kept live by a
 // subscription still has the one the page was asked under.
-func (m *Module) liveUnchanged(ctx context.Context, s *ent.Scoped, current *ent.Connection, read reconciliationRead) (bool, error) {
+func (m *Module) liveUnchanged(ctx context.Context, s *ent.Scoped, current *ent.Connection, read *reconciliationRead) (bool, error) {
 	if read.live == nil {
 		return Reconcilable(current, true), nil
 	}
@@ -213,13 +229,16 @@ func (m *Module) startReconciliation(ctx context.Context, s *ent.Scoped, target 
 	}
 	since := startedAt.UTC().Truncate(time.Second)
 	window := importstream.Reconciliation{Since: &since, From: since.Add(-reconciliationDelay)}
+	if err := stopRun(ctx, s, target, syncrun.Reconciliation, m.now()); err != nil {
+		return err
+	}
 	return writeReconciliation(ctx, s, target.ConnectionID, target.StreamID, &window, m.now().Add(providerfeatures.ReconciliationInterval(stream)))
 }
 
 // failReconciliation puts off a window whose page was not read, for longer with every failure in a
 // row, and ends the job: a job waiting to try again would hold up a Member's import of the stream.
 // A page the Provider's breaker held back leaves the window due, for a later sweep (ADR 0351).
-func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read reconciliationRead, cause error) (bool, jobrun.Outcome) {
+func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, cause error) (bool, jobrun.Outcome) {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return true, jobrun.Outcome{Err: cause}
 	}
@@ -236,6 +255,9 @@ func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read rec
 		window, reconciled := windows[streamID]
 		if !reconciled || !sameReconciliation(read.saved, window) {
 			return nil
+		}
+		if err := m.recordReconciliationFailure(ctx, ts, read.target, read.started, syncErrorCode(cause)); err != nil {
+			return err
 		}
 		window.Failures++
 		wait := min(importRetryDelay<<min(window.Failures-1, importFailureLimit), importRetryCeiling)

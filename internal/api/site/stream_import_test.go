@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -63,10 +64,17 @@ type deskImport struct {
 
 func setupDeskImport(t *testing.T, mode string) *deskImport {
 	t.Helper()
+	return setupImportOf(t, mode, func(desk *hookedDesk) *hookedDesk { return desk })
+}
+
+// setupImportOf is setupDeskImport over the adapter wrap makes of the desk.
+func setupImportOf[P providerexec.Provider](t *testing.T, mode string, wrap func(*hookedDesk) P) *deskImport {
+	t.Helper()
 	desk := &hookedDesk{LifecycleSupportDesk: &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}}
-	execution := testhelper.WithEmbeddedProvider(desk)
+	adapter := wrap(desk)
+	execution := testhelper.WithEmbeddedProvider(adapter)
 	if mode == "grpc" {
-		execution = configuredProviderExecution(t, desk)
+		execution = configuredProviderExecution(t, adapter)
 	}
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now), supportDeskJourneyFixtures(t))

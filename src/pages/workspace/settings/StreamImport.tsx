@@ -27,6 +27,7 @@ import {
   useSiteStreamImportsUpdate,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { RunCounts, SyncRuns } from './SyncRuns.tsx'
 
 /** How often a running import is asked how far it is: the server reads it on by itself. */
 const PROGRESS_REFETCH_MS = 2000
@@ -72,6 +73,13 @@ function StreamImportDetails(props: StreamImportProps) {
       {props.unavailable && <Alert>{t(($) => $.settings.streamImport.unavailable)}</Alert>}
       <ImportProgress reader={props.stream.reader} run={run} />
       {props.canManage && <ImportControls {...props} run={run} />}
+      <SyncRuns
+        workspaceId={props.workspaceId}
+        connectionId={props.connectionId}
+        stream={props.stream}
+        running={run.state === 'running'}
+        refetchMs={PROGRESS_REFETCH_MS}
+      />
     </Stack>
   )
 }
@@ -108,15 +116,10 @@ function ImportProgress({
   if (run.state === 'idle') {
     return null
   }
-  const { created, updated, skipped, processed } = run.progress
   return (
     <>
       <Text size="sm" component="output">
-        {reader === 'customers' &&
-          t(($) => $.settings.streamImport.customers, { created, updated, skipped })}
-        {reader === 'events' &&
-          t(($) => $.settings.streamImport.events, { recorded: created, skipped })}
-        {reader === 'orders' && t(($) => $.settings.streamImport.orders, { count: processed })}
+        <RunCounts reader={reader} counts={run.progress} />
       </Text>
       {run.state === 'failed' ? (
         <Alert color="red">{t(($) => $.settings.streamImport.state.failed)}</Alert>

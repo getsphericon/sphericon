@@ -210,6 +210,7 @@ import type {
   StoreOrderDeliveryPage,
   StoreOrderDeliveryResource,
   StreamImport,
+  StreamImportsListSyncRunsParams,
   StreamImportsPauseHeaders,
   StreamImportsResumeHeaders,
   StreamImportsStartHeaders,
@@ -217,6 +218,7 @@ import type {
   SuppressionResource,
   SuppressionsCreateHeaders,
   SuppressionsListParams,
+  SyncRunPage,
   TagPage,
   TagResource,
   TagsApplyHeaders,
@@ -2604,6 +2606,72 @@ export const streamImportsStart = async (connectionId: string,
 
   const data: streamImportsStartResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as streamImportsStartResponse
+}
+
+
+
+export type streamImportsListSyncRunsResponse200 = {
+  data: SyncRunPage
+  status: 200
+}
+
+export type streamImportsListSyncRunsResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type streamImportsListSyncRunsResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type streamImportsListSyncRunsResponseSuccess = (streamImportsListSyncRunsResponse200) & {
+  headers: Headers;
+};
+export type streamImportsListSyncRunsResponseError = (streamImportsListSyncRunsResponse429 | streamImportsListSyncRunsResponseDefault) & {
+  headers: Headers;
+};
+
+export type streamImportsListSyncRunsResponse = (streamImportsListSyncRunsResponseSuccess | streamImportsListSyncRunsResponseError)
+
+export const getStreamImportsListSyncRunsUrl = (connectionId: string,
+    streamId: string,
+    params?: StreamImportsListSyncRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/import-streams/${encodeURIComponent(String(streamId))}/sync-runs?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/import-streams/${encodeURIComponent(String(streamId))}/sync-runs`
+}
+
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). A run is removed 30 days after it finished. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.
+ */
+export const streamImportsListSyncRuns = async (connectionId: string,
+    streamId: string,
+    params?: StreamImportsListSyncRunsParams, options?: RequestInit): Promise<streamImportsListSyncRunsResponse> => {
+
+  const res = await fetch(getStreamImportsListSyncRunsUrl(connectionId,streamId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: streamImportsListSyncRunsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as streamImportsListSyncRunsResponse
 }
 
 

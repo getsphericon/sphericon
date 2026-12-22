@@ -55202,6 +55202,71 @@ func (o OptSuppressionChannel) Ptr() *SuppressionChannel {
 	return &v
 }
 
+// NewOptSyncRunError returns new OptSyncRunError with value set to v.
+func NewOptSyncRunError(v SyncRunError) OptSyncRunError {
+	return OptSyncRunError{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSyncRunError is optional SyncRunError.
+type OptSyncRunError struct {
+	Value SyncRunError
+	Set   bool
+}
+
+// IsSet returns true if OptSyncRunError was set.
+func (o OptSyncRunError) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSyncRunError) Reset() {
+	var v SyncRunError
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSyncRunError) SetTo(v SyncRunError) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSyncRunError) Get() (v SyncRunError, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSyncRunError) Or(d SyncRunError) SyncRunError {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSyncRunErrorFromPtr returns new OptSyncRunError with value set to *v.
+//
+// A nil v is not set.
+func NewOptSyncRunErrorFromPtr(v *SyncRunError) OptSyncRunError {
+	if v == nil {
+		return OptSyncRunError{}
+	}
+	return NewOptSyncRunError(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSyncRunError) Ptr() *SyncRunError {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSystemHistoryEvent returns new OptSystemHistoryEvent with value set to v.
 func NewOptSystemHistoryEvent(v SystemHistoryEvent) OptSystemHistoryEvent {
 	return OptSystemHistoryEvent{
@@ -92629,6 +92694,70 @@ func (s *SiteStartSegmentErasureInput) SetConfirmedCount(val uint32) {
 	s.ConfirmedCount = val
 }
 
+// Paginated response.
+type SiteStreamImportsListSyncRunsOK struct {
+	// List of items.
+	Items []SyncRun `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteStreamImportsListSyncRunsOK) GetItems() []SyncRun {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteStreamImportsListSyncRunsOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteStreamImportsListSyncRunsOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteStreamImportsListSyncRunsOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteStreamImportsListSyncRunsOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteStreamImportsListSyncRunsOK) SetItems(val []SyncRun) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteStreamImportsListSyncRunsOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteStreamImportsListSyncRunsOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteStreamImportsListSyncRunsOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteStreamImportsListSyncRunsOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
 // Ref: #/components/schemas/SiteStreamReconciliation
 type SiteStreamReconciliation struct {
 	// The time between two reads of the changes.
@@ -102432,6 +102561,352 @@ func (s *SuppressionReason) UnmarshalText(data []byte) error {
 		return nil
 	case SuppressionReasonManual:
 		*s = SuppressionReasonManual
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
+// Ref: #/components/schemas/SyncRun
+type SyncRun struct {
+	ID        EntityID      `json:"id"`
+	Kind      SyncRunKind   `json:"kind"`
+	Result    SyncRunResult `json:"result"`
+	StartedAt Timestamp     `json:"startedAt"`
+	// Left out while the run goes on.
+	FinishedAt OptTimestamp         `json:"finishedAt"`
+	Counts     StreamImportProgress `json:"counts"`
+	// The last failed read: of a failed run, or of a running one that waits to try again.
+	Error OptSyncRunError `json:"error"`
+}
+
+// GetID returns the value of ID.
+func (s *SyncRun) GetID() EntityID {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *SyncRun) GetKind() SyncRunKind {
+	return s.Kind
+}
+
+// GetResult returns the value of Result.
+func (s *SyncRun) GetResult() SyncRunResult {
+	return s.Result
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *SyncRun) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetFinishedAt returns the value of FinishedAt.
+func (s *SyncRun) GetFinishedAt() OptTimestamp {
+	return s.FinishedAt
+}
+
+// GetCounts returns the value of Counts.
+func (s *SyncRun) GetCounts() StreamImportProgress {
+	return s.Counts
+}
+
+// GetError returns the value of Error.
+func (s *SyncRun) GetError() OptSyncRunError {
+	return s.Error
+}
+
+// SetID sets the value of ID.
+func (s *SyncRun) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *SyncRun) SetKind(val SyncRunKind) {
+	s.Kind = val
+}
+
+// SetResult sets the value of Result.
+func (s *SyncRun) SetResult(val SyncRunResult) {
+	s.Result = val
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *SyncRun) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetFinishedAt sets the value of FinishedAt.
+func (s *SyncRun) SetFinishedAt(val OptTimestamp) {
+	s.FinishedAt = val
+}
+
+// SetCounts sets the value of Counts.
+func (s *SyncRun) SetCounts(val StreamImportProgress) {
+	s.Counts = val
+}
+
+// SetError sets the value of Error.
+func (s *SyncRun) SetError(val OptSyncRunError) {
+	s.Error = val
+}
+
+// What to do about a failure: try again, authorize the Connection again, or wait.
+// Ref: #/components/schemas/SyncRunAction
+type SyncRunAction string
+
+const (
+	SyncRunActionRetry     SyncRunAction = "retry"
+	SyncRunActionAuthorize SyncRunAction = "authorize"
+	SyncRunActionWait      SyncRunAction = "wait"
+)
+
+// AllValues returns all SyncRunAction values.
+func (SyncRunAction) AllValues() []SyncRunAction {
+	return []SyncRunAction{
+		SyncRunActionRetry,
+		SyncRunActionAuthorize,
+		SyncRunActionWait,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SyncRunAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SyncRunActionRetry:
+		return []byte(s), nil
+	case SyncRunActionAuthorize:
+		return []byte(s), nil
+	case SyncRunActionWait:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SyncRunAction) UnmarshalText(data []byte) error {
+	switch SyncRunAction(data) {
+	case SyncRunActionRetry:
+		*s = SyncRunActionRetry
+		return nil
+	case SyncRunActionAuthorize:
+		*s = SyncRunActionAuthorize
+		return nil
+	case SyncRunActionWait:
+		*s = SyncRunActionWait
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A safe reason of a failed read: it carries no text of the Provider.
+// Ref: #/components/schemas/SyncRunError
+type SyncRunError struct {
+	Code   SyncRunErrorCode `json:"code"`
+	Action SyncRunAction    `json:"action"`
+}
+
+// GetCode returns the value of Code.
+func (s *SyncRunError) GetCode() SyncRunErrorCode {
+	return s.Code
+}
+
+// GetAction returns the value of Action.
+func (s *SyncRunError) GetAction() SyncRunAction {
+	return s.Action
+}
+
+// SetCode sets the value of Code.
+func (s *SyncRunError) SetCode(val SyncRunErrorCode) {
+	s.Code = val
+}
+
+// SetAction sets the value of Action.
+func (s *SyncRunError) SetAction(val SyncRunAction) {
+	s.Action = val
+}
+
+// Why a read of a Sync run failed, from the app's own closed set.
+// Ref: #/components/schemas/SyncRunErrorCode
+type SyncRunErrorCode string
+
+const (
+	SyncRunErrorCodeAuthorizationRejected SyncRunErrorCode = "authorization_rejected"
+	SyncRunErrorCodePermissionDenied      SyncRunErrorCode = "permission_denied"
+	SyncRunErrorCodeSetupRequired         SyncRunErrorCode = "setup_required"
+	SyncRunErrorCodeSettingsRejected      SyncRunErrorCode = "settings_rejected"
+	SyncRunErrorCodeRecordsRejected       SyncRunErrorCode = "records_rejected"
+	SyncRunErrorCodeStreamUnsupported     SyncRunErrorCode = "stream_unsupported"
+	SyncRunErrorCodeServiceUnavailable    SyncRunErrorCode = "service_unavailable"
+)
+
+// AllValues returns all SyncRunErrorCode values.
+func (SyncRunErrorCode) AllValues() []SyncRunErrorCode {
+	return []SyncRunErrorCode{
+		SyncRunErrorCodeAuthorizationRejected,
+		SyncRunErrorCodePermissionDenied,
+		SyncRunErrorCodeSetupRequired,
+		SyncRunErrorCodeSettingsRejected,
+		SyncRunErrorCodeRecordsRejected,
+		SyncRunErrorCodeStreamUnsupported,
+		SyncRunErrorCodeServiceUnavailable,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SyncRunErrorCode) MarshalText() ([]byte, error) {
+	switch s {
+	case SyncRunErrorCodeAuthorizationRejected:
+		return []byte(s), nil
+	case SyncRunErrorCodePermissionDenied:
+		return []byte(s), nil
+	case SyncRunErrorCodeSetupRequired:
+		return []byte(s), nil
+	case SyncRunErrorCodeSettingsRejected:
+		return []byte(s), nil
+	case SyncRunErrorCodeRecordsRejected:
+		return []byte(s), nil
+	case SyncRunErrorCodeStreamUnsupported:
+		return []byte(s), nil
+	case SyncRunErrorCodeServiceUnavailable:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
+	switch SyncRunErrorCode(data) {
+	case SyncRunErrorCodeAuthorizationRejected:
+		*s = SyncRunErrorCodeAuthorizationRejected
+		return nil
+	case SyncRunErrorCodePermissionDenied:
+		*s = SyncRunErrorCodePermissionDenied
+		return nil
+	case SyncRunErrorCodeSetupRequired:
+		*s = SyncRunErrorCodeSetupRequired
+		return nil
+	case SyncRunErrorCodeSettingsRejected:
+		*s = SyncRunErrorCodeSettingsRejected
+		return nil
+	case SyncRunErrorCodeRecordsRejected:
+		*s = SyncRunErrorCodeRecordsRejected
+		return nil
+	case SyncRunErrorCodeStreamUnsupported:
+		*s = SyncRunErrorCodeStreamUnsupported
+		return nil
+	case SyncRunErrorCodeServiceUnavailable:
+		*s = SyncRunErrorCodeServiceUnavailable
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What started a Sync run: a Member's import, or the schedule's reconciliation.
+// Ref: #/components/schemas/SyncRunKind
+type SyncRunKind string
+
+const (
+	SyncRunKindImport         SyncRunKind = "import"
+	SyncRunKindReconciliation SyncRunKind = "reconciliation"
+)
+
+// AllValues returns all SyncRunKind values.
+func (SyncRunKind) AllValues() []SyncRunKind {
+	return []SyncRunKind{
+		SyncRunKindImport,
+		SyncRunKindReconciliation,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SyncRunKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SyncRunKindImport:
+		return []byte(s), nil
+	case SyncRunKindReconciliation:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SyncRunKind) UnmarshalText(data []byte) error {
+	switch SyncRunKind(data) {
+	case SyncRunKindImport:
+		*s = SyncRunKindImport
+		return nil
+	case SyncRunKindReconciliation:
+		*s = SyncRunKindReconciliation
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Where a Sync run stands, or how it ended.
+// Ref: #/components/schemas/SyncRunResult
+type SyncRunResult string
+
+const (
+	SyncRunResultRunning   SyncRunResult = "running"
+	SyncRunResultPaused    SyncRunResult = "paused"
+	SyncRunResultSucceeded SyncRunResult = "succeeded"
+	SyncRunResultFailed    SyncRunResult = "failed"
+	SyncRunResultStopped   SyncRunResult = "stopped"
+)
+
+// AllValues returns all SyncRunResult values.
+func (SyncRunResult) AllValues() []SyncRunResult {
+	return []SyncRunResult{
+		SyncRunResultRunning,
+		SyncRunResultPaused,
+		SyncRunResultSucceeded,
+		SyncRunResultFailed,
+		SyncRunResultStopped,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SyncRunResult) MarshalText() ([]byte, error) {
+	switch s {
+	case SyncRunResultRunning:
+		return []byte(s), nil
+	case SyncRunResultPaused:
+		return []byte(s), nil
+	case SyncRunResultSucceeded:
+		return []byte(s), nil
+	case SyncRunResultFailed:
+		return []byte(s), nil
+	case SyncRunResultStopped:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SyncRunResult) UnmarshalText(data []byte) error {
+	switch SyncRunResult(data) {
+	case SyncRunResultRunning:
+		*s = SyncRunResultRunning
+		return nil
+	case SyncRunResultPaused:
+		*s = SyncRunResultPaused
+		return nil
+	case SyncRunResultSucceeded:
+		*s = SyncRunResultSucceeded
+		return nil
+	case SyncRunResultFailed:
+		*s = SyncRunResultFailed
+		return nil
+	case SyncRunResultStopped:
+		*s = SyncRunResultStopped
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

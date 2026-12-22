@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -309,6 +310,21 @@ func (_c *ConnectionCreate) AddImportStreams(v ...*ConnectionImportStream) *Conn
 		ids[i] = v[i].ID
 	}
 	return _c.AddImportStreamIDs(ids...)
+}
+
+// AddSyncRunIDs adds the "sync_runs" edge to the ConnectionSyncRun entity by IDs.
+func (_c *ConnectionCreate) AddSyncRunIDs(ids ...int64) *ConnectionCreate {
+	_c.mutation.AddSyncRunIDs(ids...)
+	return _c
+}
+
+// AddSyncRuns adds the "sync_runs" edges to the ConnectionSyncRun entity.
+func (_c *ConnectionCreate) AddSyncRuns(v ...*ConnectionSyncRun) *ConnectionCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddSyncRunIDs(ids...)
 }
 
 // AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
@@ -642,6 +658,22 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SyncRunsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.SyncRunsTable,
+			Columns: []string{connection.SyncRunsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsyncrun.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -297,6 +297,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteSkippedEntriesListOperation:                               {workspace: true},
 	siteapi.SiteStreamImportsCreatePreviewOperation:                       {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage, memberships.PermContactsImport}},
 	siteapi.SiteStreamImportsGetOperation:                                 {workspace: true},
+	siteapi.SiteStreamImportsListSyncRunsOperation:                        {workspace: true},
 	siteapi.SiteStreamImportsPauseOperation:                               {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteStreamImportsResumeOperation:                              {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteStreamImportsStartOperation:                               {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},

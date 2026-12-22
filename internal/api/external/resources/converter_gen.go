@@ -85,6 +85,7 @@ import (
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	storeorderprocessing "github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
@@ -4720,6 +4721,57 @@ func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) external.
 		externalapiSuppressionResource = c.entSuppressionToExternalapiSuppressionResource((*source))
 	}
 	return externalapiSuppressionResource
+}
+func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) external.SyncRunKind {
+	var externalapiSyncRunKind external.SyncRunKind
+	switch source {
+	case syncrun.Import:
+		externalapiSyncRunKind = external.SyncRunKindImport
+	case syncrun.Reconciliation:
+		externalapiSyncRunKind = external.SyncRunKindReconciliation
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunKind
+}
+func (c *ConverterImpl) SyncRunPage(source pagination.Page[connections.SyncRun]) *external.SyncRunPage {
+	var externalapiSyncRunPage external.SyncRunPage
+	externalapiSyncRunPage.Items = make([]external.SyncRun, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiSyncRunPage.Items[i] = c.SyncRunToResource(source.Items[i])
+	}
+	externalapiSyncRunPage.TotalItems = count(source.TotalItems)
+	externalapiSyncRunPage.TotalPages = count(source.TotalPages)
+	return &externalapiSyncRunPage
+}
+func (c *ConverterImpl) SyncRunResultToResource(source syncrun.Result) external.SyncRunResult {
+	var externalapiSyncRunResult external.SyncRunResult
+	switch source {
+	case syncrun.Failed:
+		externalapiSyncRunResult = external.SyncRunResultFailed
+	case syncrun.Paused:
+		externalapiSyncRunResult = external.SyncRunResultPaused
+	case syncrun.Running:
+		externalapiSyncRunResult = external.SyncRunResultRunning
+	case syncrun.Stopped:
+		externalapiSyncRunResult = external.SyncRunResultStopped
+	case syncrun.Succeeded:
+		externalapiSyncRunResult = external.SyncRunResultSucceeded
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunResult
+}
+func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) external.SyncRun {
+	var externalapiSyncRun external.SyncRun
+	externalapiSyncRun.ID = EntityID(source.ID)
+	externalapiSyncRun.Kind = c.SyncRunKindToResource(source.Kind)
+	externalapiSyncRun.Result = c.SyncRunResultToResource(source.Result)
+	externalapiSyncRun.StartedAt = timestamp(source.StartedAt)
+	externalapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
+	externalapiSyncRun.Counts = c.importstreamProgressToExternalapiStreamImportProgress(source.Counts)
+	externalapiSyncRun.Error = optSyncRunError(source.Error)
+	return externalapiSyncRun
 }
 func (c *ConverterImpl) TagPage(source pagination.Page[*ent.Tag]) *external.TagPage {
 	var externalapiTagPage external.TagPage

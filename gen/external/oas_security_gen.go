@@ -174,6 +174,7 @@ var operationRolesBearerAuth = map[string][]string{
 	StoreOrderDeliveriesRetryOperation:          []string{},
 	StreamImportsCreatePreviewOperation:         []string{},
 	StreamImportsGetOperation:                   []string{},
+	StreamImportsListSyncRunsOperation:          []string{},
 	StreamImportsPauseOperation:                 []string{},
 	StreamImportsResumeOperation:                []string{},
 	StreamImportsStartOperation:                 []string{},

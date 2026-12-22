@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
 
@@ -56,6 +57,14 @@ func (h *Handlers) SiteStreamImportsPause(ctx context.Context, params siteapi.Si
 
 func (h *Handlers) SiteStreamImportsResume(ctx context.Context, params siteapi.SiteStreamImportsResumeParams) (*siteapi.StreamImport, error) {
 	return streamImportResource(h.Connections.ResumeStreamImport(ctx, workspaceScope(ctx), importCommand(ctx, params.ConnectionID, params.StreamID)))
+}
+
+func (h *Handlers) SiteStreamImportsListSyncRuns(ctx context.Context, params siteapi.SiteStreamImportsListSyncRunsParams) (*siteapi.SiteStreamImportsListSyncRunsOK, error) {
+	runs, err := h.Connections.ListSyncRuns(ctx, workspaceScope(ctx), connections.StreamImportCommand{Target: streamTarget(params.ConnectionID, params.StreamID)}, pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.SyncRunsListPage(runs), nil
 }
 
 func (h *Handlers) SiteStreamImportsCreatePreview(ctx context.Context, req *siteapi.CustomerImportPageInput, params siteapi.SiteStreamImportsCreatePreviewParams) (*siteapi.CustomerImportPreview, error) {

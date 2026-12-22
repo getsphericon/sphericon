@@ -51,6 +51,8 @@ import type {
   SiteReception,
   SiteReceptionInput,
   SiteStartConnectionOAuthInput,
+  SiteStreamImportsListSyncRuns200,
+  SiteStreamImportsListSyncRunsParams,
   SiteTopicSubscription,
   SiteTopicSubscriptionChange,
   SiteUpdateConnectionInput,
@@ -2283,7 +2285,269 @@ export const useSiteStreamImportsStart = <TError = globalThis.Error & { info?: S
       > => {
       return useMutation(getSiteStreamImportsStartMutationOptions(options), queryClient);
     }
-    export const getSiteConnectionsListStoreOrderEventsUrl = (workspaceId: string,
+    export const getSiteStreamImportsListSyncRunsUrl = (workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs?${stringifiedParams}` : `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs`
+}
+
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export const siteStreamImportsListSyncRuns = async (workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: RequestInit): Promise<SiteStreamImportsListSyncRuns200> => {
+
+  const res = await fetch(getSiteStreamImportsListSyncRunsUrl(workspaceId,connectionId,streamId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteStreamImportsListSyncRuns200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteStreamImportsListSyncRuns200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteStreamImportsListSyncRunsQueryKey = (workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams,) => {
+    const queryKey = [
+    `/site/workspaces/${workspaceId}/connections/${connectionId}/import-streams/${streamId}/sync-runs`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteStreamImportsListSyncRunsQueryOptions = <TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteStreamImportsListSyncRunsQueryKey(workspaceId,connectionId,streamId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>> = ({ signal }) => siteStreamImportsListSyncRuns(workspaceId,connectionId,streamId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined && streamId !== null && streamId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> }
+}
+
+export type SiteStreamImportsListSyncRunsQueryResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>>
+export type SiteStreamImportsListSyncRunsQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export function useSiteStreamImportsListSyncRuns<TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params: undefined |  SiteStreamImportsListSyncRunsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>,
+          TError,
+          Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export function useSiteStreamImportsListSyncRuns<TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>,
+          TError,
+          Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export function useSiteStreamImportsListSyncRuns<TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export function useSiteStreamImportsListSyncRuns<TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> } {
+
+  const queryOptions = getSiteStreamImportsListSyncRunsQueryOptions(workspaceId,connectionId,streamId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteStreamImportsListSyncRunsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteStreamImportsListSyncRunsQueryKey(workspaceId,connectionId,streamId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>> = ({ signal }) => siteStreamImportsListSyncRuns(workspaceId,connectionId,streamId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteStreamImportsListSyncRunsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>>
+export type SiteStreamImportsListSyncRunsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export function useSiteStreamImportsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params: undefined |  SiteStreamImportsListSyncRunsParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export function useSiteStreamImportsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export function useSiteStreamImportsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param streamId Stable Import stream identifier declared by the Data source.
+ */
+export function useSiteStreamImportsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    streamId: string,
+    params?: SiteStreamImportsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> } {
+
+  const queryOptions = getSiteStreamImportsListSyncRunsSuspenseQueryOptions(workspaceId,connectionId,streamId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteStreamImportsListSyncRuns>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteConnectionsListStoreOrderEventsUrl = (workspaceId: string,
     connectionId: string,
     params?: SiteConnectionsListStoreOrderEventsParams,) => {
   const normalizedParams = new URLSearchParams();

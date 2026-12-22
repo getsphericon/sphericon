@@ -1,13 +1,15 @@
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import type {
   SetStreamImportInput,
   SiteImportStream,
   StreamImport as StreamImportRead,
+  SyncRun,
 } from '../../../generated/site-orval/models.ts'
 import {
   getSiteStreamImportsCreatePreviewMockHandler,
   getSiteStreamImportsGetMockHandler,
+  getSiteStreamImportsListSyncRunsMockHandler,
   getSiteStreamImportsPauseMockHandler,
   getSiteStreamImportsResumeMockHandler,
   getSiteStreamImportsStartMockHandler,
@@ -40,6 +42,20 @@ const saved: StreamImportRead = {
 function processed(state: StreamImportRead['state'], count: number): StreamImportRead {
   return { ...saved, state, progress: { ...saved.progress, processed: count } }
 }
+
+function runsPage(items: SyncRun[]) {
+  return {
+    items,
+    page: 1,
+    pageSize: 10,
+    totalItems: items.length,
+    totalPages: items.length > 0 ? 1 : 0,
+  }
+}
+
+beforeEach(() => {
+  worker.use(getSiteStreamImportsListSyncRunsMockHandler(runsPage([])))
+})
 
 async function open(stream = orders, props: { canManage?: boolean; unavailable?: boolean } = {}) {
   const { screen } = await renderWithRouter(
@@ -106,7 +122,7 @@ test('a Member who may not manage sees the progress and no control', async () =>
   worker.use(getSiteStreamImportsGetMockHandler(processed('running', 12)))
   const screen = await open(orders, { canManage: false })
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
-  await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: /import/i })).not.toBeInTheDocument()
   await expectAccessible()
 })
 
@@ -205,4 +221,60 @@ test.each([
   worker.use(getSiteStreamImportsGetMockHandler(saved))
   const screen = await open(reconciled(reconciliation))
   await expect.element(screen.getByText(text)).toBeVisible()
+})
+
+const finished: SyncRun = {
+  id: testId(1),
+  kind: 'import',
+  result: 'succeeded',
+  startedAt: '2026-01-02T10:00:00Z',
+  finishedAt: '2026-01-02T10:01:00Z',
+  counts: { created: 0, updated: 0, skipped: 0, processed: 16 },
+}
+
+test('lists the recent runs to a Member who may only see the import', async () => {
+  worker.use(
+    getSiteStreamImportsGetMockHandler(processed('complete', 16)),
+    getSiteStreamImportsListSyncRunsMockHandler(
+      runsPage([
+        { ...finished, id: testId(2), kind: 'reconciliation', result: 'running' },
+        finished,
+      ]),
+    ),
+  )
+  const screen = await open(orders, { canManage: false })
+  const runs = screen.getByRole('table', { name: 'Recent runs' })
+  await expect.element(runs.getByText('Later changes')).toBeVisible()
+  await expect.element(runs.getByText('Running')).toBeVisible()
+  await expect.element(runs.getByText('Succeeded')).toBeVisible()
+  await expect.element(runs.getByText('16 orders processed').first()).toBeVisible()
+  await expectAccessible()
+})
+
+test.each([
+  [
+    { code: 'authorization_rejected', action: 'authorize' },
+    'The service rejected the authorization.',
+    'Authorize the connection again.',
+  ],
+  [
+    { code: 'records_rejected', action: 'retry' },
+    'Some records could not be saved.',
+    'Fix the cause, then try again.',
+  ],
+  [
+    { code: 'service_unavailable', action: 'wait' },
+    'The service did not answer.',
+    'Wait, then try again later.',
+  ],
+] as const)('a failed run says why and what to do: %o', async (error, why, what) => {
+  worker.use(
+    getSiteStreamImportsGetMockHandler(processed('failed', 3)),
+    getSiteStreamImportsListSyncRunsMockHandler(
+      runsPage([{ ...finished, result: 'failed', error }]),
+    ),
+  )
+  const screen = await open()
+  await expect.element(screen.getByText(why)).toBeVisible()
+  await expect.element(screen.getByText(what)).toBeVisible()
 })

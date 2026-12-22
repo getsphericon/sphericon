@@ -628,6 +628,84 @@ model StreamImportProgress {
   processed: int64;
 }
 
+/** What started a Sync run: a Member's import, or the schedule's reconciliation. */
+enum SyncRunKind {
+  `import`,
+  reconciliation,
+}
+
+/** Where a Sync run stands, or how it ended. */
+enum SyncRunResult {
+  /** Reading, or waiting to try a page again. */
+  running,
+
+  /** Paused by a Member, or waiting for its paused or stopped Connection. */
+  paused,
+
+  succeeded,
+
+  /** A read failed. A failed import resumes into the same run; a reconciliation is tried again by
+   * itself, and its failed run lasts until its window is read again. */
+  failed,
+
+  /** Ended short of its end by a change of the settings or by a start from the beginning. */
+  stopped,
+}
+
+/** Why a read of a Sync run failed, from the app's own closed set. */
+enum SyncRunErrorCode {
+  authorizationRejected: "authorization_rejected",
+  permissionDenied: "permission_denied",
+  setupRequired: "setup_required",
+  settingsRejected: "settings_rejected",
+  recordsRejected: "records_rejected",
+  streamUnsupported: "stream_unsupported",
+  serviceUnavailable: "service_unavailable",
+}
+
+/** What to do about a failure: try again, authorize the Connection again, or wait. */
+enum SyncRunAction {
+  retry,
+  authorize,
+  wait,
+}
+
+/** A safe reason of a failed read: it carries no text of the Provider. */
+model SyncRunError {
+  code: SyncRunErrorCode;
+  action: SyncRunAction;
+}
+
+/** One execution of an Import stream (ADR 0350), kept for 30 days after it finished. */
+const exampleSyncRun = #{
+  id: "0192f5a1-7c3e-7000-8000-000000000001",
+  kind: SyncRunKind.reconciliation,
+  result: SyncRunResult.failed,
+  startedAt: "2026-01-02T10:00:00Z",
+  finishedAt: "2026-01-02T10:00:05Z",
+  counts: #{ created: 0, updated: 0, skipped: 0, processed: 0 },
+  error: #{
+    code: SyncRunErrorCode.serviceUnavailable,
+    action: SyncRunAction.wait,
+  },
+};
+
+@example(exampleSyncRun)
+model SyncRun {
+  id: EntityId;
+  kind: SyncRunKind;
+  result: SyncRunResult;
+  startedAt: Timestamp;
+
+  /** Left out while the run goes on. */
+  finishedAt?: Timestamp;
+
+  counts: StreamImportProgress;
+
+  /** The last failed read: of a failed run, or of a running one that waits to try again. */
+  error?: SyncRunError;
+}
+
 /** The saved configuration and the run of one Import stream. */
 @example(#{
   state: StreamImportState.running,

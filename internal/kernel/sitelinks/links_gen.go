@@ -567,6 +567,11 @@ func StreamImportsGet(workspaceId, connectionId, streamId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import").Link(workspaceId, connectionId, streamId)
 }
 
+// StreamImportsListSyncRuns is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/sync-runs (SiteStreamImports_listSyncRuns).
+func StreamImportsListSyncRuns(workspaceId, connectionId, streamId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/sync-runs").Link(workspaceId, connectionId, streamId)
+}
+
 // SuppressionsList is the link of GET /site/workspaces/{workspaceId}/suppressions (SiteSuppressions_list).
 func SuppressionsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/suppressions").Link(workspaceId)

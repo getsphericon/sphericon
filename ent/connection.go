@@ -79,13 +79,15 @@ type ConnectionEdges struct {
 	Limiter *ConnectionLimiter `json:"limiter,omitempty"`
 	// ImportStreams holds the value of the import_streams edge.
 	ImportStreams []*ConnectionImportStream `json:"import_streams,omitempty"`
+	// SyncRuns holds the value of the sync_runs edge.
+	SyncRuns []*ConnectionSyncRun `json:"sync_runs,omitempty"`
 	// TopicSubscriptions holds the value of the topic_subscriptions edge.
 	TopicSubscriptions []*ConnectionTopicSubscription `json:"topic_subscriptions,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
 	ProviderState *ConnectionProviderState `json:"provider_state,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [7]bool
+	loadedTypes [8]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -137,10 +139,19 @@ func (e ConnectionEdges) ImportStreamsOrErr() ([]*ConnectionImportStream, error)
 	return nil, &NotLoadedError{edge: "import_streams"}
 }
 
+// SyncRunsOrErr returns the SyncRuns value or an error if the edge
+// was not loaded in eager-loading.
+func (e ConnectionEdges) SyncRunsOrErr() ([]*ConnectionSyncRun, error) {
+	if e.loadedTypes[5] {
+		return e.SyncRuns, nil
+	}
+	return nil, &NotLoadedError{edge: "sync_runs"}
+}
+
 // TopicSubscriptionsOrErr returns the TopicSubscriptions value or an error if the edge
 // was not loaded in eager-loading.
 func (e ConnectionEdges) TopicSubscriptionsOrErr() ([]*ConnectionTopicSubscription, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.TopicSubscriptions, nil
 	}
 	return nil, &NotLoadedError{edge: "topic_subscriptions"}
@@ -151,7 +162,7 @@ func (e ConnectionEdges) TopicSubscriptionsOrErr() ([]*ConnectionTopicSubscripti
 func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) {
 	if e.ProviderState != nil {
 		return e.ProviderState, nil
-	} else if e.loadedTypes[6] {
+	} else if e.loadedTypes[7] {
 		return nil, &NotFoundError{label: connectionproviderstate.Label}
 	}
 	return nil, &NotLoadedError{edge: "provider_state"}
@@ -352,6 +363,11 @@ func (_m *Connection) QueryLimiter() *ConnectionLimiterQuery {
 // QueryImportStreams queries the "import_streams" edge of the Connection entity.
 func (_m *Connection) QueryImportStreams() *ConnectionImportStreamQuery {
 	return NewConnectionClient(_m.config).QueryImportStreams(_m)
+}
+
+// QuerySyncRuns queries the "sync_runs" edge of the Connection entity.
+func (_m *Connection) QuerySyncRuns() *ConnectionSyncRunQuery {
+	return NewConnectionClient(_m.config).QuerySyncRuns(_m)
 }
 
 // QueryTopicSubscriptions queries the "topic_subscriptions" edge of the Connection entity.

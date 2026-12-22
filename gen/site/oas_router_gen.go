@@ -26,13 +26,13 @@ var (
 	rn36AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn420AllowedHeaders = map[string]string{
+	rn422AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn421AllowedHeaders = map[string]string{
+	rn423AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn424AllowedHeaders = map[string]string{
+	rn426AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn205AllowedHeaders = map[string]string{
@@ -52,7 +52,7 @@ var (
 		"DELETE": "Content-Type",
 		"PATCH":  "Content-Type",
 	}
-	rn426AllowedHeaders = map[string]string{
+	rn428AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn334AllowedHeaders = map[string]string{
@@ -109,7 +109,7 @@ var (
 	rn58AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn439AllowedHeaders = map[string]string{
+	rn441AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn2AllowedHeaders = map[string]string{
@@ -142,7 +142,7 @@ var (
 	rn96AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn443AllowedHeaders = map[string]string{
+	rn445AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn130AllowedHeaders = map[string]string{
@@ -199,13 +199,13 @@ var (
 	rn329AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn384AllowedHeaders = map[string]string{
+	rn386AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn394AllowedHeaders = map[string]string{
+	rn396AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn445AllowedHeaders = map[string]string{
+	rn447AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn141AllowedHeaders = map[string]string{
@@ -229,7 +229,7 @@ var (
 	rn175AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn448AllowedHeaders = map[string]string{
+	rn450AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn188AllowedHeaders = map[string]string{
@@ -265,7 +265,7 @@ var (
 	rn233AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn450AllowedHeaders = map[string]string{
+	rn452AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn241AllowedHeaders = map[string]string{
@@ -307,7 +307,7 @@ var (
 	rn127AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn452AllowedHeaders = map[string]string{
+	rn454AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn316AllowedHeaders = map[string]string{
@@ -322,7 +322,7 @@ var (
 	rn321AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn453AllowedHeaders = map[string]string{
+	rn455AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn355AllowedHeaders = map[string]string{
@@ -343,7 +343,7 @@ var (
 	rn362AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn454AllowedHeaders = map[string]string{
+	rn456AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn365AllowedHeaders = map[string]string{
@@ -361,52 +361,52 @@ var (
 	rn331AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn380AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
-	rn391AllowedHeaders = map[string]string{
+	rn382AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn393AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
-	rn397AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
+	}
+	rn395AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
 	}
 	rn399AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn401AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
-	rn402AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
+	}
+	rn403AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
 	}
 	rn404AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
-	rn411AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn409AllowedHeaders = map[string]string{
+	rn406AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn456AllowedHeaders = map[string]string{
+	rn413AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn411AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn414AllowedHeaders = map[string]string{
+	rn458AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
+	rn416AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn72AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn429AllowedHeaders = map[string]string{
+	rn431AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn431AllowedHeaders = map[string]string{
+	rn433AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn434AllowedHeaders = map[string]string{
+	rn436AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 )
@@ -894,7 +894,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "DELETE,GET,PUT",
-							allowedHeaders: rn420AllowedHeaders,
+							allowedHeaders: rn422AllowedHeaders,
 							acceptPost:     "",
 							acceptPatch:    "",
 						})
@@ -943,7 +943,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "POST",
-										allowedHeaders: rn421AllowedHeaders,
+										allowedHeaders: rn423AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
@@ -995,7 +995,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "POST",
-									allowedHeaders: rn424AllowedHeaders,
+									allowedHeaders: rn426AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -1384,7 +1384,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "POST",
-										allowedHeaders: rn426AllowedHeaders,
+										allowedHeaders: rn428AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
@@ -2573,7 +2573,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET,POST",
-								allowedHeaders: rn439AllowedHeaders,
+								allowedHeaders: rn441AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -4313,7 +4313,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn443AllowedHeaders,
+													allowedHeaders: rn445AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -4595,55 +4595,55 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 															break
 														}
 														switch elem[0] {
-														case '/': // Prefix: "/import"
+														case '/': // Prefix: "/"
 
-															if l := len("/import"); len(elem) >= l && elem[0:l] == "/import" {
+															if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 																elem = elem[l:]
 															} else {
 																break
 															}
 
 															if len(elem) == 0 {
-																switch r.Method {
-																case "GET":
-																	s.handleSiteStreamImportsGetRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																case "PUT":
-																	s.handleSiteStreamImportsUpdateRequest([3]string{
-																		args[0],
-																		args[1],
-																		args[2],
-																	}, elemIsEscaped, w, r)
-																default:
-																	s.notAllowed(w, r, notAllowedParams{
-																		allowedMethods: "GET,PUT",
-																		allowedHeaders: rn374AllowedHeaders,
-																		acceptPost:     "",
-																		acceptPatch:    "",
-																	})
-																}
-
-																return
+																break
 															}
 															switch elem[0] {
-															case '/': // Prefix: "/"
+															case 'i': // Prefix: "import"
 
-																if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+																if l := len("import"); len(elem) >= l && elem[0:l] == "import" {
 																	elem = elem[l:]
 																} else {
 																	break
 																}
 
 																if len(elem) == 0 {
-																	break
+																	switch r.Method {
+																	case "GET":
+																		s.handleSiteStreamImportsGetRequest([3]string{
+																			args[0],
+																			args[1],
+																			args[2],
+																		}, elemIsEscaped, w, r)
+																	case "PUT":
+																		s.handleSiteStreamImportsUpdateRequest([3]string{
+																			args[0],
+																			args[1],
+																			args[2],
+																		}, elemIsEscaped, w, r)
+																	default:
+																		s.notAllowed(w, r, notAllowedParams{
+																			allowedMethods: "GET,PUT",
+																			allowedHeaders: rn374AllowedHeaders,
+																			acceptPost:     "",
+																			acceptPatch:    "",
+																		})
+																	}
+
+																	return
 																}
 																switch elem[0] {
-																case 'p': // Prefix: "p"
+																case '/': // Prefix: "/"
 
-																	if l := len("p"); len(elem) >= l && elem[0:l] == "p" {
+																	if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 																		elem = elem[l:]
 																	} else {
 																		break
@@ -4653,9 +4653,81 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																		break
 																	}
 																	switch elem[0] {
-																	case 'a': // Prefix: "ause"
+																	case 'p': // Prefix: "p"
 
-																		if l := len("ause"); len(elem) >= l && elem[0:l] == "ause" {
+																		if l := len("p"); len(elem) >= l && elem[0:l] == "p" {
+																			elem = elem[l:]
+																		} else {
+																			break
+																		}
+
+																		if len(elem) == 0 {
+																			break
+																		}
+																		switch elem[0] {
+																		case 'a': // Prefix: "ause"
+
+																			if l := len("ause"); len(elem) >= l && elem[0:l] == "ause" {
+																				elem = elem[l:]
+																			} else {
+																				break
+																			}
+
+																			if len(elem) == 0 {
+																				// Leaf node.
+																				switch r.Method {
+																				case "POST":
+																					s.handleSiteStreamImportsPauseRequest([3]string{
+																						args[0],
+																						args[1],
+																						args[2],
+																					}, elemIsEscaped, w, r)
+																				default:
+																					s.notAllowed(w, r, notAllowedParams{
+																						allowedMethods: "POST",
+																						allowedHeaders: nil,
+																						acceptPost:     "",
+																						acceptPatch:    "",
+																					})
+																				}
+
+																				return
+																			}
+
+																		case 'r': // Prefix: "reviews"
+
+																			if l := len("reviews"); len(elem) >= l && elem[0:l] == "reviews" {
+																				elem = elem[l:]
+																			} else {
+																				break
+																			}
+
+																			if len(elem) == 0 {
+																				// Leaf node.
+																				switch r.Method {
+																				case "POST":
+																					s.handleSiteStreamImportsCreatePreviewRequest([3]string{
+																						args[0],
+																						args[1],
+																						args[2],
+																					}, elemIsEscaped, w, r)
+																				default:
+																					s.notAllowed(w, r, notAllowedParams{
+																						allowedMethods: "POST",
+																						allowedHeaders: rn373AllowedHeaders,
+																						acceptPost:     "application/json",
+																						acceptPatch:    "",
+																					})
+																				}
+
+																				return
+																			}
+
+																		}
+
+																	case 'r': // Prefix: "resume"
+
+																		if l := len("resume"); len(elem) >= l && elem[0:l] == "resume" {
 																			elem = elem[l:]
 																		} else {
 																			break
@@ -4665,7 +4737,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																			// Leaf node.
 																			switch r.Method {
 																			case "POST":
-																				s.handleSiteStreamImportsPauseRequest([3]string{
+																				s.handleSiteStreamImportsResumeRequest([3]string{
 																					args[0],
 																					args[1],
 																					args[2],
@@ -4682,9 +4754,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																			return
 																		}
 
-																	case 'r': // Prefix: "reviews"
+																	case 's': // Prefix: "start"
 
-																		if l := len("reviews"); len(elem) >= l && elem[0:l] == "reviews" {
+																		if l := len("start"); len(elem) >= l && elem[0:l] == "start" {
 																			elem = elem[l:]
 																		} else {
 																			break
@@ -4694,7 +4766,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																			// Leaf node.
 																			switch r.Method {
 																			case "POST":
-																				s.handleSiteStreamImportsCreatePreviewRequest([3]string{
+																				s.handleSiteStreamImportsStartRequest([3]string{
 																					args[0],
 																					args[1],
 																					args[2],
@@ -4702,8 +4774,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																			default:
 																				s.notAllowed(w, r, notAllowedParams{
 																					allowedMethods: "POST",
-																					allowedHeaders: rn373AllowedHeaders,
-																					acceptPost:     "application/json",
+																					allowedHeaders: nil,
+																					acceptPost:     "",
 																					acceptPatch:    "",
 																				})
 																			}
@@ -4713,64 +4785,35 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 																	}
 
-																case 'r': // Prefix: "resume"
+																}
 
-																	if l := len("resume"); len(elem) >= l && elem[0:l] == "resume" {
-																		elem = elem[l:]
-																	} else {
-																		break
+															case 's': // Prefix: "sync-runs"
+
+																if l := len("sync-runs"); len(elem) >= l && elem[0:l] == "sync-runs" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch r.Method {
+																	case "GET":
+																		s.handleSiteStreamImportsListSyncRunsRequest([3]string{
+																			args[0],
+																			args[1],
+																			args[2],
+																		}, elemIsEscaped, w, r)
+																	default:
+																		s.notAllowed(w, r, notAllowedParams{
+																			allowedMethods: "GET",
+																			allowedHeaders: nil,
+																			acceptPost:     "",
+																			acceptPatch:    "",
+																		})
 																	}
 
-																	if len(elem) == 0 {
-																		// Leaf node.
-																		switch r.Method {
-																		case "POST":
-																			s.handleSiteStreamImportsResumeRequest([3]string{
-																				args[0],
-																				args[1],
-																				args[2],
-																			}, elemIsEscaped, w, r)
-																		default:
-																			s.notAllowed(w, r, notAllowedParams{
-																				allowedMethods: "POST",
-																				allowedHeaders: nil,
-																				acceptPost:     "",
-																				acceptPatch:    "",
-																			})
-																		}
-
-																		return
-																	}
-
-																case 's': // Prefix: "start"
-
-																	if l := len("start"); len(elem) >= l && elem[0:l] == "start" {
-																		elem = elem[l:]
-																	} else {
-																		break
-																	}
-
-																	if len(elem) == 0 {
-																		// Leaf node.
-																		switch r.Method {
-																		case "POST":
-																			s.handleSiteStreamImportsStartRequest([3]string{
-																				args[0],
-																				args[1],
-																				args[2],
-																			}, elemIsEscaped, w, r)
-																		default:
-																			s.notAllowed(w, r, notAllowedParams{
-																				allowedMethods: "POST",
-																				allowedHeaders: nil,
-																				acceptPost:     "",
-																				acceptPatch:    "",
-																			})
-																		}
-
-																		return
-																	}
-
+																	return
 																}
 
 															}
@@ -5723,7 +5766,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																	default:
 																		s.notAllowed(w, r, notAllowedParams{
 																			allowedMethods: "GET,POST",
-																			allowedHeaders: rn384AllowedHeaders,
+																			allowedHeaders: rn386AllowedHeaders,
 																			acceptPost:     "application/json",
 																			acceptPatch:    "",
 																		})
@@ -5791,7 +5834,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																	default:
 																		s.notAllowed(w, r, notAllowedParams{
 																			allowedMethods: "POST",
-																			allowedHeaders: rn394AllowedHeaders,
+																			allowedHeaders: rn396AllowedHeaders,
 																			acceptPost:     "application/json",
 																			acceptPatch:    "",
 																		})
@@ -5859,7 +5902,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn445AllowedHeaders,
+														allowedHeaders: rn447AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -6325,7 +6368,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn448AllowedHeaders,
+													allowedHeaders: rn450AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -7492,7 +7535,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn450AllowedHeaders,
+												allowedHeaders: rn452AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8631,7 +8674,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn452AllowedHeaders,
+												allowedHeaders: rn454AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8982,7 +9025,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,GET,PUT",
-													allowedHeaders: rn453AllowedHeaders,
+													allowedHeaders: rn455AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9598,7 +9641,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn454AllowedHeaders,
+														allowedHeaders: rn456AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -9854,7 +9897,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,POST",
-												allowedHeaders: rn380AllowedHeaders,
+												allowedHeaders: rn382AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -10022,7 +10065,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "POST",
-														allowedHeaders: rn391AllowedHeaders,
+														allowedHeaders: rn393AllowedHeaders,
 														acceptPost:     "application/json",
 														acceptPatch:    "",
 													})
@@ -10064,7 +10107,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET,PUT",
-															allowedHeaders: rn393AllowedHeaders,
+															allowedHeaders: rn395AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -10093,7 +10136,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "POST",
-														allowedHeaders: rn397AllowedHeaders,
+														allowedHeaders: rn399AllowedHeaders,
 														acceptPost:     "application/json",
 														acceptPatch:    "",
 													})
@@ -10125,7 +10168,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,POST",
-													allowedHeaders: rn399AllowedHeaders,
+													allowedHeaders: rn401AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -10172,7 +10215,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "DELETE,GET,PUT",
-														allowedHeaders: rn401AllowedHeaders,
+														allowedHeaders: rn403AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -10218,7 +10261,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,POST",
-													allowedHeaders: rn402AllowedHeaders,
+													allowedHeaders: rn404AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -10260,7 +10303,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "DELETE,PUT",
-														allowedHeaders: rn404AllowedHeaders,
+														allowedHeaders: rn406AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -10331,7 +10374,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,POST",
-														allowedHeaders: rn411AllowedHeaders,
+														allowedHeaders: rn413AllowedHeaders,
 														acceptPost:     "application/json",
 														acceptPatch:    "",
 													})
@@ -10372,7 +10415,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "GET,PUT",
-															allowedHeaders: rn409AllowedHeaders,
+															allowedHeaders: rn411AllowedHeaders,
 															acceptPost:     "",
 															acceptPatch:    "",
 														})
@@ -10505,7 +10548,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn456AllowedHeaders,
+														allowedHeaders: rn458AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -10535,7 +10578,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,POST",
-														allowedHeaders: rn414AllowedHeaders,
+														allowedHeaders: rn416AllowedHeaders,
 														acceptPost:     "application/json",
 														acceptPatch:    "",
 													})
@@ -10693,7 +10736,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET,POST",
-											allowedHeaders: rn429AllowedHeaders,
+											allowedHeaders: rn431AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -10739,7 +10782,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "DELETE,GET,PUT",
-												allowedHeaders: rn431AllowedHeaders,
+												allowedHeaders: rn433AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10807,7 +10850,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "POST",
-														allowedHeaders: rn434AllowedHeaders,
+														allowedHeaders: rn436AllowedHeaders,
 														acceptPost:     "application/json",
 														acceptPatch:    "",
 													})
@@ -15000,54 +15043,54 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 															break
 														}
 														switch elem[0] {
-														case '/': // Prefix: "/import"
+														case '/': // Prefix: "/"
 
-															if l := len("/import"); len(elem) >= l && elem[0:l] == "/import" {
+															if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 																elem = elem[l:]
 															} else {
 																break
 															}
 
 															if len(elem) == 0 {
-																switch method {
-																case "GET":
-																	r.name = SiteStreamImportsGetOperation
-																	r.summary = ""
-																	r.operationID = "SiteStreamImports_get"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																case "PUT":
-																	r.name = SiteStreamImportsUpdateOperation
-																	r.summary = ""
-																	r.operationID = "SiteStreamImports_update"
-																	r.operationGroup = ""
-																	r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import"
-																	r.args = args
-																	r.count = 3
-																	return r, true
-																default:
-																	return
-																}
+																break
 															}
 															switch elem[0] {
-															case '/': // Prefix: "/"
+															case 'i': // Prefix: "import"
 
-																if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+																if l := len("import"); len(elem) >= l && elem[0:l] == "import" {
 																	elem = elem[l:]
 																} else {
 																	break
 																}
 
 																if len(elem) == 0 {
-																	break
+																	switch method {
+																	case "GET":
+																		r.name = SiteStreamImportsGetOperation
+																		r.summary = ""
+																		r.operationID = "SiteStreamImports_get"
+																		r.operationGroup = ""
+																		r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import"
+																		r.args = args
+																		r.count = 3
+																		return r, true
+																	case "PUT":
+																		r.name = SiteStreamImportsUpdateOperation
+																		r.summary = ""
+																		r.operationID = "SiteStreamImports_update"
+																		r.operationGroup = ""
+																		r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import"
+																		r.args = args
+																		r.count = 3
+																		return r, true
+																	default:
+																		return
+																	}
 																}
 																switch elem[0] {
-																case 'p': // Prefix: "p"
+																case '/': // Prefix: "/"
 
-																	if l := len("p"); len(elem) >= l && elem[0:l] == "p" {
+																	if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 																		elem = elem[l:]
 																	} else {
 																		break
@@ -15057,9 +15100,73 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																		break
 																	}
 																	switch elem[0] {
-																	case 'a': // Prefix: "ause"
+																	case 'p': // Prefix: "p"
 
-																		if l := len("ause"); len(elem) >= l && elem[0:l] == "ause" {
+																		if l := len("p"); len(elem) >= l && elem[0:l] == "p" {
+																			elem = elem[l:]
+																		} else {
+																			break
+																		}
+
+																		if len(elem) == 0 {
+																			break
+																		}
+																		switch elem[0] {
+																		case 'a': // Prefix: "ause"
+
+																			if l := len("ause"); len(elem) >= l && elem[0:l] == "ause" {
+																				elem = elem[l:]
+																			} else {
+																				break
+																			}
+
+																			if len(elem) == 0 {
+																				// Leaf node.
+																				switch method {
+																				case "POST":
+																					r.name = SiteStreamImportsPauseOperation
+																					r.summary = ""
+																					r.operationID = "SiteStreamImports_pause"
+																					r.operationGroup = ""
+																					r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/pause"
+																					r.args = args
+																					r.count = 3
+																					return r, true
+																				default:
+																					return
+																				}
+																			}
+
+																		case 'r': // Prefix: "reviews"
+
+																			if l := len("reviews"); len(elem) >= l && elem[0:l] == "reviews" {
+																				elem = elem[l:]
+																			} else {
+																				break
+																			}
+
+																			if len(elem) == 0 {
+																				// Leaf node.
+																				switch method {
+																				case "POST":
+																					r.name = SiteStreamImportsCreatePreviewOperation
+																					r.summary = ""
+																					r.operationID = "SiteStreamImports_createPreview"
+																					r.operationGroup = ""
+																					r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/previews"
+																					r.args = args
+																					r.count = 3
+																					return r, true
+																				default:
+																					return
+																				}
+																			}
+
+																		}
+
+																	case 'r': // Prefix: "resume"
+
+																		if l := len("resume"); len(elem) >= l && elem[0:l] == "resume" {
 																			elem = elem[l:]
 																		} else {
 																			break
@@ -15069,11 +15176,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																			// Leaf node.
 																			switch method {
 																			case "POST":
-																				r.name = SiteStreamImportsPauseOperation
+																				r.name = SiteStreamImportsResumeOperation
 																				r.summary = ""
-																				r.operationID = "SiteStreamImports_pause"
+																				r.operationID = "SiteStreamImports_resume"
 																				r.operationGroup = ""
-																				r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/pause"
+																				r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/resume"
 																				r.args = args
 																				r.count = 3
 																				return r, true
@@ -15082,9 +15189,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																			}
 																		}
 
-																	case 'r': // Prefix: "reviews"
+																	case 's': // Prefix: "start"
 
-																		if l := len("reviews"); len(elem) >= l && elem[0:l] == "reviews" {
+																		if l := len("start"); len(elem) >= l && elem[0:l] == "start" {
 																			elem = elem[l:]
 																		} else {
 																			break
@@ -15094,11 +15201,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																			// Leaf node.
 																			switch method {
 																			case "POST":
-																				r.name = SiteStreamImportsCreatePreviewOperation
+																				r.name = SiteStreamImportsStartOperation
 																				r.summary = ""
-																				r.operationID = "SiteStreamImports_createPreview"
+																				r.operationID = "SiteStreamImports_start"
 																				r.operationGroup = ""
-																				r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/previews"
+																				r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/start"
 																				r.args = args
 																				r.count = 3
 																				return r, true
@@ -15109,56 +15216,31 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 
 																	}
 
-																case 'r': // Prefix: "resume"
+																}
 
-																	if l := len("resume"); len(elem) >= l && elem[0:l] == "resume" {
-																		elem = elem[l:]
-																	} else {
-																		break
+															case 's': // Prefix: "sync-runs"
+
+																if l := len("sync-runs"); len(elem) >= l && elem[0:l] == "sync-runs" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch method {
+																	case "GET":
+																		r.name = SiteStreamImportsListSyncRunsOperation
+																		r.summary = ""
+																		r.operationID = "SiteStreamImports_listSyncRuns"
+																		r.operationGroup = ""
+																		r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/sync-runs"
+																		r.args = args
+																		r.count = 3
+																		return r, true
+																	default:
+																		return
 																	}
-
-																	if len(elem) == 0 {
-																		// Leaf node.
-																		switch method {
-																		case "POST":
-																			r.name = SiteStreamImportsResumeOperation
-																			r.summary = ""
-																			r.operationID = "SiteStreamImports_resume"
-																			r.operationGroup = ""
-																			r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/resume"
-																			r.args = args
-																			r.count = 3
-																			return r, true
-																		default:
-																			return
-																		}
-																	}
-
-																case 's': // Prefix: "start"
-
-																	if l := len("start"); len(elem) >= l && elem[0:l] == "start" {
-																		elem = elem[l:]
-																	} else {
-																		break
-																	}
-
-																	if len(elem) == 0 {
-																		// Leaf node.
-																		switch method {
-																		case "POST":
-																			r.name = SiteStreamImportsStartOperation
-																			r.summary = ""
-																			r.operationID = "SiteStreamImports_start"
-																			r.operationGroup = ""
-																			r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/import-streams/{streamId}/import/start"
-																			r.args = args
-																			r.count = 3
-																			return r, true
-																		default:
-																			return
-																		}
-																	}
-
 																}
 
 															}

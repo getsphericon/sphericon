@@ -133,6 +133,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
+	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
@@ -254,6 +255,7 @@ import (
 // goverter:extend nilEventReference
 // goverter:extend nilEventBroadcastReference
 // goverter:extend optTimestamp
+// goverter:extend optSyncRunError
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
 // goverter:extend nilAttentionSubject
@@ -960,6 +962,13 @@ type Converter interface {
 	// goverter:useEmptyOnNil:map
 	// goverter:useEmptyOnNil:slice
 	StreamImportToResource(source connections.StreamImport) siteapi.StreamImport
+	SyncRunToResource(source connections.SyncRun) siteapi.SyncRun
+	// goverter:enum:transform value
+	SyncRunKindToResource(source syncrun.Kind) siteapi.SyncRunKind
+	// goverter:enum:transform value
+	SyncRunResultToResource(source syncrun.Result) siteapi.SyncRunResult
+	// A page of a stream's Sync runs read by number (ADR 0342).
+	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
@@ -2730,6 +2739,16 @@ func automationGoal(goal *eventmatcher.Matcher) (siteapi.NilEventMatcher, error)
 // ruleCondition maps a Rule's Condition into the typed DTO, failing as segmentCondition does.
 func ruleCondition(g conditiontree.Rule) (siteapi.RuleCondition, error) {
 	return convert.Document[siteapi.RuleCondition](g)
+}
+
+// optSyncRunError leaves the failure of a run that had none out.
+func optSyncRunError(v *connections.SyncRunError) siteapi.OptSyncRunError {
+	if v == nil {
+		return siteapi.OptSyncRunError{}
+	}
+	return siteapi.NewOptSyncRunError(siteapi.SyncRunError{
+		Code: siteapi.SyncRunErrorCode(v.Code), Action: siteapi.SyncRunAction(v.Action),
+	})
 }
 
 func optTimestamp(v *time.Time) siteapi.OptTimestamp {

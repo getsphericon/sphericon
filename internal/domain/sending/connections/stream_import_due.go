@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
@@ -10,8 +11,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
 
@@ -21,6 +25,9 @@ type DueStream struct {
 	ConnectionID int64
 	StreamID     string
 }
+
+// syncRunLifetime is how long a finished run is kept, as a receipt is (ADR 0215).
+const syncRunLifetime = 30 * 24 * time.Hour
 
 // ImportsDue lists, across Workspaces, the running imports of the kept, unheld Connections of the
 // live Workspaces: those the periodic sweep queues a job for, one whose job waits or works already
@@ -67,4 +74,13 @@ func running() predicate.ConnectionImportStream {
 	return func(s *sql.Selector) {
 		s.Where(sqljson.ValueEQ(connectionimportstream.FieldProgress, string(importstream.InProgress), sqljson.Path("Phase")))
 	}
+}
+
+// PruneSyncRuns deletes, across Workspaces and in bounded batches, the runs that finished more than
+// 30 days ago.
+func (m *Module) PruneSyncRuns(ctx context.Context, u *ent.Unscoped) (int, error) {
+	finishedBefore := connectionsyncrun.FinishedAtLTE(m.now().Add(-syncRunLifetime))
+	return drain.Batches(drain.Size, func() (int, error) {
+		return u.ConnectionSyncRun.Delete().Where(db.BatchBy(drain.Size, connectionsyncrun.FieldFinishedAt, finishedBefore)).Exec(ctx)
+	})
 }

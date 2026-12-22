@@ -972,6 +972,18 @@ type StreamImportsGetParams struct {
 	StreamID string
 }
 
+// StreamImportsListSyncRunsParams is parameters of StreamImports_listSyncRuns operation.
+type StreamImportsListSyncRunsParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
 // StreamImportsPauseParams is parameters of StreamImports_pause operation.
 type StreamImportsPauseParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

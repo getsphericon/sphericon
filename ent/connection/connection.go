@@ -64,6 +64,8 @@ const (
 	EdgeLimiter = "limiter"
 	// EdgeImportStreams holds the string denoting the import_streams edge name in mutations.
 	EdgeImportStreams = "import_streams"
+	// EdgeSyncRuns holds the string denoting the sync_runs edge name in mutations.
+	EdgeSyncRuns = "sync_runs"
 	// EdgeTopicSubscriptions holds the string denoting the topic_subscriptions edge name in mutations.
 	EdgeTopicSubscriptions = "topic_subscriptions"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
@@ -105,6 +107,13 @@ const (
 	ImportStreamsInverseTable = "connection_import_streams"
 	// ImportStreamsColumn is the table column denoting the import_streams relation/edge.
 	ImportStreamsColumn = "connection_id"
+	// SyncRunsTable is the table that holds the sync_runs relation/edge.
+	SyncRunsTable = "connection_sync_runs"
+	// SyncRunsInverseTable is the table name for the ConnectionSyncRun entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionsyncrun" package.
+	SyncRunsInverseTable = "connection_sync_runs"
+	// SyncRunsColumn is the table column denoting the sync_runs relation/edge.
+	SyncRunsColumn = "connection_id"
 	// TopicSubscriptionsTable is the table that holds the topic_subscriptions relation/edge.
 	TopicSubscriptionsTable = "connection_topic_subscriptions"
 	// TopicSubscriptionsInverseTable is the table name for the ConnectionTopicSubscription entity.
@@ -341,6 +350,20 @@ func ByImportStreams(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// BySyncRunsCount orders the results by sync_runs count.
+func BySyncRunsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSyncRunsStep(), opts...)
+	}
+}
+
+// BySyncRuns orders the results by sync_runs terms.
+func BySyncRuns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSyncRunsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByTopicSubscriptionsCount orders the results by topic_subscriptions count.
 func ByTopicSubscriptionsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -396,6 +419,13 @@ func newImportStreamsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ImportStreamsTable, ImportStreamsColumn),
 	)
 }
+func newSyncRunsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SyncRunsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SyncRunsTable, SyncRunsColumn),
+	)
+}
 func newTopicSubscriptionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -432,6 +462,10 @@ const (
 	ReadsOf_HasImportStreamsWith      = "ConnectionImportStream"
 	ReadsOf_ByImportStreamsCount      = "ConnectionImportStream"
 	ReadsOf_ByImportStreams           = "ConnectionImportStream"
+	ReadsOf_HasSyncRuns               = "ConnectionSyncRun"
+	ReadsOf_HasSyncRunsWith           = "ConnectionSyncRun"
+	ReadsOf_BySyncRunsCount           = "ConnectionSyncRun"
+	ReadsOf_BySyncRuns                = "ConnectionSyncRun"
 	ReadsOf_HasTopicSubscriptions     = "ConnectionTopicSubscription"
 	ReadsOf_HasTopicSubscriptionsWith = "ConnectionTopicSubscription"
 	ReadsOf_ByTopicSubscriptionsCount = "ConnectionTopicSubscription"
