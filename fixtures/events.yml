@@ -6061,6 +6061,74 @@
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 
+# Survey answers of the Dunder Contacts above (ADR 0180, ADR 0347): the properties the shared corpus
+# of Event tests filters, each shape a property filter must tell apart: a number, the same
+# number as text, a missing key, JSON null, a list, a text where a list is expected, and a key with
+# a quote in it.
+- id: 5535
+  contact_id: 5552
+  action: survey_answered
+  properties: '{"score":9,"comment":"Great product","vip":true}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5536
+  contact_id: 5553
+  action: survey_answered
+  properties: '{"score":"9","comment":null,"vip":"true"}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5537
+  contact_id: 5554
+  action: survey_answered
+  properties: '{"comment":"great"}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 5538
+  contact_id: 5555
+  action: survey_answered
+  properties: '{"score":3,"comment":"Not great","vip":false}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5539
+  contact_id: 5556
+  action: survey_answered
+  properties: '{"score":9.5,"tags":["promo","VIP"]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 20}}'
+  created_at: '{{daysAgo 20}}'
+- id: 5540
+  contact_id: 5556
+  action: survey_answered
+  properties: '{"score":4,"tags":[]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5541
+  contact_id: 5557
+  action: survey_answered
+  properties: '{"tags":"VIP","say \"hi\"":true}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 5542
+  contact_id: 5557
+  action: survey_answered
+  properties: '{"score":7,"tags":[7,{"x":1},"vip"]}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 5543
+  contact_id: 5558
+  action: survey_answered
+  properties: '{"score":null,"tags":null}'
+  workspace_id: 60
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+
 # Dunder purchase Events for the Segment list filter and its action and time window.
 - id: 5527
   contact_id: 5556
