@@ -74,6 +74,37 @@ metrics:
     # URL of the runbook every alert links to (one page, no #fragment: ADR 0259).
     runbookUrl: https://getsphericon.com/docs/operations/runbook
 
+# The Analytics store (ADR 0347, Enterprise: needs the `analytics_store` license feature): a process of
+# its own that keeps a copy of the Events of each Workspace on a persistent volume and answers the
+# Event tests of a Segment's Condition fast. Off by default; the app reads from Postgres without it.
+# Turn it on with existingSecret holding, besides the app's keys, SPHERICON_LICENSE_KEY and
+# SPHERICON_ANALYTICS_STORE_TOKEN (the token the app and the store share): the chart points the app at
+# the store's Service. It runs as one replica, since one process writes the files, and loads the
+# history from Postgres by itself: a lost volume is loaded again, so the volume needs no backup.
+analyticsStore:
+  enabled: false
+  image:
+    # The tag defaults to the chart appVersion; pin the same version as the app.
+    repository: ghcr.io/getsphericon/sphericon-analytics-store
+    tag: ''
+  # Port of the store's internal API (never behind the Ingress).
+  port: 8090
+  # How far behind the Events the store may be for the app to read from it, a Go duration
+  # (SPHERICON_ANALYTICS_STORE_LAG); the app reads from Postgres beyond it.
+  lag: 15m
+  # DuckDB's memory limit (SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT) and threads (0: DuckDB's default).
+  memoryLimit: 2GB
+  threads: 0
+  # The volume the Workspaces' files live on, about 10 MB per million Events.
+  persistence:
+    size: 10Gi
+    storageClass: ''
+  # Set it above memoryLimit: DuckDB holds more than its limit for its own overhead.
+  resources: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
 migrate:
   backoffLimit: 1
   activeDeadlineSeconds: 300

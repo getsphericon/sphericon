@@ -32,6 +32,9 @@ type Config struct {
 	// MemoryLimit (such as "2GB") and Threads bound DuckDB; zero leaves its defaults.
 	MemoryLimit string
 	Threads     int
+	// MaxOpenFiles is how many Workspaces' files stay open at once, the least recently used detached
+	// first; zero is 64.
+	MaxOpenFiles int
 	// Sweep is how often a pass brings every Workspace's file up to the horizon.
 	Sweep time.Duration
 	// Now is the clock the watermark's moment is read from; time.Now when nil.
@@ -44,6 +47,7 @@ type Store struct {
 	pg    *sql.DB
 	files *files
 	now   func() time.Time
+	met   *metrics
 
 	mu     sync.Mutex
 	ready  bool
@@ -74,12 +78,19 @@ func New(cfg Config) (*Store, error) {
 	// The store never writes to Postgres.
 	pgConfig.RuntimeParams["default_transaction_read_only"] = "on"
 	pg := stdlib.OpenDB(*pgConfig)
-	f, err := openFiles(cfg.Dir, cfg.MemoryLimit, cfg.Threads)
+	f, err := openFiles(cfg.Dir, cfg.MemoryLimit, cfg.Threads, cfg.MaxOpenFiles, now)
 	if err != nil {
 		_ = pg.Close()
 		return nil, err
 	}
-	return &Store{cfg: cfg, pg: pg, files: f, now: now, states: map[int64]meta{}}, nil
+	s := &Store{cfg: cfg, pg: pg, files: f, now: now, states: map[int64]meta{}}
+	if s.met, err = newMetrics(s); err != nil {
+		_ = f.close()
+		_ = pg.Close()
+		return nil, fmt.Errorf("analyticsstore: register the metrics: %w", err)
+	}
+	f.met = s.met
+	return s, nil
 }
 
 // Run holds the writer's lock, then keeps every Workspace's file up to date until ctx ends. A second
@@ -104,6 +115,11 @@ func (s *Store) Run(ctx context.Context) error {
 		sweep = 30 * time.Second
 	}
 	for {
+		// The lock lives as long as the connection: a connection that dropped has lost it, and a
+		// second process may be writing, so this one stops (the supervisor starts it again).
+		if err := conn.PingContext(ctx); err != nil && ctx.Err() == nil {
+			return fmt.Errorf("analyticsstore: the writer's lock connection is lost: %w", err)
+		}
 		s.sweep(ctx)
 		select {
 		case <-ctx.Done():
@@ -143,10 +159,14 @@ func (s *Store) sweep(ctx context.Context) {
 			slog.ErrorContext(ctx, "analytics store: a pass failed", "workspace", ws, "error", err)
 			continue
 		}
-		s.mu.Lock()
-		s.states[ws] = m
-		s.mu.Unlock()
+		s.setState(ws, m)
 	}
+}
+
+func (s *Store) setState(ws int64, m meta) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.states[ws] = m
 }
 
 // state is the Workspace's watermark once loaded, and whether the process serves yet.
@@ -155,4 +175,20 @@ func (s *Store) state(ws int64) (m meta, loaded, ready bool) {
 	defer s.mu.Unlock()
 	m, ok := s.states[ws]
 	return m, ok && m.Loaded, s.ready
+}
+
+// watermarks is how many Workspaces are loaded and the oldest moment any of them was read as of.
+func (s *Store) watermarks() (count int, oldest time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, m := range s.states {
+		if !m.Loaded {
+			continue
+		}
+		if count == 0 || m.ReadAt.Before(oldest) {
+			oldest = m.ReadAt
+		}
+		count++
+	}
+	return count, oldest
 }

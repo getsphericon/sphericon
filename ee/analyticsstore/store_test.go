@@ -22,19 +22,25 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition/conditioncorpus"
+	"github.com/getsphericon/sphericon/internal/fixtures/conditioncorpus"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
 
 const token = "store-token"
 
 func configFor(t *testing.T, key string) analyticsstore.Config {
 	t.Helper()
+	return configOn(testhelper.RealDBURL(t), t.TempDir(), key)
+}
+
+// configOn is the config of a store reading the database at url into dir.
+func configOn(url, dir, key string) analyticsstore.Config {
 	return analyticsstore.Config{
-		DatabaseURL:  testhelper.RealDBURL(t),
-		Dir:          t.TempDir(),
+		DatabaseURL:  url,
+		Dir:          dir,
 		Token:        token,
 		LicenseKey:   key,
 		VerifyingKey: licensekey.VerifyingKey(true),
@@ -61,7 +67,13 @@ func startStore(t *testing.T) *httptest.Server {
 // startCountingStore is startStore that also counts the tests POSTed to it.
 func startCountingStore(t *testing.T) (*httptest.Server, *atomic.Int64) {
 	t.Helper()
-	store, err := analyticsstore.New(configFor(t, licenseKey(t, licensekey.FeatureAnalyticsStore)))
+	return launch(t, configFor(t, licenseKey(t, licensekey.FeatureAnalyticsStore)))
+}
+
+// launch runs the store of cfg and serves its API, counting the tests POSTed to it.
+func launch(t *testing.T, cfg analyticsstore.Config) (*httptest.Server, *atomic.Int64) {
+	t.Helper()
+	store, err := analyticsstore.New(cfg)
 	require.NoError(t, err)
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
@@ -282,4 +294,28 @@ func TestASegmentPreviewReadsItsEventCountFromTheStore(t *testing.T) {
 	assert.Equal(t, without, with)
 	assert.NotZero(t, without, "the preview counts Contacts")
 	assert.Positive(t, asked.Load(), "the Event count was read from the store")
+}
+
+// The store exports how far behind it is, what its passes load and cost, and what it holds open,
+// with no Workspace in a label (ADR 0018).
+func TestTheStoreExportsItsLoadAndItsLag(t *testing.T) {
+	metricstest.StartMetrics(t)
+	testhelper.Setup(t)
+	srv := startStore(t)
+	cases := conditioncorpus.Cases()
+	awaitLoaded(t, srv, lo.Uniq(lo.Map(cases, func(c conditioncorpus.Case, _ int) int64 { return c.Workspace }))...)
+
+	scrape := metricstest.ScrapeMetrics(t)
+	value := scrape.Reader(t)
+
+	assert.Positive(t, value("analytics_store_rows_loaded_total", nil), "the Events of the fixtures were loaded")
+	assert.Positive(t, value("analytics_store_pass_duration_seconds", nil), "a pass was timed")
+	assert.Positive(t, value("analytics_store_workspaces_loaded", nil))
+	assert.Positive(t, value("analytics_store_files_open", nil))
+	assert.Less(t, value("analytics_store_watermark_age_seconds", nil), time.Hour.Seconds())
+	assert.Positive(t, value("analytics_store_memory_bytes", nil))
+	assert.InDelta(t, 0, value("analytics_store_rebuilds_total", nil), 0)
+	assert.InDelta(t, 0, value("analytics_store_rewrites_total", nil), 0)
+	workspaceLabels := scrape.LabelValues(t, "workspace")
+	assert.Empty(t, workspaceLabels)
 }

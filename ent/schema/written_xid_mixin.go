@@ -7,10 +7,12 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/mixin"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/tablecolumn"
 )
 
 // WrittenXIDColumn is WrittenXIDMixin's column.
-const WrittenXIDColumn = "written_xid"
+const WrittenXIDColumn = tablecolumn.WrittenXID
 
 // WrittenXIDMixin gives a table the Analytics store reads the transaction that last wrote each row
 // (ADR 0347, which reuses ADR 0251's horizon): `xid8`, which never wraps. The loader reads rows up to

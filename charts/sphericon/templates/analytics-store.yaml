@@ -1,0 +1,154 @@
+{{- if .Values.analyticsStore.enabled }}
+# The Analytics store (ADR 0347). One replica: one process writes the files, and it holds a lock in
+# Postgres, so a second would only wait. A StatefulSet keeps its volume across restarts, and a volume
+# lost is loaded again from Postgres.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "sphericon.analyticsStore.fullname" . }}
+  labels:
+    {{- include "sphericon.labels" . | nindent 4 }}
+    app.kubernetes.io/component: analytics-store
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "sphericon.analyticsStore.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.analyticsStore.port }}
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "sphericon.analyticsStore.fullname" . }}
+  labels:
+    {{- include "sphericon.labels" . | nindent 4 }}
+    app.kubernetes.io/component: analytics-store
+spec:
+  replicas: 1
+  serviceName: {{ include "sphericon.analyticsStore.fullname" . }}
+  selector:
+    matchLabels:
+      {{- include "sphericon.analyticsStore.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sphericon.analyticsStore.selectorLabels" . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      terminationGracePeriodSeconds: 40
+      # The image runs as 65532; a new volume takes that group so the process can write to it.
+      securityContext:
+        fsGroup: 65532
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: analytics-store
+          image: {{ printf "%s:%s" .Values.analyticsStore.image.repository (.Values.analyticsStore.image.tag | default .Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # SPHERICON_DATABASE_URL, SPHERICON_LICENSE_KEY and SPHERICON_ANALYTICS_STORE_TOKEN.
+          envFrom:
+            {{- include "sphericon.envFrom" . | nindent 12 }}
+          env:
+            - name: SPHERICON_ANALYTICS_STORE_ADDR
+              value: {{ printf ":%d" (int .Values.analyticsStore.port) | quote }}
+            - name: SPHERICON_ANALYTICS_STORE_DIR
+              value: /data
+            - name: SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT
+              value: {{ .Values.analyticsStore.memoryLimit | quote }}
+            - name: SPHERICON_ANALYTICS_STORE_THREADS
+              value: {{ .Values.analyticsStore.threads | quote }}
+            {{- if .Values.metrics.enabled }}
+            - name: SPHERICON_METRICS_ADDR
+              value: {{ printf "0.0.0.0:%d" (int .Values.metrics.port) | quote }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.analyticsStore.port }}
+            {{- if .Values.metrics.enabled }}
+            - name: metrics
+              containerPort: {{ .Values.metrics.port }}
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          {{- with .Values.analyticsStore.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.analyticsStore.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.analyticsStore.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.analyticsStore.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.analyticsStore.persistence.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.analyticsStore.persistence.size | quote }}
+{{- if and .Values.metrics.enabled .Values.metrics.serviceMonitor.enabled }}
+---
+# Cluster-internal Service for the store's metrics listener only.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "sphericon.analyticsStore.fullname" . }}-metrics
+  labels:
+    {{- include "sphericon.labels" . | nindent 4 }}
+    app.kubernetes.io/component: analytics-store-metrics
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "sphericon.analyticsStore.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: {{ .Values.metrics.port }}
+      targetPort: metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "sphericon.analyticsStore.fullname" . }}
+  labels:
+    {{- include "sphericon.labels" . | nindent 4 }}
+    {{- with .Values.metrics.serviceMonitor.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+spec:
+  selector:
+    matchLabels:
+      {{- include "sphericon.analyticsStore.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: analytics-store-metrics
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: {{ .Values.metrics.serviceMonitor.interval }}
+{{- end }}
+{{- end }}
