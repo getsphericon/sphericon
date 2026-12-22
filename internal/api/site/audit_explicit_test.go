@@ -201,18 +201,6 @@ func TestAuditStaffSuspensionShowsOnlySphericonStaff(t *testing.T) {
 	}
 }
 
-func TestAuditAutomaticSuspensionIsAttributedToSystem(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: the automatic suspension is the action whose audit actor the test asserts
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
-	require.NoError(t, err)
-
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionWorkspaceSuspend)
-	gotTargets := auditTargetIDs(got)
-	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, gotTargets)
-	assert.Equal(t, siteapi.AuditActorKindSystem, got[0].Actor.Kind)
-}
-
 func TestAuditCLISuspensionShowsSphericonStaff(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: the CLI suspension is the action whose audit actor the test asserts

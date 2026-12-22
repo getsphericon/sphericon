@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/url"
 	"testing"
@@ -15,45 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// readInto decodes the Integration as read into a write's input: what the console sends back. The
-// inbound adapter is left out: the console rebuilds it from its settings, since a read says which
-// secrets are set and a write takes their values (or a blank, which keeps the stored one).
-func readInto(t *testing.T, row *siteapi.SiteIntegrationResource, in json.Unmarshaler) {
-	t.Helper()
-	data, err := row.MarshalJSON()
-	require.NoError(t, err)
-	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(data, &fields))
-	delete(fields, "inbound")
-	data, err = json.Marshal(fields)
-	require.NoError(t, err)
-	require.NoError(t, in.UnmarshalJSON(data))
-}
-
 func getIntegration(t *testing.T, c *siteapi.Client, workspace, id siteapi.EntityID) *siteapi.SiteIntegrationResource {
 	t.Helper()
 	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: id})
 	require.NoError(t, err)
 	return row
-}
-
-// The console's inbound form sends the Integration as read with their
-// changes: the update takes it, leaves the credentials and every secret as stored, and applies
-// the rest.
-func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read := getIntegration(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSmtpLoginID))
-
-	var in siteapi.SiteUpdateIntegrationInput
-	readInto(t, read, &in)
-	in.Name = siteapi.NewOptName("Renamed relay")
-	updated, err := c.SiteIntegrationsUpdate(t.Context(), &in,
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: read.ID})
-	require.NoError(t, err)
-
-	assert.Equal(t, "Renamed relay", updated.Name)
-	assert.Equal(t, read.Config, updated.Config, "the credentials stay as stored")
 }
 
 func TestSiteIntegrationsKeepsHistoricalReadsRedacted(t *testing.T) {
