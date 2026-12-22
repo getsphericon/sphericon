@@ -3,6 +3,7 @@ package testhelper
 import (
 	"context"
 	"database/sql"
+	mathrand "math/rand/v2"
 	"testing"
 
 	"github.com/riverqueue/river"
@@ -13,10 +14,13 @@ import (
 
 	"github.com/samber/do/v2"
 
+	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
@@ -174,4 +178,14 @@ func addStreamImportWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *riv
 		CustomerImport: do.MustInvoke[*customerimport.UseCase](injector),
 		EventImport:    do.MustInvoke[*eventimport.UseCase](injector),
 	}))
+}
+
+// addWebhookWorkers adds the workers of a Webhook endpoint's deliveries: the fan-out of a domain
+// event, a delivery's attempt and its redelivery.
+func addWebhookWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, edition *ee.Edition) {
+	tb.Helper()
+	unscoped, endpoints := do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector)
+	add(tb, p, sqlDB, cfg, jobs.NewDeliverWebhookWorker(unscoped, endpoints, mathrand.Float64))
+	add(tb, p, sqlDB, cfg, jobs.NewRedeliverWebhookWorker(unscoped, endpoints))
+	add(tb, p, sqlDB, cfg, jobs.NewWebhookEventWorker(unscoped, edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[app.Clock](injector))), do.MustInvoke[*events.Registry](injector)))
 }
