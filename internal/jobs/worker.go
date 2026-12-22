@@ -68,7 +68,7 @@ import (
 // QueueWebhooks isolates outbound webhook delivery from the default queue.
 // Webhook deliveries are external HTTP calls (up to webhook.DeliveryTimeout each),
 // so a burst of them must not starve broadcast sends and automation steps.
-const QueueWebhooks = "webhooks"
+const QueueWebhooks = jobkind.QueueWebhooks
 
 // Client is the river client that works the jobs: every worker registered, the periodic jobs
 // scheduled. The modules queue work through a Queue, which needs none of what the workers drive.
@@ -218,6 +218,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.RuleHTTPExecution, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
+	river.AddWorker(workers, NewRedeliverWebhookWorker(unscoped, deps.Endpoints))
 	river.AddWorker(workers, NewNoticeEventWorker(unscoped, deps.Notices, systemSender, deps.Bus.Registry()))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
 	river.AddWorker(workers, NewSendNotifyNoticeWorker(unscoped, systemSender))

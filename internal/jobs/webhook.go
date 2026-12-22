@@ -73,6 +73,28 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 	return riverResult(x)
 }
 
+// RedeliverWebhookWorker sends a kept Webhook delivery again (ADR 0345): one attempt, which its job
+// does not retry.
+type RedeliverWebhookWorker struct {
+	river.WorkerDefaults[webhookendpoints.RedeliverArgs]
+
+	ent *ent.Unscoped
+	mod *webhookendpoints.Module
+}
+
+// NewRedeliverWebhookWorker builds the worker that sends a Redelivery through endpoints.
+func NewRedeliverWebhookWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints.Module) *RedeliverWebhookWorker {
+	return &RedeliverWebhookWorker{ent: unscoped, mod: endpoints}
+}
+
+func (w *RedeliverWebhookWorker) Work(ctx context.Context, job *river.Job[webhookendpoints.RedeliverArgs]) error {
+	s, err := endpointScope(ctx, w.ent, job.Args.EndpointID)
+	if err != nil || s == nil {
+		return err
+	}
+	return w.mod.Redeliver(ctx, s, job.Args.EndpointID, job.Args.DeliveryID)
+}
+
 // NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the river
 // client of the job it runs in.
 // The deliveries it keeps are dated by now, the Instance clock.

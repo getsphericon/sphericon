@@ -2580,6 +2580,7 @@ const (
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
 	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
+	ProblemCodeWebhookEndpointDisabled         ProblemCode = "webhook_endpoint_disabled"
 )
 
 // AllValues returns all ProblemCode values.
@@ -2627,6 +2628,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeImageStorageNotConfigured,
 		ProblemCodeTopicFixed,
 		ProblemCodeTopicArchived,
+		ProblemCodeWebhookEndpointDisabled,
 	}
 }
 
@@ -2716,6 +2718,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeTopicFixed:
 		return []byte(s), nil
 	case ProblemCodeTopicArchived:
+		return []byte(s), nil
+	case ProblemCodeWebhookEndpointDisabled:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2850,6 +2854,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeTopicArchived:
 		*s = ProblemCodeTopicArchived
+		return nil
+	case ProblemCodeWebhookEndpointDisabled:
+		*s = ProblemCodeWebhookEndpointDisabled
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

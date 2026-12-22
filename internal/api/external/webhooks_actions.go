@@ -35,3 +35,12 @@ func (h *Handlers) WebhooksCreateTestDelivery(ctx context.Context, req *external
 	}
 	return new(mapper.WebhookTestResultToResource(res)), nil
 }
+
+// WebhookRedeliveriesCreate queues a kept delivery to be sent again (ADR 0345): `202`, and the
+// attempt shows in the endpoint's attempt list once it is made.
+func (h *Handlers) WebhookRedeliveriesCreate(ctx context.Context, req *externalapi.RedeliverWebhookInput, params externalapi.WebhookRedeliveriesCreateParams) (*externalapi.WebhookRedelivery, error) {
+	if err := h.Webhooks.RequestRedelivery(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.WebhookID), req.DeliveryID); err != nil {
+		return nil, err
+	}
+	return &externalapi.WebhookRedelivery{DeliveryID: req.DeliveryID}, nil
+}

@@ -2083,6 +2083,20 @@ func (UnimplementedHandler) WebhookAttemptsList(ctx context.Context, params Webh
 	return r, ht.ErrNotImplemented
 }
 
+// WebhookRedeliveriesCreate implements WebhookRedeliveries_create operation.
+//
+// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a
+// receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry
+// schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt
+// appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409`
+// (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its
+// Contact, answers `404`. Needs the webhooks:write scope.
+//
+// POST /webhooks/{webhookId}/redeliveries
+func (UnimplementedHandler) WebhookRedeliveriesCreate(ctx context.Context, req *RedeliverWebhookInput, params WebhookRedeliveriesCreateParams) (r *WebhookRedelivery, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WebhookSecretRotationsCreate implements WebhookSecretRotations_create operation.
 //
 // Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer;

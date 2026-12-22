@@ -50445,6 +50445,7 @@ const (
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
 	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
+	ProblemCodeWebhookEndpointDisabled         ProblemCode = "webhook_endpoint_disabled"
 )
 
 // AllValues returns all ProblemCode values.
@@ -50492,6 +50493,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeImageStorageNotConfigured,
 		ProblemCodeTopicFixed,
 		ProblemCodeTopicArchived,
+		ProblemCodeWebhookEndpointDisabled,
 	}
 }
 
@@ -50581,6 +50583,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeTopicFixed:
 		return []byte(s), nil
 	case ProblemCodeTopicArchived:
+		return []byte(s), nil
+	case ProblemCodeWebhookEndpointDisabled:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -50715,6 +50719,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeTopicArchived:
 		*s = ProblemCodeTopicArchived
+		return nil
+	case ProblemCodeWebhookEndpointDisabled:
+		*s = ProblemCodeWebhookEndpointDisabled
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -52567,6 +52574,23 @@ func (s *RecordedEngagementTrackingConsentHeaders) SetLocation(val string) {
 // SetResponse sets the value of Response.
 func (s *RecordedEngagementTrackingConsentHeaders) SetResponse(val RecordedEngagementTrackingConsent) {
 	s.Response = val
+}
+
+// Request body for redelivering a kept delivery.
+// Ref: #/components/schemas/RedeliverWebhookInput
+type RedeliverWebhookInput struct {
+	// The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days.
+	DeliveryID string `json:"deliveryId"`
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *RedeliverWebhookInput) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *RedeliverWebhookInput) SetDeliveryID(val string) {
+	s.DeliveryID = val
 }
 
 // An Action that removes a Tag from the Contact.
@@ -71394,6 +71418,23 @@ func (s *WebhookPage) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *WebhookPage) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// What a Redelivery answers: the delivery that was queued to be sent again.
+// Ref: #/components/schemas/WebhookRedelivery
+type WebhookRedelivery struct {
+	// The delivery's `webhook-id`, the one the receiver gets again.
+	DeliveryID string `json:"deliveryId"`
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *WebhookRedelivery) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *WebhookRedelivery) SetDeliveryID(val string) {
+	s.DeliveryID = val
 }
 
 // Outbound webhook endpoint. The HMAC signing secret is deliberately absent: it is never returned

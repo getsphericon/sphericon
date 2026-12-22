@@ -173,6 +173,7 @@ import type {
   RecordEventsInput,
   RecordEventsResult,
   RecordedEngagementTrackingConsent,
+  RedeliverWebhookInput,
   RuleDraftReview,
   RuleDryRunResource,
   RuleFiringPage,
@@ -303,6 +304,8 @@ import type {
   WebhookAttemptResource,
   WebhookAttemptsListParams,
   WebhookPage,
+  WebhookRedeliveriesCreateHeaders,
+  WebhookRedelivery,
   WebhookResource,
   WebhookSecretRotation,
   WebhookSecretRotationsCreateHeaders,
@@ -12105,6 +12108,63 @@ export const webhookAttemptsList = async (webhookId: EntityId,
 
   const data: webhookAttemptsListResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as webhookAttemptsListResponse
+}
+
+
+
+export type webhookRedeliveriesCreateResponse202 = {
+  data: WebhookRedelivery
+  status: 202
+}
+
+export type webhookRedeliveriesCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type webhookRedeliveriesCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 202 | 429>
+}
+
+export type webhookRedeliveriesCreateResponseSuccess = (webhookRedeliveriesCreateResponse202) & {
+  headers: Headers;
+};
+export type webhookRedeliveriesCreateResponseError = (webhookRedeliveriesCreateResponse429 | webhookRedeliveriesCreateResponseDefault) & {
+  headers: Headers;
+};
+
+export type webhookRedeliveriesCreateResponse = (webhookRedeliveriesCreateResponseSuccess | webhookRedeliveriesCreateResponseError)
+
+export const getWebhookRedeliveriesCreateUrl = (webhookId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/redeliveries`
+}
+
+/**
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope.
+ */
+export const webhookRedeliveriesCreate = async (webhookId: string,
+    redeliverWebhookInput: RedeliverWebhookInput,
+    headers?: WebhookRedeliveriesCreateHeaders, options?: RequestInit): Promise<webhookRedeliveriesCreateResponse> => {
+
+  const res = await fetch(getWebhookRedeliveriesCreateUrl(webhookId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(redeliverWebhookInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: webhookRedeliveriesCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhookRedeliveriesCreateResponse
 }
 
 

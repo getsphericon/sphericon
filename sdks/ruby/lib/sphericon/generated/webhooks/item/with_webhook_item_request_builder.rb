@@ -3,6 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
 require_relative "./attempts/attempts_request_builder"
+require_relative "./redeliveries/redeliveries_request_builder"
 require_relative "./secret_rotations/secret_rotations_request_builder"
 require_relative "./test_deliveries/test_deliveries_request_builder"
 
@@ -15,6 +16,11 @@ module Sphericon
           # The attempts property
           def attempts
             Sphericon::Generated::Webhooks::Item::Attempts::AttemptsRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The redeliveries property
+          def redeliveries
+            Sphericon::Generated::Webhooks::Item::Redeliveries::RedeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The secretRotations property

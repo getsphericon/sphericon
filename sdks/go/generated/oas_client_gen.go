@@ -1576,6 +1576,17 @@ type Invoker interface {
 	//
 	// GET /webhooks/{webhookId}/attempts
 	WebhookAttemptsList(ctx context.Context, params WebhookAttemptsListParams, options ...RequestOption) (WebhookAttemptsListRes, error)
+	// WebhookRedeliveriesCreate invokes WebhookRedeliveries_create operation.
+	//
+	// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a
+	// receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry
+	// schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt
+	// appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409`
+	// (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its
+	// Contact, answers `404`. Needs the webhooks:write scope.
+	//
+	// POST /webhooks/{webhookId}/redeliveries
+	WebhookRedeliveriesCreate(ctx context.Context, request *RedeliverWebhookInput, params WebhookRedeliveriesCreateParams, options ...RequestOption) (WebhookRedeliveriesCreateRes, error)
 	// WebhookSecretRotationsCreate invokes WebhookSecretRotations_create operation.
 	//
 	// Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer;
@@ -35679,6 +35690,192 @@ func (c *Client) sendWebhookAttemptsList(ctx context.Context, params WebhookAtte
 
 	stage = "DecodeResponse"
 	result, err := decodeWebhookAttemptsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// WebhookRedeliveriesCreate invokes WebhookRedeliveries_create operation.
+//
+// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a
+// receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry
+// schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt
+// appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409`
+// (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its
+// Contact, answers `404`. Needs the webhooks:write scope.
+//
+// POST /webhooks/{webhookId}/redeliveries
+func (c *Client) WebhookRedeliveriesCreate(ctx context.Context, request *RedeliverWebhookInput, params WebhookRedeliveriesCreateParams, options ...RequestOption) (WebhookRedeliveriesCreateRes, error) {
+	res, err := c.sendWebhookRedeliveriesCreate(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendWebhookRedeliveriesCreate(ctx context.Context, request *RedeliverWebhookInput, params WebhookRedeliveriesCreateParams, requestOptions ...RequestOption) (res WebhookRedeliveriesCreateRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("WebhookRedeliveries_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/webhooks/{webhookId}/redeliveries"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, WebhookRedeliveriesCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/webhooks/"
+	{
+		// Encode "webhookId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "webhookId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WebhookID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/redeliveries"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeWebhookRedeliveriesCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, WebhookRedeliveriesCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeWebhookRedeliveriesCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

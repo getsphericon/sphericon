@@ -118,6 +118,7 @@ const (
 	Defaults                                      = "defaults"
 	Definition                                    = "definition"
 	DelaySeconds                                  = "delaySeconds"
+	DeliveryID                                    = "deliveryId"
 	DeliveryState                                 = "deliveryState"
 	Denied                                        = "denied"
 	Dependencies                                  = "dependencies"

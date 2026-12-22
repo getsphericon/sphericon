@@ -101,6 +101,8 @@ func (c *ConverterImpl) Code(source validation.Code) forms.ProblemCode {
 		formsapiProblemCode = forms.ProblemCodeUnsubscribeNotLiftable
 	case validation.CodeUnverifiedFrom:
 		formsapiProblemCode = forms.ProblemCodeUnverifiedFrom
+	case validation.CodeWebhookEndpointDisabled:
+		formsapiProblemCode = forms.ProblemCodeWebhookEndpointDisabled
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

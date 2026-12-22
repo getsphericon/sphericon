@@ -12,6 +12,7 @@ import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateWebhookInput;
 import com.sphericon.generated.models.WebhookResource;
 import com.sphericon.generated.webhooks.item.attempts.AttemptsRequestBuilder;
+import com.sphericon.generated.webhooks.item.redeliveries.RedeliveriesRequestBuilder;
 import com.sphericon.generated.webhooks.item.secretrotations.SecretRotationsRequestBuilder;
 import com.sphericon.generated.webhooks.item.testdeliveries.TestDeliveriesRequestBuilder;
 import java.util.Collection;
@@ -30,6 +31,14 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public AttemptsRequestBuilder attempts() {
         return new AttemptsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The redeliveries property
+     * @return a {@link RedeliveriesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public RedeliveriesRequestBuilder redeliveries() {
+        return new RedeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The secretRotations property

@@ -63212,6 +63212,7 @@ const (
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
 	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
+	ProblemCodeWebhookEndpointDisabled         ProblemCode = "webhook_endpoint_disabled"
 )
 
 // AllValues returns all ProblemCode values.
@@ -63259,6 +63260,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeImageStorageNotConfigured,
 		ProblemCodeTopicFixed,
 		ProblemCodeTopicArchived,
+		ProblemCodeWebhookEndpointDisabled,
 	}
 }
 
@@ -63348,6 +63350,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeTopicFixed:
 		return []byte(s), nil
 	case ProblemCodeTopicArchived:
+		return []byte(s), nil
+	case ProblemCodeWebhookEndpointDisabled:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -63482,6 +63486,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeTopicArchived:
 		*s = ProblemCodeTopicArchived
+		return nil
+	case ProblemCodeWebhookEndpointDisabled:
+		*s = ProblemCodeWebhookEndpointDisabled
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -64058,6 +64065,7 @@ func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()               
 func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhookAttemptsGetRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhookAttemptsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhookRedeliveriesCreateRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhookSecretRotationsCreateRes()           {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()             {}
@@ -66555,6 +66563,23 @@ func (s *RecordedEngagementTrackingConsentHeaders) SetResponse(val RecordedEngag
 
 func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingGrantsCreateRes()   {}
 func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingRefusalsCreateRes() {}
+
+// Request body for redelivering a kept delivery.
+// Ref: #/components/schemas/RedeliverWebhookInput
+type RedeliverWebhookInput struct {
+	// The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days.
+	DeliveryID string `json:"deliveryId"`
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *RedeliverWebhookInput) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *RedeliverWebhookInput) SetDeliveryID(val string) {
+	s.DeliveryID = val
+}
 
 // An Action that removes a Tag from the Contact.
 // Ref: #/components/schemas/RemoveTagAction
@@ -91334,6 +91359,84 @@ func (s *WebhookPageHeaders) SetResponse(val WebhookPage) {
 }
 
 func (*WebhookPageHeaders) webhooksListRes() {}
+
+// What a Redelivery answers: the delivery that was queued to be sent again.
+// Ref: #/components/schemas/WebhookRedelivery
+type WebhookRedelivery struct {
+	// The delivery's `webhook-id`, the one the receiver gets again.
+	DeliveryID string `json:"deliveryId"`
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *WebhookRedelivery) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *WebhookRedelivery) SetDeliveryID(val string) {
+	s.DeliveryID = val
+}
+
+// WebhookRedeliveryHeaders wraps WebhookRedelivery with response headers.
+type WebhookRedeliveryHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           WebhookRedelivery
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookRedeliveryHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookRedeliveryHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookRedeliveryHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *WebhookRedeliveryHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookRedeliveryHeaders) GetResponse() WebhookRedelivery {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookRedeliveryHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookRedeliveryHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookRedeliveryHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *WebhookRedeliveryHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookRedeliveryHeaders) SetResponse(val WebhookRedelivery) {
+	s.Response = val
+}
+
+func (*WebhookRedeliveryHeaders) webhookRedeliveriesCreateRes() {}
 
 // Outbound webhook endpoint. The HMAC signing secret is deliberately absent: it is never returned
 // through the external API (view it in the app).

@@ -30075,6 +30075,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "topic_archived":
 		return nil
+	case "webhook_endpoint_disabled":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -45920,6 +45922,36 @@ func (s *WebhookPageHeaders) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "Response",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *WebhookRedeliveryHeaders) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
 			Error: err,
 		})
 	}

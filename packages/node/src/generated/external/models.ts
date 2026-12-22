@@ -6930,6 +6930,7 @@ export const ProblemCode = {
   image_storage_not_configured: 'image_storage_not_configured',
   topic_fixed: 'topic_fixed',
   topic_archived: 'topic_archived',
+  webhook_endpoint_disabled: 'webhook_endpoint_disabled',
 } as const;
 
 /**
@@ -13567,6 +13568,14 @@ export interface RecordedEngagementTrackingConsent {
 }
 
 /**
+ * Request body for redelivering a kept delivery
+ */
+export interface RedeliverWebhookInput {
+  /** The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days. */
+  deliveryId: string;
+}
+
+/**
  * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
  * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
  * @maxLength 35
@@ -16357,6 +16366,22 @@ export interface WebhookPage {
 }
 
 /**
+ * What a Redelivery answers: the delivery that was queued to be sent again.
+ */
+export interface WebhookRedelivery {
+  /** The delivery's `webhook-id`, the one the receiver gets again */
+  deliveryId: string;
+}
+
+/**
+ * A kept Webhook delivery sent again.
+ */
+export interface WebhookRedeliveryResource {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
  * A started secret rotation. The new secret is shown here once.
  */
 export interface WebhookSecretRotation {
@@ -17805,6 +17830,15 @@ export type WebhookAttemptsListParams = {
    * @maximum 100
    */
   pageSize?: number;
+};
+
+export type WebhookRedeliveriesCreateHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
 export type WebhookSecretRotationsCreateHeaders = {

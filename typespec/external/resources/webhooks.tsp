@@ -217,6 +217,53 @@ namespace WebhookSecretRotations {
   ): WebhookSecretRotationCreated | ApiProblem;
 }
 
+/** A kept Webhook delivery sent again. */
+@resource("redeliveries")
+@segment("redeliveries")
+@parentResource(WebhookResource)
+model WebhookRedeliveryResource {
+  /** Unique identifier */
+  @key("redeliveryId")
+  id: EntityId;
+}
+
+/** Request body for redelivering a kept delivery */
+@example(#{ deliveryId: "msg_2Lh9KRb0pzN3LV2JVqUV0M" })
+model RedeliverWebhookInput {
+  /** The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days. */
+  deliveryId: string;
+}
+
+/** What a Redelivery answers: the delivery that was queued to be sent again. */
+@example(#{ deliveryId: "msg_2Lh9KRb0pzN3LV2JVqUV0M" })
+model WebhookRedelivery {
+  /** The delivery's `webhook-id`, the one the receiver gets again */
+  deliveryId: string;
+}
+
+/** The answer of a Redelivery: `202` with the delivery queued. Its attempt shows in the attempt list, with origin `redelivery`. */
+model WebhookRedeliveryAccepted {
+  @statusCode statusCode: 202;
+  ...ApiResponseHeaders;
+  ...IdempotentReplayHeader;
+  @body body: WebhookRedelivery;
+}
+
+@tag("Webhooks")
+namespace WebhookRedeliveries {
+  /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope. */
+  @createsResource(WebhookRedeliveryResource)
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.webhooksWrite])
+  @effect(Effect.create)
+  op create(
+    ...ResourceCollectionParameters<WebhookRedeliveryResource>,
+    ...IdempotencyKeyHeader,
+    @body body: RedeliverWebhookInput,
+  ): WebhookRedeliveryAccepted | ApiProblem;
+}
+
 @@doc(
   Webhooks.create,
   "Create a webhook endpoint. Selecting Suppression events also requires suppressions:write."

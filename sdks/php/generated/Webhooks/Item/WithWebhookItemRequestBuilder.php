@@ -12,6 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateWebhookInput;
 use Sphericon\Generated\Models\WebhookResource;
 use Sphericon\Generated\Webhooks\Item\Attempts\AttemptsRequestBuilder;
+use Sphericon\Generated\Webhooks\Item\Redeliveries\RedeliveriesRequestBuilder;
 use Sphericon\Generated\Webhooks\Item\SecretRotations\SecretRotationsRequestBuilder;
 use Sphericon\Generated\Webhooks\Item\TestDeliveries\TestDeliveriesRequestBuilder;
 
@@ -25,6 +26,13 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     */
     public function attempts(): AttemptsRequestBuilder {
         return new AttemptsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The redeliveries property
+    */
+    public function redeliveries(): RedeliveriesRequestBuilder {
+        return new RedeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

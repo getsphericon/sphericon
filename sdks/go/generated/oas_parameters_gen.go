@@ -1397,6 +1397,14 @@ type WebhookAttemptsListParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
+// WebhookRedeliveriesCreateParams is parameters of WebhookRedeliveries_create operation.
+type WebhookRedeliveriesCreateParams struct {
+	// Unique identifier.
+	WebhookID EntityID
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // WebhookSecretRotationsCreateParams is parameters of WebhookSecretRotations_create operation.
 type WebhookSecretRotationsCreateParams struct {
 	// Unique identifier.

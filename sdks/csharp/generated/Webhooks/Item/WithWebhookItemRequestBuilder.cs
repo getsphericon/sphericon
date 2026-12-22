@@ -5,6 +5,7 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Models;
 using Sphericon.Generated.Webhooks.Item.Attempts;
+using Sphericon.Generated.Webhooks.Item.Redeliveries;
 using Sphericon.Generated.Webhooks.Item.SecretRotations;
 using Sphericon.Generated.Webhooks.Item.TestDeliveries;
 using System.Collections.Generic;
@@ -24,6 +25,11 @@ namespace Sphericon.Generated.Webhooks.Item
         public global::Sphericon.Generated.Webhooks.Item.Attempts.AttemptsRequestBuilder Attempts
         {
             get => new global::Sphericon.Generated.Webhooks.Item.Attempts.AttemptsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The redeliveries property</summary>
+        public global::Sphericon.Generated.Webhooks.Item.Redeliveries.RedeliveriesRequestBuilder Redeliveries
+        {
+            get => new global::Sphericon.Generated.Webhooks.Item.Redeliveries.RedeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The secretRotations property</summary>
         public global::Sphericon.Generated.Webhooks.Item.SecretRotations.SecretRotationsRequestBuilder SecretRotations

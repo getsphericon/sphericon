@@ -777,6 +777,10 @@ type WebhookAttemptsListRes interface {
 	webhookAttemptsListRes()
 }
 
+type WebhookRedeliveriesCreateRes interface {
+	webhookRedeliveriesCreateRes()
+}
+
 type WebhookSecretRotationsCreateRes interface {
 	webhookSecretRotationsCreateRes()
 }

@@ -200,6 +200,7 @@ const (
 	VisitorsDeleteOperation                         OperationName = "VisitorsDelete"
 	WebhookAttemptsGetOperation                     OperationName = "WebhookAttemptsGet"
 	WebhookAttemptsListOperation                    OperationName = "WebhookAttemptsList"
+	WebhookRedeliveriesCreateOperation              OperationName = "WebhookRedeliveriesCreate"
 	WebhookSecretRotationsCreateOperation           OperationName = "WebhookSecretRotationsCreate"
 	WebhooksCreateOperation                         OperationName = "WebhooksCreate"
 	WebhooksCreateTestDeliveryOperation             OperationName = "WebhooksCreateTestDelivery"

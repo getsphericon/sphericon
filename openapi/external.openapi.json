@@ -31414,6 +31414,157 @@
         "x-required-scopes": ["webhooks:read"]
       }
     },
+    "/webhooks/{webhookId}/redeliveries": {
+      "post": {
+        "operationId": "WebhookRedeliveries_create",
+        "description": "Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookRedeliveryResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The answer of a Redelivery: `202` with the delivery queued. Its attempt shows in the attempt list, with origin `redelivery`.",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRedelivery"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Webhooks"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeliverWebhookInput"
+              }
+            }
+          }
+        },
+        "x-effect": "create",
+        "x-required-scopes": ["webhooks:write"]
+      }
+    },
     "/webhooks/{webhookId}/secret-rotations": {
       "post": {
         "operationId": "WebhookSecretRotations_create",
@@ -33591,6 +33742,15 @@
       },
       "WebhookAttemptResourceKey": {
         "name": "webhookAttemptId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "WebhookRedeliveryResourceParentKey": {
+        "name": "webhookId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -56194,7 +56354,8 @@
           "unsubscribe_not_liftable",
           "image_storage_not_configured",
           "topic_fixed",
-          "topic_archived"
+          "topic_archived",
+          "webhook_endpoint_disabled"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
@@ -56321,6 +56482,10 @@
           },
           {
             "code": "topic_archived",
+            "status": 409
+          },
+          {
+            "code": "webhook_endpoint_disabled",
             "status": 409
           }
         ]
@@ -56943,6 +57108,23 @@
             }
           }
         ]
+      },
+      "RedeliverWebhookInput": {
+        "type": "object",
+        "required": ["deliveryId"],
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "description": "The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days."
+          }
+        },
+        "description": "Request body for redelivering a kept delivery",
+        "examples": [
+          {
+            "deliveryId": "msg_2Lh9KRb0pzN3LV2JVqUV0M"
+          }
+        ],
+        "additionalProperties": false
       },
       "RegionalFormat": {
         "type": "string",
@@ -66365,6 +66547,33 @@
             "totalPages": 1
           }
         ]
+      },
+      "WebhookRedelivery": {
+        "type": "object",
+        "required": ["deliveryId"],
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "description": "The delivery's `webhook-id`, the one the receiver gets again"
+          }
+        },
+        "description": "What a Redelivery answers: the delivery that was queued to be sent again.",
+        "examples": [
+          {
+            "deliveryId": "msg_2Lh9KRb0pzN3LV2JVqUV0M"
+          }
+        ]
+      },
+      "WebhookRedeliveryResource": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A kept Webhook delivery sent again."
       },
       "WebhookResource": {
         "type": "object",
