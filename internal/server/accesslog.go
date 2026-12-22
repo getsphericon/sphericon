@@ -17,9 +17,10 @@ import (
 // headers, body and client address are not logged. It sits outside the timeout and the limiter,
 // so a 429, a 413 and a 504 are recorded with the status the client got.
 //
-// The level follows the status: a 5xx is an error, a 4xx a warning. A success on a public
-// endpoint that a page or a mailbox calls constantly (the open pixel, the tracker, collect) is
-// debug, and the probes are not logged at all.
+// A 5xx is an error. A 4xx is the answer the request called for (a wrong password, a visitor who is
+// not signed in), so it is logged at the level of a success: info, or debug on a public endpoint
+// that a page or a mailbox calls constantly (the open pixel, the tracker, collect). The probes are
+// not logged at all.
 func accessLog(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == paths.Healthz || r.URL.Path == paths.Readyz {
@@ -48,8 +49,6 @@ func accessLevel(path string, status int) slog.Level {
 	switch {
 	case status >= http.StatusInternalServerError:
 		return slog.LevelError
-	case status >= http.StatusBadRequest:
-		return slog.LevelWarn
 	case path == "/t.js" || strings.HasPrefix(path, paths.Forms+"/") || strings.HasPrefix(path, paths.LinkOpen) || isCollectPath(path):
 		return slog.LevelDebug
 	default:

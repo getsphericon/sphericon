@@ -49,11 +49,6 @@ func internalServer(t *testing.T, handler http.Handler) http.Handler {
 	return h
 }
 
-// statusHandler answers every request with status.
-func statusHandler(status int) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) })
-}
-
 func serveRequest(t *testing.T, h http.Handler, method, target string, headers map[string]string) *httptest.ResponseRecorder {
 	t.Helper()
 	req := httptest.NewRequestWithContext(t.Context(), method, target, nil)

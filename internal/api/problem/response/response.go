@@ -111,8 +111,9 @@ type KeyRotation struct {
 	PreviousKeyExpiresAt time.Time
 }
 
-// Of is the status and the body err is answered with, and it logs the answer: a refusal at warn
-// level with its detail, a server fault at error level, whose detail the client never sees.
+// Of is the status and the body err is answered with, and it logs the answer: a server fault at
+// error level, whose detail the client never sees, and a refusal, which is no fault of the
+// application, at debug level with its detail.
 func Of(ctx context.Context, err error) Failure {
 	ex, _ := ctx.Value(exchangeKey{}).(*exchange)
 	body := decide(ctx, ex, err)
@@ -125,7 +126,7 @@ func Of(ctx context.Context, err error) Failure {
 	if status >= http.StatusInternalServerError {
 		slog.ErrorContext(ctx, "request failed", "method", method, "path", path, "error", err)
 	} else {
-		slog.WarnContext(ctx, "request refused", "method", method, "path", path, "status", status, "detail", err.Error())
+		slog.DebugContext(ctx, "request refused", "method", method, "path", path, "status", status, "detail", err.Error())
 	}
 	return body
 }

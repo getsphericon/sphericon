@@ -150,7 +150,6 @@ func TestOneClickUnsubscribeIsNeverRateLimited(t *testing.T) {
 }
 
 func TestASkippedRecordingIsCountedUnderTheTrackingPolicy(t *testing.T) {
-	logs := testhelper.CaptureJSONLogs(t)
 	testhelper.InstallOtel(t, func(ctx context.Context) (func(context.Context) error, error) {
 		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", telemetry.BuildInfo{})
 	})
@@ -164,7 +163,6 @@ func TestASkippedRecordingIsCountedUnderTheTrackingPolicy(t *testing.T) {
 	scrape := httptest.NewRecorder()
 	telemetry.MetricsHandler().ServeHTTP(scrape, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/metrics", nil))
 	assert.Regexp(t, `ratelimit_rejected_total\{[^}]*policy="tracking"[^}]*\} 1`, scrape.Body.String())
-	assert.Contains(t, logs.String(), `"policy":"tracking"`)
 }
 
 func TestAZeroTrackingLimitRecordsEverything(t *testing.T) {
