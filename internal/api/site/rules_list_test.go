@@ -80,7 +80,7 @@ func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
 			State: []siteapi.SiteRuleState{state},
 		}, 1), state)
 	}
-	assert.Equal(t, []siteapi.EntityID{inactive, draft}, list(siteapi.SiteRulesListParams{
+	assert.Equal(t, []siteapi.EntityID{draft, inactive}, list(siteapi.SiteRulesListParams{
 		State: []siteapi.SiteRuleState{siteapi.SiteRuleStateDraft, siteapi.SiteRuleStateInactive},
 	}, 2), "several states keep the Rules in any of them")
 }

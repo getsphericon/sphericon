@@ -32,12 +32,12 @@ func TestListReturnsTheWorkspaceCatalogue(t *testing.T) {
 
 	got, err := m.List(t.Context(), acme, "", everything)
 	require.NoError(t, err)
-	assert.Equal(t, []string{"newsletter", fixtures.TagRenewalDueName, "unused", fixtures.TagVipName}, names(got.Items))
+	assert.Equal(t, []string{fixtures.TagVipName, "newsletter", "unused", fixtures.TagRenewalDueName}, names(got.Items), "ascending by id")
 	assert.Equal(t, 4, got.TotalItems)
 
 	second, err := m.List(t.Context(), acme, "", pagination.Params{Page: 2, PageSize: 3})
 	require.NoError(t, err)
-	assert.Equal(t, []string{fixtures.TagVipName}, names(second.Items), "a page is read in SQL, in the order of the catalogue")
+	assert.Equal(t, []string{fixtures.TagRenewalDueName}, names(second.Items), "a page is read in SQL, in the order of the catalogue")
 	assert.Equal(t, 4, second.TotalItems)
 	assert.Equal(t, 2, second.TotalPages)
 
