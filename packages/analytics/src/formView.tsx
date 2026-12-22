@@ -4,19 +4,21 @@ import { useRef, useState } from 'preact/hooks'
 
 import { FormBlockView } from './formBlocks.tsx'
 import type { FormDocument } from './formBlocks.tsx'
-import { FormClosedError, FormEmailRefusedError, submitForm } from './formSubmit.ts'
-import type { FormSubmission } from './formSubmit.ts'
+import { FormClosedError, FormEmailRefusedError, honeypotInput } from './formSubmit.ts'
+import type { Filling, FormSubmission } from './formSubmit.ts'
 
 export function FormView({
   content,
   submission,
+  filling,
   close,
 }: {
   content: FormDocument
   submission: FormSubmission
+  // Absent in a preview, which sends nothing.
+  filling: Filling | undefined
   close: () => void
 }) {
-  const fillingRef = useRef<string>(undefined)
   const reviewedEmailRef = useRef<string>(undefined)
   const [warning, setWarning] = useState<{ email: string; suggestion: string }>()
   const [refusal, setRefusal] = useState<{ email: string; detail: string }>()
@@ -49,9 +51,11 @@ export function FormView({
     form.requestSubmit()
   }
 
+  const live = submission.preview ? undefined : submission
+
   async function send(event: TargetedSubmitEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
-    if (submission.preview) {
+    if (!filling) {
       setStatus('complete')
       return
     }
@@ -67,11 +71,7 @@ export function FormView({
     }
     setStatus('sending')
     try {
-      fillingRef.current ??= crypto.randomUUID()
-      const result = await submitForm(submission, fillingRef.current, {
-        answers,
-        reviewedEmail: reviewedEmailRef.current,
-      })
+      const result = await filling.submit({ answers, reviewedEmail: reviewedEmailRef.current })
       if (result && typeof email === 'string') {
         if (form.querySelector<HTMLInputElement>('input[name="email"]')?.value === email) {
           setWarning({ email, suggestion: result.suggestedEmail })
@@ -80,7 +80,7 @@ export function FormView({
         return
       }
       setStatus('complete')
-      submission.onComplete?.()
+      live?.onComplete?.()
     } catch (error) {
       if (error instanceof FormEmailRefusedError && typeof email === 'string') {
         setRefusal({ email, detail: error.message })
@@ -91,7 +91,7 @@ export function FormView({
     }
   }
 
-  const observeClick = submission.preview ? undefined : submission.onClick
+  const observeClick = live?.onClick
   const emailWarning = warning && (
     <div>
       <output>Did you mean {warning.suggestion}?</output>
@@ -138,6 +138,16 @@ export function FormView({
           ))}
           {status === 'closed' && <p role="alert">This form is no longer accepting submissions.</p>}
           {status === 'failed' && <p role="alert">The form could not be submitted. Try again.</p>}
+          {/* The honeypot (ADR 0315): a person never meets it, so a filled one marks a bot. It stays
+              last, so the dialog never gives it the focus. */}
+          <input
+            class="form-extra"
+            name={honeypotInput}
+            type="text"
+            aria-hidden="true"
+            tabIndex={-1}
+            autocomplete="off"
+          />
         </form>
       )}
       <button type="button" onClick={close}>

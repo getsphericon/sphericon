@@ -17,8 +17,9 @@ bot with a fake success.
   server refuses a submit sent sooner after the form was shown than a person can fill it. The
   threshold is set by the implementation and checked against real fillings.
 - **A caught submit gets the success step and records nothing else.** No Contact, no Event, no Rule
-  and no Confirmation; a bot learns nothing to tune against. The daily rollup of ADR 0095 counts it as
-  `spam`, so an author sees the pressure on a form.
+  and no Confirmation; a bot learns nothing to tune against. Its answers are checked first, as anyone's:
+  an address that is refused or questioned gets that answer, caught or not, and counts nothing. The daily
+  rollup of ADR 0095 counts a caught submit as `spam`, so an author sees the pressure on a form.
 - **The Confirmation cap per address also holds across the Instance.** Beside the cap per Workspace,
   one address receives a bounded number of Confirmations a day from every Workspace of the Instance
   together, so many Workspaces cannot be used to bomb one person. The number is the implementation's,

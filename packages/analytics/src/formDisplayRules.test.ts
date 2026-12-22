@@ -94,6 +94,8 @@ test('a scheduled form uses the visit entry, opens from a touch teaser, and leav
     await vi.advanceTimersByTimeAsync(0)
     expect(fetchContent).not.toHaveBeenCalledWith(closing.id)
 
+    // The forms shown so far asked for their challenges; a preview asks for none.
+    challenge.mockClear()
     history.pushState(history.state, '', '?sph_form=90')
     await expect.element(dialog).toBeVisible()
     await dialog.getByLabelText('Email').fill('reader@example.com')

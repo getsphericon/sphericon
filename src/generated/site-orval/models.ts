@@ -10766,6 +10766,11 @@ export interface OnsiteFormFigures {
   newContacts: number;
   /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
   emailConfirmations: number;
+  /**
+     * Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are
+     * not submits and take no part in the submit rate.
+     */
+  spam: number;
 }
 
 export interface OnsiteFormReportDay {
@@ -10779,6 +10784,11 @@ export interface OnsiteFormReportDay {
   newContacts: number;
   /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
   emailConfirmations: number;
+  /**
+     * Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are
+     * not submits and take no part in the submit rate.
+     */
+  spam: number;
   /** The Report day, YYYY-MM-DD in the Workspace time zone. */
   day: string;
 }
@@ -16447,6 +16457,7 @@ export const SiteOnsiteFormPriority = {
 export interface SiteOnsiteFormDefinition {
   /** The ordered capture and success blocks and copied theme in Puck Data. */
   content: unknown;
+  /** Condition (AND): whom the form shows to; the server decides it. */
   audience: SiteOnsiteFormAudience;
   /**
      * The Segment selected for a membership or exclusion audience. A published version reads the
@@ -16454,29 +16465,43 @@ export interface SiteOnsiteFormDefinition {
      */
   segmentId?: EntityId;
   /**
+     * Trigger (OR): seconds after the page load. 0 means not set.
      * @minimum 0
      * @maximum 86400
      */
   delaySeconds?: number;
+  /** Page rules, a condition (AND): the page URL must match. */
   urlInclude?: SiteOnsiteFormURLRule;
+  /** Page rules, a condition (AND): the page URL must not match. */
   urlExclude?: SiteOnsiteFormURLRule;
+  /** Page rules, a condition (AND): the device type. */
   device?: SiteOnsiteFormDevice;
+  /** Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted. */
   visitor?: FormVisitKind;
+  /** Condition (AND): the UTM values the visit began with. Checked under Tracker consent granted. */
   entryCampaign?: FormEntryCampaign;
+  /** Condition (AND): the referrer the visit began with. Checked under Tracker consent granted. */
   entryReferrer?: SiteOnsiteFormURLRule;
-  /** Wait for an explicit site request to show the form. */
+  /** Wait for an explicit site request to show the form, which then ignores the other triggers. */
   manual?: boolean;
   /** Open a popup directly on touch devices. The default shows its teaser first. */
   showPopupDirectly?: boolean;
   /**
+     * Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
      * @minimum 0
      * @maximum 100
      */
   scrollPercent?: number;
+  /** Trigger (OR): exit intent, which fires on a desktop only. */
   exitIntent?: boolean;
+  /** Show the form on a click on a matching element, which then ignores the other triggers. */
   clickSelector?: string;
-  /** @minimum 0 */
+  /**
+     * Condition (AND): pages seen in the visit. Checked under Tracker consent granted.
+     * @minimum 0
+     */
   minPages?: number;
+  /** Trigger (OR): an Event the tracker records on the page. Never fires without Tracker consent. */
   event?: string;
   /** The data-sphericon-placement name reserved by the site for an embedded form. */
   placement?: string;
@@ -16487,7 +16512,7 @@ export interface SiteOnsiteFormDefinition {
      * @minimum 1
      */
   closeFrequencyDays?: number;
-  /** Start and end of display. ISO dates or times without an offset use the Workspace zone. */
+  /** Condition (AND): start and end of display. ISO dates or times without an offset use the Workspace zone. */
   schedule?: FormScheduleInput;
 }
 
@@ -16541,6 +16566,7 @@ export interface SiteOnsiteFormReadSchedule {
 export interface SiteOnsiteFormEditableDefinition {
   /** The ordered capture and success blocks and copied theme in Puck Data. */
   content: unknown;
+  /** Condition (AND): whom the form shows to; the server decides it. */
   audience: SiteOnsiteFormAudience;
   /**
      * The Segment selected for a membership or exclusion audience. A published version reads the
@@ -16548,29 +16574,43 @@ export interface SiteOnsiteFormEditableDefinition {
      */
   segmentId?: EntityId;
   /**
+     * Trigger (OR): seconds after the page load. 0 means not set.
      * @minimum 0
      * @maximum 86400
      */
   delaySeconds?: number;
+  /** Page rules, a condition (AND): the page URL must match. */
   urlInclude?: SiteOnsiteFormReadURLRule;
+  /** Page rules, a condition (AND): the page URL must not match. */
   urlExclude?: SiteOnsiteFormReadURLRule;
+  /** Page rules, a condition (AND): the device type. */
   device?: SiteOnsiteFormDevice;
+  /** Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted. */
   visitor?: FormVisitKind;
+  /** Condition (AND): the UTM values the visit began with. Checked under Tracker consent granted. */
   entryCampaign?: SiteOnsiteFormReadEntryCampaign;
+  /** Condition (AND): the referrer the visit began with. Checked under Tracker consent granted. */
   entryReferrer?: SiteOnsiteFormReadURLRule;
-  /** Wait for an explicit site request to show the form. */
+  /** Wait for an explicit site request to show the form, which then ignores the other triggers. */
   manual?: boolean;
   /** Open a popup directly on touch devices. The default shows its teaser first. */
   showPopupDirectly?: boolean;
   /**
+     * Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
      * @minimum 0
      * @maximum 100
      */
   scrollPercent?: number;
+  /** Trigger (OR): exit intent, which fires on a desktop only. */
   exitIntent?: boolean;
+  /** Show the form on a click on a matching element, which then ignores the other triggers. */
   clickSelector?: string;
-  /** @minimum 0 */
+  /**
+     * Condition (AND): pages seen in the visit. Checked under Tracker consent granted.
+     * @minimum 0
+     */
   minPages?: number;
+  /** Trigger (OR): an Event the tracker records on the page. Never fires without Tracker consent. */
   event?: string;
   /** The data-sphericon-placement name reserved by the site for an embedded form. */
   placement?: string;
@@ -16581,7 +16621,7 @@ export interface SiteOnsiteFormEditableDefinition {
      * @minimum 1
      */
   closeFrequencyDays?: number;
-  /** Start and end of display. ISO dates or times without an offset use the Workspace zone. */
+  /** Condition (AND): start and end of display. ISO dates or times without an offset use the Workspace zone. */
   schedule?: SiteOnsiteFormReadSchedule;
   /**
      * The version of the selected Segment this published version pinned at Publish, which the

@@ -5010,6 +5010,7 @@ func (c *ConverterImpl) OnsiteFormReportDay(source onsiteforms.ReportDay) site.O
 	siteapiOnsiteFormReportDay.Submits = source.Figures.Submits
 	siteapiOnsiteFormReportDay.NewContacts = source.Figures.NewContacts
 	siteapiOnsiteFormReportDay.EmailConfirmations = source.Figures.EmailConfirmations
+	siteapiOnsiteFormReportDay.Spam = source.Figures.Spam
 	siteapiOnsiteFormReportDay.Day = source.Day
 	return siteapiOnsiteFormReportDay
 }
@@ -9380,6 +9381,7 @@ func (c *ConverterImpl) onsiteformsFiguresToSiteapiOnsiteFormFigures(source onsi
 	siteapiOnsiteFormFigures.Submits = source.Submits
 	siteapiOnsiteFormFigures.NewContacts = source.NewContacts
 	siteapiOnsiteFormFigures.EmailConfirmations = source.EmailConfirmations
+	siteapiOnsiteFormFigures.Spam = source.Spam
 	return siteapiOnsiteFormFigures
 }
 func (c *ConverterImpl) orderoriginRuleToSiteapiSiteOrderFeedRule(source orderorigin.Rule) site.SiteOrderFeedRule {

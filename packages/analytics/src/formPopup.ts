@@ -1,6 +1,7 @@
 import { h, render } from 'preact'
 
 import type { FormDocument } from './formBlocks.tsx'
+import { createFilling } from './formSubmit.ts'
 import type { FormSubmission } from './formSubmit.ts'
 import { FormView } from './formView.tsx'
 import type { SiteOnsiteFormFormat } from './generated/forms/models.ts'
@@ -20,6 +21,7 @@ function sheetFor(doc: Document): CSSStyleSheet {
     form > label { display: block; margin-block: 8px; }
     label > input:not([type="checkbox"]) { display: block; font: inherit; }
     img { max-width: 100%; height: auto; }
+    .form-extra { position: absolute; left: -10000px; }
     .form-url-button { display: inline-block; padding: 2px 8px; }
     .form-url-button, button[type="submit"] { background: var(--sph-accent); color: var(--sph-accent-text); }
     dialog[data-format="slide-in"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }
@@ -63,7 +65,8 @@ export function renderForm(
   dialog.style.setProperty('--sph-accent-text', theme.accentText)
   dialog.dataset.format = format
   shadow.append(dialog)
-  render(h(FormView, { content, submission, close: () => dialog.close() }), dialog)
+  const filling = submission.preview ? undefined : createFilling(submission)
+  render(h(FormView, { content, submission, filling, close: () => dialog.close() }), dialog)
   dialog.addEventListener(
     'close',
     () => {
@@ -80,6 +83,8 @@ export function renderForm(
       dialog.show()
     }
     dialog.dataset.presented = 'true'
+    // The proof is ready by the time the Visitor submits, and the server times the filling from it.
+    void filling?.show()
     onOpen?.()
   }
   if (teaser) {

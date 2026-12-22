@@ -172,6 +172,7 @@ test('opens a form report from the list with its totals and empty days', async (
       newContacts: 1,
       submitRate: 0.5,
       emailConfirmations: 1,
+      spam: 3,
     },
     daily: [
       {
@@ -183,6 +184,7 @@ test('opens a form report from the list with its totals and empty days', async (
         newContacts: 0,
         submitRate: null,
         emailConfirmations: 0,
+        spam: 0,
       },
       {
         day: '2026-12-17',
@@ -193,6 +195,7 @@ test('opens a form report from the list with its totals and empty days', async (
         newContacts: 1,
         submitRate: 0.5,
         emailConfirmations: 0,
+        spam: 0,
       },
       {
         day: '2026-12-18',
@@ -203,6 +206,7 @@ test('opens a form report from the list with its totals and empty days', async (
         newContacts: 0,
         submitRate: null,
         emailConfirmations: 1,
+        spam: 3,
       },
     ],
   })
@@ -239,7 +243,12 @@ test('opens a form report from the list with its totals and empty days', async (
   await expect
     .element(report.getByRole('article', { name: 'URL clicks' }).getByText('1', { exact: true }))
     .toBeVisible()
+  await expect
+    .element(report.getByRole('article', { name: 'Spam' }).getByText('3', { exact: true }))
+    .toBeVisible()
   await report.getByText('Daily counts').click()
+  const spamColumn = report.getByRole('columnheader', { name: 'Spam' }).element()
+  assert(spamColumn instanceof HTMLTableCellElement)
   const clickColumn = report.getByRole('columnheader', { name: 'URL clicks' }).element()
   assert(clickColumn instanceof HTMLTableCellElement)
   const confirmationColumn = report
@@ -256,6 +265,9 @@ test('opens a form report from the list with its totals and empty days', async (
     .element(report.getByRole('table').getByText('Email Confirmations', { exact: true }))
     .toBeVisible()
   const confirmedDay = report.getByRole('row').filter({ hasText: '12/18/2026' })
+  await expect
+    .element(confirmedDay.getByRole('cell').nth(spamColumn.cellIndex - 1))
+    .toHaveTextContent('3')
   await expect.element(confirmedDay.getByRole('cell').nth(confirmationIndex)).toHaveTextContent('1')
   const emptyDay = report.getByRole('row').filter({ hasText: '12/16/2026' })
   await expect.element(emptyDay.getByText('Unavailable')).toBeVisible()

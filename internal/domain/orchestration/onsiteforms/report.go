@@ -29,6 +29,8 @@ type Figures struct {
 	Submits            int64
 	NewContacts        int64
 	EmailConfirmations int64
+	// Spam counts the Form submits a bot check caught; they are no part of Submits (ADR 0315).
+	Spam int64
 }
 
 type ReportDay struct {
@@ -60,13 +62,13 @@ func (b figureBucket) recordIn(ctx context.Context, s *ent.Scoped, at time.Time,
 	return s.OnsiteFormDailyFigures().Create().
 		SetOnsiteFormID(b.form).SetVersionID(b.version).SetDevice(b.device).SetDay(at.In(loc).Format(reportday.Format)).
 		SetViews(figures.Views).SetCloses(figures.Closes).SetClicks(figures.Clicks).
-		SetSubmits(figures.Submits).SetNewContacts(figures.NewContacts).SetEmailConfirmations(figures.EmailConfirmations).
+		SetSubmits(figures.Submits).SetNewContacts(figures.NewContacts).SetEmailConfirmations(figures.EmailConfirmations).SetSpam(figures.Spam).
 		OnConflictColumns(onsiteformdailyfigures.FieldWorkspaceID, onsiteformdailyfigures.FieldOnsiteFormID,
 			onsiteformdailyfigures.FieldDay, onsiteformdailyfigures.FieldVersionID, onsiteformdailyfigures.FieldDevice).
 		Update(func(update *ent.OnsiteFormDailyFiguresScopedUpsert) {
 			update.AddViews(figures.Views).AddCloses(figures.Closes).AddClicks(figures.Clicks).
 				AddSubmits(figures.Submits).AddNewContacts(figures.NewContacts).AddEmailConfirmations(figures.EmailConfirmations).
-				UpdateUpdatedAt()
+				AddSpam(figures.Spam).UpdateUpdatedAt()
 		}).Exec(ctx)
 }
 
@@ -86,6 +88,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report,
 		Submits            int64  `json:"submits"`
 		NewContacts        int64  `json:"new_contacts"`
 		EmailConfirmations int64  `json:"email_confirmations"`
+		Spam               int64  `json:"spam"`
 	}
 	err = s.OnsiteFormDailyFigures().Query().
 		Where(onsiteformdailyfigures.OnsiteFormID(id),
@@ -95,6 +98,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report,
 			sumFigure(onsiteformdailyfigures.FieldViews), sumFigure(onsiteformdailyfigures.FieldCloses),
 			sumFigure(onsiteformdailyfigures.FieldClicks), sumFigure(onsiteformdailyfigures.FieldSubmits),
 			sumFigure(onsiteformdailyfigures.FieldNewContacts), sumFigure(onsiteformdailyfigures.FieldEmailConfirmations),
+			sumFigure(onsiteformdailyfigures.FieldSpam),
 		).Scan(ctx, &sums)
 	if err != nil {
 		return Report{}, err
@@ -109,6 +113,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report,
 			Submits:            sum.Submits,
 			NewContacts:        sum.NewContacts,
 			EmailConfirmations: sum.EmailConfirmations,
+			Spam:               sum.Spam,
 			SubmitRate:         submitRate(sum.Submits, sum.Views),
 		}
 		report.Totals.Views += sum.Views
@@ -117,6 +122,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report,
 		report.Totals.Submits += sum.Submits
 		report.Totals.NewContacts += sum.NewContacts
 		report.Totals.EmailConfirmations += sum.EmailConfirmations
+		report.Totals.Spam += sum.Spam
 	}
 	report.Totals.SubmitRate = submitRate(report.Totals.Submits, report.Totals.Views)
 	report.Daily = reportday.Fill(window, byDay, func(day string, figures Figures) ReportDay {

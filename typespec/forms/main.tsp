@@ -20,7 +20,10 @@ enum FormPublicAudience {
   personalized,
 }
 
-/** Public display rules. Conditions from Segments and Visitor attributes stay private. */
+/** Public display rules. Conditions from Segments and Visitor attributes stay private.
+ * The triggers are combined with OR: the first that fires shows the form, and a form with no
+ * trigger shows as soon as its conditions hold. The conditions are combined with AND: a trigger
+ * shows the form only while they all hold. An embedded form ignores the triggers. */
 model FormDisplayRules is FormDisplayRulesOf<
   SiteOnsiteFormURLRule,
   FormEntryCampaign
@@ -31,10 +34,13 @@ model PublishedForm {
   version: EntityId;
   format: SiteOnsiteFormFormat;
   publishedAt: Timestamp;
+
+  /** Condition (AND): whom the form shows to; the server decides it. */
   audience: FormPublicAudience;
+
   rules: FormDisplayRules;
 
-  /** The display window resolved in the Workspace zone. */
+  /** Condition (AND): the display window resolved in the Workspace zone. */
   startsAt?: Timestamp;
 
   endsAt?: Timestamp;
@@ -109,7 +115,17 @@ model FormChallenge {
   challenge: string;
   signature: string;
   maxNumber: int64;
+
+  /** Seconds from its issue until the challenge expires. */
+  expiresIn: int64;
 }
+
+/**
+ * Milliseconds from a form being shown to its submit, no fewer than a person takes (ADR 0315).
+ * An autofilled one-field form takes about as long, so the minimum stays at the low end.
+ */
+@minValue(2000)
+scalar FormFillMilliseconds extends int32;
 
 model FormSubmitInput {
   ...FormFilling;
@@ -128,6 +144,13 @@ model FormSubmitInput {
 
   /** Page context collected only with Tracker consent. */
   context?: FormResponseContext;
+
+  /**
+   * The value of the form's hidden field, which a person never sees and leaves empty. A submit that
+   * fills it gets the answer any other would; where that is accepted, it records nothing but the
+   * form's spam count.
+   */
+  honeypot?: string;
 }
 
 /** The current Tracker policy and published display rules. */
@@ -166,7 +189,11 @@ op formAudienceRefusalCreate(@body body: FormAudienceRefusalInput):
   | EntityId[]
   | Problem;
 
-/** Issue a signed ALTCHA challenge for a filling of one version of a form. */
+/**
+ * Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form
+ * is shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for
+ * a bot's: it gets the answer any other would, and where that is accepted it is only counted as spam.
+ */
 // A path the embedded form script calls on the public forms host, with no resource id.
 @route("/challenge")
 @get

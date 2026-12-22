@@ -81,6 +81,7 @@ export const worker = setupWorker(
       newContacts: 0,
       submitRate: null,
       emailConfirmations: 0,
+      spam: 0,
     },
     daily: [],
   }),

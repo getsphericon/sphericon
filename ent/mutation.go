@@ -24849,6 +24849,23 @@ func (m *OnsiteFormDailyFiguresMutation) OldEmailConfirmations(ctx context.Conte
 	return oldValue.EmailConfirmations, nil
 }
 
+// OldSpam returns the old "spam" field's value of the OnsiteFormDailyFigures entity.
+// If the OnsiteFormDailyFigures object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OnsiteFormDailyFiguresMutation) OldSpam(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSpam is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSpam requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSpam: %w", err)
+	}
+	return oldValue.Spam, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -24880,6 +24897,8 @@ func (m *OnsiteFormDailyFiguresMutation) OldField(ctx context.Context, name stri
 		return m.OldNewContacts(ctx)
 	case onsiteformdailyfigures.FieldEmailConfirmations:
 		return m.OldEmailConfirmations(ctx)
+	case onsiteformdailyfigures.FieldSpam:
+		return m.OldSpam(ctx)
 	}
 	return nil, fmt.Errorf("unknown OnsiteFormDailyFigures field %s", name)
 }

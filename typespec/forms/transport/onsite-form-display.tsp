@@ -48,35 +48,56 @@ model FormEntryCampaign {
   content?: string;
 }
 
-/** Public display rules. Conditions from Segments and Visitor attributes stay private. */
+/** Public display rules. Conditions from Segments and Visitor attributes stay private.
+ * The triggers are combined with OR: the first that fires shows the form, and a form with no
+ * trigger shows as soon as its conditions hold. The conditions are combined with AND: a trigger
+ * shows the form only while they all hold. An embedded form ignores the triggers. */
 model FormDisplayRulesOf<URLRule, EntryCampaign> {
+  /** Trigger (OR): seconds after the page load. 0 means not set. */
   @minValue(0)
   @maxValue(86400)
   delaySeconds?: int32;
 
+  /** Page rules, a condition (AND): the page URL must match. */
   urlInclude?: URLRule;
+
+  /** Page rules, a condition (AND): the page URL must not match. */
   urlExclude?: URLRule;
+
+  /** Page rules, a condition (AND): the device type. */
   device?: SiteOnsiteFormDevice;
+
+  /** Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted. */
   visitor?: FormVisitKind;
+
+  /** Condition (AND): the UTM values the visit began with. Checked under Tracker consent granted. */
   entryCampaign?: EntryCampaign;
+
+  /** Condition (AND): the referrer the visit began with. Checked under Tracker consent granted. */
   entryReferrer?: URLRule;
 
-  /** Wait for an explicit site request to show the form. */
+  /** Wait for an explicit site request to show the form, which then ignores the other triggers. */
   manual?: boolean;
 
   /** Open a popup directly on touch devices. The default shows its teaser first. */
   showPopupDirectly?: boolean;
 
+  /** Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set. */
   @minValue(0)
   @maxValue(100)
   scrollPercent?: int32;
 
+  /** Trigger (OR): exit intent, which fires on a desktop only. */
   exitIntent?: boolean;
+
+  /** Show the form on a click on a matching element, which then ignores the other triggers. */
   clickSelector?: string;
 
+  /** Condition (AND): pages seen in the visit. Checked under Tracker consent granted. */
   @minValue(0)
   minPages?: int32;
 
+  /** Trigger (OR): an Event the tracker records on the page. Never fires without Tracker consent. */
   event?: string;
 
   /** The data-sphericon-placement name reserved by the site for an embedded form. */

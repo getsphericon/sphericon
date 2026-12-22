@@ -5,7 +5,7 @@ import { page, userEvent } from 'vitest/browser'
 import { inTurn } from '../../../src/test/answers.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { renderForm } from './formPopup.ts'
-import { formChallenge, formTestDocument } from './formTestDocument.ts'
+import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
 import type { FormSubmitInput } from './generated/forms/models.ts'
 import { initTracking, track } from './index.ts'
 
@@ -27,7 +27,7 @@ test('loads the published popup with tracking denied and keeps its answers when 
             version: publishedVersion,
             audience: 'everyone',
             format: 'popup',
-            rules: { visitor: 'returning', minPages: 3, event: 'offer_seen' },
+            rules: { visitor: 'returning', minPages: 3 },
           },
         ],
       },
@@ -212,6 +212,44 @@ test('keeps invalid draft targets out of the DOM and restores focus after a clos
   await dialog.getByRole('button', { name: 'No thanks' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
   await expect.element(page.getByRole('button', { name: 'Open the signup' })).toHaveFocus()
+})
+
+test('carries a hidden field a person never meets and sends what a bot writes into it', async () => {
+  const sent: FormSubmitInput[] = []
+  worker.use(
+    http.get('/forms/challenge', formChallenge),
+    http.post<never, FormSubmitInput>('/forms/submissions', async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json({ outcome: 'accepted' })
+    }),
+  )
+  const mount = document.createElement('div')
+  document.body.append(mount)
+  onTestFinished(() => mount.remove())
+  const element = renderForm(
+    formTestDocument('Sign up', signupFields),
+    { format: 'popup', mount },
+    { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82' },
+  )
+  const dialog = page.getByRole('dialog', { name: 'Sign up' })
+  const trap = element.querySelector<HTMLInputElement>('input[name="sph-extra"]')
+  assert(trap)
+  expect(trap.getBoundingClientRect().right).toBeLessThan(0)
+  expect(trap.autocomplete).toBe('off')
+  // Screen readers are offered the email alone, and the keyboard goes from it to the buttons.
+  expect(dialog.getByRole('textbox').elements()).toEqual([dialog.getByLabelText('Email').element()])
+  await dialog.getByLabelText('Email').fill('visitor@example.com')
+  const shadow = element.getRootNode()
+  assert(shadow instanceof ShadowRoot)
+  await userEvent.tab()
+  expect(shadow.activeElement).toBe(dialog.getByRole('button', { name: 'Submit' }).element())
+  await userEvent.tab()
+  expect(shadow.activeElement).toBe(dialog.getByRole('button', { name: 'Close' }).element())
+
+  trap.value = 'https://example.com'
+  await dialog.getByRole('button', { name: 'Submit' }).click()
+  await expect.element(dialog.getByText('Thank you.')).toBeVisible()
+  expect(sent).toEqual([expect.objectContaining({ honeypot: 'https://example.com' })])
 })
 
 test('shows a final message when the displayed version is closed', async () => {

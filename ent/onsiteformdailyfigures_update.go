@@ -161,6 +161,27 @@ func (_u *OnsiteFormDailyFiguresUpdate) AddEmailConfirmations(v int64) *OnsiteFo
 	return _u
 }
 
+// SetSpam sets the "spam" field.
+func (_u *OnsiteFormDailyFiguresUpdate) SetSpam(v int64) *OnsiteFormDailyFiguresUpdate {
+	_u.mutation.ResetSpam()
+	_u.mutation.SetSpam(v)
+	return _u
+}
+
+// SetNillableSpam sets the "spam" field if the given value is not nil.
+func (_u *OnsiteFormDailyFiguresUpdate) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresUpdate {
+	if v != nil {
+		_u.SetSpam(*v)
+	}
+	return _u
+}
+
+// AddSpam adds value to the "spam" field.
+func (_u *OnsiteFormDailyFiguresUpdate) AddSpam(v int64) *OnsiteFormDailyFiguresUpdate {
+	_u.mutation.AddSpam(v)
+	return _u
+}
+
 // Mutation returns the OnsiteFormDailyFiguresMutation object of the builder.
 func (_u *OnsiteFormDailyFiguresUpdate) Mutation() *OnsiteFormDailyFiguresMutation {
 	return _u.mutation
@@ -234,6 +255,11 @@ func (_u *OnsiteFormDailyFiguresUpdate) check() error {
 			return &ValidationError{Name: "email_confirmations", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormDailyFigures.email_confirmations": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Spam(); ok {
+		if err := onsiteformdailyfigures.SpamValidator(v); err != nil {
+			return &ValidationError{Name: "spam", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormDailyFigures.spam": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "OnsiteFormDailyFigures.workspace"`)
 	}
@@ -302,6 +328,12 @@ func (_u *OnsiteFormDailyFiguresUpdate) sqlSave(ctx context.Context) (_node int,
 	}
 	if value, ok := _u.mutation.AddedEmailConfirmations(); ok {
 		_spec.AddField(onsiteformdailyfigures.FieldEmailConfirmations, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Spam(); ok {
+		_spec.SetField(onsiteformdailyfigures.FieldSpam, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedSpam(); ok {
+		_spec.AddField(onsiteformdailyfigures.FieldSpam, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -457,6 +489,27 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) AddEmailConfirmations(v int64) *Onsit
 	return _u
 }
 
+// SetSpam sets the "spam" field.
+func (_u *OnsiteFormDailyFiguresUpdateOne) SetSpam(v int64) *OnsiteFormDailyFiguresUpdateOne {
+	_u.mutation.ResetSpam()
+	_u.mutation.SetSpam(v)
+	return _u
+}
+
+// SetNillableSpam sets the "spam" field if the given value is not nil.
+func (_u *OnsiteFormDailyFiguresUpdateOne) SetNillableSpam(v *int64) *OnsiteFormDailyFiguresUpdateOne {
+	if v != nil {
+		_u.SetSpam(*v)
+	}
+	return _u
+}
+
+// AddSpam adds value to the "spam" field.
+func (_u *OnsiteFormDailyFiguresUpdateOne) AddSpam(v int64) *OnsiteFormDailyFiguresUpdateOne {
+	_u.mutation.AddSpam(v)
+	return _u
+}
+
 // Mutation returns the OnsiteFormDailyFiguresMutation object of the builder.
 func (_u *OnsiteFormDailyFiguresUpdateOne) Mutation() *OnsiteFormDailyFiguresMutation {
 	return _u.mutation
@@ -541,6 +594,11 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) check() error {
 	if v, ok := _u.mutation.EmailConfirmations(); ok {
 		if err := onsiteformdailyfigures.EmailConfirmationsValidator(v); err != nil {
 			return &ValidationError{Name: "email_confirmations", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormDailyFigures.email_confirmations": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Spam(); ok {
+		if err := onsiteformdailyfigures.SpamValidator(v); err != nil {
+			return &ValidationError{Name: "spam", err: fmt.Errorf(`ent: validator failed for field "OnsiteFormDailyFigures.spam": %w`, err)}
 		}
 	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
@@ -628,6 +686,12 @@ func (_u *OnsiteFormDailyFiguresUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if value, ok := _u.mutation.AddedEmailConfirmations(); ok {
 		_spec.AddField(onsiteformdailyfigures.FieldEmailConfirmations, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Spam(); ok {
+		_spec.SetField(onsiteformdailyfigures.FieldSpam, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedSpam(); ok {
+		_spec.AddField(onsiteformdailyfigures.FieldSpam, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &OnsiteFormDailyFigures{config: _u.config}

@@ -27,13 +27,14 @@ func (c *ConverterImpl) Audience(source onsiteforms.PublicAudience) forms.FormPu
 	}
 	return formsapiFormPublicAudience
 }
-func (c *ConverterImpl) Challenge(source altchalibgo.Challenge) forms.FormChallenge {
+func (c *ConverterImpl) Challenge(source onsiteforms.Challenge) forms.FormChallenge {
 	var formsapiFormChallenge forms.FormChallenge
-	formsapiFormChallenge.Algorithm = source.Algorithm
-	formsapiFormChallenge.Salt = source.Salt
-	formsapiFormChallenge.Challenge = source.Challenge
-	formsapiFormChallenge.Signature = source.Signature
-	formsapiFormChallenge.MaxNumber = source.MaxNumber
+	formsapiFormChallenge.Algorithm = source.Signed.Algorithm
+	formsapiFormChallenge.Salt = source.Signed.Salt
+	formsapiFormChallenge.Challenge = source.Signed.Challenge
+	formsapiFormChallenge.Signature = source.Signed.Signature
+	formsapiFormChallenge.MaxNumber = source.Signed.MaxNumber
+	formsapiFormChallenge.ExpiresIn = source.ExpiresIn
 	return formsapiFormChallenge
 }
 func (c *ConverterImpl) Device(source forms.SiteOnsiteFormDevice) onsiteformdef.FigureDevice {
@@ -209,6 +210,7 @@ func (c *ConverterImpl) Submission(source forms.FormSubmitInput) onsiteforms.Sub
 	onsiteformsSubmission.Permission = submittedPermission(source.Permission)
 	onsiteformsSubmission.Device = submittedDevice(c, source.Device)
 	onsiteformsSubmission.Context = c.ResponseContext(source.Context.Value)
+	onsiteformsSubmission.Honeypot = optionalString(source.Honeypot)
 	return onsiteformsSubmission
 }
 func (c *ConverterImpl) formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(source forms.FormEntryCampaign) onsiteformdef.EntryCampaign {

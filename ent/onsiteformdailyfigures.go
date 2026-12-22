@@ -47,6 +47,8 @@ type OnsiteFormDailyFigures struct {
 	NewContacts int64 `json:"new_contacts,omitempty"`
 	// EmailConfirmations holds the value of the "email_confirmations" field.
 	EmailConfirmations int64 `json:"email_confirmations,omitempty"`
+	// Spam holds the value of the "spam" field.
+	Spam int64 `json:"spam,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OnsiteFormDailyFiguresQuery when eager-loading is set.
 	Edges        OnsiteFormDailyFiguresEdges `json:"edges"`
@@ -104,7 +106,7 @@ func (*OnsiteFormDailyFigures) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case onsiteformdailyfigures.FieldID, onsiteformdailyfigures.FieldWorkspaceID, onsiteformdailyfigures.FieldOnsiteFormID, onsiteformdailyfigures.FieldVersionID, onsiteformdailyfigures.FieldViews, onsiteformdailyfigures.FieldCloses, onsiteformdailyfigures.FieldClicks, onsiteformdailyfigures.FieldSubmits, onsiteformdailyfigures.FieldNewContacts, onsiteformdailyfigures.FieldEmailConfirmations:
+		case onsiteformdailyfigures.FieldID, onsiteformdailyfigures.FieldWorkspaceID, onsiteformdailyfigures.FieldOnsiteFormID, onsiteformdailyfigures.FieldVersionID, onsiteformdailyfigures.FieldViews, onsiteformdailyfigures.FieldCloses, onsiteformdailyfigures.FieldClicks, onsiteformdailyfigures.FieldSubmits, onsiteformdailyfigures.FieldNewContacts, onsiteformdailyfigures.FieldEmailConfirmations, onsiteformdailyfigures.FieldSpam:
 			values[i] = new(sql.NullInt64)
 		case onsiteformdailyfigures.FieldDay, onsiteformdailyfigures.FieldDevice:
 			values[i] = new(sql.NullString)
@@ -209,6 +211,12 @@ func (_m *OnsiteFormDailyFigures) assignValues(columns []string, values []any) e
 			} else if value.Valid {
 				_m.EmailConfirmations = value.Int64
 			}
+		case onsiteformdailyfigures.FieldSpam:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field spam", values[i])
+			} else if value.Valid {
+				_m.Spam = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -298,6 +306,9 @@ func (_m *OnsiteFormDailyFigures) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("email_confirmations=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EmailConfirmations))
+	builder.WriteString(", ")
+	builder.WriteString("spam=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Spam))
 	builder.WriteByte(')')
 	return builder.String()
 }

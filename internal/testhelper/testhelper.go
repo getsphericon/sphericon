@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -189,6 +190,8 @@ type TestEnv struct {
 	// ceremony (ADR 0051).
 	AppURL string
 
+	clockHeldBack *atomic.Int64 // how far Earlier holds the Instance's clock back
+
 	buildWorkers func(testing.TB) performers // builds the workers of PerformEnqueuedJobs (workers)
 	workers      performers                  // built once per env, at the first job worked, as the job client registers each once
 	tb           testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
@@ -234,6 +237,8 @@ type Option func(*setup)
 // setup is what the options edit: a private copy of the test config, the clock the
 // account attempt module reads, and whether the instance has no EE license.
 type setup struct {
+	clockHeldBack *atomic.Int64 // TestEnv.clockHeldBack
+
 	duringCustomerSend func()
 	// database is the URL of a committed env's own database (Committed); nil rides the test's
 	// transaction.
@@ -557,6 +562,17 @@ func WithConfig(edit func(*config.Config)) Option { return func(s *setup) { edit
 // time instead of sleeping.
 func WithClock(now func() time.Time) Option { return func(s *setup) { s.now = now } }
 
+// newSetup applies the options, then lets Earlier hold back whatever clock they left.
+func newSetup(cfg *config.Config, opts []Option) *setup {
+	st := &setup{cfg: cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), clockHeldBack: new(atomic.Int64)}
+	for _, opt := range opts {
+		opt(st)
+	}
+	clock := st.now
+	st.now = func() time.Time { return clock().Add(-time.Duration(st.clockHeldBack.Load())) }
+	return st
+}
+
 // WithRateLimits turns the rate limits on with the given (small) budgets. Without
 // it every limit is 0 (disabled), so tests never throttle each other; limiters
 // are per Setup, so budgets never leak between tests either.
@@ -626,10 +642,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	cfg := testConfig(proc.cfg)
 	cfg.StaffJWTSecret = newStaffSecret()
-	st := &setup{cfg: &cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds()}
-	for _, opt := range opts {
-		opt(st)
-	}
+	st := newSetup(&cfg, opts)
 	lic := st.license(t)
 
 	// All queries ride the SAME transaction (the cleaner limits the pool to one
@@ -769,6 +782,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	env := &TestEnv{
 		AppURL:        cfg.AppURL.String(),
+		clockHeldBack: st.clockHeldBack,
 		DB:            do.MustInvoke[*ent.Client](injector),
 		Unscoped:      do.MustInvoke[*ent.Unscoped](injector),
 		SQLDB:         txDB,
@@ -1171,4 +1185,12 @@ func offlineProviderOptions(t *testing.T, botURL, smsURL string) string {
 	})
 	require.NoError(t, err)
 	return string(options)
+}
+
+// Earlier runs ask with the Instance's clock standing by earlier than it does, whatever clock the env
+// has: what ask gets from the server is then by old once it returns. Not for concurrent use.
+func (env *TestEnv) Earlier(by time.Duration, ask func()) {
+	env.clockHeldBack.Add(int64(by))
+	defer env.clockHeldBack.Add(-int64(by))
+	ask()
 }

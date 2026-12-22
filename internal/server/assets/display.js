@@ -43,12 +43,171 @@ function i(e, r, i) {
 	return t(a);
 }
 // src/bounds.gen.ts
-var a = 2048, o = "/forms/audience-grants", s = "/forms/challenge", c = "/forms/config", l = "/forms/content", u = "/forms/preview", d = "/forms/submissions";
+var a = 2e3, o = 2048, s = (...e) => {
+	let t = /* @__PURE__ */ new Set(), n = [];
+	for (let r of e.reverse()) {
+		if (!r) continue;
+		let e = r instanceof Headers ? r.entries() : Symbol.iterator in r ? Array.from(r, (e) => Array.from(e)) : Object.entries(r), i = [];
+		for (let [n, r] of e) r !== void 0 && !t.has(n.toLowerCase()) && i.push([n, typeof r == "object" ? r : String(r)]);
+		for (let [e] of i) t.add(e.toLowerCase());
+		n.push(i);
+	}
+	return Object.fromEntries(n.reverse().flat());
+}, c = (e, t, n) => ({
+	method: e,
+	headers: s({ "Content-Type": "application/json" }, n),
+	body: JSON.stringify(t)
+}), l = (e = fetch) => {
+	let t = () => "/forms/audience-grants", n = async (n, r) => {
+		let i = await e(t(), {
+			...r,
+			...c("POST", n, r?.headers)
+		}), a = [
+			204,
+			205,
+			304
+		].includes(i.status) ? null : await i.text();
+		return {
+			data: a ? JSON.parse(a) : {},
+			status: i.status,
+			headers: i.headers
+		};
+	}, r = () => "/forms/audience-refusals", i = async (t, n) => {
+		let i = await e(r(), {
+			...n,
+			...c("POST", t, n?.headers)
+		}), a = [
+			204,
+			205,
+			304
+		].includes(i.status) ? null : await i.text();
+		return {
+			data: a ? JSON.parse(a) : {},
+			status: i.status,
+			headers: i.headers
+		};
+	}, a = (e) => {
+		let t = new URLSearchParams();
+		Object.entries(e || {}).forEach(([e, n]) => {
+			n !== void 0 && t.append(e, n === null ? "null" : String(n));
+		});
+		let n = t.toString();
+		return n.length > 0 ? `/forms/challenge?${n}` : "/forms/challenge";
+	}, o = async (t, n) => {
+		let r = await e(a(t), {
+			...n,
+			method: "GET"
+		}), i = [
+			204,
+			205,
+			304
+		].includes(r.status) ? null : await r.text();
+		return {
+			data: i ? JSON.parse(i) : {},
+			status: r.status,
+			headers: r.headers
+		};
+	}, s = (e) => {
+		let t = new URLSearchParams();
+		Object.entries(e || {}).forEach(([e, n]) => {
+			n !== void 0 && t.append(e, n === null ? "null" : String(n));
+		});
+		let n = t.toString();
+		return n.length > 0 ? `/forms/config?${n}` : "/forms/config";
+	}, l = async (t, n) => {
+		let r = await e(s(t), {
+			...n,
+			method: "GET"
+		}), i = [
+			204,
+			205,
+			304
+		].includes(r.status) ? null : await r.text();
+		return {
+			data: i ? JSON.parse(i) : {},
+			status: r.status,
+			headers: r.headers
+		};
+	}, u = (e) => {
+		let t = new URLSearchParams();
+		Object.entries(e || {}).forEach(([e, n]) => {
+			n !== void 0 && t.append(e, n === null ? "null" : String(n));
+		});
+		let n = t.toString();
+		return n.length > 0 ? `/forms/content?${n}` : "/forms/content";
+	}, d = async (t, n) => {
+		let r = await e(u(t), {
+			...n,
+			method: "GET"
+		}), i = [
+			204,
+			205,
+			304
+		].includes(r.status) ? null : await r.text();
+		return {
+			data: i ? JSON.parse(i) : {},
+			status: r.status,
+			headers: r.headers
+		};
+	}, f = () => "/forms/preview", p = async (t, n) => {
+		let r = await e(f(), {
+			...n,
+			...c("POST", t, n?.headers)
+		}), i = [
+			204,
+			205,
+			304
+		].includes(r.status) ? null : await r.text();
+		return {
+			data: i ? JSON.parse(i) : {},
+			status: r.status,
+			headers: r.headers
+		};
+	}, m = () => "/forms/submissions";
+	return {
+		formAudienceGrantCreate: n,
+		getFormAudienceGrantCreateUrl: t,
+		formAudienceRefusalCreate: i,
+		getFormAudienceRefusalCreateUrl: r,
+		formChallengeCreate: o,
+		getFormChallengeCreateUrl: a,
+		formConfigRead: l,
+		getFormConfigReadUrl: s,
+		formContentRead: d,
+		getFormContentReadUrl: u,
+		formPreviewRead: p,
+		getFormPreviewReadUrl: f,
+		formSubmissionCreate: async (t, n) => {
+			let r = await e(m(), {
+				...n,
+				...c("POST", t, n?.headers)
+			}), i = [
+				204,
+				205,
+				304
+			].includes(r.status) ? null : await r.text();
+			return {
+				data: i ? JSON.parse(i) : {},
+				status: r.status,
+				headers: r.headers
+			};
+		},
+		getFormSubmissionCreateUrl: m
+	};
+};
+// src/formClient.ts
+function u(e) {
+	return l(async (t, n) => fetch(typeof t == "string" ? new URL(t, e) : t, {
+		...n,
+		credentials: "omit",
+		referrerPolicy: "no-referrer"
+	}));
+}
 // src/formAudience.ts
-function f({ origin: e, key: t }, n, r) {
-	let i, a, s = /* @__PURE__ */ new Set();
+function d({ origin: e, key: t }, n, r) {
+	let i = u(e), a, o, s = /* @__PURE__ */ new Set();
 	function c() {
-		i?.abort(), a = void 0, s.clear();
+		a?.abort(), o = void 0, s.clear();
 	}
 	return {
 		invalidate: c,
@@ -61,40 +220,35 @@ function f({ origin: e, key: t }, n, r) {
 				c();
 				return;
 			}
-			let o = JSON.stringify([t, r]);
-			if (a === o) return;
-			c(), a = o;
+			let i = JSON.stringify([t, r]);
+			if (o === i) return;
+			c(), o = i;
 			let s = new AbortController();
-			i = s, l(t, r, s.signal);
+			a = s, l(t, r, s.signal);
 		}
 	};
-	async function l(i, a, c) {
+	async function l(e, a, o) {
 		try {
-			let l = {
+			let c = await i.formAudienceGrantCreate({
 				key: t,
-				visitorId: i,
+				visitorId: e,
 				versions: a
-			}, u = await fetch(new URL(o, e), {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(l),
+			}, {
 				cache: "no-store",
-				credentials: "omit",
-				referrerPolicy: "no-referrer",
-				signal: c
-			}), d = u.ok ? await u.json() : null;
-			!c.aborted && i === n.getVisitorId() && Array.isArray(d) && d.every((e) => typeof e == "string") && (s = new Set(d), r());
+				signal: o
+			}), l = c.status === 200 ? c.data : null;
+			!o.aborted && e === n.getVisitorId() && Array.isArray(l) && l.every((e) => typeof e == "string") && (s = new Set(l), r());
 		} catch {}
 	}
 }
 // src/formDocument.ts
-function p(e) {
-	if (!h(e) || !h(e.root) || !h(e.root.props)) return !1;
+function f(e) {
+	if (!m(e) || !m(e.root) || !m(e.root.props)) return !1;
 	let { theme: t, capture: n, success: r } = e.root.props;
-	return h(t) && typeof t.background == "string" && typeof t.text == "string" && typeof t.accent == "string" && typeof t.accentText == "string" && Array.isArray(n) && n.every((e) => m(e)) && Array.isArray(r) && r.every((e) => m(e)) && Array.isArray(e.content) && e.content.length === 0 && (e.zones === void 0 || h(e.zones) && Object.keys(e.zones).length === 0);
+	return m(t) && typeof t.background == "string" && typeof t.text == "string" && typeof t.accent == "string" && typeof t.accentText == "string" && Array.isArray(n) && n.every((e) => p(e)) && Array.isArray(r) && r.every((e) => p(e)) && Array.isArray(e.content) && e.content.length === 0 && (e.zones === void 0 || m(e.zones) && Object.keys(e.zones).length === 0);
 }
-function m(e) {
-	if (!h(e) || !h(e.props) || typeof e.props.id != "string") return !1;
+function p(e) {
+	if (!m(e) || !m(e.props) || typeof e.props.id != "string") return !1;
 	switch (e.type) {
 		case "Heading":
 		case "Text": return typeof e.props.text == "string";
@@ -108,70 +262,70 @@ function m(e) {
 		default: return !1;
 	}
 }
-function h(e) {
+function m(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function g(e) {
+function h(e) {
 	if (!(e.length > 2048 || !/^https?:\/\/[^/]/iu.test(e) || /[\s\\<>{}]/u.test(e) || /\p{Cc}/u.test(e) || e.split(/[/?#]/u)[2]?.includes("@"))) try {
 		return new URL(e);
 	} catch {}
 }
 // src/formHistory.ts
-var _ = 864e5;
-function v(e, t, n) {
+var g = 864e5;
+function _(e, t, n) {
 	try {
 		return JSON.parse(e().getItem(t) ?? "null") ?? n;
 	} catch {
 		return n;
 	}
 }
-function y(e, t, n) {
+function v(e, t, n) {
 	try {
 		return e().setItem(t, JSON.stringify(n)), !0;
 	} catch {
 		return !1;
 	}
 }
-function b(e, t) {
+function y(e, t) {
 	let n = function(e) {
 		return `om_f_${e}`;
 	}(e), r = /* @__PURE__ */ new Set();
 	return {
 		suppressed: function(e, i) {
-			if (r.has(e.id) || v(() => sessionStorage, n, []).includes(e.id)) return !0;
+			if (r.has(e.id) || _(() => sessionStorage, n, []).includes(e.id)) return !0;
 			if (!t()) return !1;
-			let a = v(() => localStorage, n, {})[e.id];
-			return a?.submitted ? !0 : a?.closedAt === void 0 ? !1 : e.rules.closeFrequency === "never" ? !0 : e.rules.closeFrequency === "nextVisit" ? a.visitStartedAt === i : Date.now() < a.closedAt + (e.rules.closeFrequencyDays ?? 7) * _;
+			let a = _(() => localStorage, n, {})[e.id];
+			return a?.submitted ? !0 : a?.closedAt === void 0 ? !1 : e.rules.closeFrequency === "never" ? !0 : e.rules.closeFrequency === "nextVisit" ? a.visitStartedAt === i : Date.now() < a.closedAt + (e.rules.closeFrequencyDays ?? 7) * g;
 		},
 		record: function(e, i, a) {
 			if (t()) {
-				let t = v(() => localStorage, n, {});
+				let t = _(() => localStorage, n, {});
 				if (t[e]?.submitted) return;
 				let r = i ? { submitted: !0 } : {
 					closedAt: Date.now(),
 					visitStartedAt: a
 				};
-				if (y(() => localStorage, n, {
+				if (v(() => localStorage, n, {
 					...t,
 					[e]: r
 				})) return;
 			}
-			let o = v(() => sessionStorage, n, []);
-			!o.includes(e) && !y(() => sessionStorage, n, [...o, e]) && r.add(e);
+			let o = _(() => sessionStorage, n, []);
+			!o.includes(e) && !v(() => sessionStorage, n, [...o, e]) && r.add(e);
 		}
 	};
 }
 // ../../node_modules/.pnpm/preact@11.3.0/node_modules/preact/dist/preact.mjs
-var x, S, C, w, T, E, D, O, k, A, ee = Symbol.for("pv"), te = {}, ne = [], re = /^m(i|n|o|s|text|space)$/, ie = Array.isArray, ae = ne.slice, j = Object.assign;
-function M(e) {
+var b, x, S, C, w, T, E, D, O, k, A = Symbol.for("pv"), j = {}, M = [], ee = /^m(i|n|o|s|text|space)$/, te = Array.isArray, N = M.slice, P = Object.assign;
+function F(e) {
 	e && e.parentNode && e.remove();
 }
-function oe(e, t, n) {
+function ne(e, t, n) {
 	var r, i, a, o = {}, s = arguments.length;
 	for (a in t) a == "key" ? r = t[a] : a == "ref" && typeof e != "function" ? i = t[a] : o[a] = t[a];
-	return s > 2 && (o.children = s > 3 ? ae.call(arguments, 2) : n), se(e, o, r, i, null);
+	return s > 2 && (o.children = s > 3 ? N.call(arguments, 2) : n), I(e, o, r, i, null);
 }
-function se(e, t, n, r, i) {
+function I(e, t, n, r, i) {
 	var a = {
 		type: e,
 		props: t,
@@ -182,46 +336,46 @@ function se(e, t, n, r, i) {
 		__b: 0,
 		__e: null,
 		__c: null,
-		constructor: ee,
-		__v: i || ++S,
+		constructor: A,
+		__v: i || ++x,
 		__i: -1,
 		__u: 0
 	};
-	return !i && x.vnode && x.vnode(a), a;
+	return !i && b.vnode && b.vnode(a), a;
 }
-function N(e) {
+function L(e) {
 	return e.children;
 }
-function ce(e, t) {
+function R(e, t) {
 	this.props = e, this.context = t, this.__g = 0;
 }
-function P(e, t) {
+function z(e, t) {
 	if (t != null) {
 		for (var n; t < e.__k.length; t++) if ((n = e.__k[t]) && n.__e) return n.__e;
 		if (typeof e.type != "function" || e.props.__P) return null;
 	}
-	return e.__ && P(e.__, e.__i + 1);
+	return e.__ && z(e.__, e.__i + 1);
 }
-function le(e) {
-	(8 & e.__g || (e.__g |= 8, C.push(e), T++)) && w == x.debounceRendering || ((w = x.debounceRendering) || queueMicrotask)(ue);
+function re(e) {
+	(8 & e.__g || (e.__g |= 8, S.push(e), w++)) && C == b.debounceRendering || ((C = b.debounceRendering) || queueMicrotask)(ie);
 }
-function ue() {
+function ie() {
 	try {
-		for (var e, t, n, r, i, a, o, s = 1; C.length;) if (x.__k && x.__k(), C.length > s && C.sort(E), e = C.shift(), s = C.length, e && 8 & e.__g && (i = e.__P) && (r = (t = e.__v).__e, a = [], o = [], (n = j({ constructor: ee }, t)).__v = t.__v + 1, x.vnode && x.vnode(n), ot(i, n, t, e.__n, i.namespaceURI, 32 & t.__u ? [r] : null, a, r || P(t), 32 & t.__u, o), n.__v = t.__v, n.__.__k[n.__i] = n, lt(a, n, o), t.__ = t.__e = null, n.__e != r)) for (; (n = n.__) && n.__c && !n.props.__P;) n.__e = null, n.__k.some(function(e) {
+		for (var e, t, n, r, i, a, o, s = 1; S.length;) if (b.__k && b.__k(), S.length > s && S.sort(T), e = S.shift(), s = S.length, e && 8 & e.__g && (i = e.__P) && (r = (t = e.__v).__e, a = [], o = [], (n = P({ constructor: A }, t)).__v = t.__v + 1, b.vnode && b.vnode(n), de(i, n, t, e.__n, i.namespaceURI, 32 & t.__u ? [r] : null, a, r || z(t), 32 & t.__u, o), n.__v = t.__v, n.__.__k[n.__i] = n, tt(a, n, o), t.__ = t.__e = null, n.__e != r)) for (; (n = n.__) && n.__c && !n.props.__P;) n.__e = null, n.__k.some(function(e) {
 			return e && (n.__e = e.__e);
 		});
 	} finally {
-		(T = C.length) && (w || queueMicrotask)(ue);
+		(w = S.length) && (C || queueMicrotask)(ie);
 	}
 }
-function de(e, t, n, r, i, a, o, s, c, l, u) {
-	var d, f, p, m, h, g, _, v = r.__k || ne;
-	for (ie(t) || (t = [t]), c = et(n, t, v, c, g = t.length), d = 0; d < g; d++) (p = n.__k[d]) != null && (f = ~p.__i && v[p.__i] || te, p.__i = d, _ = ot(e, p, f, i, a, o, s, c, l, u), m = p.__e, (f.ref != p.ref || 8 & f.__u) && (f.ref && dt(f.ref, null, p, f), p.ref && u.push(p.ref, p.__c || m, p)), h ||= m, !(4 & p.__u) || p.__v && c && c == f.__e && typeof p.type == "function" ? typeof p.type == "function" && _ !== void 0 ? c = _ : m && (c = m.nextSibling) : c = tt(p, c, e, !f.__v), f.__ && (f.__ = f.__e = null), p.__u &= -21);
+function ae(e, t, n, r, i, a, o, s, c, l, u) {
+	var d, f, p, m, h, g, _, v = r.__k || M;
+	for (te(t) || (t = [t]), c = oe(n, t, v, c, g = t.length), d = 0; d < g; d++) (p = n.__k[d]) != null && (f = ~p.__i && v[p.__i] || j, p.__i = d, _ = de(e, p, f, i, a, o, s, c, l, u), m = p.__e, (f.ref != p.ref || 8 & f.__u) && (f.ref && H(f.ref, null, p, f), p.ref && u.push(p.ref, p.__c || m, p)), h ||= m, !(4 & p.__u) || p.__v && c && c == f.__e && typeof p.type == "function" ? typeof p.type == "function" && _ !== void 0 ? c = _ : m && (c = m.nextSibling) : c = se(p, c, e, !f.__v), f.__ && (f.__ = f.__e = null), p.__u &= -21);
 	return n.__e = h, c;
 }
-function et(e, t, n, r, i) {
+function oe(e, t, n, r, i) {
 	var a, o, s, c, l, u, d, f, p, m = n.length, h = m, g = 0, _ = 0, v = e.__k = Array(i);
-	for (a = 0; a < i; a++) (o = t[a]) != null && typeof o != "boolean" && typeof o != "function" ? (typeof o != "object" || o.constructor === String ? o = v[a] = se(null, o) : ie(o) ? o = v[a] = se(N, { children: o }) : o.constructor === ee && o.__b ? o = v[a] = se(o.type, o.props, o.key, o.ref, o.__v) : v[a] = o, c = a + g, o.__ = e, o.__b = e.__b + 1, s = null, ~(l = o.__i = nt(o, n, c, h)) && (h--, (s = n[l]) && (s.__u |= 2)), s && s.__v ? (o.__u |= 16, l == c - 1 ? g-- : l == c + 1 ? g++ : l != c && (l > c ? g-- : g++, _ = 1)) : (~l || (i > m ? g-- : i < m && g++), typeof o.type != "function" && (o.__u |= 4))) : v[a] = null;
+	for (a = 0; a < i; a++) (o = t[a]) != null && typeof o != "boolean" && typeof o != "function" ? (typeof o != "object" || o.constructor === String ? o = v[a] = I(null, o) : te(o) ? o = v[a] = I(L, { children: o }) : o.constructor === A && o.__b ? o = v[a] = I(o.type, o.props, o.key, o.ref, o.__v) : v[a] = o, c = a + g, o.__ = e, o.__b = e.__b + 1, s = null, ~(l = o.__i = ce(o, n, c, h)) && (h--, (s = n[l]) && (s.__u |= 2)), s && s.__v ? (o.__u |= 16, l == c - 1 ? g-- : l == c + 1 ? g++ : l != c && (l > c ? g-- : g++, _ = 1)) : (~l || (i > m ? g-- : i < m && g++), typeof o.type != "function" && (o.__u |= 4))) : v[a] = null;
 	if (_) {
 		for (u = [], d = [], a = 0; a < i; a++) if ((o = v[a]) && 16 & o.__u) {
 			for (g = 0, f = u.length; g < f;) u[p = g + f >> 1] < o.__i ? g = p + 1 : f = p;
@@ -229,21 +383,21 @@ function et(e, t, n, r, i) {
 		}
 		for (g = u.length; a--;) d[a] && (d[a] == g ? g-- : v[a].__u |= 4);
 	}
-	if (h) for (a = 0; a < m; a++) !(s = n[a]) || 2 & s.__u || (s.__e == r && (r = P(s)), en(s, s));
+	if (h) for (a = 0; a < m; a++) !(s = n[a]) || 2 & s.__u || (s.__e == r && (r = z(s)), U(s, s));
 	return r;
 }
-function tt(e, t, n, r) {
+function se(e, t, n, r) {
 	var i, a, o, s, c;
 	if (typeof e.type == "function") {
 		if (e.props.__P) return t;
-		if (i = e.__k) for (a = 0; a < i.length; a++) (o = i[a]) && (o.__ = e, t = tt(o, t, n, !1));
+		if (i = e.__k) for (a = 0; a < i.length; a++) (o = i[a]) && (o.__ = e, t = se(o, t, n, !1));
 		return t;
 	}
-	for (t && !t.parentNode && (t = P(e)) && !t.parentNode && (t = null), s = e.__e, c = t; c && c.nodeType == 8;) c = c.nextSibling;
+	for (t && !t.parentNode && (t = z(e)) && !t.parentNode && (t = null), s = e.__e, c = t; c && c.nodeType == 8;) c = c.nextSibling;
 	for (s != c && (!r && n.moveBefore && s.parentNode ? n.moveBefore(s, t) : n.insertBefore(s, t || null)), t = s; (t &&= t.nextSibling) && t.nodeType == 8 && !t.data.startsWith("$s"););
 	return t;
 }
-function nt(e, t, n, r) {
+function ce(e, t, n, r) {
 	var i, a = e.key, o = e.type, s = t[n], c = s && !(2 & s.__u);
 	if (s === null && a == null || c && a == s.key && o == s.type) return n;
 	if (r > +!!c) {
@@ -252,18 +406,18 @@ function nt(e, t, n, r) {
 	}
 	return -1;
 }
-function rt(e, t, n) {
+function le(e, t, n) {
 	n ??= "", t[0] == "-" ? e.setProperty(t, n) : e[t] = n;
 }
-function it(e, t, n, r, i) {
+function B(e, t, n, r, i) {
 	var a, o;
 	if (t == "style") {
 		if (typeof n == "string") e.style.cssText = n;
 		else {
-			if (typeof r == "string" && (e.style.cssText = r = ""), r) for (t in r) n && t in n || rt(e.style, t);
-			if (n) for (t in n) r && n[t] === r[t] || rt(e.style, t, n[t]);
+			if (typeof r == "string" && (e.style.cssText = r = ""), r) for (t in r) n && t in n || le(e.style, t);
+			if (n) for (t in n) r && n[t] === r[t] || le(e.style, t, n[t]);
 		}
-	} else if (t[0] == "o" && t[1] == "n") typeof n != "function" && (n = null), (e.__e ||= {})[t] = n, n && typeof r == "function" || (o = A[t] || (A[t] = at(t)), (e.__a ||= {})[t] = k, a = t != (t = t.replace(O, "$1")), (t = t.slice(2))[0] < "a" && (t = t.toLowerCase()), n ? e.addEventListener(t, o, a) : e.removeEventListener(t, o, a));
+	} else if (t[0] == "o" && t[1] == "n") typeof n != "function" && (n = null), (e.__e ||= {})[t] = n, n && typeof r == "function" || (o = k[t] || (k[t] = ue(t)), (e.__a ||= {})[t] = O, a = t != (t = t.replace(D, "$1")), (t = t.slice(2))[0] < "a" && (t = t.toLowerCase()), n ? e.addEventListener(t, o, a) : e.removeEventListener(t, o, a));
 	else {
 		if (i == "http://www.w3.org/2000/svg") t = t.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
 		else if (t != "width" && t != "height" && t != "href" && t != "list" && t != "form" && t != "tabIndex" && t != "download" && t != "rowSpan" && t != "colSpan" && t != "role" && t != "popover" && t in e) try {
@@ -274,41 +428,41 @@ function it(e, t, n, r, i) {
 		n == null || !1 === n && t[4] != "-" ? e.removeAttribute(t) : e.setAttribute(t, t == "popover" && n == 1 ? "" : n);
 	}
 }
-function at(e) {
+function ue(e) {
 	return function(t) {
 		var n = this.__e;
 		if (n) {
-			if (n = n[e], t[D] == null) t[D] = k++;
-			else if (t[D] < this.__a[e]) return;
-			return n(x.event ? x.event(t) : t);
+			if (n = n[e], t[E] == null) t[E] = O++;
+			else if (t[E] < this.__a[e]) return;
+			return n(b.event ? b.event(t) : t);
 		}
 	};
 }
-function ot(e, t, n, r, i, a, o, s, c, l) {
-	var u, d, f, p, m, h, g, _, v, y, b, S, C, w, T, E, D, O, k = t.type;
-	if (t.constructor !== ee) return null;
-	128 & n.__u && (c = 32 & n.__u, u = n.__c.__z) && (t.__u |= c, d = a = [], u.nodeType == 8 ? s = st(u, a) : a.push(u), s = a[0] || s), (u = x.__b) && u(t);
+function de(e, t, n, r, i, a, o, s, c, l) {
+	var u, d, f, p, m, h, g, _, v, y, x, S, C, w, T, E, D, O, k = t.type;
+	if (t.constructor !== A) return null;
+	128 & n.__u && (c = 32 & n.__u, u = n.__c.__z) && (t.__u |= c, d = a = [], u.nodeType == 8 ? s = V(u, a) : a.push(u), s = a[0] || s), (u = b.__b) && u(t);
 	e: if (typeof k == "function") {
 		f = o.length;
 		try {
-			if (_ = t.props, v = (u = k.prototype) && u.render, y = (u = k.contextType) && r[u.__c], b = u ? y ? y.props.value : u.__ : r, (p = n.__c) ? (t.__c = p, 2 & p.__g && (p.__g |= 1)) : (v ? t.__c = p = new k(_, b) : (t.__c = p = new ce(_, b), p.constructor = k, p.render = tn), y && y.sub(p), p.state || (p.state = {}), p.__n = r, p.__g |= 8, p.__h = [], p.__k = []), v && (p.__s || (p.__s = p.state), k.getDerivedStateFromProps && (p.__s == p.state && (p.__s = j({}, p.__s)), j(p.__s, k.getDerivedStateFromProps(_, p.__s)))), m = p.props, h = p.state, p.__v = t, n.__c) {
-				if (_ !== m && v && !k.getDerivedStateFromProps && p.componentWillReceiveProps && p.componentWillReceiveProps(_, b), t.__v == n.__v && !(8 & p.__g) || !(4 & p.__g) && p.shouldComponentUpdate && !1 === p.shouldComponentUpdate(_, p.__s, b)) {
+			if (_ = t.props, v = (u = k.prototype) && u.render, y = (u = k.contextType) && r[u.__c], x = u ? y ? y.props.value : u.__ : r, (p = n.__c) ? (t.__c = p, 2 & p.__g && (p.__g |= 1)) : (v ? t.__c = p = new k(_, x) : (t.__c = p = new R(_, x), p.constructor = k, p.render = rt), y && y.sub(p), p.state || (p.state = {}), p.__n = r, p.__g |= 8, p.__h = [], p.__k = []), v && (p.__s || (p.__s = p.state), k.getDerivedStateFromProps && (p.__s == p.state && (p.__s = P({}, p.__s)), P(p.__s, k.getDerivedStateFromProps(_, p.__s)))), m = p.props, h = p.state, p.__v = t, n.__c) {
+				if (_ !== m && v && !k.getDerivedStateFromProps && p.componentWillReceiveProps && p.componentWillReceiveProps(_, x), t.__v == n.__v && !(8 & p.__g) || !(4 & p.__g) && p.shouldComponentUpdate && !1 === p.shouldComponentUpdate(_, p.__s, x)) {
 					t.__v != n.__v && (p.props = _, p.state = p.__s, p.__g &= -9), t.__e = n.__e, t.__k = n.__k, t.__k.some(function(e) {
 						e && (e.__ = t);
-					}), ne.push.apply(p.__h, p.__k), p.__k = [], p.__h.length && o.push(p), s = P(n);
+					}), M.push.apply(p.__h, p.__k), p.__k = [], p.__h.length && o.push(p), s = z(n);
 					break e;
 				}
-				p.componentWillUpdate && p.componentWillUpdate(_, p.__s, b), v && p.componentDidUpdate && p.__h.push(function() {
+				p.componentWillUpdate && p.componentWillUpdate(_, p.__s, x), v && p.componentDidUpdate && p.__h.push(function() {
 					p.componentDidUpdate(m, h, g);
 				});
 			} else v && !k.getDerivedStateFromProps && p.componentWillMount && p.componentWillMount(), v && p.componentDidMount && p.__h.push(p.componentDidMount);
-			p.context = b, p.props = _, p.__P = e, p.__g &= -5, S = x.__r, C = v ? 1 : 25;
+			p.context = x, p.props = _, p.__P = e, p.__g &= -5, S = b.__r, C = v ? 1 : 25;
 			do
 				p.__g &= -9, S && S(t), u = p.render(p.props, p.state = p.__s, p.context);
 			while (8 & p.__g && --C);
-			v && (ne.push.apply(p.__h, p.__k), p.__k = []), p.state = p.__s, p.getChildContext && (r = j({}, r, p.getChildContext())), v && n.__c && p.getSnapshotBeforeUpdate && (g = p.getSnapshotBeforeUpdate(m, h)), w = u && u.type === N && u.key == null ? u.props.children : u, _.__P && (u = s, i = (e = _.__P).namespaceURI, c = a = null, n.props && n.props.__P != e && (n.__k.some(function(e) {
-				e && en(e, e);
-			}), n.__k = null), s = n.__k && P(n, 0)), s = de(e, w, t, n, r, i, a, o, s, c, l), _.__P && (t.__e = null, s = u), t.__u &= -161, d && d.some(M), p.__h.length && o.push(p), 1 & p.__g && (p.__g &= -4);
+			v && (M.push.apply(p.__h, p.__k), p.__k = []), p.state = p.__s, p.getChildContext && (r = P({}, r, p.getChildContext())), v && n.__c && p.getSnapshotBeforeUpdate && (g = p.getSnapshotBeforeUpdate(m, h)), w = u && u.type === L && u.key == null ? u.props.children : u, _.__P && (u = s, i = (e = _.__P).namespaceURI, c = a = null, n.props && n.props.__P != e && (n.__k.some(function(e) {
+				e && U(e, e);
+			}), n.__k = null), s = n.__k && z(n, 0)), s = ae(e, w, t, n, r, i, a, o, s, c, l), _.__P && (t.__e = null, s = u), t.__u &= -161, d && d.some(F), p.__h.length && o.push(p), 1 & p.__g && (p.__g &= -4);
 		} catch (e) {
 			if (o.length = f, t.__v = null, c || a) {
 				if (e && e.then) {
@@ -319,7 +473,7 @@ function ot(e, t, n, r, i, a, o, s, c, l) {
 								if (O == E) break;
 							} else {
 								if (O.nodeType != 8) break;
-								O.data.startsWith("$s") && (E = st(T = O));
+								O.data.startsWith("$s") && (E = V(T = O));
 							}
 						}
 					}
@@ -327,17 +481,17 @@ function ot(e, t, n, r, i, a, o, s, c, l) {
 						for (; s && s.nodeType == 8 && s.nextSibling;) s = s.nextSibling;
 						T = s;
 					}
-					(u = st(T = t.__c.__z || (t.__c.__z = T))) ? (t.__e = T, s = u) : t.__e = s, s &&= s.nextSibling;
-				} else a && a.some(M);
+					(u = V(T = t.__c.__z || (t.__c.__z = T))) ? (t.__e = T, s = u) : t.__e = s, s &&= s.nextSibling;
+				} else a && a.some(F);
 			} else t.__e = n.__e;
 			t.__k ||= n.__k || [], t.__k.some(function(e) {
 				e && (e.__ = t);
-			}), e && e.then || ct(t), (u = n.__c) && u.__v != t && ((t.__c = u).__v = t), x.__e(e, t, n);
+			}), e && e.then || et(t), (u = n.__c) && u.__v != t && ((t.__c = u).__v = t), b.__e(e, t, n);
 		}
-	} else s = t.__e = ut(n.__e, t, n, r, i, a, o, c, l, e);
-	return (u = x.diffed) && u(t), s;
+	} else s = t.__e = nt(n.__e, t, n, r, i, a, o, c, l, e);
+	return (u = b.diffed) && u(t), s;
 }
-function st(e, t) {
+function V(e, t) {
 	if (e && e.nodeType == 8 && e.data.startsWith("$s")) for (var n = 1; e = e.nextSibling;) {
 		if (e.nodeType == 8) {
 			if (e.data.startsWith("$s")) n++;
@@ -346,69 +500,69 @@ function st(e, t) {
 		t && t.push(e);
 	}
 }
-function ct(e) {
-	e && (e.__c && (e.__c.__g |= 4), e.__k && e.__k.some(ct));
+function et(e) {
+	e && (e.__c && (e.__c.__g |= 4), e.__k && e.__k.some(et));
 }
-function lt(e, t, n) {
-	for (var r = 0; r < n.length;) dt(n[r++], n[r++], n[r++]);
-	x.__c && x.__c(t, e), e.some(function(t) {
+function tt(e, t, n) {
+	for (var r = 0; r < n.length;) H(n[r++], n[r++], n[r++]);
+	b.__c && b.__c(t, e), e.some(function(t) {
 		try {
 			e = t.__h, t.__h = [], e.some(function(e) {
 				e.call(t);
 			});
 		} catch (e) {
-			x.__e(e, t.__v);
+			b.__e(e, t.__v);
 		}
 	});
 }
-function ut(e, t, n, r, i, a, o, s, c, l) {
-	var u, d, f, p, m, h, g, _, v = n.props || te, y = t.props, b = t.type;
-	if (b == "svg" ? i = "http://www.w3.org/2000/svg" : b == "math" ? i = "http://www.w3.org/1998/Math/MathML" : i ||= "http://www.w3.org/1999/xhtml", a) {
-		for (u = 0; u < a.length; u++) if ((m = a[u]) && (b ? m.localName == b : m.nodeType == 3)) {
+function nt(e, t, n, r, i, a, o, s, c, l) {
+	var u, d, f, p, m, h, g, _, v = n.props || j, y = t.props, x = t.type;
+	if (x == "svg" ? i = "http://www.w3.org/2000/svg" : x == "math" ? i = "http://www.w3.org/1998/Math/MathML" : i ||= "http://www.w3.org/1999/xhtml", a) {
+		for (u = 0; u < a.length; u++) if ((m = a[u]) && (x ? m.localName == x : m.nodeType == 3)) {
 			e = m, a[u] = null;
 			break;
 		}
 	}
 	if (!e) {
-		if (_ = l.ownerDocument || document, !b) return _.createTextNode(y);
-		e = _.createElementNS(i, b, y.is ? y : l), s &&= (x.__m && x.__m(t, a), !1), a = null;
+		if (_ = l.ownerDocument || document, !x) return _.createTextNode(y);
+		e = _.createElementNS(i, x, y.is ? y : l), s &&= (b.__m && b.__m(t, a), !1), a = null;
 	}
-	if (b) {
-		if (l = b == "template" && e.content || e, a = b == "textarea" && y.defaultValue != null ? null : a && ae.call(l.childNodes), !s && a) for (v = {}, u = 0; u < e.attributes.length; u++) v[(m = e.attributes[u]).name] = m.value;
-		for (u in v) m = v[u], u == "dangerouslySetInnerHTML" ? f = m : u == "children" || u in y || u == "value" && "defaultValue" in y || u == "checked" && "defaultChecked" in y || it(e, u, null, m, i);
-		for (u in y) m = y[u], u == "children" ? p = m : u == "dangerouslySetInnerHTML" ? d = m : u == "value" ? h = m : u == "checked" ? g = m : s && typeof m != "function" || v[u] === m || it(e, u, m, v[u], i);
-		d ? (s || f && (d.__html == f.__html || d.__html == e.innerHTML) || (e.innerHTML = d.__html), t.__k = []) : (f && (e.textContent = ""), (b == "foreignObject" || i == "http://www.w3.org/1998/Math/MathML" && re.test(b)) && (i = "http://www.w3.org/1999/xhtml"), de(l, p, t, n, r, i, a, o, a ? a[0] : n.__k && P(n, 0), s, c), a && a.some(M)), s && b != "textarea" || (u = "value", b == "progress" && h == null ? e.removeAttribute(u) : h == null || h === e[u] && (b != "progress" || h) || it(e, u, h, v[u], i), u = "checked", g != null && g != e[u] && it(e, u, g, v[u], i));
+	if (x) {
+		if (l = x == "template" && e.content || e, a = x == "textarea" && y.defaultValue != null ? null : a && N.call(l.childNodes), !s && a) for (v = {}, u = 0; u < e.attributes.length; u++) v[(m = e.attributes[u]).name] = m.value;
+		for (u in v) m = v[u], u == "dangerouslySetInnerHTML" ? f = m : u == "children" || u in y || u == "value" && "defaultValue" in y || u == "checked" && "defaultChecked" in y || B(e, u, null, m, i);
+		for (u in y) m = y[u], u == "children" ? p = m : u == "dangerouslySetInnerHTML" ? d = m : u == "value" ? h = m : u == "checked" ? g = m : s && typeof m != "function" || v[u] === m || B(e, u, m, v[u], i);
+		d ? (s || f && (d.__html == f.__html || d.__html == e.innerHTML) || (e.innerHTML = d.__html), t.__k = []) : (f && (e.textContent = ""), (x == "foreignObject" || i == "http://www.w3.org/1998/Math/MathML" && ee.test(x)) && (i = "http://www.w3.org/1999/xhtml"), ae(l, p, t, n, r, i, a, o, a ? a[0] : n.__k && z(n, 0), s, c), a && a.some(F)), s && x != "textarea" || (u = "value", x == "progress" && h == null ? e.removeAttribute(u) : h == null || h === e[u] && (x != "progress" || h) || B(e, u, h, v[u], i), u = "checked", g != null && g != e[u] && B(e, u, g, v[u], i));
 	} else v === y || s && e.data == y || (e.data = y);
 	return e;
 }
-function dt(e, t, n, r) {
+function H(e, t, n, r) {
 	try {
 		typeof e == "function" ? t ? t.__x = e(t) || 1 : (r &&= r.__c || r.__e) && (t = r.__x) && (r.__x = null, typeof t == "function" ? t() : e(null)) : e.current = t;
 	} catch (e) {
-		x.__e(e, n);
+		b.__e(e, n);
 	}
 }
-function en(e, t, n) {
+function U(e, t, n) {
 	var r, i, a, o;
-	if (x.unmount && x.unmount(e), !(r = e.ref) || r.current && r.current != e.__e || dt(r, null, t, e), r = e.__c) {
+	if (b.unmount && b.unmount(e), !(r = e.ref) || r.current && r.current != e.__e || H(r, null, t, e), r = e.__c) {
 		if (r.componentWillUnmount) try {
 			r.componentWillUnmount();
 		} catch (e) {
-			x.__e(e, t);
+			b.__e(e, t);
 		}
 		r.__P = r.__n = null;
 	}
-	if (r = e.__k) for (o = 0; o < r.length; o++) r[o] && en(r[o], t, typeof e.type != "function" || n && !e.props.__P);
-	n || ((r = e.__c) && (r = r.__z) && (i = st(r, a = [])) && (r == e.__e && a.some(M), M(i), M(r)), M(e.__e)), e.__e = e.__c = e.__ = null;
+	if (r = e.__k) for (o = 0; o < r.length; o++) r[o] && U(r[o], t, typeof e.type != "function" || n && !e.props.__P);
+	n || ((r = e.__c) && (r = r.__z) && (i = V(r, a = [])) && (r == e.__e && a.some(F), F(i), F(r)), F(e.__e)), e.__e = e.__c = e.__ = null;
 }
-function tn(e, t, n) {
+function rt(e, t, n) {
 	return this.constructor(e, n);
 }
-function nn(e, t) {
+function it(e, t) {
 	var n, r, i, a;
-	x.__ && x.__(e, t), t.nodeType == 9 && (t = t.documentElement), r = (n = e && 32 & e.__u) ? null : t.__k, t.__k = se(N, { children: [e] }), i = [], a = [], ot(t, t.__k, r || te, te, t.namespaceURI, r ? null : t.firstChild ? ae.call(t.childNodes) : null, i, r ? r.__e : t.firstChild, n, a), lt(i, t.__k, a), t.__k.props.children = null;
+	b.__ && b.__(e, t), t.nodeType == 9 && (t = t.documentElement), r = (n = e && 32 & e.__u) ? null : t.__k, t.__k = I(L, { children: [e] }), i = [], a = [], de(t, t.__k, r || j, j, t.namespaceURI, r ? null : t.firstChild ? N.call(t.childNodes) : null, i, r ? r.__e : t.firstChild, n, a), tt(i, t.__k, a), t.__k.props.children = null;
 }
-x = { __e: function(e, t, n, r) {
+b = { __e: function(e, t, n, r) {
 	for (var i, a, o; t = t.__;) if ((i = t.__c) && (t = i.__v) && !(1 & i.__g)) {
 		i.__g |= 4;
 		try {
@@ -417,40 +571,116 @@ x = { __e: function(e, t, n, r) {
 			e = t;
 		}
 	}
-	throw T = 0, e;
-} }, S = 0, ce.prototype.setState = function(e, t) {
+	throw w = 0, e;
+} }, x = 0, R.prototype.setState = function(e, t) {
 	var n = this.__s;
-	n && n != this.state || (n = this.__s = j({}, this.state)), typeof e == "function" && (e = e(j({}, n), this.props)), e && (j(n, e), this.__v && (t && this.__k.push(t), le(this)));
-}, ce.prototype.forceUpdate = function(e) {
-	this.__v && (this.__g |= 4, e && this.__h.push(e), le(this));
-}, ce.prototype.render = N, C = [], T = 0, E = function(e, t) {
+	n && n != this.state || (n = this.__s = P({}, this.state)), typeof e == "function" && (e = e(P({}, n), this.props)), e && (P(n, e), this.__v && (t && this.__k.push(t), re(this)));
+}, R.prototype.forceUpdate = function(e) {
+	this.__v && (this.__g |= 4, e && this.__h.push(e), re(this));
+}, R.prototype.render = L, S = [], w = 0, T = function(e, t) {
 	return e.__v.__b - t.__v.__b;
-}, D = Symbol(), O = /(PointerCapture)$|Capture$/i, k = 0, A = {};
+}, E = Symbol(), D = /(PointerCapture)$|Capture$/i, O = 0, k = {};
+// src/formSubmit.ts
+var at = class extends Error {}, ot = class extends Error {}, st = "sph-extra";
+function ct(e, t) {
+	let n = e.get("email"), r = e.get("firstName"), i = e.get(st);
+	return {
+		...e.has("permission") && { permission: !0 },
+		...typeof n == "string" && { email: n },
+		...t === n && { reviewedEmail: t },
+		...typeof r == "string" && { firstName: r },
+		...typeof i == "string" && i && { honeypot: i }
+	};
+}
+async function lt({ origin: e, key: t, id: n, version: r }, i) {
+	let a = await u(e).formChallengeCreate({
+		key: t,
+		id: n,
+		version: r,
+		submissionId: i
+	});
+	if (a.status !== 200) throw Error("Form challenge refused");
+	let o = Date.now(), { solveChallenge: s } = await import("./solver.js"), { algorithm: c, salt: l, challenge: d, signature: f, maxNumber: p, expiresIn: m } = a.data, h = await s(d, l, c, p).promise;
+	if (!h) throw Error("Form challenge could not be solved");
+	return {
+		submissionId: i,
+		proof: {
+			algorithm: c,
+			salt: l,
+			challenge: d,
+			signature: f,
+			number: h.number
+		},
+		receivedAt: o,
+		staleAt: o + m * 1e3 - 6e4
+	};
+}
+function ut(e) {
+	let t = 0, n, r;
+	async function i() {
+		return n ??= crypto.randomUUID(), r = lt(e, n);
+	}
+	async function o() {
+		let e = Date.now() - t, n = await r?.catch(() => void 0);
+		(!n || Date.now() >= n.staleAt) && (n = await i());
+		let o = n.receivedAt + Math.min(e, a) - Date.now();
+		return o > 0 && await new Promise((e) => {
+			setTimeout(e, o);
+		}), n;
+	}
+	return {
+		async show() {
+			t = Date.now(), await i().catch(() => void 0);
+		},
+		async submit({ answers: t, reviewedEmail: n }) {
+			let { origin: i, key: a, id: s, version: c, device: l, getVisitorId: d, getResponseContext: f } = e, { submissionId: p, proof: m } = await o(), h = d?.(), g = h ? f?.() : void 0, _ = {
+				key: a,
+				id: s,
+				version: c,
+				submissionId: p,
+				proof: m,
+				...h && { visitorId: h },
+				...l && { device: l },
+				...g && { context: g },
+				...ct(t, n)
+			}, v = await u(i).formSubmissionCreate(_);
+			if (v.status === 410) throw new at("This form is no longer accepting submissions.");
+			if (v.status === 400) {
+				let e = v.data.errors?.find((e) => e.pointer === "/email");
+				if (e) throw new ot(e.detail);
+				r = void 0;
+			}
+			if (v.status !== 200) throw Error("Form submission refused");
+			let { outcome: y, suggestedEmail: b } = v.data;
+			return y === "emailSuggestion" && b ? { suggestedEmail: b } : void 0;
+		}
+	};
+}
 // ../../node_modules/.pnpm/preact@11.3.0/node_modules/preact/hooks/dist/hooks.mjs
-var rn, F, an, on = Object.is, sn = 0, cn = [], ln = [], I = x, un = I.__r, dn = I.diffed, er = I.__c, tr = I.unmount;
-function nr(e) {
-	var t = rn++;
-	I.__h && I.__h(F, t, sn || e), sn = 0;
-	var n = F.__H || (F.__H = {
+var dt, W, en, G = Object.is, K = 0, tn = [], q = [], J = b, nn = J.__r, rn = J.diffed, an = J.__c, on = J.unmount;
+function Y(e) {
+	var t = dt++;
+	J.__h && J.__h(W, t, K || e), K = 0;
+	var n = W.__H || (W.__H = {
 		__: [],
 		__h: []
 	});
 	return n.__[t] || (n.__[t] = {});
 }
-function rr(e) {
-	return sn = 1, ir(ni, e);
+function X(e) {
+	return K = 1, sn(rr, e);
 }
-function ir(e, t, n) {
-	var r, i = nr(2);
-	return i.t = e, i.__c || (i.__ = [n ? n(t) : ni(void 0, t), function(e) {
+function sn(e, t, n) {
+	var r, i = Y(2);
+	return i.t = e, i.__c || (i.__ = [n ? n(t) : rr(void 0, t), function(e) {
 		var t = (i.__N || i.__)[0], n = i.t(t, e);
-		on(t, n) || (i.__N = [n, i.__[1]], i.__c.setState({}));
-	}], i.__c = F, F.__f || (F.__f = !0, F.shouldComponentUpdate = (r = F.shouldComponentUpdate, function(e, t, n) {
+		G(t, n) || (i.__N = [n, i.__[1]], i.__c.setState({}));
+	}], i.__c = W, W.__f || (W.__f = !0, W.shouldComponentUpdate = (r = W.shouldComponentUpdate, function(e, t, n) {
 		var i = this.__H;
 		if (!i) return !0;
 		var a = !1, o = this.props != e;
 		if (i.__.some(function(e) {
-			e.__N && (a = !0, on(e.__[0], e.__N[0]) || (o = !0));
+			e.__N && (a = !0, G(e.__[0], e.__N[0]) || (o = !0));
 		}), r) {
 			var s = r.call(this, e, t, n);
 			return a ? s || o : s;
@@ -458,76 +688,76 @@ function ir(e, t, n) {
 		return !a || o;
 	}))), i.__;
 }
-function ar(e) {
-	return sn = 5, function(e, t) {
-		var n = nr(7);
+function cn(e) {
+	return K = 5, function(e, t) {
+		var n = Y(7);
 		return function(e, t) {
 			return !e || e.length != t.length || t.some(function(t, n) {
-				return !on(t, e[n]);
+				return !G(t, e[n]);
 			});
 		}(n.__H, t) && (n.__ = e(), n.__H = t), n.__;
 	}(function() {
 		return { current: e };
 	}, []);
 }
-function or() {
-	for (var e = nr(11), t = F.__v; !e.__;) {
+function ln() {
+	for (var e = Y(11), t = W.__v; !e.__;) {
 		var n = t.__c || t, r = n.__m || !t.__ && (n.__m = ["P0", 0]);
 		r && (e.__ = r[0] + "-" + r[1]++), t = t.__;
 	}
 	return e.__;
 }
-function sr(e) {
+function un(e) {
 	for (var t, n = [], r = function() {
 		try {
-			ei(t);
+			Z(t);
 		} catch (r) {
-			e ? I.__e(r, { __: (t = t.__P) && t.__v }) : (t.__c = function() {
+			e ? J.__e(r, { __: (t = t.__P) && t.__v }) : (t.__c = function() {
 				throw r;
 			}, n.push(t));
 		}
-	}; t = ln.shift();) r();
-	ln = n;
+	}; t = q.shift();) r();
+	q = n;
 }
-function cr() {
+function dn() {
 	var e;
 	do
-		for (sr(1); e = cn.shift();) {
+		for (un(1); e = tn.shift();) {
 			var t = e.__H;
 			if (e.__P && t) try {
-				t.__h.some(ei), t.__h.some(ti), t.__h = [];
+				t.__h.some(Z), t.__h.some(Q), t.__h = [];
 			} catch (n) {
-				t.__h = [], I.__e(n, e.__v);
+				t.__h = [], J.__e(n, e.__v);
 			}
 		}
-	while (ln.length);
+	while (q.length);
 }
-I.__k = sr, I.__r = function(e) {
-	un && un(e);
+J.__k = un, J.__r = function(e) {
+	nn && nn(e);
 	var t = e.__c, n = t.__H;
-	n && (F == t ? t.__h = [] : (n.__h.some(ei), n.__h.some(ti)), n.__h = [], n.__.some(function(e) {
+	n && (W == t ? t.__h = [] : (n.__h.some(Z), n.__h.some(Q)), n.__h = [], n.__.some(function(e) {
 		e.__N && (e.__ = e.__N), e.u = e.__N = void 0;
-	})), F = t, rn = 0;
-}, I.diffed = function(e) {
-	dn && dn(e);
+	})), W = t, dt = 0;
+}, J.diffed = function(e) {
+	rn && rn(e);
 	var t = e.__c;
-	t && t.__H && (t.__H.__h.length && dr(cn.push(t)), t.__H.__.some(function(e) {
+	t && t.__H && (t.__H.__h.length && nr(tn.push(t)), t.__H.__.some(function(e) {
 		e.u && (e.__H = e.u);
-	})), F = null;
-}, I.__c = function(e, t) {
+	})), W = null;
+}, J.__c = function(e, t) {
 	t.some(function(e) {
 		try {
-			e.__h.some(ei), e.__h = e.__h.filter(function(e) {
-				return !e.__ || ti(e);
+			e.__h.some(Z), e.__h = e.__h.filter(function(e) {
+				return !e.__ || Q(e);
 			});
 		} catch (t) {
 			e.__h = [function() {
 				throw t;
 			}];
 		}
-	}), er && er(e, t);
-}, I.unmount = function(e) {
-	tr && tr(e);
+	}), an && an(e, t);
+}, J.unmount = function(e) {
+	on && on(e);
 	var t, n, r = e.__c;
 	r && r.__H && (r.__H.__.some(function(r) {
 		try {
@@ -536,35 +766,35 @@ I.__k = sr, I.__r = function(e) {
 					for (n = e.__; n && (!n.__c || !n.__c.__P);) n = n.__;
 					n &&= n.__c;
 				}
-				r.__P = n, dr(ln.push(r));
-			} else ei(r);
+				r.__P = n, nr(q.push(r));
+			} else Z(r);
 		} catch (e) {
 			t = e;
 		}
-	}), r.__H = void 0, t && I.__e(t, r.__v));
+	}), r.__H = void 0, t && J.__e(t, r.__v));
 };
-var lr = typeof requestAnimationFrame == "function";
-function ur(e) {
+var er = typeof requestAnimationFrame == "function";
+function tr(e) {
 	var t = function() {
-		clearTimeout(n), lr && cancelAnimationFrame(r), setTimeout(e);
-	}, n = setTimeout(t, 35), r = lr && requestAnimationFrame(t);
+		clearTimeout(n), er && cancelAnimationFrame(r), setTimeout(e);
+	}, n = setTimeout(t, 35), r = er && requestAnimationFrame(t);
 }
-function dr(e) {
-	e != 1 && an == I.requestAnimationFrame || ((an = I.requestAnimationFrame) || ur)(cr);
+function nr(e) {
+	e != 1 && en == J.requestAnimationFrame || ((en = J.requestAnimationFrame) || tr)(dn);
 }
-function ei(e) {
+function Z(e) {
 	var t = e.__c;
 	typeof t == "function" && (e.__c = void 0, t());
 }
-function ti(e) {
+function Q(e) {
 	e.__c = e.__();
 }
-function ni(e, t) {
+function rr(e, t) {
 	return typeof t == "function" ? t(e) : t;
 }
 // ../../node_modules/.pnpm/preact@11.3.0/node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs
-var ri = Symbol.for("pv"), ii = 0;
-function L(e, t, n, r, i, a) {
+var ir = Symbol.for("pv"), ar = 0;
+function $(e, t, n, r, i, a) {
 	t ||= {};
 	var o, s, c = t;
 	if ("ref" in c && typeof e != "function") for (s in c = {}, t) s == "ref" ? o = t[s] : c[s] = t[s];
@@ -578,44 +808,44 @@ function L(e, t, n, r, i, a) {
 		__b: 0,
 		__e: null,
 		__c: null,
-		constructor: ri,
-		__v: --ii,
+		constructor: ir,
+		__v: --ar,
 		__i: -1,
 		__u: 0
 	};
-	return (i || a) && (l.__source = i, l.__self = a), x.vnode && x.vnode(l), l;
+	return (i || a) && (l.__source = i, l.__self = a), b.vnode && b.vnode(l), l;
 }
 // src/formBlocks.tsx
-function ai({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i, onClick: a }) {
-	let o = or();
+function or({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i, onClick: a }) {
+	let o = ln();
 	switch (e.type) {
-		case "Heading": return /* @__PURE__ */ L("h2", { children: e.props.text });
-		case "Text": return /* @__PURE__ */ L("p", { children: e.props.text });
+		case "Heading": return /* @__PURE__ */ $("h2", { children: e.props.text });
+		case "Text": return /* @__PURE__ */ $("p", { children: e.props.text });
 		case "Image": {
-			let t = g(e.props.url);
-			return t ? /* @__PURE__ */ L("img", {
+			let t = h(e.props.url);
+			return t ? /* @__PURE__ */ $("img", {
 				src: t.href,
 				alt: e.props.alt,
 				referrerPolicy: "no-referrer"
-			}) : /* @__PURE__ */ L("span", { children: e.props.alt });
+			}) : /* @__PURE__ */ $("span", { children: e.props.alt });
 		}
 		case "UrlButton": {
-			let t = g(e.props.url);
-			return t ? /* @__PURE__ */ L("a", {
+			let t = h(e.props.url);
+			return t ? /* @__PURE__ */ $("a", {
 				class: "form-url-button",
 				href: t.href,
 				rel: "noreferrer",
 				onClick: a,
 				children: e.props.label
-			}) : /* @__PURE__ */ L("span", { children: e.props.label });
+			}) : /* @__PURE__ */ $("span", { children: e.props.label });
 		}
-		case "CloseButton": return /* @__PURE__ */ L("button", {
+		case "CloseButton": return /* @__PURE__ */ $("button", {
 			type: "button",
 			onClick: i,
 			children: e.props.label
 		});
-		case "Email": return /* @__PURE__ */ L(N, { children: [
-			/* @__PURE__ */ L("label", { children: [e.props.label, /* @__PURE__ */ L("input", {
+		case "Email": return /* @__PURE__ */ $(L, { children: [
+			/* @__PURE__ */ $("label", { children: [e.props.label, /* @__PURE__ */ $("input", {
 				name: "email",
 				type: "email",
 				autocomplete: "email",
@@ -623,21 +853,21 @@ function ai({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i,
 				"aria-invalid": n ? !0 : void 0,
 				"aria-describedby": n ? o : void 0
 			})] }),
-			n && /* @__PURE__ */ L("p", {
+			n && /* @__PURE__ */ $("p", {
 				id: o,
 				children: n
 			}),
 			r
 		] });
-		case "FirstName": return /* @__PURE__ */ L("label", { children: [e.props.label, /* @__PURE__ */ L("input", {
+		case "FirstName": return /* @__PURE__ */ $("label", { children: [e.props.label, /* @__PURE__ */ $("input", {
 			name: "firstName",
 			type: "text"
 		})] });
-		case "Permission": return /* @__PURE__ */ L("label", { children: [/* @__PURE__ */ L("input", {
+		case "Permission": return /* @__PURE__ */ $("label", { children: [/* @__PURE__ */ $("input", {
 			name: "permission",
 			type: "checkbox"
 		}), e.props.label] });
-		case "Button": return /* @__PURE__ */ L("button", {
+		case "Button": return /* @__PURE__ */ $("button", {
 			type: "submit",
 			disabled: t,
 			children: e.props.label
@@ -645,1935 +875,196 @@ function ai({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i,
 		default: return null;
 	}
 }
-// src/formSubmit.ts
-var oi = class extends Error {}, si = class extends Error {}, ci = {
-	credentials: "omit",
-	referrerPolicy: "no-referrer"
-};
-async function li({ origin: e, key: t, id: n, version: r, device: i, getVisitorId: a, getResponseContext: o }, c, { answers: l, reviewedEmail: u }) {
-	let f = new URL(s, e);
-	f.search = new URLSearchParams({
-		key: t,
-		id: n,
-		version: r,
-		submissionId: c
-	}).toString();
-	let p = await fetch(f, ci);
-	if (!p.ok) throw Error("Form challenge refused");
-	let m = await p.json(), { solveChallenge: h } = await import("./solver.js"), { algorithm: g, salt: _, challenge: v, signature: y, maxNumber: b } = m, x = await h(v, _, g, b).promise;
-	if (!x) throw Error("Form challenge could not be solved");
-	let S = {
-		algorithm: g,
-		salt: _,
-		challenge: v,
-		signature: y,
-		number: x.number
-	}, C = a?.(), w = C ? o?.() : void 0, T = l.get("email"), E = l.get("firstName"), D = {
-		key: t,
-		id: n,
-		version: r,
-		submissionId: c,
-		proof: S,
-		...l.has("permission") && { permission: !0 },
-		...C && { visitorId: C },
-		...i && { device: i },
-		...w && { context: w },
-		...typeof T == "string" && { email: T },
-		...u === T && { reviewedEmail: u },
-		...typeof E == "string" && { firstName: E }
-	}, O = await fetch(new URL(d, e), {
-		...ci,
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(D)
-	});
-	if (O.status === 410) throw new oi("This form is no longer accepting submissions.");
-	if (O.status === 400) {
-		let e = (await O.json()).errors?.find((e) => e.pointer === "/email");
-		if (e) throw new si(e.detail);
-	}
-	if (O.status !== 200) throw Error("Form submission refused");
-	let { outcome: k, suggestedEmail: A } = await O.json();
-	return k === "emailSuggestion" && A ? { suggestedEmail: A } : void 0;
-}
 // src/formView.tsx
-function ui({ content: e, submission: t, close: n }) {
-	let r = ar(void 0), i = ar(void 0), [a, o] = rr(), [s, c] = rr(), [l, u] = rr("ready");
+function sr({ content: e, submission: t, filling: n, close: r }) {
+	let i = cn(void 0), [a, o] = X(), [s, c] = X(), [l, u] = X("ready");
 	function d(e, t) {
 		let n = e.form, r = n?.querySelector("input[name=\"email\"]");
 		n && r && r.value === a?.email && (r.value = t, i.current = t, o(void 0), n.requestSubmit());
 	}
-	async function f(e) {
-		if (e.preventDefault(), t.preview) {
+	let f = t.preview ? void 0 : t;
+	async function p(e) {
+		if (e.preventDefault(), !n) {
 			u("complete");
 			return;
 		}
-		let n = e.currentTarget, s = new FormData(n), d = s.get("email");
-		if (!(l === "sending" || l === "closed" || a?.email === d && i.current !== d)) {
+		let t = e.currentTarget, r = new FormData(t), s = r.get("email");
+		if (!(l === "sending" || l === "closed" || a?.email === s && i.current !== s)) {
 			u("sending");
 			try {
-				r.current ??= crypto.randomUUID();
-				let e = await li(t, r.current, {
-					answers: s,
+				let e = await n.submit({
+					answers: r,
 					reviewedEmail: i.current
 				});
-				if (e && typeof d == "string") {
-					n.querySelector("input[name=\"email\"]")?.value === d && o({
-						email: d,
+				if (e && typeof s == "string") {
+					t.querySelector("input[name=\"email\"]")?.value === s && o({
+						email: s,
 						suggestion: e.suggestedEmail
 					}), u("ready");
 					return;
 				}
-				u("complete"), t.onComplete?.();
+				u("complete"), f?.onComplete?.();
 			} catch (e) {
-				if (e instanceof si && typeof d == "string") {
+				if (e instanceof ot && typeof s == "string") {
 					c({
-						email: d,
+						email: s,
 						detail: e.message
 					}), u("ready");
 					return;
 				}
-				u(e instanceof oi ? "closed" : "failed");
+				u(e instanceof at ? "closed" : "failed");
 			}
 		}
 	}
-	let p = t.preview ? void 0 : t.onClick, m = a && /* @__PURE__ */ L("div", { children: [
-		/* @__PURE__ */ L("output", { children: [
+	let m = f?.onClick, h = a && /* @__PURE__ */ $("div", { children: [
+		/* @__PURE__ */ $("output", { children: [
 			"Did you mean ",
 			a.suggestion,
 			"?"
 		] }),
-		/* @__PURE__ */ L("button", {
+		/* @__PURE__ */ $("button", {
 			type: "button",
 			onClick: (e) => d(e.currentTarget, a.suggestion),
 			children: "Use suggested email"
 		}),
-		/* @__PURE__ */ L("button", {
+		/* @__PURE__ */ $("button", {
 			type: "button",
 			onClick: (e) => d(e.currentTarget, a.email),
 			children: "Keep email as typed"
 		})
 	] });
-	return /* @__PURE__ */ L(N, { children: [
-		/* @__PURE__ */ L("div", {
+	return /* @__PURE__ */ $(L, { children: [
+		/* @__PURE__ */ $("div", {
 			"aria-live": "polite",
-			children: l === "complete" && e.root.props.success.map((e) => /* @__PURE__ */ L(ai, {
+			children: l === "complete" && e.root.props.success.map((e) => /* @__PURE__ */ $(or, {
 				block: e,
-				onClose: n,
-				onClick: () => p?.("success")
+				onClose: r,
+				onClick: () => m?.("success")
 			}, e.props.id))
 		}),
-		l !== "complete" && /* @__PURE__ */ L("form", {
-			onSubmit: (e) => void f(e),
+		l !== "complete" && /* @__PURE__ */ $("form", {
+			onSubmit: (e) => void p(e),
 			onInput: (e) => function(e) {
 				let t = e.querySelector("input[name=\"email\"]")?.value;
 				a && t !== a.email && o(void 0), s && t !== s.email && c(void 0), t !== i.current && (i.current = void 0);
 			}(e.currentTarget),
 			children: [
-				e.root.props.capture.map((e) => /* @__PURE__ */ L(ai, {
+				e.root.props.capture.map((e) => /* @__PURE__ */ $(or, {
 					block: e,
 					disabled: l === "sending" || l === "closed" || a !== void 0,
 					emailError: s?.detail,
-					emailWarning: m,
-					onClose: n,
-					onClick: () => p?.("capture")
+					emailWarning: h,
+					onClose: r,
+					onClick: () => m?.("capture")
 				}, e.props.id)),
-				l === "closed" && /* @__PURE__ */ L("p", {
+				l === "closed" && /* @__PURE__ */ $("p", {
 					role: "alert",
 					children: "This form is no longer accepting submissions."
 				}),
-				l === "failed" && /* @__PURE__ */ L("p", {
+				l === "failed" && /* @__PURE__ */ $("p", {
 					role: "alert",
 					children: "The form could not be submitted. Try again."
+				}),
+				/* @__PURE__ */ $("input", {
+					class: "form-extra",
+					name: "sph-extra",
+					type: "text",
+					"aria-hidden": "true",
+					tabIndex: -1,
+					autocomplete: "off"
 				})
 			]
 		}),
-		/* @__PURE__ */ L("button", {
+		/* @__PURE__ */ $("button", {
 			type: "button",
-			onClick: n,
+			onClick: r,
 			children: "Close"
 		})
 	] });
 }
 // src/formPopup.ts
-var di = /* @__PURE__ */ new WeakMap();
-function ea(e) {
-	let t = di.get(e);
+var cr = /* @__PURE__ */ new WeakMap();
+function lr(e) {
+	let t = cr.get(e);
 	if (t) return t;
 	let n = new ((e.defaultView?.CSSStyleSheet) ?? CSSStyleSheet)();
-	return n.replaceSync("\n    :host { all: initial; color-scheme: light dark; }\n    dialog { font: 16px/1.5 system-ui, sans-serif; background: var(--sph-background); color: var(--sph-text); }\n    form > label { display: block; margin-block: 8px; }\n    label > input:not([type=\"checkbox\"]) { display: block; font: inherit; }\n    img { max-width: 100%; height: auto; }\n    .form-url-button { display: inline-block; padding: 2px 8px; }\n    .form-url-button, button[type=\"submit\"] { background: var(--sph-accent); color: var(--sph-accent-text); }\n    dialog[data-format=\"slide-in\"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }\n    dialog[data-format=\"bar\"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; }\n    dialog[data-format=\"embedded\"] { position: static; margin: 0; }\n    [data-teaser] { position: fixed; inset: auto 16px 16px auto; }\n  "), di.set(e, n), n;
+	return n.replaceSync("\n    :host { all: initial; color-scheme: light dark; }\n    dialog { font: 16px/1.5 system-ui, sans-serif; background: var(--sph-background); color: var(--sph-text); }\n    form > label { display: block; margin-block: 8px; }\n    label > input:not([type=\"checkbox\"]) { display: block; font: inherit; }\n    img { max-width: 100%; height: auto; }\n    .form-extra { position: absolute; left: -10000px; }\n    .form-url-button { display: inline-block; padding: 2px 8px; }\n    .form-url-button, button[type=\"submit\"] { background: var(--sph-accent); color: var(--sph-accent-text); }\n    dialog[data-format=\"slide-in\"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }\n    dialog[data-format=\"bar\"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; }\n    dialog[data-format=\"embedded\"] { position: static; margin: 0; }\n    [data-teaser] { position: fixed; inset: auto 16px 16px auto; }\n  "), cr.set(e, n), n;
 }
-function ta(e, { format: t, mount: n, teaser: r, canOpen: i, onOpen: a }, o) {
+function ur(e, { format: t, mount: n, teaser: r, canOpen: i, onOpen: a }, o) {
 	let s = n.ownerDocument, c = s.createElement("div"), l = c.attachShadow({ mode: "open" });
-	l.adoptedStyleSheets = [ea(s)];
+	l.adoptedStyleSheets = [lr(s)];
 	let u = s.createElement("dialog"), { capture: d, theme: f } = e.root.props, p = d.find((e) => e.type === "Heading")?.props.text ?? "Form";
-	u.setAttribute("aria-label", p), u.style.setProperty("--sph-background", f.background), u.style.setProperty("--sph-text", f.text), u.style.setProperty("--sph-accent", f.accent), u.style.setProperty("--sph-accent-text", f.accentText), u.dataset.format = t, l.append(u), nn(oe(ui, {
+	u.setAttribute("aria-label", p), u.style.setProperty("--sph-background", f.background), u.style.setProperty("--sph-text", f.text), u.style.setProperty("--sph-accent", f.accent), u.style.setProperty("--sph-accent-text", f.accentText), u.dataset.format = t, l.append(u);
+	let m = o.preview ? void 0 : ut(o);
+	it(ne(sr, {
 		content: e,
 		submission: o,
+		filling: m,
 		close: () => u.close()
 	}), u), u.addEventListener("close", () => {
-		nn(null, u), c.remove();
+		it(null, u), c.remove();
 	}, { once: !0 }), n.append(c);
-	let m = () => {
-		t === "popup" ? u.showModal() : u.show(), u.dataset.presented = "true", a?.();
+	let h = () => {
+		t === "popup" ? u.showModal() : u.show(), u.dataset.presented = "true", m?.show(), a?.();
 	};
 	if (r) {
 		let e = s.createElement("button");
 		e.type = "button", e.dataset.teaser = "", e.textContent = p, e.addEventListener("click", () => {
-			e.remove(), i?.() ? m() : u.dispatchEvent(new Event("close"));
+			e.remove(), i?.() ? h() : u.dispatchEvent(new Event("close"));
 		}, { once: !0 }), l.append(e);
-	} else m();
+	} else h();
 	return u;
 }
 // src/formPreviewLink.ts
-function na() {
+function dr() {
 	return new URLSearchParams(location.search).get("sph_form");
 }
-// src/generated/collect/core/bodySerializer.gen.ts
-var ra = { bodySerializer: (e) => JSON.stringify(e, (e, t) => typeof t == "bigint" ? t.toString() : t) }, ia = class extends Error {
-	name = "KyError";
-	get isKyError() {
-		return !0;
-	}
-}, aa = class extends ia {
-	name = "HTTPError";
-	response;
-	request;
-	options;
-	data;
-	constructor(e, t, n) {
-		let r = `${e.status || e.status === 0 ? e.status : ""} ${e.statusText ?? ""}`.trim(), i = r ? `status code ${r}` : "an unknown error";
-		super(`Request failed with ${i}: ${t.method} ${t.url}`), this.response = e, this.request = t, this.options = n;
-	}
-}, oa = class extends ia {
-	name = "NetworkError";
-	request;
-	constructor(e, t) {
-		super(`Request failed due to a network error: ${e.method} ${e.url}`, t), this.request = e;
-	}
-}, R = (e) => typeof e == "object" && !!e, z = (e) => R(e) && !Array.isArray(e), sa = (e) => typeof e == "number" && e >= 0, ca = Object.prototype.toString, B = (e) => e instanceof Error || ca.call(e) === "[object Error]", la = (e) => e instanceof globalThis.Request || ca.call(e) === "[object Request]", V = (e) => {
-	let t = globalThis.Request;
-	if (e instanceof t) return !0;
-	if (!R(e)) return !1;
-	let n = t.prototype, r = Reflect.getPrototypeOf(e);
-	for (; r;) {
-		if (Object.prototype.isPrototypeOf.call(r, n) && Object.getOwnPropertyDescriptor(r, Symbol.toStringTag)?.value === "Request") return !0;
-		r = Reflect.getPrototypeOf(r);
-	}
-	return !1;
-}, H = (e) => e instanceof globalThis.Response || ca.call(e) === "[object Response]", ua = class e extends Error {
-	static wrap(t) {
-		return B(t) ? t : new e(t);
-	}
-	name = "NonError";
-	value;
-	constructor(e) {
-		let t = "Non-error value was thrown";
-		try {
-			typeof e == "string" ? t = e : R(e) && "message" in e && typeof e.message == "string" && (t = e.message);
-		} catch {}
-		super(t), this.value = e;
-	}
-}, da = class extends ia {
-	name = "ForceRetryError";
-	customDelay;
-	code;
-	customRequest;
-	constructor(e) {
-		if (e === null) throw TypeError("The `ky.retry()` options must be an object");
-		let t = e?.delay;
-		if (t !== void 0 && !sa(t)) throw TypeError("The `ky.retry()` `delay` option must be a non-negative number or `Infinity`");
-		if (e?.code !== void 0 && typeof e.code != "string") throw TypeError("The `ky.retry()` `code` option must be a string");
-		if (e?.request !== void 0 && !la(e.request)) throw TypeError("The `ky.retry()` `request` option must be a `Request`");
-		let n = e?.cause === void 0 ? void 0 : ua.wrap(e.cause);
-		super(e?.code === void 0 ? "Forced retry" : `Forced retry: ${e.code}`, n ? { cause: n } : void 0), this.customDelay = e?.delay, this.code = e?.code, this.customRequest = e?.request;
-	}
-}, eo = class extends Error {
-	name = "SchemaValidationError";
-	issues;
-	constructor(e) {
-		super("Response schema validation failed"), this.issues = e;
-	}
-}, U = class extends ia {
-	name = "TimeoutError";
-	request;
-	constructor(e) {
-		super(`Request timed out: ${e.method} ${e.url}`), this.request = e;
-	}
-}, to = (() => {
-	if (typeof globalThis.ReadableStream != "function" || typeof globalThis.Request != "function") return !1;
-	let e = !1;
-	try {
-		let t = new globalThis.Request("https://empty.invalid", {
-			body: new globalThis.ReadableStream(),
-			method: "POST",
-			get duplex() {
-				return e = !0, "half";
-			}
-		}).headers.has("Content-Type"), n = "Bun" in globalThis || "Deno" in globalThis;
-		return (e || n) && !t;
-	} catch {
-		return !1;
-	}
-})(), no = typeof globalThis.AbortController == "function", ro = typeof globalThis.AbortSignal == "function" && typeof globalThis.AbortSignal.any == "function", io = typeof globalThis.ReadableStream == "function", ao = typeof globalThis.FormData == "function", oo = [
-	"get",
-	"post",
-	"put",
-	"patch",
-	"head",
-	"delete",
-	"query"
-], so = {
-	json: "application/json",
-	text: "text/*",
-	formData: "multipart/form-data",
-	arrayBuffer: "*/*",
-	blob: "*/*",
-	bytes: "*/*"
-}, co = () => Object.keys(so).filter((e) => e !== "bytes" || typeof globalThis.Response?.prototype?.bytes == "function"), lo = 0x7fffffff, uo = Symbol.for("ky.stop"), es = class {
-	get isRetryMarker() {
-		return !0;
-	}
-	options;
-	constructor(e) {
-		this.options = e;
-	}
-}, ts = (e) => e instanceof es || e?.isRetryMarker === !0, ns = (e) => new es(e), rs = [
-	"onUploadProgress",
-	"onDownloadProgress",
-	"timeout",
-	"fetch",
-	"throwHttpErrors"
-], is = {
-	json: !0,
-	parseJson: !0,
-	stringifyJson: !0,
-	searchParams: !0,
-	baseUrl: !0,
-	prefix: !0,
-	retry: !0,
-	timeout: !0,
-	totalTimeout: !0,
-	maxResponseSize: !0,
-	hooks: !0,
-	throwHttpErrors: !0,
-	onDownloadProgress: !0,
-	onUploadProgress: !0,
-	fetch: !0,
-	context: !0
-}, as = {
-	method: !0,
-	headers: !0,
-	body: !0,
-	mode: !0,
-	credentials: !0,
-	cache: !0,
-	redirect: !0,
-	referrer: !0,
-	referrerPolicy: !0,
-	integrity: !0,
-	keepalive: !0,
-	signal: !0,
-	window: !0,
-	duplex: !0
-}, os = class extends ia {
-	name = "ResponseSizeError";
-	request;
-	maxResponseSize;
-	constructor(e, t) {
-		super(`Response body exceeded ${t} bytes: ${e.method} ${e.url}`), this.request = e, this.maxResponseSize = t;
-	}
-}, ss = new TextEncoder(), cs = /* @__PURE__ */ new WeakMap(), ls = /* @__PURE__ */ new Set([
-	101,
-	103,
-	204,
-	205,
-	304
-]), W = (e, t) => {
-	let n = e?.body;
-	n && n !== t?.body && n.cancel().catch(() => void 0);
-}, us = (e) => Math.max(0, Number(e.get("content-length")) || 0), G = (e) => ss.encode(e).byteLength, ds = (e) => e.replaceAll(/\r\n|\r|\n/g, "\r\n"), ec = (e) => e.replaceAll("\n", "%0A").replaceAll("\r", "%0D").replaceAll("\"", "%22"), tc = (e) => {
-	if (!e) return 0;
-	if (e instanceof FormData) {
-		let t = 0;
-		for (let [n, r] of e) t += 44, t += G(`Content-Disposition: form-data; name="${ec(ds(n))}"`), r instanceof Blob && (t += G(`; filename="${ec(r.name ?? "")}"`), t += G(`\r
-Content-Type: ${r.type || "application/octet-stream"}`)), t += 4, t += typeof r == "string" ? G(ds(r)) : r.size, t += 2;
-		return t === 0 ? 0 : t + 40 + 6;
-	}
-	return e instanceof Blob ? e.size : e instanceof ArrayBuffer || ArrayBuffer.isView(e) ? e.byteLength : typeof e == "string" ? G(e) : e instanceof URLSearchParams ? G(e.toString()) : 0;
-}, nc = (e, t, n) => {
-	let r, i = 0;
-	return e.pipeThrough(new TransformStream({
-		transform(e, a) {
-			if (a.enqueue(e), r) {
-				i += r.byteLength;
-				let e = t === 0 ? 0 : i / t;
-				e >= 1 && (e = 1 - 2 ** -52), n?.({
-					percent: e,
-					totalBytes: t === 0 ? 0 : Math.max(t, i),
-					transferredBytes: i
-				}, r);
-			}
-			r = e;
-		},
-		flush() {
-			let e = r ?? /* @__PURE__ */ new Uint8Array();
-			i += e.byteLength, n?.({
-				percent: 1,
-				totalBytes: i,
-				transferredBytes: i
-			}, e);
-		}
-	}));
-}, rc = (e, t, n = t.body ? cs.get(t.body) : void 0) => {
-	let r = e.clone.bind(e);
-	if (e.body && n) {
-		cs.set(e.body, n);
-		for (let t of Object.keys(so)) {
-			if (typeof e[t] != "function") continue;
-			let r = e[t].bind(e);
-			Object.defineProperty(e, t, {
-				async value() {
-					try {
-						return await r();
-					} catch (e) {
-						throw n() ?? e;
-					}
-				},
-				writable: !0,
-				configurable: !0
-			});
-		}
-	}
-	return Object.defineProperties(e, {
-		url: { value: t.url },
-		redirected: { value: t.redirected },
-		type: { value: t.type },
-		headers: { value: t.headers },
-		clone: {
-			value() {
-				let t = r();
-				return e.body && n && cs.set(e.body, n), rc(t, e);
-			},
-			writable: !0,
-			configurable: !0
-		}
-	}), e;
-}, ic = (e) => {
-	let { body: t } = e;
-	if (!(!t || e.bodyUsed || t.locked || ls.has(e.status))) return t;
-}, ac = (e, t, n) => {
-	let r = ic(e);
-	if (!r || n === 1e400) return e;
-	let i = 0, a, o = cs.get(r), s = r.pipeThrough(new TransformStream({ transform(e, r) {
-		if ((i += e.byteLength) > n) throw a = new os(t, n);
-		r.enqueue(e);
-	} }));
-	return rc(new Response(s, e), e, () => a ?? o?.());
-}, oc = (e, t) => {
-	let n = ic(e);
-	if (!n) return e;
-	let r = e.headers.get("content-encoding")?.toLowerCase(), i = nc(n, r && r !== "identity" ? 0 : us(e.headers), t);
-	return rc(new Response(i, e), e);
-}, sc = (e, t, n) => {
-	if (!e.body || e.bodyUsed || e.body.locked || e.keepalive || e.mode === "no-cors" || !V(e)) return e;
-	let r = tc(n ?? e.body) || us(e.headers);
-	return new Request(e, {
-		duplex: "half",
-		body: nc(e.body, r, t),
-		headers: e.headers,
-		referrer: e.referrer,
-		referrerPolicy: e.referrerPolicy
-	});
-}, cc = Symbol.for("ky.replaceOption"), K = (e) => R(e) && e[cc] === !0 ? {
-	isReplace: !0,
-	value: e.value
-} : {
-	isReplace: !1,
-	value: e
-}, q = (...e) => {
-	for (let t of e) if (t !== void 0 && !z(t)) throw TypeError("The `options` argument must be an object");
-	return ul({}, ...e);
-}, lc = (e = {}, t = {}) => {
-	let n = new globalThis.Headers(e);
-	for (let [e, r] of Object.entries(tl(t))) r === void 0 ? n.delete(e) : n.set(e, r);
-	return n;
-}, uc = (e) => {
-	if (!z(e)) return !1;
-	let t = Object.getPrototypeOf(e);
-	return t === Object.prototype || t === null;
-}, J = (e) => uc(e) || Array.isArray(e), dc = (e) => {
-	if (e instanceof URLSearchParams) {
-		let t = new URLSearchParams(e), n = e[Z];
-		return n && (t[Z] = new Set(n)), t;
-	}
-	return Array.isArray(e) ? [...e] : uc(e) ? { ...e } : e;
-}, el = (e) => Array.isArray(e) ? e.map((e) => dc(e)) : dc(e), Y = (e, t = /* @__PURE__ */ new WeakMap()) => {
-	if (!J(e)) return e;
-	let n = t.get(e);
-	if (n) return n;
-	if (Array.isArray(e)) {
-		let n = [];
-		t.set(e, n);
-		for (let r of e) n.push(Y(r, t));
-		return n;
-	}
-	let r = Object.getPrototypeOf(e) === null ? Object.create(null) : {};
-	t.set(e, r);
-	for (let n of Reflect.ownKeys(e)) Object.prototype.propertyIsEnumerable.call(e, n) && Object.defineProperty(r, n, {
-		value: Y(e[n], t),
-		writable: !0,
-		enumerable: !0,
-		configurable: !0
-	});
-	return r;
-}, tl = (e) => {
-	if (uc(e)) return e;
-	let t = e instanceof globalThis.Headers, n = {};
-	for (let [r, i] of new globalThis.Headers(e).entries()) n[r] = t && i === "undefined" ? void 0 : i;
-	return n;
-}, nl = (e, t) => {
-	let n = /* @__PURE__ */ new Map();
-	for (let [r, i] of [...Object.entries(tl(e)), ...Object.entries(tl(t))]) n.set(r.toLowerCase(), i);
-	return Object.fromEntries(n);
-};
-function X(e, t, n) {
-	if (Object.hasOwn(t, n) && t[n] === void 0) return [];
-	let { isReplace: r, value: i } = K(t[n]);
-	if (i !== void 0 && (!Array.isArray(i) || !i.every((e) => typeof e == "function"))) throw TypeError(`\`hooks.${n}\` must be an array of functions`);
-	return [...r ? [] : e[n] ?? [], ...i ?? []];
+// src/formPreview.ts
+var ei = { cache: "no-store" };
+async function ti(e, t, n) {
+	let r = await u(e).formPreviewRead({
+		key: t,
+		token: n
+	}, ei);
+	return r.status === 200 ? r.data : void 0;
 }
-var rl = (e = {}, t = {}) => {
-	if (!z(t)) throw TypeError("The `hooks` option must be an object");
-	return {
-		init: X(e, t, "init"),
-		beforeRequest: X(e, t, "beforeRequest"),
-		beforeRetry: X(e, t, "beforeRetry"),
-		beforeError: X(e, t, "beforeError"),
-		afterResponse: X(e, t, "afterResponse")
-	};
-}, Z = Symbol("deletedParameters"), il = (e, t) => {
-	let n;
-	for (let [r, i] of Object.entries(e)) {
-		let a = t(i);
-		a !== i && (n ??= Array.isArray(e) ? [...e] : { ...e }, n[r] = a);
-	}
-	return n ?? e;
-}, al = /* @__PURE__ */ new Set(["json", "context"]), ol = (e, t) => {
-	if (!J(e)) return e;
-	if (t.has(e)) return t.get(e);
-	t.set(e, e);
-	let n = il(e, (e) => ol(K(e).value, t));
-	return t.set(e, n), n;
-}, sl = (e, t) => {
-	let n = new URLSearchParams(), r = /* @__PURE__ */ new Set();
-	for (let i of [e, t]) if (i instanceof URLSearchParams) {
-		let e = i[Z];
-		if (e) for (let t of e) n.delete(t), r.add(t);
-		for (let [e, t] of i.entries()) n.append(e, t);
-	} else if (Array.isArray(i)) for (let e of i) {
-		if (!Array.isArray(e) || e.length !== 2) throw TypeError("Array search parameters must be provided in [[key, value], ...] format");
-		let t = String(e[0]), { isReplace: r, value: i } = K(e[1]);
-		r && n.delete(t), n.append(t, String(i));
-	}
-	else if (R(i)) for (let [e, t] of Object.entries(i)) {
-		let { isReplace: i, value: a } = K(t);
-		(a === void 0 || i) && n.delete(e), a === void 0 ? r.add(e) : n.append(e, String(a));
-	}
-	else {
-		let e = new URLSearchParams(i);
-		for (let [t, r] of e.entries()) n.append(t, r);
-	}
-	return r.size > 0 && (n[Z] = r), n;
-}, cl = (e) => {
-	let t = Object.entries(e);
-	for (let n of ["headers", "hooks"]) !t.some(([e]) => e === n) && Object.hasOwn(e, n) && t.push([n, e[n]]);
-	return t;
-}, ll = (e, ...t) => {
-	let n = {}, r, i = [];
-	for (let a of t) if (Array.isArray(a)) Array.isArray(n) || (n = []), n = [...n, ...a];
-	else if (R(a)) {
-		let t = e ? cl(a) : Object.entries(a);
-		for (let [a, o] of t) {
-			let t = K(o), { isReplace: s } = t;
-			o = t.value;
-			let c = e && a === "signal";
-			if (c && (s || o === void 0) && (i.length = 0), c && o instanceof globalThis.AbortSignal) i.push(o);
-			else {
-				if (e && a === "headers" && o === null) throw TypeError("The `headers` option must not be `null`. Use `undefined` to clear it.");
-				if (e && a === "hooks" && (s || o !== void 0)) n.hooks = rl(s ? {} : n.hooks, o);
-				else if (e && a === "headers" && (s || R(o))) n.headers = nl(s ? {} : n.headers ?? {}, o);
-				else if (e && a === "context") {
-					if (o !== void 0 && !z(o)) throw TypeError("The `context` option must be an object");
-					let e = o === void 0 || s ? void 0 : n.context;
-					n = {
-						...n,
-						context: {
-							...e,
-							...o
-						}
-					};
-				} else if (e && a === "searchParams") {
-					if (o === null) throw TypeError("The `searchParams` option must not be `null`. Use `undefined` to clear it.");
-					r = o === void 0 ? void 0 : s || r === void 0 ? el(o) : sl(r, o);
-				} else {
-					if (e && a === "retry" && o !== void 0 && typeof o != "number" && !z(o)) throw TypeError("`retry` must be a number or an object");
-					e && a === "retry" && !s && (R(o) && typeof n[a] == "number" ? n = {
-						...n,
-						[a]: { limit: n[a] }
-					} : typeof o == "number" && R(n[a]) && (o = { limit: o })), e && a === "retry" && uc(o) && (s || !J(n[a])) ? o = ll(!1, {}, o) : !s && J(n[a]) && J(o) && Array.isArray(n[a]) === Array.isArray(o) && (o = ll(!1, n[a], o)), n = {
-						...n,
-						[a]: o
-					};
-				}
-			}
-		}
-	}
-	if (r !== void 0 && (n.searchParams = r), i.length > 0 && (i.length === 1 ? n.signal = i[0] : ro ? n.signal = AbortSignal.any(i) : n.signal = i.at(-1)), e) for (let [e, t] of Object.entries(n)) al.has(e) || (n[e] = ol(t, /* @__PURE__ */ new Map()));
-	return n;
-}, ul = (...e) => ll(!0, ...e), dl = (e) => oo.includes(e.toLowerCase()) ? e.toUpperCase() : e, eu = /* @__PURE__ */ new Set([
-	...oo,
-	"options",
-	"trace"
-]), tu = (e) => eu.has(e.toLowerCase()) ? e.toLowerCase() : e, nu = {
-	limit: 2,
-	methods: [
-		"get",
-		"put",
-		"head",
-		"delete",
-		"options",
-		"trace",
-		"query"
-	],
-	statusCodes: [
-		408,
-		413,
-		429,
-		500,
-		502,
-		503,
-		504
-	],
-	afterStatusCodes: [
-		413,
-		429,
-		503
-	],
-	maxRetryAfter: 1e400,
-	backoffLimit: 1e400,
-	delay: (e) => .3 * 2 ** (e - 1) * 1e3,
-	jitter: void 0,
-	retryOnTimeout: !1
-}, ru = (e = {}) => {
-	if (typeof e == "number" && (e = { limit: e }), !z(e)) throw TypeError("`retry` must be a number or an object");
-	let t = {
-		...nu,
-		...Object.fromEntries(Object.entries(e).filter(([, e]) => e !== void 0))
-	};
-	if (!Number.isInteger(t.limit) || t.limit < 0) throw TypeError("`retry.limit` must be a finite, non-negative integer");
-	for (let e of [
-		"methods",
-		"statusCodes",
-		"afterStatusCodes"
-	]) if (!Array.isArray(t[e])) throw Error(`retry.${e} must be an array`);
-	for (let [e, n] of [
-		["methods", (e) => typeof e == "string"],
-		["statusCodes", Number.isInteger],
-		["afterStatusCodes", Number.isInteger]
-	]) if (t[e].some((e) => !n(e))) throw TypeError(`\`retry.${e}\` must only contain ${e === "methods" ? "strings" : "numbers"}`);
-	for (let e of ["maxRetryAfter", "backoffLimit"]) if (!sa(t[e])) throw TypeError(`\`retry.${e}\` must be a non-negative number or \`Infinity\``);
-	for (let e of ["delay", "shouldRetry"]) if (t[e] !== void 0 && typeof t[e] != "function") throw TypeError(`\`retry.${e}\` must be a function`);
-	if (t.jitter !== void 0 && typeof t.jitter != "boolean" && typeof t.jitter != "function") throw TypeError("`retry.jitter` must be a boolean or a function");
-	if (typeof t.retryOnTimeout != "boolean") throw TypeError("`retry.retryOnTimeout` must be a boolean");
-	return t.methods = t.methods.map((e) => tu(e)), t.statusCodes = [...t.statusCodes], t.afterStatusCodes = [...t.afterStatusCodes], t;
-};
-// ../../node_modules/.pnpm/ky@2.3.0/node_modules/ky/distribution/utils/timeout.js
-async function iu(e, t, n, r) {
-	let i, a = !1;
-	try {
-		return await new Promise((o, s) => {
-			i = setTimeout(() => {
-				a = !0, n?.abort(), s(new U(e));
-			}, r.timeout);
-			let { fetch: c } = r;
-			c(e, t).then((e) => {
-				a ? W(e) : o(e);
-			}).catch(s);
-		});
-	} finally {
-		clearTimeout(i);
-	}
-}
-// ../../node_modules/.pnpm/ky@2.3.0/node_modules/ky/distribution/utils/delay.js
-async function au(e, { signal: t }) {
-	return new Promise((n, r) => {
-		t && (t.throwIfAborted(), t.addEventListener("abort", i, { once: !0 }));
-		function i() {
-			clearTimeout(a), r(t.reason);
-		}
-		let a = setTimeout(() => {
-			t?.removeEventListener("abort", i), n();
-		}, e);
-	});
-}
-// ../../node_modules/.pnpm/ky@2.3.0/node_modules/ky/distribution/utils/options.js
-var ou = (e) => {
-	let t = {};
-	for (let n of Object.keys(e)) !Object.hasOwn(as, n) && !Object.hasOwn(is, n) && Object.defineProperty(t, n, {
-		value: e[n],
-		writable: !0,
-		enumerable: !0,
-		configurable: !0
-	});
-	return t;
-}, su = (e) => {
-	if (e === void 0) return !1;
-	if (e === null) throw TypeError("The `searchParams` option must not be `null`. Use `undefined` to clear it.");
-	return Array.isArray(e) ? e.length > 0 : e instanceof URLSearchParams ? e.size > 0 || !!e[Z]?.size : typeof e == "object" ? Object.keys(e).length > 0 : typeof e == "string" ? e.trim().length > 0 : !!e;
-}, cu = /* @__PURE__ */ new Set([
-	"network error",
-	"NetworkError when attempting to fetch resource.",
-	"The Internet connection appears to be offline.",
-	"Network request failed",
-	"fetch failed",
-	"terminated",
-	" A network error occurred.",
-	"Network connection lost"
-]);
-function lu(e) {
-	if (!e || !B(e) || e.name !== "TypeError" || typeof e.message != "string") return !1;
-	let { message: t, stack: n } = e;
-	return t === "Load failed" || t.startsWith("Load failed (") && t.endsWith(")") ? n === void 0 || "__sentry_captured__" in e : t.startsWith("error sending request for url") || t === "Failed to fetch" || t.startsWith("Failed to fetch (") && t.endsWith(")") ? !0 : cu.has(t);
-}
-// ../../node_modules/.pnpm/ky@2.3.0/node_modules/ky/distribution/utils/type-guards.js
-var uu = (e, t) => e instanceof t || function(e) {
-	return e?.isKyError === !0;
-}(e) && e.name === t.name;
-function du(e) {
-	return uu(e, aa);
-}
-function ed(e) {
-	return uu(e, oa);
-}
-function td(e) {
-	return uu(e, U);
-}
-function nd(e) {
-	return uu(e, da);
-}
-function rd(e) {
-	return uu(e, os);
-}
-// ../../node_modules/.pnpm/ky@2.3.0/node_modules/ky/distribution/core/retry-timing.js
-var id = 1e9, ad = /^\d+$/, od = [
-	"Jan",
-	"Feb",
-	"Mar",
-	"Apr",
-	"May",
-	"Jun",
-	"Jul",
-	"Aug",
-	"Sep",
-	"Oct",
-	"Nov",
-	"Dec"
-], sd = /^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\d{2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$/, cd = /^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (\d{2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$/, ld = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{2}| \d) (\d{2}:\d{2}:\d{2}) (\d{4})$/, ud = (e) => {
-	for (let [t, n] of [
-		["Retry-After", !1],
-		["RateLimit-Reset", !0],
-		["X-RateLimit-Retry-After", !1],
-		["X-RateLimit-Reset", !0],
-		["X-Rate-Limit-Reset", !0]
-	]) {
-		let r = e.get(t);
-		if (r !== null) return {
-			value: r,
-			allowTimestamp: n
-		};
-	}
-}, dd = ({ year: e, month: t, day: n, hours: r, minutes: i, seconds: a }) => {
-	let o = od.indexOf(t), s = Number(n), c = Number(r), l = Number(i), u = Number(a);
-	if (o === -1 || c > 23 || l > 59 || u > 60) return;
-	let d = Math.min(u, 59), f = new Date(Date.UTC(e, o, s, c, l, d));
-	f.setUTCFullYear(e);
-	let p = f.getTime();
-	if (f.getUTCFullYear() === e && f.getUTCMonth() === o && f.getUTCDate() === s && f.getUTCHours() === c && f.getUTCMinutes() === l && f.getUTCSeconds() === d) return u === 60 ? p + 1e3 : p;
-}, Q = (e, t) => e[t], ef = (e) => {
-	let t = sd.exec(e);
-	if (t) return dd({
-		year: Number(Q(t, 3)),
-		month: Q(t, 2),
-		day: Q(t, 1),
-		hours: Q(t, 4),
-		minutes: Q(t, 5),
-		seconds: Q(t, 6)
-	});
-	let n = cd.exec(e);
-	if (n) {
-		let e = /* @__PURE__ */ new Date(), t = Number(Q(n, 3)), r = Math.floor(e.getUTCFullYear() / 100) * 100 + t, i = Date.UTC(e.getUTCFullYear() + 50, e.getUTCMonth(), e.getUTCDate(), e.getUTCHours(), e.getUTCMinutes(), e.getUTCSeconds(), e.getUTCMilliseconds()), a;
-		for (let e of [
-			r - 100,
-			r,
-			r + 100
-		]) {
-			let t = dd({
-				year: e,
-				month: Q(n, 2),
-				day: Q(n, 1),
-				hours: Q(n, 4),
-				minutes: Q(n, 5),
-				seconds: Q(n, 6)
-			});
-			t !== void 0 && t <= i && (a = t);
-		}
-		return a;
-	}
-	let r = ld.exec(e);
-	if (r) {
-		let [e, t, n] = Q(r, 4).split(":");
-		return dd({
-			year: Number(Q(r, 5)),
-			month: Q(r, 2),
-			day: Q(r, 3).trim(),
-			hours: e,
-			minutes: t,
-			seconds: n
-		});
-	}
-}, tf = ({ value: e, allowTimestamp: t }) => {
-	if (ad.test(e)) {
-		let n = Number(e) * 1e3;
-		return t && Number(e) >= id && (n -= Date.now()), Math.max(0, n);
-	}
-	let n = ef(e);
-	if (n !== void 0) return Math.max(0, n - Date.now());
-}, nf = 0xa00000, rf = "The `prefixUrl` option has been renamed `prefix` in v2 and enhanced to allow slashes in input. See also the new `baseUrl` option for improved flexibility with standard URL resolution: https://github.com/sindresorhus/ky#baseurl", $ = Symbol("timedOut"), af = () => globalThis.performance?.now() ?? Date.now(), of = async (e, t, n) => {
-	let r = n ? AbortSignal.any([n]) : void 0, i, a;
-	try {
-		let n = [e, new Promise((e, t) => {
-			r?.throwIfAborted(), r && (a = () => {
-				t(r.reason);
-			}, r.addEventListener("abort", a, { once: !0 }));
-		})];
-		return t !== 1e400 && n.push(new Promise((e) => {
-			i = setTimeout(() => {
-				e($);
-			}, t);
-		})), await Promise.race(n);
-	} finally {
-		clearTimeout(i), a && r?.removeEventListener("abort", a), r?.throwIfAborted();
-	}
-}, sf = (e) => {
-	(H(e) || la(e)) && W(e);
-}, cf = (e) => {
-	e.then(sf).catch(() => void 0);
-}, lf = (e) => {
-	let t = /;\s*charset\s*=\s*(?:"([^"]+)"|([^;,\s]+))/i.exec(e), n = t?.[1] ?? t?.[2];
-	if (n) try {
-		return new TextDecoder(n);
-	} catch {}
-	return new TextDecoder();
-}, uf = (e) => {
-	let t = (e.split(";", 1)[0] ?? "").trim().toLowerCase();
-	if (!t.endsWith("json")) return !1;
-	let n = t.at(-5);
-	return n === "/" ? !0 : n !== "." && n !== "+" && n !== "-" ? !1 : t.includes("/");
-}, df = async (e, t, n) => {
-	let { body: r } = e;
-	if (!r) try {
-		return await of(e.text(), t, n);
-	} catch {
-		n?.throwIfAborted();
-		return;
-	}
-	let i;
-	try {
-		i = r.getReader();
-	} catch {
-		return;
-	}
-	let a = e.headers.get("content-type") ?? "", o = uf(a) ? new TextDecoder() : lf(a), s = [], c = 0, l = (async () => {
-		try {
-			for (;;) {
-				let { done: e, value: t } = await i.read();
-				if (e) break;
-				if ((c += t.byteLength) > nf) return;
-				s.push(o.decode(t, { stream: !0 }));
-			}
-		} catch (e) {
-			if (rd(e)) throw e;
-			return;
-		}
-		return s.push(o.decode()), s.join("");
-	})();
-	try {
-		return await of(l, t, n);
-	} finally {
-		i.cancel().catch(() => void 0);
-	}
-}, ep = "The `schema` argument must follow the Standard Schema specification", tp = "The request resolved without a response, so there is no body to read. This happens when a `beforeRetry` hook returns `ky.stop`. Throw from the hook instead of returning `ky.stop`.", np = (e, t) => {
-	if (e !== !1) {
-		if (!sa(e)) throw TypeError(`The \`${t}\` option must be a non-negative number or \`false\``);
-		if (e > 0x7fffffff) throw RangeError(`The \`${t}\` option cannot be greater than ${lo}`);
-	}
-}, rp = ({ throwHttpErrors: e = !0, timeout: t = 1e4, fetch: n = globalThis.fetch.bind(globalThis) }) => ({
-	throwHttpErrors: e,
-	timeout: t,
-	fetch: n
-}), ip = (e) => {
-	for (let t of [
-		"parseJson",
-		"stringifyJson",
-		"fetch",
-		"onDownloadProgress",
-		"onUploadProgress"
-	]) if (e[t] !== void 0 && typeof e[t] != "function") throw TypeError(`The \`${t}\` option must be a function`);
-	let { throwHttpErrors: t } = e;
-	if (typeof t != "boolean" && typeof t != "function") throw TypeError("The `throwHttpErrors` option must be a boolean or a function");
-}, ap = /^[\0-\u0020]+/g, op = /[\t\n\r]/g, sp = /^[a-z][\d+.a-z-]*:/i, cp = /^https?:(?!\/\/)/i, lp = (e) => sp.test(e), up = (e) => e.replaceAll(ap, "").replaceAll(op, ""), dp = (e, t, n) => {
-	if (typeof e != "string") return e;
-	if (t && (e = `${t.replace(/\/+$/, "")}/${e.replace(/^\/+/, "")}`), n) {
-		let t = up(e);
-		if (cp.test(t)) throw TypeError("`input` url protocol must be followed by `//` when using `baseUrl`");
-		if (!lp(t)) return new URL(e, new Request(n).url);
-	}
-	return e;
-}, em = (e, t) => {
-	e.searchParams.has(t) && e.searchParams.delete(t);
-}, tm = (e, t) => {
-	let n = t?.[Z];
-	if (n) for (let t of n) em(e, t);
-	if (typeof t == "string") {
-		let n = t.replace(/^\?/, "");
-		n !== "" && (e.search = e.search ? `${e.search}&${n}` : `?${n}`);
-	} else if (z(t) && !(t instanceof URLSearchParams)) for (let [n, r] of Object.entries(t)) r === void 0 ? em(e, n) : e.searchParams.append(n, r);
-	else for (let [n, r] of new URLSearchParams(t)) e.searchParams.append(n, r);
-};
-function nm(e) {
-	return {
-		...e,
-		headers: nl({}, e.headers ?? {}),
-		context: { ...e.context },
-		json: Y(e.json),
-		searchParams: el(e.searchParams),
-		retry: Y(e.retry)
-	};
-}
-var rm = async (e, t) => {
-	let n = R(t) || typeof t == "function" ? t["~standard"] : void 0;
-	if (!R(n) || typeof n.validate != "function") throw TypeError(ep);
-	let r = await n.validate(e);
-	if (r.issues) throw new eo(r.issues);
-	return r.value;
-}, im = class e {
-	static create(t, n) {
-		let r = n.hooks?.init ?? [], i = r.length > 0 ? nm(n) : n;
-		for (let e of r) e(i);
-		let a = new e(t, i), o = (async () => {
-			let e;
-			try {
-				return e = await a.#p();
-			} catch (e) {
-				return await a.#_(e);
-			} finally {
-				let t = a.#a;
-				W(t, e), t && a.request !== t && W(a.request, e);
-			}
-		})();
-		for (let e of co()) {
-			let t = so[e];
-			o[e] = async (n) => {
-				a.request !== a.#a && a.request.headers.set("accept", a.request.headers.get("accept") || t);
-				let r = await o;
-				if (r === void 0) throw TypeError(tp);
-				if (e !== "json") return a.#x(async () => r[e](), r);
-				let i = await a.#x(async () => r.text(), r), s = a.#z(r), c;
-				try {
-					c = await a.#S(async () => {
-						let e = i === "" && n !== void 0 && !a.#r.parseJson ? void 0 : await a.#C(i, s, r);
-						return n === void 0 ? e : await rm(e, n);
-					});
-				} catch (e) {
-					throw a.#s?.aborted && await a.#_(a.#s.reason, s), e;
-				}
-				return c === $ && await a.#_(new U(s), s), c;
-			};
-		}
-		return o;
-	}
-	request;
-	#e;
-	#t = 0;
-	#n;
-	#r;
-	#i;
-	#a;
-	#o = !1;
-	#s;
-	#c;
-	#l;
-	#u = /* @__PURE__ */ new WeakSet();
-	#d = /* @__PURE__ */ new WeakMap();
-	#f = /* @__PURE__ */ new WeakSet();
-	constructor(e, t = {}) {
-		if (typeof e != "string" && !(e instanceof URL || V(e))) throw TypeError("`input` must be a string, URL, or Request");
-		let { maxResponseSize: n = 1e400, totalTimeout: r = !1 } = t;
-		if (Object.hasOwn(t, "prefixUrl")) throw Error(rf);
-		for (let e of [
-			"headers",
-			"method",
-			"prefix",
-			"baseUrl",
-			"referrer",
-			"referrerPolicy"
-		]) if (t[e] === null) throw TypeError(`The \`${e}\` option must not be \`null\`. Use \`undefined\` to clear it.`);
-		if (t.context !== void 0 && !z(t.context)) throw TypeError("The `context` option must be an object");
-		if (this.#r = {
-			...t,
-			headers: lc(e.headers, t.headers),
-			hooks: rl({}, t.hooks),
-			method: dl(t.method ?? e.method ?? "GET"),
-			referrer: t.referrer ?? e.referrer,
-			referrerPolicy: t.referrerPolicy ?? e.referrerPolicy,
-			prefix: String(t.prefix || ""),
-			retry: ru(t.retry),
-			...rp(t),
-			totalTimeout: r,
-			maxResponseSize: n,
-			context: t.context ?? {}
-		}, ip(this.#r), np(this.#r.timeout, "timeout"), np(r, "totalTimeout"), this.#n = this.#r.retry.limit, n !== 1e400 && (!Number.isSafeInteger(n) || n < 0)) throw TypeError("The `maxResponseSize` option must be a non-negative safe integer or Infinity");
-		this.#i = V(e) ? e : void 0, e = dp(e, this.#r.prefix, this.#r.baseUrl), no && ro && (this.#s = this.#r.signal ?? this.#i?.signal, this.#e = new globalThis.AbortController(), this.#r.signal = this.#w()), to && (this.#r.duplex = "half");
-		let i = t.headers !== void 0 && lc({}, t.headers).has("content-type");
-		this.#r.json !== void 0 && (this.#r.body = this.#r.stringifyJson?.(this.#r.json) ?? JSON.stringify(this.#r.json), i || this.#r.headers.set("content-type", "application/json")), V(e) && (ao && this.#r.body instanceof globalThis.FormData || this.#r.body instanceof URLSearchParams) && !i && this.#r.headers.delete("content-type"), this.request = new globalThis.Request(e, this.#r), this.#o = typeof globalThis.ReadableStream == "function" && this.#r.body instanceof globalThis.ReadableStream;
-		let { searchParams: a } = this.#r;
-		if (su(a)) {
-			let e = new URL(this.request.url);
-			if (tm(e, a), e.href !== this.request.url) {
-				let { body: t, cache: n, credentials: r, integrity: i, keepalive: a, mode: o, redirect: s, referrer: c, referrerPolicy: l } = this.request, u = to && !a && o !== "no-cors";
-				this.request = new globalThis.Request(e, {
-					...this.#r,
-					cache: n,
-					credentials: r,
-					integrity: i,
-					keepalive: a,
-					mode: o,
-					redirect: s,
-					referrer: c,
-					referrerPolicy: l,
-					body: this.#r.body ?? (u ? t : void 0)
-				});
-			}
-		}
-		this.#l = typeof r == "number" ? af() + r : 1e400;
-	}
-	async #p() {
-		await Promise.resolve();
-		let e = await this.#O();
-		e !== void 0 && (this.#n = ru(this.#r.retry).limit);
-		let t = e ?? await this.#A();
-		for (;;) {
-			if (t === void 0) return;
-			let e = this.#u.has(t);
-			try {
-				t = await this.#k(t);
-			} catch (e) {
-				if (!nd(e)) throw e;
-				t = await this.#j(e);
-				continue;
-			}
-			if (t.ok || t.type === "opaque" || !this.#T(t)) break;
-			let n = new aa(t, this.#z(t), this.#I());
-			if (n.data = await this.#v(t), this.#N(), this.#D(), e) throw n;
-			t = await this.#j(n);
-		}
-		if (this.#g(t), this.#r.onDownloadProgress) {
-			if (!io) throw Error("Streams are not supported in your environment. `ReadableStream` is missing.");
-			let e = oc(t, this.#r.onDownloadProgress);
-			return this.#B(e, this.#z(t)), this.#g(e);
-		}
-		return t;
-	}
-	#m(e, t) {
-		let n = e.delay(this.#t + 1);
-		if (!sa(n)) throw TypeError("`retry.delay` must return a non-negative number or `Infinity`", { cause: t });
-		let r = n;
-		return e.jitter === !0 ? r = Math.random() * n : typeof e.jitter == "function" && (r = e.jitter(n), !Number.isFinite(r) || r < 0) && (r = n), Math.min(e.backoffLimit, r);
-	}
-	async #h(e) {
-		let t = ru(this.#r.retry);
-		if (this.#t >= Math.min(t.limit, this.#n)) throw e;
-		let n = ua.wrap(e);
-		if (nd(n)) return n.customDelay ?? this.#m(t, e);
-		if (!t.methods.includes(tu(this.request.method))) throw e;
-		let r = !1, { shouldRetry: i } = t;
-		if (i !== void 0) {
-			let t = await this.#S(async () => i({
-				error: n,
-				retryCount: this.#t + 1
-			}));
-			if (this.#N(), t === $) throw new U(this.#E);
-			if (t === !1) throw e;
-			r = t === !0;
-		}
-		if (td(e)) {
-			if (!r && !t.retryOnTimeout) throw e;
-		} else if (du(e)) {
-			if (!r && !t.statusCodes.includes(e.response.status)) throw e;
-			let n = ud(e.response.headers);
-			if (n && t.afterStatusCodes.includes(e.response.status)) {
-				let r = tf(n);
-				return r === void 0 ? this.#m(t, e) : Math.min(t.maxRetryAfter, r);
-			}
-			if (!r && e.response.status === 413) throw e;
-		} else if (!r && !ed(e)) throw e;
-		return this.#m(t, e);
-	}
-	#g(e) {
-		if (!this.#r.parseJson || this.#f.has(e)) return e;
-		this.#f.add(e);
-		let t = this.#z(e);
-		e.json = async () => this.#C(await e.text(), t, e);
-		let n = e.clone.bind(e);
-		return e.clone = () => this.#g(this.#B(n(), t)), e;
-	}
-	async #_(e, t = this.#E) {
-		if (!B(e) || this.#c === e) throw e;
-		let n = e;
-		for (let e of this.#r.hooks.beforeError) {
-			let r = await e({
-				request: t,
-				options: this.#I(),
-				error: n,
-				retryCount: this.#t
-			});
-			B(r) && (n = r);
-		}
-		throw n;
-	}
-	async #v(e) {
-		let t = this.#z(e), n = ({ fromTotalTimeout: e }) => {
-			if (e) throw new U(t);
-			this.#D(t);
-		}, r = this.#y(t), i = await df(e, r.milliseconds, this.#s);
-		if (i === $) {
-			n(r);
-			return;
-		}
-		if (!i) return;
-		if (!uf(e.headers.get("content-type") ?? "")) return i;
-		let a = this.#y(t), o = await of(Promise.resolve().then(() => this.#C(i, t, e)), a.milliseconds, this.#s).catch(() => {
-			this.#N();
-		});
-		if (o === $) n(a);
-		else return o;
-	}
-	#y(e) {
-		let t = this.#r.timeout === !1 ? 1e4 : this.#r.timeout, n = this.#P();
-		if (n === 0) throw new U(e);
-		return {
-			milliseconds: Math.min(t, n),
-			fromTotalTimeout: n <= t
-		};
-	}
-	#b() {
-		let e = this.#P();
-		if (e === 0) throw new U(this.#E);
-		let t = Math.min(this.#r.timeout === !1 ? 1e400 : this.#r.timeout, e);
-		return t === 1e400 ? void 0 : t;
-	}
-	async #x(e, t) {
-		let n = this.#z(t), r, i;
-		try {
-			r = this.#b();
-		} catch (e) {
-			await this.#_(e, n);
-		}
-		try {
-			i = await this.#S(e, r);
-		} catch (e) {
-			if (this.#s?.aborted && await this.#_(this.#s.reason, n), this.#P() !== 0) {
-				let t = lu(e) ? new oa(n, { cause: e }) : e;
-				await this.#_(t, n);
-			}
-			i = $;
-		}
-		return this.#s?.aborted && await this.#_(this.#s.reason, n), (i === $ || this.#P() === 0) && (this.#e?.abort(), await this.#_(new U(n), n)), i;
-	}
-	async #S(e, t = this.#P()) {
-		let n = this.#s, r;
-		if (n?.throwIfAborted(), this.#P() === 0) return this.#e?.abort(), $;
-		try {
-			r = e();
-			let i = await of(r, t, n);
-			return i === $ || this.#P() === 0 ? (this.#e?.abort(), i === $ ? cf(r) : sf(i), $) : i;
-		} catch (e) {
-			if (n?.aborted && (r && cf(r), n.throwIfAborted()), this.#P() === 0) return this.#e?.abort(), $;
-			throw e;
-		}
-	}
-	#C(e, t, n) {
-		let { parseJson: r } = this.#r;
-		return r ? r(e, {
-			request: t,
-			response: n
-		}) : JSON.parse(e);
-	}
-	#w() {
-		return this.#s ? AbortSignal.any([this.#s, this.#e.signal]) : this.#e.signal;
-	}
-	#T(e) {
-		let { throwHttpErrors: t } = this.#r;
-		try {
-			let n = typeof t == "function" ? t(e.status) : t;
-			return this.#N(), this.#D(this.#z(e)), n;
-		} catch (t) {
-			throw W(e), t;
-		}
-	}
-	get #E() {
-		return this.#a ?? this.request;
-	}
-	#D(e = this.#E) {
-		if (this.#P() === 0) throw new U(e);
-	}
-	async #O() {
-		for (let e of this.#r.hooks.beforeRequest) {
-			let t = await this.#S(async () => e({
-				request: this.request,
-				options: this.#I(),
-				retryCount: 0
-			}));
-			if (t === $) throw new U(this.#E);
-			if (la(t)) this.#L(this.#R(t));
-			else if (H(t)) return this.#u.add(t), t;
-		}
-	}
-	async #k(e) {
-		let t = this.#z(e);
-		e = this.#V(e);
-		for (let n of this.#r.hooks.afterResponse) {
-			let r = this.#B(e.clone(), t), i;
-			this.#g(r);
-			try {
-				if ((i = await this.#S(async () => n({
-					request: this.request,
-					options: this.#I(),
-					response: r,
-					retryCount: this.#t
-				}))) === $) throw new U(this.#E);
-				if (ts(i)) throw new da(i.options);
-			} catch (t) {
-				throw W(r), W(e), t;
-			}
-			let a = H(i) ? this.#B(i, t) : e;
-			W(r, a), W(e, a), a !== e && (e = this.#V(a));
-		}
-		return e;
-	}
-	async #A() {
-		try {
-			return await this.#M();
-		} catch (e) {
-			return this.#j(e);
-		}
-	}
-	async #j(e) {
-		this.#N();
-		let t = Math.min(await this.#h(e), lo), n = { signal: this.#s }, r = this.#P();
-		if (r === 0) throw new U(this.#E);
-		if (t >= r) throw await au(r, n), new U(this.#E);
-		await au(t, n), this.#D(), this.#e?.signal.aborted && (this.#e = new globalThis.AbortController(), this.#r.signal = this.#w(), this.#L(this.#R(this.request), this.#o)), nd(e) && e.customRequest && this.#L(this.#R(e.customRequest));
-		for (let t of this.#r.hooks.beforeRetry) {
-			let n;
-			try {
-				n = await this.#S(async () => t({
-					request: this.request,
-					options: this.#I(),
-					error: ua.wrap(e),
-					retryCount: this.#t + 1
-				}));
-			} catch (t) {
-				throw this.#N(), B(t) && t !== e && (this.#c = t), t;
-			}
-			if (n === $) throw new U(this.#E);
-			if (la(n)) {
-				this.#L(this.#R(n));
-				break;
-			}
-			if (H(n)) return this.#u.add(n), this.#t++, n;
-			if (n === uo) return;
-			z(n) && this.#F(n.options);
-		}
-		return this.#D(), this.#t++, this.#A();
-	}
-	async #M() {
-		W(this.#a, this.request);
-		let e = ou(this.#r);
-		this.#n = ru(this.#r.retry).limit;
-		let t = this.#n > 0 ? this.#R(this.request.clone()) : void 0, n = this.#H(this.request);
-		try {
-			let r = this.#b();
-			this.#a = n, t && (this.request = t, this.#o = !0);
-			let { fetch: i } = this.#r, a = r === void 0 ? await i(n, e) : await iu(n, e, this.#e, {
-				timeout: r,
-				fetch: i
-			});
-			if (!H(a)) throw TypeError("The `fetch` option must resolve with a `Response`");
-			if (this.#P() === 0) throw this.#e?.abort(), W(a), new U(n);
-			return this.#B(a, n);
-		} catch (e) {
-			throw W(t, this.request), W(n, this.request), this.#N(), this.#P() === 0 ? (this.#e?.abort(), new U(this.#E)) : lu(e) ? new oa(n, { cause: e }) : e;
-		}
-	}
-	#N() {
-		this.#s?.throwIfAborted();
-	}
-	#P() {
-		return Math.max(0, this.#l - af());
-	}
-	#F(e) {
-		if (!z(e)) throw TypeError("The `options` returned from a `beforeRetry` hook must be an object");
-		for (let t of Object.keys(e)) if (!rs.includes(t)) throw TypeError(`The \`${t}\` option cannot be changed from a \`beforeRetry\` hook`);
-		let t = {
-			...this.#r,
-			...e
-		}, n = {
-			...t,
-			...rp(t)
-		};
-		ip(n), np(n.timeout, "timeout"), Object.assign(this.#r, n);
-	}
-	#I() {
-		let { hooks: e, json: t, parseJson: n, stringifyJson: r, searchParams: i, timeout: a, totalTimeout: o, maxResponseSize: s, throwHttpErrors: c, fetch: l, ...u } = this.#r;
-		return Object.freeze(u);
-	}
-	#L(e, t = !1) {
-		this.#o && W(this.request, e), this.request = e, this.#o = t;
-	}
-	#R(e) {
-		return !this.#r.signal || !V(e) ? e : new globalThis.Request(e, {
-			signal: this.#r.signal,
-			referrer: e.referrer,
-			referrerPolicy: e.referrerPolicy
-		});
-	}
-	#z(e) {
-		return this.#d.get(e) ?? this.#E;
-	}
-	#B(e, t) {
-		return this.#d.set(e, t), e;
-	}
-	#V(e) {
-		let t = this.#z(e);
-		return this.#B(ac(e, t, this.#r.maxResponseSize), t);
-	}
-	#H(e) {
-		return !this.#r.onUploadProgress || !to || !e.body ? e : sc(e, this.#r.onUploadProgress, this.#r.body);
-	}
-}, am = (e, t) => {
-	try {
-		return im.create(e, t());
-	} catch (e) {
-		let t = Promise.reject(e);
-		for (let e of co()) t[e] = async () => t;
-		return t;
-	}
-}, om = (e) => {
-	let t = (t, n) => am(t, () => q(e, n));
-	for (let n of oo) t[n] = (t, r) => am(t, () => q(e, r, { method: n }));
-	return t.create = (e) => om(q(e)), t.extend = (t) => (typeof t == "function" && (t = t(q(Y(e)))), om(q(e, t))), t.stop = uo, t.retry = ns, t;
-}, sm = om();
-// src/generated/collect/core/serverSentEvents.gen.ts
-function cm({ onRequest: e, onSseError: t, onSseEvent: n, responseTransformer: r, responseValidator: i, sseDefaultRetryDelay: a, sseMaxRetryAttempts: o, sseMaxRetryDelay: s, sseSleepFn: c, url: l, ...u }) {
-	let d, f = c ?? ((e) => new Promise((t) => setTimeout(t, e)));
-	return { stream: async function* () {
-		let c = a ?? 3e3, p = 0, m = u.signal ?? new AbortController().signal;
-		for (; !m.aborted;) {
-			p++;
-			let a = u.headers instanceof Headers ? u.headers : new Headers(u.headers);
-			d !== void 0 && a.set("Last-Event-ID", d);
-			try {
-				let t = {
-					redirect: "follow",
-					...u,
-					body: u.serializedBody,
-					headers: a,
-					signal: m
-				}, o = new Request(l, t);
-				e && (o = await e(l, t));
-				let s = await (u.fetch ?? globalThis.fetch)(o);
-				if (!s.ok) throw Error(`SSE failed: ${s.status} ${s.statusText}`);
-				if (!s.body) throw Error("No body in SSE response");
-				let f = s.body.pipeThrough(new TextDecoderStream()).getReader(), p = "", h = () => {
-					try {
-						f.cancel();
-					} catch {}
-				};
-				m.addEventListener("abort", h);
-				try {
-					for (;;) {
-						let { done: e, value: t } = await f.read();
-						if (e) break;
-						p += t, p = p.replace(/\r\n?/g, "\n");
-						let a = p.split("\n\n");
-						p = a.pop() ?? "";
-						for (let e of a) {
-							let t = e.split("\n"), a = [], o;
-							for (let e of t) if (e.startsWith("data:")) a.push(e.replace(/^data:\s*/, ""));
-							else if (e.startsWith("event:")) o = e.replace(/^event:\s*/, "");
-							else if (e.startsWith("id:")) d = e.replace(/^id:\s*/, "");
-							else if (e.startsWith("retry:")) {
-								let t = Number.parseInt(e.replace(/^retry:\s*/, ""), 10);
-								Number.isNaN(t) || (c = t);
-							}
-							let s, l = !1;
-							if (a.length) {
-								let e = a.join("\n");
-								try {
-									s = JSON.parse(e), l = !0;
-								} catch {
-									s = e;
-								}
-							}
-							l && (i && await i(s), r && (s = await r(s))), n?.({
-								data: s,
-								event: o,
-								id: d,
-								retry: c
-							}), a.length && (yield s);
-						}
-					}
-				} finally {
-					m.removeEventListener("abort", h), f.releaseLock();
-				}
-				break;
-			} catch (e) {
-				if (t?.(e), o !== void 0 && p >= o) break;
-				let n = Math.min(c * 2 ** (p - 1), s ?? 3e4);
-				await f(n);
-			}
-		}
-	}() };
-}
-// src/generated/collect/core/pathSerializer.gen.ts
-var lm = (e) => {
-	switch (e) {
-		case "label": return ".";
-		case "matrix": return ";";
-		case "simple": return ",";
-		default: return "&";
-	}
-}, um = (e) => {
-	switch (e) {
-		case "form": return ",";
-		case "pipeDelimited": return "|";
-		case "spaceDelimited": return "%20";
-		default: return ",";
-	}
-}, dm = (e) => {
-	switch (e) {
-		case "label": return ".";
-		case "matrix": return ";";
-		case "simple": return ",";
-		default: return "&";
-	}
-}, eh = ({ allowReserved: e, explode: t, name: n, style: r, value: i }) => {
-	if (!t) {
-		let t = (e ? i : i.map((e) => encodeURIComponent(e))).join(um(r));
-		switch (r) {
-			case "label": return `.${t}`;
-			case "matrix": return `;${n}=${t}`;
-			case "simple": return t;
-			default: return `${n}=${t}`;
-		}
-	}
-	let a = lm(r), o = i.map((t) => r === "label" || r === "simple" ? e ? t : encodeURIComponent(t) : th({
-		allowReserved: e,
-		name: n,
-		value: t
-	})).join(a);
-	return r === "label" || r === "matrix" ? a + o : o;
-}, th = ({ allowReserved: e, name: t, value: n }) => {
-	if (n == null) return "";
-	if (typeof n == "object") throw Error("Deeply-nested arrays/objects aren’t supported. Provide your own `querySerializer()` to handle these.");
-	return `${t}=${e ? n : encodeURIComponent(n)}`;
-}, nh = ({ allowReserved: e, explode: t, name: n, style: r, value: i, valueOnly: a }) => {
-	if (i instanceof Date) return a ? i.toISOString() : `${n}=${i.toISOString()}`;
-	if (r !== "deepObject" && !t) {
-		let t = [];
-		Object.entries(i).forEach(([n, r]) => {
-			t = [
-				...t,
-				n,
-				e ? r : encodeURIComponent(r)
-			];
-		});
-		let a = t.join(",");
-		switch (r) {
-			case "form": return `${n}=${a}`;
-			case "label": return `.${a}`;
-			case "matrix": return `;${n}=${a}`;
-			default: return a;
-		}
-	}
-	let o = dm(r), s = Object.entries(i).map(([t, i]) => th({
-		allowReserved: e,
-		name: r === "deepObject" ? `${n}[${t}]` : t,
-		value: i
-	})).join(o);
-	return r === "label" || r === "matrix" ? o + s : s;
-}, rh = /\{[^{}]+\}/g, ih = ({ path: e, url: t }) => {
-	let n = t, r = t.match(rh);
-	if (r) for (let t of r) {
-		let r = !1, i = t.substring(1, t.length - 1), a = "simple";
-		i.endsWith("*") && (r = !0, i = i.substring(0, i.length - 1)), i.startsWith(".") ? (i = i.substring(1), a = "label") : i.startsWith(";") && (i = i.substring(1), a = "matrix");
-		let o = e[i];
-		if (o == null) continue;
-		if (Array.isArray(o)) {
-			n = n.replace(t, eh({
-				explode: r,
-				name: i,
-				style: a,
-				value: o
-			}));
-			continue;
-		}
-		if (typeof o == "object") {
-			n = n.replace(t, nh({
-				explode: r,
-				name: i,
-				style: a,
-				value: o,
-				valueOnly: !0
-			}));
-			continue;
-		}
-		if (a === "matrix") {
-			n = n.replace(t, `;${th({
-				name: i,
-				value: o
-			})}`);
-			continue;
-		}
-		let s = encodeURIComponent(a === "label" ? `.${o}` : o);
-		n = n.replace(t, s);
-	}
-	return n;
-}, ah = ({ baseUrl: e, path: t, query: n, querySerializer: r, url: i }) => {
-	let a = i.startsWith("/") ? i : `/${i}`, o = (e ?? "") + a;
-	t && (o = ih({
-		path: t,
-		url: o
-	}));
-	let s = n ? r(n) : "";
-	return s.startsWith("?") && (s = s.substring(1)), s && (o += `?${s}`), o;
-};
-function oh(e) {
-	let t = e.body !== void 0;
-	if (t && e.bodySerializer) return "serializedBody" in e ? e.serializedBody !== void 0 && e.serializedBody !== "" ? e.serializedBody : null : e.body === "" ? null : e.body;
-	if (t) return e.body;
-}
-// src/generated/collect/core/auth.gen.ts
-var sh = async (e, t) => {
-	let n = typeof t == "function" ? await t(e) : t;
-	if (n) return e.scheme === "bearer" ? `Bearer ${n}` : e.scheme === "basic" ? `Basic ${btoa(n)}` : n;
-}, ch = ({ parameters: e = {}, ...t } = {}) => (n) => {
-	let r = [];
-	if (n && typeof n == "object") for (let i in n) {
-		let a = n[i];
-		if (a == null) continue;
-		let o = e[i] || t;
-		if (Array.isArray(a)) {
-			let e = eh({
-				allowReserved: o.allowReserved,
-				explode: !0,
-				name: i,
-				style: "form",
-				value: a,
-				...o.array
-			});
-			e && r.push(e);
-		} else if (typeof a == "object") {
-			let e = nh({
-				allowReserved: o.allowReserved,
-				explode: !0,
-				name: i,
-				style: "deepObject",
-				value: a,
-				...o.object
-			});
-			e && r.push(e);
-		} else {
-			let e = th({
-				allowReserved: o.allowReserved,
-				name: i,
-				value: a
-			});
-			e && r.push(e);
-		}
-	}
-	return r.join("&");
-}, lh = (e) => {
-	if (!e) return "stream";
-	let t = e.split(";")[0]?.trim();
-	if (t) {
-		if (t.startsWith("application/json") || t.endsWith("+json")) return "json";
-		if (t === "multipart/form-data") return "formData";
-		if ([
-			"application/",
-			"audio/",
-			"image/",
-			"video/"
-		].some((e) => t.startsWith(e))) return "blob";
-		if (t.startsWith("text/")) return "text";
-	}
-}, uh = (e, t) => t ? !!(e.headers.has(t) || e.query?.[t] || e.headers.get("Cookie")?.includes(`${t}=`)) : !1;
-async function dh(e) {
-	for (let t of e.security ?? []) {
-		if (uh(e, t.name)) continue;
-		let n = await sh(t, e.auth);
-		if (!n) continue;
-		let r = t.name ?? "Authorization";
-		switch (t.in) {
-			case "query":
-				e.query ||= {}, e.query[r] = n;
-				break;
-			case "cookie":
-				e.headers.append("Cookie", `${r}=${n}`);
-				break;
-			default: e.headers.set(r, n);
-		}
-	}
-}
-var eg = (e) => ah({
-	baseUrl: e.baseUrl,
-	path: e.path,
-	query: e.query,
-	querySerializer: typeof e.querySerializer == "function" ? e.querySerializer : ch(e.querySerializer),
-	url: e.url
-}), tg = (e, t) => {
-	let n = {
-		...e,
-		...t
-	};
-	return n.baseUrl?.endsWith("/") && (n.baseUrl = n.baseUrl.substring(0, n.baseUrl.length - 1)), n.headers = rg(e.headers, t.headers), n;
-}, ng = (e) => {
-	let t = [];
-	return e.forEach((e, n) => {
-		t.push([n, e]);
-	}), t;
-}, rg = (...e) => {
-	let t = new Headers();
-	for (let n of e) {
-		if (!n) continue;
-		let e = n instanceof Headers ? ng(n) : Object.entries(n);
-		for (let [n, r] of e) if (r === null) t.delete(n);
-		else if (Array.isArray(r)) for (let e of r) t.append(n, e);
-		else r !== void 0 && t.set(n, typeof r == "object" ? JSON.stringify(r) : r);
-	}
-	return t;
-}, ig = class {
-	fns = [];
-	clear() {
-		this.fns = [];
-	}
-	eject(e) {
-		let t = this.getInterceptorIndex(e);
-		this.fns[t] && (this.fns[t] = null);
-	}
-	exists(e) {
-		let t = this.getInterceptorIndex(e);
-		return !!this.fns[t];
-	}
-	getInterceptorIndex(e) {
-		return typeof e == "number" ? this.fns[e] ? e : -1 : this.fns.indexOf(e);
-	}
-	update(e, t) {
-		let n = this.getInterceptorIndex(e);
-		return this.fns[n] ? (this.fns[n] = t, e) : !1;
-	}
-	use(e) {
-		return this.fns.push(e), this.fns.length - 1;
-	}
-}, ag = () => ({
-	error: new ig(),
-	request: new ig(),
-	response: new ig()
-}), og = ch({
-	allowReserved: !1,
-	array: {
-		explode: !0,
-		style: "form"
-	},
-	object: {
-		explode: !0,
-		style: "deepObject"
-	}
-}), sg = { "Content-Type": "application/json" }, cg = (e = {}) => ({
-	...ra,
-	headers: sg,
-	parseAs: "auto",
-	querySerializer: og,
-	throwOnError: !1,
-	timeout: 1e4,
-	...e
-}), lg = ((e = {}) => {
-	let t = tg(cg(), e), n = () => ({ ...t }), r = (e) => (t = tg(t, e), n()), i = ag(), a = async (e) => {
-		let n = {
-			...t,
-			...e,
-			headers: rg(t.headers, e.headers),
-			ky: e.ky ?? t.ky ?? sm,
-			kyOptions: {
-				...t.kyOptions,
-				...e.kyOptions
-			},
-			serializedBody: void 0
-		};
-		n.security && await dh(n), n.requestValidator && await n.requestValidator(n), n.body !== void 0 && n.bodySerializer && (n.serializedBody = n.bodySerializer(n.body)), (n.body === void 0 || n.serializedBody === "") && n.headers.delete("Content-Type");
-		let r = n;
-		return {
-			opts: r,
-			url: eg(r)
-		};
-	}, o = async (e, t, n, r) => {
-		let i = {
-			request: t,
-			response: e
-		}, a = await e.text(), o;
-		try {
-			o = JSON.parse(a);
-		} catch {
-			o = void 0;
-		}
-		let s = o ?? a;
-		for (let i of r.error.fns) i && (s = await i(s, e, t, n));
-		if (s ||= {}, n.throwOnError) throw s;
-		return n.responseStyle === "data" ? void 0 : {
-			error: s,
-			...i
-		};
-	}, s = async (e) => {
-		let n = e.throwOnError ?? t.throwOnError, r = e.responseStyle ?? t.responseStyle, s, c, l = !1;
-		try {
-			let { opts: t, url: n } = await a(e), r = t.ky, u = {
-				body: oh(t),
-				...t.cache === void 0 ? {} : { cache: t.cache },
-				...t.credentials === void 0 ? {} : { credentials: t.credentials },
-				...t.headers === void 0 ? {} : { headers: t.headers },
-				...t.integrity === void 0 ? {} : { integrity: t.integrity },
-				...t.keepalive === void 0 ? {} : { keepalive: t.keepalive },
-				...t.method === void 0 ? {} : { method: t.method },
-				...t.mode === void 0 ? {} : { mode: t.mode },
-				redirect: t.redirect ?? "follow",
-				...t.referrer === void 0 ? {} : { referrer: t.referrer },
-				...t.referrerPolicy === void 0 ? {} : { referrerPolicy: t.referrerPolicy },
-				...t.signal === void 0 ? {} : { signal: t.signal },
-				throwHttpErrors: t.throwOnError ?? !1,
-				...t.timeout === void 0 ? {} : { timeout: t.timeout },
-				...t.kyOptions,
-				retry: t.retry ?? t.kyOptions?.retry ?? 2
-			};
-			s = new Request(n, {
-				body: u.body,
-				headers: u.headers,
-				method: u.method
-			});
-			for (let e of i.request.fns) e && (s = await e(s, t));
-			try {
-				c = await r(s, u);
-			} catch (e) {
-				if (du(e)) {
-					c = e.response;
-					for (let e of i.response.fns) e && (c = await e(c, s, t));
-					return l = !0, o(c, s, t, i);
-				}
-				throw e;
-			}
-			for (let e of i.response.fns) e && (c = await e(c, s, t));
-			let d = {
-				request: s,
-				response: c
-			};
-			if (c.ok) {
-				let e = (t.parseAs === "auto" ? lh(c.headers.get("Content-Type")) : t.parseAs) ?? "json", n;
-				if (c.status === 204 || c.headers.get("Content-Length") === "0") {
-					let n;
-					switch (e) {
-						case "arrayBuffer":
-						case "blob":
-						case "text":
-							n = await c[e]();
-							break;
-						case "formData":
-							n = new FormData();
-							break;
-						case "stream":
-							n = c.body;
-							break;
-						default: n = {};
-					}
-					return t.responseStyle === "data" ? n : {
-						data: n,
-						...d
-					};
-				}
-				switch (e) {
-					case "arrayBuffer":
-					case "blob":
-					case "formData":
-					case "text":
-						n = await c[e]();
-						break;
-					case "json": {
-						let e = await c.text();
-						n = e ? JSON.parse(e) : {};
-						break;
-					}
-					case "stream": return t.responseStyle === "data" ? c.body : {
-						data: c.body,
-						...d
-					};
-				}
-				return e === "json" && (t.responseValidator && await t.responseValidator(n), t.responseTransformer && (n = await t.responseTransformer(n))), t.responseStyle === "data" ? n : {
-					data: n,
-					...d
-				};
-			}
-			return l = !0, o(c, s, t, i);
-		} catch (t) {
-			let a = t;
-			if (!l) {
-				for (let t of i.error.fns) t && (a = await t(a, c, s, e));
-				a ||= {};
-			}
-			if (n) throw a;
-			return r === "data" ? void 0 : {
-				error: a,
-				request: s,
-				response: c
-			};
-		}
-	}, c = (e) => (t) => s({
-		...t,
-		method: e
-	}), l = (e) => async (t) => {
-		let { opts: n, url: r } = await a(t);
-		return cm({
-			...n,
-			body: n.body,
-			fetch: globalThis.fetch,
-			method: e,
-			onRequest: async (e, t) => {
-				let r = new Request(e, t);
-				for (let e of i.request.fns) e && (r = await e(r, n));
-				return r;
-			},
-			serializedBody: oh(n),
-			url: r
-		});
-	};
-	return {
-		buildUrl: (e) => eg({
-			...t,
-			...e
-		}),
-		connect: c("CONNECT"),
-		delete: c("DELETE"),
-		get: c("GET"),
-		getConfig: n,
-		head: c("HEAD"),
-		interceptors: i,
-		options: c("OPTIONS"),
-		patch: c("PATCH"),
-		post: c("POST"),
-		put: c("PUT"),
-		request: s,
-		setConfig: r,
-		sse: {
-			connect: l("CONNECT"),
-			delete: l("DELETE"),
-			get: l("GET"),
-			head: l("HEAD"),
-			options: l("OPTIONS"),
-			patch: l("PATCH"),
-			post: l("POST"),
-			put: l("PUT"),
-			trace: l("TRACE")
-		},
-		trace: c("TRACE")
-	};
-})(cg({ baseUrl: "http://localhost:3000/collect" })), ug = (e) => (e.client ?? lg).post({
-	security: [{
-		name: "x-collect-key",
-		type: "apiKey"
-	}],
-	url: "/onsite-form-observations",
-	...e,
-	headers: {
-		"Content-Type": "application/json",
-		...e.headers
-	}
-}), dg = {
-	cache: "no-store",
-	credentials: "omit",
-	referrerPolicy: "no-referrer"
-};
-async function e_(e, t, n) {
-	let r = await fetch(new URL(u, e), {
-		...dg,
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({
-			key: t,
-			token: n
-		})
-	});
-	return r.ok ? r.json() : void 0;
-}
-async function t_(e, t, n) {
-	let r = new URL(c, e);
-	r.searchParams.set("key", t);
-	let i = await fetch(r, dg);
-	if (!i.ok) return;
-	let a = (await i.json()).forms.find((e) => e.id === n);
+async function ni(e, t, n) {
+	let r = u(e), i = await r.formConfigRead({ key: t }, ei);
+	if (i.status !== 200) return;
+	let a = i.data.forms.find((e) => e.id === n);
 	if (!a) return;
-	let o = new URL(l, e);
-	o.search = new URLSearchParams({
+	let o = await r.formContentRead({
 		key: t,
 		id: n,
 		version: a.version
-	}).toString();
-	let s = await fetch(o, dg);
-	if (!s.ok) return;
-	let u = await s.json();
-	return u.id === n && u.version === a.version ? {
-		content: u.content,
+	}, ei);
+	if (o.status !== 200) return;
+	let s = o.data;
+	return s.id === n && s.version === a.version ? {
+		content: s.content,
 		format: a.format
 	} : void 0;
 }
-async function n_(e, t, n) {
-	let r = "token" in n ? await e_(e, t, n.token) : await t_(e, t, n.liveID);
-	r && p(r.content) && (document.readyState === "loading" && await new Promise((e) => {
+async function ri(e, t, n) {
+	let r = "token" in n ? await ti(e, t, n.token) : await ni(e, t, n.liveID);
+	r && f(r.content) && (document.readyState === "loading" && await new Promise((e) => {
 		document.addEventListener("DOMContentLoaded", () => e(), { once: !0 });
-	}), ta(r.content, {
+	}), ur(r.content, {
 		format: r.format === "embedded" ? "popup" : r.format,
 		mount: document.body
 	}, { preview: !0 }));
 }
 // src/formDisplay.ts
-function r_(e, t = location.href) {
+function ii(e, t = location.href) {
 	switch (e.operator) {
 		case "equals": return t === e.value;
 		case "startsWith": return t.startsWith(e.value);
 		case "contains": return t.includes(e.value);
-		case "wildcard": return i_(t, e.value);
+		case "wildcard": return ai(t, e.value);
 		default: return !1;
 	}
 }
-function i_(e, t) {
+function ai(e, t) {
 	let n = t.split("*"), r = n.shift() ?? "", i = n.pop();
 	if (i === void 0) return e === r;
 	if (!e.startsWith(r) || !e.endsWith(i)) return !1;
@@ -2585,40 +1076,36 @@ function i_(e, t) {
 	}
 	return a <= o;
 }
-function a_(e, t) {
+function oi(e, t) {
 	try {
 		return e.closest(t) !== null;
 	} catch {
 		return !1;
 	}
 }
-function o_() {
+function si() {
 	let e = document.scrollingElement, t = e ? e.scrollHeight - e.clientHeight : 0;
 	return e && t > 0 ? e.scrollTop / t * 100 : 0;
 }
-function s_(e, t) {
-	let { visitor: n, entryReferrer: r, entryCampaign: i } = e;
-	if (!n && !r && !i) return !0;
-	if (!t || n && n !== (t[3] ? "returning" : "new") || r && (!t[5] || !r_(r, t[5]))) return !1;
-	let a = new URLSearchParams(t[4]);
-	return Object.entries(i ?? {}).every(([e, t]) => a.get(`utm_${e}`) === t);
+function ci(e, t) {
+	let { minPages: n, visitor: r, entryReferrer: i, entryCampaign: a } = e;
+	if (!n && !r && !i && !a) return !0;
+	if (!t || n && t[2] < n || r && r !== (t[3] ? "returning" : "new") || i && (!t[5] || !ii(i, t[5]))) return !1;
+	let o = new URLSearchParams(t[4]);
+	return Object.entries(a ?? {}).every(([e, t]) => o.get(`utm_${e}`) === t);
 }
-function c_(e, t) {
-	let n = e.format === "embedded" || e.rules.manual || e.rules.clickSelector ? 0 : e.rules.delaySeconds ?? 0;
-	return Math.max(t + n * 1e3, e.startsAt ? Date.parse(e.startsAt) : 0);
-}
-function l_(e, t) {
+function li(e, t) {
 	return e.endsAt !== void 0 && t >= Date.parse(e.endsAt);
 }
-var u_ = {
+var ui = {
 	high: 2,
 	normal: 1,
 	low: 0
 };
-function d_(e, t) {
-	return u_[t.rules.priority ?? "normal"] - u_[e.rules.priority ?? "normal"] || Date.parse(t.publishedAt) - Date.parse(e.publishedAt);
+function di(e, t) {
+	return ui[t.rules.priority ?? "normal"] - ui[e.rules.priority ?? "normal"] || Date.parse(t.publishedAt) - Date.parse(e.publishedAt);
 }
-function e1(e) {
+function ea(e) {
 	switch (e.format) {
 		case "popup":
 		case "slide-in": return "overlay";
@@ -2627,62 +1114,61 @@ function e1(e) {
 		default: return null;
 	}
 }
-function t1(e, t, n) {
-	let i = b(t, n.granted), o = [], s, c = 0, u = /* @__PURE__ */ new Set(), d = /* @__PURE__ */ new Map(), m = 0, h, g = /* @__PURE__ */ new Set(), _ = !1, v = o_(), y = /* @__PURE__ */ new Set(), x = /* @__PURE__ */ new Set(), S = matchMedia("(hover: hover) and (pointer: fine)"), C = () => n.tracker()?.visitorId, w = f({
+function ta(e, t, n) {
+	let i = u(e), a = y(t, n.granted), s = [], c, l = 0, p = /* @__PURE__ */ new Set(), m = /* @__PURE__ */ new Map(), h = 0, g, _ = /* @__PURE__ */ new Set(), v = !1, b = si(), x = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Set(), C = matchMedia("(hover: hover) and (pointer: fine)"), w = () => n.tracker()?.visitorId, T = d({
 		origin: e,
 		key: t
 	}, {
 		granted: n.granted,
-		getVisitorId: C
-	}, D);
-	function T(e) {
+		getVisitorId: w
+	}, k);
+	function E(e) {
 		let { rules: t } = e;
-		return !w.allows(e) || i.suppressed(e, s.visit?.[0] ?? 0) || !function(e, t) {
-			return (!e.urlInclude || r_(e.urlInclude)) && (!e.urlExclude || !r_(e.urlExclude)) && (!e.device || e.device === (t ? "desktop" : "mobile"));
-		}(t, S.matches) || n.granted() && !s_(t, s.visit) ? !1 : e.format === "embedded" || E(e);
+		return T.allows(e) && !a.suppressed(e, c.visit?.[0] ?? 0) && function(e, t) {
+			return (!e.urlInclude || ii(e.urlInclude)) && (!e.urlExclude || !ii(e.urlExclude)) && (!e.device || e.device === (t ? "desktop" : "mobile"));
+		}(t, C.matches) && (!n.granted() || ci(t, c.visit));
 	}
-	function E({ rules: e, version: t, id: r }) {
-		if (e.manual || e.clickSelector) return x.has(r) || y.has(t);
-		let i = n.granted();
-		return (!e.scrollPercent || v >= e.scrollPercent) && (!e.exitIntent || S.matches && _) && (!i || (!e.minPages || (s.visit?.[2] ?? 0) >= e.minPages) && (!e.event || s.events.has(e.event)));
+	function D({ format: e, rules: t, version: r, id: i }) {
+		if (e === "embedded") return 0;
+		if (t.manual || t.clickSelector) return S.has(i) || x.has(r) ? 0 : 1e400;
+		let { delaySeconds: a, scrollPercent: o, exitIntent: s, event: l } = t;
+		return !a && !o && !s && !l || o && b >= o || s && C.matches && v || l && n.granted() && c.events.has(l) ? 0 : a ? c.startedAt + a * 1e3 : 1e400;
 	}
-	function D() {
-		if (window.clearTimeout(h), Date.now() >= c || document.hidden) return;
-		let e = c, t = Date.now(), n = /* @__PURE__ */ new Map(), r = na();
-		for (let i of o) {
+	function O(e) {
+		return Math.max(D(e), e.startsAt ? Date.parse(e.startsAt) : 0);
+	}
+	function k() {
+		if (window.clearTimeout(g), Date.now() >= l || document.hidden) return;
+		let e = l, t = Date.now(), n = /* @__PURE__ */ new Map(), r = dr();
+		for (let i of s) {
 			if (r && i.id !== r) continue;
-			let a = i.id === r, o = a ? "overlay" : e1(i);
-			if (o === null || u.has(o) || g.has(o) || !a && (l_(i, t) || !T(i))) continue;
-			let c = a ? t : c_(i, s.startedAt);
-			if (c > t) {
-				e = Math.min(e, c);
+			let a = i.id === r, o = a ? "overlay" : ea(i);
+			if (o === null || p.has(o) || _.has(o) || !a && (li(i, t) || !E(i))) continue;
+			let s = a ? t : O(i);
+			if (s > t) {
+				e = Math.min(e, s);
 				continue;
 			}
-			let l = n.get(o);
-			(!l || d_(i, l) < 0) && n.set(o, i);
+			let c = n.get(o);
+			(!c || di(i, c) < 0) && n.set(o, i);
 		}
-		for (let [e, t] of n) O(t, e, t.id === r);
-		e < c && (h = window.setTimeout(D, e - Date.now()));
+		for (let [e, t] of n) A(t, e, t.id === r);
+		e < l && (g = window.setTimeout(k, e - Date.now()));
 	}
-	async function O(f, h, _) {
-		let v = m;
-		g.add(h);
-		let y = new URL(l, e);
-		y.search = new URLSearchParams({
-			key: t,
-			id: f.id,
-			version: f.version
-		}).toString();
+	async function A(u, d, g) {
+		let v = h;
+		_.add(d);
 		try {
-			let l = await fetch(y, {
-				credentials: "omit",
-				referrerPolicy: "no-referrer"
+			let _ = await i.formContentRead({
+				key: t,
+				id: u.id,
+				version: u.version
 			});
-			if (!l.ok) return;
-			let g = await l.json();
-			if (v !== m || Date.now() >= c || document.hidden || !k(f, h, _) || g.id !== f.id || g.version !== f.version || !p(g.content)) return;
+			if (_.status !== 200) return;
+			let y = _.data;
+			if (v !== h || Date.now() >= l || document.hidden || !j(u, d, g) || y.id !== u.id || y.version !== u.version || !f(y.content)) return;
 			let b = !1, x = () => {
-				let e = new URLSearchParams(s.visit?.[4]), t = {};
+				let e = new URLSearchParams(c.visit?.[4]), t = {};
 				for (let n of [
 					"source",
 					"medium",
@@ -2694,84 +1180,80 @@ function t1(e, t, n) {
 					r && (t[n] = r);
 				}
 				return {
-					page: (location.origin + location.pathname).slice(0, a),
-					...s.visit?.[5] && { entryReferrer: s.visit[5].slice(0, 2048) },
+					page: (location.origin + location.pathname).slice(0, o),
+					...c.visit?.[5] && { entryReferrer: c.visit[5].slice(0, 2048) },
 					...Object.keys(t).length > 0 && { entryCampaign: t }
 				};
-			}, T = S.matches ? "desktop" : "mobile", E = (e, t = "capture") => {
-				if (_) return;
+			}, S = C.matches ? "desktop" : "mobile", E = (e, t = "capture") => {
+				if (g) return;
 				let i = n.tracker();
-				i && ug({
-					client: i.client,
-					signal: i.requests.signal,
-					body: {
-						formId: g.id,
-						versionId: g.version,
-						kind: e,
-						step: t,
-						device: T,
-						clientEventId: r(),
-						visitorId: i.visitorId,
-						context: x()
-					}
-				}).catch(() => void 0);
-			}, O = ta(g.content, {
-				format: _ && f.format === "embedded" ? "popup" : f.format,
-				mount: h instanceof HTMLElement ? h : document.body,
-				teaser: !_ && f.format === "popup" && !S.matches && !f.rules.showPopupDirectly,
-				canOpen: () => Date.now() < c && o.some(({ version: e }) => e === f.version) && k(f, h, _),
+				i && i.client.collectOnsiteFormObservationsCreate({
+					formId: y.id,
+					versionId: y.version,
+					kind: e,
+					step: t,
+					device: S,
+					clientEventId: r(),
+					visitorId: i.visitorId,
+					context: x()
+				}, { signal: i.requests.signal }).catch(() => void 0);
+			}, D = ur(y.content, {
+				format: g && u.format === "embedded" ? "popup" : u.format,
+				mount: d instanceof HTMLElement ? d : document.body,
+				teaser: !g && u.format === "popup" && !C.matches && !u.rules.showPopupDirectly,
+				canOpen: () => Date.now() < l && s.some(({ version: e }) => e === u.version) && j(u, d, g),
 				onOpen: () => E("shown")
-			}, _ ? { preview: !0 } : {
+			}, g ? { preview: !0 } : {
 				origin: e,
 				key: t,
-				id: g.id,
-				version: g.version,
-				device: T,
-				getVisitorId: C,
+				id: y.id,
+				version: y.version,
+				device: S,
+				getVisitorId: w,
 				getResponseContext: x,
 				onClick: (e) => E("clicked", e),
 				onComplete: () => {
-					b = !0, i.record(f.id, !0, s.visit?.[0] ?? 0), w.invalidate(), Date.now() < c && w.update(o);
+					b = !0, a.record(u.id, !0, c.visit?.[0] ?? 0), T.invalidate(), Date.now() < l && T.update(s);
 				}
 			});
-			d.set(h, O), O.addEventListener("close", () => {
-				d.delete(h), !_ && !b && O.dataset.presented && (i.record(f.id, !1, s.visit?.[0] ?? 0), E("closed")), D();
-			}, { once: !0 }), u.add(h);
+			m.set(d, D), D.addEventListener("close", () => {
+				m.delete(d), !g && !b && D.dataset.presented && (a.record(u.id, !1, c.visit?.[0] ?? 0), E("closed")), k();
+			}, { once: !0 }), p.add(d);
 		} catch {} finally {
-			v === m && g.delete(h);
+			v === h && _.delete(d);
 		}
 	}
-	function k(e, t, n) {
-		return n ? na() === e.id : !l_(e, Date.now()) && e1(e) === t && T(e);
+	function j(e, t, n) {
+		return n ? dr() === e.id : !li(e, Date.now()) && ea(e) === t && E(e);
 	}
 	window.addEventListener("sphericon:show-form", (e) => {
-		e instanceof CustomEvent && typeof e.detail == "string" && (x.add(e.detail), D());
-	}), document.addEventListener("visibilitychange", D), S.addEventListener("change", D), window.addEventListener("scroll", () => {
-		v = Math.max(v, o_()), D();
+		e instanceof CustomEvent && typeof e.detail == "string" && (S.add(e.detail), k());
+	}), document.addEventListener("visibilitychange", k), C.addEventListener("change", k), window.addEventListener("scroll", () => {
+		b = Math.max(b, si()), k();
 	}, { passive: !0 }), document.addEventListener("mouseout", (e) => {
-		S.matches && e.relatedTarget === null && e.clientY <= 0 && (_ = !0, D());
+		C.matches && e.relatedTarget === null && e.clientY <= 0 && (v = !0, k());
 	}), document.addEventListener("click", ({ target: e }) => {
 		if (e instanceof Element) {
-			for (let t of o) {
+			for (let t of s) {
 				let n = t.rules.clickSelector;
-				n && a_(e, n) && y.add(t.version);
+				n && oi(e, n) && x.add(t.version);
 			}
-			D();
+			k();
 		}
 	}, { capture: !0 });
-	let A = new MutationObserver(D);
+	let M = new MutationObserver(k);
 	return ({ forms: e, expiresAt: t }, n, r) => {
-		if (r && w.invalidate(), n !== s) {
-			s = n, u.clear();
-			for (let [e, t] of d) t.isConnected ? u.add(e) : d.delete(e);
-			_ = !1, v = o_(), y.clear(), x.clear();
+		if (r && T.invalidate(), n !== c) {
+			c = n, p.clear();
+			for (let [e, t] of m) t.isConnected ? p.add(e) : m.delete(e);
+			v = !1, b = si(), x.clear(), S.clear();
 		}
-		m++, g.clear(), o = e, A.disconnect(), o.some((e) => e.format === "embedded") && A.observe(document.body, {
+		h++, _.clear(), s = e, M.disconnect(), s.some((e) => e.format === "embedded") && M.observe(document.body, {
 			childList: !0,
 			subtree: !0,
 			attributes: !0,
 			attributeFilter: ["data-sphericon-placement"]
-		}), c = t, Date.now() < c && !na() && w.update(o), D();
+		}), l = t, Date.now() < l && !dr() && T.update(s), k();
 	};
 }
-export { t1 as createFormDisplay, n_ as showFormPreview };
+export { ta as createFormDisplay, ri as showFormPreview };

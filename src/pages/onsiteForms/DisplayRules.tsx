@@ -253,92 +253,81 @@ export function DisplayRules({
 
   return (
     <Stack>
-      <Fieldset legend={t(($) => $.onsiteForms.display.triggers)}>
-        <Stack>
-          <RuleSelect
-            label={t(($) => $.onsiteForms.display.open)}
-            value={mode}
-            options={[
-              { value: 'automatic', label: t(($) => $.onsiteForms.display.automatic) },
-              { value: 'selector', label: t(($) => $.onsiteForms.display.selector) },
-              { value: 'site', label: t(($) => $.onsiteForms.display.site) },
-            ]}
-            onChange={(value) =>
-              update({
-                manual: value === 'automatic' ? undefined : true,
-                clickSelector: value === 'selector' ? '' : undefined,
-                delaySeconds: undefined,
-                scrollPercent: undefined,
-                exitIntent: undefined,
-                minPages: undefined,
-                event: undefined,
-              })
-            }
-          />
-          {mode === 'automatic' && (
-            <>
-              <Text size="sm" c="dimmed">
-                {t(($) => $.onsiteForms.display.automaticHint)}
-              </Text>
-              <SimpleGrid cols={{ base: 1, sm: 2 }}>
-                <RuleNumber
-                  label={t(($) => $.onsiteForms.display.delay)}
-                  error={errorAt('delaySeconds')}
-                  value={definition.delaySeconds}
-                  {...boundsOf(fields.delaySeconds.unwrap())}
-                  onChange={(delaySeconds) => update({ delaySeconds })}
-                />
-                <RuleNumber
-                  label={t(($) => $.onsiteForms.display.scroll)}
-                  error={errorAt('scrollPercent')}
-                  value={definition.scrollPercent}
-                  {...boundsOf(fields.scrollPercent.unwrap())}
-                  onChange={(scrollPercent) => update({ scrollPercent })}
-                />
-                <RuleNumber
-                  label={t(($) => $.onsiteForms.display.pages)}
-                  error={errorAt('minPages')}
-                  value={definition.minPages}
-                  {...boundsOf(fields.minPages.unwrap())}
-                  onChange={(minPages) => update({ minPages })}
-                />
-                <TextInput
-                  label={t(($) => $.onsiteForms.display.event)}
-                  error={errorAt('event')}
-                  value={definition.event ?? ''}
-                  onChange={(event) => update({ event: event.currentTarget.value || undefined })}
-                />
-              </SimpleGrid>
-              <Checkbox
-                label={t(($) => $.onsiteForms.display.exit)}
-                checked={definition.exitIntent ?? false}
-                onChange={(event) =>
-                  update({ exitIntent: event.currentTarget.checked || undefined })
-                }
+      <RuleSelect
+        label={t(($) => $.onsiteForms.display.open)}
+        value={mode}
+        options={[
+          { value: 'automatic', label: t(($) => $.onsiteForms.display.automatic) },
+          { value: 'selector', label: t(($) => $.onsiteForms.display.selector) },
+          { value: 'site', label: t(($) => $.onsiteForms.display.site) },
+        ]}
+        onChange={(value) =>
+          update({
+            manual: value === 'automatic' ? undefined : true,
+            clickSelector: value === 'selector' ? '' : undefined,
+            delaySeconds: undefined,
+            scrollPercent: undefined,
+            exitIntent: undefined,
+            event: undefined,
+          })
+        }
+      />
+      {mode === 'automatic' && (
+        <Fieldset legend={t(($) => $.onsiteForms.display.triggers)}>
+          <Stack>
+            <Text size="sm" c="dimmed">
+              {t(($) => $.onsiteForms.display.automaticHint)}
+            </Text>
+            <SimpleGrid cols={{ base: 1, sm: 2 }}>
+              <RuleNumber
+                label={t(($) => $.onsiteForms.display.delay)}
+                error={errorAt('delaySeconds')}
+                value={definition.delaySeconds}
+                {...boundsOf(fields.delaySeconds.unwrap())}
+                onChange={(delaySeconds) => update({ delaySeconds })}
               />
-            </>
-          )}
-          {mode === 'selector' && (
-            <TextInput
-              label={t(($) => $.onsiteForms.display.cssSelector)}
-              error={errorAt('clickSelector')}
-              required
-              value={definition.clickSelector ?? ''}
-              onChange={(event) => update({ clickSelector: event.currentTarget.value })}
+              <RuleNumber
+                label={t(($) => $.onsiteForms.display.scroll)}
+                error={errorAt('scrollPercent')}
+                value={definition.scrollPercent}
+                {...boundsOf(fields.scrollPercent.unwrap())}
+                onChange={(scrollPercent) => update({ scrollPercent })}
+              />
+              <TextInput
+                label={t(($) => $.onsiteForms.display.event)}
+                error={errorAt('event')}
+                value={definition.event ?? ''}
+                onChange={(event) => update({ event: event.currentTarget.value || undefined })}
+              />
+            </SimpleGrid>
+            <Checkbox
+              label={t(($) => $.onsiteForms.display.exit)}
+              description={t(($) => $.onsiteForms.display.exitHint)}
+              checked={definition.exitIntent ?? false}
+              onChange={(event) => update({ exitIntent: event.currentTarget.checked || undefined })}
             />
-          )}
-          <Checkbox
-            label={t(($) => $.onsiteForms.display.direct)}
-            description={t(($) => $.onsiteForms.display.teaser)}
-            checked={definition.showPopupDirectly ?? false}
-            onChange={(event) =>
-              update({ showPopupDirectly: event.currentTarget.checked || undefined })
-            }
-          />
-        </Stack>
-      </Fieldset>
+          </Stack>
+        </Fieldset>
+      )}
+      {mode === 'selector' && (
+        <TextInput
+          label={t(($) => $.onsiteForms.display.cssSelector)}
+          error={errorAt('clickSelector')}
+          required
+          value={definition.clickSelector ?? ''}
+          onChange={(event) => update({ clickSelector: event.currentTarget.value })}
+        />
+      )}
+      <Checkbox
+        label={t(($) => $.onsiteForms.display.direct)}
+        description={t(($) => $.onsiteForms.display.teaser)}
+        checked={definition.showPopupDirectly ?? false}
+        onChange={(event) =>
+          update({ showPopupDirectly: event.currentTarget.checked || undefined })
+        }
+      />
 
-      <Fieldset legend={t(($) => $.onsiteForms.display.targeting)}>
+      <Fieldset legend={t(($) => $.onsiteForms.display.conditions)}>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <Stack>
             <URLMatch
@@ -383,6 +372,13 @@ export function DisplayRules({
             <PinnedSegmentVersion workspaceId={workspaceId} live={liveSegment} />
           </Stack>
           <Stack>
+            <RuleNumber
+              label={t(($) => $.onsiteForms.display.pages)}
+              error={errorAt('minPages')}
+              value={definition.minPages}
+              {...boundsOf(fields.minPages.unwrap())}
+              onChange={(minPages) => update({ minPages })}
+            />
             <RuleSelect<NonNullable<Definition['visitor']> | ''>
               label={t(($) => $.onsiteForms.display.visit)}
               error={errorAt('visitor')}

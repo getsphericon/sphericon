@@ -91,11 +91,14 @@ function matchesPageRules(rules: PublicForm['rules'], desktop: boolean): boolean
 }
 
 function matchesVisit(rules: PublicForm['rules'], visit?: Visit): boolean {
-  const { visitor, entryReferrer, entryCampaign } = rules
-  if (!visitor && !entryReferrer && !entryCampaign) {
+  const { minPages, visitor, entryReferrer, entryCampaign } = rules
+  if (!minPages && !visitor && !entryReferrer && !entryCampaign) {
     return true
   }
-  if (!visit || (visitor && visitor !== (visit[3] ? 'returning' : 'new'))) {
+  if (!visit || (minPages && visit[2] < minPages)) {
+    return false
+  }
+  if (visitor && visitor !== (visit[3] ? 'returning' : 'new')) {
     return false
   }
   if (entryReferrer && (!visit[5] || !matchesURL(entryReferrer, visit[5]))) {
@@ -108,14 +111,6 @@ function matchesVisit(rules: PublicForm['rules'], visit?: Visit): boolean {
 }
 
 export { showFormPreview } from './formPreview.ts'
-
-function formReadyAt(form: PublicForm, pageStart: number): number {
-  const delay =
-    form.format === 'embedded' || form.rules.manual || form.rules.clickSelector
-      ? 0
-      : (form.rules.delaySeconds ?? 0)
-  return Math.max(pageStart + delay * 1000, form.startsAt ? Date.parse(form.startsAt) : 0)
-}
 
 function formEnded(form: PublicForm, now: number): boolean {
   return form.endsAt !== undefined && now >= Date.parse(form.endsAt)
@@ -174,31 +169,39 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     evaluate,
   )
 
+  // The conditions of the Display rules: all of them hold.
   function qualifies(form: PublicForm): boolean {
     const { rules } = form
-    if (
-      !audience.allows(form) ||
-      history.suppressed(form, page.visit?.[0] ?? 0) ||
-      !matchesPageRules(rules, desktop.matches) ||
-      (context.granted() && !matchesVisit(rules, page.visit))
-    ) {
-      return false
-    }
-    return form.format === 'embedded' || triggered(form)
+    return (
+      audience.allows(form) &&
+      !history.suppressed(form, page.visit?.[0] ?? 0) &&
+      matchesPageRules(rules, desktop.matches) &&
+      (!context.granted() || matchesVisit(rules, page.visit))
+    )
   }
 
-  function triggered({ rules, version, id }: PublicForm): boolean {
-    if (rules.manual || rules.clickSelector) {
-      return requests.has(id) || clicks.has(version)
+  // When the first trigger of the Display rules fires: 0 when one has, or the form has none.
+  function triggeredAt({ format, rules, version, id }: PublicForm): number {
+    if (format === 'embedded') {
+      return 0
     }
-    const granted = context.granted()
-    return (
-      (!rules.scrollPercent || scrolled >= rules.scrollPercent) &&
-      (!rules.exitIntent || (desktop.matches && exited)) &&
-      (!granted ||
-        ((!rules.minPages || (page.visit?.[2] ?? 0) >= rules.minPages) &&
-          (!rules.event || page.events.has(rules.event))))
-    )
+    if (rules.manual || rules.clickSelector) {
+      return requests.has(id) || clicks.has(version) ? 0 : Infinity
+    }
+    const { delaySeconds, scrollPercent: depth, exitIntent, event } = rules
+    if (
+      (!delaySeconds && !depth && !exitIntent && !event) ||
+      (depth && scrolled >= depth) ||
+      (exitIntent && desktop.matches && exited) ||
+      (event && context.granted() && page.events.has(event))
+    ) {
+      return 0
+    }
+    return delaySeconds ? page.startedAt + delaySeconds * 1000 : Infinity
+  }
+
+  function readyAt(form: PublicForm): number {
+    return Math.max(triggeredAt(form), form.startsAt ? Date.parse(form.startsAt) : 0)
   }
 
   function evaluate(): void {
@@ -222,9 +225,9 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
       if (!preview && (formEnded(form, now) || !qualifies(form))) {
         continue
       }
-      const readyAt = preview ? now : formReadyAt(form, page.startedAt)
-      if (readyAt > now) {
-        next = Math.min(next, readyAt)
+      const at = preview ? now : readyAt(form)
+      if (at > now) {
+        next = Math.min(next, at)
         continue
       }
       const candidate = ready.get(slot)

@@ -136,6 +136,8 @@ export interface FormChallenge {
   challenge: string;
   signature: string;
   maxNumber: number;
+  /** Seconds from its issue until the challenge expires. */
+  expiresIn: number;
 }
 
 /**
@@ -239,32 +241,49 @@ export const SiteOnsiteFormCloseFrequency = {
 
 /**
  * Public display rules. Conditions from Segments and Visitor attributes stay private.
+ * The triggers are combined with OR: the first that fires shows the form, and a form with no
+ * trigger shows as soon as its conditions hold. The conditions are combined with AND: a trigger
+ * shows the form only while they all hold. An embedded form ignores the triggers.
  */
 export interface FormDisplayRules {
   /**
+     * Trigger (OR): seconds after the page load. 0 means not set.
      * @minimum 0
      * @maximum 86400
      */
   delaySeconds?: number;
+  /** Page rules, a condition (AND): the page URL must match. */
   urlInclude?: SiteOnsiteFormURLRule;
+  /** Page rules, a condition (AND): the page URL must not match. */
   urlExclude?: SiteOnsiteFormURLRule;
+  /** Page rules, a condition (AND): the device type. */
   device?: SiteOnsiteFormDevice;
+  /** Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted. */
   visitor?: FormVisitKind;
+  /** Condition (AND): the UTM values the visit began with. Checked under Tracker consent granted. */
   entryCampaign?: FormEntryCampaign;
+  /** Condition (AND): the referrer the visit began with. Checked under Tracker consent granted. */
   entryReferrer?: SiteOnsiteFormURLRule;
-  /** Wait for an explicit site request to show the form. */
+  /** Wait for an explicit site request to show the form, which then ignores the other triggers. */
   manual?: boolean;
   /** Open a popup directly on touch devices. The default shows its teaser first. */
   showPopupDirectly?: boolean;
   /**
+     * Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
      * @minimum 0
      * @maximum 100
      */
   scrollPercent?: number;
+  /** Trigger (OR): exit intent, which fires on a desktop only. */
   exitIntent?: boolean;
+  /** Show the form on a click on a matching element, which then ignores the other triggers. */
   clickSelector?: string;
-  /** @minimum 0 */
+  /**
+     * Condition (AND): pages seen in the visit. Checked under Tracker consent granted.
+     * @minimum 0
+     */
   minPages?: number;
+  /** Trigger (OR): an Event the tracker records on the page. Never fires without Tracker consent. */
   event?: string;
   /** The data-sphericon-placement name reserved by the site for an embedded form. */
   placement?: string;
@@ -282,9 +301,10 @@ export interface PublishedForm {
   version: EntityId;
   format: SiteOnsiteFormFormat;
   publishedAt: Timestamp;
+  /** Condition (AND): whom the form shows to; the server decides it. */
   audience: FormPublicAudience;
   rules: FormDisplayRules;
-  /** The display window resolved in the Workspace zone. */
+  /** Condition (AND): the display window resolved in the Workspace zone. */
   startsAt?: Timestamp;
   endsAt?: Timestamp;
 }
@@ -293,6 +313,13 @@ export interface FormConfig {
   requireTrackerConsent: boolean;
   forms: PublishedForm[];
 }
+
+/**
+ * Milliseconds from a form being shown to its submit, no fewer than a person takes (ADR 0315).
+ * An autofilled one-field form takes about as long, so the minimum stays at the low end.
+ * @minimum 2000
+ */
+export type FormFillMilliseconds = number;
 
 export interface FormFilling {
   /** Public Workspace collect key from the snippet. */
@@ -370,6 +397,12 @@ export interface FormSubmitInput {
   device?: SiteOnsiteFormDevice;
   /** Page context collected only with Tracker consent. */
   context?: FormResponseContext;
+  /**
+     * The value of the form's hidden field, which a person never sees and leaves empty. A submit that
+     * fills it gets the answer any other would; where that is accepted, it records nothing but the
+     * form's spam count.
+     */
+  honeypot?: string;
 }
 
 /**

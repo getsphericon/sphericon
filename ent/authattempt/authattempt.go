@@ -68,7 +68,7 @@ var (
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
 func KindValidator(k attemptkind.Kind) error {
 	switch k {
-	case "login", "staff_login", "password_reset", "sign_up", "email_change", "test_send_user", "test_send_workspace", "confirmation":
+	case "login", "staff_login", "password_reset", "sign_up", "email_change", "test_send_user", "test_send_workspace", "confirmation", "confirmation_instance":
 		return nil
 	default:
 		return fmt.Errorf("authattempt: invalid enum value for kind field: %q", k)

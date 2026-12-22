@@ -44,8 +44,9 @@ const (
 // A bound added here is checked by each of its owners: the bound-ownership test refuses one that an
 // owner's code does not use. An entry that repeats a Name is another place of that bound.
 var Bounds = []Bound{
-	{Name: "ResponsePage", Doc: "is the page URL accepted in a Form submission.", Spec: forms, Schema: "FormResponseContext", Property: "page", Owners: []string{onsiteFormOwner, "packages/analytics/src"}},
-	{Name: "ResponseEntryReferrer", Doc: "is the entry referrer accepted in a Form submission.", Spec: forms, Schema: "FormResponseContext", Property: "entryReferrer", Owners: []string{onsiteFormOwner, "packages/analytics/src"}},
+	{Name: "FillMilliseconds", Doc: "is how long a person takes, at the least, from being shown a form to submitting it.", Spec: forms, Schema: "FormFillMilliseconds", Owners: []string{"internal/domain/orchestration/stateless/botcheck", trackerOwner}},
+	{Name: "ResponsePage", Doc: "is the page URL accepted in a Form submission.", Spec: forms, Schema: "FormResponseContext", Property: "page", Owners: []string{onsiteFormOwner, trackerOwner}},
+	{Name: "ResponseEntryReferrer", Doc: "is the entry referrer accepted in a Form submission.", Spec: forms, Schema: "FormResponseContext", Property: "entryReferrer", Owners: []string{onsiteFormOwner, trackerOwner}},
 	{Name: "FirstName", Doc: "is the first name accepted in a Form submission.", Spec: forms, Schema: "FormSubmitInput", Property: "firstName", Owners: []string{onsiteFormOwner}},
 	{Name: "DelaySeconds", Doc: "is the delay after page load before an On-site form can show.", Spec: site, Schema: onsiteFormDefinition, Property: "delaySeconds", Owners: []string{onsiteFormOwner}},
 	{Name: "ScrollPercent", Doc: "is the page scroll percentage required to show an On-site form.", Spec: site, Schema: onsiteFormDefinition, Property: "scrollPercent", Owners: []string{onsiteFormOwner}},
@@ -211,7 +212,7 @@ var Bounds = []Bound{
 	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "heardFromOther"},
 	{
 		Name: "CollectEvents", Doc: "are the Events one request of the tracker sends: its whole queue at most.",
-		Spec: collect, Schema: "CollectEventsInput", Property: "events", Owners: []string{"packages/analytics/src"},
+		Spec: collect, Schema: "CollectEventsInput", Property: "events", Owners: []string{trackerOwner},
 	},
 	{
 		Name: "SignupItemKey", Doc: "is the key a Sign-up item is answered under.",

@@ -33,6 +33,8 @@ type Mutation struct {
 	addnew_contacts        *int64
 	email_confirmations    *int64
 	addemail_confirmations *int64
+	spam                   *int64
+	addspam                *int64
 	clearedFields          map[string]struct{}
 	workspace              *int64
 	clearedworkspace       bool
@@ -424,6 +426,45 @@ func (m *Mutation) ResetEmailConfirmations() {
 	m.addemail_confirmations = nil
 }
 
+// SetSpam sets the "spam" field.
+func (m *Mutation) SetSpam(i int64) {
+	m.spam = &i
+	m.addspam = nil
+}
+
+// Spam returns the value of the "spam" field in the mutation.
+func (m *Mutation) Spam() (r int64, exists bool) {
+	v := m.spam
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddSpam adds i to the "spam" field.
+func (m *Mutation) AddSpam(i int64) {
+	if m.addspam != nil {
+		*m.addspam += i
+	} else {
+		m.addspam = &i
+	}
+}
+
+// AddedSpam returns the value that was added to the "spam" field in this mutation.
+func (m *Mutation) AddedSpam() (r int64, exists bool) {
+	v := m.addspam
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSpam resets all changes to the "spam" field.
+func (m *Mutation) ResetSpam() {
+	m.spam = nil
+	m.addspam = nil
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -539,7 +580,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -579,6 +620,9 @@ func (m *Mutation) Fields() []string {
 	if m.email_confirmations != nil {
 		fields = append(fields, FieldEmailConfirmations)
 	}
+	if m.spam != nil {
+		fields = append(fields, FieldSpam)
+	}
 	return fields
 }
 
@@ -613,6 +657,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.NewContacts()
 	case FieldEmailConfirmations:
 		return m.EmailConfirmations()
+	case FieldSpam:
+		return m.Spam()
 	}
 	return nil, false
 }
@@ -720,6 +766,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEmailConfirmations(v)
 		return nil
+	case FieldSpam:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSpam(v)
+		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormDailyFigures field %s", name)
 }
@@ -746,6 +799,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addemail_confirmations != nil {
 		fields = append(fields, FieldEmailConfirmations)
 	}
+	if m.addspam != nil {
+		fields = append(fields, FieldSpam)
+	}
 	return fields
 }
 
@@ -766,6 +822,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedNewContacts()
 	case FieldEmailConfirmations:
 		return m.AddedEmailConfirmations()
+	case FieldSpam:
+		return m.AddedSpam()
 	}
 	return nil, false
 }
@@ -816,6 +874,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddEmailConfirmations(v)
+		return nil
+	case FieldSpam:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSpam(v)
 		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormDailyFigures numeric field %s", name)
@@ -882,6 +947,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldEmailConfirmations:
 		m.ResetEmailConfirmations()
+		return nil
+	case FieldSpam:
+		m.ResetSpam()
 		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormDailyFigures field %s", name)

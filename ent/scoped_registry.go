@@ -5050,6 +5050,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetSubmits(src.Submits)
 				b.SetNewContacts(src.NewContacts)
 				b.SetEmailConfirmations(src.EmailConfirmations)
+				b.SetSpam(src.Spam)
 				switch via {
 				case ReplantBulk:
 					created, err := s.OnsiteFormDailyFigures().CreateBulk(b).Save(ctx)

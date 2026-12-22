@@ -227963,7 +227963,7 @@
 							},
 							{
 								"kind": "text",
-								"text": ". It works whether or not the Workspace requires confirmed\nopt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP."
+								"text": ", and so is one past the higher cap the Instance keeps for an\naddress across all its Workspaces. It works whether or not the Workspace requires confirmed\nopt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP."
 							}
 						]
 					},

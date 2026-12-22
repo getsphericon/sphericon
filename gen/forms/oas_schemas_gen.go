@@ -173,6 +173,8 @@ type FormChallenge struct {
 	Challenge string `json:"challenge"`
 	Signature string `json:"signature"`
 	MaxNumber int64  `json:"maxNumber"`
+	// Seconds from its issue until the challenge expires.
+	ExpiresIn int64 `json:"expiresIn"`
 }
 
 // GetAlgorithm returns the value of Algorithm.
@@ -200,6 +202,11 @@ func (s *FormChallenge) GetMaxNumber() int64 {
 	return s.MaxNumber
 }
 
+// GetExpiresIn returns the value of ExpiresIn.
+func (s *FormChallenge) GetExpiresIn() int64 {
+	return s.ExpiresIn
+}
+
 // SetAlgorithm sets the value of Algorithm.
 func (s *FormChallenge) SetAlgorithm(val string) {
 	s.Algorithm = val
@@ -223,6 +230,11 @@ func (s *FormChallenge) SetSignature(val string) {
 // SetMaxNumber sets the value of MaxNumber.
 func (s *FormChallenge) SetMaxNumber(val int64) {
 	s.MaxNumber = val
+}
+
+// SetExpiresIn sets the value of ExpiresIn.
+func (s *FormChallenge) SetExpiresIn(val int64) {
+	s.ExpiresIn = val
 }
 
 // Ref: #/components/schemas/FormConfig
@@ -357,25 +369,40 @@ func (s *FormContentReadNotModified) SetETag(val string) {
 
 func (*FormContentReadNotModified) formContentReadRes() {}
 
-// Public display rules. Conditions from Segments and Visitor attributes stay private.
+// Public display rules. Conditions from Segments and Visitor attributes stay private. The triggers are
+// combined with OR: the first that fires shows the form, and a form with no trigger shows as soon as
+// its conditions hold. The conditions are combined with AND: a trigger shows the form only while they
+// all hold. An embedded form ignores the triggers.
 // Ref: #/components/schemas/FormDisplayRules
 type FormDisplayRules struct {
-	DelaySeconds  OptInt32                 `json:"delaySeconds"`
-	URLInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
-	URLExclude    OptSiteOnsiteFormURLRule `json:"urlExclude"`
-	Device        OptSiteOnsiteFormDevice  `json:"device"`
-	Visitor       OptFormVisitKind         `json:"visitor"`
-	EntryCampaign OptFormEntryCampaign     `json:"entryCampaign"`
+	// Trigger (OR): seconds after the page load. 0 means not set.
+	DelaySeconds OptInt32 `json:"delaySeconds"`
+	// Page rules, a condition (AND): the page URL must match.
+	URLInclude OptSiteOnsiteFormURLRule `json:"urlInclude"`
+	// Page rules, a condition (AND): the page URL must not match.
+	URLExclude OptSiteOnsiteFormURLRule `json:"urlExclude"`
+	// Page rules, a condition (AND): the device type.
+	Device OptSiteOnsiteFormDevice `json:"device"`
+	// Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted.
+	Visitor OptFormVisitKind `json:"visitor"`
+	// Condition (AND): the UTM values the visit began with. Checked under Tracker consent granted.
+	EntryCampaign OptFormEntryCampaign `json:"entryCampaign"`
+	// Condition (AND): the referrer the visit began with. Checked under Tracker consent granted.
 	EntryReferrer OptSiteOnsiteFormURLRule `json:"entryReferrer"`
-	// Wait for an explicit site request to show the form.
+	// Wait for an explicit site request to show the form, which then ignores the other triggers.
 	Manual OptBool `json:"manual"`
 	// Open a popup directly on touch devices. The default shows its teaser first.
-	ShowPopupDirectly OptBool   `json:"showPopupDirectly"`
-	ScrollPercent     OptInt32  `json:"scrollPercent"`
-	ExitIntent        OptBool   `json:"exitIntent"`
-	ClickSelector     OptString `json:"clickSelector"`
-	MinPages          OptInt32  `json:"minPages"`
-	Event             OptString `json:"event"`
+	ShowPopupDirectly OptBool `json:"showPopupDirectly"`
+	// Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
+	ScrollPercent OptInt32 `json:"scrollPercent"`
+	// Trigger (OR): exit intent, which fires on a desktop only.
+	ExitIntent OptBool `json:"exitIntent"`
+	// Show the form on a click on a matching element, which then ignores the other triggers.
+	ClickSelector OptString `json:"clickSelector"`
+	// Condition (AND): pages seen in the visit. Checked under Tracker consent granted.
+	MinPages OptInt32 `json:"minPages"`
+	// Trigger (OR): an Event the tracker records on the page. Never fires without Tracker consent.
+	Event OptString `json:"event"`
 	// The data-sphericon-placement name reserved by the site for an embedded form.
 	Placement      OptString                       `json:"placement"`
 	Priority       OptSiteOnsiteFormPriority       `json:"priority"`
@@ -909,6 +936,10 @@ type FormSubmitInput struct {
 	Device        OptSiteOnsiteFormDevice `json:"device"`
 	// Page context collected only with Tracker consent.
 	Context OptFormResponseContext `json:"context"`
+	// The value of the form's hidden field, which a person never sees and leaves empty. A submit that
+	// fills it gets the answer any other would; where that is accepted, it records nothing but the form's
+	// spam count.
+	Honeypot OptString `json:"honeypot"`
 }
 
 // GetKey returns the value of Key.
@@ -971,6 +1002,11 @@ func (s *FormSubmitInput) GetContext() OptFormResponseContext {
 	return s.Context
 }
 
+// GetHoneypot returns the value of Honeypot.
+func (s *FormSubmitInput) GetHoneypot() OptString {
+	return s.Honeypot
+}
+
 // SetKey sets the value of Key.
 func (s *FormSubmitInput) SetKey(val string) {
 	s.Key = val
@@ -1029,6 +1065,11 @@ func (s *FormSubmitInput) SetDevice(val OptSiteOnsiteFormDevice) {
 // SetContext sets the value of Context.
 func (s *FormSubmitInput) SetContext(val OptFormResponseContext) {
 	s.Context = val
+}
+
+// SetHoneypot sets the value of Honeypot.
+func (s *FormSubmitInput) SetHoneypot(val OptString) {
+	s.Honeypot = val
 }
 
 // Whether this is the Visitor's first visit to this site and Workspace.
@@ -2562,9 +2603,10 @@ type PublishedForm struct {
 	Version     EntityID             `json:"version"`
 	Format      SiteOnsiteFormFormat `json:"format"`
 	PublishedAt Timestamp            `json:"publishedAt"`
-	Audience    FormPublicAudience   `json:"audience"`
-	Rules       FormDisplayRules     `json:"rules"`
-	// The display window resolved in the Workspace zone.
+	// Condition (AND): whom the form shows to; the server decides it.
+	Audience FormPublicAudience `json:"audience"`
+	Rules    FormDisplayRules   `json:"rules"`
+	// Condition (AND): the display window resolved in the Workspace zone.
 	StartsAt OptTimestamp `json:"startsAt"`
 	EndsAt   OptTimestamp `json:"endsAt"`
 }

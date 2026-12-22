@@ -295,3 +295,14 @@
   workspace_id: 20
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 10}}'
+- id: 974036
+  onsite_form_id: 974036
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"}, "capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Heading", "props": {"id": "thank-you", "text": "Check your inbox."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 974036
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'

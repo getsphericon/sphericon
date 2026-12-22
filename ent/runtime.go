@@ -1890,6 +1890,12 @@ func init() {
 	onsiteformdailyfigures.DefaultEmailConfirmations = onsiteformdailyfiguresDescEmailConfirmations.Default.(int64)
 	// onsiteformdailyfigures.EmailConfirmationsValidator is a validator for the "email_confirmations" field. It is called by the builders before save.
 	onsiteformdailyfigures.EmailConfirmationsValidator = onsiteformdailyfiguresDescEmailConfirmations.Validators[0].(func(int64) error)
+	// onsiteformdailyfiguresDescSpam is the schema descriptor for spam field.
+	onsiteformdailyfiguresDescSpam := onsiteformdailyfiguresFields[11].Descriptor()
+	// onsiteformdailyfigures.DefaultSpam holds the default value on creation for the spam field.
+	onsiteformdailyfigures.DefaultSpam = onsiteformdailyfiguresDescSpam.Default.(int64)
+	// onsiteformdailyfigures.SpamValidator is a validator for the "spam" field. It is called by the builders before save.
+	onsiteformdailyfigures.SpamValidator = onsiteformdailyfiguresDescSpam.Validators[0].(func(int64) error)
 	onsiteformversionMixin := schema.OnsiteFormVersion{}.Mixin()
 	onsiteformversionMixinFields0 := onsiteformversionMixin[0].Fields()
 	_ = onsiteformversionMixinFields0

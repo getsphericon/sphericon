@@ -3660,6 +3660,23 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# SqConfirmerPeer: a second Workspace that requires confirmed opt-in with its confirmation email set up, for one address typed into the forms of two Workspaces (form_submit_test).
+- id: 974036 # fixture: SqConfirmerPeer
+  revision: 1
+  name: SqConfirmerPeer
+  collect_key: omck_test_sqconfirmerpeer_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  require_confirmed_opt_in: true
+  confirmation_from_email: hello@peer.sqconfirmer.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
 # SqLists: Lists: pagination and filters over rows no other test adds to: six Broadcasts (two email, one Telegram, three SMS), three webhook endpoints, three active Suppressions and a lifted one, four Images
 # (suppressions_tokens_errors_test, broadcasts_errors_test, broadcasts_channel_test, lists_and_deletes_test, images_test).
 - id: 974040 # fixture: SqLists
