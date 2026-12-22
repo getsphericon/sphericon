@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -34,10 +35,26 @@ type ExecuteHTTPInput struct {
 
 // ExecuteHTTP makes one attempt at the call of an HTTP Step and tells its job what next
 // (jobrun.Outcome): zero for completed or stale work. A final failure is recorded on the
-// Enrollment before it returns a Cancel or the Err of the last attempt. The call runs under the
-// Enrollment's exit fence; an accepted request whose advancement fails can be repeated, so external
-// delivery is not exactly-once.
+// Enrollment before it returns a Cancel or the Err of the last attempt. An error is a failure of ours
+// around the call, which spends an attempt; when no attempt follows it, it ends the Enrollment too
+// (StepExecution.afterFailure). The call runs under the Enrollment's exit fence; an accepted request whose
+// advancement fails can be repeated, so external delivery is not exactly-once.
 func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
+	out, err := m.attempt(ctx, s, in)
+	if err == nil {
+		return out, nil
+	}
+	out = m.steps.afterFailure(ctx, err, in.Attempt, func(ctx context.Context) error {
+		return m.steps.giveUp(ctx, s, runPosition{runID: in.RunID, step: in.StepID}, outboundmessages.Result{})
+	})
+	if out.Wait > 0 || out.Yield {
+		return out, nil
+	}
+	return jobrun.Outcome{}, out.Err
+}
+
+// attempt is the attempt of ExecuteHTTP.
+func (m *HTTPStepExecution) attempt(ctx context.Context, s *ent.Scoped, in ExecuteHTTPInput) (jobrun.Outcome, error) {
 	step, attempt := in.StepID, in.Attempt
 	ctx, run, version, err := m.steps.standing(ctx, s, in.RunID, step)
 	if err != nil || run == nil {
@@ -68,7 +85,7 @@ func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in E
 	}
 	body, err := renderBody(call.Body, c, run, kept)
 	if err != nil {
-		return m.failHTTP(ctx, s, run.ID, failure{Kind: runstate.FailureKindInvalidBody}, jobrun.Outcome{Cancel: err})
+		return m.failHTTP(ctx, s, runPosition{runID: run.ID, step: step}, failure{Kind: runstate.FailureKindInvalidBody}, jobrun.Outcome{Cancel: err})
 	}
 	// An exit committed before this fence prevents the call; an exit during it waits until
 	// the call returns. Release it before the lifecycle move, which takes the row's write lock.
@@ -94,11 +111,11 @@ func (m *HTTPStepExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in E
 	if decision.Outcome != httpcall.GiveUp {
 		return decision.JobOutcome(sendErr), nil
 	}
-	return m.failHTTP(ctx, s, run.ID, failureOfDelivery(sendErr), decision.JobOutcome(sendErr))
+	return m.failHTTP(ctx, s, runPosition{runID: run.ID, step: step}, failureOfDelivery(sendErr), decision.JobOutcome(sendErr))
 }
 
-func (m *HTTPStepExecution) failHTTP(ctx context.Context, s *ent.Scoped, runID int64, f failure, decision jobrun.Outcome) (jobrun.Outcome, error) {
-	if err := quiet(m.steps.failIn(ctx, s, runID, f)); err != nil {
+func (m *HTTPStepExecution) failHTTP(ctx context.Context, s *ent.Scoped, at runPosition, f failure, decision jobrun.Outcome) (jobrun.Outcome, error) {
+	if err := quiet(m.steps.failIn(ctx, s, at, f)); err != nil {
 		return jobrun.Outcome{}, err
 	}
 	return decision, nil

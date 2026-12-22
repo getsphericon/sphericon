@@ -303,7 +303,7 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 	}
 	st, ok := version.index.Step(step)
 	if !ok {
-		return m.fail(ctx, s, run.ID, fmt.Errorf("step %s is not a step of version %d", step, version.id))
+		return m.fail(ctx, s, runPosition{runID: run.ID, step: step}, fmt.Errorf("step %s is not a step of version %d", step, version.id))
 	}
 	at := place{index: version.index, step: step}
 	call := executingStep{exec: m, run: run, version: version.number, at: at, step: st}
@@ -367,7 +367,7 @@ func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, st
 		return call.send(ctx, s)
 
 	default:
-		return m.fail(ctx, s, run.ID, fmt.Errorf("unknown step type %q", st.Kind()))
+		return m.fail(ctx, s, runPosition{runID: run.ID, step: step}, fmt.Errorf("unknown step type %q", st.Kind()))
 	}
 }
 
@@ -411,7 +411,7 @@ func (call executingStep) branch(ctx context.Context, s *ent.Scoped, b automatio
 		ContactID: run.ContactID, Conditions: conds, Properties: run.EventProperties, Awaited: kept.awaited, HTTP: kept.http, Messages: messages,
 	})
 	if errors.Is(err, condition.ErrInvalid) {
-		return m.fail(ctx, s, run.ID, fmt.Errorf("branch step %s: %w", at.step, err))
+		return m.fail(ctx, s, runPosition{runID: run.ID, step: at.step}, fmt.Errorf("branch step %s: %w", at.step, err))
 	}
 	if err != nil {
 		return err
@@ -649,7 +649,7 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 	st := SendStep{Step: *call.step}
 	content, err := st.Content()
 	if err != nil {
-		return m.fail(ctx, s, run.ID, err)
+		return m.fail(ctx, s, runPosition{runID: run.ID, step: at.step}, err)
 	}
 	// Only a send step reads the Automation: its message is sent on the Automation's behalf.
 	a, err := s.Automation().Get(ctx, run.AutomationID)
@@ -695,25 +695,34 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 		}
 		return m.requeue(ctx, s, run.ID, at.step, now.Add(retry.After))
 	}
+	if mv, on := movePast(res); on {
+		return m.advance(ctx, s, run.ID, at, mv)
+	}
+	return m.fail(ctx, s, runPosition{runID: run.ID, step: at.step}, fmt.Errorf("%s step %s: %s", st.Step.Kind(), at.step, res.Failure))
+}
+
+// movePast is how the Enrollment moves past a send Step whose message came to res, and whether it
+// does: a Failed that is not the message's alone, or no message at all, ends the Enrollment instead.
+func movePast(res outboundmessages.Result) (stepMove, bool) {
 	switch res.Outcome {
 	case outboundmessages.Sent, outboundmessages.Unconfirmed:
-		// A crash between the send and this move replays the recorded Sent on retry, so the
+		// A crash between the send and the move replays the recorded Sent on retry, so the
 		// step never sends twice. An Unconfirmed message (ADR 0245) is final and never resent: the
 		// sequence goes on to its next step as after a sent one.
-		return m.advance(ctx, s, run.ID, at, stepMove{})
+		return stepMove{}, true
 	case outboundmessages.Skipped:
 		// No Destination on the step's Channel, an opt-out from the Channel or from this
 		// Automation, or a Suppression: the sequence goes on with its next step, so one Channel's
 		// absence never ends it, and the step's record says why it was skipped.
-		return m.advance(ctx, s, run.ID, at, stepMove{skipped: sendSkip(res.SkippedReason)})
-	default: // outboundmessages.Failed
-		if res.MessageOnly() {
-			// The provider refused this one message (an invalid number, an answer that concerns no
-			// one else): it is recorded Failed, and the sequence goes on (ADR 0079).
-			return m.advance(ctx, s, run.ID, at, stepMove{})
-		}
-		return m.fail(ctx, s, run.ID, fmt.Errorf("%s step %s: %s", st.Step.Kind(), at.step, res.Failure))
+		return stepMove{skipped: sendSkip(res.SkippedReason)}, true
+	case outboundmessages.Failed:
+		// The provider refused this one message (an invalid number, an answer that concerns no
+		// one else): it is recorded Failed, and the sequence goes on (ADR 0079).
+		return stepMove{}, res.MessageOnly()
+	case outboundmessages.Held, outboundmessages.Deferral, outboundmessages.Refused, outboundmessages.Withdrawn:
+		// Nothing was decided for the message, so there is nothing to go on past.
 	}
+	return stepMove{}, false
 }
 
 // waitedOf is how the send of the Step the Enrollment stands on has waited so far: none until its
@@ -884,25 +893,25 @@ func scheduled(at *time.Time) *river.InsertOpts {
 }
 
 // fail ends the Enrollment `failed` and returns cause for the job, or nothing when the run
-// had already left `active`. A failed write is returned with the cause, never dropped. The end and
-// the leaving of the Step it stood on commit in one transaction.
-func (m *StepExecution) fail(ctx context.Context, s *ent.Scoped, runID int64, cause error) error {
-	err := m.failIn(ctx, s, runID, failure{})
+// had already left `active` or the Step. A failed write is returned with the cause, never dropped. The
+// end and the leaving of the Step it stood on commit in one transaction.
+func (m *StepExecution) fail(ctx context.Context, s *ent.Scoped, at runPosition, cause error) error {
+	err := m.failIn(ctx, s, at, failure{})
 	if stale(err) {
 		return nil
 	}
 	if err != nil {
-		return errors.Join(cause, fmt.Errorf("fail run %d: %w", runID, err))
+		return errors.Join(cause, fmt.Errorf("fail run %d: %w", at.runID, err))
 	}
 	return cause
 }
 
 // failIn ends the Enrollment `failed` with f in a transaction of its own, so the end and the
 // leaving of the Step it stood on commit together (moved).
-func (m *StepExecution) failIn(ctx context.Context, s *ent.Scoped, runID int64, f failure) error {
+func (m *StepExecution) failIn(ctx context.Context, s *ent.Scoped, at runPosition, f failure) error {
 	now := m.now()
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		return failRun(ctx, ts, pub, runID, now, f)
+		return failRun(ctx, ts, pub, at, now, f)
 	})
 }
 

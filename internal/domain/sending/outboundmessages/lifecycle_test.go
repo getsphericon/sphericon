@@ -29,7 +29,8 @@ func TestAFinalMessageIsNeverMarkedFailed(t *testing.T) {
 			Order(ent.Asc(outboundmessage.FieldID)).
 			FirstX(ctx)
 
-		require.NoError(t, newModule(env).MarkFailed(ctx, s, before.IdempotencyKey, errors.New("gave up")))
+		_, err := newModule(env).MarkFailed(ctx, s, before.IdempotencyKey, errors.New("gave up"))
+		require.NoError(t, err)
 
 		after := s.OutboundMessage().Query().Where(outboundmessage.ID(before.ID)).OnlyX(ctx)
 		assert.Equal(t, status, after.DeliveryState)

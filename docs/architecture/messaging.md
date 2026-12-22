@@ -40,7 +40,8 @@ call's decision becomes mutually exclusive retry, cancellation or wait decisions
 on its last attempt is a final retry, which the queue ends as exhausted; any other give-up
 cancels); the River worker only establishes Workspace scope and translates those decisions. A rate-limit
 wait spends no ordinary attempt. The stable external request identity is preserved, but a call
-accepted before a failed advancement may be repeated.
+accepted before a failed advancement may be repeated. A failure of ours around the call (a stored
+secret that does not open, a failed write) is retried, and on the last attempt ends the Enrollment too.
 
 ## Rule HTTP Actions
 
@@ -67,8 +68,14 @@ into a snooze or an error; the synchronous adapter runs every send as its last a
 
 What a failed send means for its job is one decision, `outboundmessages.AfterFailure`, which a
 Broadcast's recipient (with its own holds and Deferrals), a confirmation email and a Preference page
-link (both through `outboundmessages.SendQueued`) share. A give-up that meets a live claim waits out
-the lease, on the last attempt too, so no message stays pending with no job to settle it.
+link (both through `outboundmessages.SendQueued`) and the Step of an Automation
+(`automations.StepExecution.RunQueued`) share. A give-up that meets a live claim waits out
+the lease, on the last attempt too, and one that fails is tried again, so no message stays pending
+with no job to settle it.
+
+A Step of any kind given up ends its Enrollment `failed`, since no other job stands behind it. A send
+Step gives its message up first, and an Enrollment whose message was handed to the provider moves on
+(ADR 0245). An attempt a shutdown interrupts is no failure and runs again.
 
 A Cancel (ADR 0150) stops what has not started: a recipient of a cancelled Broadcast with no
 Outbound message gets none, from the plan or from a send job, and on no attempt is it given up as

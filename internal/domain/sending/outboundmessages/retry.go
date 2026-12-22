@@ -3,6 +3,7 @@ package outboundmessages
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"math/rand/v2"
 	"time"
 
@@ -11,8 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 )
 
-// inProgressWait is how soon a job looks again at a message whose claim another attempt holds: it is
-// not a failure and not a hold, just a race to wait out.
+// inProgressWait is how soon a job looks again at a message whose claim another attempt holds, or tries
+// again a give-up that failed: it is not a failure and not a hold, just a race to wait out.
 const inProgressWait = 30 * time.Second
 
 // SendQueued is one attempt of a job whose whole work is the send of req. A Hold, a Deferral and a
@@ -21,23 +22,27 @@ const inProgressWait = 30 * time.Second
 func (m *Module) SendQueued(ctx context.Context, s *ent.Scoped, req Request, attempt jobrun.Attempt) jobrun.Outcome {
 	res, err := m.Send(ctx, s, req)
 	if err != nil {
-		return AfterFailure(err, attempt, FailureOutcome, func() error { return m.MarkFailed(ctx, s, req.Key, err) })
+		return AfterFailure(err, attempt, FailureOutcome, func() error {
+			_, gerr := m.MarkFailed(ctx, s, req.Key, err)
+			return gerr
+		})
 	}
 	return jobrun.Outcome{Wait: res.Retry(0, m.now()).After}
 }
 
-// AfterFailure is what a job does after an attempt at a send that failed with err. outcomeOf reads an
-// error as an Outcome: FailureOutcome, or a caller's own that also knows its waits. An error that
-// waits, or that another attempt follows, is that Outcome. After any other the send is given up with
-// giveUp, whose own error is read with err: a give-up that meets a live claim (ErrInProgress) waits
-// out the lease instead of ending the job, which would leave the message pending for good.
+// AfterFailure is what a job does after an attempt that failed with err, at a send or at a Step of an
+// Automation. outcomeOf reads an error as an Outcome: FailureOutcome, or a caller's own that also knows
+// its waits. An error that waits, or that another attempt follows, is that Outcome. After any other the
+// work is given up with giveUp. A give-up that fails is tried again after a wait, whether it met a live claim (ErrInProgress)
+// or the database failed it: ending the job would leave what it was to settle pending for good.
 func AfterFailure(err error, attempt jobrun.Attempt, outcomeOf func(error) jobrun.Outcome, giveUp func() error) jobrun.Outcome {
 	out := outcomeOf(err)
 	if out.Err == nil || out.Wait > 0 || !attempt.Final(err) {
 		return out
 	}
 	if gerr := giveUp(); gerr != nil {
-		return outcomeOf(errors.Join(err, gerr))
+		slog.Warn("could not give up a failed job, trying again", "error", gerr)
+		return jobrun.Outcome{Err: errors.Join(err, gerr), Wait: inProgressWait}
 	}
 	return out
 }

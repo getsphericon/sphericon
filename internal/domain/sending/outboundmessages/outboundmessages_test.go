@@ -728,13 +728,16 @@ func TestMarkFailedReadsTheLeaseEnd(t *testing.T) {
 	env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:lapse-live")).
 		SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 
-	require.ErrorIs(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")), outboundmessages.ErrInProgress)
+	_, err = newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent"))
+	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	live := byKey(t, env, "tx:lapse-live")
 	assert.Equal(t, deliverystate.Pending, live.DeliveryState, "a live lease is not failed")
 
 	// test writes: the lease ending (a release) is the state under test
 	env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:lapse-live")).ClearLeaseEndsAt().ExecX(ctx)
-	require.NoError(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")))
+	res, err := newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent"))
+	require.NoError(t, err)
+	assert.Equal(t, outboundmessages.Failed, res.Outcome)
 	lapsed := byKey(t, env, "tx:lapse-live")
 	assert.Equal(t, deliverystate.Failed, lapsed.DeliveryState)
 	require.NotNil(t, lapsed.Failure)

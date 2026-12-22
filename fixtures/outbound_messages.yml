@@ -109,6 +109,27 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# A pending claim whose attempt died after it handed the message to the provider (ADR 0245): the first
+# email of AutomationRunJobsEmailsThenTagHandedOver, its lease ended 23 hours ago.
+- id: 7804 # fixture: OutboundMessageHandedOverLapsed
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:7804:11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  channel: email
+  destination: liam.python@codebasics.dev
+  contact_id: 100
+  automation_id: 5568
+  automation_run_id: 7804
+  automation_version_id: 5568
+  automation_version_number: 1
+  automation_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  handed_over_at: '{{daysAgo 1}}'
+  lease_ends_at: '{{hoursAgo 23}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 
 # Usage of the Integrations over the trailing 24 hours (ADR 0023): two sends inside the
 # window and one outside it through the default Integration (1), one inside through the
