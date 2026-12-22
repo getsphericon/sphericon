@@ -218,8 +218,12 @@ func TestAMessageInFlightAtTheCloseIsCountedInThePeriodItWasSentIn(t *testing.T)
 func TestNothingIsMaterializedWithoutTheStaffLicense(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, lic := range []*licensekey.License{nil, testhelper.License(t), testhelper.License(t, licensekey.FeatureAudit)} {
-		err := refresh(t, env, lic, month(5))
+		m := usages.New(env.DB, lic, func() time.Time { return month(5) })
+		due, err := m.Due(t.Context())
 		require.NoError(t, err)
+		assert.Empty(t, due, "no Workspace is due")
+		// test writes: Refresh is the operation under test: without the license it stores nothing even when called for a live Workspace
+		require.NoError(t, m.Refresh(t.Context(), fixtures.MeterID))
 	}
 
 	listed := listAll(t, env, month(7))
