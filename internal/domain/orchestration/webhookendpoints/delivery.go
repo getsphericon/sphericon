@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -26,11 +27,11 @@ const (
 	DisableWindow   = 2 * time.Hour
 )
 
-// DeliverInput is one attempt at a queued delivery: what to send and the queue's attempt data.
+// DeliverInput is one attempt at a queued delivery: which delivery to send, whose event and body
+// the module reads from the kept delivery (ADR 0345), and the queue's attempt data.
 type DeliverInput struct {
-	EventName, DeliveryID string
-	Body                  []byte
-	Attempt               jobrun.Attempt
+	DeliveryID string
+	Attempt    jobrun.Attempt
 }
 
 // Deliver makes one attempt at a queued delivery to the endpoint of the id, read in s (one deleted
@@ -46,18 +47,27 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 	if err != nil {
 		return jobrun.Outcome{}, err
 	}
+	// The delivery is gone once it is erased with its Contact or aged out: nothing is sent.
+	kept, err := s.WebhookDelivery().Query().
+		Where(webhookdelivery.WebhookEndpointID(id), webhookdelivery.DeliveryID(in.DeliveryID)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return jobrun.Outcome{}, nil
+	}
+	if err != nil {
+		return jobrun.Outcome{}, err
+	}
 	// An endpoint can change its filter after fan-out, so recheck the explicit
 	// subscription before sending a queued Suppression change to its current URL.
-	if IsSuppressionAction(in.EventName) && !receives(e.EventTypes, events.WebhookDelivery{Name: in.EventName, Explicit: true}) {
+	if IsSuppressionAction(kept.EventType) && !receives(e.EventTypes, events.WebhookDelivery{Name: kept.EventType, Explicit: true}) {
 		return jobrun.Outcome{}, nil
 	}
 	to, ok, err := m.DeliveryTo(e)
 	if err != nil || !ok {
 		return jobrun.Outcome{}, err
 	}
-	res, sendErr := m.send(ctx, e, to.Secret, to.PreviousSecret, in.DeliveryID, in.Body)
+	res, sendErr := m.send(ctx, e, to.Secret, to.PreviousSecret, kept.DeliveryID, kept.Body)
 	if err := m.recordDelivery(ctx, s, e, sendErr, func(ts *ent.Scoped) error {
-		return m.saveAttempt(ctx, ts, e.ID, in.DeliveryID, in.EventName, res)
+		return m.saveAttempt(ctx, ts, e.ID, kept.DeliveryID, kept.EventType, res)
 	}); err != nil {
 		return jobrun.Outcome{}, err
 	}

@@ -197,7 +197,7 @@ func TestInstanceActivityReachesAWebhookThatSelectsIt(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 	receipts := env.QueuedDeliveries(t)
-	received := lo.FilterMap(receipts, func(queued jobs.DeliverWebhookArgs, _ int) (string, bool) {
+	received := lo.FilterMap(receipts, func(queued testhelper.QueuedDelivery, _ int) (string, bool) {
 		return queued.EventName, queued.EndpointID == testhelper.Key(endpoint.ID)
 	})
 	assert.Equal(t, []string{string(systemevent.InstanceActivitySignupStarted)}, received)

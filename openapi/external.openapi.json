@@ -31796,6 +31796,1130 @@
       }
     }
   },
+  "webhooks": {
+    "onsite_form.shown": {
+      "post": {
+        "operationId": "receive-onsite-form-shown",
+        "summary": "Receive onsite_form.shown",
+        "description": "A delivery of the event type `onsite_form.shown` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormShownWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "onsite_form.closed": {
+      "post": {
+        "operationId": "receive-onsite-form-closed",
+        "summary": "Receive onsite_form.closed",
+        "description": "A delivery of the event type `onsite_form.closed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormClosedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "onsite_form.clicked": {
+      "post": {
+        "operationId": "receive-onsite-form-clicked",
+        "summary": "Receive onsite_form.clicked",
+        "description": "A delivery of the event type `onsite_form.clicked` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormClickedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "onsite_form.submitted": {
+      "post": {
+        "operationId": "receive-onsite-form-submitted",
+        "summary": "Receive onsite_form.submitted",
+        "description": "A delivery of the event type `onsite_form.submitted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormSubmittedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.created": {
+      "post": {
+        "operationId": "receive-contact-created",
+        "summary": "Receive contact.created",
+        "description": "A delivery of the event type `contact.created` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreatedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.erased": {
+      "post": {
+        "operationId": "receive-contact-erased",
+        "summary": "Receive contact.erased",
+        "description": "A delivery of the event type `contact.erased` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactErasedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.opened": {
+      "post": {
+        "operationId": "receive-email-opened",
+        "summary": "Receive email.opened",
+        "description": "A delivery of the event type `email.opened` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOpenedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.unsubscribed": {
+      "post": {
+        "operationId": "receive-email-unsubscribed",
+        "summary": "Receive email.unsubscribed",
+        "description": "A delivery of the event type `email.unsubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailUnsubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.clicked": {
+      "post": {
+        "operationId": "receive-message-clicked",
+        "summary": "Receive message.clicked",
+        "description": "A delivery of the event type `message.clicked` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageClickedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.sent": {
+      "post": {
+        "operationId": "receive-message-sent",
+        "summary": "Receive message.sent",
+        "description": "A delivery of the event type `message.sent` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageSentWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.skipped": {
+      "post": {
+        "operationId": "receive-message-skipped",
+        "summary": "Receive message.skipped",
+        "description": "A delivery of the event type `message.skipped` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageSkippedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.failed": {
+      "post": {
+        "operationId": "receive-message-failed",
+        "summary": "Receive message.failed",
+        "description": "A delivery of the event type `message.failed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageFailedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.unconfirmed": {
+      "post": {
+        "operationId": "receive-message-unconfirmed",
+        "summary": "Receive message.unconfirmed",
+        "description": "A delivery of the event type `message.unconfirmed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageUnconfirmedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.delivered": {
+      "post": {
+        "operationId": "receive-message-delivered",
+        "summary": "Receive message.delivered",
+        "description": "A delivery of the event type `message.delivered` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageDeliveredWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.delayed": {
+      "post": {
+        "operationId": "receive-email-delayed",
+        "summary": "Receive email.delayed",
+        "description": "A delivery of the event type `email.delayed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDelayedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.dropped": {
+      "post": {
+        "operationId": "receive-email-dropped",
+        "summary": "Receive email.dropped",
+        "description": "A delivery of the event type `email.dropped` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDroppedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.bounced": {
+      "post": {
+        "operationId": "receive-email-bounced",
+        "summary": "Receive email.bounced",
+        "description": "A delivery of the event type `email.bounced` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailBouncedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.complained": {
+      "post": {
+        "operationId": "receive-email-complained",
+        "summary": "Receive email.complained",
+        "description": "A delivery of the event type `email.complained` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailComplainedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.confirmed": {
+      "post": {
+        "operationId": "receive-email-confirmed",
+        "summary": "Receive email.confirmed",
+        "description": "A delivery of the event type `email.confirmed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailConfirmedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.tagged": {
+      "post": {
+        "operationId": "receive-contact-tagged",
+        "summary": "Receive contact.tagged",
+        "description": "A delivery of the event type `contact.tagged` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactTaggedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.untagged": {
+      "post": {
+        "operationId": "receive-contact-untagged",
+        "summary": "Receive contact.untagged",
+        "description": "A delivery of the event type `contact.untagged` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUntaggedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.field_changed": {
+      "post": {
+        "operationId": "receive-contact-field-changed",
+        "summary": "Receive contact.field_changed",
+        "description": "A delivery of the event type `contact.field_changed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactFieldChangedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.enrolled": {
+      "post": {
+        "operationId": "receive-automation-enrolled",
+        "summary": "Receive automation.enrolled",
+        "description": "A delivery of the event type `automation.enrolled` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationEnrolledWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.completed": {
+      "post": {
+        "operationId": "receive-automation-completed",
+        "summary": "Receive automation.completed",
+        "description": "A delivery of the event type `automation.completed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationCompletedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.goal_reached": {
+      "post": {
+        "operationId": "receive-automation-goal-reached",
+        "summary": "Receive automation.goal_reached",
+        "description": "A delivery of the event type `automation.goal_reached` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationGoalReachedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.exited": {
+      "post": {
+        "operationId": "receive-automation-exited",
+        "summary": "Receive automation.exited",
+        "description": "A delivery of the event type `automation.exited` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationExitedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.failed": {
+      "post": {
+        "operationId": "receive-automation-failed",
+        "summary": "Receive automation.failed",
+        "description": "A delivery of the event type `automation.failed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationFailedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.bound": {
+      "post": {
+        "operationId": "receive-telegram-bound",
+        "summary": "Receive telegram.bound",
+        "description": "A delivery of the event type `telegram.bound` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramBoundWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.unbound": {
+      "post": {
+        "operationId": "receive-telegram-unbound",
+        "summary": "Receive telegram.unbound",
+        "description": "A delivery of the event type `telegram.unbound` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramUnboundWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.received": {
+      "post": {
+        "operationId": "receive-telegram-received",
+        "summary": "Receive telegram.received",
+        "description": "A delivery of the event type `telegram.received` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramReceivedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.unsubscribed": {
+      "post": {
+        "operationId": "receive-telegram-unsubscribed",
+        "summary": "Receive telegram.unsubscribed",
+        "description": "A delivery of the event type `telegram.unsubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramUnsubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.resubscribed": {
+      "post": {
+        "operationId": "receive-telegram-resubscribed",
+        "summary": "Receive telegram.resubscribed",
+        "description": "A delivery of the event type `telegram.resubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramResubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.received": {
+      "post": {
+        "operationId": "receive-sms-received",
+        "summary": "Receive sms.received",
+        "description": "A delivery of the event type `sms.received` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsReceivedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.undelivered": {
+      "post": {
+        "operationId": "receive-message-undelivered",
+        "summary": "Receive message.undelivered",
+        "description": "A delivery of the event type `message.undelivered` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageUndeliveredWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.confirmed": {
+      "post": {
+        "operationId": "receive-sms-confirmed",
+        "summary": "Receive sms.confirmed",
+        "description": "A delivery of the event type `sms.confirmed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsConfirmedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.unsubscribed": {
+      "post": {
+        "operationId": "receive-sms-unsubscribed",
+        "summary": "Receive sms.unsubscribed",
+        "description": "A delivery of the event type `sms.unsubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsUnsubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.engagement_tracking_granted": {
+      "post": {
+        "operationId": "receive-email-engagement-tracking-granted",
+        "summary": "Receive email.engagement_tracking_granted",
+        "description": "A delivery of the event type `email.engagement_tracking_granted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailEngagementTrackingGrantedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.engagement_tracking_denied": {
+      "post": {
+        "operationId": "receive-email-engagement-tracking-denied",
+        "summary": "Receive email.engagement_tracking_denied",
+        "description": "A delivery of the event type `email.engagement_tracking_denied` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailEngagementTrackingDeniedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.engagement_tracking_granted": {
+      "post": {
+        "operationId": "receive-sms-engagement-tracking-granted",
+        "summary": "Receive sms.engagement_tracking_granted",
+        "description": "A delivery of the event type `sms.engagement_tracking_granted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsEngagementTrackingGrantedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.engagement_tracking_denied": {
+      "post": {
+        "operationId": "receive-sms-engagement-tracking-denied",
+        "summary": "Receive sms.engagement_tracking_denied",
+        "description": "A delivery of the event type `sms.engagement_tracking_denied` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsEngagementTrackingDeniedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.engagement_tracking_granted": {
+      "post": {
+        "operationId": "receive-telegram-engagement-tracking-granted",
+        "summary": "Receive telegram.engagement_tracking_granted",
+        "description": "A delivery of the event type `telegram.engagement_tracking_granted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramEngagementTrackingGrantedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.engagement_tracking_denied": {
+      "post": {
+        "operationId": "receive-telegram-engagement-tracking-denied",
+        "summary": "Receive telegram.engagement_tracking_denied",
+        "description": "A delivery of the event type `telegram.engagement_tracking_denied` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramEngagementTrackingDeniedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.resubscribed": {
+      "post": {
+        "operationId": "receive-email-resubscribed",
+        "summary": "Receive email.resubscribed",
+        "description": "A delivery of the event type `email.resubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailResubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.consent_superseded": {
+      "post": {
+        "operationId": "receive-contact-consent-superseded",
+        "summary": "Receive contact.consent_superseded",
+        "description": "A delivery of the event type `contact.consent_superseded` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactConsentSupersededWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.opt_outs_carried": {
+      "post": {
+        "operationId": "receive-contact-opt-outs-carried",
+        "summary": "Receive contact.opt_outs_carried",
+        "description": "A delivery of the event type `contact.opt_outs_carried` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactOptOutsCarriedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "audit.entry": {
+      "post": {
+        "operationId": "receive-audit-entry",
+        "summary": "Receive audit.entry",
+        "description": "A delivery of the event type `audit.entry` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditEntryWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "needs_attention.opened": {
+      "post": {
+        "operationId": "receive-needs-attention-opened",
+        "summary": "Receive needs_attention.opened",
+        "description": "A delivery of the event type `needs_attention.opened` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttentionOpenedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "needs_attention.resolved": {
+      "post": {
+        "operationId": "receive-needs-attention-resolved",
+        "summary": "Receive needs_attention.resolved",
+        "description": "A delivery of the event type `needs_attention.resolved` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttentionResolvedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "suppression.added": {
+      "post": {
+        "operationId": "receive-suppression-added",
+        "summary": "Receive suppression.added",
+        "description": "A delivery of the event type `suppression.added` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppressionAddedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "suppression.lifted": {
+      "post": {
+        "operationId": "receive-suppression-lifted",
+        "summary": "Receive suppression.lifted",
+        "description": "A delivery of the event type `suppression.lifted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppressionLiftedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "customer": {
+      "post": {
+        "operationId": "receive-customer",
+        "summary": "Receive customer",
+        "description": "A delivery of the event type `customer` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    }
+  },
   "security": [
     {
       "BearerAuth": []
@@ -32988,7 +34112,9 @@
         "required": ["kind", "object", "startedAt", "resolvedAt", "bounces"],
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/AttentionWebhookKind"
+            "type": "string",
+            "description": "The kind, an open enum (ADR 0345): `AttentionWebhookKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know and ignores it. It is a plain string, as the generators ogen and Kiota cannot take `anyOf` of a string and its enum.",
+            "x-open-enum": "AttentionWebhookKind"
           },
           "object": {
             "type": "object",

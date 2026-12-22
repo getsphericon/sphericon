@@ -417,7 +417,7 @@ func TestAOneClickUnsubscribeReachesAWebhookWithHowThePersonStopped(t *testing.T
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
-	d, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == fixtures.WebhookUnsubscribingID })
+	d, ok := lo.Find(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery) bool { return d.EndpointID == fixtures.WebhookUnsubscribingID })
 	require.True(t, ok, "a delivery to the endpoint")
 	assert.Equal(t, systemevent.EmailUnsubscribed, d.EventName)
 	var body struct {

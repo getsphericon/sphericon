@@ -237,8 +237,8 @@ func deliveryBody(t *testing.T, env *testhelper.TestEnv, ev events.DomainEvent) 
 	require.Equal(t, []string{ev.EventName()}, names)
 	envelope := matches[0]
 	env.PerformEventJobOf(t, jobs.WebhookEventArgs{}, envelope)
-	deliveries := lo.Filter(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs, _ int) bool { return d.DeliveryID == envelope.SourceID() })
-	endpoints := lo.Map(deliveries, func(d jobs.DeliverWebhookArgs, _ int) int64 { return d.WorkspaceID })
+	deliveries := lo.Filter(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery, _ int) bool { return d.DeliveryID == envelope.SourceID() })
+	endpoints := lo.Map(deliveries, func(d testhelper.QueuedDelivery, _ int) int64 { return d.WorkspaceID })
 	require.Equal(t, []int64{envelope.WorkspaceID}, endpoints)
 	return deliveries[0].Body
 }

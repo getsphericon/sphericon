@@ -1781,7 +1781,7 @@
 			]
 		},
 		{
-			"id": 5912,
+			"id": 5883,
 			"name": "AttentionOpenedWebhookEvent",
 			"variant": "declaration",
 			"kind": 256,
@@ -1844,7 +1844,7 @@
 			},
 			"children": [
 				{
-					"id": 5918,
+					"id": 5889,
 					"name": "contactId",
 					"variant": "declaration",
 					"kind": 1024,
@@ -1872,7 +1872,7 @@
 					}
 				},
 				{
-					"id": 5919,
+					"id": 5890,
 					"name": "data",
 					"variant": "declaration",
 					"kind": 1024,
@@ -1891,13 +1891,13 @@
 					},
 					"type": {
 						"type": "reference",
-						"target": 5906,
+						"target": 5877,
 						"name": "AttentionWebhookData",
 						"package": "@sphericon/node"
 					}
 				},
 				{
-					"id": 5913,
+					"id": 5884,
 					"name": "id",
 					"variant": "declaration",
 					"kind": 1024,
@@ -1924,7 +1924,7 @@
 					}
 				},
 				{
-					"id": 5915,
+					"id": 5886,
 					"name": "occurredAt",
 					"variant": "declaration",
 					"kind": 1024,
@@ -1943,7 +1943,7 @@
 					}
 				},
 				{
-					"id": 5917,
+					"id": 5888,
 					"name": "subject",
 					"variant": "declaration",
 					"kind": 1024,
@@ -1971,7 +1971,7 @@
 					}
 				},
 				{
-					"id": 5914,
+					"id": 5885,
 					"name": "type",
 					"variant": "declaration",
 					"kind": 1024,
@@ -1990,7 +1990,7 @@
 					}
 				},
 				{
-					"id": 5916,
+					"id": 5887,
 					"name": "workspaceId",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2013,19 +2013,19 @@
 				{
 					"title": "Properties",
 					"children": [
-						5918,
-						5919,
-						5913,
-						5915,
-						5917,
-						5914,
-						5916
+						5889,
+						5890,
+						5884,
+						5886,
+						5888,
+						5885,
+						5887
 					]
 				}
 			]
 		},
 		{
-			"id": 5924,
+			"id": 5895,
 			"name": "AttentionResolvedWebhookEvent",
 			"variant": "declaration",
 			"kind": 256,
@@ -2088,7 +2088,7 @@
 			},
 			"children": [
 				{
-					"id": 5930,
+					"id": 5901,
 					"name": "contactId",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2116,7 +2116,7 @@
 					}
 				},
 				{
-					"id": 5931,
+					"id": 5902,
 					"name": "data",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2135,13 +2135,13 @@
 					},
 					"type": {
 						"type": "reference",
-						"target": 5906,
+						"target": 5877,
 						"name": "AttentionWebhookData",
 						"package": "@sphericon/node"
 					}
 				},
 				{
-					"id": 5925,
+					"id": 5896,
 					"name": "id",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2168,7 +2168,7 @@
 					}
 				},
 				{
-					"id": 5927,
+					"id": 5898,
 					"name": "occurredAt",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2187,7 +2187,7 @@
 					}
 				},
 				{
-					"id": 5929,
+					"id": 5900,
 					"name": "subject",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2215,7 +2215,7 @@
 					}
 				},
 				{
-					"id": 5926,
+					"id": 5897,
 					"name": "type",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2234,7 +2234,7 @@
 					}
 				},
 				{
-					"id": 5928,
+					"id": 5899,
 					"name": "workspaceId",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2257,13 +2257,13 @@
 				{
 					"title": "Properties",
 					"children": [
-						5930,
-						5931,
-						5925,
-						5927,
-						5929,
-						5926,
-						5928
+						5901,
+						5902,
+						5896,
+						5898,
+						5900,
+						5897,
+						5899
 					]
 				}
 			]
@@ -2381,7 +2381,7 @@
 			]
 		},
 		{
-			"id": 5906,
+			"id": 5877,
 			"name": "AttentionWebhookData",
 			"variant": "declaration",
 			"kind": 256,
@@ -2396,7 +2396,7 @@
 			},
 			"children": [
 				{
-					"id": 5911,
+					"id": 5882,
 					"name": "bounces",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2426,33 +2426,55 @@
 					}
 				},
 				{
-					"id": 5907,
+					"id": 5878,
 					"name": "kind",
 					"variant": "declaration",
 					"kind": 1024,
 					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "The kind, an open enum (ADR 0345): "
+							},
+							{
+								"kind": "code",
+								"text": "`AttentionWebhookKind`"
+							},
+							{
+								"kind": "text",
+								"text": " lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know and ignores it. It is a plain string, as the generators ogen and Kiota cannot take "
+							},
+							{
+								"kind": "code",
+								"text": "`anyOf`"
+							},
+							{
+								"kind": "text",
+								"text": " of a string and its enum."
+							}
+						]
+					},
 					"type": {
-						"type": "reference",
-						"target": 5889,
-						"name": "AttentionWebhookKind",
-						"package": "@sphericon/node"
+						"type": "intrinsic",
+						"name": "string"
 					}
 				},
 				{
-					"id": 5908,
+					"id": 5879,
 					"name": "object",
 					"variant": "declaration",
 					"kind": 1024,
 					"flags": {},
 					"type": {
 						"type": "reference",
-						"target": 5902,
+						"target": 5873,
 						"name": "AttentionWebhookDataObject",
 						"package": "@sphericon/node"
 					}
 				},
 				{
-					"id": 5910,
+					"id": 5881,
 					"name": "resolvedAt",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2480,7 +2502,7 @@
 					}
 				},
 				{
-					"id": 5909,
+					"id": 5880,
 					"name": "startedAt",
 					"variant": "declaration",
 					"kind": 1024,
@@ -2503,11 +2525,11 @@
 				{
 					"title": "Properties",
 					"children": [
-						5911,
-						5907,
-						5908,
-						5910,
-						5909
+						5882,
+						5878,
+						5879,
+						5881,
+						5880
 					]
 				}
 			]
@@ -94107,7 +94129,7 @@
 			}
 		},
 		{
-			"id": 5923,
+			"id": 5894,
 			"name": "AttentionResolvedWebhookEventType",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -94129,7 +94151,7 @@
 						"type": "query",
 						"queryType": {
 							"type": "reference",
-							"target": 5920,
+							"target": 5891,
 							"name": "AttentionResolvedWebhookEventType",
 							"package": "@sphericon/node"
 						}
@@ -94139,7 +94161,7 @@
 					"type": "query",
 					"queryType": {
 						"type": "reference",
-						"target": 5920,
+						"target": 5891,
 						"name": "AttentionResolvedWebhookEventType",
 						"package": "@sphericon/node"
 					}
@@ -94275,14 +94297,14 @@
 			}
 		},
 		{
-			"id": 5902,
+			"id": 5873,
 			"name": "AttentionWebhookDataObject",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
 			"children": [
 				{
-					"id": 5905,
+					"id": 5876,
 					"name": "id",
 					"variant": "declaration",
 					"kind": 1024,
@@ -94301,14 +94323,14 @@
 					}
 				},
 				{
-					"id": 5904,
+					"id": 5875,
 					"name": "type",
 					"variant": "declaration",
 					"kind": 1024,
 					"flags": {},
 					"type": {
 						"type": "reference",
-						"target": 5901,
+						"target": 5872,
 						"name": "AttentionWebhookObjectType",
 						"package": "@sphericon/node"
 					}
@@ -94318,8 +94340,8 @@
 				{
 					"title": "Properties",
 					"children": [
-						5905,
-						5904
+						5876,
+						5875
 					]
 				}
 			]
@@ -94357,7 +94379,7 @@
 			}
 		},
 		{
-			"id": 5889,
+			"id": 5931,
 			"name": "AttentionWebhookKind",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -94379,7 +94401,7 @@
 						"type": "query",
 						"queryType": {
 							"type": "reference",
-							"target": 5861,
+							"target": 5903,
 							"name": "AttentionWebhookKind",
 							"package": "@sphericon/node"
 						}
@@ -94389,7 +94411,7 @@
 					"type": "query",
 					"queryType": {
 						"type": "reference",
-						"target": 5861,
+						"target": 5903,
 						"name": "AttentionWebhookKind",
 						"package": "@sphericon/node"
 					}
@@ -94397,7 +94419,7 @@
 			}
 		},
 		{
-			"id": 5901,
+			"id": 5872,
 			"name": "AttentionWebhookObjectType",
 			"variant": "declaration",
 			"kind": 2097152,
@@ -94419,7 +94441,7 @@
 						"type": "query",
 						"queryType": {
 							"type": "reference",
-							"target": 5890,
+							"target": 5861,
 							"name": "AttentionWebhookObjectType",
 							"package": "@sphericon/node"
 						}
@@ -94429,7 +94451,7 @@
 					"type": "query",
 					"queryType": {
 						"type": "reference",
-						"target": 5890,
+						"target": 5861,
 						"name": "AttentionWebhookObjectType",
 						"package": "@sphericon/node"
 					}
@@ -185906,13 +185928,13 @@
 					},
 					{
 						"type": "reference",
-						"target": 5912,
+						"target": 5883,
 						"name": "AttentionOpenedWebhookEvent",
 						"package": "@sphericon/node"
 					},
 					{
 						"type": "reference",
-						"target": 5924,
+						"target": 5895,
 						"name": "AttentionResolvedWebhookEvent",
 						"package": "@sphericon/node"
 					},
@@ -191395,7 +191417,7 @@
 			}
 		},
 		{
-			"id": 5920,
+			"id": 5891,
 			"name": "AttentionResolvedWebhookEventType",
 			"variant": "declaration",
 			"kind": 32,
@@ -191403,14 +191425,14 @@
 			"type": {
 				"type": "reflection",
 				"declaration": {
-					"id": 5921,
+					"id": 5892,
 					"name": "__type",
 					"variant": "declaration",
 					"kind": 65536,
 					"flags": {},
 					"children": [
 						{
-							"id": 5922,
+							"id": 5893,
 							"name": "needs_attentionresolved",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191428,7 +191450,7 @@
 						{
 							"title": "Properties",
 							"children": [
-								5922
+								5893
 							]
 						}
 					]
@@ -191630,7 +191652,7 @@
 			}
 		},
 		{
-			"id": 5861,
+			"id": 5903,
 			"name": "AttentionWebhookKind",
 			"variant": "declaration",
 			"kind": 32,
@@ -191638,14 +191660,14 @@
 			"type": {
 				"type": "reflection",
 				"declaration": {
-					"id": 5862,
+					"id": 5904,
 					"name": "__type",
 					"variant": "declaration",
 					"kind": 65536,
 					"flags": {},
 					"children": [
 						{
-							"id": 5868,
+							"id": 5910,
 							"name": "automationCannotSend",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191659,7 +191681,7 @@
 							"defaultValue": "'automationCannotSend'"
 						},
 						{
-							"id": 5886,
+							"id": 5928,
 							"name": "automationTriggerQuiet",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191673,7 +191695,7 @@
 							"defaultValue": "'automationTriggerQuiet'"
 						},
 						{
-							"id": 5876,
+							"id": 5918,
 							"name": "broadcastFailed",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191687,7 +191709,7 @@
 							"defaultValue": "'broadcastFailed'"
 						},
 						{
-							"id": 5867,
+							"id": 5909,
 							"name": "broadcastHeld",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191701,7 +191723,7 @@
 							"defaultValue": "'broadcastHeld'"
 						},
 						{
-							"id": 5873,
+							"id": 5915,
 							"name": "connectionProviderProbation",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191715,7 +191737,7 @@
 							"defaultValue": "'connectionProviderProbation'"
 						},
 						{
-							"id": 5866,
+							"id": 5908,
 							"name": "connectionProviderRefused",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191729,7 +191751,7 @@
 							"defaultValue": "'connectionProviderRefused'"
 						},
 						{
-							"id": 5874,
+							"id": 5916,
 							"name": "connectionProviderSandbox",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191743,7 +191765,7 @@
 							"defaultValue": "'connectionProviderSandbox'"
 						},
 						{
-							"id": 5865,
+							"id": 5907,
 							"name": "connectionProviderStopped",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191757,7 +191779,7 @@
 							"defaultValue": "'connectionProviderStopped'"
 						},
 						{
-							"id": 5882,
+							"id": 5924,
 							"name": "consentStatementMissing",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191771,7 +191793,7 @@
 							"defaultValue": "'consentStatementMissing'"
 						},
 						{
-							"id": 5869,
+							"id": 5911,
 							"name": "deliverabilityWarning",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191785,7 +191807,7 @@
 							"defaultValue": "'deliverabilityWarning'"
 						},
 						{
-							"id": 5875,
+							"id": 5917,
 							"name": "enrollmentsFailed",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191799,7 +191821,7 @@
 							"defaultValue": "'enrollmentsFailed'"
 						},
 						{
-							"id": 5885,
+							"id": 5927,
 							"name": "eventSourceQuiet",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191813,7 +191835,7 @@
 							"defaultValue": "'eventSourceQuiet'"
 						},
 						{
-							"id": 5879,
+							"id": 5921,
 							"name": "integrationNoInboundAdapter",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191827,7 +191849,7 @@
 							"defaultValue": "'integrationNoInboundAdapter'"
 						},
 						{
-							"id": 5880,
+							"id": 5922,
 							"name": "integrationSilentIngestHook",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191841,7 +191863,7 @@
 							"defaultValue": "'integrationSilentIngestHook'"
 						},
 						{
-							"id": 5884,
+							"id": 5926,
 							"name": "mailboxProviderRejectsSendingDomain",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191855,7 +191877,7 @@
 							"defaultValue": "'mailboxProviderRejectsSendingDomain'"
 						},
 						{
-							"id": 5883,
+							"id": 5925,
 							"name": "notifyCapReached",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191869,7 +191891,7 @@
 							"defaultValue": "'notifyCapReached'"
 						},
 						{
-							"id": 5881,
+							"id": 5923,
 							"name": "postalAddressMissing",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191883,7 +191905,7 @@
 							"defaultValue": "'postalAddressMissing'"
 						},
 						{
-							"id": 5871,
+							"id": 5913,
 							"name": "providerLimitSpent",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191897,7 +191919,7 @@
 							"defaultValue": "'providerLimitSpent'"
 						},
 						{
-							"id": 5872,
+							"id": 5914,
 							"name": "scheduledBroadcastOverSendCap",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191911,7 +191933,7 @@
 							"defaultValue": "'scheduledBroadcastOverSendCap'"
 						},
 						{
-							"id": 5870,
+							"id": 5912,
 							"name": "sendCapSpent",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191925,7 +191947,7 @@
 							"defaultValue": "'sendCapSpent'"
 						},
 						{
-							"id": 5864,
+							"id": 5906,
 							"name": "sendingDomainEnvelopeBroken",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191939,7 +191961,7 @@
 							"defaultValue": "'sendingDomainEnvelopeBroken'"
 						},
 						{
-							"id": 5878,
+							"id": 5920,
 							"name": "sendingDomainNotBulkReady",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191953,7 +191975,7 @@
 							"defaultValue": "'sendingDomainNotBulkReady'"
 						},
 						{
-							"id": 5863,
+							"id": 5905,
 							"name": "sendingDomainVerificationLost",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191967,7 +191989,7 @@
 							"defaultValue": "'sendingDomainVerificationLost'"
 						},
 						{
-							"id": 5888,
+							"id": 5930,
 							"name": "staffHold",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191981,7 +192003,7 @@
 							"defaultValue": "'staffHold'"
 						},
 						{
-							"id": 5877,
+							"id": 5919,
 							"name": "webhookDisabled",
 							"variant": "declaration",
 							"kind": 1024,
@@ -191995,7 +192017,7 @@
 							"defaultValue": "'webhookDisabled'"
 						},
 						{
-							"id": 5887,
+							"id": 5929,
 							"name": "workspaceSuspended",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192013,32 +192035,32 @@
 						{
 							"title": "Properties",
 							"children": [
-								5868,
-								5886,
-								5876,
-								5867,
-								5873,
-								5866,
-								5874,
-								5865,
-								5882,
-								5869,
-								5875,
-								5885,
-								5879,
-								5880,
-								5884,
-								5883,
-								5881,
-								5871,
-								5872,
-								5870,
-								5864,
-								5878,
-								5863,
-								5888,
-								5877,
-								5887
+								5910,
+								5928,
+								5918,
+								5909,
+								5915,
+								5908,
+								5916,
+								5907,
+								5924,
+								5911,
+								5917,
+								5927,
+								5921,
+								5922,
+								5926,
+								5925,
+								5923,
+								5913,
+								5914,
+								5912,
+								5906,
+								5920,
+								5905,
+								5930,
+								5919,
+								5929
 							]
 						}
 					]
@@ -192046,7 +192068,7 @@
 			}
 		},
 		{
-			"id": 5890,
+			"id": 5861,
 			"name": "AttentionWebhookObjectType",
 			"variant": "declaration",
 			"kind": 32,
@@ -192054,14 +192076,14 @@
 			"type": {
 				"type": "reflection",
 				"declaration": {
-					"id": 5891,
+					"id": 5862,
 					"name": "__type",
 					"variant": "declaration",
 					"kind": 65536,
 					"flags": {},
 					"children": [
 						{
-							"id": 5897,
+							"id": 5868,
 							"name": "automation",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192075,7 +192097,7 @@
 							"defaultValue": "'automation'"
 						},
 						{
-							"id": 5896,
+							"id": 5867,
 							"name": "broadcast",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192089,7 +192111,7 @@
 							"defaultValue": "'broadcast'"
 						},
 						{
-							"id": 5895,
+							"id": 5866,
 							"name": "connection",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192103,7 +192125,7 @@
 							"defaultValue": "'connection'"
 						},
 						{
-							"id": 5899,
+							"id": 5870,
 							"name": "eventSource",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192117,7 +192139,7 @@
 							"defaultValue": "'eventSource'"
 						},
 						{
-							"id": 5894,
+							"id": 5865,
 							"name": "integration",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192131,7 +192153,7 @@
 							"defaultValue": "'integration'"
 						},
 						{
-							"id": 5892,
+							"id": 5863,
 							"name": "sendingDomain",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192145,7 +192167,7 @@
 							"defaultValue": "'sendingDomain'"
 						},
 						{
-							"id": 5893,
+							"id": 5864,
 							"name": "sendingDomainEnvelope",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192159,7 +192181,7 @@
 							"defaultValue": "'sendingDomainEnvelope'"
 						},
 						{
-							"id": 5898,
+							"id": 5869,
 							"name": "webhookEndpoint",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192173,7 +192195,7 @@
 							"defaultValue": "'webhookEndpoint'"
 						},
 						{
-							"id": 5900,
+							"id": 5871,
 							"name": "workspace",
 							"variant": "declaration",
 							"kind": 1024,
@@ -192191,15 +192213,15 @@
 						{
 							"title": "Properties",
 							"children": [
-								5897,
-								5896,
-								5895,
-								5899,
-								5894,
-								5892,
-								5893,
-								5898,
-								5900
+								5868,
+								5867,
+								5866,
+								5870,
+								5865,
+								5863,
+								5864,
+								5869,
+								5871
 							]
 						}
 					]
@@ -249261,11 +249283,11 @@
 				5751,
 				5831,
 				5844,
-				5912,
-				5924,
+				5883,
+				5895,
 				5798,
 				5791,
-				5906,
+				5877,
 				5805,
 				5976,
 				6000,
@@ -249981,14 +250003,14 @@
 				5808,
 				5856,
 				5860,
-				5923,
+				5894,
 				5797,
 				5790,
 				5786,
-				5902,
+				5873,
 				5804,
-				5889,
-				5901,
+				5931,
+				5872,
 				5983,
 				5935,
 				5975,
@@ -251978,13 +252000,13 @@
 				5754,
 				5846,
 				5857,
-				5920,
+				5891,
 				5794,
 				5787,
 				5781,
 				5801,
+				5903,
 				5861,
-				5890,
 				5980,
 				5932,
 				6004,
@@ -278868,7 +278890,7 @@
 		"5861": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookKind"
+			"qualifiedName": "AttentionWebhookObjectType"
 		},
 		"5862": {
 			"packageName": "@sphericon/node",
@@ -278878,342 +278900,342 @@
 		"5863": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.sendingDomainVerificationLost"
+			"qualifiedName": "__object.sendingDomain"
 		},
 		"5864": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.sendingDomainEnvelopeBroken"
+			"qualifiedName": "__object.sendingDomainEnvelope"
 		},
 		"5865": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.connectionProviderStopped"
+			"qualifiedName": "__object.integration"
 		},
 		"5866": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.connectionProviderRefused"
+			"qualifiedName": "__object.connection"
 		},
 		"5867": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.broadcastHeld"
+			"qualifiedName": "__object.broadcast"
 		},
 		"5868": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationCannotSend"
+			"qualifiedName": "__object.automation"
 		},
 		"5869": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.deliverabilityWarning"
+			"qualifiedName": "__object.webhookEndpoint"
 		},
 		"5870": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.sendCapSpent"
+			"qualifiedName": "__object.eventSource"
 		},
 		"5871": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.providerLimitSpent"
+			"qualifiedName": "__object.workspace"
 		},
 		"5872": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.scheduledBroadcastOverSendCap"
+			"qualifiedName": "AttentionWebhookObjectType"
 		},
 		"5873": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.connectionProviderProbation"
-		},
-		"5874": {
-			"packageName": "@sphericon/node",
-			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.connectionProviderSandbox"
+			"qualifiedName": "AttentionWebhookDataObject"
 		},
 		"5875": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.enrollmentsFailed"
+			"qualifiedName": "__type.type"
 		},
 		"5876": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.broadcastFailed"
+			"qualifiedName": "__type.id"
 		},
 		"5877": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.webhookDisabled"
+			"qualifiedName": "AttentionWebhookData"
 		},
 		"5878": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.sendingDomainNotBulkReady"
+			"qualifiedName": "AttentionWebhookData.kind"
 		},
 		"5879": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integrationNoInboundAdapter"
+			"qualifiedName": "AttentionWebhookData.object"
 		},
 		"5880": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integrationSilentIngestHook"
+			"qualifiedName": "AttentionWebhookData.startedAt"
 		},
 		"5881": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.postalAddressMissing"
+			"qualifiedName": "AttentionWebhookData.resolvedAt"
 		},
 		"5882": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.consentStatementMissing"
+			"qualifiedName": "AttentionWebhookData.bounces"
 		},
 		"5883": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.notifyCapReached"
+			"qualifiedName": "AttentionOpenedWebhookEvent"
 		},
 		"5884": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.mailboxProviderRejectsSendingDomain"
+			"qualifiedName": "AttentionOpenedWebhookEvent.id"
 		},
 		"5885": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.eventSourceQuiet"
+			"qualifiedName": "AttentionOpenedWebhookEvent.type"
 		},
 		"5886": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automationTriggerQuiet"
+			"qualifiedName": "AttentionOpenedWebhookEvent.occurredAt"
 		},
 		"5887": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.workspaceSuspended"
+			"qualifiedName": "AttentionOpenedWebhookEvent.workspaceId"
 		},
 		"5888": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.staffHold"
+			"qualifiedName": "AttentionOpenedWebhookEvent.subject"
 		},
 		"5889": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookKind"
+			"qualifiedName": "AttentionOpenedWebhookEvent.contactId"
 		},
 		"5890": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookObjectType"
+			"qualifiedName": "AttentionOpenedWebhookEvent.data"
 		},
 		"5891": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object"
+			"qualifiedName": "AttentionResolvedWebhookEventType"
 		},
 		"5892": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.sendingDomain"
+			"qualifiedName": "__object"
 		},
 		"5893": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.sendingDomainEnvelope"
+			"qualifiedName": "__object.needs_attentionresolved"
 		},
 		"5894": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.integration"
+			"qualifiedName": "AttentionResolvedWebhookEventType"
 		},
 		"5895": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.connection"
+			"qualifiedName": "AttentionResolvedWebhookEvent"
 		},
 		"5896": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.broadcast"
+			"qualifiedName": "AttentionResolvedWebhookEvent.id"
 		},
 		"5897": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.automation"
+			"qualifiedName": "AttentionResolvedWebhookEvent.type"
 		},
 		"5898": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.webhookEndpoint"
+			"qualifiedName": "AttentionResolvedWebhookEvent.occurredAt"
 		},
 		"5899": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.eventSource"
+			"qualifiedName": "AttentionResolvedWebhookEvent.workspaceId"
 		},
 		"5900": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.workspace"
+			"qualifiedName": "AttentionResolvedWebhookEvent.subject"
 		},
 		"5901": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookObjectType"
+			"qualifiedName": "AttentionResolvedWebhookEvent.contactId"
 		},
 		"5902": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookDataObject"
+			"qualifiedName": "AttentionResolvedWebhookEvent.data"
+		},
+		"5903": {
+			"packageName": "@sphericon/node",
+			"packagePath": "src/generated/external/models.ts",
+			"qualifiedName": "AttentionWebhookKind"
 		},
 		"5904": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.type"
+			"qualifiedName": "__object"
 		},
 		"5905": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__type.id"
+			"qualifiedName": "__object.sendingDomainVerificationLost"
 		},
 		"5906": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookData"
+			"qualifiedName": "__object.sendingDomainEnvelopeBroken"
 		},
 		"5907": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookData.kind"
+			"qualifiedName": "__object.connectionProviderStopped"
 		},
 		"5908": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookData.object"
+			"qualifiedName": "__object.connectionProviderRefused"
 		},
 		"5909": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookData.startedAt"
+			"qualifiedName": "__object.broadcastHeld"
 		},
 		"5910": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookData.resolvedAt"
+			"qualifiedName": "__object.automationCannotSend"
 		},
 		"5911": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionWebhookData.bounces"
+			"qualifiedName": "__object.deliverabilityWarning"
 		},
 		"5912": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionOpenedWebhookEvent"
+			"qualifiedName": "__object.sendCapSpent"
 		},
 		"5913": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionOpenedWebhookEvent.id"
+			"qualifiedName": "__object.providerLimitSpent"
 		},
 		"5914": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionOpenedWebhookEvent.type"
+			"qualifiedName": "__object.scheduledBroadcastOverSendCap"
 		},
 		"5915": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionOpenedWebhookEvent.occurredAt"
+			"qualifiedName": "__object.connectionProviderProbation"
 		},
 		"5916": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionOpenedWebhookEvent.workspaceId"
+			"qualifiedName": "__object.connectionProviderSandbox"
 		},
 		"5917": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionOpenedWebhookEvent.subject"
+			"qualifiedName": "__object.enrollmentsFailed"
 		},
 		"5918": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionOpenedWebhookEvent.contactId"
+			"qualifiedName": "__object.broadcastFailed"
 		},
 		"5919": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionOpenedWebhookEvent.data"
+			"qualifiedName": "__object.webhookDisabled"
 		},
 		"5920": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEventType"
+			"qualifiedName": "__object.sendingDomainNotBulkReady"
 		},
 		"5921": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object"
+			"qualifiedName": "__object.integrationNoInboundAdapter"
 		},
 		"5922": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.needs_attentionresolved"
+			"qualifiedName": "__object.integrationSilentIngestHook"
 		},
 		"5923": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEventType"
+			"qualifiedName": "__object.postalAddressMissing"
 		},
 		"5924": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEvent"
+			"qualifiedName": "__object.consentStatementMissing"
 		},
 		"5925": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEvent.id"
+			"qualifiedName": "__object.notifyCapReached"
 		},
 		"5926": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEvent.type"
+			"qualifiedName": "__object.mailboxProviderRejectsSendingDomain"
 		},
 		"5927": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEvent.occurredAt"
+			"qualifiedName": "__object.eventSourceQuiet"
 		},
 		"5928": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEvent.workspaceId"
+			"qualifiedName": "__object.automationTriggerQuiet"
 		},
 		"5929": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEvent.subject"
+			"qualifiedName": "__object.workspaceSuspended"
 		},
 		"5930": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEvent.contactId"
+			"qualifiedName": "__object.staffHold"
 		},
 		"5931": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AttentionResolvedWebhookEvent.data"
+			"qualifiedName": "AttentionWebhookKind"
 		},
 		"5932": {
 			"packageName": "@sphericon/node",

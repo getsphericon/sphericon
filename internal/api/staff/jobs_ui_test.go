@@ -152,8 +152,8 @@ func TestTheStaffJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
 	reader := h.signedIn(t, fixtures.StaffJobsReaderEmail)
 	workspace := jobkind.Workspace{WorkspaceID: fixtures.AcmeID}
 	job := jobs.DeliverWebhookArgs{
-		Workspace: workspace,
-		Body:      []byte(`{"email":"private-contact@example.test"}`),
+		Workspace:  workspace,
+		DeliveryID: "private-delivery-id",
 	}
 	h.env.EnqueueJob(t, job)
 	rows := h.env.JobRowsOf(t, job.Kind())
@@ -163,12 +163,12 @@ func TestTheStaffJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
 	list := jobsUI(t, h.env.Server, reader, http.MethodGet, "/staff/job-queue/jobs")
 	require.Equal(t, http.StatusOK, list.Code, list.Body.String())
 	assert.Contains(t, list.Body.String(), job.Kind())
-	assert.NotContains(t, list.Body.String(), "private-contact@example.test")
+	assert.NotContains(t, list.Body.String(), "private-delivery-id")
 
 	detail := jobsUI(t, h.env.Server, reader, http.MethodGet, "/staff/job-queue/jobs/"+id)
 	require.Equal(t, http.StatusOK, detail.Code, detail.Body.String())
 	assert.Contains(t, detail.Body.String(), job.Kind())
-	assert.NotContains(t, detail.Body.String(), "private-contact@example.test")
+	assert.NotContains(t, detail.Body.String(), "private-delivery-id")
 	assert.NotContains(t, detail.Body.String(), "arguments")
 	assert.NotContains(t, detail.Body.String(), "errors")
 }

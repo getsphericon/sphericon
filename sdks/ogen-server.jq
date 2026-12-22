@@ -19,3 +19,6 @@ def serverWritten: ["RateLimit", "RateLimit-Policy", "Sphericon-Version", "Idemp
         | if (.value.headers | length) == 0 then .value |= del(.headers) else . end
       else . end)
     else . end))
+# The `webhooks` object describes what a receiver is sent (ADR 0345); the server sends no request through
+# a generated client, and ogen's webhook client does not compile, so the server is built without it.
+| del(.webhooks)

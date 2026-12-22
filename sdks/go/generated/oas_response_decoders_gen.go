@@ -140100,3 +140100,870 @@ func decodeWorkspaceSendingRulesResponse(resp *http.Response) (res WorkspaceSend
 	}
 	return res, errors.Wrap(defRes, "error")
 }
+
+func decodeReceiveAuditEntryResponse(resp *http.Response) (res *ReceiveAuditEntry2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveAuditEntry2XX, err error) {
+			return &ReceiveAuditEntry2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveAutomationCompletedResponse(resp *http.Response) (res *ReceiveAutomationCompleted2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveAutomationCompleted2XX, err error) {
+			return &ReceiveAutomationCompleted2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveAutomationEnrolledResponse(resp *http.Response) (res *ReceiveAutomationEnrolled2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveAutomationEnrolled2XX, err error) {
+			return &ReceiveAutomationEnrolled2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveAutomationExitedResponse(resp *http.Response) (res *ReceiveAutomationExited2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveAutomationExited2XX, err error) {
+			return &ReceiveAutomationExited2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveAutomationFailedResponse(resp *http.Response) (res *ReceiveAutomationFailed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveAutomationFailed2XX, err error) {
+			return &ReceiveAutomationFailed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveAutomationGoalReachedResponse(resp *http.Response) (res *ReceiveAutomationGoalReached2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveAutomationGoalReached2XX, err error) {
+			return &ReceiveAutomationGoalReached2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveContactConsentSupersededResponse(resp *http.Response) (res *ReceiveContactConsentSuperseded2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveContactConsentSuperseded2XX, err error) {
+			return &ReceiveContactConsentSuperseded2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveContactCreatedResponse(resp *http.Response) (res *ReceiveContactCreated2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveContactCreated2XX, err error) {
+			return &ReceiveContactCreated2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveContactErasedResponse(resp *http.Response) (res *ReceiveContactErased2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveContactErased2XX, err error) {
+			return &ReceiveContactErased2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveContactFieldChangedResponse(resp *http.Response) (res *ReceiveContactFieldChanged2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveContactFieldChanged2XX, err error) {
+			return &ReceiveContactFieldChanged2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveContactOptOutsCarriedResponse(resp *http.Response) (res *ReceiveContactOptOutsCarried2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveContactOptOutsCarried2XX, err error) {
+			return &ReceiveContactOptOutsCarried2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveContactTaggedResponse(resp *http.Response) (res *ReceiveContactTagged2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveContactTagged2XX, err error) {
+			return &ReceiveContactTagged2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveContactUntaggedResponse(resp *http.Response) (res *ReceiveContactUntagged2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveContactUntagged2XX, err error) {
+			return &ReceiveContactUntagged2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveCustomerResponse(resp *http.Response) (res *ReceiveCustomer2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveCustomer2XX, err error) {
+			return &ReceiveCustomer2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailBouncedResponse(resp *http.Response) (res *ReceiveEmailBounced2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailBounced2XX, err error) {
+			return &ReceiveEmailBounced2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailComplainedResponse(resp *http.Response) (res *ReceiveEmailComplained2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailComplained2XX, err error) {
+			return &ReceiveEmailComplained2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailConfirmedResponse(resp *http.Response) (res *ReceiveEmailConfirmed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailConfirmed2XX, err error) {
+			return &ReceiveEmailConfirmed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailDelayedResponse(resp *http.Response) (res *ReceiveEmailDelayed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailDelayed2XX, err error) {
+			return &ReceiveEmailDelayed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailDroppedResponse(resp *http.Response) (res *ReceiveEmailDropped2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailDropped2XX, err error) {
+			return &ReceiveEmailDropped2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailEngagementTrackingDeniedResponse(resp *http.Response) (res *ReceiveEmailEngagementTrackingDenied2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailEngagementTrackingDenied2XX, err error) {
+			return &ReceiveEmailEngagementTrackingDenied2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailEngagementTrackingGrantedResponse(resp *http.Response) (res *ReceiveEmailEngagementTrackingGranted2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailEngagementTrackingGranted2XX, err error) {
+			return &ReceiveEmailEngagementTrackingGranted2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailOpenedResponse(resp *http.Response) (res *ReceiveEmailOpened2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailOpened2XX, err error) {
+			return &ReceiveEmailOpened2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailResubscribedResponse(resp *http.Response) (res *ReceiveEmailResubscribed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailResubscribed2XX, err error) {
+			return &ReceiveEmailResubscribed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveEmailUnsubscribedResponse(resp *http.Response) (res *ReceiveEmailUnsubscribed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveEmailUnsubscribed2XX, err error) {
+			return &ReceiveEmailUnsubscribed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveMessageClickedResponse(resp *http.Response) (res *ReceiveMessageClicked2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveMessageClicked2XX, err error) {
+			return &ReceiveMessageClicked2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveMessageDeliveredResponse(resp *http.Response) (res *ReceiveMessageDelivered2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveMessageDelivered2XX, err error) {
+			return &ReceiveMessageDelivered2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveMessageFailedResponse(resp *http.Response) (res *ReceiveMessageFailed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveMessageFailed2XX, err error) {
+			return &ReceiveMessageFailed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveMessageSentResponse(resp *http.Response) (res *ReceiveMessageSent2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveMessageSent2XX, err error) {
+			return &ReceiveMessageSent2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveMessageSkippedResponse(resp *http.Response) (res *ReceiveMessageSkipped2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveMessageSkipped2XX, err error) {
+			return &ReceiveMessageSkipped2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveMessageUnconfirmedResponse(resp *http.Response) (res *ReceiveMessageUnconfirmed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveMessageUnconfirmed2XX, err error) {
+			return &ReceiveMessageUnconfirmed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveMessageUndeliveredResponse(resp *http.Response) (res *ReceiveMessageUndelivered2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveMessageUndelivered2XX, err error) {
+			return &ReceiveMessageUndelivered2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveNeedsAttentionOpenedResponse(resp *http.Response) (res *ReceiveNeedsAttentionOpened2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveNeedsAttentionOpened2XX, err error) {
+			return &ReceiveNeedsAttentionOpened2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveNeedsAttentionResolvedResponse(resp *http.Response) (res *ReceiveNeedsAttentionResolved2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveNeedsAttentionResolved2XX, err error) {
+			return &ReceiveNeedsAttentionResolved2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveOnsiteFormClickedResponse(resp *http.Response) (res *ReceiveOnsiteFormClicked2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveOnsiteFormClicked2XX, err error) {
+			return &ReceiveOnsiteFormClicked2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveOnsiteFormClosedResponse(resp *http.Response) (res *ReceiveOnsiteFormClosed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveOnsiteFormClosed2XX, err error) {
+			return &ReceiveOnsiteFormClosed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveOnsiteFormShownResponse(resp *http.Response) (res *ReceiveOnsiteFormShown2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveOnsiteFormShown2XX, err error) {
+			return &ReceiveOnsiteFormShown2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveOnsiteFormSubmittedResponse(resp *http.Response) (res *ReceiveOnsiteFormSubmitted2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveOnsiteFormSubmitted2XX, err error) {
+			return &ReceiveOnsiteFormSubmitted2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveSMSConfirmedResponse(resp *http.Response) (res *ReceiveSMSConfirmed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveSMSConfirmed2XX, err error) {
+			return &ReceiveSMSConfirmed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveSMSEngagementTrackingDeniedResponse(resp *http.Response) (res *ReceiveSMSEngagementTrackingDenied2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveSMSEngagementTrackingDenied2XX, err error) {
+			return &ReceiveSMSEngagementTrackingDenied2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveSMSEngagementTrackingGrantedResponse(resp *http.Response) (res *ReceiveSMSEngagementTrackingGranted2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveSMSEngagementTrackingGranted2XX, err error) {
+			return &ReceiveSMSEngagementTrackingGranted2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveSMSReceivedResponse(resp *http.Response) (res *ReceiveSMSReceived2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveSMSReceived2XX, err error) {
+			return &ReceiveSMSReceived2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveSMSUnsubscribedResponse(resp *http.Response) (res *ReceiveSMSUnsubscribed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveSMSUnsubscribed2XX, err error) {
+			return &ReceiveSMSUnsubscribed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveSuppressionAddedResponse(resp *http.Response) (res *ReceiveSuppressionAdded2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveSuppressionAdded2XX, err error) {
+			return &ReceiveSuppressionAdded2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveSuppressionLiftedResponse(resp *http.Response) (res *ReceiveSuppressionLifted2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveSuppressionLifted2XX, err error) {
+			return &ReceiveSuppressionLifted2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveTelegramBoundResponse(resp *http.Response) (res *ReceiveTelegramBound2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveTelegramBound2XX, err error) {
+			return &ReceiveTelegramBound2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveTelegramEngagementTrackingDeniedResponse(resp *http.Response) (res *ReceiveTelegramEngagementTrackingDenied2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveTelegramEngagementTrackingDenied2XX, err error) {
+			return &ReceiveTelegramEngagementTrackingDenied2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveTelegramEngagementTrackingGrantedResponse(resp *http.Response) (res *ReceiveTelegramEngagementTrackingGranted2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveTelegramEngagementTrackingGranted2XX, err error) {
+			return &ReceiveTelegramEngagementTrackingGranted2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveTelegramReceivedResponse(resp *http.Response) (res *ReceiveTelegramReceived2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveTelegramReceived2XX, err error) {
+			return &ReceiveTelegramReceived2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveTelegramResubscribedResponse(resp *http.Response) (res *ReceiveTelegramResubscribed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveTelegramResubscribed2XX, err error) {
+			return &ReceiveTelegramResubscribed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveTelegramUnboundResponse(resp *http.Response) (res *ReceiveTelegramUnbound2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveTelegramUnbound2XX, err error) {
+			return &ReceiveTelegramUnbound2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
+
+func decodeReceiveTelegramUnsubscribedResponse(resp *http.Response) (res *ReceiveTelegramUnsubscribed2XX, _ error) {
+	switch resp.StatusCode / 100 {
+	case 2:
+		// Pattern 2XX.
+		res, err := func() (res *ReceiveTelegramUnsubscribed2XX, err error) {
+			return &ReceiveTelegramUnsubscribed2XX{
+				StatusCode: resp.StatusCode,
+			}, nil
+		}()
+		if err != nil {
+			return res, errors.Wrapf(err, "pattern 2XX (code %d)", resp.StatusCode)
+		}
+		return res, nil
+	}
+	return res, validate.UnexpectedStatusCodeWithResponse(resp)
+}
