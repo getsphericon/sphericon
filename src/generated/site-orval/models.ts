@@ -20347,17 +20347,6 @@ export interface StoreOrderEvent {
 }
 
 /**
- * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its
- * fields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and
- * spreads `CursorQuery` is one an SDK generator can page through.
- */
-export interface StoreOrderEventHistory {
-  items: StoreOrderEvent[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
-/**
  * The origin of an effective Suppression transition.
  */
 export type SuppressionOrigin = typeof SuppressionOrigin[keyof typeof SuppressionOrigin];
@@ -21318,14 +21307,33 @@ export type SiteConnectionsRunEventImportParams = {
 };
 
 export type SiteConnectionsListStoreOrderEventsParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteConnectionsListStoreOrderEvents200 = {
+  /** List of items */
+  items: StoreOrderEvent[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
 };
 
 export type SiteConnectionsGetOrderImportParams = {

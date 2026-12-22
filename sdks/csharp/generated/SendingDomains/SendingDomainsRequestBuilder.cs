@@ -41,7 +41,7 @@ namespace Sphericon.Generated.SendingDomains
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SendingDomainsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/sending-domains{?cursor,limit}", pathParameters)
+        public SendingDomainsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/sending-domains{?page,pageSize}", pathParameters)
         {
         }
         /// <summary>
@@ -49,24 +49,24 @@ namespace Sphericon.Generated.SendingDomains
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SendingDomainsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/sending-domains{?cursor,limit}", rawUrl)
+        public SendingDomainsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/sending-domains{?page,pageSize}", rawUrl)
         {
         }
         /// <summary>
-        /// List resources with pagination
+        /// List resources, a page at a time
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.SendingDomainList"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.SendingDomainPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.SendingDomainList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.SendingDomainsRequestBuilder.SendingDomainsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.SendingDomainPage?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.SendingDomainsRequestBuilder.SendingDomainsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.SendingDomainList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.SendingDomainsRequestBuilder.SendingDomainsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.SendingDomainPage> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.SendingDomains.SendingDomainsRequestBuilder.SendingDomainsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -75,7 +75,7 @@ namespace Sphericon.Generated.SendingDomains
                 { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SendingDomainList>(requestInfo, global::Sphericon.Generated.Models.SendingDomainList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SendingDomainPage>(requestInfo, global::Sphericon.Generated.Models.SendingDomainPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Create a resource
@@ -105,7 +105,7 @@ namespace Sphericon.Generated.SendingDomains
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SendingDomainResource>(requestInfo, global::Sphericon.Generated.Models.SendingDomainResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources with pagination
+        /// List resources, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -155,24 +155,17 @@ namespace Sphericon.Generated.SendingDomains
             return new global::Sphericon.Generated.SendingDomains.SendingDomainsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources with pagination
+        /// List resources, a page at a time
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class SendingDomainsRequestBuilderGetQueryParameters 
         {
-            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("cursor")]
-            public string? Cursor { get; set; }
-#nullable restore
-#else
-            [QueryParameter("cursor")]
-            public string Cursor { get; set; }
-#endif
-            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
-            [QueryParameter("limit")]
-            public int? Limit { get; set; }
+            /// <summary>The number of the page, from 1: 1 when absent. A page past the last one is empty</summary>
+            [QueryParameter("page")]
+            public int? Page { get; set; }
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger size is refused</summary>
+            [QueryParameter("pageSize")]
+            public int? PageSize { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

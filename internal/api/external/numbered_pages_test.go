@@ -193,6 +193,61 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 	})
 }
 
+// The setup lists (Connections apart) page by number with no row skipped or repeated (ADR 0342).
+func TestExternalSetupListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
+	env := testhelper.Setup(t)
+	t.Run("Integrations", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeIntegrationsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.IntegrationPage, error) {
+			return c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.IntegrationResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorInboxID, fixtures.SxCursorSmtpID)
+	})
+	t.Run("Connections", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeIntegrationsRead)
+		// By name: the store sorts before the SMTP account.
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ConnectionPage, error) {
+			return c.ConnectionsList(t.Context(), externalapi.ConnectionsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.ConnectionResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorStoreID, 31000082)
+	})
+	t.Run("Store order events of a Connection, newest first", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeIntegrationsWrite)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.StoreOrderEventHistory, error) {
+			return c.ConnectionsListStoreOrderEvents(t.Context(), externalapi.ConnectionsListStoreOrderEventsParams{
+				ConnectionID: entityIDString(fixtures.SxCursorStoreID), Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize),
+			})
+		}, func(it externalapi.StoreOrderEvent) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorOrderEventCID, fixtures.SxCursorOrderEventBID, fixtures.SxCursorOrderEventAID)
+	})
+	t.Run("Sending domains", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeSendingDomainsRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.SendingDomainPage, error) {
+			return c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.SendingDomainResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorDomainAID, fixtures.SxCursorDomainBID)
+	})
+	t.Run("Webhook endpoints", func(t *testing.T) {
+		c := sxCursor(t, env, apitokens.ScopeWebhooksRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.WebhookPage, error) {
+			return c.WebhooksList(t.Context(), externalapi.WebhooksListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.WebhookResource) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorWebhookAID, fixtures.SxCursorWebhookBID)
+	})
+	t.Run("API tokens", func(t *testing.T) {
+		// SxCursor's tokens are the sixteen of the scopes the lists above and the cursor lists need.
+		c := sxCursor(t, env, apitokens.ScopeTokensRead)
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.APITokenPage, error) {
+			return c.TokensList(t.Context(), externalapi.TokensListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
+		}, func(it externalapi.APITokenInfo) externalapi.EntityID { return it.ID },
+			fixtures.SxCursorTokenAutomationsID, fixtures.SxCursorTokenEnrollmentsID, fixtures.SxCursorTokenBroadcastsID, fixtures.SxCursorTokenCapturedMessagesID,
+			fixtures.SxCursorTokenContactsID, fixtures.SxCursorTokenIntegrationsID, fixtures.SxCursorTokenCustomFieldsID, fixtures.SxCursorTokenSegmentsID,
+			fixtures.SxCursorTokenSendingDomainsID, fixtures.SxCursorTokenTemplatesID, fixtures.SxCursorTokenWebhooksID, fixtures.SxCursorTokenTokensID,
+			fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenIntegrationsWriteID,
+			fixtures.SxCursorTokenAutomationsEnrollmentsID, fixtures.SxCursorTokenContactsCustomFieldsID)
+	})
+}
+
 // A page or a page size the contract bounds is refused with a problem that names it, never answered with
 // another page (ADR 0342).
 func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
@@ -316,6 +371,47 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, externalapi.NewOptInt32(101)), http.StatusBadRequest)
 			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
 			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
+			assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
+		})
+	}
+}
+
+// The setup lists refuse a page size over the maximum and a page below the first (ADR 0342).
+func TestExternalSetupListsRefuseAPageOutOfBounds(t *testing.T) {
+	env := testhelper.Setup(t)
+	as := func(scope apitokens.Scope) *externalapi.Client { return env.ExternalScoped(t, scope) }
+	tooMany, zero := externalapi.NewOptInt32(101), externalapi.NewOptInt32(0)
+	refusals := map[string]func(size, page externalapi.OptInt32) error{
+		"Connections": func(size, page externalapi.OptInt32) error {
+			_, err := as(apitokens.ScopeIntegrationsRead).ConnectionsList(t.Context(), externalapi.ConnectionsListParams{PageSize: size, Page: page})
+			return err
+		},
+		"Store order events": func(size, page externalapi.OptInt32) error {
+			_, err := as(apitokens.ScopeIntegrationsWrite).ConnectionsListStoreOrderEvents(t.Context(), externalapi.ConnectionsListStoreOrderEventsParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeShopifyID), PageSize: size, Page: page})
+			return err
+		},
+		"Integrations": func(size, page externalapi.OptInt32) error {
+			_, err := as(apitokens.ScopeIntegrationsRead).IntegrationsList(t.Context(), externalapi.IntegrationsListParams{PageSize: size, Page: page})
+			return err
+		},
+		"Sending domains": func(size, page externalapi.OptInt32) error {
+			_, err := as(apitokens.ScopeSendingDomainsRead).SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{PageSize: size, Page: page})
+			return err
+		},
+		"Webhook endpoints": func(size, page externalapi.OptInt32) error {
+			_, err := as(apitokens.ScopeWebhooksRead).WebhooksList(t.Context(), externalapi.WebhooksListParams{PageSize: size, Page: page})
+			return err
+		},
+		"API tokens": func(size, page externalapi.OptInt32) error {
+			_, err := as(apitokens.ScopeTokensRead).TokensList(t.Context(), externalapi.TokensListParams{PageSize: size, Page: page})
+			return err
+		},
+	}
+	for name, list := range refusals {
+		t.Run(name, func(t *testing.T) {
+			refused := testhelper.ExternalRefusal(t, list(tooMany, externalapi.OptInt32{}), http.StatusBadRequest)
+			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
+			refused = testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, zero), http.StatusBadRequest)
 			assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
 		})
 	}

@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class ProviderCatalogList(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row perSending domain): every item in one response, no `nextCursor` and no total (ADR 0222).
+    The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row perSending domain): every item in one response, no page and no total (ADR 0222).
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

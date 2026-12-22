@@ -1920,7 +1920,7 @@ func encodeSiteConnectionsListResponse(response []ConnectionResource, w http.Res
 	return nil
 }
 
-func encodeSiteConnectionsListStoreOrderEventsResponse(response *StoreOrderEventHistory, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsListStoreOrderEventsResponse(response *SiteConnectionsListStoreOrderEventsOK, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

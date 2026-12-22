@@ -77,7 +77,7 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 		reply := env.Serve(req)
 		require.Equal(t, http.StatusNoContent, reply.Code, reply.Body.String())
 	}
-	history := func() *siteapi.StoreOrderEventHistory {
+	history := func() *siteapi.SiteConnectionsListStoreOrderEventsOK {
 		t.Helper()
 		page, err := owner.SiteConnectionsListStoreOrderEvents(ctx, siteapi.SiteConnectionsListStoreOrderEventsParams{
 			WorkspaceID: acme(), ConnectionID: row.ID,

@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateWebhookInput;
 use Sphericon\Generated\Models\ProblemDetails;
-use Sphericon\Generated\Models\WebhookList;
+use Sphericon\Generated\Models\WebhookPage;
 use Sphericon\Generated\Models\WebhookResource;
 use Sphericon\Generated\Webhooks\Item\WithWebhookItemRequestBuilder;
 
@@ -36,7 +36,7 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/webhooks{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/webhooks{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -47,7 +47,7 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
     /**
      * List resources, a page at a time
      * @param WebhooksRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<WebhookList|null>
+     * @return Promise<WebhookPage|null>
      * @throws Exception
     */
     public function get(?WebhooksRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -56,7 +56,7 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
                 '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [WebhookList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [WebhookPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

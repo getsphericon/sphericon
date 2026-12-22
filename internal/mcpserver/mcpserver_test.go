@@ -469,50 +469,6 @@ func TestMCPContactsUpdateRequiresAnIfMatchThatIsNotStale(t *testing.T) {
 	assert.Contains(t, got.Text, "Alicia")
 }
 
-// Every list tool that has not moved to page numbers (ADR 0342) takes limit and cursor and answers
-// items and nextCursor (ADR 0222): a page of one holds one item, its nextCursor reads the page
-// after, and the tool takes no page or pageSize. A tool that has moved is checked by its own page
-// model in TestMCPListToolsPageByNumber; each ticket of the spec moves its tools from here to there.
-func TestMCPListToolsPageByCursor(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead,
-		apitokens.ScopeTemplatesRead, apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeContactsRead))
-	tools := listedTools(t, s)
-
-	for _, name := range []string{"webhooks_list"} {
-		t.Run(name, func(t *testing.T) {
-			raw, err := json.Marshal(tools[name].InputSchema)
-			require.NoError(t, err)
-			properties := string(raw)
-			assert.Contains(t, properties, `"limit"`)
-			assert.Contains(t, properties, `"cursor"`)
-			assert.NotContains(t, properties, `"pageSize"`)
-			assert.NotContains(t, properties, `"page"`)
-
-			res := call(t, s, name, map[string]any{"limit": 1})
-			require.False(t, res.IsError, res.Text)
-			var first struct {
-				Items      []map[string]any `json:"items"`
-				NextCursor *string          `json:"nextCursor"`
-			}
-			require.NoError(t, json.Unmarshal([]byte(res.Text), &first))
-			require.NotEmpty(t, first.Items)
-			assert.Empty(t, first.Items[1:], "a page of one")
-			require.NotNil(t, first.NextCursor, "the fixtures hold more than one")
-
-			res = call(t, s, name, map[string]any{"limit": 1, "cursor": *first.NextCursor})
-			require.False(t, res.IsError, res.Text)
-			var second struct {
-				Items []map[string]any `json:"items"`
-			}
-			require.NoError(t, json.Unmarshal([]byte(res.Text), &second))
-			require.NotEmpty(t, second.Items)
-			assert.Empty(t, second.Items[1:], "a page of one")
-			assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
-		})
-	}
-}
-
 // A list tool that has moved to page numbers (ADR 0342) takes page and pageSize and answers items,
 // totalItems and totalPages: a page of one holds one item, the totals count the whole list, and the
 // tool takes no cursor or limit.
@@ -1115,6 +1071,44 @@ func TestMCPBoundedListToolsAnswerOnlyItems(t *testing.T) {
 			require.False(t, res.IsError, res.Text)
 			body := testhelper.JSONFieldsOf(t, res.Text)
 			assert.ElementsMatch(t, []string{"items"}, lo.Keys(body))
+		})
+	}
+}
+
+// The store order events of a Connection page by number over MCP too (ADR 0342), with the total
+// counted for the Connection.
+func TestMCPConnectionStoreOrderEventsPageByNumber(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeIntegrationsWrite))
+
+	res := call(t, s, "connections_list_store_order_events", map[string]any{
+		"connectionId": testhelper.EID[externalapi.EntityID](fixtures.SxCursorStoreID), "page": 2, "pageSize": 1,
+	})
+	require.False(t, res.IsError, res.Text)
+	var page struct {
+		Items      []map[string]any `json:"items"`
+		TotalItems int              `json:"totalItems"`
+		TotalPages int              `json:"totalPages"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
+	require.NotEmpty(t, page.Items)
+	assert.Equal(t, testhelper.ID(fixtures.SxCursorOrderEventBID), page.Items[0]["id"], "the second of three, newest first")
+	assert.Equal(t, 3, page.TotalItems)
+	assert.Equal(t, 3, page.TotalPages)
+}
+
+// The setup lists page by number over MCP too (ADR 0342), each read with the one scope it needs.
+func TestMCPSetupListToolsPageByNumber(t *testing.T) {
+	env := testhelper.Setup(t)
+	for name, scope := range map[string]apitokens.Scope{
+		"connections_list":     apitokens.ScopeIntegrationsRead,
+		"integrations_list":    apitokens.ScopeIntegrationsRead,
+		"sending_domains_list": apitokens.ScopeSendingDomainsRead,
+		"webhooks_list":        apitokens.ScopeWebhooksRead,
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := env.MCPClient(t, env.ScopedBearer(t, scope))
+			assertListToolPagesByNumber(t, s, listedTools(t, s), name, nil)
 		})
 	}
 }

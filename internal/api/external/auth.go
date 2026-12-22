@@ -23,12 +23,12 @@ func (h *Handlers) MeGet(ctx context.Context) (*externalapi.APITokenInfo, error)
 	return &info, nil
 }
 
-func (h *Handlers) TokensList(ctx context.Context, params externalapi.TokensListParams) (*externalapi.APITokenList, error) {
-	page, err := h.Tokens.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) TokensList(ctx context.Context, params externalapi.TokensListParams) (*externalapi.APITokenPage, error) {
+	page, err := h.Tokens.ListPage(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.APITokenList(page), nil
+	return mapper.APITokenPage(page), nil
 }
 
 func (h *Handlers) TokensCreate(ctx context.Context, req *externalapi.CreateAPITokenInput, _ externalapi.TokensCreateParams) (*externalapi.CreateAPITokenResponseHeaders, error) {

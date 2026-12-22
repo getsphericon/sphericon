@@ -10,6 +10,7 @@
  * - **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as "other", instead of failing.
  * - **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.
  * - **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`, whose `servedVersions` lists the versions the instance serves, oldest first. Every response carries `Sphericon-Version` with the version it was answered at.
+ * - **A list pages by number** (ADR 0342). It takes `page` (from 1) and `pageSize` (25 when absent, at most 100) and answers `items`, `totalItems` and `totalPages`; a page past the last one has no items and the same totals. A set that is bounded answers all its items in one response, with no page. There is no cursor on this API.
  * - **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike.
  * OpenAPI spec version: 1.0.0
  */
@@ -174,12 +175,15 @@ export interface ApiTokenInfo {
 }
 
 /**
- * A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's API tokens, ascending by id, with the exact totals (ADR 0342)
  */
-export interface ApiTokenList {
+export interface ApiTokenPage {
+  /** The items of the page, in the order of the list */
   items: ApiTokenInfo[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -7731,6 +7735,48 @@ export interface ConnectionDependencies {
   topicSubscriptions: boolean;
 }
 
+export interface ConnectionOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * Delivery channel an integration belongs to
+ */
+export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
+
+
+export const IntegrationChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+/**
+ * The upstream settings that determine the available resources.
+ */
+export interface IntegrationOptionDependencies {[key: string]: string}
+
+/**
+ * Search the available sender resources on this account.
+ */
+export interface ConnectionOptionsInput {
+  /** The Channel whose sender settings declare this option. */
+  channel: IntegrationChannel;
+  /** The property in the Channel's sender schema that declares the source. */
+  field: string;
+  dependencies?: IntegrationOptionDependencies;
+  /** @maxLength 256 */
+  search?: string;
+  /** @maxLength 2048 */
+  pageToken?: string;
+}
+
+export interface ConnectionOptionsPage {
+  options: ConnectionOption[];
+  nextPageToken: string;
+}
+
 /**
  * Where an effective Provider limit comes from
  */
@@ -7856,56 +7902,15 @@ export interface ConnectionResource {
 }
 
 /**
- * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its
- * fields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and
- * spreads `CursorQuery` is one an SDK generator can page through.
+ * A page of the Workspace's Connections, ordered by name with the id as the tiebreaker, with the exact totals (ADR 0342)
  */
-export interface ConnectionList {
+export interface ConnectionPage {
+  /** The items of the page, in the order of the list */
   items: ConnectionResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
-export interface ConnectionOption {
-  value: string;
-  label: string;
-}
-
-/**
- * Delivery channel an integration belongs to
- */
-export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
-
-
-export const IntegrationChannel = {
-  email: 'email',
-  sms: 'sms',
-  telegram: 'telegram',
-} as const;
-
-/**
- * The upstream settings that determine the available resources.
- */
-export interface IntegrationOptionDependencies {[key: string]: string}
-
-/**
- * Search the available sender resources on this account.
- */
-export interface ConnectionOptionsInput {
-  /** The Channel whose sender settings declare this option. */
-  channel: IntegrationChannel;
-  /** The property in the Channel's sender schema that declares the source. */
-  field: string;
-  dependencies?: IntegrationOptionDependencies;
-  /** @maxLength 256 */
-  search?: string;
-  /** @maxLength 2048 */
-  pageToken?: string;
-}
-
-export interface ConnectionOptionsPage {
-  options: ConnectionOption[];
-  nextPageToken: string;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -12165,12 +12170,15 @@ export interface IntegrationKeyRotationResource {
 }
 
 /**
- * A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Integrations, ascending by id, with the exact totals (ADR 0342)
  */
-export interface IntegrationList {
+export interface IntegrationPage {
+  /** The items of the page, in the order of the list */
   items: IntegrationResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -13471,7 +13479,7 @@ export interface ProviderCatalogEntry {
 
 /**
  * The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per
- * Sending domain): every item in one response, no `nextCursor` and no total (ADR 0222).
+ * Sending domain): every item in one response, no page and no total (ADR 0222).
  */
 export interface ProviderCatalogList {
   /** Every item of the set */
@@ -14219,12 +14227,15 @@ export interface SendingDomainResource {
 }
 
 /**
- * A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Sending domains, ascending by id, with the exact totals (ADR 0342)
  */
-export interface SendingDomainList {
+export interface SendingDomainPage {
+  /** The items of the page, in the order of the list */
   items: SendingDomainResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -14877,14 +14888,18 @@ export interface StoreOrderEvent {
 }
 
 /**
- * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its
- * fields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and
- * spreads `CursorQuery` is one an SDK generator can page through.
+ * A page of a list read by number, with the exact totals of the list. A page past the last one
+ * has no `items` and the same totals. Its query carries TypeSpec's page-number paging decorators,
+ * so an operation marked `@list` that answers it and spreads `NumberedQuery` is one an SDK generator
+ * can page through.
  */
 export interface StoreOrderEventHistory {
+  /** The items of the page, in the order of the list */
   items: StoreOrderEvent[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16272,12 +16287,15 @@ export interface WebhookResource {
 }
 
 /**
- * A page of the Workspace's Webhook endpoints. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Webhook endpoints, ascending by id, with the exact totals (ADR 0342)
  */
-export interface WebhookList {
+export interface WebhookPage {
+  /** The items of the page, in the order of the list */
   items: WebhookResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16637,14 +16655,17 @@ export type ConfirmationsListParams = {
 };
 
 export type ConnectionsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ConnectionsCreateHeaders = {
@@ -16710,14 +16731,17 @@ export type ConnectionsRunEventImportHeaders = {
 };
 
 export type ConnectionsListStoreOrderEventsParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ConnectionsGetOrderImportParams = {
@@ -17014,14 +17038,17 @@ export type EventsCreateHeaders = {
 };
 
 export type IntegrationsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type IntegrationsCreateHeaders = {
@@ -17230,14 +17257,17 @@ export type SegmentVersionsListParams = {
 };
 
 export type SendingDomainsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type SendingDomainsCreateHeaders = {
@@ -17531,14 +17561,17 @@ export type TokensCreateHeaders = {
 };
 
 export type TokensListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type TopicsListParams = {
@@ -17649,14 +17682,17 @@ export type VisitorsDeleteParams = {
 };
 
 export type WebhooksListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type WebhooksCreateHeaders = {

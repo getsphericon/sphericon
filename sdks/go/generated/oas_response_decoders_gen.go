@@ -23061,7 +23061,7 @@ func decodeConnectionsListResponse(resp *http.Response) (res ConnectionsListRes,
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ConnectionList
+			var response ConnectionPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -23087,7 +23087,7 @@ func decodeConnectionsListResponse(resp *http.Response) (res ConnectionsListRes,
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ConnectionListHeaders
+			var wrapper ConnectionPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -64115,7 +64115,7 @@ func decodeIntegrationsListResponse(resp *http.Response) (res IntegrationsListRe
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response IntegrationList
+			var response IntegrationPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -64141,7 +64141,7 @@ func decodeIntegrationsListResponse(resp *http.Response) (res IntegrationsListRe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper IntegrationListHeaders
+			var wrapper IntegrationPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -97314,7 +97314,7 @@ func decodeSendingDomainsListResponse(resp *http.Response) (res SendingDomainsLi
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SendingDomainList
+			var response SendingDomainPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -97340,7 +97340,7 @@ func decodeSendingDomainsListResponse(resp *http.Response) (res SendingDomainsLi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper SendingDomainListHeaders
+			var wrapper SendingDomainPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -121163,7 +121163,7 @@ func decodeTokensListResponse(resp *http.Response) (res TokensListRes, _ error) 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response APITokenList
+			var response APITokenPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -121189,7 +121189,7 @@ func decodeTokensListResponse(resp *http.Response) (res TokensListRes, _ error) 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper APITokenListHeaders
+			var wrapper APITokenPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.
@@ -135187,7 +135187,7 @@ func decodeWebhooksListResponse(resp *http.Response) (res WebhooksListRes, _ err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response WebhookList
+			var response WebhookPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -135213,7 +135213,7 @@ func decodeWebhooksListResponse(resp *http.Response) (res WebhooksListRes, _ err
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper WebhookListHeaders
+			var wrapper WebhookPageHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "Idempotent-Replayed" header.

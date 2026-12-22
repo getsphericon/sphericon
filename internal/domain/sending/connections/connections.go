@@ -170,24 +170,24 @@ func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, err
 	return rows, m.WithStanding(ctx, s, rows...)
 }
 
-// Page reads a page of Connection metadata, newest first.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, params pagination.NewestParams) (pagination.NewestPage[*ent.Connection], error) {
-	cursor, limit, err := params.Window()
+// List reads one page of Connection metadata in the order of All (name, then id), with the exact
+// totals (ADR 0342). Like All it selects the metadata only, which pagination.List cannot do.
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Connection], error) {
+	total, err := s.Connection().Query().Count(ctx)
 	if err != nil {
-		return pagination.NewestPage[*ent.Connection]{}, err
+		return pagination.Page[*ent.Connection]{}, err
 	}
-	rows, err := s.Connection().Query().
-		Where(cursor.Before()).
-		Order(pagination.NewestFirst).
-		Limit(limit + 1).
-		Select(metadataFields...).
-		All(ctx)
+	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
+		Limit(p.PageSize).Offset(p.Offset()).Select(metadataFields...).All(ctx)
 	if err != nil {
-		return pagination.NewestPage[*ent.Connection]{}, err
+		return pagination.Page[*ent.Connection]{}, err
 	}
-	page := pagination.NewestPageOf(rows, limit, func(row *ent.Connection) pagination.Newest {
-		return pagination.NewestOf(row.CreatedAt, row.ID)
-	})
+	if rows == nil {
+		rows = []*ent.Connection{}
+	}
+	page := pagination.Page[*ent.Connection]{
+		Items: rows, Page: p.Page, PageSize: p.PageSize, TotalItems: total, TotalPages: pagination.TotalPages(total, p.PageSize),
+	}
 	return page, m.WithStanding(ctx, s, page.Items...)
 }
 

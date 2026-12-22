@@ -35,7 +35,7 @@ type CursorTableProps<T extends RowData, TKey extends readonly unknown[]> = Omit
   serverSearch?: { term: string | undefined; onChange: (term: string | undefined) => void }
 }
 
-// CursorTable is the table of a list the contract pages by cursor (docs/standards/ui.md, "Lists
+// CursorTable is the table of the /staff job list, the one list the contract pages by cursor (docs/standards/ui.md, "Lists
 // and tables"): a suspense infinite query read from the empty cursor, the pages' rows one after
 // another, and Load more beneath them. It names no list: a screen gives it the list's options, its
 // columns and its empty state, and renders it under a QueryBoundary, which holds the first page.

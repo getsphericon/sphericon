@@ -298,7 +298,7 @@ function PlatformOverview({
                   void navigate({
                     to: platformRoute.to,
                     params: { workspaceId, platform },
-                    search: { connectionId: id },
+                    search: { connectionId: id, page: 1 },
                     replace: id === undefined,
                     resetScroll: false,
                   })

@@ -4343,7 +4343,6 @@ export default interface Resources {
         "kind": "Event",
         "objectAccessDenied": "The account can no longer read the referenced object",
         "objectNotFound": "The referenced object no longer exists",
-        "older": "Older events",
         "operation": "{{kind}} · {{outcome}}",
         "operationKinds": {
           "identify": "Identify",
@@ -4374,7 +4373,8 @@ export default interface Resources {
         "receivedAt": "Received",
         "retry": "Retry",
         "retryError": "Could not retry the delivery",
-        "retryHistory": "Reload deliveries"
+        "retryHistory": "Reload deliveries",
+        "title": "settings.orderEvents.title"
       },
       "orderImport": {
         "complete": "Import complete",

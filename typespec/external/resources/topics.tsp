@@ -43,8 +43,7 @@ interface Topics
       ApiTokenScope.topicsRead,
       ApiTokenScope.topicsWrite,
       ArchivedFilter,
-      TopicPage,
-      NumberedQuery
+      TopicPage
     > {}
 
 /** A Topic as the API shows it */

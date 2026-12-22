@@ -268,13 +268,14 @@ type Handler interface {
 	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error)
 	// ConnectionsList implements Connections_list operation.
 	//
-	// List the Workspace's Connections, newest first. Credentials are write-only.
+	// List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
 	//
 	// GET /connections
-	ConnectionsList(ctx context.Context, params ConnectionsListParams) (*ConnectionList, error)
+	ConnectionsList(ctx context.Context, params ConnectionsListParams) (*ConnectionPage, error)
 	// ConnectionsListStoreOrderEvents implements Connections_listStoreOrderEvents operation.
 	//
-	// Read a page of verified order deliveries for this Connection, newest first.
+	// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of
+	// this Connection's deliveries (ADR 0342).
 	//
 	// GET /connections/{connectionId}/order-events
 	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
@@ -750,10 +751,10 @@ type Handler interface {
 	IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsList implements Integrations_list operation.
 	//
-	// List integrations with pagination.
+	// List integrations, a page at a time.
 	//
 	// GET /integrations
-	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationList, error)
+	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationPage, error)
 	// IntegrationsUpdate implements Integrations_update operation.
 	//
 	// Update an integration; a deleted one is read-only and answers 404.
@@ -1096,10 +1097,10 @@ type Handler interface {
 	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error)
 	// SendingDomainsList implements SendingDomains_list operation.
 	//
-	// List resources with pagination.
+	// List resources, a page at a time.
 	//
 	// GET /sending-domains
-	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainList, error)
+	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainPage, error)
 	// SendingDomainsUpdate implements SendingDomains_update operation.
 	//
 	// Update a Sending domain by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
@@ -1348,10 +1349,10 @@ type Handler interface {
 	TokensGet(ctx context.Context, params TokensGetParams) (*APITokenInfo, error)
 	// TokensList implements Tokens_list operation.
 	//
-	// List the Workspace's API tokens, newest first, a page at a time.
+	// List the Workspace's API tokens, ascending by id, a page at a time.
 	//
 	// GET /tokens
-	TokensList(ctx context.Context, params TokensListParams) (*APITokenList, error)
+	TokensList(ctx context.Context, params TokensListParams) (*APITokenPage, error)
 	// TopicsArchive implements Topics_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
@@ -1506,7 +1507,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /webhooks
-	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookList, error)
+	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookPage, error)
 	// WebhooksRegenerateSecret implements Webhooks_regenerateSecret operation.
 	//
 	// Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never

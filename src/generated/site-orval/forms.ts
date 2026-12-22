@@ -12509,14 +12509,6 @@ export const StoreOrderEvent = zod.object({
 export type StoreOrderEvent = zod.input<typeof StoreOrderEvent>;
 export type StoreOrderEventOutput = zod.output<typeof StoreOrderEvent>;
 
-export const StoreOrderEventHistory = zod.object({
-  "items": zod.array(StoreOrderEvent),
-  "nextCursor": zod.union([zod.string(),zod.null()]).describe('Pass as `cursor` for the next page; null on the last page')
-}).describe('A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its\nfields carry TypeSpec\'s paging decorators, so an operation marked `@list` that answers it and\nspreads `CursorQuery` is one an SDK generator can page through.');
-
-export type StoreOrderEventHistory = zod.input<typeof StoreOrderEventHistory>;
-export type StoreOrderEventHistoryOutput = zod.output<typeof StoreOrderEventHistory>;
-
 export const SuppressionOrigin = zod.enum(['manual', 'provider', 'imported']).describe('The origin of an effective Suppression transition.');
 
 export type SuppressionOrigin = zod.input<typeof SuppressionOrigin>;
@@ -14731,25 +14723,34 @@ export const SiteConnectionsRunEventImportResponse = EventImportProgress
 
 
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  */
 export const SiteConnectionsListStoreOrderEventsParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "connectionId": EntityId
 })
 
-export const siteConnectionsListStoreOrderEventsQueryLimitDefault = 25;
-export const siteConnectionsListStoreOrderEventsQueryLimitMin = 1;
-export const siteConnectionsListStoreOrderEventsQueryLimitMax = 100;
+export const siteConnectionsListStoreOrderEventsQueryPageDefault = 1;
+export const siteConnectionsListStoreOrderEventsQueryPageMin = 1;
+
+export const siteConnectionsListStoreOrderEventsQueryPageSizeDefault = 25;
+export const siteConnectionsListStoreOrderEventsQueryPageSizeMin = 1;
+export const siteConnectionsListStoreOrderEventsQueryPageSizeMax = 100;
 
 
 
 export const SiteConnectionsListStoreOrderEventsQueryParams = zod.object({
-  "cursor": zod.string().exactOptional().describe('The `nextCursor` of the page before, opaque; absent for the first page'),
-  "limit": zod.int().min(siteConnectionsListStoreOrderEventsQueryLimitMin).max(siteConnectionsListStoreOrderEventsQueryLimitMax).default(siteConnectionsListStoreOrderEventsQueryLimitDefault).describe('Most items on the page: 25 when absent, at most 100; a larger limit is refused')
+  "page": zod.int().min(siteConnectionsListStoreOrderEventsQueryPageMin).default(siteConnectionsListStoreOrderEventsQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteConnectionsListStoreOrderEventsQueryPageSizeMin).max(siteConnectionsListStoreOrderEventsQueryPageSizeMax).default(siteConnectionsListStoreOrderEventsQueryPageSizeDefault).describe('Page size')
 })
 
-export const SiteConnectionsListStoreOrderEventsResponse = StoreOrderEventHistory
+export const SiteConnectionsListStoreOrderEventsResponse = zod.object({
+  "items": zod.array(StoreOrderEvent).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**

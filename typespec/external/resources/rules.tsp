@@ -59,8 +59,7 @@ interface Rules
       ApiTokenScope.automationsWrite,
       ApiTokenScope.automationsWrite,
       {},
-      RulePage,
-      NumberedQuery
+      RulePage
     > {
   /** Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope. */
   @action("publish")

@@ -375,16 +375,17 @@ func (UnimplementedHandler) ConnectionsGetOrderImport(ctx context.Context, param
 
 // ConnectionsList implements Connections_list operation.
 //
-// List the Workspace's Connections, newest first. Credentials are write-only.
+// List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
 //
 // GET /connections
-func (UnimplementedHandler) ConnectionsList(ctx context.Context, params ConnectionsListParams) (r *ConnectionList, _ error) {
+func (UnimplementedHandler) ConnectionsList(ctx context.Context, params ConnectionsListParams) (r *ConnectionPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // ConnectionsListStoreOrderEvents implements Connections_listStoreOrderEvents operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first.
+// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of
+// this Connection's deliveries (ADR 0342).
 //
 // GET /connections/{connectionId}/order-events
 func (UnimplementedHandler) ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (r *StoreOrderEventHistory, _ error) {
@@ -1037,10 +1038,10 @@ func (UnimplementedHandler) IntegrationsGet(ctx context.Context, params Integrat
 
 // IntegrationsList implements Integrations_list operation.
 //
-// List integrations with pagination.
+// List integrations, a page at a time.
 //
 // GET /integrations
-func (UnimplementedHandler) IntegrationsList(ctx context.Context, params IntegrationsListParams) (r *IntegrationList, _ error) {
+func (UnimplementedHandler) IntegrationsList(ctx context.Context, params IntegrationsListParams) (r *IntegrationPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1521,10 +1522,10 @@ func (UnimplementedHandler) SendingDomainsGet(ctx context.Context, params Sendin
 
 // SendingDomainsList implements SendingDomains_list operation.
 //
-// List resources with pagination.
+// List resources, a page at a time.
 //
 // GET /sending-domains
-func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (r *SendingDomainList, _ error) {
+func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (r *SendingDomainPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1875,10 +1876,10 @@ func (UnimplementedHandler) TokensGet(ctx context.Context, params TokensGetParam
 
 // TokensList implements Tokens_list operation.
 //
-// List the Workspace's API tokens, newest first, a page at a time.
+// List the Workspace's API tokens, ascending by id, a page at a time.
 //
 // GET /tokens
-func (UnimplementedHandler) TokensList(ctx context.Context, params TokensListParams) (r *APITokenList, _ error) {
+func (UnimplementedHandler) TokensList(ctx context.Context, params TokensListParams) (r *APITokenPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2096,7 +2097,7 @@ func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetP
 // List resources, a page at a time.
 //
 // GET /webhooks
-func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookList, _ error) {
+func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

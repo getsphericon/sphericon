@@ -41,7 +41,6 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -7675,12 +7674,6 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return siteapiStepSkipReason
 }
-func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) site.StoreOrderEventHistory {
-	var siteapiStoreOrderEventHistory site.StoreOrderEventHistory
-	siteapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
-	siteapiStoreOrderEventHistory.NextCursor = omitEmpty(source.Next)
-	return siteapiStoreOrderEventHistory
-}
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) site.StoreOrderEventOutcome {
 	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome
 	switch source {
@@ -7718,6 +7711,15 @@ func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) s
 		siteapiStoreOrderEvent.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
 	}
 	return siteapiStoreOrderEvent
+}
+func (c *ConverterImpl) StoreOrderEventsListPage(source pagination.Page[*ent.StoreOrderEvent]) *site.SiteConnectionsListStoreOrderEventsOK {
+	var siteapiSiteConnectionsListStoreOrderEventsOK site.SiteConnectionsListStoreOrderEventsOK
+	siteapiSiteConnectionsListStoreOrderEventsOK.Items = c.StoreOrderEventsToResources(source.Items)
+	siteapiSiteConnectionsListStoreOrderEventsOK.Page = count(source.Page)
+	siteapiSiteConnectionsListStoreOrderEventsOK.PageSize = count(source.PageSize)
+	siteapiSiteConnectionsListStoreOrderEventsOK.TotalItems = count(source.TotalItems)
+	siteapiSiteConnectionsListStoreOrderEventsOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteConnectionsListStoreOrderEventsOK
 }
 func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []site.StoreOrderEvent {
 	var siteapiStoreOrderEventList []site.StoreOrderEvent

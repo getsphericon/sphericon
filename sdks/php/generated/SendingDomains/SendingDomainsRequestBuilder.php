@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateSendingDomainInput;
 use Sphericon\Generated\Models\ProblemDetails;
-use Sphericon\Generated\Models\SendingDomainList;
+use Sphericon\Generated\Models\SendingDomainPage;
 use Sphericon\Generated\Models\SendingDomainResource;
 use Sphericon\Generated\SendingDomains\Item\WithSendingDomainItemRequestBuilder;
 use Sphericon\Generated\SendingDomains\Rates\RatesRequestBuilder;
@@ -44,7 +44,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/sending-domains{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/sending-domains{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -53,9 +53,9 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, a page at a time
      * @param SendingDomainsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<SendingDomainList|null>
+     * @return Promise<SendingDomainPage|null>
      * @throws Exception
     */
     public function get(?SendingDomainsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -64,7 +64,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
                 '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [SendingDomainList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [SendingDomainPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -84,7 +84,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources with pagination
+     * List resources, a page at a time
      * @param SendingDomainsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

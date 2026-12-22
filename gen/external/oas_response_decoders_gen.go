@@ -4977,7 +4977,7 @@ func decodeConnectionsGetOrderImportResponse(resp *http.Response) (res *OrderImp
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeConnectionsListResponse(resp *http.Response) (res *ConnectionList, _ error) {
+func decodeConnectionsListResponse(resp *http.Response) (res *ConnectionPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -4993,7 +4993,7 @@ func decodeConnectionsListResponse(resp *http.Response) (res *ConnectionList, _ 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ConnectionList
+			var response ConnectionPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -13983,7 +13983,7 @@ func decodeIntegrationsGetResponse(resp *http.Response) (res *IntegrationsGetOKH
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeIntegrationsListResponse(resp *http.Response) (res *IntegrationList, _ error) {
+func decodeIntegrationsListResponse(resp *http.Response) (res *IntegrationPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -13999,7 +13999,7 @@ func decodeIntegrationsListResponse(resp *http.Response) (res *IntegrationList, 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response IntegrationList
+			var response IntegrationPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -21134,7 +21134,7 @@ func decodeSendingDomainsGetResponse(resp *http.Response) (res *SendingDomainRes
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSendingDomainsListResponse(resp *http.Response) (res *SendingDomainList, _ error) {
+func decodeSendingDomainsListResponse(resp *http.Response) (res *SendingDomainPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -21150,7 +21150,7 @@ func decodeSendingDomainsListResponse(resp *http.Response) (res *SendingDomainLi
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SendingDomainList
+			var response SendingDomainPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -26235,7 +26235,7 @@ func decodeTokensGetResponse(resp *http.Response) (res *APITokenInfo, _ error) {
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeTokensListResponse(resp *http.Response) (res *APITokenList, _ error) {
+func decodeTokensListResponse(resp *http.Response) (res *APITokenPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -26251,7 +26251,7 @@ func decodeTokensListResponse(resp *http.Response) (res *APITokenList, _ error) 
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response APITokenList
+			var response APITokenPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -29401,7 +29401,7 @@ func decodeWebhooksGetResponse(resp *http.Response) (res *WebhooksGetOKHeaders, 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeWebhooksListResponse(resp *http.Response) (res *WebhookList, _ error) {
+func decodeWebhooksListResponse(resp *http.Response) (res *WebhookPage, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -29417,7 +29417,7 @@ func decodeWebhooksListResponse(resp *http.Response) (res *WebhookList, _ error)
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response WebhookList
+			var response WebhookPage
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

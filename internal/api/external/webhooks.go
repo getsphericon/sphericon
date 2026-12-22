@@ -18,8 +18,8 @@ func webhookResource(e webhookendpoints.Endpoint) (externalapi.WebhookResource, 
 	return mapper.WebhookToResource(e.WebhookEndpoint)
 }
 
-func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhookList, error) {
-	page, err := h.Webhooks.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit), "")
+func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhookPage, error) {
+	page, err := h.Webhooks.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), "")
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.Webhooks
 	if err != nil {
 		return nil, err
 	}
-	return mapper.WebhookList(listed), nil
+	return mapper.WebhookPage(listed), nil
 }
 
 func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWebhookInput, _ externalapi.WebhooksCreateParams) (*externalapi.WebhookResourceHeaders, error) {

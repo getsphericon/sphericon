@@ -3,7 +3,7 @@
   "info": {
     "title": "Sphericon External API",
     "version": "1.0.0",
-    "description": "The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.\n\nWhat a client may rely on, for every operation (ADR 0222):\n\n- **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.\n- **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as \"other\", instead of failing.\n- **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.\n- **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`, whose `servedVersions` lists the versions the instance serves, oldest first. Every response carries `Sphericon-Version` with the version it was answered at.\n- **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike."
+    "description": "The Sphericon external API: manage a workspace's contacts, events, segments, automations and broadcasts with a workspace API token.\n\nWhat a client may rely on, for every operation (ADR 0222):\n\n- **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.\n- **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as \"other\", instead of failing.\n- **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.\n- **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`, whose `servedVersions` lists the versions the instance serves, oldest first. Every response carries `Sphericon-Version` with the version it was answered at.\n- **A list pages by number** (ADR 0342). It takes `page` (from 1) and `pageSize` (25 when absent, at most 100) and answers `items`, `totalItems` and `totalPages`; a page past the last one has no items and the same totals. A set that is bounded answers all its items in one response, with no page. There is no cursor on this API.\n- **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike."
   },
   "tags": [
     {
@@ -4102,23 +4102,26 @@
     "/connections": {
       "get": {
         "operationId": "Connections_list",
-        "description": "List the Workspace's Connections, newest first. Credentials are write-only.",
+        "description": "List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -4165,7 +4168,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectionList"
+                  "$ref": "#/components/schemas/ConnectionPage"
                 }
               }
             }
@@ -6317,26 +6320,29 @@
     "/connections/{connectionId}/order-events": {
       "get": {
         "operationId": "Connections_listStoreOrderEvents",
-        "description": "Read a page of verified order deliveries for this Connection, newest first.",
+        "description": "Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection's deliveries (ADR 0342).",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey"
           },
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -14581,23 +14587,26 @@
     "/integrations": {
       "get": {
         "operationId": "Integrations_list",
-        "description": "List integrations with pagination",
+        "description": "List integrations, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -14644,7 +14653,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/IntegrationList"
+                  "$ref": "#/components/schemas/IntegrationPage"
                 }
               }
             }
@@ -19951,23 +19960,26 @@
     "/sending-domains": {
       "get": {
         "operationId": "SendingDomains_list",
-        "description": "List resources with pagination",
+        "description": "List resources, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -20014,7 +20026,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SendingDomainList"
+                  "$ref": "#/components/schemas/SendingDomainPage"
                 }
               }
             }
@@ -27225,23 +27237,26 @@
       },
       "get": {
         "operationId": "Tokens_list",
-        "description": "List the Workspace's API tokens, newest first, a page at a time",
+        "description": "List the Workspace's API tokens, ascending by id, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -27288,7 +27303,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiTokenList"
+                  "$ref": "#/components/schemas/ApiTokenPage"
                 }
               }
             }
@@ -30122,20 +30137,23 @@
         "description": "List resources, a page at a time",
         "parameters": [
           {
-            "name": "cursor",
+            "name": "page",
             "in": "query",
             "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
             "schema": {
-              "type": "string"
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
             },
             "explode": false
           },
           {
-            "name": "limit",
+            "name": "pageSize",
             "in": "query",
             "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
             "schema": {
               "type": "integer",
               "format": "int32",
@@ -30182,7 +30200,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WebhookList"
+                  "$ref": "#/components/schemas/WebhookPage"
                 }
               }
             }
@@ -32124,29 +32142,29 @@
           }
         ]
       },
-      "ApiTokenList": {
+      "ApiTokenPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ApiTokenInfo"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's API tokens, ascending by id, with the exact totals (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -32162,7 +32180,8 @@
                 "updatedAt": "2026-02-01T08:00:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -39315,73 +39334,6 @@
         "enum": ["setupRequired", "configured", "verified"],
         "description": "Whether the provider's delivery callbacks are set up to reach the app."
       },
-      "ConnectionList": {
-        "type": "object",
-        "required": ["items", "nextCursor"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ConnectionResource"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
-          }
-        },
-        "description": "A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its\nfields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and\nspreads `CursorQuery` is one an SDK generator can page through.",
-        "examples": [
-          {
-            "items": [
-              {
-                "id": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
-                "name": "SMS account",
-                "providerId": "example-sms",
-                "settingsVersion": 1,
-                "paused": false,
-                "managed": false,
-                "canChangeAuthorization": true,
-                "canSetPause": true,
-                "canDelete": true,
-                "maxPerSecond": 10,
-                "maxPerDay": null,
-                "providerLimit": {
-                  "perSecond": {
-                    "limit": 10,
-                    "source": "manual"
-                  },
-                  "perDay": {
-                    "limit": null,
-                    "source": null
-                  },
-                  "sentLast24h": 0,
-                  "warnings": []
-                },
-                "standing": {
-                  "reportedMaxPerSecond": null,
-                  "reportedMaxPerDay": null,
-                  "enforcement": null,
-                  "sandbox": false,
-                  "quotaCheckedAt": null,
-                  "quotaUnavailableSince": null,
-                  "refusedAt": null,
-                  "hold": null,
-                  "warnings": []
-                }
-              }
-            ],
-            "nextCursor": null
-          }
-        ]
-      },
       "ConnectionOption": {
         "type": "object",
         "required": ["value", "label"],
@@ -39453,6 +39405,74 @@
               }
             ],
             "nextPageToken": ""
+          }
+        ]
+      },
+      "ConnectionPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the Workspace's Connections, ordered by name with the id as the tiebreaker, with the exact totals (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "con_01HZXC1D2E3F4G5H6J7K8M9N0P",
+                "name": "SMS account",
+                "providerId": "example-sms",
+                "settingsVersion": 1,
+                "paused": false,
+                "managed": false,
+                "canChangeAuthorization": true,
+                "canSetPause": true,
+                "canDelete": true,
+                "maxPerSecond": 10,
+                "maxPerDay": null,
+                "providerLimit": {
+                  "perSecond": {
+                    "limit": 10,
+                    "source": "manual"
+                  },
+                  "perDay": {
+                    "limit": null,
+                    "source": null
+                  },
+                  "sentLast24h": 0,
+                  "warnings": []
+                },
+                "standing": {
+                  "reportedMaxPerSecond": null,
+                  "reportedMaxPerDay": null,
+                  "enforcement": null,
+                  "sandbox": false,
+                  "quotaCheckedAt": null,
+                  "quotaUnavailableSince": null,
+                  "refusedAt": null,
+                  "hold": null,
+                  "warnings": []
+                }
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -49984,29 +50004,36 @@
         },
         "description": "A replacement of an Integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours (ADR 0344)."
       },
-      "IntegrationList": {
+      "IntegrationOptionDependencies": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The upstream settings that determine the available resources."
+      },
+      "IntegrationPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/IntegrationResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Integrations, ascending by id, with the exact totals (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -50039,16 +50066,10 @@
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
-      },
-      "IntegrationOptionDependencies": {
-        "type": "object",
-        "additionalProperties": {
-          "type": "string"
-        },
-        "description": "The upstream settings that determine the available resources."
       },
       "IntegrationResource": {
         "type": "object",
@@ -54921,7 +54942,7 @@
             "description": "Every item of the set"
           }
         },
-        "description": "The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per\nSending domain): every item in one response, no `nextCursor` and no total (ADR 0222).",
+        "description": "The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per\nSending domain): every item in one response, no page and no total (ADR 0222).",
         "examples": [
           {
             "items": []
@@ -57246,29 +57267,48 @@
         "enum": ["provider_default", "custom", "unknown", "set_at_provider"],
         "description": "Where an email Integration's envelope domain (MAIL FROM, Return-Path) is set for a Sending\ndomain, and so where SPF is checked for its mail (ADR 0184)."
       },
-      "SendingDomainList": {
+      "SendingDomainMailFrom": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["domain", "status", "onMxFailure"],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "The custom MAIL FROM domain, e.g. \"bounce.mail.acme.com\""
+          },
+          "status": {
+            "$ref": "#/components/schemas/MailFromStatus",
+            "description": "The Provider's status of it"
+          },
+          "onMxFailure": {
+            "$ref": "#/components/schemas/MxFailureBehavior",
+            "description": "What the Provider does with a send while its MX record fails"
+          }
+        },
+        "description": "The custom MAIL FROM reported by the Provider"
+      },
+      "SendingDomainPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/SendingDomainResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Sending domains, ascending by id, with the exact totals (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -57299,28 +57339,10 @@
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
-      },
-      "SendingDomainMailFrom": {
-        "type": "object",
-        "required": ["domain", "status", "onMxFailure"],
-        "properties": {
-          "domain": {
-            "type": "string",
-            "description": "The custom MAIL FROM domain, e.g. \"bounce.mail.acme.com\""
-          },
-          "status": {
-            "$ref": "#/components/schemas/MailFromStatus",
-            "description": "The Provider's status of it"
-          },
-          "onMxFailure": {
-            "$ref": "#/components/schemas/MxFailureBehavior",
-            "description": "What the Provider does with a send while its MX record fails"
-          }
-        },
-        "description": "The custom MAIL FROM reported by the Provider"
       },
       "SendingDomainRatesList": {
         "type": "object",
@@ -59767,27 +59789,27 @@
       },
       "StoreOrderEventHistory": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StoreOrderEvent"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its\nfields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and\nspreads `CursorQuery` is one an SDK generator can page through.",
+        "description": "A page of a list read by number, with the exact totals of the list. A page past the last one\nhas no `items` and the same totals. Its query carries TypeSpec's page-number paging decorators,\nso an operation marked `@list` that answers it and spreads `NumberedQuery` is one an SDK generator\ncan page through.",
         "examples": [
           {
             "items": [
@@ -59798,7 +59820,8 @@
                 "receivedAt": "2026-03-14T09:30:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
       },
@@ -64542,29 +64565,40 @@
         },
         "description": "The failure state of an endpoint that is currently failing; absent while it is healthy."
       },
-      "WebhookList": {
+      "WebhookOperationalAction": {
+        "type": "string",
+        "enum": [
+          "audit.entry",
+          "needs_attention.opened",
+          "needs_attention.resolved",
+          "suppression.added",
+          "suppression.lifted"
+        ],
+        "description": "Operational Events available by explicit subscription."
+      },
+      "WebhookPage": {
         "type": "object",
-        "required": ["items", "nextCursor"],
+        "required": ["items", "totalItems", "totalPages"],
         "properties": {
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WebhookResource"
-            }
+            },
+            "description": "The items of the page, in the order of the list"
           },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
           }
         },
-        "description": "A page of the Workspace's Webhook endpoints. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.",
+        "description": "A page of the Workspace's Webhook endpoints, ascending by id, with the exact totals (ADR 0342)",
         "examples": [
           {
             "items": [
@@ -64584,20 +64618,10 @@
                 "updatedAt": "2026-03-01T10:00:00Z"
               }
             ],
-            "nextCursor": null
+            "totalItems": 1,
+            "totalPages": 1
           }
         ]
-      },
-      "WebhookOperationalAction": {
-        "type": "string",
-        "enum": [
-          "audit.entry",
-          "needs_attention.opened",
-          "needs_attention.resolved",
-          "suppression.added",
-          "suppression.lifted"
-        ],
-        "description": "Operational Events available by explicit subscription."
       },
       "WebhookResource": {
         "type": "object",

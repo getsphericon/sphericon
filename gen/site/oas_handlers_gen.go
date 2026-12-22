@@ -18429,7 +18429,8 @@ func (s *Server) handleSiteConnectionsListRequest(args [1]string, argsEscaped bo
 
 // handleSiteConnectionsListStoreOrderEventsRequest handles SiteConnections_listStoreOrderEvents operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first.
+// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+// for this Connection (ADR 0342).
 //
 // GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
 func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -18566,7 +18567,7 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 
 	var rawBody []byte
 
-	var response *StoreOrderEventHistory
+	var response *SiteConnectionsListStoreOrderEventsOK
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -18585,13 +18586,13 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 					In:   "path",
 				}: params.ConnectionID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -18600,7 +18601,7 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 		type (
 			Request  = struct{}
 			Params   = SiteConnectionsListStoreOrderEventsParams
-			Response = *StoreOrderEventHistory
+			Response = *SiteConnectionsListStoreOrderEventsOK
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

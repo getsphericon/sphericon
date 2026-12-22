@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrderEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", pathParameters)
+        public OrderEventsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?page,pageSize}", pathParameters)
         {
         }
         /// <summary>
@@ -30,11 +30,11 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrderEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}", rawUrl)
+        public OrderEventsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/connections/{connectionId}/order-events{?page,pageSize}", rawUrl)
         {
         }
         /// <summary>
-        /// Read a page of verified order deliveries for this Connection, newest first.
+        /// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection&apos;s deliveries (ADR 0342).
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.StoreOrderEventHistory"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.StoreOrderEventHistory>(requestInfo, global::Sphericon.Generated.Models.StoreOrderEventHistory.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Read a page of verified order deliveries for this Connection, newest first.
+        /// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection&apos;s deliveries (ADR 0342).
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -87,24 +87,17 @@ namespace Sphericon.Generated.Connections.Item.OrderEvents
             return new global::Sphericon.Generated.Connections.Item.OrderEvents.OrderEventsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Read a page of verified order deliveries for this Connection, newest first.
+        /// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection&apos;s deliveries (ADR 0342).
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class OrderEventsRequestBuilderGetQueryParameters 
         {
-            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("cursor")]
-            public string? Cursor { get; set; }
-#nullable restore
-#else
-            [QueryParameter("cursor")]
-            public string Cursor { get; set; }
-#endif
-            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
-            [QueryParameter("limit")]
-            public int? Limit { get; set; }
+            /// <summary>The number of the page, from 1: 1 when absent. A page past the last one is empty</summary>
+            [QueryParameter("page")]
+            public int? Page { get; set; }
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger size is refused</summary>
+            [QueryParameter("pageSize")]
+            public int? PageSize { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

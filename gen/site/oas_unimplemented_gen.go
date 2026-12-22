@@ -979,10 +979,11 @@ func (UnimplementedHandler) SiteConnectionsList(ctx context.Context, params Site
 
 // SiteConnectionsListStoreOrderEvents implements SiteConnections_listStoreOrderEvents operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first.
+// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+// for this Connection (ADR 0342).
 //
 // GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-func (UnimplementedHandler) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (r *StoreOrderEventHistory, _ error) {
+func (UnimplementedHandler) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (r *SiteConnectionsListStoreOrderEventsOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

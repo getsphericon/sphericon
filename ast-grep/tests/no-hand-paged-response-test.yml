@@ -42,7 +42,7 @@ valid:
     }
   - |
     func (h *Handlers) SendingDomainRates(ctx context.Context) (*externalapi.SendingDomainRatesList, error) {
-    	return mapper.SendingDomainRatesList(pagination.NewestPage[reputation.DomainRates]{Items: rates}, days), nil
+    	return mapper.SendingDomainRatesList(pagination.Whole(rates), days), nil
     }
 invalid:
   - |

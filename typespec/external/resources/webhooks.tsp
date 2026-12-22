@@ -61,9 +61,9 @@ model WebhookResource {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's Webhook endpoints. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ExampleWebhook], nextCursor: null })
-model WebhookList is CursorPage<WebhookResource>;
+/** A page of the Workspace's Webhook endpoints, ascending by id, with the exact totals (ADR 0342) */
+@example(#{ items: #[ExampleWebhook], totalItems: 1, totalPages: 1 })
+model WebhookPage is NumberedPage<WebhookResource>;
 
 @tag("Webhooks")
 interface Webhooks
@@ -75,7 +75,7 @@ interface Webhooks
       ApiTokenScope.webhooksWrite,
       ApiTokenScope.webhooksWrite,
       {},
-      WebhookList
+      WebhookPage
     > {
   /** Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope. */
   @action("regenerate-secret")

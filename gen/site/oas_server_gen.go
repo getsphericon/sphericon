@@ -704,10 +704,11 @@ type Handler interface {
 	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) ([]ConnectionResource, error)
 	// SiteConnectionsListStoreOrderEvents implements SiteConnections_listStoreOrderEvents operation.
 	//
-	// Read a page of verified order deliveries for this Connection, newest first.
+	// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+	// for this Connection (ADR 0342).
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*SiteConnectionsListStoreOrderEventsOK, error)
 	// SiteConnectionsListTopicSubscriptions implements SiteConnections_listTopicSubscriptions operation.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions

@@ -4,8 +4,7 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-// Its own file so that a surface with no page-numbered list (the external API, ADR 0222) takes the
-// filter alongside the External cursor pagination templates.
+// Its own file so that a surface with no archivable list takes the page templates without it.
 
 /** Filter of a list of archivable resources */
 model ArchivedFilter {

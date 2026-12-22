@@ -560,12 +560,10 @@ type Converter interface {
 	ProviderCatalogToResources(source []providercatalog.Entry) []externalapi.ProviderCatalogEntry
 	OptionPageToResource(source providercatalog.OptionsPage) externalapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) externalapi.ConnectionOption
-	// goverter:map Next NextCursor | omitEmpty
 	// goverter:context usage
-	ConnectionList(source pagination.NewestPage[*ent.Connection], usage map[int64]int) externalapi.ConnectionList
-	// A page of a Connection's order event history: its cursor is absent on the last page.
-	// goverter:map Next NextCursor | omitEmpty
-	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) externalapi.StoreOrderEventHistory
+	ConnectionPage(source pagination.Page[*ent.Connection], usage map[int64]int) externalapi.ConnectionPage
+	// A page of a Connection's order deliveries read by number (ADR 0342).
+	StoreOrderEventHistory(source pagination.Page[*ent.StoreOrderEvent]) *externalapi.StoreOrderEventHistory
 	// A Confirmation request's status as the contract words its outcome.
 	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
 	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
@@ -960,8 +958,7 @@ type Converter interface {
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
 	APITokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
 	APITokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
-	// goverter:map Next NextCursor | omitEmpty
-	APITokenList(source pagination.NewestPage[*ent.APIToken]) *externalapi.APITokenList
+	APITokenPage(source pagination.Page[*ent.APIToken]) *externalapi.APITokenPage
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
@@ -1409,8 +1406,6 @@ type Converter interface {
 	// Pages: a list response is the module's pagination.Page mapped whole, its items through
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
 	// page of resources (Page.Map).
-	// A list read newest first (ADR 0222) is the module's pagination.NewestPage, its Next the
-	// nextCursor, null on the last page.
 	ContactPage(source pagination.Page[*ent.Contact]) *externalapi.ContactPage
 	SegmentPage(source pagination.Page[*ent.Segment]) (*externalapi.SegmentPage, error)
 	TopicPage(source pagination.Page[*ent.Topic]) *externalapi.TopicPage
@@ -1433,17 +1428,14 @@ type Converter interface {
 	EngagementTrackingConsentPage(source pagination.Page[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentPage
 	CustomFieldPage(source pagination.Page[*ent.CustomField]) *externalapi.CustomFieldPage
 	EventActionList(source pagination.Page[string]) *externalapi.EventActionList
-	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
-	WebhookList(source pagination.NewestPage[externalapi.WebhookResource]) *externalapi.WebhookList
-	// goverter:map Next NextCursor | omitEmpty
+	WebhookPage(source pagination.Page[externalapi.WebhookResource]) *externalapi.WebhookPage
 	// goverter:skipCopySameType
-	SendingDomainList(source pagination.NewestPage[externalapi.SendingDomainResource]) *externalapi.SendingDomainList
-	// goverter:map Next NextCursor | omitEmpty
-	IntegrationList(source pagination.NewestPage[integrations.View]) (*externalapi.IntegrationList, error)
+	SendingDomainPage(source pagination.Page[externalapi.SendingDomainResource]) *externalapi.SendingDomainPage
+	IntegrationPage(source pagination.Page[integrations.View]) (*externalapi.IntegrationPage, error)
 	// The window is the one the request named, which the rates do not carry.
 	// goverter:context windowDays
-	SendingDomainRatesList(source pagination.NewestPage[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
+	SendingDomainRatesList(source pagination.Page[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
 	// goverter:context windowDays
 	// goverter:map Domain.ID SendingDomainID
 	// goverter:map Domain.Domain Domain

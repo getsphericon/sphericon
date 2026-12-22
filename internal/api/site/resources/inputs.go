@@ -41,7 +41,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -521,10 +520,6 @@ type Inputs interface {
 	// The Contact a Data export names by the email address it holds.
 	// goverter:ignore ID
 	PrivacyDataExport(source *siteapi.SitePrivacyRequestInput) dataexport.OpenInput
-	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
-	// goverter:map Cursor | stringIn
-	// goverter:map Limit | limitIn
-	StoreOrderEventHistory(source siteapi.SiteConnectionsListStoreOrderEventsParams) callbackinterpretation.HistoryInput
 	// The Contacts a CSV export takes and its columns (ADR 0138). The filter is the request's query,
 	// the Contacts list's own (ContactsExportFilter), and the session the request's, which the
 	// handler assigns.
@@ -1746,9 +1741,6 @@ func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingcall.Call {
 }
 
 func trackingOutcomeIn(o siteapi.OptSiteTrackingOutcome) string { return string(o.Or("")) }
-
-// limitIn is a page's size, 0 when the request names none.
-func limitIn(o siteapi.OptInt32) int { return int(o.Or(0)) }
 
 func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Field[postaladdress.Address] {
 	return convert.Patch(in).Map(c.PostalAddress)

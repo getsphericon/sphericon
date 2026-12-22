@@ -9,14 +9,12 @@ import {
   queryOptions as queryOptionsBuilder,
   useMutation,
   useQuery,
-  useSuspenseInfiniteQuery,
   useSuspenseQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
-  InfiniteData,
   MutationFunction,
   QueryClient,
   QueryFunction,
@@ -26,8 +24,6 @@ import type {
   UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
-  UseSuspenseInfiniteQueryOptions,
-  UseSuspenseInfiniteQueryResult,
   UseSuspenseQueryOptions,
   UseSuspenseQueryResult
 } from '@tanstack/react-query';
@@ -60,6 +56,7 @@ import type {
   SiteConnectionsGetCustomerImportParams,
   SiteConnectionsGetEventImportParams,
   SiteConnectionsGetOrderImportParams,
+  SiteConnectionsListStoreOrderEvents200,
   SiteConnectionsListStoreOrderEventsParams,
   SiteConnectionsRunCustomerImportParams,
   SiteConnectionsRunEventImportParams,
@@ -74,8 +71,7 @@ import type {
   SiteStartConnectionOAuthInput,
   SiteTopicSubscription,
   SiteTopicSubscriptionChange,
-  SiteUpdateConnectionInput,
-  StoreOrderEventHistory
+  SiteUpdateConnectionInput
 } from '../models.ts';
 
 
@@ -2583,13 +2579,13 @@ export const useSiteConnectionsRunEventImport = <TError = globalThis.Error & { i
 }
 
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
 export const siteConnectionsListStoreOrderEvents = async (workspaceId: string,
     connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: RequestInit): Promise<StoreOrderEventHistory> => {
+    params?: SiteConnectionsListStoreOrderEventsParams, options?: RequestInit): Promise<SiteConnectionsListStoreOrderEvents200> => {
 
   const res = await fetch(getSiteConnectionsListStoreOrderEventsUrl(workspaceId,connectionId,params),
   {
@@ -2604,7 +2600,7 @@ export const siteConnectionsListStoreOrderEvents = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: StoreOrderEventHistory, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteConnectionsListStoreOrderEvents200, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -2613,7 +2609,7 @@ export const siteConnectionsListStoreOrderEvents = async (workspaceId: string,
     }
     throw err;
   }
-  const data: StoreOrderEventHistory = body ? JSON.parse(body) : {}
+  const data: SiteConnectionsListStoreOrderEvents200 = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -2628,15 +2624,6 @@ export const getSiteConnectionsListStoreOrderEventsQueryKey = (workspaceId: stri
     `/site/workspaces/${workspaceId}/connections/${connectionId}/order-events`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, globalThis.Error & { info?: SiteError; status?: number }>;
-    }
-
-export const getSiteConnectionsListStoreOrderEventsInfiniteQueryKey = (workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams,) => {
-    const queryKey = [
-    'infinite', `/site/workspaces/${workspaceId}/connections/${connectionId}/order-events`, ...(params ? [params] : [])
-    ] as const;
-    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
 
@@ -2665,7 +2652,7 @@ export type SiteConnectionsListStoreOrderEventsQueryError = globalThis.Error & {
 
 
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -2682,7 +2669,7 @@ export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnTyp
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -2699,7 +2686,7 @@ export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnTyp
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -2710,7 +2697,7 @@ export function useSiteConnectionsListStoreOrderEvents<TData = Awaited<ReturnTyp
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -2758,7 +2745,7 @@ export type SiteConnectionsListStoreOrderEventsSuspenseQueryError = globalThis.E
 
 
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -2769,7 +2756,7 @@ export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<R
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -2780,7 +2767,7 @@ export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<R
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -2791,7 +2778,7 @@ export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<R
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> }
 /**
- * Read a page of verified order deliveries for this Connection, newest first.
+ * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -2805,87 +2792,6 @@ export function useSiteConnectionsListStoreOrderEventsSuspense<TData = Awaited<R
   const queryOptions = getSiteConnectionsListStoreOrderEventsSuspenseQueryOptions(workspaceId,connectionId,params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-export const getSiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
-) => {
-
-const {query: queryOptions, fetch: fetchOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsListStoreOrderEventsInfiniteQueryKey(workspaceId,connectionId,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']> = ({ signal, pageParam }) => siteConnectionsListStoreOrderEvents(workspaceId,connectionId,{...params, ...(pageParam != null ? { 'cursor': pageParam } : {})}, { ...(signal ? { signal } : {}), ...fetchOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
-}
-
-export type SiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>>
-export type SiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
-
-
-/**
- * Read a page of verified order deliveries for this Connection, newest first.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params: undefined |  SiteConnectionsListStoreOrderEventsParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
-/**
- * Read a page of verified order deliveries for this Connection, newest first.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
-/**
- * Read a page of verified order deliveries for this Connection, newest first.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
-  ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> }
-/**
- * Read a page of verified order deliveries for this Connection, newest first.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export function useSiteConnectionsListStoreOrderEventsSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string,
-    connectionId: string,
-    params?: SiteConnectionsListStoreOrderEventsParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData, QueryKey, SiteConnectionsListStoreOrderEventsParams['cursor']>>, fetch?: RequestInit}
- , queryClient?: QueryClient
- ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> } {
-
-  const queryOptions = getSiteConnectionsListStoreOrderEventsSuspenseInfiniteQueryOptions(workspaceId,connectionId,params,options)
-
-  const query = useSuspenseInfiniteQuery(queryOptions, queryClient) as  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, SiteConnectionsListStoreOrderEventsParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

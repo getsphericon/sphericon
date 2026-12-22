@@ -25,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -94,7 +93,6 @@ import (
 // goverter:extend buttonsPtrIn
 // goverter:extend buttonsPatch
 // goverter:extend stringIn
-// goverter:extend limitIn
 // goverter:extend emailIn
 // goverter:extend signingSecretIn
 // goverter:extend stringPtrIn
@@ -271,10 +269,6 @@ type Inputs interface {
 	FiringsFilter(source externalapi.RuleFiringsListParams) rules.FiringsFilter
 	// goverter:map ContactID ContactID | entityIDIn
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
-	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
-	// goverter:map Cursor | stringIn
-	// goverter:map Limit | limitIn
-	StoreOrderEventHistory(source externalapi.ConnectionsListStoreOrderEventsParams) callbackinterpretation.HistoryInput
 
 	// goverter:map EventTypes | webhookEventTypesIn
 	// goverter:ignore AuthorizeSuppressions Guard
@@ -570,9 +564,6 @@ func maxPerSecondPatch(o externalapi.OptNilMaxPerSecond) patch.Field[int] { retu
 func maxPerDayPatch(o externalapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func stringIn(o externalapi.OptString) string                             { return o.Or("") }
 
-// limitIn is the most items a page of a list read by cursor holds, 0 (the module's default) when
-// the request leaves it out.
-func limitIn(o externalapi.OptInt32) int                    { return int(o.Or(0)) }
 func emailIn(o externalapi.OptEmailAddress) string          { return string(o.Or("")) }
 func signingSecretIn(o externalapi.OptSigningSecret) string { return string(o.Or("")) }
 func stringPtrIn(o externalapi.OptString) *string           { return o.Ptr() }

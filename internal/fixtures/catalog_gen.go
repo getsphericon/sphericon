@@ -17147,6 +17147,12 @@ const (
 	SxCursorInboxName = "SxCursor test inbox"
 	// SxCursorName is from fixtures/workspaces.
 	SxCursorName = "SxCursor"
+	// SxCursorOrderEventAID is from fixtures/store_order_events.
+	SxCursorOrderEventAID = 944151
+	// SxCursorOrderEventBID is from fixtures/store_order_events.
+	SxCursorOrderEventBID = 944152
+	// SxCursorOrderEventCID is from fixtures/store_order_events.
+	SxCursorOrderEventCID = 944153
 	// SxCursorRuleAID is from fixtures/rules.
 	SxCursorRuleAID = 944101
 	// SxCursorRuleAName is from fixtures/rules.
@@ -17179,6 +17185,10 @@ const (
 	SxCursorSmtpIngestKey = "omik_test_sxcursorsmtp"
 	// SxCursorSmtpName is from fixtures/integrations.
 	SxCursorSmtpName = "SxCursor SMTP"
+	// SxCursorStoreID is from fixtures/connections.
+	SxCursorStoreID = 944150
+	// SxCursorStoreName is from fixtures/connections.
+	SxCursorStoreName = "Orders store (SxCursor)"
 	// SxCursorSuppressionADestination is from fixtures/suppressions.
 	SxCursorSuppressionADestination = "sxcursor-page-a@example.com"
 	// SxCursorSuppressionAID is from fixtures/suppressions.
@@ -17295,6 +17305,14 @@ const (
 	SxCursorTokenIntegrationsPrefix = "sc0000909456"
 	// SxCursorTokenIntegrationsSecret is from fixtures/api_tokens.
 	SxCursorTokenIntegrationsSecret = "scoped-token-secret-00000000000000909456"
+	// SxCursorTokenIntegrationsWriteID is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteID = 909464
+	// SxCursorTokenIntegrationsWriteName is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteName = "scoped integrations:write"
+	// SxCursorTokenIntegrationsWritePrefix is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWritePrefix = "sc0000909464"
+	// SxCursorTokenIntegrationsWriteSecret is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteSecret = "scoped-token-secret-00000000000000909464"
 	// SxCursorTokenSegmentsID is from fixtures/api_tokens.
 	SxCursorTokenSegmentsID = 909458
 	// SxCursorTokenSegmentsName is from fixtures/api_tokens.

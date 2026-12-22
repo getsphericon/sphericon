@@ -103,8 +103,7 @@ interface Segments
       ApiTokenScope.segmentsRead,
       ApiTokenScope.segmentsWrite,
       ArchivedFilter,
-      SegmentPage,
-      NumberedQuery
+      SegmentPage
     > {
   /** Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it also counts the recipients a Broadcast there would take now: read it back before a Broadcast is handed over for scheduling (ADR 0149). */
   @collectionAction(SegmentResource, "preview")
