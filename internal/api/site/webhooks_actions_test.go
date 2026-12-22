@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
@@ -22,26 +23,30 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func TestSiteWebhookRegenerateSecretReturnsTheNewSecretAndIsAudited(t *testing.T) {
+func TestSiteWebhookSecretRotationReturnsTheNewSecretAndIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
+	params := siteapi.SiteWebhookSecretRotationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
 
-	hook, err := owner.SiteWebhooksRegenerateSecret(ctx, params)
+	rotation, err := owner.SiteWebhookSecretRotationsCreate(ctx, params)
 	require.NoError(t, err)
-	assert.NotEqual(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", hook.Secret)
+	assert.NotEqual(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", rotation.Webhook.Secret)
+	assert.Equal(t, 24*time.Hour, time.Time(rotation.PreviousSecretExpiresAt).Sub(time.Time(rotation.StartedAt)))
 
 	got, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
-	assert.Equal(t, hook.Secret, got.Secret)
+	assert.Equal(t, rotation.Webhook.Secret, got.Secret)
 
 	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "webhook_endpoint.update")
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.WebhookCodebasicsID, 10)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, entries[0].Actor.Kind)
 
-	_, err = owner.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookGlobexID)})
+	_, err = owner.SiteWebhookSecretRotationsCreate(ctx, params)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+
+	_, err = owner.SiteWebhookSecretRotationsCreate(ctx, siteapi.SiteWebhookSecretRotationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 

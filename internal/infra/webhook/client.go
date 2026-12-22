@@ -63,12 +63,15 @@ func NewClient(timeout time.Duration) Doer {
 // headers, set after the standard ones. At is the moment the signature is dated, by the Instance
 // clock.
 type Call struct {
-	URL     string
-	Secret  string
-	ID      string
-	Headers map[string]string
-	Body    []byte
-	At      time.Time
+	URL    string
+	Secret string
+	// PreviousSecret, when set, signs beside Secret: the header then holds both signatures, so a
+	// receiver verifies with either while it moves to the new one (a Key rotation's overlap).
+	PreviousSecret string
+	ID             string
+	Headers        map[string]string
+	Body           []byte
+	At             time.Time
 }
 
 // Post makes the call through client, which should come from NewClient or
@@ -105,6 +108,17 @@ func Exchange(ctx context.Context, client Doer, c Call) (Answer, error) {
 		sig, err := wh.Sign(c.ID, ts, c.Body)
 		if err != nil {
 			return Answer{}, fmt.Errorf("sign webhook: %w", err)
+		}
+		if c.PreviousSecret != "" {
+			old, err := standardwebhooks.NewWebhook(c.PreviousSecret)
+			if err != nil {
+				return Answer{}, fmt.Errorf("webhook previous secret: %w", err)
+			}
+			oldSig, err := old.Sign(c.ID, ts, c.Body)
+			if err != nil {
+				return Answer{}, fmt.Errorf("sign webhook: %w", err)
+			}
+			sig += " " + oldSig
 		}
 		req.Header.Set(standardwebhooks.HeaderWebhookID, c.ID)
 		req.Header.Set(standardwebhooks.HeaderWebhookTimestamp, strconv.FormatInt(ts.Unix(), 10))

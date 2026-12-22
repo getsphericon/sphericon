@@ -9,45 +9,45 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
-namespace Sphericon.Generated.Webhooks.Item.RegenerateSecret
+namespace Sphericon.Generated.Webhooks.Item.SecretRotations
 {
     /// <summary>
-    /// Builds and executes requests for operations under \webhooks\{webhookId}\regenerate-secret
+    /// Builds and executes requests for operations under \webhooks\{webhookId}\secret-rotations
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    public partial class RegenerateSecretRequestBuilder : BaseRequestBuilder
+    public partial class SecretRotationsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Webhooks.Item.SecretRotations.SecretRotationsRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RegenerateSecretRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/webhooks/{webhookId}/regenerate-secret", pathParameters)
+        public SecretRotationsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/webhooks/{webhookId}/secret-rotations", pathParameters)
         {
         }
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Webhooks.Item.SecretRotations.SecretRotationsRequestBuilder"/> and sets the default values.
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public RegenerateSecretRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/webhooks/{webhookId}/regenerate-secret", rawUrl)
+        public SecretRotationsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/webhooks/{webhookId}/secret-rotations", rawUrl)
         {
         }
         /// <summary>
-        /// Replace the endpoint&apos;s signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.
+        /// Replace the endpoint&apos;s signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.WebhookResource"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.WebhookSecretRotation"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.WebhookResource?> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.WebhookSecretRotation?> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.WebhookResource> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.WebhookSecretRotation> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToPostRequestInformation(requestConfiguration);
@@ -56,10 +56,10 @@ namespace Sphericon.Generated.Webhooks.Item.RegenerateSecret
                 { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.WebhookResource>(requestInfo, global::Sphericon.Generated.Models.WebhookResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.WebhookSecretRotation>(requestInfo, global::Sphericon.Generated.Models.WebhookSecretRotation.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Replace the endpoint&apos;s signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.
+        /// Replace the endpoint&apos;s signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -80,18 +80,18 @@ namespace Sphericon.Generated.Webhooks.Item.RegenerateSecret
         /// <summary>
         /// Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Webhooks.Item.SecretRotations.SecretRotationsRequestBuilder"/></returns>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
-        public global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder WithUrl(string rawUrl)
+        public global::Sphericon.Generated.Webhooks.Item.SecretRotations.SecretRotationsRequestBuilder WithUrl(string rawUrl)
         {
-            return new global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder(rawUrl, RequestAdapter);
+            return new global::Sphericon.Generated.Webhooks.Item.SecretRotations.SecretRotationsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.
         /// </summary>
         [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class RegenerateSecretRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
+        public partial class SecretRotationsRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
         {
         }
     }

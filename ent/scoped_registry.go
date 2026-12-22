@@ -7650,6 +7650,15 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRevision(src.Revision)
 				b.SetURL(src.URL)
 				b.SetSecretEncrypted(src.SecretEncrypted)
+				if src.PreviousSecretEncrypted != nil {
+					b.SetPreviousSecretEncrypted(*src.PreviousSecretEncrypted)
+				}
+				if src.SecretRotatedAt != nil {
+					b.SetSecretRotatedAt(*src.SecretRotatedAt)
+				}
+				if src.PreviousSecretExpiresAt != nil {
+					b.SetPreviousSecretExpiresAt(*src.PreviousSecretExpiresAt)
+				}
 				b.SetAPIVersion(src.APIVersion)
 				if !reflect.ValueOf(src.EventTypes).IsZero() {
 					b.SetEventTypes(src.EventTypes)

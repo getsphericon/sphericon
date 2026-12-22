@@ -33,6 +33,7 @@ import type {
   SiteError,
   SiteUpdateWebhookInput,
   SiteWebhookEndpointResource,
+  SiteWebhookSecretRotationResponse,
   SiteWebhooksList200,
   SiteWebhooksListParams,
   TestWebhookInput,
@@ -831,25 +832,25 @@ export const useSiteWebhooksDelete = <TError = globalThis.Error & { info?: SiteE
       > => {
       return useMutation(getSiteWebhooksDeleteMutationOptions(options), queryClient);
     }
-    export const getSiteWebhooksRegenerateSecretUrl = (workspaceId: string,
+    export const getSiteWebhookSecretRotationsCreateUrl = (workspaceId: string,
     webhookId: string,) => {
 
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}/regenerate-secret`
+  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}/secret-rotations`
 }
 
 /**
- * Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only.
+ * Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param webhookId Unique identifier
  */
-export const siteWebhooksRegenerateSecret = async (workspaceId: string,
-    webhookId: string, options?: RequestInit): Promise<SiteWebhookEndpointResource> => {
+export const siteWebhookSecretRotationsCreate = async (workspaceId: string,
+    webhookId: string, options?: RequestInit): Promise<SiteWebhookSecretRotationResponse> => {
 
-  const res = await fetch(getSiteWebhooksRegenerateSecretUrl(workspaceId,webhookId),
+  const res = await fetch(getSiteWebhookSecretRotationsCreateUrl(workspaceId,webhookId),
   {
     ...options,
     method: 'POST'
@@ -862,7 +863,7 @@ export const siteWebhooksRegenerateSecret = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteWebhookEndpointResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteWebhookSecretRotationResponse, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -871,7 +872,7 @@ export const siteWebhooksRegenerateSecret = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteWebhookEndpointResource = body ? JSON.parse(body) : {}
+  const data: SiteWebhookSecretRotationResponse = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -879,13 +880,13 @@ export const siteWebhooksRegenerateSecret = async (workspaceId: string,
 
 
 
-export const getSiteWebhooksRegenerateSecretMutationKey = () => ['siteWebhooksRegenerateSecret'] as const;
+export const getSiteWebhookSecretRotationsCreateMutationKey = () => ['siteWebhookSecretRotationsCreate'] as const;
 
-export const getSiteWebhooksRegenerateSecretMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>, TError,SiteWebhooksRegenerateSecretMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>, TError,SiteWebhooksRegenerateSecretMutationVariables, TContext> => {
+export const getSiteWebhookSecretRotationsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>, TError,SiteWebhookSecretRotationsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>, TError,SiteWebhookSecretRotationsCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteWebhooksRegenerateSecretMutationKey();
+const mutationKey = getSiteWebhookSecretRotationsCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -895,10 +896,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>, SiteWebhooksRegenerateSecretMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>, SiteWebhookSecretRotationsCreateMutationVariables> = (props) => {
           const {workspaceId,webhookId} = props ?? {};
 
-          return  siteWebhooksRegenerateSecret(workspaceId,webhookId,fetchOptions)
+          return  siteWebhookSecretRotationsCreate(workspaceId,webhookId,fetchOptions)
         }
 
 
@@ -908,10 +909,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWebhooksRegenerateSecretMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>>
+    export type SiteWebhookSecretRotationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>>
 
-    export type SiteWebhooksRegenerateSecretMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWebhooksRegenerateSecretMutationVariables = {
+    export type SiteWebhookSecretRotationsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWebhookSecretRotationsCreateMutationVariables = {
 /**
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
@@ -920,16 +921,16 @@ workspaceId: string;
 /** Unique identifier */
 webhookId: string}
 
-    /** Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only. */
-export const useSiteWebhooksRegenerateSecret = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>, TError,SiteWebhooksRegenerateSecretMutationVariables, TContext>, fetch?: RequestInit}
+    /** Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only. */
+export const useSiteWebhookSecretRotationsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>, TError,SiteWebhookSecretRotationsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>,
+        Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>,
         TError,
-        SiteWebhooksRegenerateSecretMutationVariables,
+        SiteWebhookSecretRotationsCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWebhooksRegenerateSecretMutationOptions(options), queryClient);
+      return useMutation(getSiteWebhookSecretRotationsCreateMutationOptions(options), queryClient);
     }
     export const getSiteWebhooksTestUrl = (workspaceId: string,
     webhookId: string,) => {

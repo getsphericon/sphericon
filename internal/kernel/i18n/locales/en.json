@@ -418,6 +418,7 @@
   "errors.webhook_attempt_not_found": "webhook attempt not found",
   "errors.webhook_not_found": "webhook not found",
   "errors.webhook_revision_changed": "the webhook changed since it was opened",
+  "errors.webhook_secret_rotation_in_progress": "Wait for the previous secret to stop signing before rotating the secret again.",
   "errors.webhook_url_invalid": "url must be an absolute http or https URL",
   "errors.webhook_audit_needs_license": "audit.entry needs an Enterprise license",
   "errors.webhook_event_type_invalid": "Choose a valid event and applicable Channels",

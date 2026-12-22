@@ -19,6 +19,7 @@ import (
 
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -291,38 +292,102 @@ func (r *receiver) deliveries() []delivery {
 	return append([]delivery(nil), r.got...)
 }
 
-func TestRegenerateSecretSignsWithTheNewSecretOnly(t *testing.T) {
+// moduleAllowingAt is moduleAllowing with the Instance clock in the test's hand.
+func moduleAllowingAt(t *testing.T, env *testhelper.TestEnv, rcv *receiver, now func() time.Time) *webhookendpoints.Module {
+	t.Helper()
+	u, err := url.Parse(rcv.srv.URL)
+	require.NoError(t, err)
+	return webhookendpoints.New(env.Bus, env.Cipher, nil, redirecting{to: u}, now)
+}
+
+const codebasicsSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+
+// During the overlap of a rotation both secrets sign one delivery, as two signatures of one header, and
+// a receiver that holds either of them verifies it (ADR 0345).
+func TestRotateSecretSignsWithBothSecretsDuringTheOverlap(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ctx := t.Context()
-	const oldSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
 
-	got, err := module(env, nil).RegenerateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
+	rotation, err := module(env, nil).RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
 	require.NoError(t, err)
-	require.True(t, strings.HasPrefix(got.Secret, "whsec_"))
-	assert.NotEqual(t, oldSecret, got.Secret)
+	require.True(t, strings.HasPrefix(rotation.Endpoint.Secret, "whsec_"))
+	assert.NotEqual(t, codebasicsSecret, rotation.Endpoint.Secret)
+	assert.Equal(t, 24*time.Hour, rotation.PreviousSecretExpiresAt.Sub(rotation.StartedAt))
 
 	again, err := module(env, nil).Get(ctx, acme, fixtures.WebhookCodebasicsID)
 	require.NoError(t, err)
-	assert.Equal(t, got.Secret, again.Secret)
+	assert.Equal(t, rotation.Endpoint.Secret, again.Secret)
 
-	rcv := newReceiver(t, got.Secret, http.StatusOK)
-	_, err = moduleAllowing(t, env, rcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
+	withNew := newReceiver(t, rotation.Endpoint.Secret, http.StatusOK)
+	_, err = moduleAllowing(t, env, withNew).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
 	require.NoError(t, err)
-	oldRcv := newReceiver(t, oldSecret, http.StatusOK)
-	_, err = moduleAllowing(t, env, oldRcv).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
+	withOld := newReceiver(t, codebasicsSecret, http.StatusOK)
+	_, err = moduleAllowing(t, env, withOld).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
 	require.NoError(t, err)
 
-	current := rcv.deliveries()
-	currentEvents := lo.Map(current, deliveryEvent)
-	require.Equal(t, []string{systemevent.ContactCreated}, currentEvents)
+	current := withNew.deliveries()
+	require.Equal(t, []string{systemevent.ContactCreated}, lo.Map(current, deliveryEvent))
 	require.NoError(t, current[0].verified, "the new secret verifies")
-	assert.Equal(t, []string{fixtures.WebhookCodebasicsURL}, lo.Map(current, deliveryAimedAt), "aimed at the endpoint's URL")
-	previous := oldRcv.deliveries()
-	previousEvents := lo.Map(previous, deliveryEvent)
-	require.Equal(t, []string{systemevent.ContactCreated}, previousEvents)
-	require.Error(t, previous[0].verified, "the old secret no longer verifies")
-	assert.Equal(t, []string{fixtures.WebhookCodebasicsURL}, lo.Map(previous, deliveryAimedAt), "aimed at the endpoint's URL")
+	previous := withOld.deliveries()
+	require.Equal(t, []string{systemevent.ContactCreated}, lo.Map(previous, deliveryEvent))
+	require.NoError(t, previous[0].verified, "the previous secret verifies during the overlap")
+}
+
+// After the overlap the previous secret signs no more.
+func TestRotateSecretSignsWithTheNewSecretOnlyAfterTheOverlap(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	ctx := t.Context()
+	clock := testhelper.NewClock(time.Now().Add(-25 * time.Hour))
+	mod := moduleAt(env, clock.Now)
+
+	rotation, err := mod.RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
+	require.NoError(t, err)
+	clock.Set(time.Now())
+
+	withNew := newReceiver(t, rotation.Endpoint.Secret, http.StatusOK)
+	_, err = moduleAllowingAt(t, env, withNew, clock.Now).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
+	require.NoError(t, err)
+	withOld := newReceiver(t, codebasicsSecret, http.StatusOK)
+	_, err = moduleAllowingAt(t, env, withOld, clock.Now).TestSend(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.ContactCreated})
+	require.NoError(t, err)
+
+	current := withNew.deliveries()
+	require.Equal(t, []string{systemevent.ContactCreated}, lo.Map(current, deliveryEvent))
+	require.NoError(t, current[0].verified, "the new secret verifies")
+	previous := withOld.deliveries()
+	require.Equal(t, []string{systemevent.ContactCreated}, lo.Map(previous, deliveryEvent))
+	require.Error(t, previous[0].verified, "the previous secret no longer verifies")
+}
+
+// A rotation during the overlap of the last one is a conflict that names that rotation; once the
+// overlap has ended a rotation is allowed again.
+func TestRotateSecretIsRefusedDuringAnOverlap(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	ctx := t.Context()
+	clock := testhelper.NewClock(time.Now())
+	mod := moduleAt(env, clock.Now)
+
+	first, err := mod.RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
+	require.NoError(t, err)
+
+	clock.Advance(time.Hour)
+	_, err = mod.RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
+	require.ErrorIs(t, err, webhookendpoints.ErrRotationInProgress)
+	overlap, ok := errors.AsType[*validation.OverlapError](err)
+	require.True(t, ok)
+	assert.True(t, first.StartedAt.Equal(overlap.StartedAt))
+	assert.True(t, first.PreviousSecretExpiresAt.Equal(overlap.PreviousKeyExpiresAt))
+
+	clock.Advance(24 * time.Hour)
+	_, err = mod.RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
+	require.NoError(t, err, "a rotation is allowed again once the overlap has ended")
+}
+
+func moduleAt(env *testhelper.TestEnv, now func() time.Time) *webhookendpoints.Module {
+	return webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), now)
 }
 
 func TestTestSendNamesTheVersionTheEndpointPins(t *testing.T) {
@@ -343,9 +408,9 @@ func TestTestSendNamesTheVersionTheEndpointPins(t *testing.T) {
 	assert.Equal(t, []string{fixtures.WebhookHookedPinnedURL}, lo.Map(got, deliveryAimedAt), "aimed at the endpoint's URL")
 }
 
-func TestRegenerateSecretOfAnotherWorkspaceIsNotFound(t *testing.T) {
+func TestRotateSecretOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := module(env, nil).RegenerateSecret(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.WebhookGlobexID)
+	_, err := module(env, nil).RotateSecret(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.WebhookGlobexID)
 	require.ErrorIs(t, err, webhookendpoints.ErrNotFound)
 }
 

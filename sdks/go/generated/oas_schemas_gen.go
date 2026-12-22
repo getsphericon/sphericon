@@ -64058,12 +64058,12 @@ func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()               
 func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhookAttemptsGetRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhookAttemptsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhookSecretRotationsCreateRes()           {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()             {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                            {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                           {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()               {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()            {}
 func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                           {}
@@ -91560,6 +91560,108 @@ func (s *WebhookResourceHeaders) SetResponse(val WebhookResource) {
 
 func (*WebhookResourceHeaders) webhooksCreateRes() {}
 
+// A started secret rotation. The new secret is shown here once.
+// Ref: #/components/schemas/WebhookSecretRotation
+type WebhookSecretRotation struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when the previous secret keeps signing beside the new one.
+	PreviousSecretExpiresAt Timestamp `json:"previousSecretExpiresAt"`
+	// The new signing secret. It is shown once: no read returns it afterwards.
+	Secret string `json:"secret"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *WebhookSecretRotation) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousSecretExpiresAt returns the value of PreviousSecretExpiresAt.
+func (s *WebhookSecretRotation) GetPreviousSecretExpiresAt() Timestamp {
+	return s.PreviousSecretExpiresAt
+}
+
+// GetSecret returns the value of Secret.
+func (s *WebhookSecretRotation) GetSecret() string {
+	return s.Secret
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *WebhookSecretRotation) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousSecretExpiresAt sets the value of PreviousSecretExpiresAt.
+func (s *WebhookSecretRotation) SetPreviousSecretExpiresAt(val Timestamp) {
+	s.PreviousSecretExpiresAt = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *WebhookSecretRotation) SetSecret(val string) {
+	s.Secret = val
+}
+
+// WebhookSecretRotationHeaders wraps WebhookSecretRotation with response headers.
+type WebhookSecretRotationHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           WebhookSecretRotation
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookSecretRotationHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookSecretRotationHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookSecretRotationHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *WebhookSecretRotationHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookSecretRotationHeaders) GetResponse() WebhookSecretRotation {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookSecretRotationHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookSecretRotationHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookSecretRotationHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *WebhookSecretRotationHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookSecretRotationHeaders) SetResponse(val WebhookSecretRotation) {
+	s.Response = val
+}
+
+func (*WebhookSecretRotationHeaders) webhookSecretRotationsCreateRes() {}
+
 // What the receiver answered to a test delivery. The endpoint's failure state is not touched.
 // Ref: #/components/schemas/WebhookTestResult
 type WebhookTestResult struct {
@@ -91782,9 +91884,8 @@ func (s *WebhooksGetOKHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
 
-func (*WebhooksGetOKHeaders) webhooksGetRes()              {}
-func (*WebhooksGetOKHeaders) webhooksRegenerateSecretRes() {}
-func (*WebhooksGetOKHeaders) webhooksUpdateRes()           {}
+func (*WebhooksGetOKHeaders) webhooksGetRes()    {}
+func (*WebhooksGetOKHeaders) webhooksUpdateRes() {}
 
 type WebhooksUpdatePreconditionFailed ProblemDetailsHeaders
 

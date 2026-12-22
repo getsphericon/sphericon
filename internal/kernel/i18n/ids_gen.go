@@ -619,6 +619,7 @@ var (
 	ErrorsWebhookEventTypeInvalid                         = ID{key: "errors.webhook_event_type_invalid"}
 	ErrorsWebhookNotFound                                 = ID{key: "errors.webhook_not_found"}
 	ErrorsWebhookRevisionChanged                          = ID{key: "errors.webhook_revision_changed"}
+	ErrorsWebhookSecretRotationInProgress                 = ID{key: "errors.webhook_secret_rotation_in_progress"}
 	ErrorsWebhookUrlInvalid                               = ID{key: "errors.webhook_url_invalid"}
 	ErrorsWorkspaceNotFound                               = ID{key: "errors.workspace_not_found"}
 	ErrorsWorkspaceNotRestorable                          = ID{key: "errors.workspace_not_restorable"}

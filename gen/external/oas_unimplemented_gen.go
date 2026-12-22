@@ -2083,6 +2083,19 @@ func (UnimplementedHandler) WebhookAttemptsList(ctx context.Context, params Webh
 	return r, ht.ErrNotImplemented
 }
 
+// WebhookSecretRotationsCreate implements WebhookSecretRotations_create operation.
+//
+// Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer;
+// the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header,
+// so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused
+// with 409, whose body names when that rotation started and until when its previous secret signs.
+// Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.
+//
+// POST /webhooks/{webhookId}/secret-rotations
+func (UnimplementedHandler) WebhookSecretRotationsCreate(ctx context.Context, params WebhookSecretRotationsCreateParams) (r *WebhookSecretRotation, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WebhooksCreate implements Webhooks_create operation.
 //
 // Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
@@ -2126,16 +2139,6 @@ func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetP
 //
 // GET /webhooks
 func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookPage, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// WebhooksRegenerateSecret implements Webhooks_regenerateSecret operation.
-//
-// Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never
-// returned here: read it in the app. Needs the webhooks:regenerate scope.
-//
-// POST /webhooks/{webhookId}/regenerate-secret
-func (UnimplementedHandler) WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (r *WebhooksGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -34,6 +34,12 @@ type WebhookEndpoint struct {
 	URL string `json:"url,omitempty"`
 	// SecretEncrypted holds the value of the "secret_encrypted" field.
 	SecretEncrypted string `json:"-"`
+	// PreviousSecretEncrypted holds the value of the "previous_secret_encrypted" field.
+	PreviousSecretEncrypted *string `json:"-"`
+	// SecretRotatedAt holds the value of the "secret_rotated_at" field.
+	SecretRotatedAt *time.Time `json:"secret_rotated_at,omitempty"`
+	// PreviousSecretExpiresAt holds the value of the "previous_secret_expires_at" field.
+	PreviousSecretExpiresAt *time.Time `json:"previous_secret_expires_at,omitempty"`
 	// APIVersion holds the value of the "api_version" field.
 	APIVersion apiversion.Version `json:"api_version,omitempty"`
 	// EventTypes holds the value of the "event_types" field.
@@ -114,9 +120,9 @@ func (*WebhookEndpoint) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case webhookendpoint.FieldID, webhookendpoint.FieldWorkspaceID, webhookendpoint.FieldRevision, webhookendpoint.FieldHealthGeneration:
 			values[i] = new(sql.NullInt64)
-		case webhookendpoint.FieldURL, webhookendpoint.FieldSecretEncrypted, webhookendpoint.FieldAPIVersion, webhookendpoint.FieldDisabledReason:
+		case webhookendpoint.FieldURL, webhookendpoint.FieldSecretEncrypted, webhookendpoint.FieldPreviousSecretEncrypted, webhookendpoint.FieldAPIVersion, webhookendpoint.FieldDisabledReason:
 			values[i] = new(sql.NullString)
-		case webhookendpoint.FieldCreatedAt, webhookendpoint.FieldUpdatedAt, webhookendpoint.FieldDisabledAt:
+		case webhookendpoint.FieldCreatedAt, webhookendpoint.FieldUpdatedAt, webhookendpoint.FieldSecretRotatedAt, webhookendpoint.FieldPreviousSecretExpiresAt, webhookendpoint.FieldDisabledAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -174,6 +180,27 @@ func (_m *WebhookEndpoint) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field secret_encrypted", values[i])
 			} else if value.Valid {
 				_m.SecretEncrypted = value.String
+			}
+		case webhookendpoint.FieldPreviousSecretEncrypted:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_secret_encrypted", values[i])
+			} else if value.Valid {
+				_m.PreviousSecretEncrypted = new(string)
+				*_m.PreviousSecretEncrypted = value.String
+			}
+		case webhookendpoint.FieldSecretRotatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field secret_rotated_at", values[i])
+			} else if value.Valid {
+				_m.SecretRotatedAt = new(time.Time)
+				*_m.SecretRotatedAt = value.Time
+			}
+		case webhookendpoint.FieldPreviousSecretExpiresAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_secret_expires_at", values[i])
+			} else if value.Valid {
+				_m.PreviousSecretExpiresAt = new(time.Time)
+				*_m.PreviousSecretExpiresAt = value.Time
 			}
 		case webhookendpoint.FieldAPIVersion:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -282,6 +309,18 @@ func (_m *WebhookEndpoint) String() string {
 	builder.WriteString(_m.URL)
 	builder.WriteString(", ")
 	builder.WriteString("secret_encrypted=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("previous_secret_encrypted=<sensitive>")
+	builder.WriteString(", ")
+	if v := _m.SecretRotatedAt; v != nil {
+		builder.WriteString("secret_rotated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PreviousSecretExpiresAt; v != nil {
+		builder.WriteString("previous_secret_expires_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("api_version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.APIVersion))

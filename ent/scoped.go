@@ -106667,6 +106667,60 @@ func (x *WebhookEndpointScopedCreate) SetSecretEncrypted(v string) *WebhookEndpo
 
 const RoleOf_WebhookEndpointScopedCreate_SetSecretEncrypted = RoleStep
 
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedCreate) SetPreviousSecretEncrypted(v string) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetPreviousSecretEncrypted(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetPreviousSecretEncrypted = RoleStep
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (x *WebhookEndpointScopedCreate) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointScopedCreate {
+	if v != nil {
+		x.SetPreviousSecretEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetNillablePreviousSecretEncrypted = RoleStep
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedCreate) SetSecretRotatedAt(v time.Time) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetSecretRotatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetSecretRotatedAt = RoleStep
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedCreate) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointScopedCreate {
+	if v != nil {
+		x.SetSecretRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetNillableSecretRotatedAt = RoleStep
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedCreate) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetPreviousSecretExpiresAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetPreviousSecretExpiresAt = RoleStep
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedCreate) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointScopedCreate {
+	if v != nil {
+		x.SetPreviousSecretExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetNillablePreviousSecretExpiresAt = RoleStep
+
 // SetAPIVersion sets the "api_version" field.
 func (x *WebhookEndpointScopedCreate) SetAPIVersion(v apiversion.Version) *WebhookEndpointScopedCreate {
 	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetAPIVersion(v) })
@@ -107060,6 +107114,84 @@ func (x *WebhookEndpointScopedUpdateOne) SetNillableSecretEncrypted(v *string) *
 
 const RoleOf_WebhookEndpointScopedUpdateOne_SetNillableSecretEncrypted = RoleStep
 
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedUpdateOne) SetPreviousSecretEncrypted(v string) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetPreviousSecretEncrypted(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetPreviousSecretEncrypted = RoleStep
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdateOne) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointScopedUpdateOne {
+	if v != nil {
+		x.SetPreviousSecretEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetNillablePreviousSecretEncrypted = RoleStep
+
+// ClearPreviousSecretEncrypted clears the value of the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedUpdateOne) ClearPreviousSecretEncrypted() *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.ClearPreviousSecretEncrypted() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_ClearPreviousSecretEncrypted = RoleStep
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedUpdateOne) SetSecretRotatedAt(v time.Time) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetSecretRotatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetSecretRotatedAt = RoleStep
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdateOne) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointScopedUpdateOne {
+	if v != nil {
+		x.SetSecretRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetNillableSecretRotatedAt = RoleStep
+
+// ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedUpdateOne) ClearSecretRotatedAt() *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.ClearSecretRotatedAt() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_ClearSecretRotatedAt = RoleStep
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedUpdateOne) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetPreviousSecretExpiresAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetPreviousSecretExpiresAt = RoleStep
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdateOne) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointScopedUpdateOne {
+	if v != nil {
+		x.SetPreviousSecretExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetNillablePreviousSecretExpiresAt = RoleStep
+
+// ClearPreviousSecretExpiresAt clears the value of the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedUpdateOne) ClearPreviousSecretExpiresAt() *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.ClearPreviousSecretExpiresAt() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_ClearPreviousSecretExpiresAt = RoleStep
+
 // SetEventTypes sets the "event_types" field.
 func (x *WebhookEndpointScopedUpdateOne) SetEventTypes(v []string) *WebhookEndpointScopedUpdateOne {
 	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetEventTypes(v) })
@@ -107424,6 +107556,84 @@ func (x *WebhookEndpointScopedUpdate) SetNillableSecretEncrypted(v *string) *Web
 }
 
 const RoleOf_WebhookEndpointScopedUpdate_SetNillableSecretEncrypted = RoleStep
+
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedUpdate) SetPreviousSecretEncrypted(v string) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.SetPreviousSecretEncrypted(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetPreviousSecretEncrypted = RoleStep
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdate) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointScopedUpdate {
+	if v != nil {
+		x.SetPreviousSecretEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetNillablePreviousSecretEncrypted = RoleStep
+
+// ClearPreviousSecretEncrypted clears the value of the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedUpdate) ClearPreviousSecretEncrypted() *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.ClearPreviousSecretEncrypted() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_ClearPreviousSecretEncrypted = RoleStep
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedUpdate) SetSecretRotatedAt(v time.Time) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.SetSecretRotatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetSecretRotatedAt = RoleStep
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdate) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointScopedUpdate {
+	if v != nil {
+		x.SetSecretRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetNillableSecretRotatedAt = RoleStep
+
+// ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedUpdate) ClearSecretRotatedAt() *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.ClearSecretRotatedAt() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_ClearSecretRotatedAt = RoleStep
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedUpdate) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.SetPreviousSecretExpiresAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetPreviousSecretExpiresAt = RoleStep
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdate) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointScopedUpdate {
+	if v != nil {
+		x.SetPreviousSecretExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetNillablePreviousSecretExpiresAt = RoleStep
+
+// ClearPreviousSecretExpiresAt clears the value of the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedUpdate) ClearPreviousSecretExpiresAt() *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.ClearPreviousSecretExpiresAt() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_ClearPreviousSecretExpiresAt = RoleStep
 
 // SetEventTypes sets the "event_types" field.
 func (x *WebhookEndpointScopedUpdate) SetEventTypes(v []string) *WebhookEndpointScopedUpdate {

@@ -498,7 +498,7 @@ var (
 	rn225AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn230AllowedHeaders = map[string]string{
+	rn232AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type,Idempotency-Key",
 	}
@@ -510,10 +510,10 @@ var (
 	rn229AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
-	rn233AllowedHeaders = map[string]string{
+	rn231AllowedHeaders = map[string]string{
 		"POST": "Authorization,Idempotency-Key",
 	}
-	rn232AllowedHeaders = map[string]string{
+	rn233AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn236AllowedHeaders = map[string]string{
@@ -5656,7 +5656,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,POST",
-									allowedHeaders: rn230AllowedHeaders,
+									allowedHeaders: rn232AllowedHeaders,
 									acceptPost:     "application/json",
 									acceptPatch:    "",
 								})
@@ -5747,9 +5747,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										return
 									}
 
-								case 'r': // Prefix: "regenerate-secret"
+								case 's': // Prefix: "secret-rotations"
 
-									if l := len("regenerate-secret"); len(elem) >= l && elem[0:l] == "regenerate-secret" {
+									if l := len("secret-rotations"); len(elem) >= l && elem[0:l] == "secret-rotations" {
 										elem = elem[l:]
 									} else {
 										break
@@ -5759,13 +5759,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "POST":
-											s.handleWebhooksRegenerateSecretRequest([1]string{
+											s.handleWebhookSecretRotationsCreateRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn233AllowedHeaders,
+												allowedHeaders: rn231AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -5792,7 +5792,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "POST",
-												allowedHeaders: rn232AllowedHeaders,
+												allowedHeaders: rn233AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -11231,9 +11231,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										}
 									}
 
-								case 'r': // Prefix: "regenerate-secret"
+								case 's': // Prefix: "secret-rotations"
 
-									if l := len("regenerate-secret"); len(elem) >= l && elem[0:l] == "regenerate-secret" {
+									if l := len("secret-rotations"); len(elem) >= l && elem[0:l] == "secret-rotations" {
 										elem = elem[l:]
 									} else {
 										break
@@ -11243,11 +11243,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "POST":
-											r.name = WebhooksRegenerateSecretOperation
+											r.name = WebhookSecretRotationsCreateOperation
 											r.summary = ""
-											r.operationID = "Webhooks_regenerateSecret"
+											r.operationID = "WebhookSecretRotations_create"
 											r.operationGroup = ""
-											r.pathPattern = "/webhooks/{webhookId}/regenerate-secret"
+											r.pathPattern = "/webhooks/{webhookId}/secret-rotations"
 											r.args = args
 											r.count = 1
 											return r, true

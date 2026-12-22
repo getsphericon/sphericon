@@ -28,6 +28,12 @@ const (
 	FieldURL = "url"
 	// FieldSecretEncrypted holds the string denoting the secret_encrypted field in the database.
 	FieldSecretEncrypted = "secret_encrypted"
+	// FieldPreviousSecretEncrypted holds the string denoting the previous_secret_encrypted field in the database.
+	FieldPreviousSecretEncrypted = "previous_secret_encrypted"
+	// FieldSecretRotatedAt holds the string denoting the secret_rotated_at field in the database.
+	FieldSecretRotatedAt = "secret_rotated_at"
+	// FieldPreviousSecretExpiresAt holds the string denoting the previous_secret_expires_at field in the database.
+	FieldPreviousSecretExpiresAt = "previous_secret_expires_at"
 	// FieldAPIVersion holds the string denoting the api_version field in the database.
 	FieldAPIVersion = "api_version"
 	// FieldEventTypes holds the string denoting the event_types field in the database.
@@ -87,6 +93,9 @@ var Columns = []string{
 	FieldRevision,
 	FieldURL,
 	FieldSecretEncrypted,
+	FieldPreviousSecretEncrypted,
+	FieldSecretRotatedAt,
+	FieldPreviousSecretExpiresAt,
 	FieldAPIVersion,
 	FieldEventTypes,
 	FieldDisabledAt,
@@ -169,6 +178,21 @@ func ByURL(opts ...sql.OrderTermOption) OrderOption {
 // BySecretEncrypted orders the results by the secret_encrypted field.
 func BySecretEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecretEncrypted, opts...).ToFunc()
+}
+
+// ByPreviousSecretEncrypted orders the results by the previous_secret_encrypted field.
+func ByPreviousSecretEncrypted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviousSecretEncrypted, opts...).ToFunc()
+}
+
+// BySecretRotatedAt orders the results by the secret_rotated_at field.
+func BySecretRotatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSecretRotatedAt, opts...).ToFunc()
+}
+
+// ByPreviousSecretExpiresAt orders the results by the previous_secret_expires_at field.
+func ByPreviousSecretExpiresAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviousSecretExpiresAt, opts...).ToFunc()
 }
 
 // ByAPIVersion orders the results by the api_version field.

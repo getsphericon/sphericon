@@ -17,6 +17,9 @@ namespace Sphericon;
 // Regenerating an Integration's hook key breaks a working URL and needs a person (ADR 0037).
 @@mcp(IntegrationKeyRotations.create, #{ hidden: true });
 
+// Rotating a Webhook endpoint's signing secret hands out the new secret; an agent never handles one (ADR 0345).
+@@mcp(WebhookSecretRotations.create, #{ hidden: true });
+
 // An agent only narrows consent: it has no tool that lifts an opt-out (ADR 0270).
 @@mcp(UnsubscribeLifts.create, #{ hidden: true });
 

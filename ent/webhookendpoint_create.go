@@ -86,6 +86,48 @@ func (_c *WebhookEndpointCreate) SetSecretEncrypted(v string) *WebhookEndpointCr
 	return _c
 }
 
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (_c *WebhookEndpointCreate) SetPreviousSecretEncrypted(v string) *WebhookEndpointCreate {
+	_c.mutation.SetPreviousSecretEncrypted(v)
+	return _c
+}
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (_c *WebhookEndpointCreate) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointCreate {
+	if v != nil {
+		_c.SetPreviousSecretEncrypted(*v)
+	}
+	return _c
+}
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (_c *WebhookEndpointCreate) SetSecretRotatedAt(v time.Time) *WebhookEndpointCreate {
+	_c.mutation.SetSecretRotatedAt(v)
+	return _c
+}
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (_c *WebhookEndpointCreate) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointCreate {
+	if v != nil {
+		_c.SetSecretRotatedAt(*v)
+	}
+	return _c
+}
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (_c *WebhookEndpointCreate) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointCreate {
+	_c.mutation.SetPreviousSecretExpiresAt(v)
+	return _c
+}
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (_c *WebhookEndpointCreate) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointCreate {
+	if v != nil {
+		_c.SetPreviousSecretExpiresAt(*v)
+	}
+	return _c
+}
+
 // SetAPIVersion sets the "api_version" field.
 func (_c *WebhookEndpointCreate) SetAPIVersion(v apiversion.Version) *WebhookEndpointCreate {
 	_c.mutation.SetAPIVersion(v)
@@ -351,6 +393,18 @@ func (_c *WebhookEndpointCreate) createSpec() (*WebhookEndpoint, *sqlgraph.Creat
 	if value, ok := _c.mutation.SecretEncrypted(); ok {
 		_spec.SetField(webhookendpoint.FieldSecretEncrypted, field.TypeString, value)
 		_node.SecretEncrypted = value
+	}
+	if value, ok := _c.mutation.PreviousSecretEncrypted(); ok {
+		_spec.SetField(webhookendpoint.FieldPreviousSecretEncrypted, field.TypeString, value)
+		_node.PreviousSecretEncrypted = &value
+	}
+	if value, ok := _c.mutation.SecretRotatedAt(); ok {
+		_spec.SetField(webhookendpoint.FieldSecretRotatedAt, field.TypeTime, value)
+		_node.SecretRotatedAt = &value
+	}
+	if value, ok := _c.mutation.PreviousSecretExpiresAt(); ok {
+		_spec.SetField(webhookendpoint.FieldPreviousSecretExpiresAt, field.TypeTime, value)
+		_node.PreviousSecretExpiresAt = &value
 	}
 	if value, ok := _c.mutation.APIVersion(); ok {
 		_spec.SetField(webhookendpoint.FieldAPIVersion, field.TypeString, value)

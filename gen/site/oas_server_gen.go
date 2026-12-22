@@ -2413,6 +2413,13 @@ type Handler interface {
 	//
 	// PUT /me
 	SiteUserUpdateMe(ctx context.Context, req *SiteUpdateMeInput) (*SiteUserResourceHeaders, error)
+	// SiteWebhookSecretRotationsCreate implements SiteWebhookSecretRotations_create operation.
+	//
+	// Replace the signing secret: the new one signs at once and the previous one signs beside it for 24
+	// hours. Refuses a rotation during an overlap with 409. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/secret-rotations
+	SiteWebhookSecretRotationsCreate(ctx context.Context, params SiteWebhookSecretRotationsCreateParams) (*SiteWebhookSecretRotationResponse, error)
 	// SiteWebhooksCreate implements SiteWebhooks_create operation.
 	//
 	// Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires
@@ -2438,13 +2445,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/webhooks
 	SiteWebhooksList(ctx context.Context, params SiteWebhooksListParams) (*SiteWebhooksListOK, error)
-	// SiteWebhooksRegenerateSecret implements SiteWebhooks_regenerateSecret operation.
-	//
-	// Replace the signing secret. The old one stops verifying at once; the new one is in the response.
-	// Owners and admins only.
-	//
-	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret
-	SiteWebhooksRegenerateSecret(ctx context.Context, params SiteWebhooksRegenerateSecretParams) (*SiteWebhookEndpointResource, error)
 	// SiteWebhooksTest implements SiteWebhooks_test operation.
 	//
 	// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.

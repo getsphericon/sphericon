@@ -66,7 +66,7 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, id int64, in Delive
 	if err != nil || !ok {
 		return jobrun.Outcome{}, err
 	}
-	res, sendErr := m.send(ctx, e, to.Secret, kept.DeliveryID, kept.Body)
+	res, sendErr := m.send(ctx, e, to.Secret, to.PreviousSecret, kept.DeliveryID, kept.Body)
 	if err := m.recordDelivery(ctx, s, e, sendErr, func(ts *ent.Scoped) error {
 		return m.saveAttempt(ctx, ts, e.ID, kept.DeliveryID, kept.EventType, webhookattemptorigin.Schedule, res)
 	}); err != nil {

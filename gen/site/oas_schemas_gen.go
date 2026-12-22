@@ -98796,6 +98796,47 @@ func (s *SiteWebhookEndpointResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
+// A started secret rotation, with the endpoint as it stands under the new secret.
+// Ref: #/components/schemas/SiteWebhookSecretRotationResponse
+type SiteWebhookSecretRotationResponse struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when the previous secret keeps signing beside the new one.
+	PreviousSecretExpiresAt Timestamp `json:"previousSecretExpiresAt"`
+	// The endpoint under its new secret: its `secret` is the one to install.
+	Webhook SiteWebhookEndpointResource `json:"webhook"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *SiteWebhookSecretRotationResponse) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousSecretExpiresAt returns the value of PreviousSecretExpiresAt.
+func (s *SiteWebhookSecretRotationResponse) GetPreviousSecretExpiresAt() Timestamp {
+	return s.PreviousSecretExpiresAt
+}
+
+// GetWebhook returns the value of Webhook.
+func (s *SiteWebhookSecretRotationResponse) GetWebhook() SiteWebhookEndpointResource {
+	return s.Webhook
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *SiteWebhookSecretRotationResponse) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousSecretExpiresAt sets the value of PreviousSecretExpiresAt.
+func (s *SiteWebhookSecretRotationResponse) SetPreviousSecretExpiresAt(val Timestamp) {
+	s.PreviousSecretExpiresAt = val
+}
+
+// SetWebhook sets the value of Webhook.
+func (s *SiteWebhookSecretRotationResponse) SetWebhook(val SiteWebhookEndpointResource) {
+	s.Webhook = val
+}
+
 // SiteWebhooksDeleteNoContent is response for SiteWebhooksDelete operation.
 type SiteWebhooksDeleteNoContent struct{}
 

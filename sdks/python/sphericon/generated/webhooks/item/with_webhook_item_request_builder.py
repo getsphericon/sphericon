@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ...models.update_webhook_input import UpdateWebhookInput
     from ...models.webhook_resource import WebhookResource
     from .attempts.attempts_request_builder import AttemptsRequestBuilder
-    from .regenerate_secret.regenerate_secret_request_builder import RegenerateSecretRequestBuilder
+    from .secret_rotations.secret_rotations_request_builder import SecretRotationsRequestBuilder
     from .test_deliveries.test_deliveries_request_builder import TestDeliveriesRequestBuilder
 
 class WithWebhookItemRequestBuilder(BaseRequestBuilder):
@@ -157,13 +157,13 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
         return AttemptsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def regenerate_secret(self) -> RegenerateSecretRequestBuilder:
+    def secret_rotations(self) -> SecretRotationsRequestBuilder:
         """
-        The regenerateSecret property
+        The secretRotations property
         """
-        from .regenerate_secret.regenerate_secret_request_builder import RegenerateSecretRequestBuilder
+        from .secret_rotations.secret_rotations_request_builder import SecretRotationsRequestBuilder
 
-        return RegenerateSecretRequestBuilder(self.request_adapter, self.path_parameters)
+        return SecretRotationsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def test_deliveries(self) -> TestDeliveriesRequestBuilder:
