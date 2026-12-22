@@ -58,6 +58,13 @@ test('the sign-up page offers the same buttons', async () => {
   await expect.element(screen.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
 })
 
+test('with no provider enabled the login page has no provider button', async () => {
+  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
+
+  await expect.element(screen.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  await expect.element(screen.getByText('Continue with')).not.toBeInTheDocument()
+})
+
 test('a provider sign-in that needs a second factor opens the code step', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(
