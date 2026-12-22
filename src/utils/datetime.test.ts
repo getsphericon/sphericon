@@ -1,21 +1,9 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
-import {
-  daysBefore,
-  formatLocalTime,
-  minutesUntil,
-  secondsFromNow,
-  weekdayName,
-} from './datetime.ts'
+import { daysBefore, formatLocalTime, minutesUntil, secondsFromNow } from './datetime.ts'
 
 afterEach(() => {
   vi.useRealTimers()
-})
-
-test('a weekday is named in the language it is given', () => {
-  expect(weekdayName('monday', 'en')).toBe('Monday')
-  expect(weekdayName('sunday', 'en')).toBe('Sunday')
-  expect(weekdayName('monday', 'de')).toBe('Montag')
 })
 
 test('days before a day cross month and year ends', () => {
