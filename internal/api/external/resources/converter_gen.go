@@ -4730,6 +4730,42 @@ func (c *ConverterImpl) SuppressionToResource(source *ent.Suppression) external.
 	}
 	return externalapiSuppressionResource
 }
+func (c *ConverterImpl) SyncRunActionToResource(source syncrun.Action) external.SyncRunAction {
+	var externalapiSyncRunAction external.SyncRunAction
+	switch source {
+	case syncrun.Authorize:
+		externalapiSyncRunAction = external.SyncRunActionAuthorize
+	case syncrun.Retry:
+		externalapiSyncRunAction = external.SyncRunActionRetry
+	case syncrun.Wait:
+		externalapiSyncRunAction = external.SyncRunActionWait
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunAction
+}
+func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) external.SyncRunErrorCode {
+	var externalapiSyncRunErrorCode external.SyncRunErrorCode
+	switch source {
+	case syncrun.AuthorizationRejected:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeAuthorizationRejected
+	case syncrun.PermissionDenied:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodePermissionDenied
+	case syncrun.RecordsRejected:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeRecordsRejected
+	case syncrun.ServiceUnavailable:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeServiceUnavailable
+	case syncrun.SettingsRejected:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeSettingsRejected
+	case syncrun.SetupRequired:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeSetupRequired
+	case syncrun.StreamUnsupported:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeStreamUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunErrorCode
+}
 func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) external.SyncRunKind {
 	var externalapiSyncRunKind external.SyncRunKind
 	switch source {
@@ -4778,7 +4814,7 @@ func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) external.S
 	externalapiSyncRun.StartedAt = timestamp(source.StartedAt)
 	externalapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
 	externalapiSyncRun.Counts = c.importstreamProgressToExternalapiStreamImportProgress(source.Counts)
-	externalapiSyncRun.Error = optSyncRunError(source.Error)
+	externalapiSyncRun.Error = optSyncRunError(c, source.Error)
 	return externalapiSyncRun
 }
 func (c *ConverterImpl) TagPage(source pagination.Page[*ent.Tag]) *external.TagPage {

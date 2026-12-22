@@ -7819,6 +7819,42 @@ func (c *ConverterImpl) SuppressionsToResources(source []*ent.Suppression) []sit
 	}
 	return siteapiSiteSuppressionResourceList
 }
+func (c *ConverterImpl) SyncRunActionToResource(source syncrun.Action) site.SyncRunAction {
+	var siteapiSyncRunAction site.SyncRunAction
+	switch source {
+	case syncrun.Authorize:
+		siteapiSyncRunAction = site.SyncRunActionAuthorize
+	case syncrun.Retry:
+		siteapiSyncRunAction = site.SyncRunActionRetry
+	case syncrun.Wait:
+		siteapiSyncRunAction = site.SyncRunActionWait
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunAction
+}
+func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) site.SyncRunErrorCode {
+	var siteapiSyncRunErrorCode site.SyncRunErrorCode
+	switch source {
+	case syncrun.AuthorizationRejected:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeAuthorizationRejected
+	case syncrun.PermissionDenied:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodePermissionDenied
+	case syncrun.RecordsRejected:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeRecordsRejected
+	case syncrun.ServiceUnavailable:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeServiceUnavailable
+	case syncrun.SettingsRejected:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeSettingsRejected
+	case syncrun.SetupRequired:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeSetupRequired
+	case syncrun.StreamUnsupported:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeStreamUnsupported
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunErrorCode
+}
 func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) site.SyncRunKind {
 	var siteapiSyncRunKind site.SyncRunKind
 	switch source {
@@ -7857,7 +7893,7 @@ func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) site.SyncR
 	siteapiSyncRun.StartedAt = timestamp(source.StartedAt)
 	siteapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
 	siteapiSyncRun.Counts = c.importstreamProgressToSiteapiStreamImportProgress(source.Counts)
-	siteapiSyncRun.Error = optSyncRunError(source.Error)
+	siteapiSyncRun.Error = optSyncRunError(c, source.Error)
 	return siteapiSyncRun
 }
 func (c *ConverterImpl) SyncRunsListPage(source pagination.Page[connections.SyncRun]) *site.SiteStreamImportsListSyncRunsOK {

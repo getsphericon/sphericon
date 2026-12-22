@@ -972,6 +972,10 @@ type Converter interface {
 	SyncRunKindToResource(source syncrun.Kind) siteapi.SyncRunKind
 	// goverter:enum:transform value
 	SyncRunResultToResource(source syncrun.Result) siteapi.SyncRunResult
+	// goverter:enum:transform value
+	SyncRunErrorCodeToResource(source syncrun.ErrorCode) siteapi.SyncRunErrorCode
+	// goverter:enum:transform value
+	SyncRunActionToResource(source syncrun.Action) siteapi.SyncRunAction
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
 	// goverter:map . Kind | storeOrderEventKind
@@ -2754,12 +2758,12 @@ func ruleCondition(g conditiontree.Rule) (siteapi.RuleCondition, error) {
 }
 
 // optSyncRunError leaves the failure of a run that had none out.
-func optSyncRunError(v *connections.SyncRunError) siteapi.OptSyncRunError {
+func optSyncRunError(c Converter, v *connections.SyncRunError) siteapi.OptSyncRunError {
 	if v == nil {
 		return siteapi.OptSyncRunError{}
 	}
 	return siteapi.NewOptSyncRunError(siteapi.SyncRunError{
-		Code: siteapi.SyncRunErrorCode(v.Code), Action: siteapi.SyncRunAction(v.Action),
+		Code: c.SyncRunErrorCodeToResource(v.Code), Action: c.SyncRunActionToResource(v.Action),
 	})
 }
 
