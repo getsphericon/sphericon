@@ -73,5 +73,5 @@ func TestMCPRunsImportsUnderTheAPIScopes(t *testing.T) {
 	assert.Contains(t, done.Text, `"state":"complete"`)
 	runs := call(t, manager, "stream_imports_list_sync_runs", at(testhelper.ImportStoreOrders))
 	require.False(t, runs.IsError, runs.Text)
-	assert.Contains(t, runs.Text, `"result":"succeeded"`)
+	assert.Contains(t, runs.Text, `"runState":"succeeded"`)
 }
