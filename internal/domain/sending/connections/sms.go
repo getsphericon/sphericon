@@ -28,12 +28,12 @@ func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forS
 	return m.authorize(ctx, s, id, forSend, m.catalog.SMSSetup)
 }
 
-// Authorize opens the authorization of an account of any kind a generic sender sends through.
 // ErrSettingsUnopened means an account's stored settings give no authorization: they do not open, or
 // are of a version the adapter does not read. What goes through the account waits for a new one
 // (ADR 0349), before any review has judged it too.
 var ErrSettingsUnopened = errors.New("connections: stored settings cannot be opened")
 
+// Authorize opens the authorization of an account of any kind a generic sender sends through.
 func (m *Module) Authorize(ctx context.Context, s *ent.Scoped, id int64, forSend bool) (SMSAccount, error) {
 	return m.authorize(ctx, s, id, forSend, m.catalog.AccountSetup)
 }
