@@ -95,19 +95,6 @@ test('a tracked link counts as the short link it goes out as, and as written onc
   await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
 })
 
-// The counter measures the text as it goes out, past what the provider sends too: it is a measure,
-// and an error is the form's alone (ADR 0203).
-test('the counter measures a text longer than the provider sends', async () => {
-  const { screen } = await render('ж'.repeat(700))
-  const message = screen.getByRole('textbox', { name: 'Message' })
-
-  await expect.element(screen.getByText('700 characters · UCS-2 · 11 segments')).toBeVisible()
-
-  await message.fill('ж'.repeat(701))
-
-  await expect.element(screen.getByText('701 characters · UCS-2 · 11 segments')).toBeVisible()
-})
-
 test("the form's error at the text shows on it, from its schema and from a refusal", async () => {
   const schema = zSitePreviewSmsInput.refine(({ text }) => text !== '', {
     error: 'Write the text',

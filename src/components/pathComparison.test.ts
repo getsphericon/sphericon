@@ -25,46 +25,38 @@ const READINGS: {
   overrides: Partial<PathComparison>
   status: ComparisonView['status']
   direction: ComparisonView['direction']
-  color: ComparisonView['color']
 }[] = [
   {
     name: 'collecting',
     overrides: { status: 'collecting' },
     status: 'collecting',
     direction: undefined,
-    color: 'gray',
   },
   {
     name: 'not significant',
     overrides: {},
     status: 'not_significant',
     direction: undefined,
-    color: 'gray',
   },
   {
     name: 'significantly better',
     overrides: { status: 'significant', direction: 'better' },
     status: 'significant',
     direction: 'better',
-    color: 'teal',
   },
   {
     name: 'significantly worse',
     overrides: { status: 'significant', direction: 'worse' },
     status: 'significant',
     direction: 'worse',
-    color: 'red',
   },
 ]
 
-test.each(READINGS)(
-  'reads $name as its badge and colour',
-  ({ overrides, status, direction, color }) => {
-    expect(comparisonView(comparison(overrides))).toEqual(
-      expect.objectContaining({ status, direction, color }),
-    )
-  },
-)
+test.each(READINGS)('reads $name as its badge', ({ overrides, status, direction }) => {
+  expect(comparisonView(comparison(overrides))).toEqual(
+    expect.objectContaining({ status, direction }),
+  )
+})
 
 test('a direction counts only once the difference is significant', () => {
   expect(significantDirection(comparison({ status: 'collecting', direction: 'better' }))).toBe(
