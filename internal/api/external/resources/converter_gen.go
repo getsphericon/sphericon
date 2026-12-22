@@ -2628,22 +2628,6 @@ func (c *ConverterImpl) EventActionList(source pagination.Page[string]) *externa
 	}
 	return &externalapiEventActionList
 }
-func (c *ConverterImpl) EventImportProgressToResource(source importstream.Progress) external.EventImportProgress {
-	var externalapiEventImportProgress external.EventImportProgress
-	externalapiEventImportProgress.Started = importStarted(source.Phase)
-	externalapiEventImportProgress.Complete = importComplete(source.Phase)
-	externalapiEventImportProgress.Failed = importFailed(source.Phase)
-	externalapiEventImportProgress.Recorded = source.Created
-	externalapiEventImportProgress.Skipped = source.Skipped
-	return externalapiEventImportProgress
-}
-func (c *ConverterImpl) EventImportSettingsToResource(source connections.EventImportSettings) external.EventImportSettings {
-	var externalapiEventImportSettings external.EventImportSettings
-	externalapiEventImportSettings.SyncMode = source.SyncMode
-	externalapiEventImportSettings.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
-	externalapiEventImportSettings.Progress = c.EventImportProgressToResource(source.Progress)
-	return externalapiEventImportSettings
-}
 func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportEvent {
 	var externalapiContactExportEvent external.ContactExportEvent
 	if source != nil {
@@ -3183,16 +3167,6 @@ func (c *ConverterImpl) OptionToResource(source providercatalog.ResourceOption) 
 	externalapiConnectionOption.Value = source.Value
 	externalapiConnectionOption.Label = source.Label
 	return externalapiConnectionOption
-}
-func (c *ConverterImpl) OrderImportProgressToResource(source connections.OrderImportProgress) external.OrderImportProgress {
-	var externalapiOrderImportProgress external.OrderImportProgress
-	externalapiOrderImportProgress.SyncMode = source.SyncMode
-	externalapiOrderImportProgress.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
-	externalapiOrderImportProgress.Started = importStarted(source.Progress.Phase)
-	externalapiOrderImportProgress.Complete = importComplete(source.Progress.Phase)
-	externalapiOrderImportProgress.Failed = importFailed(source.Progress.Phase)
-	externalapiOrderImportProgress.Processed = source.Progress.Processed
-	return externalapiOrderImportProgress
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) external.ContactExportOutboundMessage {
 	var externalapiContactExportOutboundMessage external.ContactExportOutboundMessage
@@ -4667,6 +4641,19 @@ func (c *ConverterImpl) StoreOrderDeliveryToResource(source *ent.StoreOrderEvent
 	}
 	return externalapiStoreOrderDeliveryResource
 }
+func (c *ConverterImpl) StreamImportToResource(source connections.StreamImport) external.StreamImport {
+	var externalapiStreamImport external.StreamImport
+	externalapiStreamImport.State = streamImportState(source.State)
+	externalapiStreamImport.SyncMode = source.SyncMode
+	externalapiStreamImport.Parameters = c.mapStringStringToExternalapiImportStreamParameters(source.Parameters)
+	externalapiStreamImport.Mode = c.CustomerImportModeToResource(source.Mode)
+	externalapiStreamImport.Fields = make([]string, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		externalapiStreamImport.Fields[i] = source.Fields[i]
+	}
+	externalapiStreamImport.Progress = c.importstreamProgressToExternalapiStreamImportProgress(source.Progress)
+	return externalapiStreamImport
+}
 func (c *ConverterImpl) SuppressionChannelToResource(source channels.Channel) external.SuppressionChannel {
 	var externalapiSuppressionChannel external.SuppressionChannel
 	switch source {
@@ -5719,6 +5706,14 @@ func (c *ConverterImpl) entSuppressionToExternalapiSuppressionResource(source en
 	externalapiSuppressionResource.Reason = c.SuppressionReasonToResource(source.Reason)
 	externalapiSuppressionResource.CreatedAt = timestamp(source.CreatedAt)
 	return externalapiSuppressionResource
+}
+func (c *ConverterImpl) importstreamProgressToExternalapiStreamImportProgress(source importstream.Progress) external.StreamImportProgress {
+	var externalapiStreamImportProgress external.StreamImportProgress
+	externalapiStreamImportProgress.Created = source.Created
+	externalapiStreamImportProgress.Updated = source.Updated
+	externalapiStreamImportProgress.Skipped = source.Skipped
+	externalapiStreamImportProgress.Processed = source.Processed
+	return externalapiStreamImportProgress
 }
 func (c *ConverterImpl) linkclickClicksToExternalapiLinkClicks(source linkclick.Clicks) external.LinkClicks {
 	var externalapiLinkClicks external.LinkClicks

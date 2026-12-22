@@ -10,10 +10,8 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.connections.item.authorization.AuthorizationRequestBuilder;
 import com.sphericon.generated.connections.item.checks.ChecksRequestBuilder;
-import com.sphericon.generated.connections.item.customerimport.CustomerImportRequestBuilder;
 import com.sphericon.generated.connections.item.dependencies.DependenciesRequestBuilder;
-import com.sphericon.generated.connections.item.eventimport.EventImportRequestBuilder;
-import com.sphericon.generated.connections.item.orderimport.OrderImportRequestBuilder;
+import com.sphericon.generated.connections.item.importstreams.ImportStreamsRequestBuilder;
 import com.sphericon.generated.connections.item.pause.PauseRequestBuilder;
 import com.sphericon.generated.connections.item.resume.ResumeRequestBuilder;
 import com.sphericon.generated.connections.item.senderoptions.SenderOptionsRequestBuilder;
@@ -48,14 +46,6 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return new ChecksRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The customerImport property
-     * @return a {@link CustomerImportRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public CustomerImportRequestBuilder customerImport() {
-        return new CustomerImportRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
      * The dependencies property
      * @return a {@link DependenciesRequestBuilder}
      */
@@ -64,20 +54,12 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return new DependenciesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The eventImport property
-     * @return a {@link EventImportRequestBuilder}
+     * The importStreams property
+     * @return a {@link ImportStreamsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public EventImportRequestBuilder eventImport() {
-        return new EventImportRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The orderImport property
-     * @return a {@link OrderImportRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public OrderImportRequestBuilder orderImport() {
-        return new OrderImportRequestBuilder(pathParameters, requestAdapter);
+    public ImportStreamsRequestBuilder importStreams() {
+        return new ImportStreamsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The pause property

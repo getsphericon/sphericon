@@ -5,10 +5,8 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Connections.Item.Authorization;
 using Sphericon.Generated.Connections.Item.Checks;
-using Sphericon.Generated.Connections.Item.CustomerImport;
 using Sphericon.Generated.Connections.Item.Dependencies;
-using Sphericon.Generated.Connections.Item.EventImport;
-using Sphericon.Generated.Connections.Item.OrderImport;
+using Sphericon.Generated.Connections.Item.ImportStreams;
 using Sphericon.Generated.Connections.Item.Pause;
 using Sphericon.Generated.Connections.Item.Resume;
 using Sphericon.Generated.Connections.Item.SenderOptions;
@@ -38,25 +36,15 @@ namespace Sphericon.Generated.Connections.Item
         {
             get => new global::Sphericon.Generated.Connections.Item.Checks.ChecksRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The customerImport property</summary>
-        public global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder CustomerImport
-        {
-            get => new global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>The dependencies property</summary>
         public global::Sphericon.Generated.Connections.Item.Dependencies.DependenciesRequestBuilder Dependencies
         {
             get => new global::Sphericon.Generated.Connections.Item.Dependencies.DependenciesRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The eventImport property</summary>
-        public global::Sphericon.Generated.Connections.Item.EventImport.EventImportRequestBuilder EventImport
+        /// <summary>The importStreams property</summary>
+        public global::Sphericon.Generated.Connections.Item.ImportStreams.ImportStreamsRequestBuilder ImportStreams
         {
-            get => new global::Sphericon.Generated.Connections.Item.EventImport.EventImportRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The orderImport property</summary>
-        public global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder OrderImport
-        {
-            get => new global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Connections.Item.ImportStreams.ImportStreamsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The pause property</summary>
         public global::Sphericon.Generated.Connections.Item.Pause.PauseRequestBuilder Pause

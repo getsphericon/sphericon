@@ -10,10 +10,8 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Connections\Item\Authorization\AuthorizationRequestBuilder;
 use Sphericon\Generated\Connections\Item\Checks\ChecksRequestBuilder;
-use Sphericon\Generated\Connections\Item\CustomerImport\CustomerImportRequestBuilder;
 use Sphericon\Generated\Connections\Item\Dependencies\DependenciesRequestBuilder;
-use Sphericon\Generated\Connections\Item\EventImport\EventImportRequestBuilder;
-use Sphericon\Generated\Connections\Item\OrderImport\OrderImportRequestBuilder;
+use Sphericon\Generated\Connections\Item\ImportStreams\ImportStreamsRequestBuilder;
 use Sphericon\Generated\Connections\Item\Pause\PauseRequestBuilder;
 use Sphericon\Generated\Connections\Item\Resume\ResumeRequestBuilder;
 use Sphericon\Generated\Connections\Item\SenderOptions\SenderOptionsRequestBuilder;
@@ -43,13 +41,6 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The customerImport property
-    */
-    public function customerImport(): CustomerImportRequestBuilder {
-        return new CustomerImportRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
      * The dependencies property
     */
     public function dependencies(): DependenciesRequestBuilder {
@@ -57,17 +48,10 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The eventImport property
+     * The importStreams property
     */
-    public function eventImport(): EventImportRequestBuilder {
-        return new EventImportRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The orderImport property
-    */
-    public function orderImport(): OrderImportRequestBuilder {
-        return new OrderImportRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function importStreams(): ImportStreamsRequestBuilder {
+        return new ImportStreamsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

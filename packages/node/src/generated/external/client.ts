@@ -59,22 +59,10 @@ import type {
   ConnectionOptionsPage,
   ConnectionPage,
   ConnectionResource,
-  ConnectionsCreateCustomerImportPreviewParams,
   ConnectionsCreateHeaders,
-  ConnectionsGetCustomerImportParams,
-  ConnectionsGetEventImportParams,
-  ConnectionsGetOrderImportParams,
   ConnectionsListParams,
   ConnectionsPauseHeaders,
   ConnectionsResumeHeaders,
-  ConnectionsRunCustomerImportHeaders,
-  ConnectionsRunCustomerImportParams,
-  ConnectionsRunEventImportHeaders,
-  ConnectionsRunEventImportParams,
-  ConnectionsRunOrderImportHeaders,
-  ConnectionsRunOrderImportParams,
-  ConnectionsUpdateCustomerImportParams,
-  ConnectionsUpdateEventImportParams,
   ContactConsent,
   ContactExportDocument,
   ContactPage,
@@ -110,10 +98,8 @@ import type {
   CustomFieldsListParams,
   CustomFieldsUnreadCountParams,
   CustomFieldsUpdateHeaders,
-  CustomerImportPage,
   CustomerImportPageInput,
   CustomerImportPreview,
-  CustomerImportSettings,
   DestinationState,
   DryRunHttpStepInput,
   DryRunHttpStepResult,
@@ -142,8 +128,6 @@ import type {
   EnrollmentsListParams,
   EntityId,
   EventActionList,
-  EventImportProgress,
-  EventImportSettings,
   EventsCreateHeaders,
   IntegrationKeyRotation,
   IntegrationKeyRotationsCreateHeaders,
@@ -158,7 +142,6 @@ import type {
   LintEmailResult,
   LookupDestinationInput,
   MessageResource,
-  OrderImportProgress,
   PathPreviewInput,
   PathPreviewResult,
   PreferenceLinkResource,
@@ -185,9 +168,6 @@ import type {
   RulesPublishHeaders,
   RulesRevertHeaders,
   RulesUpdateHeaders,
-  RunCustomerImportInput,
-  RunEventImportInput,
-  RunOrderImportInput,
   ScheduleBroadcastInput,
   SegmentPage,
   SegmentResource,
@@ -210,8 +190,7 @@ import type {
   SendingDomainsVerifyHeaders,
   SendingRules,
   SetBroadcastSegmentInput,
-  SetCustomerImportInput,
-  SetEventImportInput,
+  SetStreamImportInput,
   SetTrackingDomainInput,
   SkippedEntriesListParams,
   SkippedEntryPage,
@@ -230,6 +209,10 @@ import type {
   StoreOrderDeliveriesRetryHeaders,
   StoreOrderDeliveryPage,
   StoreOrderDeliveryResource,
+  StreamImport,
+  StreamImportsPauseHeaders,
+  StreamImportsResumeHeaders,
+  StreamImportsStartHeaders,
   SuppressionPage,
   SuppressionResource,
   SuppressionsCreateHeaders,
@@ -2223,266 +2206,6 @@ export const connectionsCreateCheck = async (connectionId: string, options?: Req
 
 
 
-export type connectionsGetCustomerImportResponse200 = {
-  data: CustomerImportSettings
-  status: 200
-}
-
-export type connectionsGetCustomerImportResponse429 = {
-  data: ProblemDetails
-  status: 429
-}
-
-export type connectionsGetCustomerImportResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
-}
-
-export type connectionsGetCustomerImportResponseSuccess = (connectionsGetCustomerImportResponse200) & {
-  headers: Headers;
-};
-export type connectionsGetCustomerImportResponseError = (connectionsGetCustomerImportResponse429 | connectionsGetCustomerImportResponseDefault) & {
-  headers: Headers;
-};
-
-export type connectionsGetCustomerImportResponse = (connectionsGetCustomerImportResponseSuccess | connectionsGetCustomerImportResponseError)
-
-export const getConnectionsGetCustomerImportUrl = (connectionId: string,
-    params: ConnectionsGetCustomerImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import`
-}
-
-/**
- * Read the saved import mode and the fields selected for manual import.
- */
-export const connectionsGetCustomerImport = async (connectionId: string,
-    params: ConnectionsGetCustomerImportParams, options?: RequestInit): Promise<connectionsGetCustomerImportResponse> => {
-
-  const res = await fetch(getConnectionsGetCustomerImportUrl(connectionId,params),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectionsGetCustomerImportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsGetCustomerImportResponse
-}
-
-
-
-export type connectionsUpdateCustomerImportResponse200 = {
-  data: CustomerImportSettings
-  status: 200
-}
-
-export type connectionsUpdateCustomerImportResponse429 = {
-  data: ProblemDetails
-  status: 429
-}
-
-export type connectionsUpdateCustomerImportResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
-}
-
-export type connectionsUpdateCustomerImportResponseSuccess = (connectionsUpdateCustomerImportResponse200) & {
-  headers: Headers;
-};
-export type connectionsUpdateCustomerImportResponseError = (connectionsUpdateCustomerImportResponse429 | connectionsUpdateCustomerImportResponseDefault) & {
-  headers: Headers;
-};
-
-export type connectionsUpdateCustomerImportResponse = (connectionsUpdateCustomerImportResponseSuccess | connectionsUpdateCustomerImportResponseError)
-
-export const getConnectionsUpdateCustomerImportUrl = (connectionId: string,
-    params: ConnectionsUpdateCustomerImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import`
-}
-
-/**
- * Save the import mode and the fields selected for manual import. The answer reads back what was saved.
- */
-export const connectionsUpdateCustomerImport = async (connectionId: string,
-    setCustomerImportInput: SetCustomerImportInput,
-    params: ConnectionsUpdateCustomerImportParams, options?: RequestInit): Promise<connectionsUpdateCustomerImportResponse> => {
-
-  const res = await fetch(getConnectionsUpdateCustomerImportUrl(connectionId,params),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
-    body: JSON.stringify(setCustomerImportInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectionsUpdateCustomerImportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsUpdateCustomerImportResponse
-}
-
-
-
-export type connectionsCreateCustomerImportPreviewResponse200 = {
-  data: CustomerImportPreview
-  status: 200
-}
-
-export type connectionsCreateCustomerImportPreviewResponse429 = {
-  data: ProblemDetails
-  status: 429
-}
-
-export type connectionsCreateCustomerImportPreviewResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
-}
-
-export type connectionsCreateCustomerImportPreviewResponseSuccess = (connectionsCreateCustomerImportPreviewResponse200) & {
-  headers: Headers;
-};
-export type connectionsCreateCustomerImportPreviewResponseError = (connectionsCreateCustomerImportPreviewResponse429 | connectionsCreateCustomerImportPreviewResponseDefault) & {
-  headers: Headers;
-};
-
-export type connectionsCreateCustomerImportPreviewResponse = (connectionsCreateCustomerImportPreviewResponseSuccess | connectionsCreateCustomerImportPreviewResponseError)
-
-export const getConnectionsCreateCustomerImportPreviewUrl = (connectionId: string,
-    params: ConnectionsCreateCustomerImportPreviewParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/previews?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/previews`
-}
-
-/**
- * Preview the fields in a page from the connected store.
- */
-export const connectionsCreateCustomerImportPreview = async (connectionId: string,
-    customerImportPageInput: CustomerImportPageInput,
-    params: ConnectionsCreateCustomerImportPreviewParams, options?: RequestInit): Promise<connectionsCreateCustomerImportPreviewResponse> => {
-
-  const res = await fetch(getConnectionsCreateCustomerImportPreviewUrl(connectionId,params),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
-    body: JSON.stringify(customerImportPageInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectionsCreateCustomerImportPreviewResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsCreateCustomerImportPreviewResponse
-}
-
-
-
-export type connectionsRunCustomerImportResponse200 = {
-  data: CustomerImportPage
-  status: 200
-}
-
-export type connectionsRunCustomerImportResponse429 = {
-  data: ProblemDetails
-  status: 429
-}
-
-export type connectionsRunCustomerImportResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
-}
-
-export type connectionsRunCustomerImportResponseSuccess = (connectionsRunCustomerImportResponse200) & {
-  headers: Headers;
-};
-export type connectionsRunCustomerImportResponseError = (connectionsRunCustomerImportResponse429 | connectionsRunCustomerImportResponseDefault) & {
-  headers: Headers;
-};
-
-export type connectionsRunCustomerImportResponse = (connectionsRunCustomerImportResponseSuccess | connectionsRunCustomerImportResponseError)
-
-export const getConnectionsRunCustomerImportUrl = (connectionId: string,
-    params: ConnectionsRunCustomerImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/run?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/run`
-}
-
-/**
- * Import one page of customers using the saved configuration.
- */
-export const connectionsRunCustomerImport = async (connectionId: string,
-    runCustomerImportInput: RunCustomerImportInput,
-    params: ConnectionsRunCustomerImportParams,
-    headers?: ConnectionsRunCustomerImportHeaders, options?: RequestInit): Promise<connectionsRunCustomerImportResponse> => {
-
-  const res = await fetch(getConnectionsRunCustomerImportUrl(connectionId,params),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
-    body: JSON.stringify(runCustomerImportInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectionsRunCustomerImportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsRunCustomerImportResponse
-}
-
-
-
 export type connectionsDependenciesResponse200 = {
   data: ConnectionDependencies
   status: 200
@@ -2538,53 +2261,46 @@ export const connectionsDependencies = async (connectionId: string, options?: Re
 
 
 
-export type connectionsGetEventImportResponse200 = {
-  data: EventImportSettings
+export type streamImportsGetResponse200 = {
+  data: StreamImport
   status: 200
 }
 
-export type connectionsGetEventImportResponse429 = {
+export type streamImportsGetResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type connectionsGetEventImportResponseDefault = {
+export type streamImportsGetResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
-export type connectionsGetEventImportResponseSuccess = (connectionsGetEventImportResponse200) & {
+export type streamImportsGetResponseSuccess = (streamImportsGetResponse200) & {
   headers: Headers;
 };
-export type connectionsGetEventImportResponseError = (connectionsGetEventImportResponse429 | connectionsGetEventImportResponseDefault) & {
+export type streamImportsGetResponseError = (streamImportsGetResponse429 | streamImportsGetResponseDefault) & {
   headers: Headers;
 };
 
-export type connectionsGetEventImportResponse = (connectionsGetEventImportResponseSuccess | connectionsGetEventImportResponseError)
+export type streamImportsGetResponse = (streamImportsGetResponseSuccess | streamImportsGetResponseError)
 
-export const getConnectionsGetEventImportUrl = (connectionId: string,
-    params: ConnectionsGetEventImportParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getStreamImportsGetUrl = (connectionId: string,
+    streamId: string,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import`
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/import-streams/${encodeURIComponent(String(streamId))}/import`
 }
 
 /**
- * Read the saved configuration and progress of a historical Event stream.
+ * Read the saved configuration of an import and the progress of its run, whoever started it. A stream of customers also takes `contacts:import` and a stream of Events `events:write`; a stream the Provider no longer offers takes both.
  */
-export const connectionsGetEventImport = async (connectionId: string,
-    params: ConnectionsGetEventImportParams, options?: RequestInit): Promise<connectionsGetEventImportResponse> => {
+export const streamImportsGet = async (connectionId: string,
+    streamId: string, options?: RequestInit): Promise<streamImportsGetResponse> => {
 
-  const res = await fetch(getConnectionsGetEventImportUrl(connectionId,params),
+  const res = await fetch(getStreamImportsGetUrl(connectionId,streamId),
   {
     ...options,
     method: 'GET',
@@ -2596,194 +2312,115 @@ export const connectionsGetEventImport = async (connectionId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: connectionsGetEventImportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsGetEventImportResponse
+  const data: streamImportsGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as streamImportsGetResponse
 }
 
 
 
-export type connectionsUpdateEventImportResponse200 = {
-  data: EventImportSettings
+export type streamImportsUpdateResponse200 = {
+  data: StreamImport
   status: 200
 }
 
-export type connectionsUpdateEventImportResponse429 = {
+export type streamImportsUpdateResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type connectionsUpdateEventImportResponseDefault = {
+export type streamImportsUpdateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
-export type connectionsUpdateEventImportResponseSuccess = (connectionsUpdateEventImportResponse200) & {
+export type streamImportsUpdateResponseSuccess = (streamImportsUpdateResponse200) & {
   headers: Headers;
 };
-export type connectionsUpdateEventImportResponseError = (connectionsUpdateEventImportResponse429 | connectionsUpdateEventImportResponseDefault) & {
+export type streamImportsUpdateResponseError = (streamImportsUpdateResponse429 | streamImportsUpdateResponseDefault) & {
   headers: Headers;
 };
 
-export type connectionsUpdateEventImportResponse = (connectionsUpdateEventImportResponseSuccess | connectionsUpdateEventImportResponseError)
+export type streamImportsUpdateResponse = (streamImportsUpdateResponseSuccess | streamImportsUpdateResponseError)
 
-export const getConnectionsUpdateEventImportUrl = (connectionId: string,
-    params: ConnectionsUpdateEventImportParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getStreamImportsUpdateUrl = (connectionId: string,
+    streamId: string,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import`
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/import-streams/${encodeURIComponent(String(streamId))}/import`
 }
 
 /**
- * Save the configuration of a historical Event stream.
+ * Save what the import reads. Changed settings stop a run and forget its position. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.
  */
-export const connectionsUpdateEventImport = async (connectionId: string,
-    setEventImportInput: SetEventImportInput,
-    params: ConnectionsUpdateEventImportParams, options?: RequestInit): Promise<connectionsUpdateEventImportResponse> => {
+export const streamImportsUpdate = async (connectionId: string,
+    streamId: string,
+    setStreamImportInput: SetStreamImportInput, options?: RequestInit): Promise<streamImportsUpdateResponse> => {
 
-  const res = await fetch(getConnectionsUpdateEventImportUrl(connectionId,params),
+  const res = await fetch(getStreamImportsUpdateUrl(connectionId,streamId),
   {
     ...options,
     method: 'PATCH',
     headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
-    body: JSON.stringify(setEventImportInput)
+    body: JSON.stringify(setStreamImportInput)
   }
 )
 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: connectionsUpdateEventImportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsUpdateEventImportResponse
+  const data: streamImportsUpdateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as streamImportsUpdateResponse
 }
 
 
 
-export type connectionsRunEventImportResponse200 = {
-  data: EventImportProgress
+export type streamImportsPauseResponse200 = {
+  data: StreamImport
   status: 200
 }
 
-export type connectionsRunEventImportResponse429 = {
+export type streamImportsPauseResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type connectionsRunEventImportResponseDefault = {
+export type streamImportsPauseResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
-export type connectionsRunEventImportResponseSuccess = (connectionsRunEventImportResponse200) & {
+export type streamImportsPauseResponseSuccess = (streamImportsPauseResponse200) & {
   headers: Headers;
 };
-export type connectionsRunEventImportResponseError = (connectionsRunEventImportResponse429 | connectionsRunEventImportResponseDefault) & {
+export type streamImportsPauseResponseError = (streamImportsPauseResponse429 | streamImportsPauseResponseDefault) & {
   headers: Headers;
 };
 
-export type connectionsRunEventImportResponse = (connectionsRunEventImportResponseSuccess | connectionsRunEventImportResponseError)
+export type streamImportsPauseResponse = (streamImportsPauseResponseSuccess | streamImportsPauseResponseError)
 
-export const getConnectionsRunEventImportUrl = (connectionId: string,
-    params: ConnectionsRunEventImportParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getStreamImportsPauseUrl = (connectionId: string,
+    streamId: string,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import/run?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import/run`
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/import-streams/${encodeURIComponent(String(streamId))}/import/pause`
 }
 
 /**
- * Import one page of historical Events using the saved configuration.
+ * Stop reading until resumed; the position is kept. Pausing an import that does not run changes nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.
  */
-export const connectionsRunEventImport = async (connectionId: string,
-    runEventImportInput: RunEventImportInput,
-    params: ConnectionsRunEventImportParams,
-    headers?: ConnectionsRunEventImportHeaders, options?: RequestInit): Promise<connectionsRunEventImportResponse> => {
+export const streamImportsPause = async (connectionId: string,
+    streamId: string,
+    headers?: StreamImportsPauseHeaders, options?: RequestInit): Promise<streamImportsPauseResponse> => {
 
-  const res = await fetch(getConnectionsRunEventImportUrl(connectionId,params),
+  const res = await fetch(getStreamImportsPauseUrl(connectionId,streamId),
   {
     ...options,
     method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
-    body: JSON.stringify(runEventImportInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectionsRunEventImportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsRunEventImportResponse
-}
-
-
-
-export type connectionsGetOrderImportResponse200 = {
-  data: OrderImportProgress
-  status: 200
-}
-
-export type connectionsGetOrderImportResponse429 = {
-  data: ProblemDetails
-  status: 429
-}
-
-export type connectionsGetOrderImportResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
-}
-
-export type connectionsGetOrderImportResponseSuccess = (connectionsGetOrderImportResponse200) & {
-  headers: Headers;
-};
-export type connectionsGetOrderImportResponseError = (connectionsGetOrderImportResponse429 | connectionsGetOrderImportResponseDefault) & {
-  headers: Headers;
-};
-
-export type connectionsGetOrderImportResponse = (connectionsGetOrderImportResponseSuccess | connectionsGetOrderImportResponseError)
-
-export const getConnectionsGetOrderImportUrl = (connectionId: string,
-    params: ConnectionsGetOrderImportParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import`
-}
-
-/**
- * Read the saved progress of this store's historical order import.
- */
-export const connectionsGetOrderImport = async (connectionId: string,
-    params: ConnectionsGetOrderImportParams, options?: RequestInit): Promise<connectionsGetOrderImportResponse> => {
-
-  const res = await fetch(getConnectionsGetOrderImportUrl(connectionId,params),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
 
   }
 )
@@ -2791,74 +2428,182 @@ export const connectionsGetOrderImport = async (connectionId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: connectionsGetOrderImportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsGetOrderImportResponse
+  const data: streamImportsPauseResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as streamImportsPauseResponse
 }
 
 
 
-export type connectionsRunOrderImportResponse200 = {
-  data: OrderImportProgress
+export type streamImportsCreatePreviewResponse200 = {
+  data: CustomerImportPreview
   status: 200
 }
 
-export type connectionsRunOrderImportResponse429 = {
+export type streamImportsCreatePreviewResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type connectionsRunOrderImportResponseDefault = {
+export type streamImportsCreatePreviewResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
-export type connectionsRunOrderImportResponseSuccess = (connectionsRunOrderImportResponse200) & {
+export type streamImportsCreatePreviewResponseSuccess = (streamImportsCreatePreviewResponse200) & {
   headers: Headers;
 };
-export type connectionsRunOrderImportResponseError = (connectionsRunOrderImportResponse429 | connectionsRunOrderImportResponseDefault) & {
+export type streamImportsCreatePreviewResponseError = (streamImportsCreatePreviewResponse429 | streamImportsCreatePreviewResponseDefault) & {
   headers: Headers;
 };
 
-export type connectionsRunOrderImportResponse = (connectionsRunOrderImportResponseSuccess | connectionsRunOrderImportResponseError)
+export type streamImportsCreatePreviewResponse = (streamImportsCreatePreviewResponseSuccess | streamImportsCreatePreviewResponseError)
 
-export const getConnectionsRunOrderImportUrl = (connectionId: string,
-    params: ConnectionsRunOrderImportParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getStreamImportsCreatePreviewUrl = (connectionId: string,
+    streamId: string,) => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import/run?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import/run`
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/import-streams/${encodeURIComponent(String(streamId))}/import/previews`
 }
 
 /**
- * Import the next page of historical orders, resuming at the saved checkpoint.
+ * Preview the fields in a page of a stream of customers.
  */
-export const connectionsRunOrderImport = async (connectionId: string,
-    runOrderImportInput: RunOrderImportInput,
-    params: ConnectionsRunOrderImportParams,
-    headers?: ConnectionsRunOrderImportHeaders, options?: RequestInit): Promise<connectionsRunOrderImportResponse> => {
+export const streamImportsCreatePreview = async (connectionId: string,
+    streamId: string,
+    customerImportPageInput: CustomerImportPageInput, options?: RequestInit): Promise<streamImportsCreatePreviewResponse> => {
 
-  const res = await fetch(getConnectionsRunOrderImportUrl(connectionId,params),
+  const res = await fetch(getStreamImportsCreatePreviewUrl(connectionId,streamId),
   {
     ...options,
     method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
-    body: JSON.stringify(runOrderImportInput)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
+    body: JSON.stringify(customerImportPageInput)
   }
 )
 
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: connectionsRunOrderImportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsRunOrderImportResponse
+  const data: streamImportsCreatePreviewResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as streamImportsCreatePreviewResponse
+}
+
+
+
+export type streamImportsResumeResponse200 = {
+  data: StreamImport
+  status: 200
+}
+
+export type streamImportsResumeResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type streamImportsResumeResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type streamImportsResumeResponseSuccess = (streamImportsResumeResponse200) & {
+  headers: Headers;
+};
+export type streamImportsResumeResponseError = (streamImportsResumeResponse429 | streamImportsResumeResponseDefault) & {
+  headers: Headers;
+};
+
+export type streamImportsResumeResponse = (streamImportsResumeResponseSuccess | streamImportsResumeResponseError)
+
+export const getStreamImportsResumeUrl = (connectionId: string,
+    streamId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/import-streams/${encodeURIComponent(String(streamId))}/import/resume`
+}
+
+/**
+ * Go on from the saved position of a paused or failed run. Resuming one that runs changes nothing. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.
+ */
+export const streamImportsResume = async (connectionId: string,
+    streamId: string,
+    headers?: StreamImportsResumeHeaders, options?: RequestInit): Promise<streamImportsResumeResponse> => {
+
+  const res = await fetch(getStreamImportsResumeUrl(connectionId,streamId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: streamImportsResumeResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as streamImportsResumeResponse
+}
+
+
+
+export type streamImportsStartResponse200 = {
+  data: StreamImport
+  status: 200
+}
+
+export type streamImportsStartResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type streamImportsStartResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type streamImportsStartResponseSuccess = (streamImportsStartResponse200) & {
+  headers: Headers;
+};
+export type streamImportsStartResponseError = (streamImportsStartResponse429 | streamImportsStartResponseDefault) & {
+  headers: Headers;
+};
+
+export type streamImportsStartResponse = (streamImportsStartResponseSuccess | streamImportsStartResponseError)
+
+export const getStreamImportsStartUrl = (connectionId: string,
+    streamId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/import-streams/${encodeURIComponent(String(streamId))}/import/start`
+}
+
+/**
+ * Start a run from the beginning with the saved configuration and answer at once; poll the import for its progress. Refused with `409` while one runs. A stream of customers also takes `contacts:import` and a stream of Events `events:write`.
+ */
+export const streamImportsStart = async (connectionId: string,
+    streamId: string,
+    headers?: StreamImportsStartHeaders, options?: RequestInit): Promise<streamImportsStartResponse> => {
+
+  const res = await fetch(getStreamImportsStartUrl(connectionId,streamId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: streamImportsStartResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as streamImportsStartResponse
 }
 
 

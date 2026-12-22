@@ -77,21 +77,6 @@ func ConnectionsGet(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}").Link(connectionId)
 }
 
-// ConnectionsGetCustomerImport is the link of GET /api/connections/{connectionId}/customer-import (Connections_getCustomerImport).
-func ConnectionsGetCustomerImport(connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/customer-import").Link(connectionId)
-}
-
-// ConnectionsGetEventImport is the link of GET /api/connections/{connectionId}/event-import (Connections_getEventImport).
-func ConnectionsGetEventImport(connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/event-import").Link(connectionId)
-}
-
-// ConnectionsGetOrderImport is the link of GET /api/connections/{connectionId}/order-import (Connections_getOrderImport).
-func ConnectionsGetOrderImport(connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-import").Link(connectionId)
-}
-
 // ConnectionsList is the link of GET /api/connections (Connections_list).
 func ConnectionsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections").Link()
@@ -305,6 +290,11 @@ func StoreOrderDeliveriesGet(storeOrderDeliveryId string) applink.Link {
 // StoreOrderDeliveriesList is the link of GET /api/connections/{connectionId}/store-order-deliveries (StoreOrderDeliveries_list).
 func StoreOrderDeliveriesList(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/store-order-deliveries").Link(connectionId)
+}
+
+// StreamImportsGet is the link of GET /api/connections/{connectionId}/import-streams/{streamId}/import (StreamImports_get).
+func StreamImportsGet(connectionId, streamId string) applink.Link {
+	return applink.NewEndpoint(paths.API+"/connections/{connectionId}/import-streams/{streamId}/import").Link(connectionId, streamId)
 }
 
 // SuppressionsGet is the link of GET /api/suppressions/{suppressionId} (Suppressions_get).

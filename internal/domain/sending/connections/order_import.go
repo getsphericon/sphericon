@@ -23,20 +23,6 @@ import (
 
 var errOrderImportUnavailable = validation.Unavailable("order import: provider unavailable", i18n.ErrorsOrderImportUnavailable)
 
-type OrderImportProgress struct {
-	Progress   importstream.Progress
-	SyncMode   string
-	Parameters map[string]string
-}
-
-func (m *Module) ReadOrderImportProgress(ctx context.Context, s *ent.Scoped, id int64, streamID string) (OrderImportProgress, error) {
-	_, state, err := m.readImportStream(ctx, s, id, streamID)
-	if err != nil {
-		return OrderImportProgress{}, err
-	}
-	return OrderImportProgress{Progress: state.Progress, SyncMode: state.Settings.SyncMode, Parameters: state.Settings.Parameters}, nil
-}
-
 // OrderSync records orders through the same account and stream access as other imports.
 type OrderSync struct {
 	accounts  *Module
@@ -45,16 +31,6 @@ type OrderSync struct {
 
 func NewOrderSync(accounts *Module, recording *eventrecording.Module) *OrderSync {
 	return &OrderSync{accounts: accounts, recording: recording}
-}
-
-func (m *OrderSync) RunOrderImport(ctx context.Context, s *ent.Scoped, run ImportRun, options ImportOptions) (OrderImportProgress, error) {
-	_, err := m.accounts.runImportPage(ctx, s, ImportPageInput{
-		Run: run, Reader: v1.ImportReader_IMPORT_READER_ORDERS, Prepare: m.prepareImport,
-	}, &importstream.Settings{SyncMode: options.SyncMode, Parameters: options.Parameters})
-	if err != nil {
-		return OrderImportProgress{}, err
-	}
-	return m.accounts.ReadOrderImportProgress(ctx, s, run.Target.ConnectionID, run.Target.StreamID)
 }
 
 // PrepareImport applies the pages of historical orders.
