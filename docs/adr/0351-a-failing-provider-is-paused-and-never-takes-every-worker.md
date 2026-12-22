@@ -23,6 +23,9 @@ of a remote executor however many copies run.
   recovery. A refusal of one message or a throttle does not count. Work is deferred while it is open,
   never failed.
 - **An Unconfirmed send is still never repeated**, by the breaker or by the transport (ADR 0245).
+- **A send no copy of a remote executor took waits.** A call of which gRPC wrote no header to any
+  connection reached no server, so its send is held back like one the router did not hand over. Once a
+  header was written the outcome is unknown, whatever the status code says.
 - **A Provider takes at most half of the workers that call Providers**, by default. The operator can
   change the share. The limit per account stays.
 - **Calls are spread over the copies of a remote executor.** The client uses gRPC's `round_robin` and

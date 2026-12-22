@@ -1,11 +1,15 @@
 package providerexecutor
 
 import (
+	"context"
+	"errors"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	_ "google.golang.org/grpc/health" // the client side of healthCheckConfig
+	"google.golang.org/grpc/stats"
 )
 
 // remoteServiceConfig spreads calls over the addresses the target resolves to and leaves out a
@@ -25,5 +29,54 @@ func NewConn(target string, opts ...grpc.DialOption) (*grpc.ClientConn, error) {
 	reconnect.MaxDelay = 5 * time.Second
 	return grpc.NewClient(target, append(opts,
 		grpc.WithDisableServiceConfig(), grpc.WithDisableRetry(), grpc.WithDefaultServiceConfig(remoteServiceConfig),
-		grpc.WithConnectParams(grpc.ConnectParams{Backoff: reconnect, MinConnectTimeout: 20 * time.Second}))...)
+		grpc.WithConnectParams(grpc.ConnectParams{Backoff: reconnect, MinConnectTimeout: 20 * time.Second}),
+		grpc.WithChainUnaryInterceptor(noteCall), grpc.WithStatsHandler(headerWatch{}))...)
+}
+
+// errNeverSent marks a call of a remote executor of which nothing was written to any connection, so
+// that no copy of the executor can have run it.
+var errNeverSent = errors.New("provider executor was never reached")
+
+// handover is what became of one operation's call of a remote executor.
+type handover struct {
+	// called is set once the connection was asked to make the call, headers once the headers of
+	// any attempt of it were written.
+	called, headers atomic.Bool
+}
+
+type handoverKey struct{}
+
+// neverSent is whether the call failed with nothing of it sent. An operation that made no call of a
+// connection of NewConn, the embedded executor's among them, is never known to be unsent.
+func (h *handover) neverSent() bool { return h.called.Load() && !h.headers.Load() }
+
+func noteCall(ctx context.Context, method string, req, reply any, conn *grpc.ClientConn, invoke grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+	if h, ok := ctx.Value(handoverKey{}).(*handover); ok {
+		h.called.Store(true)
+	}
+	return invoke(ctx, method, req, reply, conn, opts...)
+}
+
+// headerWatch tells whether anything of a call reached a connection, which a status code does not:
+// UNAVAILABLE and DEADLINE_EXCEEDED answer both a call no copy was there to take and one whose copy
+// was lost after it took it.
+//
+// What this rests on, in the grpc-go of go.mod: headers are the first thing sent on a stream
+// (stats.OutHeader), and the transport reports OutHeader as soon as it has queued them for a
+// connection, before anything else of the call. A stream it could not create put nothing on the wire
+// (transport.NewStreamError), and reports none. So a call that ends with no OutHeader was not seen
+// by any server. One with an OutHeader may or may not have been, and stays unknown.
+type headerWatch struct{}
+
+func (headerWatch) TagRPC(ctx context.Context, _ *stats.RPCTagInfo) context.Context  { return ctx }
+func (headerWatch) TagConn(ctx context.Context, _ *stats.ConnTagInfo) context.Context { return ctx }
+func (headerWatch) HandleConn(context.Context, stats.ConnStats)                       {}
+
+func (headerWatch) HandleRPC(ctx context.Context, s stats.RPCStats) {
+	if _, sent := s.(*stats.OutHeader); !sent {
+		return
+	}
+	if h, ok := ctx.Value(handoverKey{}).(*handover); ok {
+		h.headers.Store(true)
+	}
 }

@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"sync"
 	"time"
 )
@@ -26,10 +27,10 @@ const (
 var errSaturated = errors.New("provider executor is busy")
 
 // NotHandedOver is whether a call reached no executor: the selected one cannot run the Provider now,
-// is busy, or its calls are paused. It says nothing about what was asked.
+// is busy, its calls are paused, or no copy of it was there to take them. It says nothing about what was asked.
 func NotHandedOver(err error) bool {
 	_, paused := errors.AsType[*PausedError](err)
-	return paused || errors.Is(err, errUnavailable) || errors.Is(err, errSaturated)
+	return paused || errors.Is(err, errUnavailable) || errors.Is(err, errSaturated) || errors.Is(err, errNeverSent)
 }
 
 // Postponed is how long work waits whose call was held back for now, by a pause or for want of room:
@@ -160,12 +161,16 @@ func execute[Request, Response any](ctx context.Context, r *Router, c call, oper
 		return nil, errSaturated
 	}
 	defer release()
-	callCtx, cancel := context.WithTimeout(ctx, operationTimeout)
+	sent := &handover{}
+	callCtx, cancel := context.WithTimeout(context.WithValue(ctx, handoverKey{}, sent), operationTimeout)
 	defer cancel()
 	response, err := operation(callCtx, req)
 	// A caller's own cancellation or deadline says nothing about the service.
 	if c.judge != nil && ctx.Err() == nil {
 		said = c.judge(response, err)
+	}
+	if err != nil && sent.neverSent() {
+		err = fmt.Errorf("%w: %w", errNeverSent, err)
 	}
 	return response, err
 }

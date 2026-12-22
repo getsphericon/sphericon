@@ -546,7 +546,7 @@ func heldBack(err error) (integrationv1.Diagnostic, bool) {
 		return integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_SATURATED, true
 	}
 	_, paused := errors.AsType[*PausedError](err)
-	return integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, paused
+	return integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, paused || errors.Is(err, errNeverSent)
 }
 
 // ValidName checks an operator-assigned executor name.

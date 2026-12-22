@@ -355,3 +355,37 @@ func TestACopyTheNameGainsIsFoundWhenAConnectionCloses(t *testing.T) {
 	mu.Unlock()
 	all.requireTakes(t, client, "a", "b")
 }
+
+// A send no copy of the executor was there to take is refused as held back, and one whose copy was
+// lost after it took it stays unknown.
+func TestASendIsHeldBackOnlyWhenNoCopyTookIt(t *testing.T) {
+	all := newCopies()
+	first := all.start(t, "a")
+	registry := providerexec.NewRegistry()
+	router, err := providerexecutor.New(registry, map[string]providerexec.Executor{
+		"remote": all.connect(t, manual.NewBuilderWithScheme("copies"), "a"),
+	}, providerexecutor.Policy{Routes: map[string]string{"vonage": "remote"}})
+	require.NoError(t, err)
+	all.manifest = manifest("SMS", 1, integrationv1.Maturity_MATURITY_STABLE)
+	_, err = router.ListProviders(t.Context())
+	require.NoError(t, err)
+	send := func() (*integrationv1.SendSMSResponse, error) {
+		return router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: "+15550000001", Body: "hi"})
+	}
+
+	first.send = func(context.Context) error {
+		go first.server.Stop()
+		<-t.Context().Done()
+		return nil
+	}
+	_, err = send()
+	require.Error(t, err, "a send a copy took has an unknown outcome")
+
+	require.EventuallyWithT(t, func(collect *assert.CollectT) {
+		reply, err := send()
+		if assert.NoError(collect, err) {
+			assert.Equal(collect, integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, reply.GetOutcome())
+			assert.Equal(collect, integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, reply.GetDiagnostic())
+		}
+	}, 5*time.Second, 10*time.Millisecond)
+}
