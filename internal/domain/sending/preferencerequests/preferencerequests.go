@@ -5,7 +5,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/oklog/ulid/v2"
 	"github.com/riverqueue/river"
@@ -39,12 +38,11 @@ type Module struct {
 	bus    *events.Bus
 	budget Budget
 	out    *outboundmessages.Module
-	now    func() time.Time
 }
 
-// New builds the module for fresh Preference page links on the Instance clock.
-func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, budget: budget, out: out, now: now}
+// New builds the module for fresh Preference page links.
+func New(bus *events.Bus, budget Budget, out *outboundmessages.Module) *Module {
+	return &Module{bus: bus, budget: budget, out: out}
 }
 
 // Ask queues one fresh link for the Destination of a verified Preference page link. A recipient
@@ -188,22 +186,5 @@ func (m *Module) Deliver(ctx context.Context, s *ent.Scoped, args SendArgs, atte
 	if availability != Available || recipient.contact.ID != args.ContactID {
 		return jobrun.Outcome{}
 	}
-	req := outboundmessages.Preference(args.Request, target, recipient.contact, recipient.sender)
-	res, err := m.out.Send(ctx, s, req)
-	switch {
-	case errors.Is(err, outboundmessages.ErrInProgress):
-		return jobrun.Outcome{Wait: 30 * time.Second}
-	case err != nil:
-		if attempt.Final(err) {
-			err = errors.Join(err, m.out.MarkFailed(ctx, s, req.Key, err))
-		}
-		return jobrun.Outcome{Err: err}
-	}
-	switch res.Outcome {
-	case outboundmessages.Held, outboundmessages.Deferral:
-		return jobrun.Outcome{Wait: res.Retry(0, m.now()).After}
-	case outboundmessages.Sent, outboundmessages.Unconfirmed, outboundmessages.Skipped, outboundmessages.Failed,
-		outboundmessages.Refused, outboundmessages.Withdrawn:
-	}
-	return jobrun.Outcome{}
+	return m.out.SendQueued(ctx, s, outboundmessages.Preference(args.Request, target, recipient.contact, recipient.sender), attempt)
 }

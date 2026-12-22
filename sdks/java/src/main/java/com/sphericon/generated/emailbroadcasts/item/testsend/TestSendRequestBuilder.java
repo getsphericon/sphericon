@@ -40,6 +40,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
      * Send a rendered preview of an email broadcast with sample merge data to the address given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. It is the mail a send of the broadcast makes, with the unsubscribe footer, the wrapped links and the open pixel inert (ADR 0256), and answers the From address the preview went out from, the `sender` that made it and whether a Test inbox captured it. Through an Agent connection without mcp:send, only to the email address of the User the Agent connection acts for: another address is refused with 400 (ADR 0132).
      * @param body Request body for the Test send of an email broadcast
      * @return a {@link TestSendEmailBroadcastResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for the Test send of an email broadcast
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TestSendEmailBroadcastResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, TestSendEmailBroadcastResult::createFromDiscriminatorValue);
     }

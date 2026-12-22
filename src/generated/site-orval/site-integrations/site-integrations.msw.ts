@@ -33,6 +33,7 @@ import type {
   HookStatus,
   SiteCreateIntegrationInput,
   SiteGenericConfig,
+  SiteIntegrationKeyRotationResponse,
   SiteIntegrationResource,
   SiteSaveIntegrationCredentialsInput,
   SiteUpdateIntegrationInput,
@@ -124,21 +125,21 @@ export const getSiteIntegrationsInspectHookResponseMock = (overrideResponse: Par
 
 export const getSiteIntegrationsConfigureHookResponseMock = (overrideResponse: Partial<Extract<HookStatus, object>> = {}): HookStatus => ({ownership: faker.helpers.arrayElement(Object.values(HookOwnership)), ...overrideResponse})
 
-export const getSiteIntegrationsRegenerateKeyResponseSiteGenericConfigMock = (overrideResponse: Partial<SiteGenericConfig> = {}): SiteGenericConfig => ({...{kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), values: {
+export const getSiteIntegrationsCreateKeyRotationResponseSiteGenericConfigMock = (overrideResponse: Partial<SiteGenericConfig> = {}): SiteGenericConfig => ({...{kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), values: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       }, address: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {callbackSetup: faker.helpers.arrayElement(Object.values(CallbackSetup))} : {})}, ...overrideResponse});
 
-export const getSiteIntegrationsRegenerateKeyResponseEditableGenericSenderSettingsMock = (overrideResponse: Partial<EditableGenericSenderSettings> = {}): EditableGenericSenderSettings => ({...{kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), values: {
+export const getSiteIntegrationsCreateKeyRotationResponseEditableGenericSenderSettingsMock = (overrideResponse: Partial<EditableGenericSenderSettings> = {}): EditableGenericSenderSettings => ({...{kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), values: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       }}, ...overrideResponse});
 
-export const getSiteIntegrationsRegenerateKeyResponseGenericAttachmentSettingsMock = (overrideResponse: Partial<GenericAttachmentSettings> = {}): GenericAttachmentSettings => ({...{kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), values: {
+export const getSiteIntegrationsCreateKeyRotationResponseGenericAttachmentSettingsMock = (overrideResponse: Partial<GenericAttachmentSettings> = {}): GenericAttachmentSettings => ({...{kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), values: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       }}, ...overrideResponse});
 
-export const getSiteIntegrationsRegenerateKeyResponseMock = (overrideResponse: Partial<Extract<SiteIntegrationResource, object>> = {}): SiteIntegrationResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), provider: faker.string.alpha({length: {min: 10, max: 20}}), enabled: faker.datatype.boolean(), isDefault: faker.datatype.boolean(), connectionHold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), builtIn: faker.datatype.boolean(), needsAttention: faker.datatype.boolean(), config: faker.helpers.arrayElement([{...getSiteIntegrationsRegenerateKeyResponseSiteGenericConfigMock()},]), warnings: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.helpers.arrayElement(Object.values(SenderWarningCode)), property: faker.string.alpha({length: {min: 10, max: 20}})})), ...(faker.datatype.boolean() ? {editableSettings: {config: faker.helpers.arrayElement([{...getSiteIntegrationsRegenerateKeyResponseEditableGenericSenderSettingsMock()},])}} : {}), ...(faker.datatype.boolean() ? {attachmentSettings: faker.helpers.arrayElement([{...getSiteIntegrationsRegenerateKeyResponseGenericAttachmentSettingsMock()},])} : {}), inbound: faker.helpers.arrayElement([{adapter: faker.string.alpha({length: {min: 10, max: 20}}), values: {
+export const getSiteIntegrationsCreateKeyRotationResponseMock = (overrideResponse: Partial<Extract<SiteIntegrationKeyRotationResponse, object>> = {}): SiteIntegrationKeyRotationResponse => ({startedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', previousKeyExpiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', integration: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), provider: faker.string.alpha({length: {min: 10, max: 20}}), enabled: faker.datatype.boolean(), isDefault: faker.datatype.boolean(), connectionHold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), builtIn: faker.datatype.boolean(), needsAttention: faker.datatype.boolean(), config: faker.helpers.arrayElement([{...getSiteIntegrationsCreateKeyRotationResponseSiteGenericConfigMock()},]), warnings: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.helpers.arrayElement(Object.values(SenderWarningCode)), property: faker.string.alpha({length: {min: 10, max: 20}})})), ...(faker.datatype.boolean() ? {editableSettings: {config: faker.helpers.arrayElement([{...getSiteIntegrationsCreateKeyRotationResponseEditableGenericSenderSettingsMock()},])}} : {}), ...(faker.datatype.boolean() ? {attachmentSettings: faker.helpers.arrayElement([{...getSiteIntegrationsCreateKeyRotationResponseGenericAttachmentSettingsMock()},])} : {}), inbound: faker.helpers.arrayElement([{adapter: faker.string.alpha({length: {min: 10, max: 20}}), values: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
-      }, secretsSet: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), secretsRetiring: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}})))},null,]), inboundAdapters: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), signingScheme: faker.string.alpha({length: {min: 10, max: 20}}), secretSchema: faker.string.alpha({length: {min: 10, max: 20}})})), hookUrl: faker.string.alpha({length: {min: 10, max: 20}}), lastDeliveryNoticeAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), discardedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+      }, secretsSet: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), secretsRetiring: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}})))},null,]), inboundAdapters: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), signingScheme: faker.string.alpha({length: {min: 10, max: 20}}), secretSchema: faker.string.alpha({length: {min: 10, max: 20}})})), hookUrl: faker.string.alpha({length: {min: 10, max: 20}}), lastDeliveryNoticeAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), discardedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revision: faker.number.int({min: 1}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, ...overrideResponse})
 
 export const getSiteIntegrationsTestSendResponseMock = (overrideResponse: Partial<Extract<TestSendEmailBroadcastResult, object>> = {}): TestSendEmailBroadcastResult => ({from: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), sender: faker.helpers.arrayElement(Object.values(TestSendSender)), captured: faker.datatype.boolean(), ...overrideResponse})
 
@@ -237,14 +238,14 @@ export const getSiteIntegrationsConfigureHookMockHandler = (overrideResponse?: H
   }, options)
 }
 
-export const getSiteIntegrationsRegenerateKeyMockHandler = (overrideResponse?: SiteIntegrationResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<SiteIntegrationResource> | SiteIntegrationResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId/regenerate-key', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
+export const getSiteIntegrationsCreateKeyRotationMockHandler = (overrideResponse?: SiteIntegrationKeyRotationResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => Promise<SiteIntegrationKeyRotationResponse> | SiteIntegrationKeyRotationResponse), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; integrationId: string }>('*/site/workspaces/:workspaceId/integrations/:integrationId/key-rotations', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; integrationId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteIntegrationsRegenerateKeyResponseMock(),
-      { status: 200
+    : getSiteIntegrationsCreateKeyRotationResponseMock(),
+      { status: 201
       })
   }, options)
 }
@@ -269,6 +270,6 @@ export const getSiteIntegrationsMock = () => [
   getSiteIntegrationsSaveCredentialsMockHandler(),
   getSiteIntegrationsInspectHookMockHandler(),
   getSiteIntegrationsConfigureHookMockHandler(),
-  getSiteIntegrationsRegenerateKeyMockHandler(),
+  getSiteIntegrationsCreateKeyRotationMockHandler(),
   getSiteIntegrationsTestSendMockHandler()
 ]

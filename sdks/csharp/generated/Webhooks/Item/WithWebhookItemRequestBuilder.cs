@@ -5,7 +5,7 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Models;
 using Sphericon.Generated.Webhooks.Item.RegenerateSecret;
-using Sphericon.Generated.Webhooks.Item.Test;
+using Sphericon.Generated.Webhooks.Item.TestDeliveries;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -24,10 +24,10 @@ namespace Sphericon.Generated.Webhooks.Item
         {
             get => new global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The test property</summary>
-        public global::Sphericon.Generated.Webhooks.Item.Test.TestRequestBuilder Test
+        /// <summary>The testDeliveries property</summary>
+        public global::Sphericon.Generated.Webhooks.Item.TestDeliveries.TestDeliveriesRequestBuilder TestDeliveries
         {
-            get => new global::Sphericon.Generated.Webhooks.Item.Test.TestRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Webhooks.Item.TestDeliveries.TestDeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Webhooks.Item.WithWebhookItemRequestBuilder"/> and sets the default values.
@@ -50,6 +50,7 @@ namespace Sphericon.Generated.Webhooks.Item
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -63,6 +64,7 @@ namespace Sphericon.Generated.Webhooks.Item
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
@@ -73,6 +75,7 @@ namespace Sphericon.Generated.Webhooks.Item
         /// <returns>A <see cref="global::Sphericon.Generated.Models.WebhookResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -86,6 +89,7 @@ namespace Sphericon.Generated.Webhooks.Item
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.WebhookResource>(requestInfo, global::Sphericon.Generated.Models.WebhookResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
@@ -97,6 +101,9 @@ namespace Sphericon.Generated.Webhooks.Item
         /// <param name="body">Request body for updating a webhook endpoint</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 412 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 428 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -111,6 +118,9 @@ namespace Sphericon.Generated.Webhooks.Item
             var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "412", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "428", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.WebhookResource>(requestInfo, global::Sphericon.Generated.Models.WebhookResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);

@@ -121,33 +121,45 @@ func (s *APITokenInfo) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/ApiTokenList
-type APITokenList struct {
+// A page of the Workspace's API tokens, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/ApiTokenPage
+type APITokenPage struct {
+	// The items of the page, in the order of the list.
 	Items []APITokenInfo `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *APITokenList) GetItems() []APITokenInfo {
+func (s *APITokenPage) GetItems() []APITokenInfo {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *APITokenList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *APITokenPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *APITokenPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *APITokenList) SetItems(val []APITokenInfo) {
+func (s *APITokenPage) SetItems(val []APITokenInfo) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *APITokenList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *APITokenPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *APITokenPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Every API token scope: the one vocabulary of the external API.
@@ -6864,8 +6876,6 @@ type AutomationResource struct {
 	ActivityState AutomationActivityState `json:"activityState"`
 	// What it does now: the version new enrollments begin on; null until first published.
 	Live NilAutomationVersion `json:"live"`
-	// Observation progress and the most recent gap for a live Segment Trigger.
-	SegmentObservation OptSegmentObservation `json:"segmentObservation"`
 	// Unpublished changes, the one version above live; null when there are none.
 	Draft NilAutomationVersion `json:"draft"`
 	// When the automation was archived; null while it is kept.
@@ -6910,11 +6920,6 @@ func (s *AutomationResource) GetActivityState() AutomationActivityState {
 // GetLive returns the value of Live.
 func (s *AutomationResource) GetLive() NilAutomationVersion {
 	return s.Live
-}
-
-// GetSegmentObservation returns the value of SegmentObservation.
-func (s *AutomationResource) GetSegmentObservation() OptSegmentObservation {
-	return s.SegmentObservation
 }
 
 // GetDraft returns the value of Draft.
@@ -6975,11 +6980,6 @@ func (s *AutomationResource) SetActivityState(val AutomationActivityState) {
 // SetLive sets the value of Live.
 func (s *AutomationResource) SetLive(val NilAutomationVersion) {
 	s.Live = val
-}
-
-// SetSegmentObservation sets the value of SegmentObservation.
-func (s *AutomationResource) SetSegmentObservation(val OptSegmentObservation) {
-	s.SegmentObservation = val
 }
 
 // SetDraft sets the value of Draft.
@@ -9592,10 +9592,9 @@ func (s *AutomationTriggerInput) SetOneOf(val AutomationTriggerInputSum) {
 // AutomationTriggerInputSum represents sum type.
 type AutomationTriggerInputSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type                AutomationTriggerInputSumType
-	EventTriggerInput   EventTriggerInput
-	DateTriggerInput    DateTriggerInput
-	SegmentTriggerInput SegmentTriggerInput
+	Type              AutomationTriggerInputSumType
+	EventTriggerInput EventTriggerInput
+	DateTriggerInput  DateTriggerInput
 }
 
 // AutomationTriggerInputSumType is oneOf type of AutomationTriggerInputSum.
@@ -9603,9 +9602,8 @@ type AutomationTriggerInputSumType string
 
 // Possible values for AutomationTriggerInputSumType.
 const (
-	EventTriggerInputAutomationTriggerInputSum   AutomationTriggerInputSumType = "event"
-	DateTriggerInputAutomationTriggerInputSum    AutomationTriggerInputSumType = "date"
-	SegmentTriggerInputAutomationTriggerInputSum AutomationTriggerInputSumType = "segment"
+	EventTriggerInputAutomationTriggerInputSum AutomationTriggerInputSumType = "event"
+	DateTriggerInputAutomationTriggerInputSum  AutomationTriggerInputSumType = "date"
 )
 
 // IsEventTriggerInput reports whether AutomationTriggerInputSum is EventTriggerInput.
@@ -9616,11 +9614,6 @@ func (s AutomationTriggerInputSum) IsEventTriggerInput() bool {
 // IsDateTriggerInput reports whether AutomationTriggerInputSum is DateTriggerInput.
 func (s AutomationTriggerInputSum) IsDateTriggerInput() bool {
 	return s.Type == DateTriggerInputAutomationTriggerInputSum
-}
-
-// IsSegmentTriggerInput reports whether AutomationTriggerInputSum is SegmentTriggerInput.
-func (s AutomationTriggerInputSum) IsSegmentTriggerInput() bool {
-	return s.Type == SegmentTriggerInputAutomationTriggerInputSum
 }
 
 // SetEventTriggerInput sets AutomationTriggerInputSum to EventTriggerInput.
@@ -9665,34 +9658,12 @@ func NewDateTriggerInputAutomationTriggerInputSum(v DateTriggerInput) Automation
 	return s
 }
 
-// SetSegmentTriggerInput sets AutomationTriggerInputSum to SegmentTriggerInput.
-func (s *AutomationTriggerInputSum) SetSegmentTriggerInput(v SegmentTriggerInput) {
-	s.Type = SegmentTriggerInputAutomationTriggerInputSum
-	s.SegmentTriggerInput = v
-}
-
-// GetSegmentTriggerInput returns SegmentTriggerInput and true boolean if AutomationTriggerInputSum is SegmentTriggerInput.
-func (s AutomationTriggerInputSum) GetSegmentTriggerInput() (v SegmentTriggerInput, ok bool) {
-	if !s.IsSegmentTriggerInput() {
-		return v, false
-	}
-	return s.SegmentTriggerInput, true
-}
-
-// NewSegmentTriggerInputAutomationTriggerInputSum returns new AutomationTriggerInputSum from SegmentTriggerInput.
-func NewSegmentTriggerInputAutomationTriggerInputSum(v SegmentTriggerInput) AutomationTriggerInputSum {
-	var s AutomationTriggerInputSum
-	s.SetSegmentTriggerInput(v)
-	return s
-}
-
 // AutomationTriggerSum represents sum type.
 type AutomationTriggerSum struct {
 	// Type selects the active sum variant, switch on this field.
-	Type           AutomationTriggerSumType
-	EventTrigger   EventTrigger
-	DateTrigger    DateTrigger
-	SegmentTrigger SegmentTrigger
+	Type         AutomationTriggerSumType
+	EventTrigger EventTrigger
+	DateTrigger  DateTrigger
 }
 
 // AutomationTriggerSumType is oneOf type of AutomationTriggerSum.
@@ -9700,9 +9671,8 @@ type AutomationTriggerSumType string
 
 // Possible values for AutomationTriggerSumType.
 const (
-	EventTriggerAutomationTriggerSum   AutomationTriggerSumType = "event"
-	DateTriggerAutomationTriggerSum    AutomationTriggerSumType = "date"
-	SegmentTriggerAutomationTriggerSum AutomationTriggerSumType = "segment"
+	EventTriggerAutomationTriggerSum AutomationTriggerSumType = "event"
+	DateTriggerAutomationTriggerSum  AutomationTriggerSumType = "date"
 )
 
 // IsEventTrigger reports whether AutomationTriggerSum is EventTrigger.
@@ -9712,11 +9682,6 @@ func (s AutomationTriggerSum) IsEventTrigger() bool {
 
 // IsDateTrigger reports whether AutomationTriggerSum is DateTrigger.
 func (s AutomationTriggerSum) IsDateTrigger() bool { return s.Type == DateTriggerAutomationTriggerSum }
-
-// IsSegmentTrigger reports whether AutomationTriggerSum is SegmentTrigger.
-func (s AutomationTriggerSum) IsSegmentTrigger() bool {
-	return s.Type == SegmentTriggerAutomationTriggerSum
-}
 
 // SetEventTrigger sets AutomationTriggerSum to EventTrigger.
 func (s *AutomationTriggerSum) SetEventTrigger(v EventTrigger) {
@@ -9757,27 +9722,6 @@ func (s AutomationTriggerSum) GetDateTrigger() (v DateTrigger, ok bool) {
 func NewDateTriggerAutomationTriggerSum(v DateTrigger) AutomationTriggerSum {
 	var s AutomationTriggerSum
 	s.SetDateTrigger(v)
-	return s
-}
-
-// SetSegmentTrigger sets AutomationTriggerSum to SegmentTrigger.
-func (s *AutomationTriggerSum) SetSegmentTrigger(v SegmentTrigger) {
-	s.Type = SegmentTriggerAutomationTriggerSum
-	s.SegmentTrigger = v
-}
-
-// GetSegmentTrigger returns SegmentTrigger and true boolean if AutomationTriggerSum is SegmentTrigger.
-func (s AutomationTriggerSum) GetSegmentTrigger() (v SegmentTrigger, ok bool) {
-	if !s.IsSegmentTrigger() {
-		return v, false
-	}
-	return s.SegmentTrigger, true
-}
-
-// NewSegmentTriggerAutomationTriggerSum returns new AutomationTriggerSum from SegmentTrigger.
-func NewSegmentTriggerAutomationTriggerSum(v SegmentTrigger) AutomationTriggerSum {
-	var s AutomationTriggerSum
-	s.SetSegmentTrigger(v)
 	return s
 }
 
@@ -14785,9 +14729,6 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
 
-// BroadcastsDeleteSegmentNoContent is response for BroadcastsDeleteSegment operation.
-type BroadcastsDeleteSegmentNoContent struct{}
-
 // Safe diagnostic for one operation, in the order received.
 // Ref: #/components/schemas/BusinessOperation
 type BusinessOperation struct {
@@ -16959,36 +16900,6 @@ func (s *ConnectionHookState) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its fields carry
-// TypeSpec's paging decorators, so an operation marked `@list` that answers it and spreads
-// `CursorQuery` is one an SDK generator can page through.
-// Ref: #/components/schemas/ConnectionList
-type ConnectionList struct {
-	Items []ConnectionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *ConnectionList) GetItems() []ConnectionResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *ConnectionList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *ConnectionList) SetItems(val []ConnectionResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *ConnectionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // Ref: #/components/schemas/ConnectionOption
 type ConnectionOption struct {
 	Value string `json:"value"`
@@ -17101,6 +17012,48 @@ func (s *ConnectionOptionsPage) SetOptions(val []ConnectionOption) {
 // SetNextPageToken sets the value of NextPageToken.
 func (s *ConnectionOptionsPage) SetNextPageToken(val string) {
 	s.NextPageToken = val
+}
+
+// A page of the Workspace's Connections, ordered by name with the id as the tiebreaker, with the exact
+// totals (ADR 0342).
+// Ref: #/components/schemas/ConnectionPage
+type ConnectionPage struct {
+	// The items of the page, in the order of the list.
+	Items []ConnectionResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *ConnectionPage) GetItems() []ConnectionResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *ConnectionPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ConnectionPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *ConnectionPage) SetItems(val []ConnectionResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *ConnectionPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ConnectionPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Ref: #/components/schemas/ConnectionPermissionCheck
@@ -25361,6 +25314,9 @@ func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) 
 	s.Response = val
 }
 
+// EmailBroadcastsDeleteSegmentNoContent is response for EmailBroadcastsDeleteSegment operation.
+type EmailBroadcastsDeleteSegmentNoContent struct{}
+
 // EmailBroadcastsGetOKHeaders wraps EmailBroadcastResource with response headers.
 type EmailBroadcastsGetOKHeaders struct {
 	ETag     string
@@ -27530,8 +27486,6 @@ type EnrollmentResource struct {
 	// anniversary, or the once date's one occurrence; absent for an Enrollment an Event or a rule's enroll
 	// action began.
 	Occurrence OptEnrollmentOccurrence `json:"occurrence"`
-	// The Segment version and observation that started this Enrollment (ADR 0316).
-	SegmentEntry OptSegmentEnrollmentEntry `json:"segmentEntry"`
 	// Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step
 	// it ended on once it ended; absent only for a version of no Steps.
 	CurrentStepID OptStepID `json:"currentStepId"`
@@ -27605,11 +27559,6 @@ func (s *EnrollmentResource) GetKeyValue() OptString {
 // GetOccurrence returns the value of Occurrence.
 func (s *EnrollmentResource) GetOccurrence() OptEnrollmentOccurrence {
 	return s.Occurrence
-}
-
-// GetSegmentEntry returns the value of SegmentEntry.
-func (s *EnrollmentResource) GetSegmentEntry() OptSegmentEnrollmentEntry {
-	return s.SegmentEntry
 }
 
 // GetCurrentStepID returns the value of CurrentStepID.
@@ -27710,11 +27659,6 @@ func (s *EnrollmentResource) SetKeyValue(val OptString) {
 // SetOccurrence sets the value of Occurrence.
 func (s *EnrollmentResource) SetOccurrence(val OptEnrollmentOccurrence) {
 	s.Occurrence = val
-}
-
-// SetSegmentEntry sets the value of SegmentEntry.
-func (s *EnrollmentResource) SetSegmentEntry(val OptSegmentEnrollmentEntry) {
-	s.SegmentEntry = val
 }
 
 // SetCurrentStepID sets the value of CurrentStepID.
@@ -32370,33 +32314,45 @@ func NewGenericConfigIntegrationConfigSum(v GenericConfig) IntegrationConfigSum 
 	return s
 }
 
-// A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/IntegrationList
-type IntegrationList struct {
-	Items []IntegrationResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+// A started Key rotation, with the Integration as it stands under the new key.
+// Ref: #/components/schemas/IntegrationKeyRotation
+type IntegrationKeyRotation struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when the previous hook URL keeps accepting callbacks.
+	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
+	// The Integration under its new key: its `hookUrl` is the one to paste into the provider.
+	Integration IntegrationResource `json:"integration"`
 }
 
-// GetItems returns the value of Items.
-func (s *IntegrationList) GetItems() []IntegrationResource {
-	return s.Items
+// GetStartedAt returns the value of StartedAt.
+func (s *IntegrationKeyRotation) GetStartedAt() Timestamp {
+	return s.StartedAt
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *IntegrationList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetPreviousKeyExpiresAt returns the value of PreviousKeyExpiresAt.
+func (s *IntegrationKeyRotation) GetPreviousKeyExpiresAt() Timestamp {
+	return s.PreviousKeyExpiresAt
 }
 
-// SetItems sets the value of Items.
-func (s *IntegrationList) SetItems(val []IntegrationResource) {
-	s.Items = val
+// GetIntegration returns the value of Integration.
+func (s *IntegrationKeyRotation) GetIntegration() IntegrationResource {
+	return s.Integration
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *IntegrationList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetStartedAt sets the value of StartedAt.
+func (s *IntegrationKeyRotation) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousKeyExpiresAt sets the value of PreviousKeyExpiresAt.
+func (s *IntegrationKeyRotation) SetPreviousKeyExpiresAt(val Timestamp) {
+	s.PreviousKeyExpiresAt = val
+}
+
+// SetIntegration sets the value of Integration.
+func (s *IntegrationKeyRotation) SetIntegration(val IntegrationResource) {
+	s.Integration = val
 }
 
 // The upstream settings that determine the available resources.
@@ -32410,6 +32366,47 @@ func (s *IntegrationOptionDependencies) init() IntegrationOptionDependencies {
 		*s = m
 	}
 	return m
+}
+
+// A page of the Workspace's Integrations, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/IntegrationPage
+type IntegrationPage struct {
+	// The items of the page, in the order of the list.
+	Items []IntegrationResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *IntegrationPage) GetItems() []IntegrationResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *IntegrationPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *IntegrationPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *IntegrationPage) SetItems(val []IntegrationResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *IntegrationPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *IntegrationPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // A Sending integration. Provider authorization for a connected sender is managed on its Connection.
@@ -32816,6 +32813,35 @@ func (s *KeptResponse) SetBody(val OptJSONObject) {
 // SetDropped sets the value of Dropped.
 func (s *KeptResponse) SetDropped(val OptHTTPBodyDropped) {
 	s.Dropped = val
+}
+
+// A Key rotation still in its overlap: what a refused second rotation names.
+// Ref: #/components/schemas/KeyRotationRefusal
+type KeyRotationRefusal struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when its previous key is accepted.
+	PreviousKeyExpiresAt Timestamp `json:"previousKeyExpiresAt"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *KeyRotationRefusal) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousKeyExpiresAt returns the value of PreviousKeyExpiresAt.
+func (s *KeyRotationRefusal) GetPreviousKeyExpiresAt() Timestamp {
+	return s.PreviousKeyExpiresAt
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *KeyRotationRefusal) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousKeyExpiresAt sets the value of PreviousKeyExpiresAt.
+func (s *KeyRotationRefusal) SetPreviousKeyExpiresAt(val Timestamp) {
+	s.PreviousKeyExpiresAt = val
 }
 
 // The answer of a lift of an opt-out (ADR 0270).
@@ -42996,6 +43022,71 @@ func (o OptJSONObject) Ptr() *JSONObject {
 	return &v
 }
 
+// NewOptKeyRotationRefusal returns new OptKeyRotationRefusal with value set to v.
+func NewOptKeyRotationRefusal(v KeyRotationRefusal) OptKeyRotationRefusal {
+	return OptKeyRotationRefusal{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptKeyRotationRefusal is optional KeyRotationRefusal.
+type OptKeyRotationRefusal struct {
+	Value KeyRotationRefusal
+	Set   bool
+}
+
+// IsSet returns true if OptKeyRotationRefusal was set.
+func (o OptKeyRotationRefusal) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptKeyRotationRefusal) Reset() {
+	var v KeyRotationRefusal
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptKeyRotationRefusal) SetTo(v KeyRotationRefusal) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptKeyRotationRefusal) Get() (v KeyRotationRefusal, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptKeyRotationRefusal) Or(d KeyRotationRefusal) KeyRotationRefusal {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptKeyRotationRefusalFromPtr returns new OptKeyRotationRefusal with value set to *v.
+//
+// A nil v is not set.
+func NewOptKeyRotationRefusalFromPtr(v *KeyRotationRefusal) OptKeyRotationRefusal {
+	if v == nil {
+		return OptKeyRotationRefusal{}
+	}
+	return NewOptKeyRotationRefusal(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptKeyRotationRefusal) Ptr() *KeyRotationRefusal {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptLineFilter returns new OptLineFilter with value set to v.
 func NewOptLineFilter(v LineFilter) OptLineFilter {
 	return OptLineFilter{
@@ -45810,136 +45901,6 @@ func NewOptSegmentConditionInputFromPtr(v *SegmentConditionInput) OptSegmentCond
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSegmentConditionInput) Ptr() *SegmentConditionInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSegmentEnrollmentEntry returns new OptSegmentEnrollmentEntry with value set to v.
-func NewOptSegmentEnrollmentEntry(v SegmentEnrollmentEntry) OptSegmentEnrollmentEntry {
-	return OptSegmentEnrollmentEntry{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSegmentEnrollmentEntry is optional SegmentEnrollmentEntry.
-type OptSegmentEnrollmentEntry struct {
-	Value SegmentEnrollmentEntry
-	Set   bool
-}
-
-// IsSet returns true if OptSegmentEnrollmentEntry was set.
-func (o OptSegmentEnrollmentEntry) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSegmentEnrollmentEntry) Reset() {
-	var v SegmentEnrollmentEntry
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSegmentEnrollmentEntry) SetTo(v SegmentEnrollmentEntry) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSegmentEnrollmentEntry) Get() (v SegmentEnrollmentEntry, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSegmentEnrollmentEntry) Or(d SegmentEnrollmentEntry) SegmentEnrollmentEntry {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSegmentEnrollmentEntryFromPtr returns new OptSegmentEnrollmentEntry with value set to *v.
-//
-// A nil v is not set.
-func NewOptSegmentEnrollmentEntryFromPtr(v *SegmentEnrollmentEntry) OptSegmentEnrollmentEntry {
-	if v == nil {
-		return OptSegmentEnrollmentEntry{}
-	}
-	return NewOptSegmentEnrollmentEntry(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSegmentEnrollmentEntry) Ptr() *SegmentEnrollmentEntry {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSegmentObservation returns new OptSegmentObservation with value set to v.
-func NewOptSegmentObservation(v SegmentObservation) OptSegmentObservation {
-	return OptSegmentObservation{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSegmentObservation is optional SegmentObservation.
-type OptSegmentObservation struct {
-	Value SegmentObservation
-	Set   bool
-}
-
-// IsSet returns true if OptSegmentObservation was set.
-func (o OptSegmentObservation) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSegmentObservation) Reset() {
-	var v SegmentObservation
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSegmentObservation) SetTo(v SegmentObservation) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSegmentObservation) Get() (v SegmentObservation, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSegmentObservation) Or(d SegmentObservation) SegmentObservation {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSegmentObservationFromPtr returns new OptSegmentObservation with value set to *v.
-//
-// A nil v is not set.
-func NewOptSegmentObservationFromPtr(v *SegmentObservation) OptSegmentObservation {
-	if v == nil {
-		return OptSegmentObservation{}
-	}
-	return NewOptSegmentObservation(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSegmentObservation) Ptr() *SegmentObservation {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -50798,6 +50759,9 @@ type ProblemDetails struct {
 	// A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each handed
 	// over or deleted first; empty when the refusal is another rule's.
 	Workspaces []SoleOwnedWorkspace `json:"workspaces"`
+	// The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when
+	// its previous key is accepted.
+	KeyRotation OptKeyRotationRefusal `json:"keyRotation"`
 	// The versions of the API this instance serves, oldest first, sent only by `unknown_api_version` (ADR
 	// 0222): what the client can name in `Sphericon-Version` instead.
 	ServedVersions []APIVersion `json:"servedVersions"`
@@ -50868,6 +50832,11 @@ func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
 	return s.Workspaces
 }
 
+// GetKeyRotation returns the value of KeyRotation.
+func (s *ProblemDetails) GetKeyRotation() OptKeyRotationRefusal {
+	return s.KeyRotation
+}
+
 // GetServedVersions returns the value of ServedVersions.
 func (s *ProblemDetails) GetServedVersions() []APIVersion {
 	return s.ServedVersions
@@ -50936,6 +50905,11 @@ func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
 // SetWorkspaces sets the value of Workspaces.
 func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
 	s.Workspaces = val
+}
+
+// SetKeyRotation sets the value of KeyRotation.
+func (s *ProblemDetails) SetKeyRotation(val OptKeyRotationRefusal) {
+	s.KeyRotation = val
 }
 
 // SetServedVersions sets the value of ServedVersions.
@@ -51408,7 +51382,7 @@ func (s *ProviderCatalogEntry) SetAccountSchema(val string) {
 }
 
 // The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per Sending
-// domain): every item in one response, no `nextCursor` and no total (ADR 0222).
+// domain): every item in one response, no page and no total (ADR 0222).
 // Ref: #/components/schemas/ProviderCatalogList
 type ProviderCatalogList struct {
 	// Every item of the set.
@@ -56639,6 +56613,9 @@ func (s *SMSBroadcastResourceHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+// SMSBroadcastsDeleteSegmentNoContent is response for SMSBroadcastsDeleteSegment operation.
+type SMSBroadcastsDeleteSegmentNoContent struct{}
+
 // SMSBroadcastsGetOKHeaders wraps SMSBroadcastResource with response headers.
 type SMSBroadcastsGetOKHeaders struct {
 	ETag     string
@@ -57622,76 +57599,6 @@ func NewOrderLeafSegmentConditionNodeSum(v OrderLeaf) SegmentConditionNodeSum {
 	return s
 }
 
-// The observation that started an Enrollment or produced a recorded skip, with the version of the
-// Segment it was observed on (ADR 0316).
-// Ref: #/components/schemas/SegmentEnrollmentEntry
-type SegmentEnrollmentEntry struct {
-	// The number of the Segment version the Trigger had pinned when the entry was observed.
-	Version    VersionNumber `json:"version"`
-	ObservedAt Timestamp     `json:"observedAt"`
-}
-
-// GetVersion returns the value of Version.
-func (s *SegmentEnrollmentEntry) GetVersion() VersionNumber {
-	return s.Version
-}
-
-// GetObservedAt returns the value of ObservedAt.
-func (s *SegmentEnrollmentEntry) GetObservedAt() Timestamp {
-	return s.ObservedAt
-}
-
-// SetVersion sets the value of Version.
-func (s *SegmentEnrollmentEntry) SetVersion(val VersionNumber) {
-	s.Version = val
-}
-
-// SetObservedAt sets the value of ObservedAt.
-func (s *SegmentEnrollmentEntry) SetObservedAt(val Timestamp) {
-	s.ObservedAt = val
-}
-
-// Observation of the current Segment Trigger. Present while that Trigger is active.
-// Ref: #/components/schemas/SegmentObservation
-type SegmentObservation struct {
-	// When this active observation started.
-	StartedAt Timestamp `json:"startedAt"`
-	// Last completed observation. Unset while the initial baseline is being established.
-	ObservedAt OptTimestamp `json:"observedAt"`
-	// The most recent reset after an observation gap longer than 24 hours.
-	GapAt OptTimestamp `json:"gapAt"`
-}
-
-// GetStartedAt returns the value of StartedAt.
-func (s *SegmentObservation) GetStartedAt() Timestamp {
-	return s.StartedAt
-}
-
-// GetObservedAt returns the value of ObservedAt.
-func (s *SegmentObservation) GetObservedAt() OptTimestamp {
-	return s.ObservedAt
-}
-
-// GetGapAt returns the value of GapAt.
-func (s *SegmentObservation) GetGapAt() OptTimestamp {
-	return s.GapAt
-}
-
-// SetStartedAt sets the value of StartedAt.
-func (s *SegmentObservation) SetStartedAt(val Timestamp) {
-	s.StartedAt = val
-}
-
-// SetObservedAt sets the value of ObservedAt.
-func (s *SegmentObservation) SetObservedAt(val OptTimestamp) {
-	s.ObservedAt = val
-}
-
-// SetGapAt sets the value of GapAt.
-func (s *SegmentObservation) SetGapAt(val OptTimestamp) {
-	s.GapAt = val
-}
-
 // A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342).
 // Ref: #/components/schemas/SegmentPage
 type SegmentPage struct {
@@ -57733,9 +57640,8 @@ func (s *SegmentPage) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment
-// entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps
-// no copy of it.
+// A segment as a use of it names it (ADR 0316): a broadcast's audience or an on-site form's. Read live
+// from the segment, so a rename or a new version shows at once; the use keeps no copy of it.
 // Ref: #/components/schemas/SegmentRef
 type SegmentRef struct {
 	// Unique identifier of the segment.
@@ -57942,203 +57848,18 @@ func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
 }
 
-// A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no
-// copy of the segment: the live version observes the segment version it pinned at Publish, and a draft
-// follows the segment's latest version.
-// Ref: #/components/schemas/SegmentTrigger
-type SegmentTrigger struct {
-	Kind SegmentTriggerKind `json:"kind"`
-	// The segment the trigger observes, by its live reference.
-	Segment SegmentRef `json:"segment"`
-	// The number of the segment version the live version pinned at Publish, the one whose condition
-	// decides who enters; null in a draft, which follows the latest version. A newer version of the
-	// segment than this one is adopted by publishing the draft.
-	SegmentVersion NilVersionNumber   `json:"segmentVersion"`
-	EntryPolicy    EntryPolicy        `json:"entryPolicy"`
-	CooldownHours  EntryCooldownHours `json:"cooldownHours"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SegmentTrigger) GetKind() SegmentTriggerKind {
-	return s.Kind
-}
-
-// GetSegment returns the value of Segment.
-func (s *SegmentTrigger) GetSegment() SegmentRef {
-	return s.Segment
-}
-
-// GetSegmentVersion returns the value of SegmentVersion.
-func (s *SegmentTrigger) GetSegmentVersion() NilVersionNumber {
-	return s.SegmentVersion
-}
-
-// GetEntryPolicy returns the value of EntryPolicy.
-func (s *SegmentTrigger) GetEntryPolicy() EntryPolicy {
-	return s.EntryPolicy
-}
-
-// GetCooldownHours returns the value of CooldownHours.
-func (s *SegmentTrigger) GetCooldownHours() EntryCooldownHours {
-	return s.CooldownHours
-}
-
-// SetKind sets the value of Kind.
-func (s *SegmentTrigger) SetKind(val SegmentTriggerKind) {
-	s.Kind = val
-}
-
-// SetSegment sets the value of Segment.
-func (s *SegmentTrigger) SetSegment(val SegmentRef) {
-	s.Segment = val
-}
-
-// SetSegmentVersion sets the value of SegmentVersion.
-func (s *SegmentTrigger) SetSegmentVersion(val NilVersionNumber) {
-	s.SegmentVersion = val
-}
-
-// SetEntryPolicy sets the value of EntryPolicy.
-func (s *SegmentTrigger) SetEntryPolicy(val EntryPolicy) {
-	s.EntryPolicy = val
-}
-
-// SetCooldownHours sets the value of CooldownHours.
-func (s *SegmentTrigger) SetCooldownHours(val EntryCooldownHours) {
-	s.CooldownHours = val
-}
-
-// Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and
-// refuses an archived segment unless the live version already pins its version (ADR 0326).
-// Ref: #/components/schemas/SegmentTriggerInput
-type SegmentTriggerInput struct {
-	Kind          SegmentTriggerInputKind `json:"kind"`
-	SegmentID     EntityID                `json:"segmentId"`
-	EntryPolicy   OptEntryPolicy          `json:"entryPolicy"`
-	CooldownHours OptEntryCooldownHours   `json:"cooldownHours"`
-}
-
-// GetKind returns the value of Kind.
-func (s *SegmentTriggerInput) GetKind() SegmentTriggerInputKind {
-	return s.Kind
-}
-
-// GetSegmentID returns the value of SegmentID.
-func (s *SegmentTriggerInput) GetSegmentID() EntityID {
-	return s.SegmentID
-}
-
-// GetEntryPolicy returns the value of EntryPolicy.
-func (s *SegmentTriggerInput) GetEntryPolicy() OptEntryPolicy {
-	return s.EntryPolicy
-}
-
-// GetCooldownHours returns the value of CooldownHours.
-func (s *SegmentTriggerInput) GetCooldownHours() OptEntryCooldownHours {
-	return s.CooldownHours
-}
-
-// SetKind sets the value of Kind.
-func (s *SegmentTriggerInput) SetKind(val SegmentTriggerInputKind) {
-	s.Kind = val
-}
-
-// SetSegmentID sets the value of SegmentID.
-func (s *SegmentTriggerInput) SetSegmentID(val EntityID) {
-	s.SegmentID = val
-}
-
-// SetEntryPolicy sets the value of EntryPolicy.
-func (s *SegmentTriggerInput) SetEntryPolicy(val OptEntryPolicy) {
-	s.EntryPolicy = val
-}
-
-// SetCooldownHours sets the value of CooldownHours.
-func (s *SegmentTriggerInput) SetCooldownHours(val OptEntryCooldownHours) {
-	s.CooldownHours = val
-}
-
-type SegmentTriggerInputKind string
-
-const (
-	SegmentTriggerInputKindSegment SegmentTriggerInputKind = "segment"
-)
-
-// AllValues returns all SegmentTriggerInputKind values.
-func (SegmentTriggerInputKind) AllValues() []SegmentTriggerInputKind {
-	return []SegmentTriggerInputKind{
-		SegmentTriggerInputKindSegment,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SegmentTriggerInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SegmentTriggerInputKindSegment:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SegmentTriggerInputKind) UnmarshalText(data []byte) error {
-	switch SegmentTriggerInputKind(data) {
-	case SegmentTriggerInputKindSegment:
-		*s = SegmentTriggerInputKindSegment
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SegmentTriggerKind string
-
-const (
-	SegmentTriggerKindSegment SegmentTriggerKind = "segment"
-)
-
-// AllValues returns all SegmentTriggerKind values.
-func (SegmentTriggerKind) AllValues() []SegmentTriggerKind {
-	return []SegmentTriggerKind{
-		SegmentTriggerKindSegment,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SegmentTriggerKind) MarshalText() ([]byte, error) {
-	switch s {
-	case SegmentTriggerKindSegment:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SegmentTriggerKind) UnmarshalText(data []byte) error {
-	switch SegmentTriggerKind(data) {
-	case SegmentTriggerKindSegment:
-		*s = SegmentTriggerKindSegment
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is
 // disarmed or adopts a newer one.
 // Ref: #/components/schemas/SegmentUse
 type SegmentUse struct {
-	// The id of the broadcast, automation or on-site form, by its kind.
+	// The id of the broadcast or on-site form, by its kind.
 	ID EntityID `json:"id"`
-	// What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live
-	// version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in
-	// or outside the segment. No other kind is a use.
+	// What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose
+	// audience is in or outside the segment. No other kind is a use.
 	Kind UsedByKind `json:"kind"`
-	// The name of the broadcast, automation or on-site form.
+	// The name of the broadcast or on-site form.
 	Name Name `json:"name"`
-	// The channel of a broadcast; null for an automation and an on-site form.
+	// The channel of a broadcast; null for an on-site form.
 	Channel NilBroadcastChannel `json:"channel"`
 	// The number of the segment version the use pinned.
 	SegmentVersion VersionNumber `json:"segmentVersion"`
@@ -58194,9 +57915,9 @@ func (s *SegmentUse) SetSegmentVersion(val VersionNumber) {
 	s.SegmentVersion = val
 }
 
-// Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live
-// version pins it and the published on-site forms, each with the version it pinned. A sent broadcast,
-// an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+// Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site
+// forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed.
+// Ordered by kind, then id.
 // Ref: #/components/schemas/SegmentUseList
 type SegmentUseList struct {
 	Items []SegmentUse `json:"items"`
@@ -58663,35 +58384,6 @@ func (s *SendingDomainEnvelopeState) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/SendingDomainList
-type SendingDomainList struct {
-	Items []SendingDomainResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *SendingDomainList) GetItems() []SendingDomainResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *SendingDomainList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *SendingDomainList) SetItems(val []SendingDomainResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *SendingDomainList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // The custom MAIL FROM reported by the Provider.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
@@ -58731,6 +58423,47 @@ func (s *SendingDomainMailFrom) SetStatus(val MailFromStatus) {
 // SetOnMxFailure sets the value of OnMxFailure.
 func (s *SendingDomainMailFrom) SetOnMxFailure(val MxFailureBehavior) {
 	s.OnMxFailure = val
+}
+
+// A page of the Workspace's Sending domains, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/SendingDomainPage
+type SendingDomainPage struct {
+	// The items of the page, in the order of the list.
+	Items []SendingDomainResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SendingDomainPage) GetItems() []SendingDomainResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SendingDomainPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SendingDomainPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SendingDomainPage) SetItems(val []SendingDomainResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SendingDomainPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SendingDomainPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // The Sending domains' rates: one row per Sending domain, every row in one response (ADR 0222).
@@ -63424,14 +63157,18 @@ func (s *StoreOrderEvent) SetAcknowledgedBy(val OptEntityID) {
 	s.AcknowledgedBy = val
 }
 
-// A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its fields carry
-// TypeSpec's paging decorators, so an operation marked `@list` that answers it and spreads
-// `CursorQuery` is one an SDK generator can page through.
+// A page of a list read by number, with the exact totals of the list. A page past the last one has no
+// `items` and the same totals. Its query carries TypeSpec's page-number paging decorators, so an
+// operation marked `@list` that answers it and spreads `NumberedQuery` is one an SDK generator can
+// page through.
 // Ref: #/components/schemas/StoreOrderEventHistory
 type StoreOrderEventHistory struct {
+	// The items of the page, in the order of the list.
 	Items []StoreOrderEvent `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
@@ -63439,9 +63176,14 @@ func (s *StoreOrderEventHistory) GetItems() []StoreOrderEvent {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *StoreOrderEventHistory) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *StoreOrderEventHistory) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *StoreOrderEventHistory) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
@@ -63449,9 +63191,14 @@ func (s *StoreOrderEventHistory) SetItems(val []StoreOrderEvent) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *StoreOrderEventHistory) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *StoreOrderEventHistory) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *StoreOrderEventHistory) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Outcome of one verified store order delivery.
@@ -64992,6 +64739,9 @@ func (s *TelegramBroadcastResourceHeaders) SetLocation(val string) {
 func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastResource) {
 	s.Response = val
 }
+
+// TelegramBroadcastsDeleteSegmentNoContent is response for TelegramBroadcastsDeleteSegment operation.
+type TelegramBroadcastsDeleteSegmentNoContent struct{}
 
 // TelegramBroadcastsGetOKHeaders wraps TelegramBroadcastResource with response headers.
 type TelegramBroadcastsGetOKHeaders struct {
@@ -71231,35 +70981,6 @@ func (s *WebhookFailure) SetStatus(val OptInt32) {
 	s.Status = val
 }
 
-// A page of the Workspace's Webhook endpoints. Newest first with the id as the tiebreaker (ADR 0222);
-// it counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/WebhookList
-type WebhookList struct {
-	Items []WebhookResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *WebhookList) GetItems() []WebhookResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *WebhookList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *WebhookList) SetItems(val []WebhookResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *WebhookList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // Operational Events available by explicit subscription.
 // Ref: #/components/schemas/WebhookOperationalAction
 type WebhookOperationalAction string
@@ -71322,6 +71043,47 @@ func (s *WebhookOperationalAction) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// A page of the Workspace's Webhook endpoints, ascending by id, with the exact totals (ADR 0342).
+// Ref: #/components/schemas/WebhookPage
+type WebhookPage struct {
+	// The items of the page, in the order of the list.
+	Items []WebhookResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *WebhookPage) GetItems() []WebhookResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *WebhookPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *WebhookPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *WebhookPage) SetItems(val []WebhookResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *WebhookPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *WebhookPage) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Outbound webhook endpoint. The HMAC signing secret is deliberately absent: it is never returned

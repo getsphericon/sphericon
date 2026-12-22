@@ -7,6 +7,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func (h *Handlers) SiteConnectionsGetOrderImport(ctx context.Context, params siteapi.SiteConnectionsGetOrderImportParams) (*siteapi.OrderImportProgress, error) {
@@ -28,12 +29,12 @@ func (h *Handlers) SiteConnectionsRunOrderImport(ctx context.Context, req *sitea
 	return new(mapper.OrderImportProgressToResource(progress)), nil
 }
 
-func (h *Handlers) SiteConnectionsListStoreOrderEvents(ctx context.Context, params siteapi.SiteConnectionsListStoreOrderEventsParams) (*siteapi.StoreOrderEventHistory, error) {
-	page, err := h.OrderHooks.EventHistory(ctx, workspaceScope(ctx), inputs.StoreOrderEventHistory(params))
+func (h *Handlers) SiteConnectionsListStoreOrderEvents(ctx context.Context, params siteapi.SiteConnectionsListStoreOrderEventsParams) (*siteapi.SiteConnectionsListStoreOrderEventsOK, error) {
+	page, err := h.OrderHooks.EventHistory(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.StoreOrderEventHistoryToResource(page)), nil
+	return mapper.StoreOrderEventsListPage(page), nil
 }
 
 func (h *Handlers) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params siteapi.SiteConnectionsRetryStoreOrderEventParams) error {

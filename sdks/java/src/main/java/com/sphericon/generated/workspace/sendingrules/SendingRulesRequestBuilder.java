@@ -38,6 +38,7 @@ public class SendingRulesRequestBuilder extends BaseRequestBuilder {
     /**
      * Read the Workspace&apos;s sending rules (ADR 0134, ADR 0137), to explain a marketing message thatwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives perperiod, and a Sending window the hours a marketing text goes out in the recipient&apos;s local time.Read-only: only a person changes them, in the console&apos;s Workspace settings.
      * @return a {@link SendingRules}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -48,12 +49,14 @@ public class SendingRulesRequestBuilder extends BaseRequestBuilder {
      * Read the Workspace&apos;s sending rules (ADR 0134, ADR 0137), to explain a marketing message thatwaits or is skipped: a Frequency cap limits the marketing messages one Destination receives perperiod, and a Sending window the hours a marketing text goes out in the recipient&apos;s local time.Read-only: only a person changes them, in the console&apos;s Workspace settings.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SendingRules}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public SendingRules get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, SendingRules::createFromDiscriminatorValue);
     }

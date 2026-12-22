@@ -22,7 +22,7 @@ class OrderEventsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/order-events{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections/{connectionId}/order-events{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -31,7 +31,7 @@ class OrderEventsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Read a page of verified order deliveries for this Connection, newest first.
+     * Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection's deliveries (ADR 0342).
      * @param OrderEventsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<StoreOrderEventHistory|null>
      * @throws Exception
@@ -39,13 +39,14 @@ class OrderEventsRequestBuilder extends BaseRequestBuilder
     public function get(?OrderEventsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [StoreOrderEventHistory::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
-     * Read a page of verified order deliveries for this Connection, newest first.
+     * Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection's deliveries (ADR 0342).
      * @param OrderEventsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

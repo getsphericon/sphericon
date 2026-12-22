@@ -39,6 +39,7 @@ class BrandKitRequestBuilder extends BaseRequestBuilder
     public function get(?BrandKitRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [BrandKitResource::class, 'createFromDiscriminatorValue'], $errorMappings);

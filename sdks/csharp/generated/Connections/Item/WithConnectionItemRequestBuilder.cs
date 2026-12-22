@@ -4,7 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Connections.Item.Authorization;
-using Sphericon.Generated.Connections.Item.Check;
+using Sphericon.Generated.Connections.Item.Checks;
 using Sphericon.Generated.Connections.Item.CustomerImport;
 using Sphericon.Generated.Connections.Item.Dependencies;
 using Sphericon.Generated.Connections.Item.EventImport;
@@ -33,10 +33,10 @@ namespace Sphericon.Generated.Connections.Item
         {
             get => new global::Sphericon.Generated.Connections.Item.Authorization.AuthorizationRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The check property</summary>
-        public global::Sphericon.Generated.Connections.Item.Check.CheckRequestBuilder Check
+        /// <summary>The checks property</summary>
+        public global::Sphericon.Generated.Connections.Item.Checks.ChecksRequestBuilder Checks
         {
-            get => new global::Sphericon.Generated.Connections.Item.Check.CheckRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Connections.Item.Checks.ChecksRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The customerImport property</summary>
         public global::Sphericon.Generated.Connections.Item.CustomerImport.CustomerImportRequestBuilder CustomerImport
@@ -104,6 +104,7 @@ namespace Sphericon.Generated.Connections.Item
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -117,6 +118,7 @@ namespace Sphericon.Generated.Connections.Item
             var requestInfo = ToDeleteRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
@@ -127,6 +129,7 @@ namespace Sphericon.Generated.Connections.Item
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ConnectionResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -140,6 +143,7 @@ namespace Sphericon.Generated.Connections.Item
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ConnectionResource>(requestInfo, global::Sphericon.Generated.Models.ConnectionResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
@@ -151,6 +155,7 @@ namespace Sphericon.Generated.Connections.Item
         /// <param name="body">Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -165,6 +170,7 @@ namespace Sphericon.Generated.Connections.Item
             var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ConnectionResource>(requestInfo, global::Sphericon.Generated.Models.ConnectionResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);

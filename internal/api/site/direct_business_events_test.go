@@ -106,7 +106,7 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	}
 	deliver(integrationstest.SupportDeskChallenge(secret, "prove-address"), http.StatusOK, "prove-address")
 
-	readHistory := func() *siteapi.StoreOrderEventHistory {
+	readHistory := func() *siteapi.SiteConnectionsListStoreOrderEventsOK {
 		t.Helper()
 		page, err := owner.SiteConnectionsListStoreOrderEvents(ctx,
 			siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: acme(), ConnectionID: row.ID})

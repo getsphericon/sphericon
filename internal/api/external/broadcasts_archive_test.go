@@ -31,7 +31,7 @@ func TestExternalBroadcastsArchiveAndRestore(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 
-	archived, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{BroadcastID: sentBroadcast})
+	archived, err := c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: sentBroadcast})
 	require.NoError(t, err)
 	assert.False(t, archived.Response.ArchivedAt.IsNull())
 
@@ -40,19 +40,19 @@ func TestExternalBroadcastsArchiveAndRestore(t *testing.T) {
 	archivedIDs := listedBroadcastIDs(t, c, true)
 	assert.Contains(t, archivedIDs, sentBroadcast)
 
-	sr, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastID: sentBroadcast})
+	sr, err := c.EmailBroadcastsReport(ctx, externalapi.EmailBroadcastsReportParams{BroadcastID: sentBroadcast})
 	require.NoError(t, err)
 	assert.EqualValues(t, 11, sr.RecipientsTotal)
 
-	restored, err := c.BroadcastsUnarchive(ctx, externalapi.BroadcastsUnarchiveParams{BroadcastID: sentBroadcast})
+	restored, err := c.EmailBroadcastsUnarchive(ctx, externalapi.EmailBroadcastsUnarchiveParams{BroadcastID: sentBroadcast})
 	require.NoError(t, err)
 	assert.True(t, restored.Response.ArchivedAt.IsNull())
 	relisted := listedBroadcastIDs(t, c, false)
 	assert.Contains(t, relisted, sentBroadcast)
 
-	_, err = c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{BroadcastID: draftBroadcast})
+	_, err = c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)
-	_, err = c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{BroadcastID: schedBroadcast})
+	_, err = c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: schedBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }
 
@@ -63,9 +63,9 @@ func TestExternalBroadcastWritesAnswerTheirNewRevisionAsTheETag(t *testing.T) {
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
 
-	archived, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{BroadcastID: draftBroadcast})
+	archived, err := c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)
-	read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastID: draftBroadcast})
+	read, err := c.EmailBroadcastsGet(ctx, externalapi.EmailBroadcastsGetParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)
 
 	assert.Equal(t, read.ETag, archived.ETag)
@@ -77,7 +77,7 @@ func TestExternalAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
-	_, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{BroadcastID: draftBroadcast})
+	_, err := c.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)
 
 	// test writes: the update over /api is the operation under test: an archived Broadcast refuses the edit
@@ -85,8 +85,8 @@ func TestExternalAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 		externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), BroadcastID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 
-	_, err = c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentAllContactsAcmeID)},
-		externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), BroadcastID: draftBroadcast})
+	_, err = c.EmailBroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentAllContactsAcmeID)},
+		externalapi.EmailBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), BroadcastID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
 }
 
@@ -96,8 +96,8 @@ func TestExternalBroadcastsArchiveNeedsTheWriteScope(t *testing.T) {
 	ctx := t.Context()
 	id := entityIDString(fixtures.BroadcastSentID)
 
-	_, err := readOnly.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{BroadcastID: id})
+	_, err := readOnly.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = readOnly.BroadcastsUnarchive(ctx, externalapi.BroadcastsUnarchiveParams{BroadcastID: id})
+	_, err = readOnly.EmailBroadcastsUnarchive(ctx, externalapi.EmailBroadcastsUnarchiveParams{BroadcastID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

@@ -1130,8 +1130,6 @@ func requireAutomations(ctx context.Context, senders *messagesenders.Module, l *
 			return refuseAction(i, "automationId", "an automation cannot enroll into itself")
 		case enrollmenttarget.Archived:
 			return refuseAction(i, "automationId", fmt.Sprintf("automation %q is archived", target.Name))
-		case enrollmenttarget.SegmentEntry:
-			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on Segment entry, and a rule cannot enroll into it", target.Name))
 		case enrollmenttarget.DateTrigger:
 			return refuseAction(i, "automationId", fmt.Sprintf("automation %q starts on a date, and a rule cannot enroll into it", target.Name))
 		}

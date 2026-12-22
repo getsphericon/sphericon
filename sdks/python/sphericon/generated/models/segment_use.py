@@ -19,13 +19,13 @@ class SegmentUse(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
-    # The channel of a broadcast; null for an automation and an on-site form
+    # The channel of a broadcast; null for an on-site form
     channel: Optional[BroadcastChannel] = None
-    # The id of the broadcast, automation or on-site form, by its kind
+    # The id of the broadcast or on-site form, by its kind
     id: Optional[str] = None
-    # What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
+    # What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
     kind: Optional[UsedByKind] = None
-    # The name of the broadcast, automation or on-site form
+    # The name of the broadcast or on-site form
     name: Optional[str] = None
     # The number of the segment version the use pinned
     segment_version: Optional[int] = None

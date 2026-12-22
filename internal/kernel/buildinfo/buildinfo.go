@@ -4,6 +4,7 @@
 package buildinfo
 
 import (
+	"cmp"
 	"fmt"
 	"runtime/debug"
 	"strings"
@@ -40,38 +41,25 @@ func (i Info) Line() string {
 
 // resolve fills what the linker flags left empty from the Go build info.
 func resolve(set Info, bi *debug.BuildInfo) Info {
-	out := set
 	var revision, vcsTime, module string
 	if bi != nil {
-		module = bi.Main.Version
+		if bi.Main.Version != "(devel)" {
+			module = bi.Main.Version
+		}
 		for _, s := range bi.Settings {
 			switch s.Key {
 			case "vcs.revision":
-				revision = s.Value
+				revision = s.Value[:min(len(s.Value), shortCommit)]
 			case "vcs.time":
 				vcsTime = s.Value
 			}
 		}
 	}
-	if out.Version == "" {
-		out.Version = "dev"
-		if module != "" && module != "(devel)" {
-			out.Version = module
-		}
+	return Info{
+		Version: cmp.Or(set.Version, module, "dev"),
+		Commit:  cmp.Or(set.Commit, revision, "unknown"),
+		Date:    cmp.Or(set.Date, vcsTime, "unknown"),
 	}
-	if out.Commit == "" {
-		out.Commit = "unknown"
-		if revision != "" {
-			out.Commit = revision[:min(len(revision), shortCommit)]
-		}
-	}
-	if out.Date == "" {
-		out.Date = "unknown"
-		if vcsTime != "" {
-			out.Date = vcsTime
-		}
-	}
-	return out
 }
 
 // Semver is v in the "v1.2.3" form golang.org/x/mod/semver wants, whether it came with the

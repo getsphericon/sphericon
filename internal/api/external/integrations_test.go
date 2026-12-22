@@ -14,10 +14,11 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestExternalIntegrationsListIsScopedAndNewestFirst(t *testing.T) {
+func TestExternalIntegrationsListIsScopedAndAscendingByID(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
@@ -26,10 +27,10 @@ func TestExternalIntegrationsListIsScopedAndNewestFirst(t *testing.T) {
 
 	list, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MeteredID, apitokens.ScopeIntegrationsRead)).IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
-	metered, err := env.DB.Scoped(fixtures.MeteredID).Integration().Query().Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
+	metered, err := env.DB.Scoped(fixtures.MeteredID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 	listed := lo.Map(list.Items, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
-	require.Equal(t, metered, listed, "Metered's Integrations, newest first")
+	require.Equal(t, metered, listed, "Metered's Integrations, ascending by id")
 	for _, it := range list.Items {
 		assert.NotEqual(t, fixtures.IntegrationGlobexName, it.Name, "Globex's Integrations are not visible")
 	}
@@ -100,25 +101,22 @@ func TestExternalIntegrationsListIsPaginatedAndWorkspaceScoped(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
 
-	acme, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().
-		Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
+	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Asc(integration.FieldID)).IDs(ctx)
 	require.NoError(t, err)
-	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.IntegrationList, error) {
-		return c.IntegrationsList(ctx, externalapi.IntegrationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(1)})
-	})
-	paged := lo.Map(lo.Flatten(pages), func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
-	pagedIDs := lo.Map(pages, func(p []externalapi.IntegrationResource, _ int) []int64 {
-		return lo.Map(p, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
-	})
-	assert.Equal(t, lo.Chunk(acme, 1), pagedIDs, "one Integration a page")
-	assert.Equal(t, acme, paged, "newest first, none skipped or repeated")
+	idsOf := func(items []externalapi.IntegrationResource) []int64 {
+		return lo.Map(items, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
+	}
+	var paged []int64
+	for page := int32(1); page <= narrow.Int32(len(kept)); page++ {
+		got, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(1)})
+		require.NoError(t, err)
+		paged = append(paged, idsOf(got.Items)...)
+	}
+	assert.Equal(t, kept, paged, "ascending by id, none skipped or repeated")
 
 	all, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
 	require.NoError(t, err)
-	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Order(ent.Desc(integration.FieldCreatedAt), ent.Desc(integration.FieldID)).IDs(ctx)
-	require.NoError(t, err)
-	allIDs := lo.Map(all.Items, func(it externalapi.IntegrationResource, _ int) int64 { return testhelper.Key(it.ID) })
-	assert.Equal(t, kept, allIDs)
+	assert.Equal(t, kept[:min(len(kept), 25)], idsOf(all.Items))
 	for _, it := range all.Items {
 		assert.NotEqual(t, fixtures.IntegrationGlobexName, it.Name)
 	}

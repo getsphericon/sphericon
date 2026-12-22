@@ -36,9 +36,6 @@ type AutomationOccurrenceCursor func(*sql.Selector)
 // AutomationRun is the predicate function for automationrun builders.
 type AutomationRun func(*sql.Selector)
 
-// AutomationSegmentObservation is the predicate function for automationsegmentobservation builders.
-type AutomationSegmentObservation func(*sql.Selector)
-
 // AutomationSkippedEntry is the predicate function for automationskippedentry builders.
 type AutomationSkippedEntry func(*sql.Selector)
 

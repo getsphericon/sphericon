@@ -42,7 +42,7 @@ func TestExternalBroadcastReportCountsTheDeliveryResult(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
 
-	res, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentID)})
+	res, err := c.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentID)})
 	require.NoError(t, err)
 	r := res
 	assert.EqualValues(t, 3, r.DeliveredCount.Value)

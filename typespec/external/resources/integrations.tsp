@@ -67,9 +67,44 @@ model IntegrationResource {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[integrationExample], nextCursor: null })
-model IntegrationList is CursorPage<IntegrationResource>;
+/** A page of the Workspace's Integrations, ascending by id, with the exact totals (ADR 0342) */
+@example(#{ items: #[integrationExample], totalItems: 1, totalPages: 1 })
+model IntegrationPage is NumberedPage<IntegrationResource>;
+
+/** A replacement of an Integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours (ADR 0344). */
+@resource("key-rotations")
+@segment("key-rotations")
+@parentResource(IntegrationResource)
+model IntegrationKeyRotationResource {
+  /** Unique identifier */
+  @key("keyRotationId")
+  id: EntityId;
+}
+
+/** A started Key rotation, with the Integration as it stands under the new key */
+@example(#{
+  startedAt: "2026-12-10T09:00:00Z",
+  previousKeyExpiresAt: "2026-12-11T09:00:00Z",
+  integration: integrationExample,
+})
+model IntegrationKeyRotation {
+  /** When the rotation started */
+  startedAt: Timestamp;
+
+  /** Until when the previous hook URL keeps accepting callbacks */
+  previousKeyExpiresAt: Timestamp;
+
+  /** The Integration under its new key: its `hookUrl` is the one to paste into the provider */
+  integration: IntegrationResource;
+}
+
+/** The answer of a Key rotation: `201` with the rotation. It names no address: a rotation is not read afterwards. */
+model IntegrationKeyRotationCreated {
+  @statusCode statusCode: 201;
+  ...ApiResponseHeaders;
+  ...IdempotentReplayHeader;
+  @body body: IntegrationKeyRotation;
+}
 
 /**
  * A deleted integration is discarded, not removed physically (ADR 0049): its sent mail keeps the
@@ -85,20 +120,10 @@ interface Integrations
       ApiTokenScope.integrationsWrite,
       ApiTokenScope.integrationsWrite,
       {},
-      IntegrationList
-    > {
-  /** Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP. */
-  @action("regenerate-key")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  @effect(Effect.change)
-  regenerateKey(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<IntegrationResource>,
-  ): ETagged<IntegrationResource> | ApiProblem;
-}
+      IntegrationPage
+    > {}
 
-@@doc(Integrations.list, "List integrations with pagination");
+@@doc(Integrations.list, "List integrations, a page at a time");
 @@doc(Integrations.create, "Create an integration");
 @@doc(Integrations.get, "Get an integration by ID, deleted or not");
 @@doc(
@@ -109,6 +134,20 @@ interface Integrations
   Integrations.delete,
   "Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort."
 );
+
+@tag("Integrations")
+namespace IntegrationKeyRotations {
+  /** Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP. */
+  @createsResource(IntegrationKeyRotationResource)
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsWrite])
+  @effect(Effect.change)
+  op create(
+    ...ResourceCollectionParameters<IntegrationKeyRotationResource>,
+    ...IdempotencyKeyHeader,
+  ): IntegrationKeyRotationCreated | ApiProblem;
+}
 
 /** A Sending integration using a shared SMTP Connection. */
 const integrationExample: IntegrationResource = #{

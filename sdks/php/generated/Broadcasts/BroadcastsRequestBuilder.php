@@ -8,7 +8,6 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Broadcasts\Item\WithBroadcastItemRequestBuilder;
 use Sphericon\Generated\Models\BroadcastPage;
 use Sphericon\Generated\Models\ProblemDetails;
 
@@ -17,17 +16,6 @@ use Sphericon\Generated\Models\ProblemDetails;
 */
 class BroadcastsRequestBuilder extends BaseRequestBuilder 
 {
-    /**
-     * Gets an item from the Sphericon/Generated.broadcasts.item collection
-     * @param string $broadcastId Unique identifier
-     * @return WithBroadcastItemRequestBuilder
-    */
-    public function byBroadcastId(string $broadcastId): WithBroadcastItemRequestBuilder {
-        $urlTplParams = $this->pathParameters;
-        $urlTplParams['broadcastId'] = $broadcastId;
-        return new WithBroadcastItemRequestBuilder($urlTplParams, $this->requestAdapter);
-    }
-
     /**
      * Instantiates a new BroadcastsRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
@@ -51,6 +39,7 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
     public function get(?BroadcastsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [BroadcastPage::class, 'createFromDiscriminatorValue'], $errorMappings);

@@ -279,9 +279,6 @@ model EnrollmentResource {
    * rule's enroll action began */
   occurrence?: EnrollmentOccurrence;
 
-  /** The Segment version and observation that started this Enrollment (ADR 0316). */
-  segmentEntry?: SegmentEnrollmentEntry;
-
   /** Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps */
   currentStepId?: StepId;
 
@@ -540,12 +537,4 @@ model PathPreviewResult {
 
   @untrusted
   keyValue?: string;
-}
-
-/** The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316). */
-model SegmentEnrollmentEntry {
-  /** The number of the Segment version the Trigger had pinned when the entry was observed */
-  version: VersionNumber;
-
-  observedAt: Timestamp;
 }

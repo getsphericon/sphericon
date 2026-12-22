@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * A segment as a use of it names it (ADR 0316): a broadcast&apos;s audience or an automation&apos;s Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+ * A segment as a use of it names it (ADR 0316): a broadcast&apos;s audience or an on-site form&apos;s. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentRef implements AdditionalDataHolder, BackedModel, Parsable {

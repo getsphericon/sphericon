@@ -100,14 +100,22 @@ func (h *Handlers) SiteIntegrationsConfigureHook(ctx context.Context, req *sitea
 	return new(mapper.HookStatusToResource(status)), nil
 }
 
-// SiteIntegrationsRegenerateKey gives the integration a new hook key; the old hook URL
-// stops working at once. Owners and admins only.
-func (h *Handlers) SiteIntegrationsRegenerateKey(ctx context.Context, params siteapi.SiteIntegrationsRegenerateKeyParams) (*siteapi.SiteIntegrationResource, error) {
-	v, err := h.SenderAttention.RegenerateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID))
+// SiteIntegrationsCreateKeyRotation gives the integration a new hook key; the previous hook URL
+// keeps accepting callbacks for 24 hours (ADR 0344). Owners and admins only.
+func (h *Handlers) SiteIntegrationsCreateKeyRotation(ctx context.Context, params siteapi.SiteIntegrationsCreateKeyRotationParams) (*siteapi.SiteIntegrationKeyRotationResponse, error) {
+	rotation, err := h.SenderAttention.RotateKey(ctx, workspaceScope(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
 	}
-	return h.senderResource(v, true)
+	res, err := h.senderResource(rotation.View, true)
+	if err != nil {
+		return nil, err
+	}
+	return &siteapi.SiteIntegrationKeyRotationResponse{
+		StartedAt:            siteapi.Timestamp(rotation.StartedAt),
+		PreviousKeyExpiresAt: siteapi.Timestamp(rotation.PreviousKeyExpiresAt),
+		Integration:          *res,
+	}, nil
 }
 
 // SiteIntegrationsDelete deletes an integration for good (ADR 0049): it leaves the list and gives

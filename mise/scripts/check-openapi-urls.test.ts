@@ -59,4 +59,8 @@ describe('check:openapi URL rules', () => {
   it('lets a PUT that sets a value that can be absent pass', () => {
     expect(external.out).not.toContain('PUT /orders/{orderId}/note')
   })
+
+  it('lets an ordinal child number name its path parameter (ADR 0344)', () => {
+    expect(urls.out).not.toContain('segmentVersionNumber')
+  })
 })

@@ -41,6 +41,7 @@ class WithTopicItemRequestBuilder extends BaseRequestBuilder
     public function patch(TopicSubscriptionChange $body, ?WithTopicItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TopicSubscription::class, 'createFromDiscriminatorValue'], $errorMappings);

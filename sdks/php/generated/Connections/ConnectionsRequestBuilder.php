@@ -9,7 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Connections\Item\WithConnectionItemRequestBuilder;
-use Sphericon\Generated\Models\ConnectionList;
+use Sphericon\Generated\Models\ConnectionPage;
 use Sphericon\Generated\Models\ConnectionResource;
 use Sphericon\Generated\Models\CreateConnectionInput;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -36,7 +36,7 @@ class ConnectionsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/connections{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/connections{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -45,17 +45,18 @@ class ConnectionsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List the Workspace's Connections, newest first. Credentials are write-only.
+     * List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
      * @param ConnectionsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<ConnectionList|null>
+     * @return Promise<ConnectionPage|null>
      * @throws Exception
     */
     public function get(?ConnectionsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [ConnectionList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [ConnectionPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -68,13 +69,14 @@ class ConnectionsRequestBuilder extends BaseRequestBuilder
     public function post(CreateConnectionInput $body, ?ConnectionsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ConnectionResource::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
-     * List the Workspace's Connections, newest first. Credentials are write-only.
+     * List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
      * @param ConnectionsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

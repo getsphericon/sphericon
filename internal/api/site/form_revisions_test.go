@@ -98,7 +98,7 @@ func TestSiteIntegrationRegeneratedKeyMovesTheRevisionAndOutlivesAnOlderEdit(t *
 	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
 	require.NoError(t, err)
 
-	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
+	regenerated, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
 	require.NoError(t, err)
 	assert.Equal(t, read.Revision+1, regenerated.Revision)
 	key := env.Unscoped.Integration.GetX(ctx, testhelper.Key(id)).IngestKey

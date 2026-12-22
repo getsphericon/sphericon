@@ -52,10 +52,10 @@ func TestExternalBroadcastScheduleAndReviewRefuseAnUnverifiedFrom(t *testing.T) 
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend, apitokens.ScopeBroadcastsRead)
 	id := entityIDString(fixtures.BroadcastDraftFromLostDomainID)
 
-	_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))))), BroadcastID: id})
+	_, err := c.EmailBroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
+		externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id))))), BroadcastID: id})
 	scheduled := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	reviewed, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{BroadcastID: id})
+	reviewed, err := c.EmailBroadcastsReview(ctx, externalapi.EmailBroadcastsReviewParams{BroadcastID: id})
 	require.NoError(t, err, "the review lists the refusal, it does not answer it")
 
 	assert.Contains(t, testhelper.FieldDetails(scheduled.Errors), "/content/fromEmail")

@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Composed type wrapper for classes DateTriggerInput, EventTriggerInput, SegmentTriggerInput
+ * Composed type wrapper for classes DateTriggerInput, EventTriggerInput
 */
 class AutomationTriggerInput implements BackedModel, ComposedTypeWrapper, Parsable 
 {
@@ -41,8 +41,6 @@ class AutomationTriggerInput implements BackedModel, ComposedTypeWrapper, Parsab
                 $result->setDateTriggerInput(new DateTriggerInput());
             } else if ('event' === $mappingValue) {
                 $result->setEventTriggerInput(new EventTriggerInput());
-            } else if ('segment' === $mappingValue) {
-                $result->setSegmentTriggerInput(new SegmentTriggerInput());
             }
         }
         return $result;
@@ -89,22 +87,8 @@ class AutomationTriggerInput implements BackedModel, ComposedTypeWrapper, Parsab
             return $this->getDateTriggerInput()->getFieldDeserializers();
         } else if ($this->getEventTriggerInput() !== null) {
             return $this->getEventTriggerInput()->getFieldDeserializers();
-        } else if ($this->getSegmentTriggerInput() !== null) {
-            return $this->getSegmentTriggerInput()->getFieldDeserializers();
         }
         return [];
-    }
-
-    /**
-     * Gets the SegmentTriggerInput property value. Composed type representation for type SegmentTriggerInput
-     * @return SegmentTriggerInput|null
-    */
-    public function getSegmentTriggerInput(): ?SegmentTriggerInput {
-        $val = $this->getBackingStore()->get('segmentTriggerInput');
-        if (is_null($val) || $val instanceof SegmentTriggerInput) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentTriggerInput'");
     }
 
     /**
@@ -116,8 +100,6 @@ class AutomationTriggerInput implements BackedModel, ComposedTypeWrapper, Parsab
             $writer->writeObjectValue(null, $this->getDateTriggerInput());
         } else if ($this->getEventTriggerInput() !== null) {
             $writer->writeObjectValue(null, $this->getEventTriggerInput());
-        } else if ($this->getSegmentTriggerInput() !== null) {
-            $writer->writeObjectValue(null, $this->getSegmentTriggerInput());
         }
     }
 
@@ -143,14 +125,6 @@ class AutomationTriggerInput implements BackedModel, ComposedTypeWrapper, Parsab
     */
     public function setEventTriggerInput(?EventTriggerInput $value): void {
         $this->getBackingStore()->set('eventTriggerInput', $value);
-    }
-
-    /**
-     * Sets the SegmentTriggerInput property value. Composed type representation for type SegmentTriggerInput
-     * @param SegmentTriggerInput|null $value Value to set for the SegmentTriggerInput property.
-    */
-    public function setSegmentTriggerInput(?SegmentTriggerInput $value): void {
-        $this->getBackingStore()->set('segmentTriggerInput', $value);
     }
 
 }

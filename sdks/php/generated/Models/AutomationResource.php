@@ -136,7 +136,6 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'publicName' => fn(ParseNode $n) => $o->setPublicName($n->getStringValue()),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
-            'segmentObservation' => fn(ParseNode $n) => $o->setSegmentObservation($n->getObjectValue([SegmentObservation::class, 'createFromDiscriminatorValue'])),
             'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getObjectValue([EntityId::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
@@ -203,18 +202,6 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the segmentObservation property value. Observation progress and the most recent gap for a live Segment Trigger.
-     * @return SegmentObservation|null
-    */
-    public function getSegmentObservation(): ?SegmentObservation {
-        $val = $this->getBackingStore()->get('segmentObservation');
-        if (is_null($val) || $val instanceof SegmentObservation) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentObservation'");
-    }
-
-    /**
      * Gets the topicId property value. The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent.
      * @return EntityId|null
     */
@@ -253,7 +240,6 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeStringValue('name', $this->getName());
         $writer->writeStringValue('publicName', $this->getPublicName());
         $writer->writeIntegerValue('revision', $this->getRevision());
-        $writer->writeObjectValue('segmentObservation', $this->getSegmentObservation());
         $writer->writeObjectValue('topicId', $this->getTopicId());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -353,14 +339,6 @@ class AutomationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setRevision(?int $value): void {
         $this->getBackingStore()->set('revision', $value);
-    }
-
-    /**
-     * Sets the segmentObservation property value. Observation progress and the most recent gap for a live Segment Trigger.
-     * @param SegmentObservation|null $value Value to set for the segmentObservation property.
-    */
-    public function setSegmentObservation(?SegmentObservation $value): void {
-        $this->getBackingStore()->set('segmentObservation', $value);
     }
 
     /**

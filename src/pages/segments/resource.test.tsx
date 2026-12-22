@@ -918,7 +918,13 @@ test('a changed Condition says which uses stay on the current version; a rename 
       items: [
         { id: testId(1), kind: 'broadcast', name: 'Sale', channel: 'email', segmentVersion: 2 },
         { id: testId(2), kind: 'broadcast', name: 'Old', channel: 'email', segmentVersion: 1 },
-        { id: testId(3), kind: 'automation', name: 'Welcome', channel: null, segmentVersion: 2 },
+        {
+          id: testId(3),
+          kind: 'onsiteForm',
+          name: 'Footer form',
+          channel: null,
+          segmentVersion: 2,
+        },
       ],
     }),
     http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
@@ -936,7 +942,7 @@ test('a changed Condition says which uses stay on the current version; a rename 
   await screen.getByRole('textbox', { name: 'Value' }).fill('@y')
   await expect.element(screen.getByText('Saving a changed condition makes version 3')).toBeVisible()
   await expect
-    .element(screen.getByText('1 broadcast and 1 automation stay on version 2'))
+    .element(screen.getByText('1 broadcast and 1 on-site form stay on version 2'))
     .toBeVisible()
 
   await screen.getByRole('button', { name: 'Save' }).click()

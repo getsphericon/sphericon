@@ -37,7 +37,6 @@ import (
 // goverter:extend timestamp
 // goverter:extend optTimestamp
 // goverter:extend position
-// goverter:extend omitEmpty
 // goverter:extend optVersion
 // goverter:extend github.com/getsphericon/sphericon/gen/staff:NewOptStringFromPtr
 // goverter:extend optLapse
@@ -157,8 +156,6 @@ func optTimestamp(t *time.Time) staffapi.OptTimestamp {
 func sessionTOTPConfirmedAt(s *staffmembers.AuthenticatedSession) staffapi.OptTimestamp {
 	return optTimestamp(s.TOTPConfirmedAt())
 }
-
-func omitEmpty(s string) staffapi.NilString { return convert.NilNonZero[staffapi.NilString](s) }
 
 func position(p int) int32 { return narrow.Int32(p) }
 

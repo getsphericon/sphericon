@@ -49,7 +49,7 @@ func TestSiteRuleCanSaveTargetsWithEligibleTriggers(t *testing.T) {
 		id   int64
 	}{
 		{"draft date", fixtures.EnrollmentTargetDraftDateID},
-		{"draft Segment with a live Event Trigger", fixtures.EnrollmentTargetDraftSegmentWithLiveID},
+		{"live Event Trigger", fixtures.EnrollmentTargetLiveEventID},
 	} {
 		t.Run(target.name, func(t *testing.T) {
 			input := ruleEnrollInput(t, idStr(target.id))
@@ -73,7 +73,6 @@ func TestSiteRuleRefusesTargetsWithIneligibleTriggers(t *testing.T) {
 		id     int64
 		detail string
 	}{
-		{"draft Segment", fixtures.EnrollmentTargetDraftSegmentID, "starts on Segment entry"},
 		{"live date with a draft Event Trigger", fixtures.EnrollmentTargetLiveDateWithDraftID, "starts on a date"},
 	} {
 		t.Run(target.name, func(t *testing.T) {

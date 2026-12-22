@@ -11,6 +11,14 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.TelegramBroadcastResource;
 import com.sphericon.generated.models.UpdateTelegramBroadcastInput;
+import com.sphericon.generated.telegrambroadcasts.item.archive.ArchiveRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.cancel.CancelRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.report.ReportRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.review.ReviewRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.schedule.ScheduleRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.segment.SegmentRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.unarchive.UnarchiveRequestBuilder;
+import com.sphericon.generated.telegrambroadcasts.item.unschedule.UnscheduleRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,6 +28,70 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
+    /**
+     * The archive property
+     * @return a {@link ArchiveRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ArchiveRequestBuilder archive() {
+        return new ArchiveRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The cancel property
+     * @return a {@link CancelRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public CancelRequestBuilder cancel() {
+        return new CancelRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The report property
+     * @return a {@link ReportRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ReportRequestBuilder report() {
+        return new ReportRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The review property
+     * @return a {@link ReviewRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ReviewRequestBuilder review() {
+        return new ReviewRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The schedule property
+     * @return a {@link ScheduleRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public ScheduleRequestBuilder schedule() {
+        return new ScheduleRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The segment property
+     * @return a {@link SegmentRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SegmentRequestBuilder segment() {
+        return new SegmentRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The unarchive property
+     * @return a {@link UnarchiveRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public UnarchiveRequestBuilder unarchive() {
+        return new UnarchiveRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The unschedule property
+     * @return a {@link UnscheduleRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public UnscheduleRequestBuilder unschedule() {
+        return new UnscheduleRequestBuilder(pathParameters, requestAdapter);
+    }
     /**
      * Instantiates a new {@link WithBroadcastItemRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request
@@ -39,6 +111,7 @@ public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Read a Telegram broadcast with its content. The answer&apos;s `ETag` is its Revision
      * @return a {@link TelegramBroadcastResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -49,12 +122,14 @@ public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
      * Read a Telegram broadcast with its content. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TelegramBroadcastResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public TelegramBroadcastResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, TelegramBroadcastResource::createFromDiscriminatorValue);
     }
@@ -62,6 +137,9 @@ public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
      * Update a draft Telegram broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past draft. The answer&apos;s `ETag` is the new Revision
      * @param body Request body for updating a draft Telegram broadcast
      * @return a {@link TelegramBroadcastResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -73,6 +151,9 @@ public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for updating a draft Telegram broadcast
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TelegramBroadcastResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -80,6 +161,9 @@ public class WithBroadcastItemRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("412", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("428", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, TelegramBroadcastResource::createFromDiscriminatorValue);
     }

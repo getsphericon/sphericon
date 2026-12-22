@@ -8,14 +8,15 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"slices"
 
 	"github.com/realclientip/realclientip-go"
 )
 
-type (
-	ctxKey          struct{}
-	userAgentCtxKey struct{}
-)
+// client is what Middleware keeps of a request.
+type client struct{ address, userAgent string }
+
+type ctxKey struct{}
 
 // Resolver finds a request's client address behind the Instance's reverse proxies (ADR 0175).
 // X-Forwarded-For is read only when the connection comes from a trusted proxy, and then its
@@ -63,20 +64,14 @@ func (c *Resolver) trusts(host string) bool {
 		return false
 	}
 	ip = ip.Unmap()
-	for _, p := range c.trusted {
-		if p.Contains(ip) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(c.trusted, func(p netip.Prefix) bool { return p.Contains(ip) })
 }
 
 // Middleware stores FromRequest and the User-Agent in the request context for
 // FromContext and UserAgentFromContext.
 func (c *Resolver) Middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		ctx := context.WithValue(r.Context(), ctxKey{}, c.FromRequest(r))
-		ctx = context.WithValue(ctx, userAgentCtxKey{}, r.UserAgent())
+		ctx := context.WithValue(r.Context(), ctxKey{}, client{address: c.FromRequest(r), userAgent: r.UserAgent()})
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
@@ -84,12 +79,16 @@ func (c *Resolver) Middleware(next http.Handler) http.Handler {
 // UserAgentFromContext returns the request's User-Agent stored by Middleware, or ""
 // outside a request.
 func UserAgentFromContext(ctx context.Context) string {
-	ua, _ := ctx.Value(userAgentCtxKey{}).(string)
-	return ua
+	return fromContext(ctx).userAgent
 }
 
 // FromContext returns the address stored by Middleware, or "" outside a request.
 func FromContext(ctx context.Context) string {
-	ip, _ := ctx.Value(ctxKey{}).(string)
-	return ip
+	return fromContext(ctx).address
+}
+
+// fromContext is the client Middleware stored, the zero one outside a request.
+func fromContext(ctx context.Context) client {
+	stored, _ := ctx.Value(ctxKey{}).(client)
+	return stored
 }

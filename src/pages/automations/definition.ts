@@ -36,7 +36,6 @@ import type {
   MessageEngagement,
   MessageStyle,
   SendingSourceKind,
-  SegmentTrigger,
   SetFieldStepPropertyInput,
   SetFieldStepValue,
   SetFieldStepValueInput,
@@ -276,10 +275,6 @@ export interface TriggerDraft {
   cooldownHours: number | null
   enrollmentKey: string
   date: DateDraft
-  segment?: { id: string; trigger?: SegmentTrigger } | undefined
-  // The Segment Trigger of the live version while a draft is edited: the version it pinned, which
-  // the draft's own Trigger (null until Publish) hides (ADR 0316).
-  liveSegment?: SegmentTrigger | undefined
   exits: EndingDraft[]
   goal: EndingDraft | null
 }
@@ -528,19 +523,6 @@ function triggerDraftOf(version: AutomationVersion): TriggerDraft {
       ...(exit.coversAutomationEmail ? { coversAutomationEmail: true } : {}),
     })),
     goal: version.goalEvent === null ? null : endingDraft(version.goalEvent),
-  }
-  if (trigger.kind === 'segment') {
-    return {
-      kind: 'segment',
-      action: '',
-      filter: emptyGroup,
-      entryPolicy: trigger.entryPolicy,
-      cooldownHours: trigger.cooldownHours,
-      enrollmentKey: '',
-      date: newDateDraft(),
-      segment: { id: trigger.segment.id, trigger },
-      ...endings,
-    }
   }
   if (trigger.kind === 'date') {
     return {
@@ -801,20 +783,6 @@ function triggerOf(draft: TriggerDraft): {
   if (draft.kind === 'date') {
     const date = dateOccurrenceOf(draft.date)
     return { trigger: date === null ? null : { kind: 'date', ...date }, incomplete: false }
-  }
-  if (draft.kind === 'segment') {
-    const segment = draft.segment
-    return {
-      trigger: segment
-        ? {
-            kind: 'segment',
-            segmentId: segment.id,
-            entryPolicy: draft.entryPolicy,
-            ...(draft.cooldownHours !== null && { cooldownHours: draft.cooldownHours }),
-          }
-        : null,
-      incomplete: false,
-    }
   }
   const { matcher, incomplete } = matcherOf(draft.action, draft.filter)
   const trigger: AutomationTriggerInput = {
@@ -1122,7 +1090,6 @@ const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
   // An Event Trigger's controls are the draft's own parts, named as the body names them.
   event: {},
   date: { names: { offsetDays: 'days' } },
-  segment: {},
 }
 
 // Whether a type a body names a node by is a Step's.
@@ -1131,7 +1098,6 @@ export function isStepType(type: unknown): type is AutomationStepInput['type'] {
     typeof type === 'string' &&
     type !== 'event' &&
     type !== 'date' &&
-    type !== 'segment' &&
     Object.hasOwn(DRAFT_NAMES, type)
   )
 }

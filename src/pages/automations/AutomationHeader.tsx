@@ -5,13 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
-import { SegmentName } from '../../components/segments/SegmentName.tsx'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type {
   AutomationVersion,
   SiteAutomationResource,
 } from '../../generated/site-orval/models.ts'
-import { useFormat } from '../../hooks/useFormat.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 
 // The live version on the status line, in words: its number, what enrolls a contact and its goal,
@@ -29,7 +27,6 @@ function LiveVersionLine({ version }: { version: AutomationVersion }) {
           </StatusLineValue>
         </Text>
       ) : null}
-      {version.trigger.kind === 'segment' && <SegmentName segment={version.trigger.segment} />}
       {version.trigger.kind === 'date' && (
         <Text size="sm">{t(($) => $.automations.report.enrollsOnDate)}</Text>
       )}
@@ -56,8 +53,6 @@ export function AutomationHeader({
 }) {
   const { t } = useTranslation()
   const kind = useResourceKind('automation')
-  const { formatDateTime } = useFormat()
-  const observation = automation.segmentObservation
   return (
     <>
       <PageHeader title={automation.name} kind={kind}>
@@ -71,14 +66,6 @@ export function AutomationHeader({
           <LiveVersionLine version={automation.live} />
         ) : (
           <Text size="sm">{t(($) => $.draft.notPublished)}</Text>
-        )}
-        {observation && !observation.observedAt && (
-          <Text size="sm">{t(($) => $.automations.segment.initializing)}</Text>
-        )}
-        {observation?.gapAt && (
-          <Text size="sm">
-            {t(($) => $.automations.segment.gap, { at: formatDateTime(observation.gapAt) })}
-          </Text>
         )}
       </StatusLine>
     </>

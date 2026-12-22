@@ -41,7 +41,6 @@ import (
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -834,7 +833,6 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -973,7 +971,6 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -1221,7 +1218,6 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 			return siteapiSiteAutomationResource, err
 		}
 		siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-		siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source)
 		siteapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return siteapiSiteAutomationResource, err
@@ -3236,7 +3232,6 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -3680,8 +3675,6 @@ func (c *ConverterImpl) EnrollmentTargetReasonToResource(source enrollmenttarget
 		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonArchived
 	case enrollmenttarget.DateTrigger:
 		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonDateTrigger
-	case enrollmenttarget.SegmentEntry:
-		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonSegmentEntry
 	case enrollmenttarget.Self:
 		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonSelf
 	default:
@@ -3713,7 +3706,6 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.Enr
 		siteapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		siteapiEnrollmentResource.KeyValue = site.NewOptStringFromPtr((*source).KeyValue)
 		siteapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
-		siteapiEnrollmentResource.SegmentEntry = segmentEnrollmentEntry((*source).SegmentEntry)
 		siteapiEnrollmentResource.CurrentStepID = optStepID((*source).CurrentStepID)
 		siteapiEnrollmentResource.ResumeAt = optTimestamp((*source).ResumeAt)
 		siteapiEnrollmentResource.DeferredSince = optTimestamp((*source).DeferredSince)
@@ -7682,12 +7674,6 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	}
 	return siteapiStepSkipReason
 }
-func (c *ConverterImpl) StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) site.StoreOrderEventHistory {
-	var siteapiStoreOrderEventHistory site.StoreOrderEventHistory
-	siteapiStoreOrderEventHistory.Items = c.StoreOrderEventsToResources(source.Items)
-	siteapiStoreOrderEventHistory.NextCursor = omitEmpty(source.Next)
-	return siteapiStoreOrderEventHistory
-}
 func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) site.StoreOrderEventOutcome {
 	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome
 	switch source {
@@ -7725,6 +7711,15 @@ func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) s
 		siteapiStoreOrderEvent.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
 	}
 	return siteapiStoreOrderEvent
+}
+func (c *ConverterImpl) StoreOrderEventsListPage(source pagination.Page[*ent.StoreOrderEvent]) *site.SiteConnectionsListStoreOrderEventsOK {
+	var siteapiSiteConnectionsListStoreOrderEventsOK site.SiteConnectionsListStoreOrderEventsOK
+	siteapiSiteConnectionsListStoreOrderEventsOK.Items = c.StoreOrderEventsToResources(source.Items)
+	siteapiSiteConnectionsListStoreOrderEventsOK.Page = count(source.Page)
+	siteapiSiteConnectionsListStoreOrderEventsOK.PageSize = count(source.PageSize)
+	siteapiSiteConnectionsListStoreOrderEventsOK.TotalItems = count(source.TotalItems)
+	siteapiSiteConnectionsListStoreOrderEventsOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteConnectionsListStoreOrderEventsOK
 }
 func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []site.StoreOrderEvent {
 	var siteapiStoreOrderEventList []site.StoreOrderEvent

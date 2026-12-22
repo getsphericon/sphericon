@@ -10,7 +10,6 @@ import { MarketingEmailNotices } from '../../components/MarketingEmailNotices.ts
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
-import { SegmentName } from '../../components/segments/SegmentName.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import type { AutomationVersion } from '../../generated/site-orval/models.ts'
 import {
@@ -75,7 +74,6 @@ function AutomationVersionSummary({
             ) : null}
           </>
         ) : null}
-        {version.trigger.kind === 'segment' && <SegmentName segment={version.trigger.segment} />}
         {version.trigger.kind === 'date' && (
           <Text size="sm">{t(($) => $.automations.triggerOnDate)}</Text>
         )}

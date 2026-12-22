@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -84,7 +85,7 @@ func TestPreferenceMailReachesAContactWhoLeftEverythingAndSkipsSuppression(t *te
 func TestADeferredPreferenceLinkWaitsByTheRetryPolicy(t *testing.T) {
 	env := testhelper.Setup(t)
 	sender := refusingMailbox(messaging.ErrQuotaExceeded)
-	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), time.Now)
+	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)))
 
 	// test writes: delivering the link over the provider's spent quota is the operation under test: the job must wait by the retry policy
 	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), preferencerequests.SendArgs{
@@ -94,6 +95,30 @@ func TestADeferredPreferenceLinkWaitsByTheRetryPolicy(t *testing.T) {
 
 	require.NoError(t, out.Err)
 	assertDeferredWithJitter(t, out.Wait, outboundmessages.QuotaBackoff)
+}
+
+// The last attempt of a Preference page link waits out a claim another attempt holds, as a
+// confirmation email's does.
+func TestTheLastAttemptOfAPreferenceLinkWaitsOutALiveClaim(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	ctx := t.Context()
+	sender := takenOverMailbox(env, clock.Now)
+	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)))
+	args := preferencerequests.SendArgs{
+		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, Request: "first",
+		Channel: channels.Email, Destination: fixtures.ContactSqConfirmerAliceEmail,
+	}
+	last := jobrun.Attempt{Number: 10, Limit: 10}
+
+	// test writes: delivering the link on its last attempt is the operation under test: it must wait while another attempt holds the message
+	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
+
+	assert.Positive(t, out.Wait, "the job waits out the lease")
+	assertSettlesOnceTheLeaseIsOut(t, env, clock, sender, messagekind.Preference, func() jobrun.Outcome {
+		// test writes: the attempt after the lease is out is the operation under test: it must settle the message
+		return requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
+	})
 }
 
 func TestPreferenceSourcesRequireSentMessages(t *testing.T) {

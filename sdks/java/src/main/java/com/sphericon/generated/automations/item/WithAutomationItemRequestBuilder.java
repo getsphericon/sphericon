@@ -129,6 +129,7 @@ public class WithAutomationItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @return a {@link AutomationResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -139,19 +140,24 @@ public class WithAutomationItemRequestBuilder extends BaseRequestBuilder {
      * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public AutomationResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }
     /**
-     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
      * @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
      * @return a {@link AutomationResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -159,10 +165,13 @@ public class WithAutomationItemRequestBuilder extends BaseRequestBuilder {
         return patch(body, null);
     }
     /**
-     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
      * @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -170,6 +179,9 @@ public class WithAutomationItemRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("412", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("428", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }
@@ -194,7 +206,7 @@ public class WithAutomationItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
      * @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
      * @return a {@link RequestInformation}
      */
@@ -203,7 +215,7 @@ public class WithAutomationItemRequestBuilder extends BaseRequestBuilder {
         return toPatchRequestInformation(body, null);
     }
     /**
-     * Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+     * Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
      * @param body Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

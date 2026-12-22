@@ -40,8 +40,7 @@ func (c *Config) ApplyMode(m Mode) {
 	c.Telemetry = nil
 	if m.SaaS() {
 		// The saas Mode sends no Telemetry report and locks the setting off (ADR 0032).
-		off := false
-		c.Telemetry = &off
+		c.Telemetry = new(false)
 	}
 }
 

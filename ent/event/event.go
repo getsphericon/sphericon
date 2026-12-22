@@ -66,8 +66,6 @@ const (
 	FieldBackfill = "backfill"
 	// FieldSendLocked holds the string denoting the send_locked field in the database.
 	FieldSendLocked = "send_locked"
-	// FieldAutomationChain holds the string denoting the automation_chain field in the database.
-	FieldAutomationChain = "automation_chain"
 	// FieldLinkedOnRecording holds the string denoting the linked_on_recording field in the database.
 	FieldLinkedOnRecording = "linked_on_recording"
 	// FieldReactionSuppressed holds the string denoting the reaction_suppressed field in the database.
@@ -172,7 +170,6 @@ var Columns = []string{
 	FieldURL,
 	FieldBackfill,
 	FieldSendLocked,
-	FieldAutomationChain,
 	FieldLinkedOnRecording,
 	FieldReactionSuppressed,
 	FieldAnonymized,

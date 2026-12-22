@@ -695,7 +695,6 @@
       "more": "Load more",
       "readFailed": "Could not check the saved automation.",
       "retry": "Retry loading automations",
-      "segmentEntry": "This automation starts on segment entry. Choose another target.",
       "self": "An automation cannot enroll contacts in itself. Choose another target."
     },
     "enrollmentTimeline": "Enrollment timeline",
@@ -945,21 +944,6 @@
       "skippedSendLocked": "Skipped: the date was set by an agent that may not send"
     },
     "searchPlaceholder": "Search by name",
-    "segment": {
-      "archived": "The segment is archived",
-      "cellNewer": "version {{version}}, a newer one is available",
-      "cellVersion": "version {{version}}",
-      "entry": "Segment entry · version {{version}} · {{at}}",
-      "follows": "Follows the latest version of the segment; publishing pins it",
-      "gap": "Segment observation reset after a gap on {{at}}.",
-      "initializing": "Establishing the Segment baseline",
-      "label": "Segment",
-      "livePinned": "The live version observes {{name}} at version {{version}}",
-      "newer": "The segment has a newer version ({{version}}). Publishing the draft adopts it.",
-      "pinned": "Observing version {{version}} of the segment, pinned at Publish",
-      "required": "Select a segment",
-      "unavailable": "The segment could not be read"
-    },
     "sendBeforeWaitWarning": {
       "message": "This Step can send before a Wait. Add a Wait before it if Contacts need time to act.",
       "reviewStep": "Review {{step}}"
@@ -1053,8 +1037,7 @@
     "triggerHint": "The event that enrolls a contact into this automation",
     "triggerKind": {
       "date": "A date",
-      "event": "An event",
-      "segment": "Segment entry"
+      "event": "An event"
     },
     "triggerKindLabel": "Enroll on",
     "triggerLabel": "Trigger event",
@@ -3750,8 +3733,6 @@
       "name": "Name",
       "notice_one": "{{uses, list}} stays on version {{version}}",
       "notice_other": "{{uses, list}} stay on version {{version}}",
-      "noticeAutomations_one": "{{count, number}} automation",
-      "noticeAutomations_other": "{{count, number}} automations",
       "noticeBroadcasts_one": "{{count, number}} broadcast",
       "noticeBroadcasts_other": "{{count, number}} broadcasts",
       "noticeForms_one": "{{count, number}} on-site form",
@@ -4302,7 +4283,7 @@
         "noAdapter": "No inbound adapter",
         "noDeliveryNotice": "No delivery notice has arrived yet",
         "regenerate": "Regenerate URL",
-        "regenerateConfirm": "The current hook URL stops working at once. Paste the new URL into the provider.",
+        "regenerateConfirm": "The new hook URL takes over at once, and the current one keeps working for 24 hours. Paste the new URL into the provider meanwhile.",
         "regenerateConfirmTitle": "Regenerate the hook URL?",
         "regenerated": "Hook URL regenerated",
         "regenerateError": "Failed to regenerate the hook URL",
@@ -4315,7 +4296,7 @@
         "saveError": "Failed to save the inbound settings",
         "secretRotates": "A new value starts a rotation: the old one stays accepted until you retire it",
         "telegramDescription": "Telegram posts the bot's updates here. sphericon set the bot's webhook to this URL and checks its secret itself.",
-        "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one"
+        "telegramRegenerateConfirm": "The bot's webhook moves to the new hook URL at once, and the current URL keeps working for 24 hours"
       },
       "issuesTitle": "Provider issues: {{name}}",
       "loadError": "Failed to load providers",
@@ -4445,7 +4426,6 @@
       "kind": "Event",
       "objectAccessDenied": "The account can no longer read the referenced object",
       "objectNotFound": "The referenced object no longer exists",
-      "older": "Older events",
       "operation": "{{kind}} · {{outcome}}",
       "operationKinds": {
         "identify": "Identify",
@@ -4476,7 +4456,8 @@
       "receivedAt": "Received",
       "retry": "Retry",
       "retryError": "Could not retry the delivery",
-      "retryHistory": "Reload deliveries"
+      "retryHistory": "Reload deliveries",
+      "title": "settings.orderEvents.title"
     },
     "orderImport": {
       "complete": "Import complete",
@@ -5073,8 +5054,7 @@
       }
     },
     "title": "Set up your workspace",
-    "transactionalEmail": "Transactional email API access",
-    "transactionalReady": "Ready for Transactional email."
+    "transactionalEmail": "Transactional email API access"
   },
   "signin": {
     "continueWith": "Continue with {{provider}}",

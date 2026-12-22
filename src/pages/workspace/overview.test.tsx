@@ -289,8 +289,10 @@ test('a sender with no Connection has no account page: Continue setup opens the 
     })
 })
 
-test('a Transactional route counts as ready while its marketing details are missing', async () => {
+test('a done sending step shows no senders, a Transactional route alone completing it', async () => {
   worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteIntegrationsListMockHandler([]),
     getSiteSetupChecklistGetMockHandler({
       ...pending,
       senders: [
@@ -302,22 +304,21 @@ test('a Transactional route counts as ready while its marketing details are miss
           needsPostalAddress: true,
           transactionalReady: true,
         },
+        { ...pendingSender, id: testId(2), name: 'Digest' },
       ],
     }),
   )
 
   const { screen } = await renderWithRouter(<OverviewPage />, mount)
 
-  await expect.element(screen.getByText(/Ready for Transactional email/)).toBeVisible()
-  await expect
-    .element(screen.getByText(/Business details needed for marketing email/))
-    .toBeVisible()
+  await expect.element(screen.getByText('Set up sending')).toBeVisible()
+  await expect.element(screen.getByText('Done', { exact: true })).toBeVisible()
   await expect
     .element(screen.getByRole('progressbar', { name: 'Workspace setup progress' }))
     .toHaveAttribute('aria-valuetext', '1 of 2 complete')
-  await expect
-    .element(screen.getByRole('button', { name: 'Continue setup' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Newsletter/)).not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Digest/)).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add sender' })).not.toBeInTheDocument()
 })
 
 test('a Member dismisses their unfinished checklist', async () => {

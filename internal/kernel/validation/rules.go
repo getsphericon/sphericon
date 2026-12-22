@@ -12,23 +12,11 @@ import (
 // The length of a password, in characters (NIST SP 800-63B counts characters, not bytes). Every
 // character is allowed, spaces and non-ASCII included: length is the rule, composition is not.
 const (
-	PasswordMinLength = 8
-	PasswordMaxLength = 256
+	passwordMinLength = 8
+	passwordMaxLength = 256
 )
 
-// PasswordLength reports whether s is valid UTF-8 of an acceptable length.
-func PasswordLength(s string) bool {
-	n := utf8.RuneCountInString(s)
-	return utf8.ValidString(s) && n >= PasswordMinLength && n <= PasswordMaxLength
-}
-
-// PasswordNotBlank reports whether s has a character that is not white space. Spaces inside or around a password stay allowed and are kept as
-// sent: sign-in compares the password as typed, so trimming it here would change it.
-func PasswordNotBlank(s string) bool {
-	return strings.IndexFunc(s, func(r rune) bool { return !unicode.IsSpace(r) }) >= 0
-}
-
-// IsDisplayName reports whether s is a name a User may have: valid UTF-8 of at most
+// isDisplayName reports whether s is a name a User may have: valid UTF-8 of at most
 // validationbounds.UserNameMaxLength characters (a name is shown in the app, in the mail sent to and about
 // the User and in the Audit log, so it is a line of text, not a document), at least one of them visible, and none that breaks a line or hides. Control
 // characters and line or paragraph separators split a mail header or a log line; a bidirectional
@@ -38,13 +26,13 @@ func PasswordNotBlank(s string) bool {
 // zero-width non-joiner and joiner are part of a spelling, and variation selectors are not format
 // characters. The tag characters of the subdivision flags are format characters, so those flags
 // are refused.
-func IsDisplayName(s string) bool {
+func isDisplayName(s string) bool {
 	return utf8.ValidString(s) && utf8.RuneCountInString(s) <= validationbounds.UserNameMaxLength &&
 		!strings.ContainsFunc(s, hidden) &&
 		strings.ContainsFunc(s, func(r rune) bool { return !unicode.IsSpace(r) && !joiner(r) })
 }
 
-// hidden reports whether r breaks a line or draws nothing (see IsDisplayName).
+// hidden reports whether r breaks a line or draws nothing (see isDisplayName).
 func hidden(r rune) bool {
 	return unicode.In(r, unicode.Cc, unicode.Zl, unicode.Zp, unicode.Other_Default_Ignorable_Code_Point) ||
 		unicode.Is(unicode.Cf, r) && !joiner(r)
@@ -62,12 +50,12 @@ const (
 	maxLabelLength   = 63
 )
 
-// IsAccountEmail reports whether a is an address a person can receive the account's mail at: an
+// isAccountEmail reports whether a is an address a person can receive the account's mail at: an
 // ASCII dot-atom local part and a domain of at least two labels of
 // letters, digits and inner hyphens (punycode included), whose top-level label is not all digits.
 // It is stricter than RFC 5322 on purpose: quoted local parts, address literals, IP addresses and
 // dotless domains are valid syntax that no public mailbox uses.
-func IsAccountEmail(a emailaddress.Address) bool {
+func isAccountEmail(a emailaddress.Address) bool {
 	// 254 is the longest path SMTP carries (RFC 5321); Parse's 320 is the contract's looser bound for
 	// any address, which an account's, to be mailed, may not reach.
 	return len(a) <= maxAddressLength && dotAtom(a.Local()) && hostname(a.Domain())

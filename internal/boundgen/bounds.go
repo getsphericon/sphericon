@@ -521,14 +521,7 @@ var transportReads = []TransportBound{
 	{Spec: site, Schema: "EntityId", Doc: "is the form of an entity's id in a path, which ogen parses before a module sees the number."},
 	{Spec: site, Schema: "SiteExcludedTopicId", Doc: "is the decimal Topic id used only to filter a selector read."},
 	{Spec: site, Schema: "Revision", Doc: "is the revision a write expects, a number the module compares and never stores as sent."},
-	{Spec: external, Operation: "Tokens_list", Parameter: limit, Doc: "is the size of a page of the API tokens a read returns."},
-	{Spec: external, Operation: "Connections_list", Parameter: limit, Doc: "is the size of a page of the Connections a read returns."},
-	{Spec: external, Operation: "Connections_listStoreOrderEvents", Parameter: limit, Doc: "is the size of a page of a Connection's order deliveries a read returns."},
-	{Spec: external, Operation: "Integrations_list", Parameter: limit, Doc: "is the size of a page of the Integrations a read returns."},
-	{Spec: external, Operation: "SendingDomains_list", Parameter: limit, Doc: "is the size of a page of the Sending domains a read returns."},
-	{Spec: external, Operation: "Webhooks_list", Parameter: limit, Doc: "is the size of a page of the Webhook endpoints a read returns."},
 	{Spec: external, Operation: "SendingDomainRates_list", Parameter: "windowDays", Doc: "is how many days of a Sending domain's rates a read returns."},
-	{Spec: site, Operation: "SiteConnections_listStoreOrderEvents", Parameter: limit, Doc: "is the size of a page of a Connection's order deliveries a read returns."},
 	{
 		Spec: site, Schema: "PersonalTokenLifetimeDays",
 		Doc: "is how many days a Personal token lasts, a number the module turns into its expiry and never stores.",
@@ -586,6 +579,12 @@ const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never
 // paginationbounds holds their range. A list that moves to page numbers adds one pageNumberRead.
 var pageNumberReads = slices.Concat(
 	pageNumberRead("Tags_list", "Tags"),
+	pageNumberRead("Connections_list", "Connections"),
+	pageNumberRead("Connections_listStoreOrderEvents", "order deliveries of a Connection"),
+	pageNumberRead("Integrations_list", "Integrations"),
+	pageNumberRead("SendingDomains_list", "Sending domains"),
+	pageNumberRead("Webhooks_list", "Webhook endpoints"),
+	pageNumberRead("Tokens_list", "API tokens"),
 	pageNumberRead("AuditEntries_list", "Audit log"),
 	pageNumberRead("Automations_list", "Automations"),
 	pageNumberRead("Enrollments_list", "Enrollments of an Automation"),

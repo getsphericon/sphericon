@@ -9,7 +9,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.connections.item.authorization.AuthorizationRequestBuilder;
-import com.sphericon.generated.connections.item.check.CheckRequestBuilder;
+import com.sphericon.generated.connections.item.checks.ChecksRequestBuilder;
 import com.sphericon.generated.connections.item.customerimport.CustomerImportRequestBuilder;
 import com.sphericon.generated.connections.item.dependencies.DependenciesRequestBuilder;
 import com.sphericon.generated.connections.item.eventimport.EventImportRequestBuilder;
@@ -40,12 +40,12 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return new AuthorizationRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The check property
-     * @return a {@link CheckRequestBuilder}
+     * The checks property
+     * @return a {@link ChecksRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public CheckRequestBuilder check() {
-        return new CheckRequestBuilder(pathParameters, requestAdapter);
+    public ChecksRequestBuilder checks() {
+        return new ChecksRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The customerImport property
@@ -137,6 +137,7 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Remove an unused Connection and its authorization.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void delete() {
@@ -145,17 +146,20 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Remove an unused Connection and its authorization.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void delete(@jakarta.annotation.Nullable final java.util.function.Consumer<DeleteRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toDeleteRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
      * Read a Connection&apos;s metadata.
      * @return a {@link ConnectionResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -166,12 +170,14 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
      * Read a Connection&apos;s metadata.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ConnectionResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public ConnectionResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionResource::createFromDiscriminatorValue);
     }
@@ -179,6 +185,7 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
      * Update a Connection. New credentials are checked with the Provider like a new account&apos;s: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
      * @param body Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @return a {@link ConnectionResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -190,6 +197,7 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
      * @param body Update the Connection&apos;s name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ConnectionResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -197,6 +205,7 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionResource::createFromDiscriminatorValue);
     }

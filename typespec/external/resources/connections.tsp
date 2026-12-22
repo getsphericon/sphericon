@@ -5,30 +5,22 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-@example(#{ items: #[exampleConnection], nextCursor: null })
-model ConnectionList is CursorPage<ConnectionResource>;
-
-@example(#{ items: #[] })
-model ProviderCatalogList is BoundedList<ProviderCatalogEntry>;
+/** A page of the Workspace's Connections, ordered by name with the id as the tiebreaker, with the exact totals (ADR 0342) */
+@example(#{ items: #[exampleConnection], totalItems: 1, totalPages: 1 })
+model ConnectionPage is NumberedPage<ConnectionResource>;
 
 @tag("Connections")
 namespace Connections {
-  /** List the Workspace's Connections, newest first. Credentials are write-only. */
+  /** List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only. */
   @get
   @list
   @listsResource(ConnectionResource)
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsRead])
-  op list(...ResourceCollectionParameters<ConnectionResource>, ...CursorQuery):
-    | RateLimited<ConnectionList>
-    | ApiProblem;
-
-  /** Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console. */
-  @get
-  // A catalogue computed from what the Instance supports: no id to `@key`.
-  @route("/provider-catalog")
-  @requiresScopes(#[ApiTokenScope.integrationsRead])
-  op catalog(): RateLimited<ProviderCatalogList> | ApiProblem;
+  op list(
+    ...ResourceCollectionParameters<ConnectionResource>,
+    ...NumberedQuery,
+  ): RateLimited<ConnectionPage> | ApiProblem;
 
   /** Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender. */
   @post
@@ -109,11 +101,11 @@ namespace Connections {
 
   /** Test saved account access without sending a message or changing settings. */
   @post
-  @action("check")
+  @action("checks")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.read)
-  op check(...ResourceParameters<ConnectionResource>):
+  op createCheck(...ResourceParameters<ConnectionResource>):
     | RateLimited<ConnectionCheck>
     | ApiProblem;
 
@@ -306,7 +298,7 @@ namespace Connections {
     @body body: RunOrderImportInput,
   ): RateLimited<OrderImportProgress> | ApiProblem;
 
-  /** Read a page of verified order deliveries for this Connection, newest first. */
+  /** Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection's deliveries (ADR 0342). */
   @list
   @get
   @action("order-events")
@@ -314,7 +306,7 @@ namespace Connections {
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   op listStoreOrderEvents(
     ...ResourceParameters<ConnectionResource>,
-    ...CursorQuery,
+    ...NumberedQuery,
   ): RateLimited<StoreOrderEventHistory> | ApiProblem;
 
   /** Requeue a store order delivery that exhausted its processing retries. */
@@ -366,4 +358,17 @@ model FirstSenderInput {
 model CreateConnectionInput {
   ...AuthorizeConnectionInput;
   sender?: FirstSenderInput;
+}
+
+@example(#{ items: #[] })
+model ProviderCatalogList is BoundedList<ProviderCatalogEntry>;
+
+// A catalogue computed from what the Instance supports: no id to `@key`, no read by id.
+@route("/providers")
+@tag("Providers")
+namespace Providers {
+  /** Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console. */
+  @get
+  @requiresScopes(#[ApiTokenScope.integrationsRead])
+  op list(): RateLimited<ProviderCatalogList> | ApiProblem;
 }

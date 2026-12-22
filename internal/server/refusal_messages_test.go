@@ -68,8 +68,8 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API schedule of the sent broadcast is refused with "only draft or scheduled broadcasts can be sent or scheduled"
-				_, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(at)},
-					externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: ext(fixtures.BroadcastSentID)})
+				_, err := c.EmailBroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(at)},
+					externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: ext(fixtures.BroadcastSentID)})
 				return err
 			},
 		},
@@ -82,7 +82,7 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API archive of the scheduled broadcast is refused with "a scheduled or sending broadcast cannot be archived"
-				_, err := c.BroadcastsArchive(t.Context(), externalapi.BroadcastsArchiveParams{BroadcastID: ext(fixtures.BroadcastScheduledID)})
+				_, err := c.EmailBroadcastsArchive(t.Context(), externalapi.EmailBroadcastsArchiveParams{BroadcastID: ext(fixtures.BroadcastScheduledID)})
 				return err
 			},
 		},
@@ -113,8 +113,8 @@ func TestBroadcastRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API set of an unknown segment on a broadcast is refused with "segment not found"
-				_, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentID: testhelper.EID[externalapi.EntityID](missing)},
-					externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: ext(fixtures.BroadcastDraftID)})
+				_, err := c.EmailBroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentID: testhelper.EID[externalapi.EntityID](missing)},
+					externalapi.EmailBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: ext(fixtures.BroadcastDraftID)})
 				return err
 			},
 		},
@@ -150,8 +150,8 @@ func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 func TestBroadcastNotScheduledReadsWithoutAPrefix(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: the unschedule of a draft is refused with "only scheduled broadcasts can be unscheduled"
-	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(),
-		externalapi.BroadcastsUnscheduleParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
+	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).EmailBroadcastsUnschedule(t.Context(),
+		externalapi.EmailBroadcastsUnscheduleParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
 	detail := problemDetail(t, err)
 	assert.Equal(t, "only scheduled broadcasts can be unscheduled", detail)
 }
@@ -163,8 +163,8 @@ func TestBroadcastNotSendingReadsTheSameOnBothSurfaces(t *testing.T) {
 	_, siteErr := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsCancel(t.Context(),
 		siteapi.SiteBroadcastsCancelParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)})
 	// test writes: the API cancel of a draft is refused with "only a sending broadcast can be cancelled"
-	_, apiErr := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite).BroadcastsCancel(t.Context(),
-		externalapi.BroadcastsCancelParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
+	_, apiErr := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite).EmailBroadcastsCancel(t.Context(),
+		externalapi.EmailBroadcastsCancelParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
 
 	siteDetail := problemDetail(t, siteErr)
 	assert.Equal(t, "only a sending broadcast can be cancelled", siteDetail)

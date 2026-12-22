@@ -129,18 +129,6 @@ func (f AutomationRunFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationRunMutation", m)
 }
 
-// The AutomationSegmentObservationFunc type is an adapter to allow the use of ordinary
-// function as AutomationSegmentObservation mutator.
-type AutomationSegmentObservationFunc func(context.Context, *ent.AutomationSegmentObservationMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AutomationSegmentObservationFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AutomationSegmentObservationMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AutomationSegmentObservationMutation", m)
-}
-
 // The AutomationSkippedEntryFunc type is an adapter to allow the use of ordinary
 // function as AutomationSkippedEntry mutator.
 type AutomationSkippedEntryFunc func(context.Context, *ent.AutomationSkippedEntryMutation) (ent.Value, error)

@@ -44,10 +44,20 @@ var streams = []stream{
 	{"Order movements", func(m *meta) *cursor { return &m.Movements }, (*Store).readMovements},
 }
 
-// pass brings the Workspace's file up to the safe horizon: the rows written after its cursors and
-// below the horizon, per table in batches, each committed with its new cursor. The first pass is the
-// Workspace's load from the beginning of its history. It returns the watermark the file ends as of.
+// pass brings the Workspace's file up to the safe horizon: the Events written after its cursor and
+// below the horizon, in batches, each committed with its new cursor. The first pass is the Workspace's
+// load from the beginning of its history. The removals below the horizon are applied before the rows,
+// and a file whose deleted bytes have waited long enough or grown past the threshold is then
+// rewritten. It returns the watermark the file ends as of.
 func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
+	m, err := s.load(ctx, ws)
+	if err != nil || !s.rewriteDue(m) {
+		return m, err
+	}
+	return s.files.rewrite(ctx, ws)
+}
+
+func (s *Store) load(ctx context.Context, ws int64) (meta, error) {
 	started := s.now()
 	rows := 0
 	defer func() { s.met.pass(ctx, s.now().Sub(started), rows) }()
@@ -65,10 +75,13 @@ func (s *Store) pass(ctx context.Context, ws int64) (meta, error) {
 	if err != nil {
 		return meta{}, err
 	}
+	if m, err = s.applyRemovals(ctx, ws, m, horizon); err != nil {
+		return meta{}, err
+	}
+	// A file loaded once replaces the rows it holds by their ids, and so does a load that was cut
+	// short and resumes: a row loaded before the cut may have been updated since, and appending its
+	// new state would count it twice. A load that starts from the beginning appends only.
 	for _, st := range streams {
-		// A file loaded once replaces the rows it holds by their ids, and so does a load that was cut
-		// short and resumes: a row loaded before the cut may have been updated since, and appending its
-		// new state would count it twice. A load that starts from the beginning appends only.
 		replace := m.Loaded || st.cursor(&m).XID > 0
 		for {
 			batch, err := st.read(s, ctx, ws, *st.cursor(&m), horizon)
@@ -334,9 +347,18 @@ func (s *Store) write(ctx context.Context, ws int64, replace bool, rows batch, m
 			return err
 		}
 	}
-	if _, err := tx.ExecContext(ctx, "UPDATE "+a+".meta SET horizon = ?, read_at = ?, events_xid = ?, events_id = ?, orders_xid = ?, orders_id = ?, movements_xid = ?, movements_id = ?, loaded = ?",
-		m.Horizon, m.ReadAt, m.Events.XID, m.Events.ID, m.Orders.XID, m.Orders.ID, m.Movements.XID, m.Movements.ID, m.Loaded); err != nil {
-		return fmt.Errorf("commit the watermark of Workspace %d: %w", ws, err)
+	if err := setMeta(ctx, tx, ws, m); err != nil {
+		return err
 	}
 	return tx.Commit()
+}
+
+// setMeta writes the watermark and the cursors of m in the transaction.
+func setMeta(ctx context.Context, tx *sql.Tx, ws int64, m meta) error {
+	// raw sql: DuckDB; the table is the Workspace's.
+	if _, err := tx.ExecContext(ctx, "UPDATE "+alias(ws)+".meta SET horizon = ?, read_at = ?, events_xid = ?, events_id = ?, orders_xid = ?, orders_id = ?, movements_xid = ?, movements_id = ?, loaded = ?, removal_xid = ?, removal_id = ?, deleted = ?",
+		m.Horizon, m.ReadAt, m.Events.XID, m.Events.ID, m.Orders.XID, m.Orders.ID, m.Movements.XID, m.Movements.ID, m.Loaded, m.RemovalXID, m.RemovalID, m.Deleted); err != nil {
+		return fmt.Errorf("commit the watermark of Workspace %d: %w", ws, err)
+	}
+	return nil
 }

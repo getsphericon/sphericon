@@ -659,9 +659,10 @@ model StoreOrderEvent {
       receivedAt: "2026-03-14T09:30:00Z",
     }
   ],
-  nextCursor: null,
+  totalItems: 1,
+  totalPages: 1,
 })
-model StoreOrderEventHistory is CursorPage<StoreOrderEvent>;
+model StoreOrderEventHistory is NumberedPage<StoreOrderEvent>;
 
 const exampleConnection: ConnectionResource = #{
   id: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",

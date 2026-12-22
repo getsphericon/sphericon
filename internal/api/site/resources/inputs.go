@@ -41,7 +41,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -179,6 +178,10 @@ type Inputs interface {
 
 	// goverter:ignore Opener
 	DomainJoinSet(source *siteapi.SiteSetDomainJoinInput) workspaces.SetDomainJoinInput
+
+	// The page is the request's page and page size, which the handler sets.
+	// goverter:ignore Page
+	SegmentContactsList(source siteapi.SiteSegmentContactsListParams) segments.ContactsListInput
 
 	// goverter:ignore Page
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
@@ -517,10 +520,6 @@ type Inputs interface {
 	// The Contact a Data export names by the email address it holds.
 	// goverter:ignore ID
 	PrivacyDataExport(source *siteapi.SitePrivacyRequestInput) dataexport.OpenInput
-	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
-	// goverter:map Cursor | stringIn
-	// goverter:map Limit | limitIn
-	StoreOrderEventHistory(source siteapi.SiteConnectionsListStoreOrderEventsParams) callbackinterpretation.HistoryInput
 	// The Contacts a CSV export takes and its columns (ADR 0138). The filter is the request's query,
 	// the Contacts list's own (ContactsExportFilter), and the session the request's, which the
 	// handler assigns.
@@ -1306,9 +1305,6 @@ func automationTriggerIn(c Inputs, t siteapi.AutomationTriggerInput) (automation
 			matcher.Kind, matcher.Action = eventmatcher.SelectionCustomer, ev.Selection.OneOf.CustomerEventSelectionInput.Action
 		}
 		return automations.EventTrigger{Matcher: matcher}, nil
-	case siteapi.SegmentTriggerInputAutomationTriggerInputSum:
-		seg := t.OneOf.SegmentTriggerInput
-		return automations.SegmentTrigger{SegmentID: EntityKey(seg.SegmentID)}, nil
 	case siteapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}
@@ -1334,17 +1330,6 @@ func dateOffsetDaysIn(days siteapi.DateOffsetDays) int { return int(days) }
 // automationEntryIn is the Entry policy and the Enrollment key a write gives with its Trigger, an
 // Event Trigger's: an omitted field is left to the module's default, which for the key is none.
 func automationEntryIn(c Inputs, t siteapi.AutomationTriggerInput) automations.Entry {
-	if t.OneOf.Type == siteapi.SegmentTriggerInputAutomationTriggerInputSum {
-		seg := t.OneOf.SegmentTriggerInput
-		var e automations.Entry
-		if policy, ok := seg.EntryPolicy.Get(); ok {
-			e.Policy = c.EntryPolicy(policy)
-		}
-		if hours, ok := seg.CooldownHours.Get(); ok {
-			e.CooldownHours = new(int(hours))
-		}
-		return e
-	}
 	if t.OneOf.Type != siteapi.EventTriggerInputAutomationTriggerInputSum {
 		return automations.Entry{}
 	}
@@ -1756,9 +1741,6 @@ func trackingCallIn(c Inputs, o siteapi.OptSiteTrackingCall) trackingcall.Call {
 }
 
 func trackingOutcomeIn(o siteapi.OptSiteTrackingOutcome) string { return string(o.Or("")) }
-
-// limitIn is a page's size, 0 when the request names none.
-func limitIn(o siteapi.OptInt32) int { return int(o.Or(0)) }
 
 func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Field[postaladdress.Address] {
 	return convert.Patch(in).Map(c.PostalAddress)

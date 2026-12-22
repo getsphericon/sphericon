@@ -40,6 +40,7 @@ public class UnreadCountRequestBuilder extends BaseRequestBuilder {
     /**
      * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field&apos;s tests. Reads only.
      * @return a {@link CustomFieldUnreadCount}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -50,12 +51,14 @@ public class UnreadCountRequestBuilder extends BaseRequestBuilder {
      * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field&apos;s tests. Reads only.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link CustomFieldUnreadCount}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public CustomFieldUnreadCount get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, CustomFieldUnreadCount::createFromDiscriminatorValue);
     }

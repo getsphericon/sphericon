@@ -53,7 +53,7 @@ func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent
 	if w.TimeoutSeconds < automationversionbounds.WaitForEventTimeoutMin {
 		return refuseAt(st, fieldname.TimeoutSeconds, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, automationversionbounds.WaitForEventTimeoutMin))
 	}
-	if err := refuseRule(stepcheck.Name(st, w.Name)); err != nil {
+	if err := refuseRule(stepcheck.Name(st, stepBounds, w.Name)); err != nil {
 		return err
 	}
 	switch a := w.Awaits.(type) {

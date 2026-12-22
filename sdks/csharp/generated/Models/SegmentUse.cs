@@ -22,13 +22,13 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The channel of a broadcast; null for an automation and an on-site form</summary>
+        /// <summary>The channel of a broadcast; null for an on-site form</summary>
         public global::Sphericon.Generated.Models.BroadcastChannel? Channel
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.BroadcastChannel?>("channel"); }
             set { BackingStore?.Set("channel", value); }
         }
-        /// <summary>The id of the broadcast, automation or on-site form, by its kind</summary>
+        /// <summary>The id of the broadcast or on-site form, by its kind</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Id
@@ -44,13 +44,13 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("id", value); }
         }
 #endif
-        /// <summary>What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use</summary>
+        /// <summary>What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use</summary>
         public global::Sphericon.Generated.Models.UsedByKind? Kind
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.UsedByKind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
-        /// <summary>The name of the broadcast, automation or on-site form</summary>
+        /// <summary>The name of the broadcast or on-site form</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name

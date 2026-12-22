@@ -311,13 +311,16 @@ func TestTheStoreExportsItsLoadAndItsLag(t *testing.T) {
 	assert.Empty(t, workspaceLabels)
 }
 
-// startSweeping runs a licensed store over the database at url that passes over every Workspace
-// every 200 ms, so a test sees what it commits soon.
-func startSweeping(t *testing.T, url string) (*httptest.Server, *atomic.Int64) {
+// startSweeping runs a licensed store over a database of its own that passes over every Workspace
+// every 200 ms, and the env committing to that database, so a test sees what it commits soon.
+func startSweeping(t *testing.T) (*testhelper.TestEnv, *httptest.Server) {
 	t.Helper()
+	url := testhelper.RealDBURL(t)
+	env := testhelper.Setup(t, testhelper.CommittedOn(url))
 	cfg := configOn(url, t.TempDir(), licenseKey(t, licensekey.FeatureAnalyticsStore))
 	cfg.Sweep = 200 * time.Millisecond
-	return launch(t, cfg)
+	srv, _ := launch(t, cfg)
+	return env, srv
 }
 
 // revenueAtLeast is an Order revenue test of at least amount in USD, over all time.
@@ -348,8 +351,7 @@ func awaitSet(t *testing.T, c *analyticsclient.Client, ws int64, test condition.
 
 // A refund recorded as an Order movement changes the revenue answer once the store has loaded it.
 func TestARefundMovementChangesTheRevenueOnceLoaded(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	srv, _ := startSweeping(t, env.DatabaseURL)
+	env, srv := startSweeping(t)
 	const ws = fixtures.SegLinesSkuID
 	awaitLoaded(t, srv, ws)
 	c := clientOf(srv, time.Hour)
@@ -370,8 +372,7 @@ func TestARefundMovementChangesTheRevenueOnceLoaded(t *testing.T) {
 
 // An Order whose lines change is answered by its new lines only.
 func TestAnOrderWhoseLinesChangeIsAnsweredByItsNewLinesOnly(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	srv, _ := startSweeping(t, env.DatabaseURL)
+	env, srv := startSweeping(t)
 	const ws = fixtures.SegLinesSkuID
 	awaitLoaded(t, srv, ws)
 	c := clientOf(srv, time.Hour)

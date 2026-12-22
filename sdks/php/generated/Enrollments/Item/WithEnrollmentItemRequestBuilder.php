@@ -47,6 +47,7 @@ class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder
     public function get(?WithEnrollmentItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [EnrollmentResource::class, 'createFromDiscriminatorValue'], $errorMappings);

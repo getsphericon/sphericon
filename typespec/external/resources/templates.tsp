@@ -100,6 +100,5 @@ interface Templates
       ApiTokenScope.templatesWrite,
       ApiTokenScope.templatesWrite,
       TemplatesListFilter,
-      TemplatePage,
-      NumberedQuery
+      TemplatePage
     > {}

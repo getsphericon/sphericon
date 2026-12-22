@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -689,12 +688,6 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.AutomationOccurrenceCursor().Create()
-				if src.SegmentObservedAt != nil {
-					b.SetSegmentObservedAt(*src.SegmentObservedAt)
-				}
-				if src.SegmentGapAt != nil {
-					b.SetSegmentGapAt(*src.SegmentGapAt)
-				}
 				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetSpanStartedAt(src.SpanStartedAt)
 				b.SetDecidedThroughAt(src.DecidedThroughAt)
@@ -757,9 +750,6 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.AutomationRun().Create()
-				if !reflect.ValueOf(src.SegmentEntry).IsZero() {
-					b.SetSegmentEntry(src.SegmentEntry)
-				}
 				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				b.SetVersionID(remap("version", "AutomationVersion", src.VersionID))
@@ -869,60 +859,6 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
-			Kind:           Kinds["AutomationSegmentObservation"],
-			Name:           "AutomationSegmentObservation",
-			Wrapper:        reflect.TypeFor[*AutomationSegmentObservationScoped](),
-			Upsert:         false,
-			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AutomationSegmentObservationUpdate](), reflect.TypeFor[*AutomationSegmentObservationUpdateOne](), reflect.TypeFor[*AutomationSegmentObservationScopedUpdateOne]()},
-			AuditActions:   []string{},
-			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
-				return c.AutomationSegmentObservation.Query().Where(automationsegmentobservation.WorkspaceID(ws)).Order(Asc(automationsegmentobservation.FieldID)).IDs(ctx)
-			},
-			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
-				return s.AutomationSegmentObservation().Get(ctx, id)
-			},
-			Touch: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.AutomationSegmentObservation().UpdateOneID(id).Exec(ctx)
-			},
-			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.AutomationSegmentObservation().Update().Where(automationsegmentobservation.ID(id)).Save(ctx)
-			},
-			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.AutomationSegmentObservation().DeleteOneID(id).Exec(ctx)
-			},
-			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.AutomationSegmentObservation().Delete().Where(automationsegmentobservation.ID(id)).Exec(ctx)
-			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
-				src, err := s.c.AutomationSegmentObservation.Get(ctx, id)
-				if err != nil {
-					return 0, err
-				}
-				b := s.AutomationSegmentObservation().Create()
-				b.SetCursorID(remap("cursor", "AutomationOccurrenceCursor", src.CursorID))
-				b.SetContactID(remap("contact", "Contact", src.ContactID))
-				b.SetVerdict(src.Verdict)
-				b.SetObservedAt(src.ObservedAt)
-				b.SetEventWatermark(src.EventWatermark)
-				switch via {
-				case ReplantBulk:
-					created, err := s.AutomationSegmentObservation().CreateBulk(b).Save(ctx)
-					if err != nil {
-						return 0, err
-					}
-					return created[0].WorkspaceID, nil
-				case ReplantUpsert:
-					return 0, errReplantNoUpsert
-				}
-				created, err := b.Save(ctx)
-				if err != nil {
-					return 0, err
-				}
-				return created.WorkspaceID, nil
-			},
-			Refs: []ScopedRef{},
-		},
-		{
 			Kind:           Kinds["AutomationSkippedEntry"],
 			Name:           "AutomationSkippedEntry",
 			Wrapper:        reflect.TypeFor[*AutomationSkippedEntryScoped](),
@@ -953,9 +889,6 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.AutomationSkippedEntry().Create()
-				if !reflect.ValueOf(src.SegmentEntry).IsZero() {
-					b.SetSegmentEntry(src.SegmentEntry)
-				}
 				b.SetAutomationID(remap("automation", "Automation", src.AutomationID))
 				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				if src.SourceID != nil {
@@ -1160,18 +1093,6 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.TriggerDate).IsZero() {
 					b.SetTriggerDate(src.TriggerDate)
 				}
-				{
-					var stored int64
-					if src.TriggerSegmentID != nil {
-						stored = *src.TriggerSegmentID
-					}
-					if to := remap("trigger_segment", "Segment", stored); to != 0 {
-						b.SetTriggerSegmentID(to)
-					}
-				}
-				if src.TriggerSegmentVersion != nil {
-					b.SetTriggerSegmentVersion(*src.TriggerSegmentVersion)
-				}
 				b.SetExits(src.Exits)
 				if !reflect.ValueOf(src.Goal).IsZero() {
 					b.SetGoal(src.Goal)
@@ -1208,12 +1129,6 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "runs", Target: "AutomationRun", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AutomationVersion().UpdateOneID(id).AddRunIDs(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "trigger_segment", Target: "Segment", OwnsKey: true,
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.AutomationVersion().UpdateOneID(id).SetTriggerSegmentID(target).Exec(ctx)
 					},
 				},
 			},
@@ -3229,9 +3144,6 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				b.SetBackfill(src.Backfill)
 				b.SetSendLocked(src.SendLocked)
-				if !reflect.ValueOf(src.AutomationChain).IsZero() {
-					b.SetAutomationChain(src.AutomationChain)
-				}
 				b.SetLinkedOnRecording(src.LinkedOnRecording)
 				b.SetReactionSuppressed(src.ReactionSuppressed)
 				b.SetAnonymized(src.Anonymized)
@@ -4023,6 +3935,15 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetInboundSettingsEncrypted(src.InboundSettingsEncrypted)
 				}
 				b.SetIngestKey(src.IngestKey + "-replanted")
+				if src.PreviousIngestKey != nil {
+					b.SetPreviousIngestKey(*src.PreviousIngestKey + "-replanted")
+				}
+				if src.KeyRotatedAt != nil {
+					b.SetKeyRotatedAt(*src.KeyRotatedAt)
+				}
+				if src.PreviousIngestKeyExpiresAt != nil {
+					b.SetPreviousIngestKeyExpiresAt(*src.PreviousIngestKeyExpiresAt)
+				}
 				b.SetEnabled(src.Enabled)
 				b.SetIsDefault(src.IsDefault)
 				switch via {

@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 @dataclass
 class SegmentRef(AdditionalDataHolder, BackedModel, Parsable):
     """
-    A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+    A segment as a use of it names it (ADR 0316): a broadcast's audience or an on-site form's. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)

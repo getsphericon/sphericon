@@ -53,6 +53,7 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
     public function get(?TrackingDomainsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TrackingDomainList::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -68,6 +69,7 @@ class TrackingDomainsRequestBuilder extends BaseRequestBuilder
     public function post(SetTrackingDomainInput $body, ?TrackingDomainsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TrackingDomainResource::class, 'createFromDiscriminatorValue'], $errorMappings);

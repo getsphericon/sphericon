@@ -517,7 +517,13 @@ test('configures and runs an import-only Data source using its declared customer
       failed: false,
       processed: 0,
     }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
     getSiteConnectionsGetCustomerImportMockHandler(() => current),
     getSiteConnectionsCreateCustomerImportPreviewMockHandler({
       settings: {

@@ -186,15 +186,6 @@ module Sphericon
           @backing_store.set("resumeAt", value)
         end
 
-        # The Segment version and observation that started this Enrollment (ADR 0316).
-        def segment_entry
-          @backing_store.get("segmentEntry")
-        end
-
-        def segment_entry=(value)
-          @backing_store.set("segmentEntry", value)
-        end
-
         # The Steps the Enrollment reached, in order.
         def timeline
           @backing_store.get("timeline")
@@ -251,7 +242,6 @@ module Sphericon
             "ordinal" => ->(n) { @backing_store.set("ordinal", n.get_number_value) },
             "progressState" => ->(n) { @backing_store.set("progressState", n.get_enum_value(Sphericon::Generated::Models::EnrollmentProgressState)) },
             "resumeAt" => ->(n) { @backing_store.set("resumeAt", n.get_date_time_value) },
-            "segmentEntry" => ->(n) { @backing_store.set("segmentEntry", n.get_object_value(->(pn) { Sphericon::Generated::Models::SegmentEnrollmentEntry.create_from_discriminator_value(pn) })) },
             "timeline" => ->(n) { @backing_store.set("timeline", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::EnrollmentTimelineStep.create_from_discriminator_value(pn) })) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) }
           }
@@ -281,7 +271,6 @@ module Sphericon
           writer.write_number_value("ordinal", @backing_store.get("ordinal"))
           writer.write_enum_value("progressState", @backing_store.get("progressState"))
           writer.write_date_time_value("resumeAt", @backing_store.get("resumeAt"))
-          writer.write_object_value("segmentEntry", @backing_store.get("segmentEntry"))
           writer.write_collection_of_object_values("timeline", @backing_store.get("timeline"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

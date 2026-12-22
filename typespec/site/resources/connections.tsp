@@ -558,15 +558,15 @@ namespace SiteConnections {
 }
 
 namespace SiteConnections {
-  /** Read a page of verified order deliveries for this Connection, newest first. */
+  /** Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342). */
   @segment("order-events")
   @get
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
   op listStoreOrderEvents(
     ...ResourceParameters<ConnectionResource>,
-    ...CursorQuery,
-  ): StoreOrderEventHistory | SiteErrorResponse;
+    ...PageQuery,
+  ): Page<StoreOrderEvent> | SiteErrorResponse;
 
   /** Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
   // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.

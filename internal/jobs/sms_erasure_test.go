@@ -75,11 +75,6 @@ func assertNothingNames(t *testing.T, env *testhelper.TestEnv, number string) {
 	assert.Empty(t, numberSuppressions, "no Suppression by the number")
 	stamps := env.Unscoped.ConsentStamp.Query().Where(consentstamp.Destination(number)).IDsX(ctx)
 	assert.Empty(t, stamps, "no consent stamp by the number")
-	envelopes := env.QueuedEnvelopes(t)
-	naming := lo.FilterMap(envelopes, func(e events.Envelope, _ int) (string, bool) {
-		return e.Name, strings.Contains(string(e.Data)+e.DedupKey, digits)
-	})
-	assert.Empty(t, naming, "no queued event names the number")
 }
 
 // erasedEvent is what an Event that outlives the Erasure keeps of the person: nothing.

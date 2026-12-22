@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.Broadcasts.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -18,18 +17,6 @@ namespace Sphericon.Generated.Broadcasts
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BroadcastsRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>Gets an item from the Sphericon.Generated.broadcasts.item collection</summary>
-        /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder this[string position]
-        {
-            get
-            {
-                var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("broadcastId", position);
-                return new global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder(urlTplParams, RequestAdapter);
-            }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder"/> and sets the default values.
         /// </summary>
@@ -52,6 +39,7 @@ namespace Sphericon.Generated.Broadcasts
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -65,6 +53,7 @@ namespace Sphericon.Generated.Broadcasts
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastPage>(requestInfo, global::Sphericon.Generated.Models.BroadcastPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);

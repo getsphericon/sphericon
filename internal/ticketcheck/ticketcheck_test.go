@@ -318,25 +318,6 @@ func TestReviewHoldsASpecUntilItHasSlices(t *testing.T) {
 	}
 }
 
-func TestCommentNamesEveryFindingAndTheWayOut(t *testing.T) {
-	comment := ticketcheck.Comment(ticketcheck.Report{
-		Gaps:     []ticketcheck.Gap{{ADR: "0136"}, {ADR: "0126", Tickets: []int{1400}}},
-		Unlinked: []int{1400, 1401},
-		Unsliced: true,
-	})
-	require.Contains(t, comment, "- ADR 0136 is not built, and no ticket builds it yet\n")
-	require.Contains(t, comment, "- ADR 0126 is not built yet: #1400 builds it\n")
-	require.Contains(t, comment, "- the body says it is blocked by #1400, #1401, with no native blocking edge\n")
-	require.Contains(t, comment, "- a spec with no slices: no sub-issue builds it yet\n")
-	require.Contains(t, comment, "`Without ADR <NNNN>: <why>`")
-	require.Contains(t, comment, "`/to-tickets`")
-	require.Contains(t, comment, "not a request for `/triage`")
-
-	gapsOnly := ticketcheck.Comment(ticketcheck.Report{Gaps: []ticketcheck.Gap{{ADR: "0136"}}})
-	require.NotContains(t, gapsOnly, "`/to-tickets`")
-	require.NotContains(t, gapsOnly, "native blocking edge for each issue")
-}
-
 func TestReviewHandOffNamesTheTicketThatBuildsThePart(t *testing.T) {
 	const spec = "## User Stories\n\n## Implementation Decisions"
 	// #40 is a sliced spec that is closed: the part it names is on main, so the hand-off keeps no one

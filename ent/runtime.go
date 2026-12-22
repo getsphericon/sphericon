@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -359,28 +358,13 @@ func init() {
 	// automationrun.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	automationrun.UpdateDefaultUpdatedAt = automationrunDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// automationrunDescBeganAt is the schema descriptor for began_at field.
-	automationrunDescBeganAt := automationrunFields[8].Descriptor()
+	automationrunDescBeganAt := automationrunFields[7].Descriptor()
 	// automationrun.DefaultBeganAt holds the default value on creation for the began_at field.
 	automationrun.DefaultBeganAt = automationrunDescBeganAt.Default.(func() time.Time)
 	// automationrunDescChain is the schema descriptor for chain field.
-	automationrunDescChain := automationrunFields[16].Descriptor()
+	automationrunDescChain := automationrunFields[15].Descriptor()
 	// automationrun.DefaultChain holds the default value on creation for the chain field.
 	automationrun.DefaultChain = automationrunDescChain.Default.([]int64)
-	automationsegmentobservationMixin := schema.AutomationSegmentObservation{}.Mixin()
-	automationsegmentobservationMixinFields0 := automationsegmentobservationMixin[0].Fields()
-	_ = automationsegmentobservationMixinFields0
-	automationsegmentobservationFields := schema.AutomationSegmentObservation{}.Fields()
-	_ = automationsegmentobservationFields
-	// automationsegmentobservationDescCreatedAt is the schema descriptor for created_at field.
-	automationsegmentobservationDescCreatedAt := automationsegmentobservationMixinFields0[0].Descriptor()
-	// automationsegmentobservation.DefaultCreatedAt holds the default value on creation for the created_at field.
-	automationsegmentobservation.DefaultCreatedAt = automationsegmentobservationDescCreatedAt.Default.(func() time.Time)
-	// automationsegmentobservationDescUpdatedAt is the schema descriptor for updated_at field.
-	automationsegmentobservationDescUpdatedAt := automationsegmentobservationMixinFields0[1].Descriptor()
-	// automationsegmentobservation.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	automationsegmentobservation.DefaultUpdatedAt = automationsegmentobservationDescUpdatedAt.Default.(func() time.Time)
-	// automationsegmentobservation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	automationsegmentobservation.UpdateDefaultUpdatedAt = automationsegmentobservationDescUpdatedAt.UpdateDefault.(func() time.Time)
 	automationskippedentryMixin := schema.AutomationSkippedEntry{}.Mixin()
 	automationskippedentryMixinFields0 := automationskippedentryMixin[0].Fields()
 	_ = automationskippedentryMixinFields0
@@ -432,12 +416,8 @@ func init() {
 	automationversionDescVersion := automationversionMixinFields2[1].Descriptor()
 	// automationversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	automationversion.VersionValidator = automationversionDescVersion.Validators[0].(func(int) error)
-	// automationversionDescTriggerSegmentVersion is the schema descriptor for trigger_segment_version field.
-	automationversionDescTriggerSegmentVersion := automationversionFields[8].Descriptor()
-	// automationversion.TriggerSegmentVersionValidator is a validator for the "trigger_segment_version" field. It is called by the builders before save.
-	automationversion.TriggerSegmentVersionValidator = automationversionDescTriggerSegmentVersion.Validators[0].(func(int64) error)
 	// automationversionDescExits is the schema descriptor for exits field.
-	automationversionDescExits := automationversionFields[9].Descriptor()
+	automationversionDescExits := automationversionFields[7].Descriptor()
 	// automationversion.DefaultExits holds the default value on creation for the exits field.
 	automationversion.DefaultExits = automationversionDescExits.Default.([]eventmatcher.Matcher)
 	bindingMixin := schema.Binding{}.Mixin()
@@ -1082,19 +1062,19 @@ func init() {
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
 	// eventDescLinkedOnRecording is the schema descriptor for linked_on_recording field.
-	eventDescLinkedOnRecording := eventFields[24].Descriptor()
+	eventDescLinkedOnRecording := eventFields[23].Descriptor()
 	// event.DefaultLinkedOnRecording holds the default value on creation for the linked_on_recording field.
 	event.DefaultLinkedOnRecording = eventDescLinkedOnRecording.Default.(bool)
 	// eventDescReactionSuppressed is the schema descriptor for reaction_suppressed field.
-	eventDescReactionSuppressed := eventFields[25].Descriptor()
+	eventDescReactionSuppressed := eventFields[24].Descriptor()
 	// event.DefaultReactionSuppressed holds the default value on creation for the reaction_suppressed field.
 	event.DefaultReactionSuppressed = eventDescReactionSuppressed.Default.(bool)
 	// eventDescAnonymized is the schema descriptor for anonymized field.
-	eventDescAnonymized := eventFields[26].Descriptor()
+	eventDescAnonymized := eventFields[25].Descriptor()
 	// event.DefaultAnonymized holds the default value on creation for the anonymized field.
 	event.DefaultAnonymized = eventDescAnonymized.Default.(bool)
 	// eventDescRuleCaused is the schema descriptor for rule_caused field.
-	eventDescRuleCaused := eventFields[27].Descriptor()
+	eventDescRuleCaused := eventFields[26].Descriptor()
 	// event.DefaultRuleCaused holds the default value on creation for the rule_caused field.
 	event.DefaultRuleCaused = eventDescRuleCaused.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
@@ -1448,7 +1428,7 @@ func init() {
 	// integration.IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	integration.IngestKeyValidator = integrationDescIngestKey.Validators[0].(func(string) error)
 	// integrationDescIsDefault is the schema descriptor for is_default field.
-	integrationDescIsDefault := integrationFields[9].Descriptor()
+	integrationDescIsDefault := integrationFields[12].Descriptor()
 	// integration.DefaultIsDefault holds the default value on creation for the is_default field.
 	integration.DefaultIsDefault = integrationDescIsDefault.Default.(bool)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()

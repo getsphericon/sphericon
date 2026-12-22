@@ -41,6 +41,7 @@ class PreviewsRequestBuilder extends BaseRequestBuilder
     public function post(CustomerImportPageInput $body, ?PreviewsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [CustomerImportPreview::class, 'createFromDiscriminatorValue'], $errorMappings);

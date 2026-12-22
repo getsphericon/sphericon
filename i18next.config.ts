@@ -59,7 +59,7 @@ export default defineConfig({
       'settings.orderEvents.operationKinds.*',
       'settings.orderEvents.operationOutcomes.*',
       'settings.postalAddressFields.*',
-      'setupChecklist.steps.*.action',
+      'setupChecklist.senderStatus.*',
       'signin.errors.*',
       'suppressions.reasons.*',
       'templates.purposes.*',

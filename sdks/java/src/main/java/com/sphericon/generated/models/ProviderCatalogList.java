@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row perSending domain): every item in one response, no `nextCursor` and no total (ADR 0222).
+ * The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row perSending domain): every item in one response, no page and no total (ADR 0222).
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ProviderCatalogList implements AdditionalDataHolder, BackedModel, Parsable {

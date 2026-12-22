@@ -2,6 +2,7 @@ package integrations
 
 import (
 	"context"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -10,9 +11,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -30,7 +33,14 @@ import (
 // nothing else (docs/architecture/workspace-scoping.md, Workspace scoping). An unknown key is ErrNotFound.
 func (m *Ingest) ByIngestKey(ctx context.Context, c *ent.Unscoped, key string) (*ent.Integration, error) {
 	row, err := c.Integration.Query().
-		Where(integration.IngestKey(key), integration.HasWorkspaceWith(workspaces.Live())).
+		Where(
+			integration.Or(
+				integration.IngestKey(key),
+				// The key a rotation replaced reads callbacks until its overlap ends (ADR 0344).
+				integration.And(integration.PreviousIngestKey(key), integration.PreviousIngestKeyExpiresAtGT(m.now())),
+			),
+			integration.HasWorkspaceWith(workspaces.Live()),
+		).
 		Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -103,21 +113,44 @@ func (m *Module) sealInbound(ctx context.Context, row *ent.Integration, in inbou
 	return inboundSide{}, nil
 }
 
-// RegenerateKey gives the Integration a new hook key and answers its View: the old hook URL
-// stops working at once. The write is audited like any other edit of the Integration; the key
-// itself never reaches the entry.
+// keyRotationOverlap is how long the hook URL a rotation replaced keeps reading callbacks (ADR 0344).
+const keyRotationOverlap = 24 * time.Hour
+
+var errKeyRotationInProgress = validation.Conflict("integrations: a key rotation is in its overlap", i18n.ErrorsIntegrationKeyRotationInProgress)
+
+// KeyRotation is a rotation of an Integration's hook key and its overlap.
+type KeyRotation struct {
+	// View is the Integration after the rotation.
+	View View
+	// StartedAt is when the new key took over.
+	StartedAt time.Time
+	// PreviousKeyExpiresAt is when the previous hook URL stops reading callbacks.
+	PreviousKeyExpiresAt time.Time
+}
+
+// RotateKey gives the Integration a new hook key and answers its View with the rotation: the new key
+// takes over at once, and the previous hook URL keeps reading callbacks for 24 hours (ADR 0344). A
+// rotation while the overlap of the last one runs is a conflict that names that rotation
+// (validation.OverlapError). The write is audited like any other edit of the Integration; the keys
+// themselves never reach the entry.
 //
 // A provider the app points at the hook (a Telegram bot that holds its webhook, an SMS sender whose
-// callbacks the app registered) is pointed at the new URL first; its refusal refuses the
-// regeneration and the old key stays. A deleted Integration keeps its key: it is ErrNotFound, as an unknown id is.
-func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+// callbacks the app registered) is pointed at the new URL first, as it was before the overlap; its
+// refusal refuses the rotation and the old key stays. A deleted Integration keeps its key: it is
+// ErrNotFound, as an unknown id is.
+func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRotation, error) {
 	key := credentials.GenerateIngestKey()
 	var row *ent.Integration
+	var rotation KeyRotation
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		current, err := m.editable(ctx, ts, id)
 		if err != nil {
 			return err
+		}
+		now := m.now().Truncate(time.Microsecond)
+		if end := current.PreviousIngestKeyExpiresAt; end != nil && end.After(now) {
+			return &validation.OverlapError{Refusal: errKeyRotationInProgress, StartedAt: *current.KeyRotatedAt, PreviousKeyExpiresAt: *end}
 		}
 		kind, err := m.kindOfRow(ctx, current)
 		if err != nil {
@@ -129,7 +162,12 @@ func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (Vi
 				return err
 			}
 		}
-		upd := ts.Integration().UpdateOneID(id).Where(integration.DiscardedAtIsNil()).SetIngestKey(key)
+		rotation = KeyRotation{StartedAt: now, PreviousKeyExpiresAt: now.Add(keyRotationOverlap)}
+		upd := ts.Integration().UpdateOneID(id).Where(integration.DiscardedAtIsNil()).
+			SetIngestKey(key).
+			SetPreviousIngestKey(current.IngestKey).
+			SetKeyRotatedAt(rotation.StartedAt).
+			SetPreviousIngestKeyExpiresAt(rotation.PreviousKeyExpiresAt)
 		if sealed != nil {
 			upd.SetConfigEncrypted(*sealed)
 		}
@@ -137,7 +175,8 @@ func (m *Module) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (Vi
 		return err
 	})
 	if err != nil {
-		return View{}, db.NotFoundAs(err, ErrNotFound)
+		return KeyRotation{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	return m.viewOf(ctx, s, row)
+	rotation.View, err = m.viewOf(ctx, s, row)
+	return rotation, err
 }

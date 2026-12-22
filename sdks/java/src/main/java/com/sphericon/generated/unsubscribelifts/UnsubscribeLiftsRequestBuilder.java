@@ -40,6 +40,7 @@ public class UnsubscribeLiftsRequestBuilder extends BaseRequestBuilder {
      * Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your ownaccount page. The body names the Channel (`email` only), the address and the Sending source(`broadcasts` if omitted). The lift only applies to that source. For example, lifting`broadcasts` leaves an `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409`unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a successthat lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records noConfirmation: a Workspace that requires confirmed opt-in still needs one for an address that lefteverything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves aBroadcast&apos;s unsubscribe count as it was. The lift takes the place of the opt-out in the order ofconsent observations (ADR 0154) at the time of the call. It is not an MCP tool.
      * @param body Request body for recording an unsubscribe
      * @return a {@link LiftUnsubscribeResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class UnsubscribeLiftsRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for recording an unsubscribe
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link LiftUnsubscribeResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class UnsubscribeLiftsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, LiftUnsubscribeResult::createFromDiscriminatorValue);
     }

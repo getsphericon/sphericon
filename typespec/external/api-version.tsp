@@ -69,3 +69,52 @@ model NoContentRateLimited {
   ...ApiResponseHeaders;
   ...IdempotentReplayHeader;
 }
+
+/**
+ * The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in
+ * `Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation
+ * that declares the rate-limit headers, by `@derivedErrors`, never by hand.
+ */
+@error
+model TooManyRequests {
+  @statusCode statusCode: 429;
+  @header contentType: "application/problem+json";
+
+  /** Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem` */
+  @header("Retry-After") retryAfter?: int32;
+
+  /** What the token has left in each of its limits: `"default";a=0;w=41` */
+  @header("RateLimit") rateLimit?: string;
+
+  /** The quotas of the token, one item per limit: `"default";q=100;w=60` */
+  @header("RateLimit-Policy") rateLimitPolicy?: string;
+
+  ...ApiVersionHeader;
+  @body body: ProblemDetails;
+}
+
+/**
+ * The answer of an edit whose `If-Match` is no longer the resource's Revision (ADR 0222, ADR 0344):
+ * `412`, nothing was written. Declared on every operation that takes `If-Match`, by `@derivedErrors`.
+ */
+@error
+model PreconditionFailed {
+  @statusCode statusCode: 412;
+  @header contentType: "application/problem+json";
+  ...RateLimitHeaders;
+  ...ApiVersionHeader;
+  @body body: ProblemDetails;
+}
+
+/**
+ * The answer of an edit with no `If-Match` (ADR 0222, ADR 0344): `428`, nothing was written.
+ * Declared on every operation that takes `If-Match`, by `@derivedErrors`.
+ */
+@error
+model PreconditionRequired {
+  @statusCode statusCode: 428;
+  @header contentType: "application/problem+json";
+  ...RateLimitHeaders;
+  ...ApiVersionHeader;
+  @body body: ProblemDetails;
+}

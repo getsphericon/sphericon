@@ -33,13 +33,14 @@ import {
   getSiteConnectionsPauseUrl,
   getSiteConnectionsCreateOAuthAttemptUrl,
   getSiteConnectionsDiscardStoreOrderEventUrl,
+  getSiteConnectionsListStoreOrderEventsUrl,
   getSiteConnectionsRetryStoreOrderEventUrl,
   getSiteConnectionsAcknowledgeStoreOrderEventUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
-import { inTurn } from '../../../test/answers.ts'
+import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SHOPIFY_DATA_SOURCE,
@@ -116,13 +117,14 @@ test('a paused store says how many deliveries wait for its resume', async () => 
     .toBeVisible()
 })
 
-async function openStore(providerId = store.providerId) {
+async function openStore(providerId = store.providerId, page?: string) {
   worker.use(getSiteDataSourcesListMockHandler([]))
   return renderWithRouter(
     <ConnectStorePage />,
     withSearch(routeMount(Route, { workspaceId: '101' }), {
       providerId,
       connectionId: JSON.stringify(store.id),
+      ...(page && { page }),
     }),
   )
 }
@@ -199,7 +201,13 @@ test('starts live order delivery independently and resumes a failed historical i
         return HttpResponse.json(subscription)
       },
     ),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
     http.get<{ workspaceId: string; connectionId: string }>(
       getSiteConnectionsGetOrderImportUrl(':workspaceId', ':connectionId', {
         streamId: 'orders',
@@ -281,7 +289,10 @@ test('pausing historical import keeps a live subscription and its event history'
           receivedAt: '2026-12-17T10:00:00Z',
         },
       ],
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
     }),
     getSiteConnectionsGetOrderImportMockHandler({
       syncMode: 'backfill',
@@ -335,7 +346,13 @@ test('reviews all affected store and sending uses before pausing the account', a
       getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
       () => HttpResponse.json(record),
     ),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
     getSiteConnectionsGetOrderImportMockHandler({
       syncMode: 'backfill',
       parameters: {},
@@ -406,7 +423,13 @@ test('offers to reauthorize the same store when the connection check reports a m
       failed: false,
       processed: 0,
     }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
     getSiteConnectionsCheckMockHandler({
       access: 'available',
       features: [],
@@ -467,7 +490,13 @@ test('a store the catalog declares by capabilities and setup gets the same scree
       failed: false,
       processed: 0,
     }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
   )
 
   const { screen } = await openStore(example.providerId)
@@ -582,7 +611,10 @@ test('a Member who manages Connections inspects operation outcomes and recovers 
           acknowledgedAt: '2026-12-17T09:30:00Z',
         },
       ],
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 3,
+      totalPages: 1,
     }),
     http.post<{ workspaceId: string; orderEventId: string }>(
       getSiteConnectionsRetryStoreOrderEventUrl(':workspaceId', ':orderEventId'),
@@ -661,7 +693,10 @@ test('a Member without the right to manage Connections sees no delivery to settl
           receivedAt: '2026-12-17T10:00:00Z',
         },
       ],
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 2,
+      totalPages: 1,
     }),
   )
 
@@ -727,7 +762,13 @@ test('configures and copies the receiving address for a manual callback source',
       reception = { address, consentQuestions: { 'ticket-form': 'required' } }
       return reception
     }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
   )
 
   const { screen } = await openStore(provider.providerId)
@@ -818,7 +859,13 @@ test('renders subscription settings and recovers from a failed topic change', as
       subscription = nextResponse()
       return subscription
     }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
   )
   const { screen } = await openStore(provider.providerId)
   await expect.element(screen.getByRole('heading', { name: 'Ticket closed' })).toBeVisible()
@@ -837,4 +884,99 @@ test('renders subscription settings and recovers from a failed topic change', as
   await expect
     .element(screen.getByRole('heading', { name: 'Order import' }))
     .not.toBeInTheDocument()
+})
+
+// One page of a store's order events, of 26 deliveries at 25 a page.
+const eventsPage = (page: number, kind: string) => () =>
+  HttpResponse.json({
+    items: [
+      { id: testId(60 - page), kind, outcome: 'applied', receivedAt: '2026-12-17T10:00:00Z' },
+    ],
+    page,
+    pageSize: 25,
+    totalItems: 26,
+    totalPages: 2,
+  })
+
+test("pages a store's order events by number, the page in the URL, with the total", async () => {
+  const asked: (string | null)[][] = []
+  const answers = new Map<string | null, () => Response>([
+    ['1', eventsPage(1, 'order.paid')],
+    ['2', eventsPage(2, 'order.refunded')],
+  ])
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: true,
+      complete: true,
+      failed: false,
+      processed: 12,
+    }),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsListStoreOrderEventsUrl(':workspaceId', ':connectionId'),
+      ({ request }) => {
+        const query = new URL(request.url).searchParams
+        asked.push([query.get('page'), query.get('pageSize')])
+        return answerOf(answers, query.get('page'))()
+      },
+    ),
+  )
+
+  const { screen, router } = await openStore()
+  await expect.element(screen.getByText('order.paid')).toBeVisible()
+  await expect.element(screen.getByText('order.refunded')).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Next page' }).click()
+
+  await expect.element(screen.getByText('order.refunded')).toBeVisible()
+  expect(router.state.location.search).toMatchObject({ page: 2 })
+  expect(asked).toContainEqual(['2', '25'])
+})
+
+test("opens the order events page of the route's search", async () => {
+  const asked: (string | null)[] = []
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([store]),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: true,
+      complete: true,
+      failed: false,
+      processed: 12,
+    }),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsListStoreOrderEventsUrl(':workspaceId', ':connectionId'),
+      ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get('page'))
+        return HttpResponse.json({
+          items: [
+            {
+              id: testId(58),
+              kind: 'order.refunded',
+              outcome: 'applied',
+              receivedAt: '2026-12-17T10:00:00Z',
+            },
+          ],
+          page: 2,
+          pageSize: 25,
+          totalItems: 26,
+          totalPages: 2,
+        })
+      },
+    ),
+  )
+
+  const { screen } = await openStore(store.providerId, '2')
+  await expect.element(screen.getByText('order.refunded')).toBeVisible()
+  expect(asked).toContain('2')
 })

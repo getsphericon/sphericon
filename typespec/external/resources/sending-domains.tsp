@@ -19,23 +19,24 @@ model UpdateSendingDomainInput {
   defaultReplyTo?: EmailAddress | null;
 }
 
-/** A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ExampleSendingDomain], nextCursor: null })
-model SendingDomainList is CursorPage<SendingDomainResource>;
+/** A page of the Workspace's Sending domains, ascending by id, with the exact totals (ADR 0342) */
+@example(#{ items: #[ExampleSendingDomain], totalItems: 1, totalPages: 1 })
+model SendingDomainPage is NumberedPage<SendingDomainResource>;
 
 // The by-id operations are routed by hand: `SendingDomainResource` is shared with /site, whose key is
 // renamed by its own change, so `@key` cannot name `sendingDomainId` for /api alone.
 @tag("Sending domains")
 interface SendingDomains {
-  /** List resources with pagination */
+  /** List resources, a page at a time */
   @list
   @listsResource(SendingDomainResource)
   @get
   @autoRoute
   @requiresScopes(#[ApiTokenScope.sendingDomainsRead])
-  list(...ResourceCollectionParameters<SendingDomainResource>, ...CursorQuery):
-    | RateLimited<SendingDomainList>
-    | ApiProblem;
+  list(
+    ...ResourceCollectionParameters<SendingDomainResource>,
+    ...NumberedQuery,
+  ): RateLimited<SendingDomainPage> | ApiProblem;
 
   /** Create a resource */
   @createsResource(SendingDomainResource)

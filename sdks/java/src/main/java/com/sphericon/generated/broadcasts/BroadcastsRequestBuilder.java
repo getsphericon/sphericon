@@ -9,7 +9,6 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.broadcasts.item.WithBroadcastItemRequestBuilder;
 import com.sphericon.generated.models.BroadcastChannel;
 import com.sphericon.generated.models.BroadcastPage;
 import com.sphericon.generated.models.ProblemDetails;
@@ -22,18 +21,6 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BroadcastsRequestBuilder extends BaseRequestBuilder {
-    /**
-     * Gets an item from the com.sphericon.generated.broadcasts.item collection
-     * @param broadcastId Unique identifier
-     * @return a {@link WithBroadcastItemRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public WithBroadcastItemRequestBuilder byBroadcastId(@jakarta.annotation.Nonnull final String broadcastId) {
-        Objects.requireNonNull(broadcastId);
-        final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("broadcastId", broadcastId);
-        return new WithBroadcastItemRequestBuilder(urlTplParams, requestAdapter);
-    }
     /**
      * Instantiates a new {@link BroadcastsRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request
@@ -53,6 +40,7 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
     /**
      * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
      * @return a {@link BroadcastPage}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -63,12 +51,14 @@ public class BroadcastsRequestBuilder extends BaseRequestBuilder {
      * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link BroadcastPage}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public BroadcastPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, BroadcastPage::createFromDiscriminatorValue);
     }

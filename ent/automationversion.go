@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
-	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -52,10 +51,6 @@ type AutomationVersion struct {
 	TriggerFilter *conditiontree.EventFilter `json:"trigger_filter,omitempty"`
 	// TriggerDate holds the value of the "trigger_date" field.
 	TriggerDate *datetrigger.Date `json:"trigger_date,omitempty"`
-	// TriggerSegmentID holds the value of the "trigger_segment_id" field.
-	TriggerSegmentID *int64 `json:"trigger_segment_id,omitempty"`
-	// TriggerSegmentVersion holds the value of the "trigger_segment_version" field.
-	TriggerSegmentVersion *int64 `json:"trigger_segment_version,omitempty"`
 	// Exits holds the value of the "exits" field.
 	Exits []eventmatcher.Matcher `json:"exits,omitempty"`
 	// Goal holds the value of the "goal" field.
@@ -80,11 +75,9 @@ type AutomationVersionEdges struct {
 	Automation *Automation `json:"automation,omitempty"`
 	// Runs holds the value of the runs edge.
 	Runs []*AutomationRun `json:"runs,omitempty"`
-	// TriggerSegment holds the value of the trigger_segment edge.
-	TriggerSegment *Segment `json:"trigger_segment,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -118,17 +111,6 @@ func (e AutomationVersionEdges) RunsOrErr() ([]*AutomationRun, error) {
 	return nil, &NotLoadedError{edge: "runs"}
 }
 
-// TriggerSegmentOrErr returns the TriggerSegment value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e AutomationVersionEdges) TriggerSegmentOrErr() (*Segment, error) {
-	if e.TriggerSegment != nil {
-		return e.TriggerSegment, nil
-	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: segment.Label}
-	}
-	return nil, &NotLoadedError{edge: "trigger_segment"}
-}
-
 // scanValues returns the types for scanning values from sql.Rows.
 func (*AutomationVersion) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -136,7 +118,7 @@ func (*AutomationVersion) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case automationversion.FieldSteps, automationversion.FieldTriggerChannels, automationversion.FieldTriggerChannelSnapshot, automationversion.FieldTriggerFilter, automationversion.FieldTriggerDate, automationversion.FieldExits, automationversion.FieldGoal:
 			values[i] = new([]byte)
-		case automationversion.FieldID, automationversion.FieldWorkspaceID, automationversion.FieldAutomationID, automationversion.FieldVersion, automationversion.FieldTriggerSegmentID, automationversion.FieldTriggerSegmentVersion, automationversion.FieldCooldownSeconds:
+		case automationversion.FieldID, automationversion.FieldWorkspaceID, automationversion.FieldAutomationID, automationversion.FieldVersion, automationversion.FieldCooldownSeconds:
 			values[i] = new(sql.NullInt64)
 		case automationversion.FieldPublicationState, automationversion.FieldTriggerAction, automationversion.FieldEntryPolicy, automationversion.FieldEnrollmentKey:
 			values[i] = new(sql.NullString)
@@ -245,20 +227,6 @@ func (_m *AutomationVersion) assignValues(columns []string, values []any) error 
 					return fmt.Errorf("unmarshal field trigger_date: %w", err)
 				}
 			}
-		case automationversion.FieldTriggerSegmentID:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field trigger_segment_id", values[i])
-			} else if value.Valid {
-				_m.TriggerSegmentID = new(int64)
-				*_m.TriggerSegmentID = value.Int64
-			}
-		case automationversion.FieldTriggerSegmentVersion:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field trigger_segment_version", values[i])
-			} else if value.Valid {
-				_m.TriggerSegmentVersion = new(int64)
-				*_m.TriggerSegmentVersion = value.Int64
-			}
 		case automationversion.FieldExits:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field exits", values[i])
@@ -322,11 +290,6 @@ func (_m *AutomationVersion) QueryRuns() *AutomationRunQuery {
 	return NewAutomationVersionClient(_m.config).QueryRuns(_m)
 }
 
-// QueryTriggerSegment queries the "trigger_segment" edge of the AutomationVersion entity.
-func (_m *AutomationVersion) QueryTriggerSegment() *SegmentQuery {
-	return NewAutomationVersionClient(_m.config).QueryTriggerSegment(_m)
-}
-
 // Update returns a builder for updating this AutomationVersion.
 // Note that you need to call AutomationVersion.Unwrap() before calling this method if this AutomationVersion
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -385,16 +348,6 @@ func (_m *AutomationVersion) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("trigger_date=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TriggerDate))
-	builder.WriteString(", ")
-	if v := _m.TriggerSegmentID; v != nil {
-		builder.WriteString("trigger_segment_id=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.TriggerSegmentVersion; v != nil {
-		builder.WriteString("trigger_segment_version=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
 	builder.WriteString(", ")
 	builder.WriteString("exits=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Exits))

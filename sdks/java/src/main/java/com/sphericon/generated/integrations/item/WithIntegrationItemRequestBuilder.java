@@ -8,7 +8,7 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.integrations.item.regeneratekey.RegenerateKeyRequestBuilder;
+import com.sphericon.generated.integrations.item.keyrotations.KeyRotationsRequestBuilder;
 import com.sphericon.generated.models.IntegrationResource;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateIntegrationInput;
@@ -22,12 +22,12 @@ import java.util.Objects;
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithIntegrationItemRequestBuilder extends BaseRequestBuilder {
     /**
-     * The regenerateKey property
-     * @return a {@link RegenerateKeyRequestBuilder}
+     * The keyRotations property
+     * @return a {@link KeyRotationsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public RegenerateKeyRequestBuilder regenerateKey() {
-        return new RegenerateKeyRequestBuilder(pathParameters, requestAdapter);
+    public KeyRotationsRequestBuilder keyRotations() {
+        return new KeyRotationsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link WithIntegrationItemRequestBuilder} and sets the default values.
@@ -47,6 +47,7 @@ public class WithIntegrationItemRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void delete() {
@@ -55,17 +56,20 @@ public class WithIntegrationItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it (`usedBy` names them). A hook URL registered at the Provider is released, best effort.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void delete(@jakarta.annotation.Nullable final java.util.function.Consumer<DeleteRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toDeleteRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
      * Get an integration by ID, deleted or not
      * @return a {@link IntegrationResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -76,12 +80,14 @@ public class WithIntegrationItemRequestBuilder extends BaseRequestBuilder {
      * Get an integration by ID, deleted or not
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link IntegrationResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public IntegrationResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, IntegrationResource::createFromDiscriminatorValue);
     }
@@ -89,6 +95,9 @@ public class WithIntegrationItemRequestBuilder extends BaseRequestBuilder {
      * Update an integration; a deleted one is read-only and answers 404
      * @param body Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
      * @return a {@link IntegrationResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -100,6 +109,9 @@ public class WithIntegrationItemRequestBuilder extends BaseRequestBuilder {
      * @param body Update an Integration. Omit `config` to keep stored credentials; blank secret fields inside it keep the stored secret.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link IntegrationResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -107,6 +119,9 @@ public class WithIntegrationItemRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("412", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("428", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, IntegrationResource::createFromDiscriminatorValue);
     }

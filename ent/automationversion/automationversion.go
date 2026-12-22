@@ -42,10 +42,6 @@ const (
 	FieldTriggerFilter = "trigger_filter"
 	// FieldTriggerDate holds the string denoting the trigger_date field in the database.
 	FieldTriggerDate = "trigger_date"
-	// FieldTriggerSegmentID holds the string denoting the trigger_segment_id field in the database.
-	FieldTriggerSegmentID = "trigger_segment_id"
-	// FieldTriggerSegmentVersion holds the string denoting the trigger_segment_version field in the database.
-	FieldTriggerSegmentVersion = "trigger_segment_version"
 	// FieldExits holds the string denoting the exits field in the database.
 	FieldExits = "exits"
 	// FieldGoal holds the string denoting the goal field in the database.
@@ -62,8 +58,6 @@ const (
 	EdgeAutomation = "automation"
 	// EdgeRuns holds the string denoting the runs edge name in mutations.
 	EdgeRuns = "runs"
-	// EdgeTriggerSegment holds the string denoting the trigger_segment edge name in mutations.
-	EdgeTriggerSegment = "trigger_segment"
 	// Table holds the table name of the automationversion in the database.
 	Table = "automation_versions"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -87,13 +81,6 @@ const (
 	RunsInverseTable = "automation_runs"
 	// RunsColumn is the table column denoting the runs relation/edge.
 	RunsColumn = "version_id"
-	// TriggerSegmentTable is the table that holds the trigger_segment relation/edge.
-	TriggerSegmentTable = "automation_versions"
-	// TriggerSegmentInverseTable is the table name for the Segment entity.
-	// It exists in this package in order to avoid circular dependency with the "segment" package.
-	TriggerSegmentInverseTable = "segments"
-	// TriggerSegmentColumn is the table column denoting the trigger_segment relation/edge.
-	TriggerSegmentColumn = "trigger_segment_id"
 )
 
 // Columns holds all SQL columns for automationversion fields.
@@ -111,8 +98,6 @@ var Columns = []string{
 	FieldTriggerChannelSnapshot,
 	FieldTriggerFilter,
 	FieldTriggerDate,
-	FieldTriggerSegmentID,
-	FieldTriggerSegmentVersion,
 	FieldExits,
 	FieldGoal,
 	FieldEntryPolicy,
@@ -139,8 +124,6 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	VersionValidator func(int) error
-	// TriggerSegmentVersionValidator is a validator for the "trigger_segment_version" field. It is called by the builders before save.
-	TriggerSegmentVersionValidator func(int64) error
 	// DefaultExits holds the default value on creation for the "exits" field.
 	DefaultExits []eventmatcher.Matcher
 )
@@ -208,16 +191,6 @@ func ByTriggerAction(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTriggerAction, opts...).ToFunc()
 }
 
-// ByTriggerSegmentID orders the results by the trigger_segment_id field.
-func ByTriggerSegmentID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldTriggerSegmentID, opts...).ToFunc()
-}
-
-// ByTriggerSegmentVersion orders the results by the trigger_segment_version field.
-func ByTriggerSegmentVersion(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldTriggerSegmentVersion, opts...).ToFunc()
-}
-
 // ByEntryPolicy orders the results by the entry_policy field.
 func ByEntryPolicy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEntryPolicy, opts...).ToFunc()
@@ -260,13 +233,6 @@ func ByRuns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newRunsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-
-// ByTriggerSegmentField orders the results by trigger_segment field.
-func ByTriggerSegmentField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newTriggerSegmentStep(), sql.OrderByField(field, opts...))
-	}
-}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -288,28 +254,18 @@ func newRunsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, RunsTable, RunsColumn),
 	)
 }
-func newTriggerSegmentStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(TriggerSegmentInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, TriggerSegmentTable, TriggerSegmentColumn),
-	)
-}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace          = ""
-	ReadsOf_HasWorkspaceWith      = "Workspace"
-	ReadsOf_ByWorkspaceField      = "Workspace"
-	ReadsOf_HasAutomation         = ""
-	ReadsOf_HasAutomationWith     = "Automation"
-	ReadsOf_ByAutomationField     = "Automation"
-	ReadsOf_HasRuns               = "AutomationRun"
-	ReadsOf_HasRunsWith           = "AutomationRun"
-	ReadsOf_ByRunsCount           = "AutomationRun"
-	ReadsOf_ByRuns                = "AutomationRun"
-	ReadsOf_HasTriggerSegment     = ""
-	ReadsOf_HasTriggerSegmentWith = "Segment"
-	ReadsOf_ByTriggerSegmentField = "Segment"
+	ReadsOf_HasWorkspace      = ""
+	ReadsOf_HasWorkspaceWith  = "Workspace"
+	ReadsOf_ByWorkspaceField  = "Workspace"
+	ReadsOf_HasAutomation     = ""
+	ReadsOf_HasAutomationWith = "Automation"
+	ReadsOf_ByAutomationField = "Automation"
+	ReadsOf_HasRuns           = "AutomationRun"
+	ReadsOf_HasRunsWith       = "AutomationRun"
+	ReadsOf_ByRunsCount       = "AutomationRun"
+	ReadsOf_ByRuns            = "AutomationRun"
 )
