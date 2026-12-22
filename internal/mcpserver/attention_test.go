@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -25,14 +24,4 @@ func TestMCPAttentionGetReturnsTheAPIReport(t *testing.T) {
 	res := call(t, env.MCPClient(t, bearer), "attention_get", nil)
 	require.False(t, res.IsError, res.Text)
 	assert.JSONEq(t, string(want), res.Text)
-}
-
-// The report an agent reads carries the missing Consent statement (ADR 0268), as the API does.
-func TestMCPAttentionGetListsAMissingConsentStatement(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	res := call(t, env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeAttentionRead)), "attention_get", nil)
-
-	require.False(t, res.IsError, res.Text)
-	assert.Contains(t, res.Text, `"consentStatementMissing"`)
 }

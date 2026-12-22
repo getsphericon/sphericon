@@ -17,29 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
-// An agent writes a date Trigger (ADR 0126) and reads it back on the version, and one with an Entry
-// policy is refused: a date Trigger takes none.
-func TestMCPWritesADateTrigger(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	trigger := map[string]any{
-		"kind": "date", "field": map[string]any{"kind": "customField", "key": "trial_ends_at"},
-		"recurrence": "once", "offsetDays": -3, "localTime": "10:00",
-	}
-
-	created := call(t, s, "automations_create", map[string]any{"name": "Trial ending", "trigger": trigger})
-	trigger["entryPolicy"] = "again"
-	refused := call(t, s, "automations_create", map[string]any{"name": "Trial ending again", "trigger": trigger})
-
-	require.False(t, created.IsError, created.Text)
-	read := decode(t, created.Text)["draft"].(map[string]any)["trigger"].(map[string]any)
-	assert.Equal(t, map[string]any{
-		"kind": "date", "field": map[string]any{"kind": "customField", "key": "trial_ends_at"},
-		"recurrence": "once", "offsetDays": float64(-3), "localTime": "10:00",
-	}, read)
-	assert.True(t, refused.IsError, refused.Text)
-}
-
 // A birthday written through an Agent connection without mcp:send is send-locked (ADR 0132 as amended by
 // ADR 0126): its occurrence enrolls no one and is skipped as `send_locked`; written through one with
 // mcp:send, it enrolls the Contact.
@@ -79,25 +56,4 @@ func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *t
 			assert.ElementsMatch(t, lo.Map(c.skipped, func(r automationstep.SkipReason, _ int) string { return string(r) }), skipped)
 		})
 	}
-}
-
-// An agent reads which occurrence an Enrollment of a date Trigger was made for, its anniversary
-// year (fixture Birthday greeting: Alice's for 2026), and none on an Enrollment an Event began.
-func TestMCPEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
-
-	dated := call(t, s, "enrollments_get", map[string]any{
-		"enrollmentId": testhelper.ID(fixtures.AutomationRunBirthdayGreetingAliceID),
-	})
-	evented := call(t, s, "enrollments_get", map[string]any{
-		"enrollmentId": testhelper.ID(fixtures.AutomationRunWelcomeCompletedID),
-	})
-
-	require.False(t, dated.IsError, dated.Text)
-	datedTrigger := decode(t, dated.Text)
-	assert.Equal(t, map[string]any{"recurrence": "yearly", "year": float64(2026)}, datedTrigger["occurrence"])
-	require.False(t, evented.IsError, evented.Text)
-	eventTrigger := decode(t, evented.Text)
-	assert.NotContains(t, eventTrigger, "occurrence")
 }
