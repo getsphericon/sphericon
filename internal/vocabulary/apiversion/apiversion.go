@@ -5,6 +5,7 @@
 package apiversion
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"net/http"
@@ -49,11 +50,7 @@ func Begin(ctx context.Context, header http.Header, requested Version) (context.
 		header.Set(Header, string(Current))
 		return ctx, ErrUnknown
 	}
-	version := requested
-	if version == "" {
-		version = Current
-	}
-	header.Set(Header, string(version))
+	header.Set(Header, string(cmp.Or(requested, Current)))
 	return context.WithValue(ctx, answerKey{}, &answer{header: header, named: requested != ""}), nil
 }
 

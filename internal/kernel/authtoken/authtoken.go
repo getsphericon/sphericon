@@ -112,24 +112,20 @@ func (s *Signer) Mint(purpose Purpose, userID int64, binding string, ttl time.Du
 // it is called with the claimed user id before the signature is verified.
 func (s *Signer) Parse(token string, purpose Purpose, bindingFor func(userID int64) (string, error)) (userID int64, extra map[string]string, err error) {
 	var c claims
-	// golang-jwt hands keyFunc the parsed (not-yet-verified) claims, so we resolve
-	// the per-user signing key here from the claimed uid + its current binding.
-	_, err = jwt.ParseWithClaims(token, &c, func(tok *jwt.Token) (any, error) {
-		cl, ok := tok.Claims.(*claims)
-		if !ok {
-			return nil, errors.New("authtoken: unexpected claims type")
-		}
-		if cl.Purpose != purpose {
+	// golang-jwt has filled c with the parsed (not-yet-verified) claims when it calls keyFunc, so we
+	// resolve the per-user signing key here from the claimed uid + its current binding.
+	_, err = jwt.ParseWithClaims(token, &c, func(*jwt.Token) (any, error) {
+		if c.Purpose != purpose {
 			return nil, errors.New("authtoken: purpose mismatch")
 		}
-		if cl.UserID == 0 {
+		if c.UserID == 0 {
 			return nil, errors.New("authtoken: missing uid claim")
 		}
-		binding, err := bindingFor(cl.UserID)
+		binding, err := bindingFor(c.UserID)
 		if err != nil {
 			return nil, &BindingError{Err: err}
 		}
-		return s.deriveKey(purpose, cl.UserID, binding)
+		return s.deriveKey(purpose, c.UserID, binding)
 	}, jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired(), jwt.WithTimeFunc(s.now))
 	if err != nil {
 		return 0, nil, err

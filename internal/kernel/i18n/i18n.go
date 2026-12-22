@@ -24,18 +24,34 @@ var localesFS embed.FS
 
 // supported lists the locales shipped with the binary: English only. Kept in lockstep with the
 // frontend's SUPPORTED_LOCALES (src/i18n.ts) and the Vite dev plugin.
-var supported = []string{"en"}
+var supported = []string{english}
+
+// english is the default locale and the last fallback of every other.
+const english = "en"
 
 var (
-	bundle  = newBundle()
-	english = goi18n.NewLocalizer(bundle, "en")
-	// configured is the localizer Configure set, nil until it runs: T reads English then. This
-	// keeps tests (which never set SPHERICON_APP_LOCALE) asserting the English strings, and makes
-	// T safe before boot.
-	configured atomic.Pointer[goi18n.Localizer]
-	// instanceLocale is the locale Configure set, "en" until it runs.
-	instanceLocale atomic.Pointer[string]
+	bundle = newBundle()
+	// unconfigured is the localization until Configure runs: English. This keeps tests (which
+	// never set SPHERICON_APP_LOCALE) asserting the English strings, and makes T safe before boot.
+	unconfigured = newLocalization(english)
+	// configured is the localization Configure set, nil until it runs.
+	configured atomic.Pointer[localization]
 )
+
+// localization is a supported locale with the localizer of its catalog.
+type localization struct {
+	locale    string
+	localizer *goi18n.Localizer
+}
+
+// newLocalization always lists English as the final fallback, so a partially translated catalog still
+// renders: missing keys come through in English.
+func newLocalization(locale string) *localization {
+	return &localization{locale: locale, localizer: goi18n.NewLocalizer(bundle, locale, english)}
+}
+
+// active is the localization of the process now.
+func active() *localization { return cmp.Or(configured.Load(), unconfigured) }
 
 func newBundle() *goi18n.Bundle {
 	b := goi18n.NewBundle(language.English)
@@ -57,26 +73,15 @@ func Normalize(locale string) string {
 	if slices.Contains(supported, locale) {
 		return locale
 	}
-	return "en"
+	return english
 }
 
 // Configure sets the active locale for the process. Call once at startup with
-// cfg.Locale (app.New). Unknown locales fall back to English. The active
-// localizer always lists "en" as the final fallback, so a partially translated
-// catalog still renders — missing keys come through in English.
-func Configure(locale string) {
-	l := Normalize(locale)
-	instanceLocale.Store(&l)
-	configured.Store(goi18n.NewLocalizer(bundle, l, "en"))
-}
+// cfg.Locale (app.New). Unknown locales fall back to English.
+func Configure(locale string) { configured.Store(newLocalization(Normalize(locale))) }
 
 // Locale is the Instance's language, the one Configure set ("en" before it runs).
-func Locale() string {
-	if l := instanceLocale.Load(); l != nil {
-		return *l
-	}
-	return "en"
-}
+func Locale() string { return active().locale }
 
 // ID names a message of the catalog. Only the generated ids (ids_gen.go, from locales/en.json)
 // make one, so a call can only name a message the catalog has; a message chosen at runtime is
@@ -89,7 +94,7 @@ func (id ID) Key() string { return id.key }
 // T localizes a message, interpolating data (Go text/template syntax, e.g. {{.Name}}) when
 // provided. A message the active locale lacks comes through in English.
 func T(id ID, data map[string]any) string {
-	msg, err := cmp.Or(configured.Load(), english).Localize(&goi18n.LocalizeConfig{MessageID: id.key, TemplateData: data})
+	msg, err := active().localizer.Localize(&goi18n.LocalizeConfig{MessageID: id.key, TemplateData: data})
 	if err != nil {
 		return id.key
 	}

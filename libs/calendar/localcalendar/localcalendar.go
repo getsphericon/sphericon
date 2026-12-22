@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -62,7 +61,26 @@ func (d Date) Weekday() Weekday { return Weekday(strings.ToLower(d.weekday().Str
 // by the calendar rules of the package: a minute a daylight-saving change skips is the first moment
 // after the gap, one that occurs twice the first of the two.
 func (d Date) At(minute int, loc *time.Location) time.Time {
-	return hhmm{hour: minute / 60, minute: minute % 60}.on(d, loc)
+	wall := d.Midnight().Add(time.Duration(minute) * time.Minute)
+	// Every instant that may read as wall in loc lies within a day of wall read as UTC, and the
+	// offsets in effect over those two days are the ones at their ends and middle.
+	var first time.Time
+	for _, probe := range []time.Time{wall.Add(-24 * time.Hour), wall, wall.Add(24 * time.Hour)} {
+		at := readWith(wall, probe, loc)
+		reads := at.In(loc)
+		if sameWall(reads, wall) && (first.IsZero() || at.Before(first)) {
+			first = at
+		}
+	}
+	if !first.IsZero() {
+		return first.In(loc)
+	}
+	// No instant reads as wall: the change skipped it. Read with the offset before the change, it
+	// lands after the change, in the zone that begins at the first moment after the gap.
+	after := readWith(wall, wall.Add(-24*time.Hour), loc)
+	zone := after.In(loc)
+	start, _ := zone.ZoneBounds()
+	return start.In(loc)
 }
 
 // weekday is the day of the week the date falls on.
@@ -132,7 +150,7 @@ func ValueDate(value any, workspace *time.Location) (Date, bool) {
 }
 
 // The refusals of a constructor, matched with errors.Is. They carry no code and no message:
-// validation's NewSchedule, NewTimeOfDay and Moment turn them into the refusal of the field that
+// validation's ParseSchedule, ParseTimeOfDay and ParseMoment turn them into the refusal of the field that
 // held the value.
 var (
 	// ErrOffsetDays is an offset in days beyond the contract's DateOffsetDays.
@@ -149,38 +167,29 @@ var (
 	ErrRepeatedWeekday = errors.New("repeated weekday")
 )
 
-// hhmm is a local time: a time of day in whole minutes.
-type hhmm struct {
-	hour, minute int
-}
-
 var (
 	localTimePattern     = regexp.MustCompile(localcalendarbounds.LocalTimePattern)
 	localDateTimePattern = regexp.MustCompile(localcalendarbounds.LocalDateTimePattern)
 )
 
-// parseLocalTime reads a local time of the contract's shape (LocalTime: HH:MM from 00:00 to
-// 23:59), or refuses it (ErrLocalTime).
-func parseLocalTime(s string) (hhmm, error) {
-	if !localTimePattern.MatchString(s) {
-		return hhmm{}, fmt.Errorf("%w: %q", ErrLocalTime, s)
+// localTimeLayout is a local time of the contract's shape (LocalTime).
+const localTimeLayout = "15:04"
+
+// MinuteOfDay reads a local time of the contract's shape (LocalTime: HH:MM from 00:00 to 23:59) as
+// minutes since midnight, from 0 through 1439, or refuses it (ErrLocalTime).
+func MinuteOfDay(value string) (int, error) {
+	if !localTimePattern.MatchString(value) {
+		return 0, fmt.Errorf("%w: %q", ErrLocalTime, value)
 	}
-	hour, hourErr := strconv.Atoi(s[0:2])
-	minute, minuteErr := strconv.Atoi(s[3:5])
-	if err := errors.Join(hourErr, minuteErr); err != nil {
-		return hhmm{}, fmt.Errorf("local time %q: %w", s, err)
+	clock, err := time.Parse(localTimeLayout, value)
+	if err != nil {
+		return 0, fmt.Errorf("%w: %q", ErrLocalTime, value)
 	}
-	return hhmm{hour: hour, minute: minute}, nil
+	return minuteOf(clock), nil
 }
 
-// MinuteOfDay reads HH:MM as minutes since midnight, from 0 through 1439.
-func MinuteOfDay(value string) (int, error) {
-	at, err := parseLocalTime(value)
-	if err != nil {
-		return 0, err
-	}
-	return at.hour*60 + at.minute, nil
-}
+// minuteOf is the minute of the day t's clock reads.
+func minuteOf(t time.Time) int { return t.Hour()*60 + t.Minute() }
 
 // localDateTimeLayout is a local date and time of the contract's shape (LocalDateTime).
 const localDateTimeLayout = "2006-01-02T15:04"
@@ -197,31 +206,7 @@ func Moment(value string, loc *time.Location) (time.Time, error) {
 		// The pattern admits a day past its month's end, which no instant reads as.
 		return time.Time{}, fmt.Errorf("%w: %q", ErrLocalDateTime, value)
 	}
-	return DateOf(wall).At(wall.Hour()*60+wall.Minute(), loc), nil
-}
-
-// on is the moment of the local time on date d in loc, by the calendar rules of the package.
-func (t hhmm) on(d Date, loc *time.Location) time.Time {
-	wall := time.Date(d.year, d.month, d.day, t.hour, t.minute, 0, 0, time.UTC)
-	// Every instant that may read as wall in loc lies within a day of wall read as UTC, and the
-	// offsets in effect over those two days are the ones at their ends and middle.
-	var first time.Time
-	for _, probe := range []time.Time{wall.Add(-24 * time.Hour), wall, wall.Add(24 * time.Hour)} {
-		at := readWith(wall, probe, loc)
-		reads := at.In(loc)
-		if sameWall(reads, wall) && (first.IsZero() || at.Before(first)) {
-			first = at
-		}
-	}
-	if !first.IsZero() {
-		return first.In(loc)
-	}
-	// No instant reads as wall: the change skipped it. Read with the offset before the change, it
-	// lands after the change, in the zone that begins at the first moment after the gap.
-	after := readWith(wall, wall.Add(-24*time.Hour), loc)
-	zone := after.In(loc)
-	start, _ := zone.ZoneBounds()
-	return start.In(loc)
+	return DateOf(wall).At(minuteOf(wall), loc), nil
 }
 
 // readWith is the instant the wall-clock time wall names under the offset loc has at probe.
@@ -240,7 +225,7 @@ func sameWall(t, wall time.Time) bool {
 type Schedule struct {
 	recurrence Recurrence
 	offsetDays int
-	at         hhmm
+	minute     int // of the day, the local time
 }
 
 // NewSchedule is the schedule of the recurrence, offset and local time given, or the refusal of
@@ -254,14 +239,14 @@ func NewSchedule(recurrence Recurrence, offsetDays int, localTime string) (Sched
 	if offsetDays < localcalendarbounds.DateOffsetDaysMin || offsetDays > localcalendarbounds.DateOffsetDaysMax {
 		errs = append(errs, fmt.Errorf("%w: %d", ErrOffsetDays, offsetDays))
 	}
-	at, err := parseLocalTime(localTime)
+	minute, err := MinuteOfDay(localTime)
 	if err != nil {
 		errs = append(errs, err)
 	}
 	if len(errs) > 0 {
 		return Schedule{}, errors.Join(errs...)
 	}
-	return Schedule{recurrence: recurrence, offsetDays: offsetDays, at: at}, nil
+	return Schedule{recurrence: recurrence, offsetDays: offsetDays, minute: minute}, nil
 }
 
 // Moment is the moment of date's occurrence in the anniversary year given, in loc. The
@@ -280,7 +265,7 @@ func (s Schedule) Moment(date Date, year int, loc *time.Location) (time.Time, bo
 		}
 	}
 	day := date.in(year).AddDays(s.offsetDays)
-	return s.at.on(day, loc), true
+	return day.At(s.minute, loc), true
 }
 
 // Occurrence is one occurrence of a date: its anniversary year and its moment.
@@ -309,7 +294,7 @@ func (s Schedule) Next(date Date, after time.Time, loc *time.Location) (Occurren
 
 // TimeOfDay is a local time on chosen weekdays, every day when none is chosen.
 type TimeOfDay struct {
-	at       hhmm
+	minute   int     // of the day, the local time
 	weekdays [7]bool // by time.Weekday; all false is every day
 }
 
@@ -318,7 +303,7 @@ type TimeOfDay struct {
 // ErrRepeatedWeekday.
 func NewTimeOfDay(localTime string, weekdays []Weekday) (TimeOfDay, error) {
 	var errs []error
-	at, err := parseLocalTime(localTime)
+	minute, err := MinuteOfDay(localTime)
 	if err != nil {
 		errs = append(errs, err)
 	}
@@ -337,7 +322,7 @@ func NewTimeOfDay(localTime string, weekdays []Weekday) (TimeOfDay, error) {
 	if len(errs) > 0 {
 		return TimeOfDay{}, errors.Join(errs...)
 	}
-	return TimeOfDay{at: at, weekdays: days}, nil
+	return TimeOfDay{minute: minute, weekdays: days}, nil
 }
 
 // weekday is the day a Weekday of the contract names: its ISO name is Go's in lower case.
@@ -366,7 +351,7 @@ func (w TimeOfDay) Next(after time.Time, loc *time.Location) time.Time {
 		if !w.takes(day.weekday()) {
 			continue
 		}
-		at := w.at.on(day, loc)
+		at := day.At(w.minute, loc)
 		if !at.Before(after) {
 			return at
 		}
