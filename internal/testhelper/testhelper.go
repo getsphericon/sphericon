@@ -237,6 +237,8 @@ type Option func(*setup)
 // setup is what the options edit: a private copy of the test config, the clock the
 // account attempt module reads, and whether the instance has no EE license.
 type setup struct {
+	back *atomic.Int64 // TestEnv.back
+
 	duringCustomerSend func()
 	// database is the URL of a committed env's own database (Committed); nil rides the test's
 	// transaction.
@@ -560,11 +562,15 @@ func WithConfig(edit func(*config.Config)) Option { return func(s *setup) { edit
 // time instead of sleeping.
 func WithClock(now func() time.Time) Option { return func(s *setup) { s.now = now } }
 
-// holdableClock lets Earlier hold the env's clock back by the duration it returns.
-func (s *setup) holdableClock() *atomic.Int64 {
-	back, clock := new(atomic.Int64), s.now
-	s.now = func() time.Time { return clock().Add(-time.Duration(back.Load())) }
-	return back
+// newSetup applies the options, then lets Earlier hold back whatever clock they left.
+func newSetup(cfg *config.Config, opts []Option) *setup {
+	st := &setup{cfg: cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), back: new(atomic.Int64)}
+	for _, opt := range opts {
+		opt(st)
+	}
+	clock := st.now
+	st.now = func() time.Time { return clock().Add(-time.Duration(st.back.Load())) }
+	return st
 }
 
 // WithRateLimits turns the rate limits on with the given (small) budgets. Without
@@ -636,12 +642,8 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	cfg := testConfig(proc.cfg)
 	cfg.StaffJWTSecret = newStaffSecret()
-	st := &setup{cfg: &cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds()}
-	for _, opt := range opts {
-		opt(st)
-	}
+	st := newSetup(&cfg, opts)
 	lic := st.license(t)
-	back := st.holdableClock()
 
 	// All queries ride the SAME transaction (the cleaner limits the pool to one
 	// connection); it is rolled back when the test ends. The bus opens a nested (savepoint)
@@ -780,7 +782,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	env := &TestEnv{
 		AppURL:        cfg.AppURL.String(),
-		back:          back,
+		back:          st.back,
 		DB:            do.MustInvoke[*ent.Client](injector),
 		Unscoped:      do.MustInvoke[*ent.Unscoped](injector),
 		SQLDB:         txDB,
