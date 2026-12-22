@@ -103,9 +103,12 @@ type TSTarget struct {
 	Owner, Out string
 }
 
+// trackerOwner is the tracker as an owner of bounds.
+const trackerOwner = "packages/analytics/src"
+
 // TSTargets are the TypeScript packages that read bounds.
 var TSTargets = []TSTarget{
-	{Owner: "packages/analytics/src", Out: "packages/analytics/src/bounds.gen.ts"},
+	{Owner: trackerOwner, Out: "packages/analytics/src/bounds.gen.ts"},
 }
 
 // Write reads the documents and writes the package of every owner of a Go bound and the file of

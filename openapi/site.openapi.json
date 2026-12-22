@@ -51894,19 +51894,19 @@
             "format": "int32",
             "minimum": 0,
             "maximum": 86400,
-            "description": "Trigger (OR): seconds after the page load."
+            "description": "Trigger (OR): seconds after the page load. 0 means not set."
           },
           "urlInclude": {
             "$ref": "#/components/schemas/SiteOnsiteFormURLRule",
-            "description": "Condition (AND): the page URL must match."
+            "description": "Page rules, a condition (AND): the page URL must match."
           },
           "urlExclude": {
             "$ref": "#/components/schemas/SiteOnsiteFormURLRule",
-            "description": "Condition (AND): the page URL must not match."
+            "description": "Page rules, a condition (AND): the page URL must not match."
           },
           "device": {
             "$ref": "#/components/schemas/SiteOnsiteFormDevice",
-            "description": "Condition (AND): the device type."
+            "description": "Page rules, a condition (AND): the device type."
           },
           "visitor": {
             "$ref": "#/components/schemas/FormVisitKind",
@@ -51933,7 +51933,7 @@
             "format": "int32",
             "minimum": 0,
             "maximum": 100,
-            "description": "Trigger (OR): the scroll depth reached, in percent of the page."
+            "description": "Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set."
           },
           "exitIntent": {
             "type": "boolean",
@@ -52083,19 +52083,19 @@
             "format": "int32",
             "minimum": 0,
             "maximum": 86400,
-            "description": "Trigger (OR): seconds after the page load."
+            "description": "Trigger (OR): seconds after the page load. 0 means not set."
           },
           "urlInclude": {
             "$ref": "#/components/schemas/SiteOnsiteFormReadURLRule",
-            "description": "Condition (AND): the page URL must match."
+            "description": "Page rules, a condition (AND): the page URL must match."
           },
           "urlExclude": {
             "$ref": "#/components/schemas/SiteOnsiteFormReadURLRule",
-            "description": "Condition (AND): the page URL must not match."
+            "description": "Page rules, a condition (AND): the page URL must not match."
           },
           "device": {
             "$ref": "#/components/schemas/SiteOnsiteFormDevice",
-            "description": "Condition (AND): the device type."
+            "description": "Page rules, a condition (AND): the device type."
           },
           "visitor": {
             "$ref": "#/components/schemas/FormVisitKind",
@@ -52122,7 +52122,7 @@
             "format": "int32",
             "minimum": 0,
             "maximum": 100,
-            "description": "Trigger (OR): the scroll depth reached, in percent of the page."
+            "description": "Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set."
           },
           "exitIntent": {
             "type": "boolean",

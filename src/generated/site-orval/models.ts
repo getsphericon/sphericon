@@ -16465,16 +16465,16 @@ export interface SiteOnsiteFormDefinition {
      */
   segmentId?: EntityId;
   /**
-     * Trigger (OR): seconds after the page load.
+     * Trigger (OR): seconds after the page load. 0 means not set.
      * @minimum 0
      * @maximum 86400
      */
   delaySeconds?: number;
-  /** Condition (AND): the page URL must match. */
+  /** Page rules, a condition (AND): the page URL must match. */
   urlInclude?: SiteOnsiteFormURLRule;
-  /** Condition (AND): the page URL must not match. */
+  /** Page rules, a condition (AND): the page URL must not match. */
   urlExclude?: SiteOnsiteFormURLRule;
-  /** Condition (AND): the device type. */
+  /** Page rules, a condition (AND): the device type. */
   device?: SiteOnsiteFormDevice;
   /** Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted. */
   visitor?: FormVisitKind;
@@ -16487,7 +16487,7 @@ export interface SiteOnsiteFormDefinition {
   /** Open a popup directly on touch devices. The default shows its teaser first. */
   showPopupDirectly?: boolean;
   /**
-     * Trigger (OR): the scroll depth reached, in percent of the page.
+     * Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
      * @minimum 0
      * @maximum 100
      */
@@ -16574,16 +16574,16 @@ export interface SiteOnsiteFormEditableDefinition {
      */
   segmentId?: EntityId;
   /**
-     * Trigger (OR): seconds after the page load.
+     * Trigger (OR): seconds after the page load. 0 means not set.
      * @minimum 0
      * @maximum 86400
      */
   delaySeconds?: number;
-  /** Condition (AND): the page URL must match. */
+  /** Page rules, a condition (AND): the page URL must match. */
   urlInclude?: SiteOnsiteFormReadURLRule;
-  /** Condition (AND): the page URL must not match. */
+  /** Page rules, a condition (AND): the page URL must not match. */
   urlExclude?: SiteOnsiteFormReadURLRule;
-  /** Condition (AND): the device type. */
+  /** Page rules, a condition (AND): the device type. */
   device?: SiteOnsiteFormDevice;
   /** Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted. */
   visitor?: FormVisitKind;
@@ -16596,7 +16596,7 @@ export interface SiteOnsiteFormEditableDefinition {
   /** Open a popup directly on touch devices. The default shows its teaser first. */
   showPopupDirectly?: boolean;
   /**
-     * Trigger (OR): the scroll depth reached, in percent of the page.
+     * Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
      * @minimum 0
      * @maximum 100
      */

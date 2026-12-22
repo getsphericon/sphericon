@@ -15,9 +15,6 @@ import (
 
 const (
 	formProofMax = 20_000
-	// minFillTime is the shortest a person takes from being shown a form to submitting it (ADR 0315).
-	// An autofilled one-field form takes about as long, so it stays at the low end.
-	minFillTime = 2 * time.Second
 	// issuedParam is the salt parameter with the challenge's issue time in Unix milliseconds. The
 	// salt is signed, so the server keeps no state for the minimum fill time.
 	issuedParam = "issued"
@@ -41,19 +38,26 @@ func (f Filling) proofBinding(secret string, workspaceID int64) string {
 		strconv.FormatInt(f.ID, 10) + ":" + strconv.FormatInt(f.Version, 10) + ":" + f.FillingID + ":" + secret
 }
 
-func (m *Submissions) Challenge(_ context.Context, s *ent.Scoped, f Filling) (altcha.Challenge, error) {
+// Challenge is the signed proof-of-work of one filling and how long it lives.
+type Challenge struct {
+	Signed    altcha.Challenge
+	ExpiresIn int64 // seconds
+}
+
+func (m *Submissions) Challenge(_ context.Context, s *ent.Scoped, f Filling) (Challenge, error) {
 	f.FillingID = strings.TrimSpace(f.FillingID)
 	if !f.valid() {
-		return altcha.Challenge{}, ErrProof
+		return Challenge{}, ErrProof
 	}
 	now := m.now()
 	// The challenge is asked for when the form is shown, so it lives as long as a filling may take.
 	expires := now.Add(completionWindow)
-	return altcha.CreateChallenge(altcha.ChallengeOptions{
+	signed, err := altcha.CreateChallenge(altcha.ChallengeOptions{
 		Algorithm: altcha.SHA256, MaxNumber: formProofMax, Expires: &expires,
 		HMACKey: f.proofBinding(m.proofSecret, s.WorkspaceID()),
 		Params:  url.Values{issuedParam: {strconv.FormatInt(now.UnixMilli(), 10)}},
 	})
+	return Challenge{Signed: signed, ExpiresIn: int64(completionWindow / time.Second)}, err
 }
 
 // verifyProof reports whether the proof holds for the filling, and when its challenge was issued.

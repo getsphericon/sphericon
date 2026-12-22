@@ -141,15 +141,16 @@ func TestFormHostCatchesASubmitSentSoonerThanAPersonCanFillTheForm(t *testing.T)
 	version := displayedFormVersion(t, env, key, id)
 	require.NotEmpty(t, version)
 	// The form is shown, its challenge fetched and solved, and submitted after the Visitor took `after`.
-	submitAfter := func(after time.Duration, filling, email string, alter func(proof map[string]any)) *httptest.ResponseRecorder {
+	// submitProof sends the answers with a proof, the Visitor taking `after` since its challenge.
+	submitProof := func(after time.Duration, filling, email string, proof map[string]any) *httptest.ResponseRecorder {
 		t.Helper()
-		proof := formProof(t, env, id, version, key, filling)
-		if alter != nil {
-			alter(proof)
-		}
 		clock.Advance(after)
 		answers := map[string]any{"email": email, "visitorId": "quick-" + filling, "permission": true}
 		return postFormSubmit(t, env, formSubmitBody(t, id, version, key, filling, answers, proof), "")
+	}
+	submitAfter := func(after time.Duration, filling, email string) *httptest.ResponseRecorder {
+		t.Helper()
+		return submitProof(after, filling, email, formProof(t, env, id, version, key, filling))
 	}
 	figures := func() siteapi.OnsiteFormFigures {
 		t.Helper()
@@ -159,7 +160,7 @@ func TestFormHostCatchesASubmitSentSoonerThanAPersonCanFillTheForm(t *testing.T)
 	}
 
 	const quick = "too-quick@example.com"
-	caught := submitAfter(1999*time.Millisecond, "filled-too-quickly", quick, nil)
+	caught := submitAfter(1999*time.Millisecond, "filled-too-quickly", quick)
 	require.Equal(t, http.StatusOK, caught.Code, caught.Body.String())
 	assert.JSONEq(t, `{"outcome":"accepted"}`, caught.Body.String())
 	s := env.DB.Scoped(fixtures.SqConfirmerID)
@@ -177,24 +178,64 @@ func TestFormHostCatchesASubmitSentSoonerThanAPersonCanFillTheForm(t *testing.T)
 	assert.Zero(t, figures().Submits)
 
 	for i, after := range []time.Duration{2 * time.Second, time.Hour - time.Second} {
-		accepted := submitAfter(after, fmt.Sprintf("filled-by-a-person-%d", i), fmt.Sprintf("person-%d@example.com", i), nil)
+		accepted := submitAfter(after, fmt.Sprintf("filled-by-a-person-%d", i), fmt.Sprintf("person-%d@example.com", i))
 		require.Equal(t, http.StatusOK, accepted.Code, accepted.Body.String())
 	}
 	assert.EqualValues(t, 2, figures().Submits)
 
-	expired := submitAfter(time.Hour, "filled-after-the-hour", "late@example.com", nil)
+	expired := submitAfter(time.Hour, "filled-after-the-hour", "late@example.com")
 	require.Equal(t, http.StatusBadRequest, expired.Code, expired.Body.String())
 	// A bot cannot make its challenge look older than it is: the issue time is signed.
-	altered := submitAfter(0, "issue-time-altered-1", "altered@example.com", func(proof map[string]any) {
-		salt, ok := proof["salt"].(string)
-		require.True(t, ok)
-		moved := regexp.MustCompile(`issued=\d+`).ReplaceAllString(salt, fmt.Sprintf("issued=%d", clock.Now().Add(-time.Minute).UnixMilli()))
-		require.NotEqual(t, salt, moved)
-		proof["salt"] = moved
-	})
+	forged := formProof(t, env, id, version, key, "issue-time-altered-1")
+	backdateProof(t, forged, clock.Now().Add(-time.Minute))
+	altered := submitProof(0, "issue-time-altered-1", "altered@example.com", forged)
 	require.Equal(t, http.StatusBadRequest, altered.Code, altered.Body.String())
 	assert.EqualValues(t, 1, figures().Spam)
 	assert.EqualValues(t, 2, figures().Submits)
+}
+
+// backdateProof rewrites the issue time a proof's salt states, as a bot faking its age would.
+func backdateProof(t *testing.T, proof map[string]any, issued time.Time) {
+	t.Helper()
+	salt, ok := proof["salt"].(string)
+	require.True(t, ok)
+	moved := regexp.MustCompile(`issued=\d+`).ReplaceAllString(salt, fmt.Sprintf("issued=%d", issued.UnixMilli()))
+	require.NotEqual(t, salt, moved)
+	proof["salt"] = moved
+}
+
+// A caught submit is told what anyone is told about its answers, so it cannot probe the checks.
+func TestFormHostAnswersACaughtSubmitOfRefusedAnswersAsAnyOther(t *testing.T) {
+	dns := testhelper.NewMailExchangers(nil)
+	dns.Missing("nowhere.example")
+	env := testhelper.Setup(t, testhelper.WithMailResolver(dns))
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
+	key := fixtures.SqConfirmerCollectKey
+	version := displayedFormVersion(t, env, key, id)
+	require.NotEmpty(t, version)
+	send := func(filling, email, honeypot string) *httptest.ResponseRecorder {
+		t.Helper()
+		answers := map[string]any{"email": email, "honeypot": honeypot}
+		return submitFormAnswers(t, env, id, version, key, "probing-filling-"+filling, answers, false)
+	}
+	answersAlike := func(filling, email string, status int) {
+		t.Helper()
+		caught := send(filling+"-caught", email, "https://example.com")
+		uncaught := send(filling+"-uncaught", email, "")
+		require.Equal(t, status, uncaught.Code, uncaught.Body.String())
+		assert.Equal(t, uncaught.Code, caught.Code)
+		assert.JSONEq(t, uncaught.Body.String(), caught.Body.String())
+	}
+
+	answersAlike("invalid", "not-an-address", http.StatusBadRequest)
+	answersAlike("typo", "typo@gmaii.com", http.StatusOK)
+	answersAlike("no-mail", "new@nowhere.example", http.StatusBadRequest)
+
+	report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceID: workspace, OnsiteFormID: id})
+	require.NoError(t, err)
+	assert.Zero(t, report.Totals.Spam)
 }
 
 func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {

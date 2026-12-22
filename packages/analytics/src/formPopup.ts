@@ -21,7 +21,7 @@ function sheetFor(doc: Document): CSSStyleSheet {
     form > label { display: block; margin-block: 8px; }
     label > input:not([type="checkbox"]) { display: block; font: inherit; }
     img { max-width: 100%; height: auto; }
-    .form-honeypot { position: absolute; left: -10000px; }
+    .form-extra { position: absolute; left: -10000px; }
     .form-url-button { display: inline-block; padding: 2px 8px; }
     .form-url-button, button[type="submit"] { background: var(--sph-accent); color: var(--sph-accent-text); }
     dialog[data-format="slide-in"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }

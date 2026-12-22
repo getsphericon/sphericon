@@ -173,6 +173,8 @@ type FormChallenge struct {
 	Challenge string `json:"challenge"`
 	Signature string `json:"signature"`
 	MaxNumber int64  `json:"maxNumber"`
+	// Seconds from its issue until the challenge expires.
+	ExpiresIn int64 `json:"expiresIn"`
 }
 
 // GetAlgorithm returns the value of Algorithm.
@@ -200,6 +202,11 @@ func (s *FormChallenge) GetMaxNumber() int64 {
 	return s.MaxNumber
 }
 
+// GetExpiresIn returns the value of ExpiresIn.
+func (s *FormChallenge) GetExpiresIn() int64 {
+	return s.ExpiresIn
+}
+
 // SetAlgorithm sets the value of Algorithm.
 func (s *FormChallenge) SetAlgorithm(val string) {
 	s.Algorithm = val
@@ -223,6 +230,11 @@ func (s *FormChallenge) SetSignature(val string) {
 // SetMaxNumber sets the value of MaxNumber.
 func (s *FormChallenge) SetMaxNumber(val int64) {
 	s.MaxNumber = val
+}
+
+// SetExpiresIn sets the value of ExpiresIn.
+func (s *FormChallenge) SetExpiresIn(val int64) {
+	s.ExpiresIn = val
 }
 
 // Ref: #/components/schemas/FormConfig
@@ -363,13 +375,13 @@ func (*FormContentReadNotModified) formContentReadRes() {}
 // all hold. An embedded form ignores the triggers.
 // Ref: #/components/schemas/FormDisplayRules
 type FormDisplayRules struct {
-	// Trigger (OR): seconds after the page load.
+	// Trigger (OR): seconds after the page load. 0 means not set.
 	DelaySeconds OptInt32 `json:"delaySeconds"`
-	// Condition (AND): the page URL must match.
+	// Page rules, a condition (AND): the page URL must match.
 	URLInclude OptSiteOnsiteFormURLRule `json:"urlInclude"`
-	// Condition (AND): the page URL must not match.
+	// Page rules, a condition (AND): the page URL must not match.
 	URLExclude OptSiteOnsiteFormURLRule `json:"urlExclude"`
-	// Condition (AND): the device type.
+	// Page rules, a condition (AND): the device type.
 	Device OptSiteOnsiteFormDevice `json:"device"`
 	// Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted.
 	Visitor OptFormVisitKind `json:"visitor"`
@@ -381,7 +393,7 @@ type FormDisplayRules struct {
 	Manual OptBool `json:"manual"`
 	// Open a popup directly on touch devices. The default shows its teaser first.
 	ShowPopupDirectly OptBool `json:"showPopupDirectly"`
-	// Trigger (OR): the scroll depth reached, in percent of the page.
+	// Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
 	ScrollPercent OptInt32 `json:"scrollPercent"`
 	// Trigger (OR): exit intent, which fires on a desktop only.
 	ExitIntent OptBool `json:"exitIntent"`
@@ -925,7 +937,8 @@ type FormSubmitInput struct {
 	// Page context collected only with Tracker consent.
 	Context OptFormResponseContext `json:"context"`
 	// The value of the form's hidden field, which a person never sees and leaves empty. A submit that
-	// fills it gets the answer of an accepted one and records nothing but the form's spam count.
+	// fills it gets the answer any other would; where that is accepted, it records nothing but the form's
+	// spam count.
 	Honeypot OptString `json:"honeypot"`
 }
 

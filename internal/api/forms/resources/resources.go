@@ -60,7 +60,8 @@ type Converter interface {
 	DisplayRules(source onsiteformdef.Rules) formsapi.FormDisplayRules
 	PublishedContent(source onsiteforms.PublicContent) formsapi.PublishedFormContent
 	PreviewContent(source onsiteforms.PreviewContent) formsapi.FormPreviewContent
-	Challenge(source altcha.Challenge) formsapi.FormChallenge
+	// goverter:autoMap Signed
+	Challenge(source onsiteforms.Challenge) formsapi.FormChallenge
 	// goverter:map SubmissionID FillingID
 	Filling(source formsapi.FormChallengeCreateParams) onsiteforms.Filling
 	Proof(source formsapi.FormProof) altcha.Payload

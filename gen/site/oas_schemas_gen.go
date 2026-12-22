@@ -82874,13 +82874,13 @@ type SiteOnsiteFormDefinition struct {
 	// The Segment selected for a membership or exclusion audience. A published version reads the Segment's
 	// version it pinned at Publish, not its latest.
 	SegmentID OptEntityID `json:"segmentId"`
-	// Trigger (OR): seconds after the page load.
+	// Trigger (OR): seconds after the page load. 0 means not set.
 	DelaySeconds OptInt32 `json:"delaySeconds"`
-	// Condition (AND): the page URL must match.
+	// Page rules, a condition (AND): the page URL must match.
 	URLInclude OptSiteOnsiteFormURLRule `json:"urlInclude"`
-	// Condition (AND): the page URL must not match.
+	// Page rules, a condition (AND): the page URL must not match.
 	URLExclude OptSiteOnsiteFormURLRule `json:"urlExclude"`
-	// Condition (AND): the device type.
+	// Page rules, a condition (AND): the device type.
 	Device OptSiteOnsiteFormDevice `json:"device"`
 	// Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted.
 	Visitor OptFormVisitKind `json:"visitor"`
@@ -82892,7 +82892,7 @@ type SiteOnsiteFormDefinition struct {
 	Manual OptBool `json:"manual"`
 	// Open a popup directly on touch devices. The default shows its teaser first.
 	ShowPopupDirectly OptBool `json:"showPopupDirectly"`
-	// Trigger (OR): the scroll depth reached, in percent of the page.
+	// Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
 	ScrollPercent OptInt32 `json:"scrollPercent"`
 	// Trigger (OR): exit intent, which fires on a desktop only.
 	ExitIntent OptBool `json:"exitIntent"`
@@ -83305,13 +83305,13 @@ type SiteOnsiteFormEditableDefinition struct {
 	// The Segment selected for a membership or exclusion audience. A published version reads the Segment's
 	// version it pinned at Publish, not its latest.
 	SegmentID OptEntityID `json:"segmentId"`
-	// Trigger (OR): seconds after the page load.
+	// Trigger (OR): seconds after the page load. 0 means not set.
 	DelaySeconds OptInt32 `json:"delaySeconds"`
-	// Condition (AND): the page URL must match.
+	// Page rules, a condition (AND): the page URL must match.
 	URLInclude OptSiteOnsiteFormReadURLRule `json:"urlInclude"`
-	// Condition (AND): the page URL must not match.
+	// Page rules, a condition (AND): the page URL must not match.
 	URLExclude OptSiteOnsiteFormReadURLRule `json:"urlExclude"`
-	// Condition (AND): the device type.
+	// Page rules, a condition (AND): the device type.
 	Device OptSiteOnsiteFormDevice `json:"device"`
 	// Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted.
 	Visitor OptFormVisitKind `json:"visitor"`
@@ -83323,7 +83323,7 @@ type SiteOnsiteFormEditableDefinition struct {
 	Manual OptBool `json:"manual"`
 	// Open a popup directly on touch devices. The default shows its teaser first.
 	ShowPopupDirectly OptBool `json:"showPopupDirectly"`
-	// Trigger (OR): the scroll depth reached, in percent of the page.
+	// Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
 	ScrollPercent OptInt32 `json:"scrollPercent"`
 	// Trigger (OR): exit intent, which fires on a desktop only.
 	ExitIntent OptBool `json:"exitIntent"`

@@ -541,14 +541,19 @@ func (s *FormChallenge) encodeFields(e *jx.Encoder) {
 		e.FieldStart("maxNumber")
 		e.Int64(s.MaxNumber)
 	}
+	{
+		e.FieldStart("expiresIn")
+		e.Int64(s.ExpiresIn)
+	}
 }
 
-var jsonFieldsNameOfFormChallenge = [5]string{
+var jsonFieldsNameOfFormChallenge = [6]string{
 	0: "algorithm",
 	1: "salt",
 	2: "challenge",
 	3: "signature",
 	4: "maxNumber",
+	5: "expiresIn",
 }
 
 // Decode decodes FormChallenge from json.
@@ -620,6 +625,18 @@ func (s *FormChallenge) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"maxNumber\"")
 			}
+		case "expiresIn":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				v, err := d.Int64()
+				s.ExpiresIn = int64(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"expiresIn\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -630,7 +647,7 @@ func (s *FormChallenge) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -355,7 +355,7 @@ func (s *Server) handleFormAudienceRefusalCreateRequest(args [0]string, argsEsca
 //
 // Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form is
 // shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for a
-// bot's, answered as accepted and only counted as spam.
+// bot's: it gets the answer any other would, and where that is accepted it is only counted as spam.
 //
 // GET /challenge
 func (s *Server) handleFormChallengeCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

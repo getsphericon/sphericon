@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/botcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -85,16 +86,17 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	if !proven {
 		return ErrProof
 	}
-	// The proof comes first: it is refused, while a caught submit is answered as accepted (ADR 0315).
-	if caughtAsBot(in, m.now().Sub(issued)) {
-		return m.recordSpam(ctx, s, in)
-	}
+	// The proof comes first: it is refused, while a caught submit is answered as anyone's (ADR 0315).
+	caught := botcheck.Caught(in.Honeypot, m.now().Sub(issued))
 	filling := submittedFilling{module: m, input: in, admission: m.contacts.EmailAdmission(ctx, in.Email)}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		now := m.now()
 		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
 		if err != nil {
 			return err
+		}
+		if caught {
+			return m.recordSpamIn(ctx, l.Scope(), filling, version.Content, figureBucket{form: form.ID, version: version.ID, device: in.Device})
 		}
 		ev := &orchestrationevents.OnsiteFormSubmitted{
 			WorkspaceID: s.WorkspaceID(),
@@ -126,27 +128,18 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	})
 }
 
-// caughtAsBot is the bot checks of a Form submit whose proof holds, sent `after` its form was shown.
-func caughtAsBot(in Submission, after time.Duration) bool {
-	return in.Honeypot != "" || after < minFillTime
-}
-
-// recordSpam counts a caught filling once in the daily figures and writes nothing else. A closed
-// version is refused as to anyone, so the answer tells a bot nothing.
-func (m *Submissions) recordSpam(ctx context.Context, s *ent.Scoped, in Submission) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
-		now := m.now()
-		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
-		if err != nil {
-			return err
-		}
-		// The solved proof of one filling can be sent again at no cost, so the filling counts once.
-		first, err := m.bus.ClaimReceiptIn(ctx, l.Scope(), "onsite_form.spam", in.FillingID)
-		if err != nil || !first {
-			return err
-		}
-		return (figureBucket{form: form.ID, version: version.ID, device: in.Device}).recordIn(ctx, l.Scope(), now, Figures{Spam: 1})
-	})
+// recordSpamIn counts a caught filling once in the daily figures and writes nothing else. Its answers
+// are refused as anyone's are, so the response tells a bot nothing of the checks.
+func (m *Submissions) recordSpamIn(ctx context.Context, s *ent.Scoped, filling submittedFilling, content onsiteformdef.Content, bucket figureBucket) error {
+	if _, err := filling.checkIn(ctx, s, content); err != nil {
+		return err
+	}
+	// The solved proof of one filling can be sent again at no cost, so the filling counts once.
+	first, err := m.bus.ClaimReceiptIn(ctx, s, "onsite_form.spam", filling.input.FillingID)
+	if err != nil || !first {
+		return err
+	}
+	return bucket.recordIn(ctx, s, m.now(), Figures{Spam: 1})
 }
 
 type submittedFilling struct {
@@ -155,27 +148,63 @@ type submittedFilling struct {
 	admission contacts.EmailAdmission
 }
 
-func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
-	m, in := f.module, f.input
+// checkedFilling is the answers of a filling as the displayed version takes them.
+type checkedFilling struct {
+	answers onsiteformdef.Answers
+	// firstName, visitorID and email are empty when the filling gives none.
+	firstName, visitorID, email string
+}
+
+// checkIn reads whether the answers fit the displayed version and its checks, and writes nothing.
+func (f submittedFilling) checkIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content) (checkedFilling, error) {
+	in := f.input
 	answers, err := content.Answers()
 	if err != nil {
-		return err
+		return checkedFilling{}, err
 	}
-	firstName := strings.TrimSpace(lo.FromPtr(in.FirstName))
-	if err := validation.MaxLength(fieldname.FirstName, firstName, onsiteformsbounds.FirstNameMaxLength); err != nil {
-		return err
+	checked := checkedFilling{answers: answers, firstName: strings.TrimSpace(lo.FromPtr(in.FirstName))}
+	if err := validation.MaxLength(fieldname.FirstName, checked.firstName, onsiteformsbounds.FirstNameMaxLength); err != nil {
+		return checkedFilling{}, err
 	}
 	if in.VisitorID != "" {
-		id, err := visitors.VisitorID(in.VisitorID)
-		if err != nil {
-			return err
+		if checked.visitorID, err = visitors.VisitorID(in.VisitorID); err != nil {
+			return checkedFilling{}, err
 		}
-		in.VisitorID = id
 	}
 	if (!answers.FirstName && in.FirstName != nil) || (in.Permission != nil && answers.PermissionStatement == "") ||
 		(!answers.Email && in.Email != "") {
-		return ErrAnswers
+		return checkedFilling{}, ErrAnswers
 	}
+	if !answers.Email {
+		return checked, nil
+	}
+	email, err := validation.ParseEmail(fieldname.Email, in.Email)
+	if err != nil {
+		return checkedFilling{}, err
+	}
+	checked.email = email.String()
+	if in.ReviewedEmail != in.Email {
+		if suggestion := addresscheck.SuggestEmail(in.Email); suggestion != "" {
+			// Returning an error rolls back the receipt reservation so the same filling can retry.
+			return checkedFilling{}, &EmailTypoError{SuggestedEmail: suggestion}
+		}
+	}
+	// A refusal rolls back the receipt reservation too, so the filling can retry with another address.
+	err = f.module.contacts.AdmitEmailIn(ctx, s, f.admission)
+	if errors.Is(err, contacts.ErrEmailDomainNoMail) {
+		return checkedFilling{}, ErrEmailDomainNoMail
+	}
+	return checked, err
+}
+
+func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
+	m, in := f.module, f.input
+	checked, err := f.checkIn(ctx, s, content)
+	if err != nil {
+		return err
+	}
+	in.VisitorID = checked.visitorID
+	answers, firstName := checked.answers, checked.firstName
 	if answers.PermissionStatement != "" {
 		ev.Properties["permission"] = lo.FromPtr(in.Permission)
 		ev.Properties["permissionStatement"] = answers.PermissionStatement
@@ -190,25 +219,7 @@ func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content o
 		}
 		return nil
 	}
-	email, err := validation.ParseEmail(fieldname.Email, in.Email)
-	if err != nil {
-		return err
-	}
-	if in.ReviewedEmail != in.Email {
-		if suggestion := addresscheck.SuggestEmail(in.Email); suggestion != "" {
-			// Returning an error rolls back the receipt reservation so the same filling can retry.
-			return &EmailTypoError{SuggestedEmail: suggestion}
-		}
-	}
-	// A refusal rolls back the receipt reservation too, so the filling can retry with another address.
-	err = m.contacts.AdmitEmailIn(ctx, s, f.admission)
-	if errors.Is(err, contacts.ErrEmailDomainNoMail) {
-		return ErrEmailDomainNoMail
-	}
-	if err != nil {
-		return err
-	}
-	input := contacts.UpsertInput{Email: new(email.String()), Claimed: true}
+	input := contacts.UpsertInput{Email: new(checked.email), Claimed: true}
 	if firstName != "" {
 		input.FirstName = patch.Set(firstName)
 		ev.Properties["firstName"] = firstName
@@ -217,7 +228,7 @@ func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content o
 	if err != nil {
 		return err
 	}
-	ev.ContactID, ev.Email = res.Contact.ID, email.String()
+	ev.ContactID, ev.Email = res.Contact.ID, checked.email
 	ev.Properties["contactCreated"] = res.Created
 	if res.Created {
 		figures.NewContacts = 1
@@ -234,7 +245,7 @@ func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content o
 		}
 	}
 	target := linktarget.Confirmation{
-		ContactID: ev.ContactID, Destination: email.String(), WorkspaceID: s.WorkspaceID(),
+		ContactID: ev.ContactID, Destination: checked.email, WorkspaceID: s.WorkspaceID(),
 		Form: &linktarget.ConfirmationForm{ID: in.ID, VersionID: in.Version, Device: string(in.Device), Filling: ev.DedupID, FilledAt: ev.OccurredAt.Unix()},
 	}
 	if lo.FromPtr(in.Permission) {

@@ -4,7 +4,7 @@ import { useRef, useState } from 'preact/hooks'
 
 import { FormBlockView } from './formBlocks.tsx'
 import type { FormDocument } from './formBlocks.tsx'
-import { FormClosedError, FormEmailRefusedError, submitForm } from './formSubmit.ts'
+import { FormClosedError, FormEmailRefusedError, honeypotInput } from './formSubmit.ts'
 import type { Filling, FormSubmission } from './formSubmit.ts'
 
 export function FormView({
@@ -51,9 +51,11 @@ export function FormView({
     form.requestSubmit()
   }
 
+  const live = submission.preview ? undefined : submission
+
   async function send(event: TargetedSubmitEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
-    if (submission.preview || !filling) {
+    if (!filling) {
       setStatus('complete')
       return
     }
@@ -69,10 +71,7 @@ export function FormView({
     }
     setStatus('sending')
     try {
-      const result = await submitForm(submission, filling, {
-        answers,
-        reviewedEmail: reviewedEmailRef.current,
-      })
+      const result = await filling.submit({ answers, reviewedEmail: reviewedEmailRef.current })
       if (result && typeof email === 'string') {
         if (form.querySelector<HTMLInputElement>('input[name="email"]')?.value === email) {
           setWarning({ email, suggestion: result.suggestedEmail })
@@ -81,7 +80,7 @@ export function FormView({
         return
       }
       setStatus('complete')
-      submission.onComplete?.()
+      live?.onComplete?.()
     } catch (error) {
       if (error instanceof FormEmailRefusedError && typeof email === 'string') {
         setRefusal({ email, detail: error.message })
@@ -92,7 +91,7 @@ export function FormView({
     }
   }
 
-  const observeClick = submission.preview ? undefined : submission.onClick
+  const observeClick = live?.onClick
   const emailWarning = warning && (
     <div>
       <output>Did you mean {warning.suggestion}?</output>
@@ -142,8 +141,8 @@ export function FormView({
           {/* The honeypot (ADR 0315): a person never meets it, so a filled one marks a bot. It stays
               last, so the dialog never gives it the focus. */}
           <input
-            class="form-honeypot"
-            name="honeypot"
+            class="form-extra"
+            name={honeypotInput}
             type="text"
             aria-hidden="true"
             tabIndex={-1}

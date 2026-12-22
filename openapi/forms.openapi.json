@@ -142,7 +142,7 @@
     "/challenge": {
       "get": {
         "operationId": "formChallengeCreate",
-        "description": "Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form\nis shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for\na bot's, answered as accepted and only counted as spam.",
+        "description": "Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form\nis shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for\na bot's: it gets the answer any other would, and where that is accepted it is only counted as spam.",
         "parameters": [
           {
             "name": "key",
@@ -662,7 +662,7 @@
       },
       "FormChallenge": {
         "type": "object",
-        "required": ["algorithm", "salt", "challenge", "signature", "maxNumber"],
+        "required": ["algorithm", "salt", "challenge", "signature", "maxNumber", "expiresIn"],
         "properties": {
           "algorithm": {
             "type": "string"
@@ -679,6 +679,11 @@
           "maxNumber": {
             "type": "integer",
             "format": "int64"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seconds from its issue until the challenge expires."
           }
         }
       },
@@ -705,19 +710,19 @@
             "format": "int32",
             "minimum": 0,
             "maximum": 86400,
-            "description": "Trigger (OR): seconds after the page load."
+            "description": "Trigger (OR): seconds after the page load. 0 means not set."
           },
           "urlInclude": {
             "$ref": "#/components/schemas/SiteOnsiteFormURLRule",
-            "description": "Condition (AND): the page URL must match."
+            "description": "Page rules, a condition (AND): the page URL must match."
           },
           "urlExclude": {
             "$ref": "#/components/schemas/SiteOnsiteFormURLRule",
-            "description": "Condition (AND): the page URL must not match."
+            "description": "Page rules, a condition (AND): the page URL must not match."
           },
           "device": {
             "$ref": "#/components/schemas/SiteOnsiteFormDevice",
-            "description": "Condition (AND): the device type."
+            "description": "Page rules, a condition (AND): the device type."
           },
           "visitor": {
             "$ref": "#/components/schemas/FormVisitKind",
@@ -744,7 +749,7 @@
             "format": "int32",
             "minimum": 0,
             "maximum": 100,
-            "description": "Trigger (OR): the scroll depth reached, in percent of the page."
+            "description": "Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set."
           },
           "exitIntent": {
             "type": "boolean",
@@ -803,6 +808,12 @@
           }
         },
         "description": "UTM values from the start of the visit. Configured values must all match."
+      },
+      "FormFillMilliseconds": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 2000,
+        "description": "Milliseconds from a form being shown to its submit, no fewer than a person takes (ADR 0315).\nAn autofilled one-field form takes about as long, so the minimum stays at the low end."
       },
       "FormFilling": {
         "type": "object",
@@ -969,7 +980,7 @@
           },
           "honeypot": {
             "type": "string",
-            "description": "The value of the form's hidden field, which a person never sees and leaves empty. A submit that\nfills it gets the answer of an accepted one and records nothing but the form's spam count."
+            "description": "The value of the form's hidden field, which a person never sees and leaves empty. A submit that\nfills it gets the answer any other would; where that is accepted, it records nothing but the\nform's spam count."
           }
         }
       },

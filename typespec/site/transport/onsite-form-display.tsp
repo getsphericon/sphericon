@@ -53,18 +53,18 @@ model FormEntryCampaign {
  * trigger shows as soon as its conditions hold. The conditions are combined with AND: a trigger
  * shows the form only while they all hold. An embedded form ignores the triggers. */
 model FormDisplayRulesOf<URLRule, EntryCampaign> {
-  /** Trigger (OR): seconds after the page load. */
+  /** Trigger (OR): seconds after the page load. 0 means not set. */
   @minValue(0)
   @maxValue(86400)
   delaySeconds?: int32;
 
-  /** Condition (AND): the page URL must match. */
+  /** Page rules, a condition (AND): the page URL must match. */
   urlInclude?: URLRule;
 
-  /** Condition (AND): the page URL must not match. */
+  /** Page rules, a condition (AND): the page URL must not match. */
   urlExclude?: URLRule;
 
-  /** Condition (AND): the device type. */
+  /** Page rules, a condition (AND): the device type. */
   device?: SiteOnsiteFormDevice;
 
   /** Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted. */
@@ -82,7 +82,7 @@ model FormDisplayRulesOf<URLRule, EntryCampaign> {
   /** Open a popup directly on touch devices. The default shows its teaser first. */
   showPopupDirectly?: boolean;
 
-  /** Trigger (OR): the scroll depth reached, in percent of the page. */
+  /** Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set. */
   @minValue(0)
   @maxValue(100)
   scrollPercent?: int32;

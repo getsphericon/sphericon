@@ -115,7 +115,17 @@ model FormChallenge {
   challenge: string;
   signature: string;
   maxNumber: int64;
+
+  /** Seconds from its issue until the challenge expires. */
+  expiresIn: int64;
 }
+
+/**
+ * Milliseconds from a form being shown to its submit, no fewer than a person takes (ADR 0315).
+ * An autofilled one-field form takes about as long, so the minimum stays at the low end.
+ */
+@minValue(2000)
+scalar FormFillMilliseconds extends int32;
 
 model FormSubmitInput {
   ...FormFilling;
@@ -137,7 +147,8 @@ model FormSubmitInput {
 
   /**
    * The value of the form's hidden field, which a person never sees and leaves empty. A submit that
-   * fills it gets the answer of an accepted one and records nothing but the form's spam count.
+   * fills it gets the answer any other would; where that is accepted, it records nothing but the
+   * form's spam count.
    */
   honeypot?: string;
 }
@@ -181,7 +192,7 @@ op formAudienceRefusalCreate(@body body: FormAudienceRefusalInput):
 /**
  * Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form
  * is shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for
- * a bot's, answered as accepted and only counted as spam.
+ * a bot's: it gets the answer any other would, and where that is accepted it is only counted as spam.
  */
 // A path the embedded form script calls on the public forms host, with no resource id.
 @route("/challenge")

@@ -531,9 +531,12 @@ test('saves and reopens Display rules while keeping the existing Segment', async
     .toMatchObject({
       manual: true,
       clickSelector: '[data-open-newsletter]',
+      minPages: 3,
       audience: 'inSegment',
       segmentId: '451',
     })
+  // Pages seen is a condition, kept whatever opens the form.
+  await expect.element(browser.getByRole('spinbutton', { name: 'Pages this visit' })).toHaveValue(3)
   expect(saves.at(-1)?.definition).not.toHaveProperty('delaySeconds')
   expect(saves.at(-1)?.definition).not.toHaveProperty('event')
 })

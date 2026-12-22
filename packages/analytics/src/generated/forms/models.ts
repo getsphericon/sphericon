@@ -136,6 +136,8 @@ export interface FormChallenge {
   challenge: string;
   signature: string;
   maxNumber: number;
+  /** Seconds from its issue until the challenge expires. */
+  expiresIn: number;
 }
 
 /**
@@ -245,16 +247,16 @@ export const SiteOnsiteFormCloseFrequency = {
  */
 export interface FormDisplayRules {
   /**
-     * Trigger (OR): seconds after the page load.
+     * Trigger (OR): seconds after the page load. 0 means not set.
      * @minimum 0
      * @maximum 86400
      */
   delaySeconds?: number;
-  /** Condition (AND): the page URL must match. */
+  /** Page rules, a condition (AND): the page URL must match. */
   urlInclude?: SiteOnsiteFormURLRule;
-  /** Condition (AND): the page URL must not match. */
+  /** Page rules, a condition (AND): the page URL must not match. */
   urlExclude?: SiteOnsiteFormURLRule;
-  /** Condition (AND): the device type. */
+  /** Page rules, a condition (AND): the device type. */
   device?: SiteOnsiteFormDevice;
   /** Condition (AND): a new or a returning Visitor. Checked under Tracker consent granted. */
   visitor?: FormVisitKind;
@@ -267,7 +269,7 @@ export interface FormDisplayRules {
   /** Open a popup directly on touch devices. The default shows its teaser first. */
   showPopupDirectly?: boolean;
   /**
-     * Trigger (OR): the scroll depth reached, in percent of the page.
+     * Trigger (OR): the scroll depth reached, in percent of the page. 0 means not set.
      * @minimum 0
      * @maximum 100
      */
@@ -311,6 +313,13 @@ export interface FormConfig {
   requireTrackerConsent: boolean;
   forms: PublishedForm[];
 }
+
+/**
+ * Milliseconds from a form being shown to its submit, no fewer than a person takes (ADR 0315).
+ * An autofilled one-field form takes about as long, so the minimum stays at the low end.
+ * @minimum 2000
+ */
+export type FormFillMilliseconds = number;
 
 export interface FormFilling {
   /** Public Workspace collect key from the snippet. */
@@ -390,7 +399,8 @@ export interface FormSubmitInput {
   context?: FormResponseContext;
   /**
      * The value of the form's hidden field, which a person never sees and leaves empty. A submit that
-     * fills it gets the answer of an accepted one and records nothing but the form's spam count.
+     * fills it gets the answer any other would; where that is accepted, it records nothing but the
+     * form's spam count.
      */
   honeypot?: string;
 }

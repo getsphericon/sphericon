@@ -190,7 +190,7 @@ type TestEnv struct {
 	// ceremony (ADR 0051).
 	AppURL string
 
-	back *atomic.Int64 // how far Earlier holds the Instance's clock back
+	clockHeldBack *atomic.Int64 // how far Earlier holds the Instance's clock back
 
 	buildWorkers func(testing.TB) performers // builds the workers of PerformEnqueuedJobs (workers)
 	workers      performers                  // built once per env, at the first job worked, as the job client registers each once
@@ -237,7 +237,7 @@ type Option func(*setup)
 // setup is what the options edit: a private copy of the test config, the clock the
 // account attempt module reads, and whether the instance has no EE license.
 type setup struct {
-	back *atomic.Int64 // TestEnv.back
+	clockHeldBack *atomic.Int64 // TestEnv.clockHeldBack
 
 	duringCustomerSend func()
 	// database is the URL of a committed env's own database (Committed); nil rides the test's
@@ -564,12 +564,12 @@ func WithClock(now func() time.Time) Option { return func(s *setup) { s.now = no
 
 // newSetup applies the options, then lets Earlier hold back whatever clock they left.
 func newSetup(cfg *config.Config, opts []Option) *setup {
-	st := &setup{cfg: cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), back: new(atomic.Int64)}
+	st := &setup{cfg: cfg, now: time.Now, version: buildinfo.Current().Version, holds: newProviderHolds(), clockHeldBack: new(atomic.Int64)}
 	for _, opt := range opts {
 		opt(st)
 	}
 	clock := st.now
-	st.now = func() time.Time { return clock().Add(-time.Duration(st.back.Load())) }
+	st.now = func() time.Time { return clock().Add(-time.Duration(st.clockHeldBack.Load())) }
 	return st
 }
 
@@ -782,7 +782,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	env := &TestEnv{
 		AppURL:        cfg.AppURL.String(),
-		back:          st.back,
+		clockHeldBack: st.clockHeldBack,
 		DB:            do.MustInvoke[*ent.Client](injector),
 		Unscoped:      do.MustInvoke[*ent.Unscoped](injector),
 		SQLDB:         txDB,
@@ -1190,7 +1190,7 @@ func offlineProviderOptions(t *testing.T, botURL, smsURL string) string {
 // Earlier runs ask with the Instance's clock standing by earlier than it does, whatever clock the env
 // has: what ask gets from the server is then by old once it returns. Not for concurrent use.
 func (env *TestEnv) Earlier(by time.Duration, ask func()) {
-	env.back.Add(int64(by))
-	defer env.back.Add(-int64(by))
+	env.clockHeldBack.Add(int64(by))
+	defer env.clockHeldBack.Add(-int64(by))
 	ask()
 }

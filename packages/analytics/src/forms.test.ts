@@ -232,7 +232,7 @@ test('carries a hidden field a person never meets and sends what a bot writes in
     { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82' },
   )
   const dialog = page.getByRole('dialog', { name: 'Sign up' })
-  const trap = element.querySelector<HTMLInputElement>('input[name="honeypot"]')
+  const trap = element.querySelector<HTMLInputElement>('input[name="sph-extra"]')
   assert(trap)
   expect(trap.getBoundingClientRect().right).toBeLessThan(0)
   expect(trap.autocomplete).toBe('off')
