@@ -3,14 +3,18 @@ package sendingdomains
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"strings"
 	"time"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
@@ -156,63 +160,84 @@ func envelopeOf(integ integrations.EnvelopeIntegration, row *ent.SendingDomainEn
 	return env
 }
 
-// checkEnvelopes reads the envelope of the kept domain at each email Integration whose provider
-// keeps one (ADR 0184) and stores what it found per Integration. Like the
-// DMARC lookup it never fails the check nor changes its DKIM result: a read without an answer is
-// stored as unknown, and a failure to list or store is logged.
-func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain) {
+// envelopesToRead returns the email Integrations of the domain's Workspace whose provider keeps an
+// envelope to read (ADR 0184). A failure to list them is logged and leaves none.
+func (m *Module) envelopesToRead(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain) []int64 {
 	integs, err := m.integrations.EnvelopeIntegrations(ctx, s)
 	if err != nil {
 		slog.WarnContext(ctx, "sending domain envelopes not read",
 			"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "err", err)
-		return
+		return nil
 	}
-	for _, integ := range integs {
-		if !integ.KeepsEnvelope {
-			continue
-		}
-		mailFrom, err := m.integrations.ReadMailFrom(ctx, s, integ.Row, dom.Domain)
-		state := sendingenvelope.ProviderDefault
-		switch {
-		case err != nil:
-			// A provider that answers the account is unavailable is the account's standing, which
-			// the Connection's check reports; any other failure to read is the application's.
-			if !errors.Is(err, messaging.ErrAccountUnavailable) {
-				slog.WarnContext(ctx, "sending domain envelope unknown",
-					"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.Row.ID, "err", err)
-			}
-			state, mailFrom = sendingenvelope.Unknown, messaging.MailFrom{}
-		case !validMailFromRecords(mailFrom):
-			state = sendingenvelope.Unknown
-		case mailFrom.Domain != "":
-			owner, ok := domainname.Normalize(mailFrom.Domain)
-			if !ok || !strings.HasSuffix(owner, "."+dom.Domain) {
-				state = sendingenvelope.Unknown
-				break
-			}
-			mailFrom.Domain = owner
-			state = sendingenvelope.Custom
-		}
-		var records envelopeDNS
-		if state != sendingenvelope.Unknown {
-			host := mailFrom.Domain
-			if host == "" {
-				host, err = recommendedHost(ctx, s, dom.Domain)
-				if err != nil {
-					slog.WarnContext(ctx, "sending domain tracking hosts unavailable", "sending_domain_id", dom.ID, "err", err)
-					continue
-				}
-			}
-			if _, ok := domainname.Normalize(host); ok {
-				records = m.checkMailFromDNS(ctx, host, mailFrom)
-			}
-		}
-		reading := envelopeReading{state: state, mailFrom: mailFrom, records: records}
-		if err := reading.record(ctx, s, dom.ID, integ.Row.ID, m.now()); err != nil {
-			slog.WarnContext(ctx, "sending domain envelope not stored",
+	return lo.FilterMap(integs, func(integ integrations.EnvelopeIntegration, _ int) (int64, bool) {
+		return integ.Row.ID, integ.KeepsEnvelope
+	})
+}
+
+// ReadEnvelope reads the envelope of a Sending domain at one email Integration (ADR 0184) and stores
+// what it found. A read without an answer is stored as unknown. A read held back for now
+// (providerexecutor.Postponed) says nothing of the envelope: the last read stays and the error is
+// returned, so the job is put off (ADR 0351). A domain deleted meanwhile, and an Integration that is
+// gone or keeps no envelope, are left alone; an unknown domain is ErrNotFound.
+func (m *Module) ReadEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID int64) error {
+	dom, err := m.row(ctx, s, domainID)
+	if err != nil {
+		return err
+	}
+	if dom.DiscardedAt != nil {
+		return nil
+	}
+	integs, err := m.integrations.EnvelopeIntegrations(ctx, s)
+	if err != nil {
+		return err
+	}
+	integ, ok := lo.Find(integs, func(integ integrations.EnvelopeIntegration) bool { return integ.Row.ID == integrationID })
+	if !ok || !integ.KeepsEnvelope {
+		return nil
+	}
+	mailFrom, err := m.integrations.ReadMailFrom(ctx, s, integ.Row, dom.Domain)
+	if _, held := providerexecutor.Postponed(err); held {
+		return err
+	}
+	state := sendingenvelope.ProviderDefault
+	switch {
+	case err != nil:
+		// A provider that answers the account is unavailable is the account's standing, which
+		// the Connection's check reports; any other failure to read is the application's.
+		if !errors.Is(err, messaging.ErrAccountUnavailable) {
+			slog.WarnContext(ctx, "sending domain envelope unknown",
 				"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.Row.ID, "err", err)
 		}
+		state, mailFrom = sendingenvelope.Unknown, messaging.MailFrom{}
+	case !validMailFromRecords(mailFrom):
+		state = sendingenvelope.Unknown
+	case mailFrom.Domain != "":
+		owner, ok := domainname.Normalize(mailFrom.Domain)
+		if !ok || !strings.HasSuffix(owner, "."+dom.Domain) {
+			state = sendingenvelope.Unknown
+			break
+		}
+		mailFrom.Domain = owner
+		state = sendingenvelope.Custom
 	}
+	var records envelopeDNS
+	if state != sendingenvelope.Unknown {
+		host := mailFrom.Domain
+		if host == "" {
+			host, err = recommendedHost(ctx, s, dom.Domain)
+			if err != nil {
+				return fmt.Errorf("read the tracking hosts of the sending domain: %w", err)
+			}
+		}
+		if _, ok := domainname.Normalize(host); ok {
+			records = m.checkMailFromDNS(ctx, host, mailFrom)
+		}
+	}
+	reading := envelopeReading{state: state, mailFrom: mailFrom, records: records}
+	if err := reading.record(ctx, s, dom.ID, integ.Row.ID, m.now()); err != nil {
+		return fmt.Errorf("store the envelope of the sending domain: %w", err)
+	}
+	return nil
 }
 
 type envelopeReading struct {

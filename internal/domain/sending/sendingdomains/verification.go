@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -29,26 +30,44 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (View, err
 	return m.Get(ctx, s, id)
 }
 
-// Recheck checks one Sending domain: its DKIM, then its DMARC record, then the envelope of each
-// email Integration (ADR 0184), so a domain just verified shows its envelopes before any send. A
-// DKIM lookup error is returned so the job retries; DMARC and the envelopes never fail the check
-// nor change its DKIM result (ADR 0012).
-// A deleted domain is not kept working (ADR 0099): a check queued before the deletion does nothing.
-// An unknown id is ErrNotFound.
+// Recheck checks one Sending domain whole, for a person who waits for the answer: its records
+// (RecheckRecords), then the envelope of each email Integration (ReadEnvelope), so a domain just
+// verified shows its envelopes before any send. The envelopes never fail the check: one the Provider
+// was not asked for now stays as last read.
 func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) error {
-	dom, err := m.row(ctx, s, id)
+	integrationIDs, err := m.RecheckRecords(ctx, s, id)
 	if err != nil {
 		return err
 	}
+	for _, integrationID := range integrationIDs {
+		err := m.ReadEnvelope(ctx, s, id, integrationID)
+		if _, held := providerexecutor.Postponed(err); err != nil && !held {
+			slog.WarnContext(ctx, "sending domain envelope not read",
+				"sending_domain_id", id, "integration_id", integrationID, "err", err)
+		}
+	}
+	return nil
+}
+
+// RecheckRecords checks the DKIM of one Sending domain, then its DMARC record, and returns the email
+// Integrations whose envelope is to be read next (ReadEnvelope, ADR 0184). A DKIM lookup error is
+// returned so the job retries; DMARC and a failure to list the Integrations never fail the check nor
+// change its DKIM result (ADR 0012).
+// A deleted domain is not kept working (ADR 0099): a check queued before the deletion does nothing.
+// An unknown id is ErrNotFound.
+func (m *Module) RecheckRecords(ctx context.Context, s *ent.Scoped, id int64) ([]int64, error) {
+	dom, err := m.row(ctx, s, id)
+	if err != nil {
+		return nil, err
+	}
 	if dom.DiscardedAt != nil {
-		return nil
+		return nil, nil
 	}
 	if err := m.checkDKIM(ctx, s, dom); err != nil {
-		return err
+		return nil, err
 	}
 	m.checkDMARC(ctx, s, dom)
-	m.checkEnvelopes(ctx, s, dom)
-	return nil
+	return m.envelopesToRead(ctx, s, dom), nil
 }
 
 // checkDKIM looks the DKIM record of a kept domain already read up and stores the outcome

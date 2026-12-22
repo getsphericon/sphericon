@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -49,6 +50,30 @@ func TestARecheckReplacesTheEnvelopeTheLastOneRead(t *testing.T) {
 	ses := envelopeAt(t, again, fixtures.IntegrationAcmeSesID)
 	assert.Equal(t, sendingdomains.EnvelopeProviderDefault, ses.State)
 	assert.Nil(t, ses.MailFrom)
+}
+
+// A read held back for now says nothing of the envelope (ADR 0351): the job that asked is put off, a
+// Member's check still succeeds, and both leave the envelope as last read.
+func TestAReadHeldBackKeepsTheEnvelopeLastRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := domains(env, dnstest.Resolver(t, nil).LookupTXT)
+	env.SES.SetMailFrom(fixtures.SendingDomainUnverifiedDomain, messaging.MailFrom{
+		Domain: "bounce.news.acme.com", Status: providers.MailFromSuccess, OnMXFailure: providers.MXFailureFallBack,
+	})
+	first, err := m.Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
+	require.NoError(t, err)
+	read := envelopeAt(t, first, fixtures.IntegrationAcmeSesID)
+	require.Equal(t, sendingdomains.EnvelopeCustom, read.State)
+	env.SES.SetMailFromErr(providerexecutor.ErrThrottled)
+
+	jobErr := m.ReadEnvelope(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID, fixtures.IntegrationAcmeSesID)
+	again, err := m.Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
+
+	require.NoError(t, err)
+	_, held := providerexecutor.Postponed(jobErr)
+	assert.True(t, held, "the job is put off")
+	kept := envelopeAt(t, again, fixtures.IntegrationAcmeSesID)
+	assert.Equal(t, read, kept)
 }
 
 // The Test inbox sends nowhere, so a Workspace that keeps one gets no envelope for it, beside the
