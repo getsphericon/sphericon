@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/caarlos0/env/v11"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -543,34 +544,38 @@ var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPH
 func SecretValues() []string {
 	var values []string
 	for _, name := range Variables() {
-		if !secretVariable.MatchString(name) {
-			continue
-		}
-		v := os.Getenv(name)
-		values = append(values, v)
-		if name == "SPHERICON_PROVIDER_OAUTH_SECRETS" {
-			var apps ProviderOAuthApps
-			if err := apps.UnmarshalText([]byte(v)); err == nil {
-				for _, app := range apps {
-					values = append(values, app.ClientSecret)
-				}
-			}
-			continue
-		}
-		if name == "SPHERICON_SYSTEM_EMAIL_CREDENTIALS" || name == "SPHERICON_SYSTEM_EMAIL_SETTINGS" {
-			var fields map[string]string
-			if err := json.Unmarshal([]byte(v), &fields); err == nil {
-				for _, value := range fields {
-					values = append(values, value)
-				}
-			}
-			continue
-		}
-		if u, err := url.Parse(v); err == nil && u.User != nil {
-			if pw, ok := u.User.Password(); ok {
-				values = append(values, pw, url.QueryEscape(pw), url.PathEscape(pw))
-			}
+		if secretVariable.MatchString(name) {
+			v := os.Getenv(name)
+			values = append(append(values, v), secretsWithin(name, v)...)
 		}
 	}
 	return slices.DeleteFunc(values, func(v string) bool { return v == "" })
+}
+
+// secretsWithin are the secrets the value of the variable name holds besides being one itself: the
+// fields of a JSON object, or the password of a URL.
+func secretsWithin(name, value string) []string {
+	switch name {
+	case "SPHERICON_PROVIDER_OAUTH_SECRETS":
+		var apps ProviderOAuthApps
+		if err := apps.UnmarshalText([]byte(value)); err != nil {
+			return nil
+		}
+		return lo.MapToSlice(apps, func(_ providers.ID, app ProviderOAuthApp) string { return app.ClientSecret })
+	case "SPHERICON_SYSTEM_EMAIL_CREDENTIALS", "SPHERICON_SYSTEM_EMAIL_SETTINGS":
+		var fields map[string]string
+		if err := json.Unmarshal([]byte(value), &fields); err != nil {
+			return nil
+		}
+		return lo.Values(fields)
+	}
+	u, err := url.Parse(value)
+	if err != nil {
+		return nil
+	}
+	password, ok := u.User.Password()
+	if !ok {
+		return nil
+	}
+	return []string{password, url.QueryEscape(password), url.PathEscape(password)}
 }
