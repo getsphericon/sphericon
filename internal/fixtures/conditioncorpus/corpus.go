@@ -104,15 +104,15 @@ func withLine(l leaf, filter conditiontree.Group) leaf {
 }
 
 func lineText(key, op, value string) leaf {
-	return leaf{kind: "property", "key": key, "test": leaf{kind: "text", operator: op, "value": value}}
+	return leaf{kind: "property", "key": key, testKey: leaf{kind: "text", operator: op, "value": value}}
 }
 
 func lineNumber(key, op string, value int) leaf {
-	return leaf{kind: "property", "key": key, "test": leaf{kind: "number", operator: op, "value": value}}
+	return leaf{kind: "property", "key": key, testKey: leaf{kind: "number", operator: op, "value": value}}
 }
 
 func linePresence(key, op string) leaf {
-	return leaf{kind: "property", "key": key, "test": leaf{kind: "presence", operator: op}}
+	return leaf{kind: "property", "key": key, testKey: leaf{kind: "presence", operator: op}}
 }
 
 func withinLast(days int) leaf { return leaf{kind: "withinLast", "days": days} }
