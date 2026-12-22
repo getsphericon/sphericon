@@ -57,7 +57,7 @@ func textIn(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAcco
 }
 
 // assertNothingNames checks that no Event, Outbound message, Confirmation, opt-out, Suppression or
-// consent stamp holds the number. Queued jobs are not checked: an Erasure leaves them to their workers (ADR 0021).
+// queued event job holds the number.
 func assertNothingNames(t *testing.T, env *testhelper.TestEnv, number string) {
 	t.Helper()
 	ctx := t.Context()

@@ -44,8 +44,7 @@ func TestExternalListsAreInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)
 	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	opt := externalapi.NewOptInt32
-	sopt := siteapi.NewOptInt32
+	opt, sopt := externalapi.NewOptInt32, siteapi.NewOptInt32
 
 	t.Run("Segments", func(t *testing.T) {
 		api := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)

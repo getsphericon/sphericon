@@ -46,15 +46,15 @@ type StaffInputs interface {
 	// goverter:map Review Reasons | staffReasonsIn
 	WorkspacesList(source staffeeapi.StaffWorkspacesListParams) workspaceoversight.ListWorkspacesInput
 
+	// The page is the request's page and page size, which the handler sets.
+	// goverter:ignore Page
+	AuditEntries(source staffeeapi.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput
+
 	// goverter:ignore By
 	SendCapSet(source *staffeeapi.StaffSendCapInput) workspaceoversight.SetSendCapInput
 	// Clearing the Send cap is no cap at all: PerDay stays nil.
 	// goverter:ignore By PerDay
 	SendCapClear(source staffeeapi.StaffWorkspacesClearSendCapParams) workspaceoversight.SetSendCapInput
-
-	// The page is read by number, which the handler sets (pagination.ParamsOf).
-	// goverter:ignore Page
-	WorkspaceAuditList(source staffeeapi.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput
 
 	// goverter:ignore By
 	WorkspaceSuspend(source *staffeeapi.StaffSuspendInput) workspaceoversight.SuspendWorkspaceInput

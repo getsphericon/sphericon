@@ -71,9 +71,10 @@ type WebhookEventWorker struct {
 	registry   *events.Registry
 }
 
-// NewWebhookEventWorker is the webhooks consumer's worker over the unscoped client and dispatcher.
-func NewWebhookEventWorker(client *ent.Unscoped, dispatcher events.WebhookDispatcher, registry *events.Registry) *WebhookEventWorker {
-	return &WebhookEventWorker{ent: client, dispatcher: dispatcher, registry: registry}
+// NewWebhookEventWorker is the webhooks consumer's worker over the access across Workspaces and the
+// dispatcher.
+func NewWebhookEventWorker(unscoped *ent.Unscoped, dispatcher events.WebhookDispatcher, registry *events.Registry) *WebhookEventWorker {
+	return &WebhookEventWorker{ent: unscoped, dispatcher: dispatcher, registry: registry}
 }
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {
@@ -82,12 +83,12 @@ func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEve
 	if err != nil || !allowed {
 		return err
 	}
-	s := w.ent.Scoped(env.WorkspaceID)
-	if d.ContactID != 0 {
-		s, err = contactScope(ctx, w.ent, d.ContactID, env.WorkspaceID)
-		if err != nil || s == nil {
-			return err // erased after the event was published: nothing about it leaves
-		}
+	if d.ContactID == 0 {
+		return w.dispatcher.Dispatch(ctx, w.ent.Scoped(env.WorkspaceID), d)
+	}
+	s, err := contactScope(ctx, w.ent, d.ContactID, env.WorkspaceID)
+	if err != nil || s == nil {
+		return err // erased after the event was published: nothing about it leaves
 	}
 	return w.dispatcher.Dispatch(ctx, s, d)
 }

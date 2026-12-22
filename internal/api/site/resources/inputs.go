@@ -180,6 +180,10 @@ type Inputs interface {
 	// goverter:ignore Opener
 	DomainJoinSet(source *siteapi.SiteSetDomainJoinInput) workspaces.SetDomainJoinInput
 
+	// The page is the request's page and page size, which the handler sets.
+	// goverter:ignore Page
+	SegmentContactsList(source siteapi.SiteSegmentContactsListParams) segments.ContactsListInput
+
 	// goverter:ignore Page
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
 
@@ -624,10 +628,6 @@ type Inputs interface {
 	SegmentUpdate(source *siteapi.SiteUpdateSegmentInput) (segments.UpdateInput, error)
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
-
-	// The page is read by number, which the handler sets (pagination.ParamsOf).
-	// goverter:ignore Page
-	SegmentContactsList(source siteapi.SiteSegmentContactsListParams) segments.ContactsListInput
 
 	TopicCreate(source *siteapi.SiteCreateTopicInput) topics.CreateInput
 	// goverter:ignore Revision

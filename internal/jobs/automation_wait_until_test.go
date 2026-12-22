@@ -8,9 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -165,24 +163,4 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 	assert.Equal(t, waitStep, lo.FromPtr(run.CurrentStepID), "it ended on the Wait until")
 	require.Equal(t, []automationstep.ID{waitStep}, recordStepIDs(records))
 	assert.NotNil(t, records[0].LeftAt, "the Wait until was left as the Enrollment ended")
-}
-
-// Erasing the Contact during a Wait until leaves its queued job to the worker (ADR 0021), which
-// finds the Enrollment gone with the Contact and ends the job.
-func TestTheQueuedJobOfAWaitUntilEndsAfterTheContactIsErased(t *testing.T) {
-	newYork := zoneOf(t, "America/New_York")
-	env, _ := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
-	runID := standingOn(t, env, fixtures.AutomationJlWaitUntilID, fixtures.ContactJlWaitUntilLiamID)
-	waitJob := stepJob(t, env, runID, 0)
-	queued := queuedSteps(t, env)
-	require.Equal(t, []map[string]any{waitJob}, queued)
-
-	// test writes: the Erasure during the wait is the operation under test: it leaves the Wait until's queued job to its worker.
-	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlWaitUntilID, apitokens.ScopeContactsErase)).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactJlWaitUntilLiamID)})
-	require.NoError(t, err)
-
-	runSteps(t, env)
-
-	left := queuedSteps(t, env)
-	assert.Empty(t, left, "the Wait until's job ended with the Enrollment gone")
 }

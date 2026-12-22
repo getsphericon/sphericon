@@ -279,6 +279,22 @@ func placeStep(err error, steps automationstep.Path) error {
 	return &placed
 }
 
+// stepBounds are the contract's bounds of a version's Steps, this module's as the owner of
+// AutomationVersion, which stepcheck holds the Steps to.
+var stepBounds = stepcheck.Bounds{
+	WaitSecondsMin:      automationversionbounds.WaitSecondsMin,
+	TagMinLength:        automationversionbounds.TagStepTagMinLength,
+	BranchPathsMin:      automationversionbounds.BranchPathsMinItems,
+	BranchPathsMax:      automationversionbounds.BranchPathsMaxItems,
+	SplitPathsMin:       automationversionbounds.SplitPathsMinItems,
+	SplitPathsMax:       automationversionbounds.SplitPathsMaxItems,
+	ConversionWindowMin: automationversionbounds.SplitConversionWindowMin,
+	ConversionWindowMax: automationversionbounds.SplitConversionWindowMax,
+	WeightMin:           automationversionbounds.SplitWeightMin,
+	NameMaxLength:       automationversionbounds.StepNameMaxLength,
+	NamePattern:         automationversionbounds.StepNamePattern,
+}
+
 // ownedChecks are the checks of a Step's message and of a Wait for event stepcheck.Each takes from
 // the modules that own them; linkLength is the length of the Workspace's short tracked links, what an
 // SMS step's links count as.
@@ -1215,7 +1231,7 @@ func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored
 	if err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := refuseRule(stepcheck.Each(steps, ownedChecks(linkLength))); err != nil {
+	if err := refuseRule(stepcheck.Each(steps, stepBounds, ownedChecks(linkLength))); err != nil {
 		return automationstep.Path{}, err
 	}
 	if err := refuseRule(stepcheck.Ends(steps)); err != nil {

@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -51,7 +50,7 @@ type NoticeEventWorker struct {
 }
 
 // NewNoticeEventWorker is the Notices' consumer's worker over Notice delivery and the System
-// sender (nil on an Instance with no outbound mail). It finds the Contact of a Notify through
+// sender (nil on an Instance with no outbound mail), finding the Contact a Notice is about through
 // unscoped.
 func NewNoticeEventWorker(unscoped *ent.Unscoped, notices *noticedelivery.Module, sender messaging.EmailSender, registry *events.Registry) *NoticeEventWorker {
 	return &NoticeEventWorker{ent: unscoped, notices: notices, sender: sender, registry: registry}
@@ -67,14 +66,11 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 	if err != nil {
 		return err
 	}
-	if notify, ok := ev.(*orchestrationevents.NotifyQueued); ok {
-		s, err := contactScope(ctx, w.ent, notify.ContactID, notify.WorkspaceID)
-		if err != nil || s == nil {
-			return err // erased since the Notify ran: nobody is told of it (ADR 0021)
-		}
-	}
 	notices, err := w.notices.Issue(ctx, ev)
 	if err != nil {
+		return err
+	}
+	if notices, err = w.aboutLiveContacts(ctx, env.WorkspaceID, notices); err != nil {
 		return err
 	}
 	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
@@ -93,6 +89,31 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		return fmt.Errorf("queue the notices of %q: %w", env.Name, err)
 	}
 	return nil
+}
+
+// aboutLiveContacts drops the Notices about a Contact that is gone, erased since the event was
+// published: nothing about an erased Contact is queued (ADR 0021). A Notice about no Contact stays.
+func (w *NoticeEventWorker) aboutLiveContacts(ctx context.Context, workspaceID int64, notices []noticedelivery.Notice) ([]noticedelivery.Notice, error) {
+	live := make(map[int64]bool)
+	kept := notices[:0]
+	for _, n := range notices {
+		if n.Delivery == noticedelivery.DeliveryAboutContact {
+			exists, seen := live[n.ContactID]
+			if !seen {
+				s, err := contactScope(ctx, w.ent, n.ContactID, workspaceID)
+				if err != nil {
+					return nil, err
+				}
+				exists = s != nil
+				live[n.ContactID] = exists
+			}
+			if !exists {
+				continue
+			}
+		}
+		kept = append(kept, n)
+	}
+	return kept, nil
 }
 
 // SendNoticeArgs is one Notice to send through the System sender. It is unique on the event and

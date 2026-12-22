@@ -78,7 +78,8 @@ const (
 	// DeliveryPlain is a Notice that holds no value of a Contact.
 	DeliveryPlain Delivery = iota
 	// DeliveryAboutContact is a Notify's Notice about a Contact, whose text holds the Contact's
-	// values: its send job loads the Contact first and ends when it is erased.
+	// values: the Notices' consumer queues none about an erased Contact, and its send job loads the
+	// Contact first and ends when it is erased.
 	DeliveryAboutContact
 )
 
@@ -755,8 +756,7 @@ func (u *AccountNotices) emailChanged(ctx context.Context, e *identityevents.Ema
 // Membership and has an address, read now, so a Member who left since gets nothing. The subject
 // names the Workspace and the Rule or Automation and no Contact value; the body is the frame (the
 // source, the Contact as the Notify worded it, a link to the Contact) and the author's text, which
-// the Notify rendered with every Contact-supplied value inert. The consumer that calls it has
-// found the Contact still there (ADR 0021): the Contact belongs to a module above identity.
+// the Notify rendered with every Contact-supplied value inert.
 func (u *Module) notify(ctx context.Context, e *orchestrationevents.NotifyQueued) ([]Notice, error) {
 	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {

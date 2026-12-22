@@ -67,12 +67,12 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 			fixtures.SxCursorWebhookBID, fixtures.SxCursorWebhookAID)
 	})
 	t.Run("API tokens", func(t *testing.T) {
-		// SxCursor's tokens are the thirteen of the scopes above, so the list pages over exactly them.
+		// SxCursor's tokens are the thirteen of the scopes above and the two the MCP tests read, so the list pages over exactly them.
 		c := sxCursor(t, env, apitokens.ScopeTokensRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.APITokenList, error) {
 			return c.TokensList(t.Context(), externalapi.TokensListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
 		}, func(it externalapi.APITokenInfo) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenTokensID, fixtures.SxCursorTokenWebhooksID, fixtures.SxCursorTokenTemplatesID,
+			fixtures.SxCursorTokenContactsCustomFieldsID, fixtures.SxCursorTokenAutomationsEnrollmentsID, fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenTokensID, fixtures.SxCursorTokenWebhooksID, fixtures.SxCursorTokenTemplatesID,
 			fixtures.SxCursorTokenSendingDomainsID, fixtures.SxCursorTokenSegmentsID, fixtures.SxCursorTokenCustomFieldsID, fixtures.SxCursorTokenIntegrationsID,
 			fixtures.SxCursorTokenContactsID, fixtures.SxCursorTokenCapturedMessagesID, fixtures.SxCursorTokenBroadcastsID, fixtures.SxCursorTokenEnrollmentsID,
 			fixtures.SxCursorTokenAutomationsID)
@@ -81,12 +81,13 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 
 func TestExternalListsRefuseALimitOverTheMaximumAndACursorNoPageHandedOut(t *testing.T) {
 	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeTokensRead)
 	ctx := t.Context()
 	bad := externalapi.NewOptString("not a cursor!")
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRead).WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
+	_, err := c.WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).TokensList(ctx, externalapi.TokensListParams{Cursor: bad})
+	_, err = c.TokensList(ctx, externalapi.TokensListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 

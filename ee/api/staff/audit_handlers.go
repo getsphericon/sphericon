@@ -12,7 +12,7 @@ import (
 // StaffWorkspaceAuditList is a page of one Workspace's Audit log, newest first. An
 // Staff member's entry shows as "Sphericon staff" with no id, as it does to the customer.
 func (h *Handlers) StaffWorkspaceAuditList(ctx context.Context, params staffeeapi.StaffWorkspaceAuditListParams) (*staffeeapi.StaffWorkspaceAuditListOK, error) {
-	in := staffInputs.WorkspaceAuditList(params)
+	in := staffInputs.AuditEntries(params)
 	in.Page = pagination.ParamsOf(params.Page, params.PageSize)
 	page, err := h.module.AuditEntries(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in)
 	if err != nil {

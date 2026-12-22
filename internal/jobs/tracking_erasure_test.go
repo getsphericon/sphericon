@@ -24,8 +24,8 @@ import (
 )
 
 // An Erasure leaves nothing that names the erased person's Destinations (ADR 0021): no click Event
-// keeps the number or the Telegram user its message went to. A refusal's queued reach-back is left
-// to its worker, which does nothing the Erasure has not done.
+// keeps the number or the Telegram user its message went to, and no queued job, a refusal's
+// reach-back or an event's, holds one.
 
 // eraseInLacuna erases the Lacuna Contact through /api, as the customer does.
 func eraseInLacuna(t *testing.T, env *testhelper.TestEnv, contactID int64) {
@@ -55,18 +55,14 @@ func queuedNaming(t *testing.T, env *testhelper.TestEnv, destination string) []s
 	return append(named, reachBacks...)
 }
 
-// waitingReachBacksNaming is the reach-backs of the refusals of destination that still wait to run.
-func waitingReachBacksNaming(t *testing.T, env *testhelper.TestEnv, destination string) []int64 {
+// reachBackStates is the state of each reach-back job of destination.
+func reachBackStates(t *testing.T, env *testhelper.TestEnv, destination string) []rivertype.JobState {
 	t.Helper()
-	var ids []int64
-	for _, row := range env.JobRowsOf(t, jobs.TrackingWithdrawalArgs{}.Kind()) {
-		var args map[string]any
+	return lo.FilterMap(env.JobRowsOf(t, jobs.TrackingWithdrawalArgs{}.Kind()), func(row *rivertype.JobRow, _ int) (rivertype.JobState, bool) {
+		var args jobs.TrackingWithdrawalArgs
 		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
-		if args["destination"] == destination && row.State == rivertype.JobStateAvailable {
-			ids = append(ids, row.ID)
-		}
-	}
-	return ids
+		return row.State, args.Destination == destination
+	})
 }
 
 // loggedDestinationsIn reads the clicks of one Channel as the Workspace Owner.
@@ -133,9 +129,9 @@ func TestAnErasureLeavesNoTelegramClickThatNamesTheUser(t *testing.T) {
 }
 
 // A refusal of a number queues its reach-back, which names the number; an Erasure of its Contact
-// before the job runs does the job's work itself and leaves the job to its worker (ADR 0021),
-// which runs and ends it.
-func TestTheReachBackOfANumberRunsAfterItsContactIsErased(t *testing.T) {
+// before the job runs does the job's work itself and leaves the job queued (ADR 0021), which runs
+// after it and finds nothing left.
+func TestAReachBackQueuedBeforeAnErasureRunsAfterItOnTheNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	number := fixtures.ContactLacunaBeaPhone
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, number, externalapi.EngagementTrackingStateDenied)
@@ -145,13 +141,14 @@ func TestTheReachBackOfANumberRunsAfterItsContactIsErased(t *testing.T) {
 	eraseInLacuna(t, env, fixtures.ContactLacunaBeaID)
 
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-	waiting := waitingReachBacksNaming(t, env, number)
-	assert.Empty(t, waiting, "the reach-back ran, and no job names the number any more")
+
+	runs := reachBackStates(t, env, number)
+	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCompleted}, runs, "the reach-back ran after the Erasure")
 }
 
 // The same of a refusal of an address, given in another case than the Contact's: the reach-back
 // names the address as it is stored.
-func TestTheReachBackOfAnAddressRunsAfterItsContactIsErased(t *testing.T) {
+func TestAReachBackQueuedBeforeAnErasureRunsAfterItOnTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	trackingIn(t, env, fixtures.InitechID, externalapi.EngagementTrackingChannelEmail, "RAE@initech.example", externalapi.EngagementTrackingStateDenied)
 	naming := queuedNaming(t, env, "rae@initech.example")
@@ -160,12 +157,13 @@ func TestTheReachBackOfAnAddressRunsAfterItsContactIsErased(t *testing.T) {
 	eraseIn(t, env, fixtures.InitechID, fixtures.ContactInitechRaeID)
 
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-	waiting := waitingReachBacksNaming(t, env, "rae@initech.example")
-	assert.Empty(t, waiting, "the reach-back ran, and no job names the address any more")
+
+	runs := reachBackStates(t, env, "rae@initech.example")
+	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCompleted}, runs, "the reach-back ran after the Erasure")
 }
 
 // The same of a refusal of one of a Contact's Telegram chats: the reach-back names the user id.
-func TestTheReachBackOfATelegramUserRunsAfterItsContactIsErased(t *testing.T) {
+func TestAReachBackQueuedBeforeAnErasureRunsAfterItOnTheTelegramUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, tiaOtherChat, externalapi.EngagementTrackingStateDenied)
 	naming := queuedNaming(t, env, tiaOtherChat)
@@ -174,25 +172,7 @@ func TestTheReachBackOfATelegramUserRunsAfterItsContactIsErased(t *testing.T) {
 	eraseInLacuna(t, env, fixtures.ContactLacunaTwoChatsID)
 
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-	waiting := waitingReachBacksNaming(t, env, tiaOtherChat)
-	assert.Empty(t, waiting, "the reach-back ran, and no job names the user any more")
-}
 
-// Consent a number gave before any Contact had it names the number alone; once a Contact that took
-// the number is erased, no Event of that consent names the number.
-func TestAnErasureLeavesNoEventOfTheConsentItsNumberGaveBeforeItWasAContact(t *testing.T) {
-	env := testhelper.Setup(t)
-	const number = "+16175557790"
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, number, externalapi.EngagementTrackingStateGranted)
-	naming := queuedNaming(t, env, number)
-	require.Contains(t, naming, systemevent.SmsEngagementTrackingGranted, "the consent's Event names the number")
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LacunaID, apitokens.ScopeContactsWrite))
-	// test writes: the Contact is created after the number's consent was given, which is the order the test checks: erasing a Contact that took a number already consenting must leave no Event of that consent naming it
-	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
-	require.NoError(t, err)
-
-	eraseInLacuna(t, env, testhelper.Key(created.Response.ID))
-
-	named := env.Unscoped.Event.Query().Where(event.Phone(number)).IDsX(t.Context())
-	assert.Empty(t, named, "no Event names the number")
+	runs := reachBackStates(t, env, tiaOtherChat)
+	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCompleted}, runs, "the reach-back ran after the Erasure")
 }

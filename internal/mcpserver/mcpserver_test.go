@@ -475,7 +475,8 @@ func TestMCPContactsUpdateRequiresAnIfMatchThatIsNotStale(t *testing.T) {
 // model in TestMCPListToolsPageByNumber; each ticket of the spec moves its tools from here to there.
 func TestMCPListToolsPageByCursor(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeWebhooksRead))
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead,
+		apitokens.ScopeTemplatesRead, apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeContactsRead))
 	tools := listedTools(t, s)
 
 	for _, name := range []string{"webhooks_list"} {
@@ -538,15 +539,12 @@ func TestMCPListToolsPageByNumber(t *testing.T) {
 		assertListToolPagesByNumber(t, s, tools, name, nil)
 	}
 
-	// The SxCursor Workspace holds a few rows of each of the others, which no other test adds to. Its
-	// tokens are one for each scope: the ones its token list pages over.
-	sx := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeContactsRead))
+	// The SxCursor Workspace holds a few rows of each of the others, which no other test adds to.
+	sx := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead))
 	sxTools := listedTools(t, sx)
-	for _, name := range []string{"contacts_list", "suppressions_list", "unsubscribes_list", "confirmations_list", "engagement_tracking_list"} {
+	for _, name := range []string{"contacts_list", "custom_fields_list", "suppressions_list", "unsubscribes_list", "confirmations_list", "engagement_tracking_list"} {
 		assertListToolPagesByNumber(t, sx, sxTools, name, nil)
 	}
-	sxFields := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeCustomFieldsRead))
-	assertListToolPagesByNumber(t, sxFields, listedTools(t, sxFields), "custom_fields_list", nil)
 	assertListToolPagesByNumber(t, sx, sxTools, "tags_list_for_contact", map[string]any{"contactId": testhelper.ID(fixtures.SxCursorContactAID)})
 
 	res := call(t, sx, "contacts_list", map[string]any{"pageSize": 101})
@@ -584,7 +582,7 @@ func assertListToolPagesByNumber(t *testing.T, s *mcp.ClientSession, tools map[s
 		assert.Empty(t, first.Items[1:], "a page of one")
 		assert.Empty(t, second.Items[1:], "a page of one")
 		assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
-		// weak assert: the list is the Workspace's fixtures, and the test holds only that pages of one are told apart, which needs more than one row
+		// weak assert: the fact under test is that the totals count the whole list, whatever the fixtures of each tool hold, so only "more than one" is asked.
 		assert.Greater(t, first.TotalItems, 1, "the fixtures hold more than one")
 		assert.Equal(t, first.TotalItems, first.TotalPages, "a page of one: a page for each item")
 		assert.Equal(t, first.TotalItems, second.TotalItems)
@@ -595,22 +593,18 @@ func assertListToolPagesByNumber(t *testing.T, s *mcp.ClientSession, tools map[s
 // number too (ADR 0342): the tool takes page and pageSize, and the totals count the parent's items.
 func TestMCPListToolsOfAParentPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
-	// One token for each scope: the SxCursor Workspace's tokens are the ones its token list pages over.
-	enrollments := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeEnrollmentsRead))
-	automations := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead))
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead))
+	tools := listedTools(t, s)
 
 	for name, tc := range map[string]struct {
-		s     *mcp.ClientSession
 		args  map[string]any
 		total int
 	}{
-		"enrollments_list":                 {enrollments, map[string]any{"automationId": testhelper.ID(fixtures.SxCursorAutomationAID)}, 3},
-		"automations_skipped_entries_list": {automations, map[string]any{"automationId": testhelper.ID(fixtures.SxCursorAutomationAID)}, 2},
-		"rule_firings_list":                {automations, map[string]any{"ruleId": testhelper.ID(fixtures.SxCursorRuleAID)}, 2},
+		"enrollments_list":                 {map[string]any{"automationId": testhelper.ID(fixtures.SxCursorAutomationAID)}, 3},
+		"automations_skipped_entries_list": {map[string]any{"automationId": testhelper.ID(fixtures.SxCursorAutomationAID)}, 2},
+		"rule_firings_list":                {map[string]any{"ruleId": testhelper.ID(fixtures.SxCursorRuleAID)}, 2},
 	} {
 		t.Run(name, func(t *testing.T) {
-			s := tc.s
-			tools := listedTools(t, s)
 			raw, err := json.Marshal(tools[name].InputSchema)
 			require.NoError(t, err)
 			properties := string(raw)

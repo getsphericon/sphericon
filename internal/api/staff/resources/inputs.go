@@ -37,7 +37,7 @@ type Inputs interface {
 	ChangePassword(source *staffapi.StaffChangePasswordInput) staffmembers.ChangePasswordInput
 	ReplaceAuthenticator(source *staffapi.StaffReplaceAuthenticatorInput) staffmembers.ReplaceAuthenticatorInput
 	JobList(source staffapi.StaffJobsListParams) jobqueue.ListInput
-	// The page is read by number, which the handler sets (pagination.ParamsOf).
+	// The page is the request's page and page size, which the handler sets.
 	// goverter:ignore Page
 	InstanceAuditEntries(source staffapi.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput
 	SignupItemCreate(source *staffapi.StaffSignupItemInput) signupitems.Input
