@@ -14,9 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 const unknownAddress = "nobody@attempts.test" // no account has it
@@ -313,4 +315,116 @@ func TestOneAddressTypedInUnicodeAndAsciiSharesACounter(t *testing.T) {
 	require.NoError(t, err)
 	got := lo.Map(rows, func(row *ent.AuthAttempt, _ int) string { return fmt.Sprintf("%s:%d", row.Email, row.Failures) })
 	assert.Equal(t, []string{"x@xn--bcher-kva.example:2"}, got)
+}
+
+// spendInstanceCap asks for confirmation emails to address from four Workspaces, three from each of
+// the first three and one from the fourth: the ten the Instance allows a Destination in a day.
+func spendInstanceCap(t *testing.T, take func(workspaceID int64) (ratelimit.Refusal, error)) {
+	t.Helper()
+	for _, workspaceID := range []int64{1, 1, 1, 2, 2, 2, 3, 3, 3, 4} {
+		refusal, err := take(workspaceID)
+		require.NoError(t, err)
+		require.Zero(t, refusal, "workspace %d", workspaceID)
+	}
+}
+
+func TestOneDestinationGetsTenConfirmationsADayFromAllWorkspacesTogether(t *testing.T) {
+	a, c, _ := newAttempts(t)
+	const address = emailaddress.Address("popular@attempts.test")
+	take := func(workspaceID int64) (ratelimit.Refusal, error) {
+		return a.TakeConfirmation(t.Context(), workspaceID, address)
+	}
+
+	spendInstanceCap(t, take)
+
+	refusal, err := take(4)
+	require.NoError(t, err)
+	assert.Equal(t, ratelimit.Refusal{Wait: 24 * time.Hour, Limit: 10}, refusal)
+	other, err := a.TakeConfirmation(t.Context(), 4, "quiet@attempts.test")
+	require.NoError(t, err)
+	assert.Zero(t, other, "the cap is one Destination's")
+	c.advance(24*time.Hour + time.Second)
+	reopened, err := take(4)
+	require.NoError(t, err)
+	assert.Zero(t, reopened)
+}
+
+// A Telegram user's fresh Preference links count across the Instance as an address's mails do.
+func TestTelegramPreferenceLinksAreCappedAcrossTheInstance(t *testing.T) {
+	a, _, _ := newAttempts(t)
+	take := func(workspaceID int64) (ratelimit.Refusal, error) {
+		return a.TakeTelegramPreference(t.Context(), workspaceID, "7001")
+	}
+
+	spendInstanceCap(t, take)
+
+	refusal, err := take(5)
+	require.NoError(t, err)
+	assert.Equal(t, ratelimit.Refusal{Wait: 24 * time.Hour, Limit: 10}, refusal)
+}
+
+func TestARefusalByTheWorkspaceCapTakesNothingFromTheInstanceCap(t *testing.T) {
+	a, _, _ := newAttempts(t)
+	take := func(workspaceID int64) (ratelimit.Refusal, error) {
+		return a.TakeConfirmation(t.Context(), workspaceID, "popular@attempts.test")
+	}
+	for range 3 {
+		refusal, err := take(1)
+		require.NoError(t, err)
+		require.Zero(t, refusal)
+	}
+
+	for range 7 {
+		refusal, err := take(1)
+		require.NoError(t, err)
+		require.Equal(t, 3, refusal.Limit)
+	}
+
+	for _, workspaceID := range []int64{2, 2, 2, 3, 3, 3, 4} {
+		refusal, err := take(workspaceID)
+		require.NoError(t, err)
+		assert.Zero(t, refusal, "workspace %d", workspaceID)
+	}
+}
+
+func TestARefusalByTheInstanceCapTakesNothingFromTheWorkspaceCap(t *testing.T) {
+	a, c, _ := newAttempts(t)
+	take := func(workspaceID int64) (ratelimit.Refusal, error) {
+		return a.TakeConfirmation(t.Context(), workspaceID, "popular@attempts.test")
+	}
+	spendInstanceCap(t, take)
+	c.advance(time.Hour)
+	for range 3 {
+		refusal, err := take(5)
+		require.NoError(t, err)
+		require.Equal(t, 10, refusal.Limit)
+	}
+
+	// The Instance's day is over, an hour before one would be that began at the refused requests.
+	c.advance(23*time.Hour + time.Second)
+
+	for range 3 {
+		refusal, err := take(5)
+		require.NoError(t, err)
+		assert.Zero(t, refusal)
+	}
+}
+
+// Concurrent reservations of one Destination from several Workspaces take both counters, so this
+// runs on a committed env: none may deadlock, and exactly the Instance's ten are granted.
+func TestConcurrentConfirmationsStayWithinTheInstanceCap(t *testing.T) {
+	a := throttle.NewAttempts(testhelper.Setup(t, testhelper.Committed()).DB, time.Now)
+	var granted atomic.Int32
+	var wg sync.WaitGroup
+	for worker := range 24 {
+		wg.Go(func() {
+			refusal, err := a.TakeConfirmation(t.Context(), int64(worker%8), "race@attempts.test")
+			require.NoError(t, err)
+			if refusal == (ratelimit.Refusal{}) {
+				granted.Add(1)
+			}
+		})
+	}
+	wg.Wait()
+	assert.EqualValues(t, 10, granted.Load())
 }

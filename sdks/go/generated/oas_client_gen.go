@@ -250,7 +250,8 @@ type Invoker interface {
 	// confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
 	// which: soliciting a person who left is itself a violation, and only the person returns, through a
 	// form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
-	// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`. It works
+	// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`, and so is
+	// one past the higher cap the Instance keeps for an address across all its Workspaces. It works
 	// whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
 	// scope, and mcp:send over MCP.
 	//
@@ -5371,7 +5372,8 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 // confirmation email set up; 409 when the address opted out of everything or is suppressed, naming
 // which: soliciting a person who left is itself a violation, and only the person returns, through a
 // form or the Preference page. 400 when the contact has no email address. At most 3 confirmation
-// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`. It works
+// emails reach an address in 24 hours, whoever asks: a fourth is a 429 with `Retry-After`, and so is
+// one past the higher cap the Instance keeps for an address across all its Workspaces. It works
 // whether or not the Workspace requires confirmed opt-in. Send-class: needs the confirmations:send
 // scope, and mcp:send over MCP.
 //

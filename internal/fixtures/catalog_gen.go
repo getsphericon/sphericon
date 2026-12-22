@@ -13271,6 +13271,10 @@ const (
 	OnsiteFormSqConfirmerMemberID = 974031
 	// OnsiteFormSqConfirmerMemberName is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerMemberName = "For Segment members"
+	// OnsiteFormSqConfirmerPeerSignupID is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerPeerSignupID = 974036
+	// OnsiteFormSqConfirmerPeerSignupName is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerPeerSignupName = "Peer signup"
 	// OnsiteFormSqConfirmerSignupID is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerSignupID = 974030
 	// OnsiteFormSqConfirmerSignupName is from fixtures/onsite_forms.
@@ -16497,6 +16501,12 @@ const (
 	SqConfirmerName = "SqConfirmer"
 	// SqConfirmerOwnerMembershipID is from fixtures/memberships.
 	SqConfirmerOwnerMembershipID = 974030
+	// SqConfirmerPeerCollectKey is from fixtures/workspaces.
+	SqConfirmerPeerCollectKey = "omck_test_sqconfirmerpeer_collect_key"
+	// SqConfirmerPeerID is from fixtures/workspaces.
+	SqConfirmerPeerID = 974036
+	// SqConfirmerPeerName is from fixtures/workspaces.
+	SqConfirmerPeerName = "SqConfirmerPeer"
 	// SqConsentDeniedCollectKey is from fixtures/workspaces.
 	SqConsentDeniedCollectKey = "omck_test_sqconsentdenied_collect_key"
 	// SqConsentDeniedID is from fixtures/workspaces.

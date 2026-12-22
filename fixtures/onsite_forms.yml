@@ -21,6 +21,17 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
 
+# SqConfirmerPeer: an active email form of a second Workspace that asks for confirmation, so that one address is typed into the forms of two (form_submit_test).
+- id: 974036 # fixture: OnsiteFormSqConfirmerPeerSignup
+  name: Peer signup
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974036
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+
 # Acme and Globex: inactive forms for scoped-client isolation and Audit entry tests.
 - id: 985001
   name: Acme newsletter

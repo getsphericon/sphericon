@@ -4,7 +4,8 @@
 // job through the Outbound send, so a Hold delays it as it delays a Broadcast and it never falls back
 // to the System sender. Who asked decides what an opt-out of everything does: it refuses the
 // Workspace's request and leaves the person's. Whoever asks, a Destination gets at most
-// throttle.ConfirmationsPerDestinationDay confirmation emails from a Workspace in 24 hours.
+// throttle.ConfirmationsPerDestinationDay confirmation emails from a Workspace in 24 hours, and
+// throttle.ConfirmationsPerDestinationInstanceDay from every Workspace of the Instance together.
 package confirmationrequests
 
 import (
@@ -63,7 +64,8 @@ var (
 	ErrUnsubscribedEverything = validation.Conflict("confirmation request: the address opted out of everything", i18n.ErrorsConfirmationRequestUnsubscribedEverything)
 )
 
-// Budget counts the confirmation emails of a Destination in a Workspace (ADR 0013, ADR 0025):
+// Budget counts the confirmation emails of a Destination, in a Workspace and across the Instance
+// (ADRs 0013, 0025 and 0315):
 // TakeConfirmation reserves one and returns the zero Refusal when it was granted. *throttle.Attempts
 // satisfies it.
 type Budget interface {

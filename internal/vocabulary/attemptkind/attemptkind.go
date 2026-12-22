@@ -10,26 +10,28 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 type Kind string
 
 const (
-	Login             Kind = "login"
-	StaffLogin        Kind = "staff_login"
-	PasswordReset     Kind = "password_reset"
-	SignUp            Kind = "sign_up"
-	EmailChange       Kind = "email_change"
-	TestSendUser      Kind = "test_send_user"
-	TestSendWorkspace Kind = "test_send_workspace"
-	Confirmation      Kind = "confirmation"
+	Login                Kind = "login"
+	StaffLogin           Kind = "staff_login"
+	PasswordReset        Kind = "password_reset"
+	SignUp               Kind = "sign_up"
+	EmailChange          Kind = "email_change"
+	TestSendUser         Kind = "test_send_user"
+	TestSendWorkspace    Kind = "test_send_workspace"
+	Confirmation         Kind = "confirmation"
+	ConfirmationInstance Kind = "confirmation_instance"
 )
 
 // kindOrder is every Kind, in the order of the closed list.
 var kindOrder = closedset.Order[Kind]{
-	Login:             0,
-	StaffLogin:        1,
-	PasswordReset:     2,
-	SignUp:            3,
-	EmailChange:       4,
-	TestSendUser:      5,
-	TestSendWorkspace: 6,
-	Confirmation:      7,
+	Login:                0,
+	StaffLogin:           1,
+	PasswordReset:        2,
+	SignUp:               3,
+	EmailChange:          4,
+	TestSendUser:         5,
+	TestSendWorkspace:    6,
+	Confirmation:         7,
+	ConfirmationInstance: 8,
 }
 
 // Values is every Kind as a string, for the ent enum columns typed with it.

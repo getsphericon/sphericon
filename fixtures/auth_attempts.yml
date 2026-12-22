@@ -33,3 +33,11 @@
   last_attempt_at: '{{now}}'
   created_at: '{{now}}'
   updated_at: '{{now}}'
+# The confirmation emails one address has had of the day from other Workspaces of the Instance, two short of the Instance-wide cap (form_submit_test).
+- id: 974031
+  email: 'confirmation:99eb8912e33ce252e267f775e7e80b9741eea5b09be2bed8651ce8098e07a33b'
+  kind: confirmation_instance
+  failures: 8
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'

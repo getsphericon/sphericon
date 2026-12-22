@@ -579,6 +579,47 @@ func TestFormHostAcceptsAnOptedOutAddressWhenConfirmationMailIsUnavailable(t *te
 	assert.Empty(t, env.CustomerMail.Messages())
 }
 
+// popular@example.com has had eight confirmation emails of the day from other Workspaces (fixtures),
+// two short of the Instance-wide cap, and none from the two Workspaces whose forms it is typed into.
+func TestFormHostHoldsBackTheConfirmationPastTheInstanceCap(t *testing.T) {
+	env := testhelper.Setup(t)
+	const address = "popular@example.com"
+
+	for _, filling := range []struct {
+		form              int64
+		key, submissionID string
+	}{
+		{fixtures.OnsiteFormSqConfirmerSignupID, fixtures.SqConfirmerCollectKey, "filling-of-the-ninth"},
+		{fixtures.OnsiteFormSqConfirmerPeerSignupID, fixtures.SqConfirmerPeerCollectKey, "filling-of-the-tenth"},
+		{fixtures.OnsiteFormSqConfirmerSignupID, fixtures.SqConfirmerCollectKey, "filling-of-the-eleventh"},
+	} {
+		id := testhelper.EID[siteapi.EntityID](filling.form)
+		version := displayedFormVersion(t, env, filling.key, id)
+		require.NotEmpty(t, version)
+		response := submitFormAnswers(t, env, id, version, filling.key, filling.submissionID, map[string]any{"email": address}, false)
+		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+		assert.JSONEq(t, `{"outcome":"accepted"}`, response.Body.String())
+	}
+
+	asked := queuedConfirmationWorkspaces(t, env, address)
+	assert.ElementsMatch(t, []int64{fixtures.SqConfirmerID, fixtures.SqConfirmerPeerID}, asked)
+}
+
+// queuedConfirmationWorkspaces are the Workspaces of the confirmation emails queued for address, one
+// entry per email.
+func queuedConfirmationWorkspaces(t *testing.T, env *testhelper.TestEnv, address string) []int64 {
+	t.Helper()
+	var workspaces []int64
+	for _, row := range env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind()) {
+		var args confirmationrequests.SendArgs
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
+		if args.Destination == address {
+			workspaces = append(workspaces, args.WorkspaceID)
+		}
+	}
+	return workspaces
+}
+
 func engagementStates(consent siteapi.ChannelConsent) []siteapi.EngagementTrackingReading {
 	return lo.Map(consent.EngagementTracking, func(tracking siteapi.EngagementTrackingConsent, _ int) siteapi.EngagementTrackingReading {
 		return tracking.State

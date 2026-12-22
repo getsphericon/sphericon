@@ -51,11 +51,19 @@ const (
 	// KindConfirmation counts confirmation emails and fresh Preference page links (ADRs 0013 and
 	// 0121), keyed by the Workspace and a hash of the Destination.
 	KindConfirmation = attemptkind.Confirmation
+	// KindConfirmationInstance counts the same messages from every Workspace of the Instance
+	// together (ADR 0315), keyed by a hash of the Destination alone.
+	KindConfirmationInstance = attemptkind.ConfirmationInstance
 )
 
 // ConfirmationsPerDestinationDay limits confirmation emails and fresh Preference page links to
 // this many messages per Destination from one Workspace in 24 hours.
 const ConfirmationsPerDestinationDay = 3
+
+// ConfirmationsPerDestinationInstanceDay limits the same messages per Destination from every
+// Workspace of the Instance together in 24 hours (ADR 0315), so many Workspaces cannot be used to
+// bomb one person.
+const ConfirmationsPerDestinationInstanceDay = 10
 
 // The fixed caps on a Test send from the System sender (ADR 0041): a way to cause mail from
 // the platform's own domain, so no environment variable raises them.
@@ -144,9 +152,10 @@ func NewAttempts(client *ent.Client, now func() time.Time, opts ...AttemptsOptio
 		KindSignUp:        ResetRule(0),
 		KindEmailChange:   ResetRule(0),
 		// Not configurable: always on, with their own windows.
-		KindTestSendUser:      {Threshold: TestSendPerUserHour, Window: time.Hour},
-		KindTestSendWorkspace: {Threshold: TestSendPerWorkspaceDay, Window: 24 * time.Hour},
-		KindConfirmation:      {Threshold: ConfirmationsPerDestinationDay, Window: 24 * time.Hour},
+		KindTestSendUser:         {Threshold: TestSendPerUserHour, Window: time.Hour},
+		KindTestSendWorkspace:    {Threshold: TestSendPerWorkspaceDay, Window: 24 * time.Hour},
+		KindConfirmation:         {Threshold: ConfirmationsPerDestinationDay, Window: 24 * time.Hour},
+		KindConfirmationInstance: {Threshold: ConfirmationsPerDestinationInstanceDay, Window: 24 * time.Hour},
 	}}
 	for _, opt := range opts {
 		opt(a)
@@ -364,30 +373,70 @@ func (a *Attempts) TakeTestSend(ctx context.Context, userID, workspaceID int64) 
 }
 
 // TakeConfirmation grants one confirmation email to destination from the Workspace workspaceID
-// (ADR 0013), or returns the Refusal: how long until the Destination's 24 hours free a slot.
+// (ADRs 0013 and 0315), or returns the Refusal: how long until the spent cap, the Workspace's or the
+// Instance's, frees a slot.
 func (a *Attempts) TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error) {
-	return a.take(ctx, KindConfirmation, confirmationKey(workspaceID, destination.String()))
+	return a.takeConfirmationTx(ctx, workspaceID, destination.String())
 }
 
-// TakeConfirmationIn reserves a confirmation in the same transaction as the job that sends it.
+// TakeConfirmationIn reserves a confirmation in the same transaction as the job that sends it. A
+// refusal leaves that transaction usable and both counters as they were.
 func (a *Attempts) TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *ent.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error) {
 	client, err := bus.UnscopedIn(scope)
 	if err != nil {
 		return ratelimit.Refusal{}, err
 	}
-	return a.takeWith(ctx, client.AuthAttempt, KindConfirmation, confirmationKey(scope.WorkspaceID(), destination.String()))
+	var refusal ratelimit.Refusal
+	err = scope.Savepoint(ctx, func() error {
+		refusal, err = a.takeConfirmation(ctx, client.AuthAttempt, scope.WorkspaceID(), destination.String())
+		if err == nil && refusal != (ratelimit.Refusal{}) {
+			return errRefused
+		}
+		return err
+	})
+	if errors.Is(err, errRefused) {
+		return refusal, nil
+	}
+	return refusal, err
 }
 
 // TakeTelegramPreference reserves a fresh Preference link for a Telegram user, across bots.
 func (a *Attempts) TakeTelegramPreference(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error) {
-	return a.take(ctx, KindConfirmation, confirmationKey(workspaceID, "telegram:"+destination))
+	return a.takeConfirmationTx(ctx, workspaceID, "telegram:"+destination)
 }
 
-// confirmationKey holds a Workspace and the SHA-256 of the Destination key, so the counter keeps
-// no address an Erasure would have to reach.
-func confirmationKey(workspaceID int64, destination string) string {
+// errRefused rolls back the savepoint of a confirmation one of its two counters refused.
+var errRefused = errors.New("throttle: refused")
+
+// takeConfirmationTx is takeConfirmation in a transaction of its own, committed only when granted.
+func (a *Attempts) takeConfirmationTx(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error) {
+	tx, err := a.ent.Tx(ctx)
+	if err != nil {
+		return ratelimit.Refusal{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	refusal, err := a.takeConfirmation(ctx, tx.AuthAttempt, workspaceID, destination)
+	if err != nil || refusal != (ratelimit.Refusal{}) {
+		return refusal, err
+	}
+	return refusal, tx.Commit()
+}
+
+// takeConfirmation takes a slot of the Workspace's counter and then one of the Instance's. The
+// caller's transaction or savepoint rolls back a refusal, so a refusal from either leaves both as
+// they were. Every caller locks the two rows in this order, so concurrent reservations of one
+// Destination cannot deadlock.
+//
+// The keys hold the SHA-256 of the Destination, so no counter keeps an address an Erasure would
+// have to reach.
+func (a *Attempts) takeConfirmation(ctx context.Context, client *ent.AuthAttemptClient, workspaceID int64, destination string) (ratelimit.Refusal, error) {
 	sum := sha256.Sum256([]byte(destination))
-	return counterKey("confirmation", workspaceID) + ":" + hex.EncodeToString(sum[:])
+	hash := hex.EncodeToString(sum[:])
+	refusal, err := a.takeWith(ctx, client, KindConfirmation, counterKey("confirmation", workspaceID)+":"+hash)
+	if err != nil || refusal != (ratelimit.Refusal{}) {
+		return refusal, err
+	}
+	return a.takeWith(ctx, client, KindConfirmationInstance, "confirmation:"+hash)
 }
 
 // Purge deletes the rows whose last failure is past their Kind's window (a delay is

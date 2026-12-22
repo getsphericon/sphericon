@@ -228,7 +228,9 @@ raw client is out of its reach. A function that also needs an entity of no Works
 `*ent.Client` beside it. An entity of no Workspace (a User, a Staff member, the Instance's rows, the Workspace row
 itself, the Login throttle's attempts) stays on `*ent.Client` and `*ent.Tx`. The throttle also
 takes the bus transaction's `*ent.Unscoped` when a Form submit reserves a confirmation email
-so the attempt counter, receipt and email job commit together.
+so the attempt counter, receipt and email job commit together. The Instance-wide confirmation cap
+(ADR 0315) is a counter keyed by a hash of the Destination alone: it counts across Workspaces and
+holds no Workspace data.
 
 **`*ent.Unscoped` and `ent.NewUnscoped`**: easement's two `forbid_symbol` items say who holds the type
 (the composition roots, the job runner `internal/jobs`, the bus `internal/infra/events`, the
