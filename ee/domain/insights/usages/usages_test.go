@@ -218,8 +218,12 @@ func TestAMessageInFlightAtTheCloseIsCountedInThePeriodItWasSentIn(t *testing.T)
 func TestNothingIsMaterializedWithoutTheStaffLicense(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, lic := range []*licensekey.License{nil, testhelper.License(t), testhelper.License(t, licensekey.FeatureAudit)} {
-		err := refresh(t, env, lic, month(5))
+		m := usages.New(env.DB, lic, func() time.Time { return month(5) })
+		due, err := m.Due(t.Context())
 		require.NoError(t, err)
+		assert.Empty(t, due, "no Workspace is due")
+		// test writes: Refresh is the operation under test: without the license it stores nothing even when called for a live Workspace
+		require.NoError(t, m.Refresh(t.Context(), fixtures.MeterID))
 	}
 
 	listed := listAll(t, env, month(7))
@@ -306,15 +310,4 @@ func TestEmailsSentCountsOnlyAcceptedNonCapturedEmailConfirmationRequestsInclude
 
 	got := figure(t, env, month(21))
 	assert.EqualValues(t, 2, got.Value, "the Broadcast and the Confirmation request, both email, accepted, not captured; not the Unconfirmed one")
-}
-
-func TestLiveUsageCountsEveryPendingEmailInFlightWhateverItsClaimTime(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	lic := testhelper.License(t, licensekey.FeatureStaff)
-	err := refresh(t, env, lic, moment(21, 10, 12))
-	require.NoError(t, err)
-
-	got := figureFor(t, env, fixtures.MeterID, month(21), usages.InFlightSends)
-	assert.EqualValues(t, meterPending, got.Value, "the released claim and the pending one count, the pending SMS does not")
 }

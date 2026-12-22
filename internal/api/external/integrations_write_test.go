@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/integration"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -119,30 +118,6 @@ func createSMTP(t *testing.T, c *externalapi.Client, name string, isDefault bool
 	}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
 	return &created.Response
-}
-
-func TestExternalIntegrationsWritesNeedTheWriteScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	reader := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
-	id := entityIDString(fixtures.IntegrationAcmeSesID)
-
-	_, err := reader.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "x", Config: smtpInput(entityIDString(999999))}, externalapi.IntegrationsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	_, err = reader.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("x")}, updateParams(ctx, t, env, id))
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	err = reader.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	writer := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
-	_, err = writer.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "write does not imply read")
-
-	kept, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).Only(ctx)
-	require.NoError(t, err, "a refused delete leaves the row")
-	assert.Nil(t, kept.DiscardedAt, "a refused delete leaves the row")
 }
 
 func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {

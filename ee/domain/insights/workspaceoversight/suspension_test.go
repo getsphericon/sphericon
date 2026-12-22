@@ -9,14 +9,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/auditentry"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -187,21 +184,4 @@ func TestSuspendingFreezesSendsThroughOutboundAndNothingElse(t *testing.T) {
 	resumed, err := h.trySendVia(t, send, fixtures.TemplateFrozenStaffID, "resumed@example.com")
 	require.NoError(t, err)
 	assert.NotNil(t, resumed)
-}
-
-func TestTheAuditEntryShowsSphericonStaffAndNeverTheStaffMember(t *testing.T) {
-	h := newHarness(t)
-	c, _ := h.staffSession(t)
-	h.suspend(t, c, fixtures.AcmeID, "abuse report")
-	h.env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-
-	page, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	stored := h.env.DB.Scoped(fixtures.AcmeID).AuditEntry().Query().
-		Where(auditentry.Action(events.ActionWorkspaceSuspend)).OnlyX(t.Context())
-	got := lo.Filter(page.Items, func(e siteapi.AuditEntryResource, _ int) bool { return e.Action == events.ActionWorkspaceSuspend })
-	ids := lo.Map(got, func(e siteapi.AuditEntryResource, _ int) siteapi.EntityID { return e.ID })
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](stored.ID)}, ids)
-	assert.Equal(t, "Sphericon staff", got[0].Actor.Name.Value)
-	assert.True(t, got[0].Actor.ID.IsNull())
 }

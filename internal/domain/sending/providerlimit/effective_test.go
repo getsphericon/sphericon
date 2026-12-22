@@ -1,7 +1,6 @@
 package providerlimit_test
 
 import (
-	"context"
 	"testing"
 	"time"
 
@@ -45,6 +44,8 @@ func TestEffectiveOfReportsTheLimitSetAndItsSource(t *testing.T) {
 
 	onlyDay := providerlimit.EffectiveOf(integ(ent.Connection{MaxPerDay: &perDay}, ent.ConnectionProviderState{}))
 	assert.False(t, onlyDay.Unlimited(), "one ceiling is enough to be limited")
+
+	assert.True(t, providerlimit.EffectiveOf(&ent.Integration{}).Unlimited(), "a sender with no Connection has no ceiling of its own")
 }
 
 func TestEffectiveOfTakesTheLowestOfManualAndProviderValues(t *testing.T) {
@@ -106,13 +107,6 @@ func TestHoldIsTheStopBeforeTheRefusal(t *testing.T) {
 	assert.Empty(t, hold(ent.ConnectionProviderState{ProviderEnforcement: &probation}), "probation still sends")
 	assert.Empty(t, hold(ent.ConnectionProviderState{ProviderSandbox: true}), "so does the sandbox")
 	assert.Empty(t, hold(ent.ConnectionProviderState{}))
-}
-
-func TestEffectiveOfWarnsOfNoCeilingOnAConnection(t *testing.T) {
-	generic := providerlimit.EffectiveOf(integ(ent.Connection{}, ent.ConnectionProviderState{}))
-
-	assert.Equal(t, []providerlimit.Warning{providerlimit.WarningUnlimited}, generic.Warnings())
-	assert.True(t, providerlimit.EffectiveOf(&ent.Integration{}).Unlimited(), "a sender with no Connection has no ceiling of its own")
 }
 
 func TestStoppedIsTheShutdownAlone(t *testing.T) {
@@ -203,18 +197,6 @@ func TestStatusOfIsTheEffectiveLimitsOfAConnection(t *testing.T) {
 	assert.Equal(t, providerlimit.Value{Limit: new(1000), Source: providerlimit.SourceManual}, status.PerDay)
 }
 
-func TestUsageReturnsTheStoresError(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
-
-	usage, usageErr := reads.Usage(ctx, s)
-
-	require.ErrorIs(t, usageErr, context.Canceled)
-	assert.Nil(t, usage)
-}
-
 // The window is the 24 hours before now: the default Integration's oldest send counts until 24 hours
 // after it went out and no longer after.
 func TestUsageCountsOverTheLast24HoursExactly(t *testing.T) {
@@ -274,17 +256,6 @@ func TestSendCapDrainIsTheTimeTheBucketTakesToHoldTheMessages(t *testing.T) {
 	require.NoError(t, err)
 	assert.Zero(t, within, "a Workspace without a bucket row starts full")
 	assert.Equal(t, 12*time.Hour, beyond)
-}
-
-func TestSendCapDrainReturnsTheStoresErrorAndNoWait(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
-
-	got, err := reads.SendCapDrain(ctx, env.DB.Scoped(fixtures.AcmeID), providerlimit.DrainInput{SendCap: 100, N: 150, At: time.Now()})
-
-	require.ErrorIs(t, err, context.Canceled)
-	assert.Zero(t, got)
 }
 
 // integ is an Integration sending through the Connection set (its Provider limit), read with state

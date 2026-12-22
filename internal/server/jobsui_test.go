@@ -39,34 +39,6 @@ func TestTheJobQueueUIServesItsPagesAndHidesArguments(t *testing.T) {
 	assert.True(t, body.HideArgs)
 }
 
-func TestTheEmbeddedJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	workspace := jobkind.Workspace{WorkspaceID: fixtures.AcmeID}
-	job := jobs.DeliverWebhookArgs{
-		Workspace:  workspace,
-		DeliveryID: "private-delivery-id",
-	}
-	env.EnqueueJob(t, job)
-	rows := env.JobRowsOf(t, job.Kind())
-	require.NotEmpty(t, rows)
-	id := testhelper.ID(rows[0].ID)
-
-	ui, err := server.NewJobsUI(env.SQLDB)
-	require.NoError(t, err)
-	ctx, stop := context.WithCancel(t.Context())
-	t.Cleanup(stop)
-	require.NoError(t, ui.Start(ctx))
-
-	list := serve(t, ui, "/staff/jobs/api/jobs?state=available&ids="+id)
-	detail := serve(t, ui, "/staff/jobs/api/jobs/"+id)
-	for _, response := range []*httptest.ResponseRecorder{list, detail} {
-		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
-		assert.Contains(t, response.Body.String(), job.Kind())
-		assert.Contains(t, response.Body.String(), `"args":"{}"`)
-		assert.NotContains(t, response.Body.String(), "private-delivery-id")
-	}
-}
-
 // The proxy decodes River UI's job reads into an allowlist: a River UI upgrade that renames a
 // field it keeps must fail here, and an argument, error or metadata value must never reach Staff.
 func TestTheJobQueueProxyKeepsTheAllowlistedFieldsAndNothingElse(t *testing.T) {

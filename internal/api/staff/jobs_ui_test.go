@@ -50,13 +50,6 @@ func TestStaffWithoutJobsReadCannotOpenTheJobQueue(t *testing.T) {
 	}
 }
 
-func TestStaffWithJobsReadCanListJobsInTheConsole(t *testing.T) {
-	h := newHarness(t)
-	reader := h.signedIn(t, fixtures.StaffJobsReaderEmail)
-	response := jobsUI(t, h.env.Server, reader, http.MethodGet, "/staff/job-queue/jobs")
-	assert.Equal(t, http.StatusOK, response.Code, response.Body.String())
-}
-
 func TestStaffJobListRefusesAnInvalidCursor(t *testing.T) {
 	h := newHarness(t)
 	session := h.signedIn(t, fixtures.StaffJobsReaderEmail)

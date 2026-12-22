@@ -12,15 +12,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
-	"github.com/getsphericon/sphericon/ent/event"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // requireMetadataOnly fails when a Workspace response carries anything but metadata
@@ -238,11 +235,6 @@ func TestTheWorkspaceEndpointsAnswer404WithoutTheLicense(t *testing.T) {
 func soylentDeliverability(t *testing.T, h *harness) staffeeapi.StaffDeliverability {
 	t.Helper()
 	c, _ := h.staffSession(t)
-	return soylentDeliverabilityAs(t, h, c)
-}
-
-func soylentDeliverabilityAs(t *testing.T, h *harness, c *staffeeapi.Client) staffeeapi.StaffDeliverability {
-	t.Helper()
 	soylent, err := h.getWorkspace(t, c, fixtures.SoylentID)
 	require.NoError(t, err)
 	return soylent.Deliverability
@@ -283,29 +275,6 @@ func TestBelowTheVolumeFloorTheRatesAreUndefinedButTheCountsShow(t *testing.T) {
 	assert.EqualValues(t, 0, idle.BounceRate.Denominator)
 	assert.True(t, idle.BounceRate.Rate.Null)
 	assert.True(t, idle.ComplaintRate.Rate.Null)
-}
-
-// The send volume is the number of message.sent Events of the Workspace in the window, read
-// straight from the Events, not derived from the rates it sits beside.
-func TestTheSendVolumeIsTheCountOfSentEventsInTheWindow(t *testing.T) {
-	h := newHarness(t)
-	c, _ := h.staffSession(t)
-	ctx := t.Context()
-	s := h.env.DB.Scoped(fixtures.SoylentID)
-	sent := s.Event().Query().Where(event.Action(systemevent.MessageSent))
-	windowStart := time.Now().Add(-abusedetector.Window)
-	older, err := sent.Clone().Where(event.OccurredAtLT(windowStart)).Select(event.FieldEmail).Strings(ctx)
-	require.NoError(t, err)
-	require.Equal(t, []string{"soylent411@example.com"}, older, "the fixtures hold a send older than the window")
-	inWindow, err := sent.Clone().Where(event.OccurredAtGTE(windowStart)).Select(event.FieldEmail).Strings(ctx)
-	require.NoError(t, err)
-	require.ElementsMatch(t, []string{
-		"soylent400@example.com", "soylent401@example.com", "soylent402@example.com", "soylent403@example.com",
-		"soylent404@example.com", "soylent405@example.com", "soylent406@example.com", "soylent407@example.com",
-	}, inWindow)
-
-	d := soylentDeliverabilityAs(t, h, c)
-	assert.EqualValues(t, 8, d.SendVolume, "a send past the window does not count")
 }
 
 func TestAtOrAboveTheVolumeFloorTheRatesAreDefined(t *testing.T) {

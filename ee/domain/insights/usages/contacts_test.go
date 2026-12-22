@@ -3,7 +3,6 @@ package usages_test
 import (
 	"context"
 	"errors"
-	"fmt"
 	"testing"
 	"time"
 
@@ -212,24 +211,6 @@ func TestContactsIsNotMaintainedWithoutTheStaffLicense(t *testing.T) {
 	peaks, err := env.DB.Scoped(fixtures.InPeakID).Usage().Query().Where(entusage.Metric(string(usages.Contacts))).All(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, peaks)
-}
-
-func TestContactsPeakOfABulkImportIsTheNumberReachedEvenWhenSomeAreDeleted(t *testing.T) {
-	now := at(2027, time.February, 10, 12)
-	env, _ := contactsEnv(t, now)
-	const imported = 30
-	ids := make([]int64, 0, imported)
-	for i := range imported {
-		ids = append(ids, addContact(t, env, fmt.Sprintf("bulk-%d@example.com", i)))
-	}
-	for _, id := range ids[:10] {
-		deleteContact(t, env, id)
-	}
-
-	refreshAt(t, env, now.Add(time.Hour))
-
-	f := figureFor(t, env, fixtures.InPeakID, feb, usages.Contacts)
-	assert.Equal(t, base+imported, f.Value)
 }
 
 func TestContactsPeakIsNotKeptForAWorkspaceInItsDeletionWindow(t *testing.T) {

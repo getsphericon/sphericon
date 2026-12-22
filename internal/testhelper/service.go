@@ -23,13 +23,6 @@ func (env *TestEnv) ServiceClient(t *testing.T, value string) *serviceapi.Client
 	return env.serviceClientOn(t, injectClient{handler: env.Internal}, value)
 }
 
-// ServiceClientOnPublicPort is ServiceClient aimed at the public server instead, where
-// the service endpoints must not exist.
-func (env *TestEnv) ServiceClientOnPublicPort(t *testing.T, value string) *serviceapi.Client {
-	t.Helper()
-	return env.serviceClientOn(t, env.Transport(nil), value)
-}
-
 func (env *TestEnv) serviceClientOn(t *testing.T, transport ht.Client, value string) *serviceapi.Client {
 	t.Helper()
 	c, err := serviceapi.NewClient(serviceBase, serviceBearer{value}, serviceapi.WithClient(transport))

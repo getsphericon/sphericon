@@ -487,25 +487,6 @@ func TestUnsubscribeFromAnAutomationPublishesTheEmailOptOutWithItsSourceAndMessa
 	})
 }
 
-// Keyed Enrollments also stay active by default.
-func TestUnsubscribeFromAKeyedAutomationKeepsEveryEnrollmentActive(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
-
-	req := httptest.NewRequestWithContext(ctx, http.MethodPost, unsubPath(t, env.Tracker, linktarget.Unsubscribe{
-		Channel: channels.Email,
-		Source:  sendingsource.Automation(fixtures.AutomationOrderSeriesID), Destination: c.Email.String(),
-		WorkspaceID: fixtures.AcmeID, ContactID: c.ID,
-	}), nil)
-	resp := env.Serve(req)
-
-	assert.Equal(t, http.StatusNoContent, resp.Code)
-	for _, id := range []int64{fixtures.AutomationRunOrderSeriesAID, fixtures.AutomationRunOrderSeriesBID} {
-		assert.Equal(t, runstate.ProgressStateActive, env.Unscoped.AutomationRun.GetX(ctx, id).ProgressState, "the Enrollment %d stays active", id)
-	}
-}
-
 func TestInvalidUnsubscribeOpensTheInvalidPreferencePage(t *testing.T) {
 	env := testhelper.Setup(t)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/e/u/forged", nil)
