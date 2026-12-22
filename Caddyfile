@@ -45,8 +45,15 @@
 		header_up Host {upstream_hostport}
 	}
 
-	# Everything else → Vite dev server (includes HMR websocket upgrade)
-	reverse_proxy localhost:{$FRONTEND_PORT}
+	# Everything else → Vite dev server (includes HMR websocket upgrade). A page asks for hundreds of
+	# modules at once over HTTP/2, and without a limit each opens a connection of its own: past the
+	# 128 that macOS queues for a listener (kern.ipc.somaxconn) they are reset, a module answers 502
+	# and the first load ends on the error page. Over the limit a request waits for a connection.
+	reverse_proxy localhost:{$FRONTEND_PORT} {
+		transport http {
+			max_conns_per_host 64
+		}
+	}
 }
 
 {$SPHERICON_API_HOST}:{$CADDY_PORT} {
