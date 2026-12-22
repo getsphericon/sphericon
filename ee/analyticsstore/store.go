@@ -35,6 +35,10 @@ type Config struct {
 	// MaxOpenFiles is how many Workspaces' files stay open at once, the least recently used detached
 	// first; zero is 64.
 	MaxOpenFiles int
+	// RewriteAfter is the longest a file keeps the bytes of a deleted row since its last rewrite; zero
+	// is a week. RewriteRows is how many deleted rows rewrite it sooner; zero is 100,000.
+	RewriteAfter time.Duration
+	RewriteRows  int
 	// Sweep is how often a pass brings every Workspace's file up to the horizon.
 	Sweep time.Duration
 	// Now is the clock the watermark's moment is read from; time.Now when nil.
@@ -132,6 +136,7 @@ func (s *Store) Run(ctx context.Context) error {
 // sweep passes over every Workspace, one at a time; a failure of one is logged and does not stop the
 // rest.
 func (s *Store) sweep(ctx context.Context) {
+	erased := s.dropErased(ctx)
 	rows, err := s.pg.QueryContext(ctx, "SELECT id FROM workspaces ORDER BY id")
 	if err != nil {
 		slog.ErrorContext(ctx, "analytics store: list the Workspaces", "error", err)
@@ -151,6 +156,9 @@ func (s *Store) sweep(ctx context.Context) {
 		if ctx.Err() != nil {
 			return
 		}
+		if erased[ws] {
+			continue
+		}
 		m, err := s.pass(ctx, ws)
 		if ctx.Err() != nil {
 			return
@@ -161,6 +169,35 @@ func (s *Store) sweep(ctx context.Context) {
 		}
 		s.setState(ws, m)
 	}
+}
+
+// dropErased deletes the file of each Workspace whose final erasure is recorded, forgets its state,
+// and returns them: an erased Workspace is passed no more.
+func (s *Store) dropErased(ctx context.Context) map[int64]bool {
+	erased := map[int64]bool{}
+	horizon, err := postgres.SafeHorizon(ctx, s.pg)
+	if err == nil {
+		var ids []int64
+		if ids, err = s.erasedWorkspaces(ctx, horizon); err == nil {
+			for _, ws := range ids {
+				erased[ws] = true
+				if err = s.files.drop(ctx, ws); err != nil {
+					break
+				}
+				s.forget(ws)
+			}
+		}
+	}
+	if err != nil && ctx.Err() == nil {
+		slog.ErrorContext(ctx, "analytics store: drop the files of erased Workspaces", "error", err)
+	}
+	return erased
+}
+
+func (s *Store) forget(ws int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.states, ws)
 }
 
 func (s *Store) setState(ws int64, m meta) {

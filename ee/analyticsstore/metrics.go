@@ -90,3 +90,6 @@ func (m *metrics) pass(ctx context.Context, took time.Duration, rows int) {
 
 // rebuilt records a file deleted and loaded again.
 func (m *metrics) rebuilt(ctx context.Context) { m.rebuilds.Add(ctx, 1) }
+
+// rewrote records a file rewritten.
+func (m *metrics) rewrote(ctx context.Context) { m.rewrites.Add(ctx, 1) }
