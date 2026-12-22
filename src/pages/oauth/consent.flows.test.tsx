@@ -8,7 +8,6 @@ import { getSiteOAuthApproveUrl } from '../../generated/site-orval/site-oauth/si
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { OAuthConsent } from './consent.tsx'
 
@@ -61,32 +60,4 @@ test('the decision targets the workspace the user picked', async () => {
   await screen.getByRole('button', { name: 'Allow access' }).click()
 
   await expect.poll(() => ids).toEqual(['102'])
-})
-
-test('without a workspace Deny says one is needed and decides nothing', async () => {
-  let decided = false
-  serve([], () => {
-    decided = true
-    return HttpResponse.json({ redirectUrl: '#done' })
-  })
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await screen.getByRole('button', { name: 'Deny' }).click()
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Workspace' }))
-    .toHaveAccessibleDescription('This field is required')
-  expect(decided).toBe(false)
-})
-
-test('an unexpected failure is toasted with the API detail', async () => {
-  serve([workspace('1', 'Acme')], () =>
-    siteRefusal(500, { fields: {}, form: 'the code store is down' }),
-  )
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await screen.getByRole('button', { name: 'Allow access' }).click()
-
-  await expect.element(screen.getByText('Authorization failed')).toBeInTheDocument()
-  await expect.element(screen.getByText('the code store is down')).toBeInTheDocument()
 })

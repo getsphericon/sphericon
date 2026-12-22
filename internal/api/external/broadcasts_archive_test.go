@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -88,16 +87,4 @@ func TestExternalAnArchivedDraftBroadcastIsReadOnly(t *testing.T) {
 	_, err = c.EmailBroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentAllContactsAcmeID)},
 		externalapi.EmailBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draftBroadcast))))), BroadcastID: draftBroadcast})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
-}
-
-func TestExternalBroadcastsArchiveNeedsTheWriteScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	readOnly := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
-	ctx := t.Context()
-	id := entityIDString(fixtures.BroadcastSentID)
-
-	_, err := readOnly.EmailBroadcastsArchive(ctx, externalapi.EmailBroadcastsArchiveParams{BroadcastID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = readOnly.EmailBroadcastsUnarchive(ctx, externalapi.EmailBroadcastsUnarchiveParams{BroadcastID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

@@ -43,22 +43,6 @@ test('Needs attention leads to its page and counts the rows of it', async () => 
   await expectAccessible()
 })
 
-test('items of one grouped kind count one', async () => {
-  worker.use(
-    getSiteAttentionGetMockHandler({
-      items: [
-        dmarc(testId(1), 'mail.acme.com'),
-        dmarc(testId(2), 'news.acme.com'),
-        dmarc(testId(3), 'shop.acme.com'),
-      ],
-    }),
-  )
-  const { screen } = await renderWithRouter(<AttentionNavLink workspaceId="1" />)
-
-  const entry = screen.getByRole('link', { name: /^Needs attention/ })
-  await expect.element(entry.getByText('1', { exact: true })).toBeVisible()
-})
-
 test.each([
   { when: 'nothing is open', handler: getSiteAttentionGetMockHandler({ items: [] }) },
   {

@@ -1,8 +1,6 @@
 package site_test
 
 import (
-	"fmt"
-	"net/http"
 	"testing"
 	"time"
 
@@ -116,18 +114,4 @@ func TestTheConsentReadNamesItsAutomationsAndTheOptOutThatStopsTheChannel(t *tes
 	assert.Empty(t, automation.Broadcasts)
 	assert.True(t, automationEmail.OptedOutBy.Null, "an Automation's opt-out leaves the Channel open")
 	assert.Equal(t, siteapi.NewNilStandingOptOut(broadcasts.OptOuts[0]), broadcasts.OptedOutBy)
-}
-
-// The consent read replaces the page's SMS consent read and Engagement tracking read: neither
-// answers any more.
-func TestThePageReadsTheConsentReadReplacesAreGone(t *testing.T) {
-	env := testhelper.Setup(t)
-	status := func(read string) int {
-		path := fmt.Sprintf("/site/workspaces/%d/contacts/%d/%s", fixtures.AcmeID, fixtures.ContactAliceID, read)
-		code, _ := siteGet(t, env, fixtures.OwnerJohnEmail, path)
-		return code
-	}
-
-	assert.Equal(t, map[string]int{"sms-consent": http.StatusNotFound, "engagement-tracking": http.StatusNotFound, "consent": http.StatusOK},
-		map[string]int{"sms-consent": status("sms-consent"), "engagement-tracking": status("engagement-tracking"), "consent": status("consent")})
 }

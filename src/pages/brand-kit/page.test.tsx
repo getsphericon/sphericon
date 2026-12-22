@@ -217,14 +217,6 @@ test('the footer shows the default while none is set, and says a change applies 
     .toBeVisible()
 })
 
-test('a saved footer is read back in the editor', async () => {
-  worker.use(getSiteBrandKitGetMockHandler(KIT))
-  const { screen } = await renderPage(['brand_kit:manage'])
-
-  await expect.element(screen.getByText('Acme Inc, 1 Main St')).toBeVisible()
-  await expect.element(screen.getByText(/If you no longer wish/)).not.toBeInTheDocument()
-})
-
 test('a footer lacking a tag shows the warning a message gets', async () => {
   worker.use(
     getSiteBrandKitGetMockHandler({
@@ -256,6 +248,7 @@ test('Restore the default footer shows the default in the editor and the save cl
   )
   const { screen } = await renderPage(['brand_kit:manage'])
   await expect.element(screen.getByText('Acme Inc, 1 Main St')).toBeVisible()
+  await expect.element(screen.getByText(/If you no longer wish/)).not.toBeInTheDocument()
 
   await screen.getByRole('button', { name: 'Restore the default footer' }).click()
 

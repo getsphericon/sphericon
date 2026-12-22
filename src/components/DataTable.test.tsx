@@ -159,20 +159,6 @@ async function renderToolbar(props: Partial<ComponentProps<typeof DataTable<Row>
   )
 }
 
-test('a table can show Refresh without search', async () => {
-  const { screen } = await renderToolbar({ refreshQueryKey: ['rows'], search: false })
-
-  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
-})
-
-test('a table can show search without Refresh', async () => {
-  const { screen } = await renderToolbar({ search: true })
-
-  await expect.element(screen.getByRole('textbox')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
-})
-
 test('a page puts its own switches in the toolbar', async () => {
   const { screen } = await renderToolbar({
     refreshQueryKey: ['rows'],

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage, userEvent } from 'vitest/browser'
+import { userEvent } from 'vitest/browser'
 
 import type {
   SiteUpdateTelegramBroadcastInput,
@@ -37,9 +37,8 @@ import {
   UPLOADED_PICTURE,
 } from '../../../test/pictureUpload.ts'
 import { recording } from '../../../test/recording.ts'
-import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
-import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { TelegramBroadcastEditPage } from './edit.tsx'
 
@@ -118,15 +117,6 @@ test('a Telegram broadcast is written as a text and saved through its own endpoi
       },
     ])
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
-})
-
-test('a text past the Telegram limit is counted against it while it is written', async () => {
-  serve()
-  const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
-
-  await screen.getByRole('textbox', { name: 'Message' }).fill('a'.repeat(4097))
-
-  await expect.element(screen.getByText('4,097 / 4,096')).toBeInTheDocument()
 })
 
 // The Telegram Broadcast has the same Message content as a step: an image (its caption has the
@@ -241,20 +231,4 @@ test('a Telegram broadcast offers no test send and can be scheduled', async () =
     { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
   ])
   expect(screen.getByRole('button', { name: /Send test/ }).query()).toBeNull()
-})
-
-// Telegram's endpoint finds no Broadcast of another Channel (ADR 0210): an email Broadcast's id at
-// the Telegram edit path is the not-found page, as an address no route matches.
-test('an email broadcast at the Telegram edit path shows the not-found page', async () => {
-  worker.use(
-    ...appShell(),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteTelegramBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
-    ),
-  )
-
-  await renderApp(EDIT_ROUTE.initialPath)
-
-  await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })

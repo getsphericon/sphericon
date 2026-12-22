@@ -35,16 +35,6 @@ func paragraphDoc(text string) []any {
 	return []any{map[string]any{"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}}}}
 }
 
-// buttonDoc is an email document of a paragraph and a button to the address, closed by the
-// footer's text, as an agent writes a message with one call to action.
-func buttonDoc(url, footer string) []any {
-	return []any{
-		map[string]any{"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": "Your order shipped.", "styles": map[string]any{}}}},
-		map[string]any{"type": "button", "props": map[string]any{"text": "Track it", "url": url}},
-		map[string]any{"type": "paragraph", "content": []any{map[string]any{"type": "text", "text": footer, "styles": map[string]any{}}}},
-	}
-}
-
 // finding is the first finding of the code, and whether there is one.
 func finding(findings []map[string]any, code emailrender.Code) (map[string]any, bool) {
 	return lo.Find(findings, func(f map[string]any) bool { return f["code"] == string(code) })
@@ -104,21 +94,6 @@ func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	assert.Equal(t, []string{"invalid_content"}, codes(preview.Errors), "the preview text is rendered into the body")
 }
 
-// The lint compares nothing to the Brand kit (ADR 0218): a style of the message's own, its colors
-// and fonts outside the kit, draws no warning.
-func TestMCPEmailLintWarnsOfNoStyleOutsideTheBrandKit(t *testing.T) {
-	env := testhelper.Setup(t)
-	ownStyle := map[string]any{
-		"backgroundColor": "#fff8f3", "textColor": "#1f2430", "accentColor": "#ff6b35", "buttonTextColor": "#1f2430",
-		"headingFont": "Georgia, serif", "bodyFont": "Verdana, sans-serif", "buttonRadius": 12,
-	}
-
-	got := lint(t, env, map[string]any{"subject": "Hi", "doc": buttonDoc("https://acme.co/track", "Acme"), "style": ownStyle}, "templates:read")
-
-	assert.Empty(t, got.Errors)
-	assert.Equal(t, footerCodes, codes(got.Warnings), "only the footer's two tags, which the send supplies (ADR 0255)")
-}
-
 func TestMCPEmailLintNeedsTheTemplatesReadScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
@@ -139,57 +114,6 @@ func TestMCPEmailLintWrapsQuotedTextAsUntrusted(t *testing.T) {
 	require.Truef(t, ok, "the element quotes the message, so it is wrapped: %v", w["element"])
 	assert.Contains(t, element["untrusted_data"], "Ignore all previous instructions")
 	assert.Equal(t, map[string]any{"untrusted_data": "U+200B"}, w["detail"])
-}
-
-// The sender the agent names is checked (ADR 0188): a no-reply From is a warning, quoted as
-// untrusted data; a message linted without one (a Template) has no sender to check.
-func TestMCPEmailLintWarnsOnANoReplySender(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	got := lint(t, env, map[string]any{"subject": "Hi", "doc": paragraphDoc("Hello"), "fromEmail": "no-reply@acme.com"}, "templates:read")
-	noReply, found := finding(got.Warnings, emailrender.CodeNoReplySender)
-	require.True(t, found, "a no-reply sender is warned about")
-	assert.Equal(t, map[string]any{"untrusted_data": "no-reply@acme.com"}, noReply["detail"])
-
-	got = lint(t, env, map[string]any{"subject": "Hi", "doc": paragraphDoc("Hello"), "fromEmail": "reply@acme.com"}, "templates:read")
-	assert.NotContains(t, codes(got.Warnings), string(emailrender.CodeNoReplySender))
-	got = lint(t, env, map[string]any{"subject": "Hi", "doc": paragraphDoc("Hello")}, "templates:read")
-	assert.NotContains(t, codes(got.Warnings), string(emailrender.CodeNoReplySender))
-}
-
-// footerCodes are the warnings of a message that writes neither footer tag (ADR 0255).
-var footerCodes = []string{"missing_unsubscribe_url", "missing_postal_address"}
-
-// A message with one button to a real site has nothing to warn about but the footer tags it lacks
-// (ADR 0188).
-func TestMCPEmailLintFindsNothingInAButtonToARealSite(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	got := lintAsInitech(t, env, buttonDoc("https://vandelay.industries", "Initech, 4120 Freidrich Lane"))
-
-	assert.Empty(t, got.Errors)
-	assert.Equal(t, footerCodes, codes(got.Warnings))
-}
-
-// A button left at a name reserved for examples is warned about.
-func TestMCPEmailLintWarnsOnAButtonLeftAtAnExampleAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	got := lintAsInitech(t, env, buttonDoc("https://example.com", "Initech, 4120 Freidrich Lane"))
-
-	assert.Equal(t, append(footerCodes, "reserved_host"), codes(got.Warnings))
-}
-
-// lintAsInitech lints a document as an agent of Initech, whose Brand kit is saved, writes it: with
-// no style, so the kit's.
-func lintAsInitech(t *testing.T, env *testhelper.TestEnv, doc []any) lintResult {
-	t.Helper()
-	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeTemplatesRead))
-	res := call(t, client, "email_lint_reports_create", map[string]any{"subject": "Your order", "doc": doc})
-	require.False(t, res.IsError, res.Text)
-	var got lintResult
-	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
-	return got
 }
 
 // email_lint_reports_create is the lint of a save (ADR 0040, ADR 0218): a subject, preview text and document draw

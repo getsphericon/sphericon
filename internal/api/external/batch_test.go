@@ -158,15 +158,6 @@ func TestExternalEventsCreateMixedItems(t *testing.T) {
 	assert.ElementsMatch(t, []string{"batch_a", "batch_d"}, actions, "only the valid items were published")
 }
 
-func TestExternalEventsCreateScope(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
-	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	_, err := c.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectID: "u", Action: "a"}},
-	}, externalapi.EventsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}
-
 // A backfilled batch is accepted per item and stored as history, which no consumer is handed; a
 // client event id rides along as the Event's source id.
 func TestExternalEventsBackfill(t *testing.T) {

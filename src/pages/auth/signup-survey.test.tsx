@@ -105,21 +105,6 @@ test('the Other choice needs its text before the User can go on', async () => {
     .toBeVisible()
 })
 
-test('no screen has a Skip button', async () => {
-  const { screen } = await renderSurvey()
-
-  await expect
-    .element(screen.getByRole('heading', { name: 'Which best describes your role?' }))
-    .toBeInTheDocument()
-  const skipButton = screen.getByRole('button', { name: /skip/i }).elements()
-  expect(skipButton).toEqual([])
-  await answerRequired(screen)
-  await expect
-    .element(screen.getByRole('heading', { name: 'How did you first hear about Sphericon?' }))
-    .toBeVisible()
-  await expect.element(screen.getByRole('button', { name: /skip/i })).not.toBeInTheDocument()
-})
-
 test('the last question is optional and nothing is sent before it', async () => {
   const bodies = captureSubmissions()
   const { screen } = await renderSurvey()

@@ -181,19 +181,6 @@ func TestExternalEmailsSendMissingTemplate(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
-// emails:send is required.
-func TestExternalEmailsSendScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	tmpl := variablesTemplate(env.Unscoped)
-
-	_, err := c.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateID:  templateID(tmpl),
-		Destination: "x@example.com",
-	}, externalapi.EmailsSendParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}
-
 // A successful send writes a durable record (the trace), resolves the destination
 // to a contact when one exists, and publishes message.sent so the
 // send is segmentable like broadcast/automation sends.

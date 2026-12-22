@@ -23,6 +23,20 @@ import (
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 )
 
+// branchOf is a Branch with n listed paths, each with no Condition.
+func branchOf(n int) automationstep.Branch {
+	return automationstep.Branch{Paths: make([]automationstep.BranchPath, n)}
+}
+
+// splitOf is a Split with a path of each weight.
+func splitOf(weights ...int) automationstep.Split {
+	paths := make([]automationstep.SplitPath, len(weights))
+	for i, w := range weights {
+		paths[i] = automationstep.SplitPath{Weight: w}
+	}
+	return automationstep.Split{ConversionWindowDays: 7, Paths: paths}
+}
+
 // refusedFields are the json names of the request fields a refusal is reported against: every field
 // a form lists, or the one field of a single refusal.
 func refusedFields(t *testing.T, err error) []string {

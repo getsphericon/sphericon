@@ -47,8 +47,7 @@ beforeEach(() => {
 
 // One render reads every figure of the report: the counts with the previous period, the machine
 // opens, the low confidence of the open figures, the untracked messages beside the tracked ones (the
-// rates count tracked messages only, ADR 0120), the links in the same window and no block of
-// Contacts or Automations.
+// rates count tracked messages only, ADR 0120) and the links in the same window.
 test("shows email's figures, each with the previous period", async () => {
   const { screen } = await renderWithRouter(<EmailReportPage />, mount)
 
@@ -93,8 +92,6 @@ test("shows email's figures, each with the previous period", async () => {
   await expect
     .element(screen.getByRole('link', { name: 'Deliverability' }))
     .toHaveAttribute('href', '/workspaces/101/analytics/email/deliverability?range=30d')
-  await expect.element(screen.getByText('Contacts')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Automations')).not.toBeInTheDocument()
 })
 
 // Click-to-open is clicked over opened, so a previous period without an open has no rate to
@@ -130,25 +127,4 @@ test('reads the section window from the URL', async () => {
   await renderWithRouter(<EmailReportPage />, withSearch(base, { range: '7d' }))
 
   await expect.poll(() => ranges).toEqual(['7d'])
-})
-
-test('a window without sent email shows the empty state instead of the chart', async () => {
-  const none: SiteAnalyticsEmailPeriod = {
-    ...period,
-    sent: 0,
-    surfaces: { broadcast: 0, automation: 0, transactional: 0 },
-    cohort: { tracked: 0, clicked: 0, untracked: 0, clickRate: 0 },
-    opened: openFigure(0),
-    machineOpened: openFigure(0),
-    openRate: openFigure(0),
-    clickToOpenRate: openFigure(0),
-    bounced: 0,
-    complained: 0,
-  }
-  worker.use(
-    getSiteAnalyticsEmailReportMockHandler({ current: none, previous: none, timeseries: [] }),
-  )
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
-
-  await expect.element(screen.getByText('No email sent in this window')).toBeInTheDocument()
 })

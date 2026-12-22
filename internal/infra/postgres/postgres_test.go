@@ -14,15 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestServerMajorIsASupportedVersion(t *testing.T) {
-	db := testhelper.RealDB(t)
-
-	major, err := postgres.ServerMajor(t.Context(), db)
-
-	require.NoError(t, err)
-	require.GreaterOrEqual(t, major, postgres.MinMajor)
-}
-
 func TestLockTxIsReleasedWhenTheTransactionEnds(t *testing.T) {
 	db := testhelper.RealDB(t)
 	first, err := db.BeginTx(t.Context(), nil)

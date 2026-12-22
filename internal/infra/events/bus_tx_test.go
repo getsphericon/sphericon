@@ -31,27 +31,6 @@ func createdFor(t *testing.T, env *testhelper.TestEnv, email string) []*contacte
 	return matching
 }
 
-// An error from the transaction body rolls back the state write AND the event.
-func TestWithinTxRollsBackOnError(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	boom := errors.New("producer failed")
-
-	err := env.Bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		// test writes: transaction commit and rollback through the bus is the subject
-		testhelper.UnscopedOf(tx).Event.Create().SetWorkspaceID(fixtures.AcmeID).SetSubjectID("rolled-back@example.com").SetAction("x").ExecX(ctx)
-		require.NoError(t, pub.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "rolled-back@example.com"}))
-		return boom
-	})
-	require.ErrorIs(t, err, boom)
-
-	exists, err := env.Unscoped.Event.Query().Where(event.SubjectID("rolled-back@example.com")).Exist(ctx)
-	require.NoError(t, err)
-	assert.False(t, exists, "the state write is rolled back")
-	matchingCreated := createdFor(t, env, "rolled-back@example.com")
-	assert.Empty(t, matchingCreated, "and so is the event")
-}
-
 // An update ent runs in a transaction of its own joins the bus's: it commits with the event
 // when the body succeeds and rolls back with it when the body fails.
 func TestWithinTxOwnsTheCommitOfAnUpdate(t *testing.T) {

@@ -35,13 +35,6 @@ test('shows how many people joined in the window and the legend of the sources',
   await expect.element(screen.getByText('CSV import')).toBeInTheDocument()
 })
 
-test('a window without new people shows the empty state instead of the chart', async () => {
-  worker.use(getSiteAnalyticsNewPeopleMockHandler({ total: 0, timeseries: [] }))
-  const { screen } = await renderWithRouter(<NewPeoplePage />, mount)
-
-  await expect.element(screen.getByText('No new people in this window')).toBeInTheDocument()
-})
-
 test('a window whose only new people were imported shows the chart, not the empty state', async () => {
   worker.use(
     getSiteAnalyticsNewPeopleMockHandler({

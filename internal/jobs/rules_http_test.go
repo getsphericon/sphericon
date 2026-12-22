@@ -225,7 +225,8 @@ func TestAnHTTPActionWithABodyThatDoesNotRenderFailsWithoutCalling(t *testing.T)
 	assert.Empty(t, h.rcv.received())
 	results := h.reload().Results
 	assert.Equal(t, ruleaction.Failed, results[0].Status)
-	assert.Contains(t, results[0].Detail, "invalid_body")
+	assert.Contains(t, results[0].Detail, "invalid_body: ")
+	assert.NotNil(t, h.reload().CompletedAt)
 }
 
 func TestAnHTTPActionRateLimitSnoozesWithoutSpendingAnAttempt(t *testing.T) {

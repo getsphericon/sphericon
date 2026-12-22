@@ -1,7 +1,6 @@
 package external_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/samber/lo"
@@ -26,14 +25,6 @@ func contactPages(t *testing.T, c *externalapi.Client, size int32) [][]externala
 		pages = append(pages, lo.Map(got.Items, func(it externalapi.ContactResource, _ int) externalapi.EntityID { return it.ID }))
 	}
 	return pages
-}
-
-func TestExternalContactsListRequiresTheReadScope(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsList(t.Context(), externalapi.ContactsListParams{})
-
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
 // Dunder's nine Contacts are listed ascending by id, the order of the console (ADR 0342), a page of

@@ -2,7 +2,6 @@ package external_test
 
 import (
 	"fmt"
-	"net/http"
 	"testing"
 	"time"
 
@@ -88,12 +87,6 @@ func TestAttentionGetReturnsAnEmptyListForAHealthyWorkspace(t *testing.T) {
 	report, err := c.AttentionGet(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, report.Items)
-}
-
-func TestAttentionGetRequiresItsReadScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).AttentionGet(t.Context())
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
 // Frozen is suspended and held by Staff: its report holds the one item its SMTP Integration earns

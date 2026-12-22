@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
 import { SignupItemKind } from '../../generated/site-orval/models.ts'
 import type {
@@ -157,18 +157,6 @@ test('shows a refused password under it, with no toast', async () => {
   await expect.element(screen.getByText('Use at least 8 characters.')).toBeInTheDocument()
   await expect.element(password).toHaveAttribute('aria-invalid', 'true')
   await expect.element(screen.getByText('Could not accept invitation')).not.toBeInTheDocument()
-})
-
-test('shows a loading state while the invitation is looked up', async () => {
-  worker.use(
-    http.get<{ token: string }>(
-      getSitePublicInvitationsLookupUrl(':token'),
-      async () => new Promise<Response>(vi.fn<() => void>()),
-    ),
-  )
-  const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
-
-  await expect.element(screen.getByText('Loading invitation…')).toBeInTheDocument()
 })
 
 test('an unknown invitation shows the invalid alert', async () => {

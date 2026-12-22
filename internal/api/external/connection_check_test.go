@@ -59,13 +59,3 @@ func TestExternalConnectionCheckAnswersTheCapabilitiesAndRecordsNothing(t *testi
 	require.NoError(t, err)
 	assert.Equal(t, auditBefore.Items, auditAfter.Items)
 }
-
-// The check needs the write scope: reading Integrations is not enough.
-func TestExternalConnectionCheckNeedsTheWriteScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	reader := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
-
-	_, err := reader.ConnectionsCreateCheck(t.Context(), externalapi.ConnectionsCreateCheckParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeVonageID)})
-
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}

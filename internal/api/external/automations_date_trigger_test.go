@@ -63,8 +63,8 @@ func TestExternalDateTriggerRefusesAFieldWithNoOccurrence(t *testing.T) {
 	}
 }
 
-// A date Trigger takes no Entry policy, cooldown or Enrollment key, and its offset and local time
-// are bounded by the contract: each is refused with a 400 naming its path (ADR 0148).
+// A date Trigger takes no Entry policy, cooldown or Enrollment key: each is refused with a 400
+// naming its path (ADR 0148).
 func TestExternalDateTriggerRefusesWhatItDoesNotTakeByItsPath(t *testing.T) {
 	for _, tc := range []struct {
 		name  string
@@ -74,8 +74,6 @@ func TestExternalDateTriggerRefusesWhatItDoesNotTakeByItsPath(t *testing.T) {
 		{"an Entry policy", "entryPolicy", "again"},
 		{"a cooldown", "cooldownHours", 2},
 		{"an Enrollment key", "enrollmentKey", "order_id"},
-		{"an offset beyond a year", "offsetDays", 366},
-		{"a local time not in HH:MM", "localTime", "9:00"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)

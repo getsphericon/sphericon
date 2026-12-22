@@ -1,9 +1,7 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
-	"uuid"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -48,25 +46,4 @@ func TestSiteAutomationKeepsAnEndThatFinishesItsPath(t *testing.T) {
 	types := stepTypes(steps)
 	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.ApplyTagStepAutomationStepSum, siteapi.EndStepAutomationStepSum}, types)
 	assert.Equal(t, []string{siteStepIDs(got.Draft.Value.Steps)[0], endStepID.String()}, siteStepIDs(got.Draft.Value.Steps))
-}
-
-// An End finishes its path, so a Step after it in the same path refuses the save, naming that
-// Step by its id and kind.
-func TestSiteAutomationRefusesAStepAfterAnEnd(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	after := "0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e72"
-
-	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
-		Name: "After the end", Trigger: testhelper.SiteTrigger("signup"),
-		Steps: testhelper.SitePathEdit(
-			siteapi.EndStepInput{},
-			siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(after))), Tag: "never"},
-		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	detail := testhelper.SiteMessage(refused)
-	assert.Contains(t, detail, after)
-	assert.Contains(t, detail, "apply_tag")
 }

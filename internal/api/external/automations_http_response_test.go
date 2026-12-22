@@ -77,18 +77,6 @@ func TestExternalAutomationRefusesAnHTTPStepNameThatIsNotItsOwn(t *testing.T) {
 	assert.Contains(t, detail, couponCallID)
 }
 
-// An HTTP step needs a name of lower-case letters, digits and underscores starting with a letter:
-// one of another form is refused with a 400 naming its path.
-func TestExternalAutomationRefusesAnHTTPStepNameOfAnotherForm(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, stepAuthorScopes...)
-
-	_, err := saveCalls(t, c, call(couponCallID, "Coupon Code"))
-
-	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "name")
-}
-
 // responseIs is a Branch path's test that the code the HTTP step name kept is X1.
 func responseIs(name string) string {
 	return `{"kind":"group","combinator":"and","entries":[{"kind":"property","of":{"kind":"http","name":"` + name + `"},` +

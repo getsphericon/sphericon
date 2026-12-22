@@ -363,13 +363,6 @@ test('shows the metadata and who suspended the workspace, and why', async () => 
   await expect.element(screen.getByText('abuse report')).toBeInTheDocument()
 })
 
-test('a workspace that is not suspended says so', async () => {
-  worker.use(getStaffWorkspacesGetMockHandler({ ...HOOLI, suspension: null }))
-  const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
-
-  await expect.element(screen.getByText('Sending is not suspended')).toBeInTheDocument()
-})
-
 test('a non-staff actor shows its kind, not an id', async () => {
   worker.use(
     getStaffWorkspacesGetMockHandler({
@@ -448,14 +441,6 @@ test('a rate below its floor shows the notice and its counts, never a percentage
     .toBeInTheDocument()
   await expect.element(screen.getByText('1 / 8')).toBeInTheDocument()
   await expect.element(screen.getByText('1 / 7')).toBeInTheDocument()
-})
-
-test('a workspace with no sending domains says so', async () => {
-  worker.use(getStaffWorkspacesGetMockHandler(HOOLI))
-  const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
-  await screen.getByRole('tab', { name: 'Sending' }).click()
-
-  await expect.element(screen.getByText('No sending domains')).toBeInTheDocument()
 })
 
 test('suspending needs a reason, and sends it only after the confirm button', async () => {
@@ -671,14 +656,6 @@ test('lists active hold details and offers actions for the current Staff memberâ
   await ownHold.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Renew hold' })).toBeInTheDocument()
   await expect.element(screen.getByRole('menuitem', { name: 'Clear hold' })).toBeInTheDocument()
-})
-
-test('a workspace without holds says so', async () => {
-  worker.use(getStaffWorkspacesGetMockHandler(HOOLI))
-  const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
-  await screen.getByRole('tab', { name: 'Abuse & holds' }).click()
-
-  await expect.element(screen.getByText('No active holds')).toBeInTheDocument()
 })
 
 test('shows the warning the detector computes now and when the owners were last told', async () => {

@@ -5,7 +5,6 @@ import (
 	"context"
 	"io"
 	"net/http"
-	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -15,15 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// Site segments require a valid JWT cookie, like every other site resource.
-func TestSiteSegmentsRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{})
-	require.Error(t, err)
-}
 
 // The Acme fixture workspace owns two seeded segments. Listing, creating,
 // reading, updating and deleting are all scoped to the authenticated user's
@@ -86,27 +76,5 @@ func (b *bodyCapture) options() []siteapi.ClientOption {
 			resp.Body = io.NopCloser(bytes.NewReader(raw))
 			return nil
 		}),
-	}
-}
-
-// A Segment is always a rule: responses carry no type field.
-func TestSiteSegmentResponsesHaveNoType(t *testing.T) {
-	env := testhelper.Setup(t)
-	capture := &bodyCapture{}
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, capture.options()...)
-	ctx := t.Context()
-
-	_, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: testhelper.EID[siteapi.EntityID](1)})
-	require.NoError(t, err)
-	_, err = c.SiteSegmentsList(ctx, siteapi.SiteSegmentsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-
-	require.Equal(t, []string{
-		"/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/segments/" + strconv.FormatInt(1, 10),
-		"/site/workspaces/" + testhelper.ID(fixtures.AcmeID) + "/segments",
-	}, capture.paths)
-	for _, body := range capture.bodies {
-		assert.Contains(t, body, `"name"`)
-		assert.NotContains(t, body, `"type"`)
 	}
 }

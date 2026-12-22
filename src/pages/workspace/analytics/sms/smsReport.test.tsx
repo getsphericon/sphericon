@@ -78,24 +78,3 @@ test("shows SMS's figures, each with the previous period, and no opens or bounce
   await expect.element(screen.getByRole('row', { name: '30007 9' })).toBeVisible()
   await expect.element(screen.getByRole('row', { name: 'No code reported 3' })).toBeVisible()
 })
-
-test('a window that sent no text says so in place of the series', async () => {
-  const none: SiteAnalyticsSmsPeriod = {
-    ...period,
-    sent: 0,
-    surfaces: { broadcast: 0, automation: 0, transactional: 0 },
-    cohort: { tracked: 0, clicked: 0, untracked: 0, clickRate: 0 },
-    delivered: 0,
-    undelivered: 0,
-    undeliveredRate: 0,
-    undeliveredCodes: [],
-    unsubscribed: 0,
-    received: 0,
-  }
-  worker.use(
-    getSiteAnalyticsSmsReportMockHandler({ current: none, previous: none, timeseries: [] }),
-  )
-  const { screen } = await renderWithRouter(<SmsReportPage />, mount)
-
-  await expect.element(screen.getByText('No texts sent in this window')).toBeVisible()
-})

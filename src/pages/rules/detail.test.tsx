@@ -295,6 +295,7 @@ test('Publish names the revision its review was read on, and a draft changed sin
 // URL it adds, by its host alone. Cancel publishes nothing; Publish in the dialog does.
 test('Publish confirms with the draft review and publishes only once confirmed', async () => {
   const published: string[] = []
+  const reviewed: string[] = []
   const afterPublish = ruleRead({ ...EDITED, live: EDITED.draft, draft: null })
   let current = EDITED
   worker.use(
@@ -302,12 +303,18 @@ test('Publish confirms with the draft review and publishes only once confirmed',
       getSiteRulesGetUrl(':workspaceId', ':ruleId'),
       () => HttpResponse.json(current),
     ),
-    getSiteRulesReviewMockHandler({
-      publicationDecision: 'publish',
-      revision: 1,
-      authors: [agentConnectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
-      hosts: [{ host: 'hooks.example.net', new: true, uses: [HostUse.http] }],
-    }),
+    http.get<{ workspaceId: string; ruleId: string }>(
+      getSiteRulesReviewUrl(':workspaceId', ':ruleId'),
+      ({ params }) => {
+        reviewed.push(params.ruleId)
+        return HttpResponse.json({
+          publicationDecision: 'publish',
+          revision: 1,
+          authors: [agentConnectionAuthor('agent.example'), inAppAuthor('Ada Lovelace')],
+          hosts: [{ host: 'hooks.example.net', new: true, uses: [HostUse.http] }],
+        })
+      },
+    ),
     http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
       getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
       ({ params }) => {
@@ -340,6 +347,8 @@ test('Publish confirms with the draft review and publishes only once confirmed',
 
   await expect.poll(() => published).toEqual([testId(7)])
   await expect.element(screen.getByText('Live version 2')).toBeInTheDocument()
+  // The second confirmation read the review again, not the one the first showed.
+  expect(reviewed).toEqual([testId(7), testId(7)])
 })
 
 test('the status line says what the live version does, or that the rule is not published yet', async () => {

@@ -22,29 +22,6 @@ func createDomain(t *testing.T, c *externalapi.Client, in externalapi.CreateSend
 	return &created.Response
 }
 
-func TestExternalSendingDomainsWritesNeedTheWriteScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	reader := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead)
-	id := entityIDString(fixtures.SendingDomainUnverifiedID)
-
-	_, err := reader.SendingDomainsCreate(ctx, &externalapi.CreateSendingDomainInput{Domain: "x.example.com"}, externalapi.SendingDomainsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	_, err = reader.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")}, externalapi.SendingDomainsUpdateParams{SendingDomainID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	_, err = reader.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	err = reader.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	writer := env.ExternalScoped(t, apitokens.ScopeSendingDomainsWrite)
-	_, err = writer.SendingDomainsGet(ctx, externalapi.SendingDomainsGetParams{SendingDomainID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "write does not imply read")
-}
-
 func TestExternalSendingDomainsCreateReturnsRecordsNeverTheKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

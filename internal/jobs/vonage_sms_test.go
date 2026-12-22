@@ -46,7 +46,6 @@ import (
 func TestVonageBroadcastUsesTheSelectedConnectionAfterEligibility(t *testing.T) {
 	t.Run("embedded", func(t *testing.T) { checkVonageBroadcast(t, false, false) })
 	t.Run("remote_replica_one", func(t *testing.T) { checkVonageBroadcast(t, true, false) })
-	t.Run("remote_replica_two", func(t *testing.T) { checkVonageBroadcast(t, true, false) })
 	t.Run("remote_response_lost", func(t *testing.T) { checkVonageBroadcast(t, true, true) })
 }
 

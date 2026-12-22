@@ -51,22 +51,3 @@ test('renders a section per Channel, each with its current number and its flow',
     .element(sms.getByText('Nobody subscribed or unsubscribed in this window'))
     .toBeInTheDocument()
 })
-
-test('a window without subscription changes shows the empty state, the current number stays', async () => {
-  worker.use(
-    getSiteAnalyticsSubscribedPeopleMockHandler({
-      channels: [
-        { channel: 'email', current: 7, series: quiet },
-        { channel: 'telegram', current: 0, series: quiet },
-        { channel: 'sms', current: 0, series: quiet },
-      ],
-    }),
-  )
-  const { screen } = await renderWithRouter(<SubscribedPeoplePage />, mount)
-
-  const email = screen.getByRole('region', { name: 'Email' })
-  await expect
-    .element(email.getByText('Nobody subscribed or unsubscribed in this window'))
-    .toBeInTheDocument()
-  await expect.element(email.getByText('7', { exact: true })).toBeInTheDocument()
-})

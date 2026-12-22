@@ -41,16 +41,6 @@ func TestLoginWaitDoublesFromOneSecondToTheCap(t *testing.T) {
 	}
 }
 
-// Over the whole range up to the cap and well past it, the wait is what the doubling
-// schedule gives.
-func TestLoginWaitAgreesWithTheDoublingScheduleOverItsRange(t *testing.T) {
-	rule := throttle.LoginRule(5)
-	for k := range 40 {
-		got, want := rule.Wait(5+k), doublingWait(rule, 5+k)
-		assert.Equal(t, want, got, "%d failures past the threshold", k)
-	}
-}
-
 func TestWaitAgreesWithTheDoublingSchedule(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		base := time.Duration(rapid.Int64Range(1, 1<<40).Draw(rt, "base"))

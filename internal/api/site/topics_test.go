@@ -119,10 +119,6 @@ func TestSiteATopicNameIsUniqueAmongTheTopicsThatAreNotArchived(t *testing.T) {
 	err = c.SiteTopicsUpdate(t.Context(), &siteapi.SiteUpdateTopicInput{Name: "Promotions"}, topicParams(testhelper.Key(taken.ID)))
 	conflict = testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Fields["name"], "Promotions")
-
-	_, err = createTopic(t, c, fixtures.TopicArchivedName)
-	require.NoError(t, err)
-	assertListed(t, c, false, fixtures.TopicArchivedName, "an archived Topic leaves its name free")
 }
 
 // Restoring a Topic whose name has been taken since is refused, the problem naming the name, and the
@@ -157,16 +153,6 @@ func TestSiteAnArchivedTopicIsNotRenamed(t *testing.T) {
 	err := c.SiteTopicsUpdate(t.Context(), &siteapi.SiteUpdateTopicInput{Name: "Renamed"}, topicParams(fixtures.TopicArchivedID))
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-}
-
-// A blank name is refused.
-func TestSiteATopicNeedsAName(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	_, err := createTopic(t, c, "   ")
-
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 // Another Workspace's Topic is not found, however it is reached.

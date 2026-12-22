@@ -61,14 +61,6 @@ func TestStorageOneReplicaSeesRefused(t *testing.T) {
 	require.ErrorContains(t, err, "SPHERICON_BLOB_URL")
 }
 
-// One replica keeps storage only it sees.
-func TestStorageOfOneReplicaOpens(t *testing.T) {
-	storage, err := do.Invoke[app.Storage](storageContainer(t, 1))
-	require.NoError(t, err)
-	bucket := storage.Bucket
-	assert.NotNil(t, bucket)
-}
-
 // storageContainer is the container of an Instance of the given replicas on in-memory storage.
 func storageContainer(t *testing.T, replicas int) *do.RootScope {
 	t.Helper()

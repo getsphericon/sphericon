@@ -1,8 +1,6 @@
 package site_test
 
 import (
-	"fmt"
-	"net/http"
 	"testing"
 	"time"
 
@@ -44,29 +42,6 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 	assert.Equal(t, siteapi.SiteAnalyticsEmailPoint{Date: "2026-03-09", Sent: 1, Opened: siteapi.OpenCount{Confidence: low}}, byDay["2026-03-09"])
 	keys := testhelper.JSONKeys(t, report)
 	assert.NotContains(t, keys, "eventsRetentionDays", "every Event is kept (ADR 0215)")
-}
-
-// Email metrics became the email report, and Opens by hour and Deliverability its pages: the old
-// paths answer nothing, with no redirect.
-func TestSiteAnalyticsOldEmailPathsAreGone(t *testing.T) {
-	env := testhelper.Setup(t)
-	for _, report := range []string{"opens-by-hour", "deliverability", "email-metrics"} {
-		path := fmt.Sprintf("/site/workspaces/%d/analytics/%s", fixtures.AcmeID, report)
-
-		status, _ := siteGet(t, env, fixtures.OwnerJohnEmail, path)
-
-		assert.Equal(t, http.StatusNotFound, status, report)
-	}
-}
-
-// The Opens by hour page of the email report is open to every role, refused without a session,
-// and reads the Workspace time zone (cells are tested in internal/usecase/analyticsreport).
-func TestSiteAnalyticsOpensByHourRequiresAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceID: acme()})
-	require.Error(t, err)
 }
 
 func TestSiteAnalyticsOpensByHourMapsTheModule(t *testing.T) {

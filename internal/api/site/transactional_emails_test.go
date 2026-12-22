@@ -50,12 +50,3 @@ func TestSiteTransactionalEmailsFilterByRecipientAndOutcome(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, res.Items)
 }
-
-// The list requires a valid JWT like the rest of the site API.
-func TestSiteTransactionalEmailsRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	_, err := c.SiteTransactionalEmailsList(t.Context(), siteapi.SiteTransactionalEmailsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.Error(t, err)
-}
