@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"github.com/duckdb/duckdb-go/v2"
+
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 )
 
 // format is the version of a file's layout. A file of another version is deleted and loaded again,
@@ -34,18 +36,45 @@ type meta struct {
 	Loaded bool
 }
 
-// files is the one DuckDB instance of the process, which attaches each Workspace's file on demand.
+// defaultMaxOpen is how many files are kept open when the setting is zero.
+const defaultMaxOpen = 64
+
+// errNotReady is a file a reader finds absent, unreadable or of another version: only the writer
+// rebuilds it, and its Workspace is answered by Postgres until then.
+var errNotReady = errors.New("the file is not ready")
+
+// files is the one DuckDB instance of the process, which attaches each Workspace's file on demand and
+// keeps the most recently used open up to max (ADR 0347).
 type files struct {
 	db  *sql.DB
 	dir string
+	max int
+	now func() time.Time
 
 	mu       sync.Mutex
-	attached map[int64]bool
+	attached map[int64]*attachment
+	tick     uint64
+	peak     int
+	// released is closed, and made again, whenever a lease ends: a caller waiting for a file to
+	// detach wakes then.
+	released chan struct{}
 }
 
-func openFiles(dir, limit string, threads int) (*files, error) {
+// attachment is an open file: pins are the leases holding it, used the tick of its latest lease.
+type attachment struct {
+	pins int
+	used uint64
+}
+
+func openFiles(dir, limit string, threads, maxOpen int, now func() time.Time) (*files, error) {
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return nil, fmt.Errorf("analyticsstore: create the data directory: %w", err)
+	}
+	if maxOpen < 0 {
+		return nil, fmt.Errorf("analyticsstore: the open file limit %d is negative", maxOpen)
+	}
+	if maxOpen == 0 {
+		maxOpen = defaultMaxOpen
 	}
 	dsn := ""
 	var settings []string
@@ -65,7 +94,8 @@ func openFiles(dir, limit string, threads int) (*files, error) {
 	if err != nil {
 		return nil, fmt.Errorf("analyticsstore: open DuckDB: %w", err)
 	}
-	return &files{db: sql.OpenDB(connector), dir: dir, attached: map[int64]bool{}}, nil
+	return &files{db: sql.OpenDB(connector), dir: dir, max: maxOpen, now: now,
+		attached: map[int64]*attachment{}, released: make(chan struct{})}, nil
 }
 
 func (f *files) close() error { return f.db.Close() }
@@ -85,28 +115,132 @@ CREATE TABLE IF NOT EXISTS %[1]s.meta (
 	format INTEGER NOT NULL, horizon UBIGINT NOT NULL, read_at TIMESTAMPTZ NOT NULL,
 	cursor_xid UBIGINT NOT NULL, cursor_id BIGINT NOT NULL, loaded BOOLEAN NOT NULL);`
 
-// open attaches the Workspace's file, creating it when it is absent. A file that fails to open, or
-// whose layout is another version, is deleted and made again: its Workspace is then loading. It
-// returns the file's watermark.
-func (f *files) open(ctx context.Context, ws int64) (meta, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.attached[ws] {
-		return f.meta(ctx, ws)
-	}
-	m, err := f.attach(ctx, ws)
-	if err != nil {
-		if err := f.drop(ctx, ws); err != nil {
-			return meta{}, err
-		}
-		if m, err = f.attach(ctx, ws); err != nil {
-			return meta{}, err
-		}
-	}
-	f.attached[ws] = true
-	return m, nil
+// lease is the right to use an attached file: it stays attached until released.
+type lease struct {
+	f    *files
+	ws   int64
+	once sync.Once
 }
 
+func (l *lease) release() {
+	l.once.Do(func() {
+		l.f.mu.Lock()
+		defer l.f.mu.Unlock()
+		l.f.attached[l.ws].pins--
+		close(l.f.released)
+		l.f.released = make(chan struct{})
+	})
+}
+
+// open leases the Workspace's file for the writer, creating it when it is absent. A file that fails
+// to open, is of another version, or was last read before the oldest removal kept (so a removal it
+// missed may be pruned) is deleted and made again: its Workspace is then loading. It returns the
+// file's watermark.
+func (f *files) open(ctx context.Context, ws int64) (meta, *lease, error) {
+	return f.acquire(ctx, ws, true)
+}
+
+// read leases the Workspace's file for a reader, which never creates or rebuilds one: errNotReady
+// when the file cannot be read as it is.
+func (f *files) read(ctx context.Context, ws int64) (*lease, error) {
+	_, l, err := f.acquire(ctx, ws, false)
+	return l, err
+}
+
+func (f *files) acquire(ctx context.Context, ws int64, rebuild bool) (meta, *lease, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for {
+		if a, ok := f.attached[ws]; ok {
+			m, err := f.meta(ctx, ws)
+			if err != nil && !rebuild {
+				return meta{}, nil, fmt.Errorf("%w: %w", errNotReady, err)
+			}
+			if err == nil {
+				return m, f.lease(ws, a), nil
+			}
+			// The writer finds its attached file unreadable.
+			if a.pins > 0 {
+				return meta{}, nil, err
+			}
+			f.detach(ctx, ws)
+			continue
+		}
+		if len(f.attached) >= f.max {
+			if victim, ok := f.oldestUnpinned(); ok {
+				f.detach(ctx, victim)
+				continue
+			}
+			released := f.released
+			f.mu.Unlock()
+			select {
+			case <-ctx.Done():
+				f.mu.Lock()
+				return meta{}, nil, ctx.Err()
+			case <-released:
+			}
+			f.mu.Lock()
+			continue
+		}
+		if !rebuild {
+			if _, err := os.Stat(f.path(ws)); err != nil {
+				return meta{}, nil, fmt.Errorf("%w: %w", errNotReady, err)
+			}
+		}
+		m, err := f.attach(ctx, ws)
+		if err != nil {
+			f.detach(ctx, ws)
+			if !rebuild {
+				return meta{}, nil, fmt.Errorf("%w: %w", errNotReady, err)
+			}
+			if err := f.remove(ws); err != nil {
+				return meta{}, nil, err
+			}
+			if m, err = f.attach(ctx, ws); err != nil {
+				f.detach(ctx, ws)
+				return meta{}, nil, err
+			}
+		}
+		a := &attachment{}
+		f.attached[ws] = a
+		f.peak = max(f.peak, len(f.attached))
+		return m, f.lease(ws, a), nil
+	}
+}
+
+func (f *files) lease(ws int64, a *attachment) *lease {
+	f.tick++
+	a.pins++
+	a.used = f.tick
+	return &lease{f: f, ws: ws}
+}
+
+// oldestUnpinned is the least recently used attached file that no lease holds.
+func (f *files) oldestUnpinned() (int64, bool) {
+	var victim int64
+	found := false
+	for ws, a := range f.attached {
+		if a.pins == 0 && (!found || a.used < f.attached[victim].used) {
+			victim, found = ws, true
+		}
+	}
+	return victim, found
+}
+
+func (f *files) openCount() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return len(f.attached)
+}
+
+func (f *files) peakCount() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.peak
+}
+
+// attach attaches the file and returns its watermark; the attachment is left to the caller to detach
+// when it fails.
 func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 	// raw sql: DuckDB's ATTACH and DDL; the path and alias come from the Workspace's id.
 	if _, err := f.db.ExecContext(ctx, fmt.Sprintf("ATTACH '%s' AS %s", f.path(ws), alias(ws))); err != nil {
@@ -131,7 +265,8 @@ func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 	return m, nil
 }
 
-// meta reads the file's watermark; a file of another format is an error, which rebuilds it.
+// meta reads the file's watermark; a file of another format, or one last read before the oldest
+// removal kept, is an error, which rebuilds it.
 func (f *files) meta(ctx context.Context, ws int64) (meta, error) {
 	var m meta
 	var version int
@@ -143,14 +278,23 @@ func (f *files) meta(ctx context.Context, ws int64) (meta, error) {
 	if version != format {
 		return meta{}, fmt.Errorf("the file of Workspace %d has format %d, this store reads %d", ws, version, format)
 	}
+	// Removals are pruned after Retention, so a file last read before the oldest one kept may have
+	// missed a removal that is gone.
+	if m.Loaded && m.ReadAt.Before(f.now().Add(-analyticsstore.Retention)) {
+		return meta{}, fmt.Errorf("the file of Workspace %d was last read at %s, before the removals kept", ws, m.ReadAt.Format(time.RFC3339))
+	}
 	return m, nil
 }
 
-// drop detaches the Workspace's file and deletes it.
-func (f *files) drop(ctx context.Context, ws int64) error {
+// detach detaches the Workspace's file; the file stays on disk.
+func (f *files) detach(ctx context.Context, ws int64) {
 	// raw sql: DuckDB's DETACH; a file that never attached makes it fail, which is fine.
 	_, _ = f.db.ExecContext(ctx, "DETACH "+alias(ws))
 	delete(f.attached, ws)
+}
+
+// remove deletes the Workspace's file.
+func (f *files) remove(ws int64) error {
 	for _, p := range []string{f.path(ws), f.path(ws) + ".wal"} {
 		if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("delete the file of Workspace %d: %w", ws, err)

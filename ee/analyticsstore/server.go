@@ -78,6 +78,18 @@ func (s *Store) sets(w http.ResponseWriter, r *http.Request) {
 		refuse(w, http.StatusConflict, analyticsclient.Loading)
 		return
 	}
+	lease, err := s.files.read(r.Context(), ws)
+	if err != nil {
+		if errors.Is(err, errNotReady) {
+			// The file cannot be read as it is: the writer rebuilds it, and Postgres answers meanwhile.
+			refuse(w, http.StatusConflict, analyticsclient.Loading)
+			return
+		}
+		slog.ErrorContext(r.Context(), "analytics store: lease the file", "workspace", ws, "error", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	defer lease.release()
 	sets := make([][]int64, len(tests))
 	for i, t := range tests {
 		if sets[i], err = s.answer(r.Context(), ws, t); err != nil {
