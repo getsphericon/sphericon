@@ -63,7 +63,7 @@ func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 	assert.Equal(t, 2, src.asked)
 }
 
-// A source that answers none leaves the reads as they were, and one that fails fails the read: it
+// A source that answers none leaves the reads as they were, and one that errs fails the read: it
 // is not half read from Postgres.
 func TestASourceAnsweringNoneOrFailingLeavesTheContactsReadWhole(t *testing.T) {
 	env := testhelper.Setup(t)
