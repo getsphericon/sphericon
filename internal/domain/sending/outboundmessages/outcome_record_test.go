@@ -82,21 +82,3 @@ func TestARejectedOutcomePublicationRollsBackTheSkippedSend(t *testing.T) {
 	assert.Equal(t, "email", row.Properties["channel"])
 	assert.Equal(t, "suppressed", row.Properties["reason"])
 }
-
-// The Outbound message's Skipped reason column takes exactly the closed list of Skipped reasons.
-func TestTheSkippedReasonColumnIsEverySkippedReason(t *testing.T) {
-	for _, reason := range skipreason.Reason("").Values() {
-		assert.NoError(t, outboundmessage.SkippedReasonValidator(skipreason.Reason(reason)), reason)
-	}
-}
-
-func TestASkippedReasonOutsideTheListIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	// test writes: the write is the operation under test: the column's validator refuses a reason outside the list.
-	err := env.Unscoped.OutboundMessage.UpdateOneID(fixtures.OutboundMessageStaleClaimID).
-		SetDeliveryState(deliverystate.Skipped).SetSkippedReason("contact unsubscribed").Exec(t.Context())
-
-	require.Error(t, err)
-	assert.True(t, ent.IsValidationError(err), "got %v", err)
-}

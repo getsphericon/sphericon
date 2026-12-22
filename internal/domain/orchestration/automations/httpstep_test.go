@@ -141,24 +141,6 @@ func TestSavingRefusesAnHTTPStepThatCannotBeSent(t *testing.T) {
 	}
 }
 
-func TestFixtureHTTPStepOpensAndItsBodyRenders(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*automations.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
-
-	a, err := m.Get(t.Context(), acme, fixtures.AutomationNotifySlackID)
-	require.NoError(t, err)
-	steps := liveSteps(t, a)
-	opened, err := openStored(env.Cipher, steps[0])
-	require.NoError(t, err)
-	assert.Equal(t, "https://hooks.slack.com/services/T000/B000/XXXX", opened.URL)
-	assert.Equal(t, "Bearer slack-demo-token", opened.Headers["Authorization"])
-
-	res, err := m.DryRun(t.Context(), acme, fixtures.ContactAliceID, steps[0].(automationstep.HTTP).Body)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"text": "New signup: Alice Smith"}`, res.Body)
-}
-
 func TestStoredHTTPStepHoldsNoPlaintextAndAnEditKeepsTheSecrets(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)

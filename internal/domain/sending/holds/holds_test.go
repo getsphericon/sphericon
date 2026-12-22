@@ -143,23 +143,6 @@ func TestDeletionOutranksSuspensionAndStaffHolds(t *testing.T) {
 	assert.Equal(t, []string{holds.KeyPendingDeletion, fixtures.HoldFrozenDoomedReviewKey}, listed)
 }
 
-func TestWithoutTheStaffLicenseHoldsAreIgnoredButDeletionAndSuspensionCount(t *testing.T) {
-	w := inWindow(t)
-
-	unlicensed := w.standing(t, false)
-	unlicensedReason := unlicensed.Reason()
-	assert.Empty(t, unlicensedReason)
-	assert.Empty(t, unlicensed.Staff)
-
-	suspended := w.standingOf(t, w.env.DB.Scoped(fixtures.FrozenID), false)
-	suspendedReason := suspended.Reason()
-	assert.Equal(t, holdreason.WorkspaceSuspended, suspendedReason)
-
-	deleted := w.standingOf(t, w.env.DB.Scoped(fixtures.FrozenDoomedID), false)
-	deletedReason := deleted.Reason()
-	assert.Equal(t, holdreason.WorkspacePendingDeletion, deletedReason)
-}
-
 // The module's one function decides whether Staff holds count: with it off they are ignored
 // while deletion and suspension still count; deletion is reported first.
 func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {

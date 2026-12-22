@@ -289,7 +289,10 @@ func TestHTTPStepFailsTheEnrollmentWhenRetriesAreSpent(t *testing.T) {
 	require.Error(t, h.attempt(w, runID, 1))
 	assert.Equal(t, runstate.ProgressStateActive, h.run(runID).status, "a retry is still to come")
 
-	require.Error(t, h.attempt(w, runID, automations.RunHTTPStepArgs{}.InsertOpts().MaxAttempts))
+	err := h.attempt(w, runID, automations.RunHTTPStepArgs{}.InsertOpts().MaxAttempts)
+	require.Error(t, err)
+	var cancelled *rivertype.JobCancelError
+	assert.NotErrorAs(t, err, &cancelled, "the spent attempt returns its retry to river")
 	r := h.run(runID)
 	assert.Equal(t, runstate.ProgressStateFailed, r.status)
 	httpStep := h.StepIDAt(t, runID, 0)
@@ -348,6 +351,8 @@ func TestHTTPStepWhoseBodyIsNotJSONFailsAtOnce(t *testing.T) {
 	assert.Equal(t, runstate.ProgressStateFailed, r.status)
 	assert.Equal(t, runstate.FailureKindInvalidBody, *r.kind)
 	assert.Empty(t, h.rcv.received(), "nothing is sent")
+	queued := queuedSteps(t, h.TestEnv)
+	assert.Empty(t, queued)
 }
 
 func TestHTTPStepRateLimitSnoozesWithoutSpendingAnAttempt(t *testing.T) {
@@ -361,7 +366,12 @@ func TestHTTPStepRateLimitSnoozesWithoutSpendingAnAttempt(t *testing.T) {
 	var snooze *rivertype.JobSnoozeError
 	require.ErrorAs(t, err, &snooze)
 	assert.Equal(t, 120*time.Second, snooze.Duration)
-	assert.Equal(t, runstate.ProgressStateActive, h.run(runID).status)
+	r := h.run(runID)
+	assert.Equal(t, runstate.ProgressStateActive, r.status)
+	httpStep := h.StepIDAt(t, runID, 0)
+	assert.Equal(t, httpStep, r.step)
+	queued := queuedSteps(t, h.TestEnv)
+	assert.Empty(t, queued)
 }
 
 func TestHTTPStepRateLimitEndsAtTheRetryHorizon(t *testing.T) {
@@ -393,6 +403,8 @@ func TestHTTPStepOfAMissingEnrollmentSendsNothing(t *testing.T) {
 	require.NoError(t, h.attemptStep(h.worker(h.rcv.allow), 424242, step, 1), "a missing run ends the job")
 
 	assert.Empty(t, h.rcv.received())
+	queued := queuedSteps(t, h.TestEnv)
+	assert.Empty(t, queued)
 }
 
 func TestHTTPStepRunsOnAQueueOfItsOwn(t *testing.T) {
