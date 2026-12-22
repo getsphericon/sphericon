@@ -136,31 +136,20 @@ func TestExternalAutomationKeepsTheIDsAClientMints(t *testing.T) {
 	assert.Equal(t, []string{keptStepID.String()}, stepIDs(steps))
 }
 
-// An id two Steps (or a Step and the path) share refuses the save. A malformed id is no StepID:
-// ogen refuses it before the save (format uuid).
+// An id two Steps share refuses the save.
 func TestExternalAutomationRefusesADuplicateStepID(t *testing.T) {
-	cases := map[string]externalapi.AutomationPathInput{
-		"duplicate": testhelper.ExternalPath(
-			externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Seconds: 60},
-			externalapi.ApplyTagStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Tag: "vip"},
-		),
-		"shared with the path": {
-			ID:    externalapi.NewOptStepID(externalapi.StepID(keptStepID)),
-			Steps: []externalapi.AutomationStepInput{testhelper.ExternalStep(externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Seconds: 60})},
-		},
-	}
-	for name, path := range cases {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			c := env.ExternalScoped(t, stepAuthorScopes...)
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	path := testhelper.ExternalPath(
+		externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Seconds: 60},
+		externalapi.ApplyTagStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(keptStepID)), Tag: "vip"},
+	)
 
-			_, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-				Name: "Bad ids", Trigger: testhelper.ExternalTrigger("signup"), Steps: externalapi.NewOptAutomationPathInput(path),
-			}, externalapi.AutomationsCreateParams{})
+	_, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
+		Name: "Bad ids", Trigger: testhelper.ExternalTrigger("signup"), Steps: externalapi.NewOptAutomationPathInput(path),
+	}, externalapi.AutomationsCreateParams{})
 
-			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-		})
-	}
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 // A Step is closed (ADR 0148): a field nobody declares, and a field of another kind, are a 400

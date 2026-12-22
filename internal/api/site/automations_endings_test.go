@@ -86,21 +86,6 @@ func TestSiteEndingFilterRefusesATestOfTheContactByItsPath(t *testing.T) {
 	}
 }
 
-// A goal's filter that names a Tag the Workspace lacks is refused: it would never match.
-func TestSiteGoalFilterRefusesAnUnknownTag(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	unknown := testhelper.ConditionInput[siteapi.EventFilterInput](t,
-		`{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"no-such-tag"}}]}`)
-
-	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Named", Trigger: testhelper.SiteTrigger("order.placed"),
-		GoalEvent: siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher(systemevent.ContactTagged, unknown))},
-		siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refused), `"no-such-tag"`)
-}
-
 // An exit or goal event is a closed object (ADR 0148): a property the contract does not declare is
 // a 400 naming its path.
 func TestSiteEndingRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {

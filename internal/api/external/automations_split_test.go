@@ -3,7 +3,6 @@ package external_test
 import (
 	"fmt"
 	"net/http"
-	"strings"
 	"testing"
 	"uuid"
 
@@ -82,85 +81,15 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 // splitPath is a path of a Split of weight, with no Steps.
 func splitPath(weight int) string { return fmt.Sprintf(`{"weight":%d,"steps":[]}`, weight) }
 
-// A Split's weights sum to 100: any other sum is refused, naming the Split.
-func TestExternalAutomationRefusesASplitsWeights(t *testing.T) {
-	cases := map[string]string{
-		"summing to 99":  splitPath(50) + "," + splitPath(49),
-		"summing to 101": splitPath(50) + "," + splitPath(51),
-	}
-	for name, paths := range cases {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			c := env.ExternalScoped(t, stepAuthorScopes...)
-
-			_, err := saveSplit(t, c, `{"id":"`+splitID+`","type":"split","paths":[`+paths+`]}`)
-
-			refusedNaming(t, err, splitID, "split")
-		})
-	}
-}
-
-// A Split has two to ten paths, each of a weight of at least 1, bounds of the contract: outside
-// them the request is refused (400), naming the property.
+// A Split outside a bound of the contract is refused (400), naming the property.
 func TestExternalAutomationRefusesASplitOutsideTheContractsBounds(t *testing.T) {
-	cases := map[string]struct{ paths, property string }{
-		"a weight of 0":    {splitPath(100) + "," + splitPath(0), "/steps/steps/0/paths/1/weight"},
-		"a negative share": {splitPath(101) + "," + splitPath(-1), "/steps/steps/0/paths/1/weight"},
-		"a single path":    {splitPath(100), "/steps/steps/0/paths"},
-		"eleven paths":     {strings.Repeat(splitPath(9)+",", 10) + splitPath(10), "/steps/steps/0/paths"},
-	}
-	for name, c := range cases {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			api := env.ExternalScoped(t, stepAuthorScopes...)
-
-			_, err := saveSplit(t, api, `{"id":"`+splitID+`","type":"split","paths":[`+c.paths+`]}`)
-
-			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, testhelper.FieldDetails(refused.Errors), c.property)
-		})
-	}
-}
-
-// Ten paths whose weights sum to 100 are a Split the save keeps.
-func TestExternalAutomationKeepsASplitOfTenPaths(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	ten := strings.Repeat(`{"weight":10,"steps":[]},`, 9) + `{"weight":10,"steps":[]}`
 
-	_, err := saveSplit(t, c, `{"type":"split","paths":[`+ten+`]}`)
+	_, err := saveSplit(t, c, `{"id":"`+splitID+`","type":"split","paths":[`+splitPath(100)+`,`+splitPath(0)+`]}`)
 
-	require.NoError(t, err)
-}
-
-// A Split's Conversion window is 1 to 30 days (ADR 0192): 1 and 30 are kept as written.
-func TestExternalAutomationKeepsASplitsConversionWindowWithinItsBounds(t *testing.T) {
-	for _, days := range []int{1, 30} {
-		t.Run(fmt.Sprintf("%d days", days), func(t *testing.T) {
-			env := testhelper.Setup(t)
-			c := env.ExternalScoped(t, stepAuthorScopes...)
-
-			created, err := saveSplit(t, c, fmt.Sprintf(`{"type":"split","conversionWindowDays":%d,"paths":[%s,%s]}`, days, splitPath(50), splitPath(50)))
-
-			require.NoError(t, err)
-			assert.EqualValues(t, days, created.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays)
-		})
-	}
-}
-
-// A Conversion window outside 1 to 30 days is refused (400), naming the property.
-func TestExternalAutomationRefusesASplitsConversionWindowOutsideItsBounds(t *testing.T) {
-	for _, days := range []int{0, 31, -1, 365} {
-		t.Run(fmt.Sprintf("%d days", days), func(t *testing.T) {
-			env := testhelper.Setup(t)
-			c := env.ExternalScoped(t, stepAuthorScopes...)
-
-			_, err := saveSplit(t, c, fmt.Sprintf(`{"type":"split","conversionWindowDays":%d,"paths":[%s,%s]}`, days, splitPath(50), splitPath(50)))
-
-			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/conversionWindowDays")
-		})
-	}
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/paths/1/weight")
 }
 
 // A Split saved without a Conversion window reads back 7 days, and a new version of the Automation

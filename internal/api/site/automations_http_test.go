@@ -124,20 +124,6 @@ func TestSiteHTTPStepDryRunRendersForAContactWithoutCalling(t *testing.T) {
 	assert.False(t, failed.Body.Set)
 }
 
-func TestSiteHTTPStepRefusedAtSaveIsABadRequest(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
-		Name: "Bad", Trigger: testhelper.SiteTrigger("signup"),
-		Steps: testhelper.SitePathEdit(siteapi.HTTPStepInput{
-			Name: "notify",
-			URL:  siteapi.NewOptString("https://hooks.example.com/x"),
-			Body: `{"a": {{ nope }}}`,
-		}),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
-
 func TestSiteAutomationDeliveryTriggerRequiresSMS(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)

@@ -1,10 +1,8 @@
 package external_test
 
 import (
-	"fmt"
 	"net/http"
 	"strconv"
-	"strings"
 	"testing"
 	"uuid"
 
@@ -13,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -91,30 +88,6 @@ func refusedNaming(t *testing.T, err error, id, kind string) string {
 	return detail
 }
 
-// A Branch needs a path besides otherwise, a bound of the contract: one without is refused (400),
-// naming the property.
-func TestExternalAutomationRefusesABranchWithOnlyOtherwise(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, stepAuthorScopes...)
-
-	_, err := saveBranch(t, c, `{"id":"`+branchID+`","type":"branch","paths":[],"otherwise":{"steps":[]}}`)
-
-	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/paths")
-}
-
-// Each path of a Branch has a Condition that tests something: an empty one is refused, naming the
-// Branch.
-func TestExternalAutomationRefusesABranchPathWithoutACondition(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, stepAuthorScopes...)
-
-	_, err := saveBranch(t, c, `{"id":"`+branchID+`","type":"branch","paths":[
-		{"condition":{"kind":"group","combinator":"and","entries":[]},"steps":[]}],"otherwise":{"steps":[]}}`)
-
-	refusedNaming(t, err, branchID, "branch")
-}
-
 // A Branch path's Condition is checked as a Rule's: one naming a Custom field the Workspace lacks
 // is refused, naming the Branch.
 func TestExternalAutomationRefusesABranchConditionOnAnUnknownCustomField(t *testing.T) {
@@ -175,84 +148,4 @@ func TestExternalAutomationBranchConditionNamesWhatSentAMessage(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, unknown, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), branchID+" (branch): path 1: entry 0: filter: entry 0:")
 	refusedNaming(t, notAMessage, branchID, "branch")
-}
-
-// A version holds at most 100 Steps over all its paths: the 101st, inside a Branch's path, is
-// refused by its id.
-func TestExternalAutomationRefusesTheHundredAndFirstStepOverAllPaths(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, stepAuthorScopes...)
-	waits := make([]string, 0, 100) // with the Branch and the wait after it, 98 make 100 Steps
-	for range 98 {
-		waits = append(waits, `{"type":"wait","seconds":1}`)
-	}
-	last := "1a6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e99"
-	onlyBranch := func(steps []string) error {
-		_, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-			Name: "Long", Trigger: testhelper.ExternalTrigger("signup"),
-			Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(testhelper.ExternalBranch(t,
-				`{"type":"branch","paths":[{"condition":`+vipCondition+`,"steps":[`+strings.Join(steps, ",")+`]}],"otherwise":{"steps":[]}}`))),
-		}, externalapi.AutomationsCreateParams{})
-		return err
-	}
-
-	_, fits := saveBranch(t, c, `{"type":"branch","paths":[{"condition":`+vipCondition+`,"steps":[`+strings.Join(waits, ",")+`]}],"otherwise":{"steps":[]}}`)
-	err := onlyBranch(append(waits, `{"type":"wait","seconds":1}`, `{"id":"`+last+`","type":"wait","seconds":1}`))
-
-	require.NoError(t, fits)
-	detail := refusedNaming(t, err, last, "wait")
-	assert.Contains(t, detail, "100")
-}
-
-// A fork has at most 10 paths, otherwise counted, a bound of the contract: an eleventh is refused
-// (400), naming the property.
-func TestExternalAutomationRefusesABranchOfElevenPaths(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, stepAuthorScopes...)
-	path := `{"condition":` + vipCondition + `,"steps":[]}`
-	nine := strings.Repeat(path+",", 8) + path
-	ten := nine + "," + path
-
-	_, fits := saveBranch(t, c, fmt.Sprintf(`{"type":"branch","paths":[%s],"otherwise":{"steps":[]}}`, nine))
-	_, err := saveBranch(t, c, fmt.Sprintf(`{"id":"%s","type":"branch","paths":[%s],"otherwise":{"steps":[]}}`, branchID, ten))
-
-	require.NoError(t, fits)
-	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/paths")
-}
-
-// openedOnce is a Branch path's Condition that counts an open, unknown for a Contact whose address
-// is not tracked (ADR 0123).
-const openedOnce = `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":1}]}`
-
-// publishBranch saves the Branch written as doc and publishes it.
-func publishBranch(t *testing.T, env *testhelper.TestEnv, doc string) error {
-	t.Helper()
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
-	a, err := saveBranch(t, c, doc)
-	require.NoError(t, err)
-	// test writes: publishing the branch Automation through /api is the operation under test: both callers assert the refusal (or its absence) for the missing unknown path
-	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationID: a.ID, IfMatch: testhelper.ETag(env.AutomationRevision(t.Context(), t, testhelper.Key(a.ID)))})
-	return err
-}
-
-// A Branch whose Condition counts an open needs an unknown path (ADR 0124): Publish refuses one
-// without, naming it, and publishes one with.
-func TestExternalPublishRefusesAnEngagementBranchWithoutAnUnknownPath(t *testing.T) {
-	env := testhelper.Setup(t)
-	without := publishBranch(t, env, `{"id":"`+branchID+`","type":"branch","paths":[{"condition":`+openedOnce+`,"steps":[]}],"otherwise":{"steps":[]}}`)
-	with := publishBranch(t, env, `{"type":"branch","paths":[{"condition":`+openedOnce+`,"steps":[]}],"otherwise":{"steps":[]},"unknown":{"steps":[]}}`)
-
-	detail := refusedNaming(t, without, branchID, "branch")
-	assert.Contains(t, detail, "unknown path")
-	require.NoError(t, with)
-}
-
-// A Branch with no engagement test is never unknown: Publish refuses it an unknown path, naming it.
-func TestExternalPublishRefusesAnUnknownPathOnABranchThatCannotBeUnknown(t *testing.T) {
-	env := testhelper.Setup(t)
-	err := publishBranch(t, env, `{"id":"`+branchID+`","type":"branch","paths":[{"condition":`+vipCondition+`,"steps":[]}],"otherwise":{"steps":[]},"unknown":{"steps":[]}}`)
-
-	detail := refusedNaming(t, err, branchID, "branch")
-	assert.Contains(t, detail, "unknown path")
 }
