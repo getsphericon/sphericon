@@ -5054,8 +5054,7 @@
       }
     },
     "title": "Set up your workspace",
-    "transactionalEmail": "Transactional email API access",
-    "transactionalReady": "Ready for Transactional email."
+    "transactionalEmail": "Transactional email API access"
   },
   "signin": {
     "continueWith": "Continue with {{provider}}",

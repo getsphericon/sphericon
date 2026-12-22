@@ -4957,8 +4957,7 @@ export default interface Resources {
         }
       },
       "title": "Set up your workspace",
-      "transactionalEmail": "Transactional email API access",
-      "transactionalReady": "Ready for Transactional email."
+      "transactionalEmail": "Transactional email API access"
     },
     "signUp": {
       "checkEmailBody": "Request accepted for {{email}}. When the email arrives, open the link in this browser.",
