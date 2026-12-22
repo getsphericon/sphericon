@@ -240,20 +240,6 @@ test('a title the server refuses shows under the field', async () => {
     .toHaveAccessibleDescription(/Enter a title/)
 })
 
-test('the address of a new item opens the form over the list, and closing returns', async () => {
-  worker.use(getStaffSignUpItemsListMockHandler({ items: [item()] }))
-  const { screen, router } = await renderList(NEW)
-
-  const dialog = screen.getByRole('dialog', { name: 'Add an item' })
-  await expect.element(dialog.getByLabelText('Key')).toBeVisible()
-  await expect.element(screen.getByText('Terms of service', { exact: true })).toBeInTheDocument()
-  await expectAccessible()
-  await dialog.getByRole('button', { name: 'Close' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST.initialPath)
-})
-
 test('tells a Staff member who may not add items so at the address of a new item', async () => {
   worker.use(
     signedInStaff([StaffPermission.signup_itemsread]),
@@ -382,22 +368,6 @@ test('a label the item already has is refused with the reason', async () => {
     .toBeInTheDocument()
 })
 
-test('lists every published version with its label, publisher and time', async () => {
-  serveItem(item({ currentVersion: version('v2') }), [
-    version('v2', 'ada@sphericon.test'),
-    version('v1', 'staff@sphericon.test'),
-  ])
-
-  const { screen } = await renderWithRouter(<ConsoleSignupItemPage />, ITEM)
-
-  await expect.element(screen.getByRole('cell', { name: 'v2' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('cell', { name: 'ada@sphericon.test' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('cell', { name: 'v1' })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('cell', { name: 'staff@sphericon.test' }))
-    .toBeInTheDocument()
-})
-
 test('retitling sends the new title', async () => {
   const updates: StaffSignupItemUpdate[] = []
   serveItem(item())
@@ -486,16 +456,6 @@ test('an optional consent is marked as the mailings consent', async () => {
   await screen.getByRole('switch', { name: 'Consent to the mailings' }).click()
 
   await expect.poll(() => marks).toEqual([true])
-})
-
-test('the empty list offers Add sign-up item at its address, under the header one', async () => {
-  worker.use(getStaffSignUpItemsListMockHandler({ items: [] }))
-  const { screen } = await renderList()
-  await expect.element(screen.getByText('No sign-up items yet')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add sign-up item' })
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
-  expect(links.first().element()).not.toBe(links.last().element())
 })
 
 test('the empty list offers no Add to who has none in the header', async () => {

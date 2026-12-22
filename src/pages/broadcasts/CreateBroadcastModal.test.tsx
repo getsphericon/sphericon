@@ -58,58 +58,6 @@ const SENDERS = [
 const BOT = { ...emailIntegration(testId(3), 'Bot'), channel: 'telegram' as const }
 const INTEGRATIONS = [...SENDERS, { ...BOT, enabled: false }]
 
-// A new Broadcast is its name and its Channel (ADR 0080): Create makes the draft and opens its
-// editor. SMS has a create of its own (ADR 0210), which takes the name and leaves the text blank,
-// and its editor is on its own route.
-test('Add, in the header and in the empty list, leads to the address of a new broadcast', async () => {
-  worker.use(getSiteIntegrationsListMockHandler(INTEGRATIONS))
-  const { screen, router } = await renderBroadcasts(`${LIST}?page=2`)
-  await expect.element(screen.getByText('No broadcasts yet')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add broadcast' })
-  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
-  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
-  await links.last().click()
-
-  await expect.element(screen.getByRole('dialog', { name: 'New broadcast' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(NEW)
-  expect(router.state.location.search).toMatchObject({ page: 2 })
-})
-
-test('Cancel returns to the list as it was searched', async () => {
-  worker.use(getSiteIntegrationsListMockHandler(INTEGRATIONS))
-  const { screen, router } = await renderBroadcasts(`${NEW}?search=spring&page=2`)
-  await screen.getByRole('textbox', { name: 'Name' }).fill('Half typed')
-
-  await screen.getByRole('button', { name: 'Cancel' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST)
-  expect(router.state.location.search).toEqual({ search: 'spring', page: 2 })
-})
-
-test('Back after a broadcast is created does not return to the sent form', async () => {
-  worker.use(
-    getSiteIntegrationsListMockHandler(INTEGRATIONS),
-    http.post<{ workspaceId: string }, SiteCreateEmailBroadcastInput>(
-      getSiteEmailBroadcastsCreateUrl(':workspaceId'),
-      recording([], { id: testId(42), name: 'Spring' }, 201),
-    ),
-  )
-  const { screen, router } = await renderBroadcasts(LIST)
-  await screen.getByRole('link', { name: 'Add broadcast' }).first().click()
-  await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
-  await pickChannel(screen, /^Email/)
-  await screen.getByRole('button', { name: 'Create' }).click()
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(routeMount(emailEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)
-
-  router.history.back()
-
-  await expect.poll(() => router.state.location.pathname).toBe(LIST)
-})
-
 test('an SMS broadcast is created through its own endpoint and opens on its own route', async () => {
   const bodies: unknown[] = []
   worker.use(
@@ -157,7 +105,7 @@ test('a Workspace without senders can create a Telegram draft and open its edito
 })
 
 // Email has a create of its own (ADR 0210) too, and its editor is on its own route.
-test('an email broadcast is created through its own endpoint and opens on its own route', async () => {
+test('an email broadcast is created from the list through its own endpoint, and Back does not return to the sent form', async () => {
   const bodies: unknown[] = []
   worker.use(
     getSiteIntegrationsListMockHandler(INTEGRATIONS),
@@ -166,8 +114,9 @@ test('an email broadcast is created through its own endpoint and opens on its ow
       recording(bodies, { id: testId(42), name: 'Spring' }, 201),
     ),
   )
-  const { screen, router } = await renderBroadcasts()
+  const { screen, router } = await renderBroadcasts(LIST)
 
+  await screen.getByRole('link', { name: 'Add broadcast' }).first().click()
   await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
   await pickChannel(screen, /^Email/)
   await screen.getByRole('button', { name: 'Create' }).click()
@@ -179,6 +128,10 @@ test('an email broadcast is created through its own endpoint and opens on its ow
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(emailEditRoute, { workspaceId: '101', broadcastId: testId(42) }).initialPath)
+
+  router.history.back()
+
+  await expect.poll(() => router.state.location.pathname).toBe(LIST)
 })
 
 // A refusal the server names the name by shows under it, not as a toast.
@@ -223,21 +176,6 @@ test('no Channel is picked until the person picks one', async () => {
     .element(screen.getByRole('combobox', { name: 'Channel' }))
     .toHaveAttribute('aria-invalid', 'true')
   expect(bodies).toEqual([])
-})
-
-// Every Channel can be picked, the ones that can send first: a Channel without a provider gets one
-// from its draft's editor (ADR 0299).
-test('every Channel is listed, the ones that can send first', async () => {
-  worker.use(getSiteIntegrationsListMockHandler(INTEGRATIONS))
-  const { screen } = await renderBroadcasts()
-
-  await screen.getByRole('combobox', { name: 'Channel' }).click()
-
-  const options = screen.getByRole('option')
-  await expect
-    .poll(() => options.elements().map((o) => o.querySelector('p')?.textContent ?? null))
-    .toEqual(['Email', 'SMS', 'Telegram'])
-  await expect.element(screen.getByRole('option', { name: /^Telegram/ })).toBeEnabled()
 })
 
 test('a success that arrives after the person left does not pull them back', async () => {

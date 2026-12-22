@@ -580,7 +580,7 @@ test("pages the Instance audit log by the route's search, and an action change r
           {
             id: testId(2),
             occurredAt: '2026-10-31T12:00:00Z',
-            actor: { id: testId(7), email: 'ops@example.com' },
+            actor: { id: testId(7), email: `ops-${query.get('page')}@example.com` },
             action: 'instance.default_send_cap_change',
             diff: { default_send_cap: { from: 500, to: 2000 } },
           },
@@ -593,13 +593,15 @@ test("pages the Instance audit log by the route's search, and an action change r
     <ConsoleInstancePage />,
     withSearch(PAGE, { page: '2' }),
   )
-  await expect.element(screen.getByText('ops@example.com')).toBeInTheDocument()
+  await expect.element(screen.getByText('ops-2@example.com')).toBeVisible()
   expect(asked).toContainEqual(['2', '25', null])
 
   await screen.getByRole('button', { name: 'Next page' }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ page: 3 })
-  await expect.poll(() => asked).toContainEqual(['3', '25', null])
+  // The router scrolls to the top once the page renders, which would close a list opened before it.
+  await expect.element(screen.getByText('ops-3@example.com')).toBeVisible()
+  expect(asked).toContainEqual(['3', '25', null])
 
   await screen.getByRole('combobox', { name: 'Action' }).click()
   await screen.getByRole('option', { name: /default Send cap/i }).click()

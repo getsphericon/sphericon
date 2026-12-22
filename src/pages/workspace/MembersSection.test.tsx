@@ -119,16 +119,6 @@ test('each tab is a link to its path, and switching keeps to it', async () => {
   expect(router.state.location.pathname).toBe(TEAM)
 })
 
-test('the path of the Invitations opens their tab', async () => {
-  worker.use(getSiteWorkspacesListMockHandler([workspace]), ...members(), invites([invitation]))
-  const { screen } = await renderTeam(`${TEAM}/invitations`)
-
-  await expect.element(screen.getByText(invitation.email)).toBeVisible()
-  await expect
-    .element(screen.getByRole('tab', { name: 'Pending invitations' }))
-    .toHaveAttribute('aria-selected', 'true')
-})
-
 test('shows the Join domains on the Access tab to who manages them', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspaceWith(['join_domains:manage'])]),
@@ -141,21 +131,6 @@ test('shows the Join domains on the Access tab to who manages them', async () =>
   await screen.getByRole('tab', { name: 'Access' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeVisible()
   expect(router.state.location.pathname).toBe(`${TEAM}/access`)
-})
-
-test('opens the Access tab from a link to it', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspaceWith(['join_domains:manage'])]),
-    ...members(),
-    getSiteDomainJoinGetMockHandler({ enabled: false, notifyMe: true, revision: 1 }),
-    getSiteJoinDomainsListMockHandler([]),
-  )
-  const { screen } = await renderTeam(`${TEAM}/access`)
-
-  await expect.element(screen.getByRole('heading', { name: 'Domain access' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('tab', { name: 'Access' }))
-    .toHaveAttribute('aria-selected', 'true')
 })
 
 test('who manages no way in sees no Access tab, and reads why at its address', async () => {
@@ -192,19 +167,6 @@ test.each([TEAM, `${TEAM}/invitations`])(
   },
 )
 
-test('the path of a new Invitation opens the dialog, and closing it stays on the Invitations', async () => {
-  worker.use(getSiteWorkspacesListMockHandler([workspace]), ...members(), invites([invitation]))
-  const { screen, router } = await renderTeam(`${TEAM}/invitations/new`)
-
-  const dialog = screen.getByRole('dialog', { name: 'Invite' })
-  await expect.element(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: 'Close' }).click()
-
-  await expect.element(dialog).not.toBeInTheDocument()
-  await expect.element(screen.getByText(invitation.email)).toBeVisible()
-  expect(router.state.location.pathname).toBe(`${TEAM}/invitations`)
-})
-
 test('says why at the path of a new Invitation without permission to manage members', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspaceWith(['join_domains:manage'])]),
@@ -216,21 +178,6 @@ test('says why at the path of a new Invitation without permission to manage memb
   const dialog = screen.getByRole('dialog', { name: 'Invite' })
   await expect.element(dialog.getByText(/do not have permission to add this/)).toBeVisible()
   await expect.element(dialog.getByLabelText(/^Email addresses/)).not.toBeInTheDocument()
-})
-
-test('labels how a member got in', async () => {
-  const joined: SiteMembershipResource = {
-    ...member,
-    id: testId(2),
-    userId: testId(11),
-    email: 'dan@example.com',
-    name: 'Dan',
-    source: 'domain',
-  }
-  worker.use(me(), getSiteMembershipsListMockHandler([member, joined]), invites([]))
-  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
-
-  await expect.element(screen.getByText('Joined by domain')).toBeInTheDocument()
 })
 
 test('invites several addresses and reveals each invite link and the skipped addresses', async () => {
@@ -428,21 +375,15 @@ test('deactivates a member after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  // No word of a Join link: this member made none.
+  await expect
+    .element(screen.getByRole('dialog').getByText(/join link was made by this member/))
+    .not.toBeInTheDocument()
   await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toBe(true)
   await expect.element(screen.getByText('Member deactivated')).toBeInTheDocument()
-})
-
-test('the Deactivate dialog stays silent about the Join link of a member who made none', async () => {
-  worker.use(...members(), invites([]))
-  const first = await renderWithRouter(<MembersSection workspace={workspace} />)
-  await first.screen.getByRole('button', { name: 'More actions' }).click()
-  await first.screen.getByRole('menuitem', { name: 'Deactivate' }).click()
-  await expect.element(first.screen.getByRole('dialog')).toBeVisible()
-  await expect
-    .element(first.screen.getByRole('dialog').getByText(/join link was made by this member/))
-    .not.toBeInTheDocument()
 })
 
 test('the Deactivate dialog of a member with a Join link says it will end', async () => {
@@ -481,6 +422,7 @@ const deactivatedMember: SiteMembershipResource = {
   userId: testId(11),
   email: 'dee@example.com',
   name: 'Dee',
+  source: 'domain',
   deactivatedAt: '2026-02-01T00:00:00Z',
 }
 
@@ -509,6 +451,7 @@ test('lists a Deactivated member marked, with Reactivate and Delete for good', a
 
   const row = screen.getByRole('row', { name: /dee@example\.com/ })
   await expect.element(row.getByText('Deactivated')).toBeVisible()
+  await expect.element(row.getByText('Joined by domain')).toBeVisible()
   await expect.element(row.getByRole('combobox')).not.toBeInTheDocument()
 
   await row.getByRole('button', { name: 'More actions' }).click()

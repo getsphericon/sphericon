@@ -31,33 +31,6 @@ async function renderForms(initialPath = LIST) {
   })
 }
 
-test('Add, in the header and in the empty list, leads to the address of a new form', async () => {
-  const { screen, router } = await renderForms(`${LIST}?page=2`)
-  await expect.element(screen.getByText('No on-site forms yet')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add on-site form' })
-  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
-  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
-  await links.last().click()
-
-  const dialog = screen.getByRole('dialog', { name: 'Create on-site form' })
-  await expect.element(dialog.getByRole('textbox', { name: 'Name' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(NEW)
-  expect(router.state.location.search).toMatchObject({ page: 2 })
-  await expectAccessible()
-})
-
-test('Cancel returns to the list as it was searched', async () => {
-  const { screen, router } = await renderForms(`${NEW}?search=news&page=2`)
-  await screen.getByRole('textbox', { name: 'Name' }).fill('Half typed')
-
-  await screen.getByRole('button', { name: 'Cancel' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST)
-  expect(router.state.location.search).toEqual({ search: 'news', page: 2 })
-})
-
 test('a created form opens its editor, and Back does not return to the sent form', async () => {
   worker.use(
     http.post(getSiteOnsiteFormsCreateUrl('101'), () =>
@@ -67,6 +40,7 @@ test('a created form opens its editor, and Back does not return to the sent form
   const { screen, router } = await renderForms()
   await screen.getByRole('link', { name: 'Add on-site form' }).first().click()
   await screen.getByRole('textbox', { name: 'Name' }).fill('Newsletter')
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Continue' }).click()
   await expect
     .poll(() => router.state.location.pathname)

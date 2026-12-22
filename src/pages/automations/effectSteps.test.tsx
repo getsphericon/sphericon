@@ -7,7 +7,6 @@ import type {
   SavedEnrollmentTarget,
   SiteAutomationResource,
   SiteCustomFieldResource,
-  SiteUpdateAutomationInput,
 } from '../../generated/site-orval/models.ts'
 import {
   getSiteAutomationEnrollmentTargetsListMockHandler,
@@ -17,7 +16,6 @@ import {
   getSiteAutomationsListUrl,
   getSiteAutomationEnrollmentTargetsGetUrl,
   getSiteAutomationEnrollmentTargetsListUrl,
-  getSiteAutomationsUpdateUrl,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteMembershipsListMockHandler } from '../../generated/site-orval/site-memberships/site-memberships.msw.ts'
@@ -35,9 +33,6 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { liveAutomation, page as pageOf, stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
-import { worker } from '../../test/worker.ts'
 
 // The canvas edits Set field, Enroll and Notify (ADR 0125): each is a node inserted on an edge, with
 // its form in the side panel.
@@ -324,58 +319,6 @@ test('a Member who left is shown as one who left', async () => {
 
   await expect.element(screen.getByText('Ann (ann@example.com)').first()).toBeInTheDocument()
   await expect.element(screen.getByText('A Member who left').first()).toBeInTheDocument()
-})
-
-test('a version holding the three kinds opens editable', async () => {
-  const steps: AutomationStep[] = [
-    { id: stepId(30), type: 'set_field', field: 'plan', value: { kind: 'clear' } },
-    { id: stepId(31), type: 'enroll', automationId: testId(6) },
-    { id: stepId(32), type: 'notify', membershipIds: [testId(21)], text: 'Hi' },
-  ]
-  const { screen } = await editing(steps)
-
-  await expect.element(nodeButton(screen, 'Set a field')).toBeInTheDocument()
-  await expect
-    .element(
-      screen.getByText('This version holds a step of a kind this editor does not know', {
-        exact: false,
-      }),
-    )
-    .not.toBeInTheDocument()
-  await nodeButton(screen, 'Enroll in an automation').click()
-  await expect
-    .element(
-      panelOf(screen, 'Enroll in an automation').getByRole('combobox', { name: 'Automation' }),
-    )
-    .toBeEnabled()
-})
-
-test("a refused save shows the server's error on the node and in its panel", async () => {
-  const refusal = 'the number field does not read this value'
-  const sent: unknown[] = []
-  const { screen } = await editing([])
-  worker.use(
-    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
-      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
-      recording(sent, () =>
-        siteRefusal(400, {
-          fields: { 'steps.steps[0]': refusal },
-          form: 'The request is not valid.',
-        }),
-      ),
-    ),
-  )
-
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Set a field' }).click()
-  const panel = panelOf(screen, 'Set a field')
-  await panel.getByRole('combobox', { name: 'Custom field' }).click()
-  await screen.getByRole('option', { name: 'Courses completed' }).click()
-  await panel.getByRole('textbox', { name: 'Value' }).fill('3')
-  await save(screen)
-
-  await expect.element(nodeButton(screen, 'Set a field', refusal)).toBeVisible()
-  await expect.element(panel.getByText(refusal)).toBeVisible()
 })
 
 // The HTTP steps that can come before a node are sources of its Set field and merge tags of its

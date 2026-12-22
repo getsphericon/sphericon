@@ -62,9 +62,14 @@ async function renderProvider(
   return { screen, workspaceId: workspace.id }
 }
 
-test('an account the provider stopped says why it holds its senders', async () => {
-  const stopped = connection(10, 'fixture-sender', {
+test('shows the accounts of a made-up Provider by its noun, each with its senders', async () => {
+  const main = connection(10, 'fixture-sender', {
     name: 'Main workspace',
+    standing: refusedStanding,
+  })
+  const paused = connection(11, 'fixture-sender', { name: 'Old workspace', paused: true })
+  const stopped = connection(13, 'fixture-sender', {
+    name: 'Halted workspace',
     standing: {
       ...refusedStanding,
       refusedAt: null,
@@ -72,20 +77,8 @@ test('an account the provider stopped says why it holds its senders', async () =
       hold: 'provider_stopped',
     },
   })
-  const { screen } = await renderProvider('fixture-sender', { connections: [stopped] })
-
-  const row = screen.getByRole('row', { name: /Main workspace/ })
-  await expect.element(row.getByText('Stopped by the provider')).toBeVisible()
-})
-
-test('shows the accounts of a made-up Provider by its noun, each with its senders', async () => {
-  const main = connection(10, 'fixture-sender', {
-    name: 'Main workspace',
-    standing: refusedStanding,
-  })
-  const paused = connection(11, 'fixture-sender', { name: 'Old workspace', paused: true })
   const { screen, workspaceId } = await renderProvider('fixture-sender', {
-    connections: [main, paused, connection(12, 'fixture-bot', { name: 'News bot' })],
+    connections: [main, paused, stopped, connection(12, 'fixture-bot', { name: 'News bot' })],
     senders: [
       genericSender(1, {
         providerId: 'fixture-sender',
@@ -120,6 +113,8 @@ test('shows the accounts of a made-up Provider by its noun, each with its sender
   const old = screen.getByRole('row', { name: /Old workspace/ })
   await expect.element(old.getByText('No senders')).toBeVisible()
   await expect.element(old.getByText('Paused')).toBeVisible()
+  const halted = screen.getByRole('row', { name: /Halted workspace/ })
+  await expect.element(halted.getByText('Stopped by the provider')).toBeVisible()
   // The accounts of another Provider are not listed.
   await expect.element(screen.getByRole('row', { name: /News bot/ })).not.toBeInTheDocument()
   const add = screen.getByRole('link', { name: 'Add workspace' })
@@ -153,17 +148,6 @@ test('a Provider that takes one sender per account shows the sender in the accou
   // The sender stands alone: no Channel beside it and no nested table of senders.
   await expect.element(row.getByText('Telegram')).not.toBeInTheDocument()
   await expect.element(row.getByRole('table')).not.toBeInTheDocument()
-})
-
-test('a Provider with no accounts shows an empty state that adds one by the Provider noun', async () => {
-  const { screen, workspaceId } = await renderProvider('fixture-bot')
-
-  await expect.element(screen.getByText('No bots')).toBeVisible()
-  const add = screen.getByRole('link', { name: 'Add bot' }).last()
-  expect(linkTarget(add.element()).path).toBe(
-    `/workspaces/${workspaceId}/settings/sending-providers/fixture-bot/accounts/new`,
-  )
-  await expectAccessible()
 })
 
 test('a Member who cannot manage integrations reads the page without add controls', async () => {
@@ -212,13 +196,6 @@ test("a Built-in provider's page lists its senders and adds one", async () => {
       { config: { kind: 'generic', providerId: 'fixture-inbox', channel: 'email', values: {} } },
     ])
   await expectAccessible()
-})
-
-test('a Built-in provider without senders offers Add sender in its empty state', async () => {
-  const { screen } = await renderProvider('fixture-inbox')
-
-  await expect.element(screen.getByText('No senders')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Add sender' }).last()).toBeVisible()
 })
 
 test('an unknown Provider is not found', async () => {

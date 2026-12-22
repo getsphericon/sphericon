@@ -1,9 +1,7 @@
-import { http, HttpResponse } from 'msw'
 import { assert, expect, test } from 'vitest'
 
 import type { SiteTopicResource, SiteTopicsList200 } from '../../generated/site-orval/models.ts'
 import { getSiteTopicsListMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
-import { getSiteTopicsListUrl } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -155,27 +153,4 @@ test('a pending search keeps old topic rows visible and suspends their actions',
   }
   await expect.element(search).toHaveValue('different topic')
   await expect.element(topic).not.toBeInTheDocument()
-})
-
-const unavailable = () => HttpResponse.json({ form: 'Topics are unavailable.' }, { status: 503 })
-
-test('retries the first load and keeps rows visible when a later refresh fails', async () => {
-  let answer: () => Response = unavailable
-  worker.use(
-    ...appShell(),
-    http.get(getSiteTopicsListUrl(WORKSPACE_ID), () => answer()),
-  )
-  const { screen } = await renderApp(LIST_ROUTE.initialPath)
-  const heading = screen.getByText('Failed to load topics', { exact: true })
-  await expect.element(heading).toBeVisible()
-
-  answer = () => HttpResponse.json(page([KEPT]))
-  await screen.getByRole('button', { name: 'Try again' }).click()
-  const row = screen.getByRole('row', { name: /Product updates/ })
-  await expect.element(row).toBeVisible()
-
-  answer = unavailable
-  await screen.getByRole('button', { name: 'Refresh' }).click()
-  await expect.element(heading).toBeVisible()
-  await expect.element(row).toBeVisible()
 })

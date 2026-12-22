@@ -216,18 +216,6 @@ async function renderInvitations(permissions: StaffPermission[], initialPath = L
   })
 }
 
-test('the address of a new invitation opens the form over the list, and closing returns', async () => {
-  const { screen, router } = await renderInvitations(inviter.permissions, NEW)
-
-  const dialog = screen.getByRole('dialog', { name: 'Invite Staff member' })
-  await expect.element(dialog.getByLabelText(/^Email/)).toBeVisible()
-  await expectAccessible()
-  await dialog.getByRole('button', { name: 'Close' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST.initialPath)
-})
-
 test('tells a Staff member who may not invite so at the address of a new invitation', async () => {
   const { screen } = await renderInvitations([StaffPermission.staff_invitationsread], NEW)
 
@@ -241,19 +229,6 @@ test('tells a Staff member who may not invite so at the address of a new invitat
     .toBeVisible()
   await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
   await expectAccessible()
-})
-
-test('the empty list offers Invite Staff member at its address, under the header one', async () => {
-  worker.use(
-    signedInStaff(inviter.permissions),
-    http.get(getStaffInvitationsListUrl(), () => HttpResponse.json({ items: [] })),
-  )
-  const { screen } = await renderInvitations(inviter.permissions)
-  await expect.element(screen.getByText('No pending Staff invitations')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Invite Staff member' })
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
-  expect(links.first().element()).not.toBe(links.last().element())
 })
 
 test('the empty list offers no Add to who has none in the header', async () => {

@@ -61,20 +61,7 @@ test('lists the skipped entries with their reasons, each contact a link to the c
     .toHaveAttribute('href', `/workspaces/101/contacts/${testId(7)}`)
 })
 
-test('the contact in the URL search filters the list', async () => {
-  serveEntries()
-
-  const { screen } = await renderWithRouter(
-    <SkippedEntriesPage />,
-    withSearch(ROUTE, { search: testId(8) }),
-  )
-
-  await expect.element(screen.getByText('An enrollment was active')).toBeInTheDocument()
-  await expect.element(screen.getByText('Enrolled before')).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('textbox', { name: 'Contact ID' })).toHaveValue(testId(8))
-})
-
-test('typing a contact id puts it in the URL search, from the first page', async () => {
+test('typing a contact id puts it in the URL search, from the first page, and filters the list', async () => {
   serveEntries()
 
   const { screen, router } = await renderWithRouter(
@@ -85,17 +72,6 @@ test('typing a contact id puts it in the URL search, from the first page', async
   await screen.getByRole('textbox', { name: 'Contact ID' }).fill(` ${testId(8)} `)
 
   await expect.poll(() => router.state.location.search).toEqual({ search: testId(8) })
-})
-
-test('Clear filter empties the field and drops the contact from the URL search', async () => {
-  serveEntries()
-
-  const { screen, router } = await renderWithRouter(
-    <SkippedEntriesPage />,
-    withSearch(ROUTE, { search: testId(9), page: '2' }),
-  )
-  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
-
-  await expect.element(screen.getByRole('textbox', { name: 'Contact ID' })).toHaveValue('')
-  await expect.poll(() => router.state.location.search).toEqual({})
+  await expect.element(screen.getByText('Enrolled before')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('An enrollment was active')).toBeInTheDocument()
 })

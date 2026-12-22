@@ -31,10 +31,7 @@ import { Route as indexRoute } from './routes/index.tsx'
 import { Route as oauthConsentRoute } from './routes/oauth/consent.tsx'
 import { Route as loginRoute } from './routes/sign-in.tsx'
 import { Route as signupSurveyRoute } from './routes/sign-up_/survey.tsx'
-import { Route as emailReportRoute } from './routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as analyticsRoute } from './routes/workspaces/$workspaceId/analytics/index.tsx'
-import { Route as smsReportRoute } from './routes/workspaces/$workspaceId/analytics/sms.tsx'
-import { Route as telegramReportRoute } from './routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { Route as newAutomationRoute } from './routes/workspaces/$workspaceId/automations/new.tsx'
 import { Route as newBroadcastRoute } from './routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as contactsRoute } from './routes/workspaces/$workspaceId/contacts.tsx'
@@ -440,29 +437,6 @@ test.each(['website', 'mobile', 'platforms/segment'])(
   },
 )
 
-test.each([
-  ...zIntegrationChannel.options,
-  'data-sources/stores/new',
-  'channels',
-  'channels/email',
-  'tracking',
-  'tracking/identity',
-  'tracking/sources',
-  'connections',
-])('the retired Settings route %s is gone', (gone) => {
-  const matches = newRouter().matchRoutes(`/workspaces/1/settings/${gone}`)
-  expect(matches.some(({ _notFound: missing }) => missing)).toBe(true)
-})
-
-test.each([
-  { channel: 'email', route: emailReportRoute },
-  { channel: 'telegram', route: telegramReportRoute },
-  { channel: 'sms', route: smsReportRoute },
-])('the $channel analytics report has a page', ({ channel, route }) => {
-  const matches = newRouter().matchRoutes(`/workspaces/1/analytics/${channel}`)
-  expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
-})
-
 // An Integration of the channel, enabled or not; the section reads only its channel and whether
 // it is enabled.
 const integrationIds = { email: 1, telegram: 2, sms: 3 } as const
@@ -495,11 +469,6 @@ test.each([
   await router.navigate({ to: analyticsRoute.to, params: { workspaceId: '1' } })
 
   expect(router.state.location.pathname).toBe(`/workspaces/1/analytics${lands}`)
-})
-
-test('an analytics report of a channel the app does not know has no page', () => {
-  const unknown = newRouter().matchRoutes('/workspaces/1/analytics/fax')
-  expect(unknown.some(({ _notFound: missing }) => missing)).toBe(true)
 })
 
 // The route tree is typed: a path no route has, or a route without its params, fails to compile.

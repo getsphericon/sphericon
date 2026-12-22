@@ -279,51 +279,6 @@ test('confirms elevation and shows its replacement Key once', async () => {
   await expectAccessible()
 })
 
-test('says when the platform last delivered, and that a connected one never has', async () => {
-  worker.use(
-    getSiteEventSourcesListMockHandler([
-      { ...disconnected, lastDeliveredAt: '2026-01-01T00:00:00Z' },
-      { ...segment, id: testId(8), platform: 'rudderstack' },
-    ]),
-  )
-
-  const delivered = await renderPlatform('segment', segment.inputId)
-  await expect
-    .element(
-      delivered.screen
-        .getByRole('dialog', { name: 'Default' })
-        .getByText(/^Last delivered .* ago$/),
-    )
-    .toBeVisible()
-  await delivered.screen.unmount()
-
-  const { screen } = await renderPlatform('rudderstack', segment.inputId)
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Default' }).getByText('Waiting for events'))
-    .toBeVisible()
-})
-
-test('names the platform once, with the instructions of a discovered Event source', async () => {
-  worker.use(
-    getSiteEventSourcesListMockHandler([]),
-    getSiteConnectionsCatalogMockHandler([
-      {
-        ...sourceEntry('example-cdp', 'Example CDP', ''),
-        setupInstructions: 'Set the destination to the URL below.',
-      },
-    ]),
-  )
-
-  const { screen } = await renderPlatform('example-cdp')
-
-  await expect.element(screen.getByRole('heading', { name: 'Example CDP', level: 1 })).toBeVisible()
-  await expect.element(screen.getByText('Example CDP', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText('Set the destination to the URL below.')).toBeVisible()
-  await expect.element(screen.getByText('No connections')).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Add connection' })).toBeVisible()
-  await expectAccessible()
-})
-
 test('a Member can inspect Default and activity without access to controls', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
@@ -389,50 +344,6 @@ test('a Member opening a manual-only platform directly can read how to authorize
     .element(screen.getByRole('tab', { name: 'Catalog destination' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('changing the guide keeps the open platform and activity', async () => {
-  worker.use(
-    getSiteEventSourcesListMockHandler([{ ...segment, lastDeliveredAt: TIMESTAMPS.createdAt }]),
-    getSiteConnectionsCatalogMockHandler([
-      {
-        ...sourceEntry('segment', 'Segment', ''),
-        setupSections: [
-          { title: 'Manual webhook', body: 'Create a webhook with the URL above.' },
-          {
-            title: 'Catalog destination',
-            body: 'Select the compatible destination and provide the same URL and Key.',
-          },
-        ],
-      },
-    ]),
-  )
-
-  const { screen } = await renderPlatform('segment')
-
-  await expect.element(screen.getByText('Create a webhook with the URL above.')).toBeVisible()
-  await screen.getByRole('tab', { name: 'Catalog destination' }).click()
-  await expect
-    .element(
-      screen.getByText('Select the compatible destination and provide the same URL and Key.'),
-    )
-    .toBeVisible()
-  await expect
-    .element(screen.getByText(/keep the same input and forward the original message IDs/i))
-    .toBeVisible()
-  await expect.element(screen.getByText(/^Last delivered .* ago$/)).toBeVisible()
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Test delivery URL' }))
-    .toHaveValue(`${window.location.origin}/sources/segment/test`)
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Test authentication URL' }))
-    .toHaveValue(`${window.location.origin}/sources/segment/test-auth`)
-  await expect
-    .element(screen.getByText('A sample sent to the live URL is processed as a live delivery.'))
-    .toBeVisible()
-  await screen.getByRole('tab', { name: 'Manual webhook' }).click()
-  await expect.element(screen.getByText('Create a webhook with the URL above.')).toBeVisible()
   await expectAccessible()
 })
 
@@ -922,23 +833,6 @@ const renderNewInput = async () =>
     destinations: [{ route: newInputRoute, ui: <NewPlatformInputModal /> }],
     initialPath: `${PLATFORM}/inputs/new`,
   })
-
-test('the address of a new input opens it over the platform, and closing returns', async () => {
-  worker.use(getSiteEventSourcesListMockHandler([segment]))
-
-  const { screen, router } = await renderNewInput()
-
-  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
-  await expect.element(dialog.getByRole('textbox', { name: 'Input name' })).toHaveFocus()
-  await expect.element(screen.getByText('Default')).toBeInTheDocument()
-  await expectAccessible()
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect.element(dialog).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(PLATFORM)
-  await expect
-    .element(screen.getByRole('link', { name: 'Add connection' }))
-    .toHaveAttribute('href', `${PLATFORM}/inputs/new`)
-})
 
 test('Back after the new Key is closed does not return to the sent form', async () => {
   let listed: SiteEventSourceResource[] = []

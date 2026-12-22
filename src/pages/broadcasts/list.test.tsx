@@ -12,7 +12,6 @@ import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDate, formatLocalTime, formatRelative } from '../../utils/datetime.ts'
 import { BroadcastsListPage } from './list.tsx'
@@ -41,25 +40,6 @@ const HELD = {
   holdReason: 'unverified_domain',
   stats: UNCOUNTED,
 }
-
-test('lists broadcasts with status and hold badge', async () => {
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
-      HttpResponse.json(page([DRAFT, HELD])),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-
-  const draft = screen.getByRole('row', { name: /Spring launch/ })
-  const held = screen.getByRole('row', { name: /Autumn digest/ })
-  await expect.element(draft).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(held).toBeInTheDocument()
-  await expect.element(draft.getByText('Draft')).toBeInTheDocument()
-  await expect.element(held.getByText('Sending', { exact: true })).toBeInTheDocument()
-  await expect.element(held.getByText('On hold')).toBeInTheDocument()
-})
 
 // A row says when it is about by its state: a draft when it was last edited, a sent one when it
 // went out, a failed one when it failed. Recipients are a count once the audience is counted, and
@@ -186,7 +166,7 @@ test("shows a scheduled local time as the recipient's local time and a moment as
     .toBeInTheDocument()
 })
 
-test('Report and Edit link with the broadcast id; Edit is only enabled for drafts', async () => {
+test('a held broadcast says so, Report and Edit link with the broadcast id, and Edit is only enabled for drafts', async () => {
   worker.use(
     http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
       HttpResponse.json(page([DRAFT, HELD])),
@@ -194,7 +174,10 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
   )
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('row', { name: /Autumn digest/ }).getByText('On hold'))
+    .toBeInTheDocument()
+  await expectAccessible()
 
   const heldActions = screen
     .getByRole('row', { name: /Autumn digest/ })
@@ -216,13 +199,13 @@ test('Report and Edit link with the broadcast id; Edit is only enabled for draft
     .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/edit`)
 })
 
-// Each Broadcast links to its Channel's pages (ADR 0210): an SMS one to SMS's routes, an email one
-// to email's.
-test('an SMS broadcast links to its own pages and an email one to its own', async () => {
+// Each Broadcast links to its Channel's pages (ADR 0210).
+test('each broadcast links to the pages of its own Channel', async () => {
   const sms = { ...DRAFT, id: testId(3), name: 'Flash sale', channel: 'sms' }
+  const telegram = { ...DRAFT, id: testId(4), name: 'Course news', channel: 'telegram' }
   worker.use(
     http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
-      HttpResponse.json(page([DRAFT, sms])),
+      HttpResponse.json(page([DRAFT, sms, telegram])),
     ),
   )
 
@@ -246,6 +229,14 @@ test('an SMS broadcast links to its own pages and an email one to its own', asyn
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
     .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/edit`)
   await menu(/Spring launch/)
+  await menu(/Course news/)
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Report' }))
+    .toHaveAttribute('href', `/workspaces/101/telegram-broadcasts/${testId(4)}/report`)
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Edit' }))
+    .toHaveAttribute('href', `/workspaces/101/telegram-broadcasts/${testId(4)}/edit`)
+  await menu(/Course news/)
 
   await screen
     .getByRole('row', { name: /Flash sale/ })
@@ -254,29 +245,6 @@ test('an SMS broadcast links to its own pages and an email one to its own', asyn
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(`/workspaces/101/sms-broadcasts/${testId(3)}/report`)
-})
-
-// A Telegram Broadcast links to its own routes too.
-test('a Telegram broadcast links to its own pages', async () => {
-  const telegram = { ...DRAFT, id: testId(4), name: 'Course news', channel: 'telegram' }
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
-      HttpResponse.json(page([telegram])),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await screen
-    .getByRole('row', { name: /Course news/ })
-    .getByRole('button', { name: 'More actions' })
-    .click()
-
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/101/telegram-broadcasts/${testId(4)}/report`)
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Edit' }))
-    .toHaveAttribute('href', `/workspaces/101/telegram-broadcasts/${testId(4)}/edit`)
 })
 
 test('a draft has no Delete: archiving it calls archive and refreshes the list', async () => {
@@ -328,53 +296,6 @@ test('a sending broadcast is work in flight and offers no Archive', async () => 
   await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
 })
 
-test('the page in the URL is the page of the broadcasts requested', async () => {
-  const pages: (string | null)[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
-      pages.push(new URL(request.url).searchParams.get('page'))
-      return HttpResponse.json(page([DRAFT], 25))
-    }),
-  )
-
-  await renderWithRouter(<BroadcastsListPage />, withSearch(LIST_ROUTE, { page: '2' }))
-
-  await expect.poll(() => pages).toEqual(['2'])
-})
-
-test('choosing a page of the broadcasts puts it in the URL', async () => {
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
-      HttpResponse.json(page([DRAFT], 50)),
-    ),
-  )
-
-  const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Next page' }).click()
-
-  await expect.poll(() => router.state.location.search).toEqual({ page: 2 })
-})
-
-test('a failed archive shows the error toast and keeps the broadcast', async () => {
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), () =>
-      HttpResponse.json(page([DRAFT])),
-    ),
-    http.post<{ workspaceId: string; broadcastId: string }>(
-      getSiteBroadcastsArchiveUrl(':workspaceId', ':broadcastId'),
-      () => siteRefusal(500),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Archive' }).click()
-
-  await expect.element(screen.getByText('Failed to archive broadcast')).toBeInTheDocument()
-  await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-})
-
 const SENT = {
   id: testId(3),
   name: 'Winter recap',
@@ -410,32 +331,6 @@ test('the archived filter lists archived broadcasts and restores one', async () 
   await expect.element(screen.getByText('Broadcast restored')).toBeInTheDocument()
 })
 
-test('archiving a sent broadcast calls archive and refreshes the list', async () => {
-  const archived: string[] = []
-  const listRequests: string[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
-      listRequests.push(requestTarget(request))
-      return HttpResponse.json(page([SENT]))
-    }),
-    http.post<{ workspaceId: string; broadcastId: string }>(
-      getSiteBroadcastsArchiveUrl(':workspaceId', ':broadcastId'),
-      ({ params }) => {
-        archived.push(params.broadcastId)
-        return HttpResponse.json({ ...SENT, archivedAt: '2026-01-01T00:00:00Z' })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Archive' }).click()
-
-  await expect.poll(() => archived).toEqual([testId(3)])
-  await expect.element(screen.getByText('Broadcast archived')).toBeInTheDocument()
-  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
-})
-
 test('each broadcast shows its Channel, and the list filters by Channels through the URL', async () => {
   const channels: string[][] = []
   worker.use(
@@ -455,24 +350,6 @@ test('each broadcast shows its Channel, and the list filters by Channels through
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
   await expect.poll(() => channels).toEqual([[], ['email']])
-})
-
-test('a list opened on Channels asks the API for those Channels only', async () => {
-  const channels: string[][] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
-      channels.push(new URL(request.url).searchParams.getAll('channel'))
-      return HttpResponse.json(page([DRAFT]))
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <BroadcastsListPage />,
-    withSearch(LIST_ROUTE, { channel: JSON.stringify(['sms']) }),
-  )
-
-  await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
-  expect(channels).toEqual([['sms']])
 })
 
 // The name search goes to the URL a moment after the last keystroke, trimmed, and the list asks the

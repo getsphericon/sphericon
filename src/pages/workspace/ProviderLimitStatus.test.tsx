@@ -19,26 +19,18 @@ test('an unlimited window says so', async () => {
   await expect.element(screen.getByText('Per 24 h: Unlimited')).toBeInTheDocument()
 })
 
-test('each ceiling names its source', async () => {
+test('each ceiling names its source, the daily one against the sends of the last 24 hours', async () => {
   const { screen } = await renderWithRouter(
     <ProviderLimitStatus
       status={status({
         perSecond: { limit: 10, source: 'manual' },
         perDay: { limit: 1000, source: 'provider' },
+        sentLast24h: 250,
       })}
     />,
   )
 
   await expect.element(screen.getByText('Manual')).toBeInTheDocument()
   await expect.element(screen.getByText('Provider')).toBeInTheDocument()
-})
-
-test('the last 24 hours of sends show against the daily ceiling', async () => {
-  const { screen } = await renderWithRouter(
-    <ProviderLimitStatus
-      status={status({ perDay: { limit: 1000, source: 'manual' }, sentLast24h: 250 })}
-    />,
-  )
-
   await expect.element(screen.getByText('Sent in the last 24 h: 250 / 1,000')).toBeInTheDocument()
 })
