@@ -76,11 +76,12 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review",
-		"connections_create_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "store_order_deliveries_list", "connections_list_topic_subscriptions", "connections_sender_options",
+		"connections_create_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
 		"integrations_get", "integrations_list", "providers_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
+		"store_order_deliveries_get", "store_order_deliveries_list",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
 		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
@@ -93,8 +94,8 @@ var (
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
 		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
-		"connections_pause", "connections_resume", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_event_import", "connections_run_order_import",
-		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
+		"connections_pause", "connections_resume", "connections_run_customer_import", "connections_run_event_import", "connections_run_order_import",
+		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "store_order_deliveries_retry",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.

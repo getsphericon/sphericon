@@ -757,8 +757,9 @@ type Handler interface {
 	SiteConnectionsResume(ctx context.Context, params SiteConnectionsResumeParams) (*ConnectionResource, error)
 	// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
 	//
-	// Requeue a store order delivery that exhausted its processing retries. An order delivery has its own
-	// id, so it is addressed on its own: its list stays under the Connection.
+	// Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed
+	// is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays
+	// under the Connection.
 	//
 	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
 	SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error

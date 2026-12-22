@@ -18224,7 +18224,7 @@
     "/workspaces/{workspaceId}/order-events/{orderEventId}/retry": {
       "post": {
         "operationId": "SiteConnections_retryStoreOrderEvent",
-        "description": "Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.",
+        "description": "Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.",
         "parameters": [
           {
             "name": "workspaceId",

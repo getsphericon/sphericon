@@ -21,14 +21,14 @@ func TestExternalStoreOrderDeliveriesAreListedReadAndRetried(t *testing.T) {
 	failedID := entityIDString(fixtures.StoreOrderEventAcmeFailedID)
 	appliedID := entityIDString(fixtures.StoreOrderEventAcmeAppliedID)
 
-	// test reads: the Connection's deliveries, newest first, with the exact total.
+	// The Connection's deliveries, newest first, with the exact total.
 	list, err := c.StoreOrderDeliveriesList(ctx, externalapi.StoreOrderDeliveriesListParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeShopifyID)})
 	require.NoError(t, err)
 	ids := lo.Map(list.Items, func(it externalapi.StoreOrderDeliveryResource, _ int) externalapi.EntityID { return it.ID })
 	assert.Equal(t, []externalapi.EntityID{failedID, appliedID}, ids)
 	assert.EqualValues(t, 2, list.TotalItems)
 
-	// test reads: one delivery at its own address.
+	// One delivery at its own address.
 	got, err := c.StoreOrderDeliveriesGet(ctx, externalapi.StoreOrderDeliveriesGetParams{StoreOrderDeliveryID: failedID})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.StoreOrderDeliveryOutcomeFailed, got.Outcome)

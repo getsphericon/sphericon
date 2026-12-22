@@ -38,7 +38,8 @@ func (h *Handlers) SiteConnectionsListStoreOrderEvents(ctx context.Context, para
 }
 
 func (h *Handlers) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params siteapi.SiteConnectionsRetryStoreOrderEventParams) error {
-	return h.OrderHooks.RetryEvent(ctx, workspaceScope(ctx), resources.EntityKey(params.OrderEventID))
+	_, err := h.OrderHooks.RetryDelivery(ctx, workspaceScope(ctx), resources.EntityKey(params.OrderEventID))
+	return err
 }
 
 func (h *Handlers) SiteConnectionsDiscardStoreOrderEvent(ctx context.Context, params siteapi.SiteConnectionsDiscardStoreOrderEventParams) error {

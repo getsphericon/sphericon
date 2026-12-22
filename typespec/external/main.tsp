@@ -51,6 +51,7 @@ import "./transport/automations.tsp";
 import "./transport/brand-kit.tsp";
 import "./transport/message-style.tsp";
 import "./transport/captured-messages.tsp";
+import "./transport/store-order-deliveries.tsp";
 import "./transport/custom-fields.tsp";
 import "./transport/engagement.tsp";
 import "./transport/enrollments.tsp";

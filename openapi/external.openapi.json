@@ -59942,7 +59942,7 @@
           {
             "items": [
               {
-                "id": "soe_01HZXC1D2E3F4G5H6J7K8M9N0P",
+                "id": "sod_01HZXC1D2E3F4G5H6J7K8M9N0P",
                 "kind": "order.paid",
                 "outcome": "applied",
                 "receivedAt": "2026-03-14T09:30:00Z"
@@ -59988,7 +59988,7 @@
         "description": "Safe processing details for a verified Business event delivery.",
         "examples": [
           {
-            "id": "soe_01HZXC1D2E3F4G5H6J7K8M9N0P",
+            "id": "sod_01HZXC1D2E3F4G5H6J7K8M9N0P",
             "kind": "order.paid",
             "outcome": "applied",
             "receivedAt": "2026-03-14T09:30:00Z"

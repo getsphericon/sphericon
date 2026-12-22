@@ -18,22 +18,17 @@ func (h *Handlers) StoreOrderDeliveriesList(ctx context.Context, params external
 }
 
 func (h *Handlers) StoreOrderDeliveriesGet(ctx context.Context, params externalapi.StoreOrderDeliveriesGetParams) (*externalapi.StoreOrderDeliveryResource, error) {
-	event, err := h.OrderHooks.ReadEvent(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.StoreOrderDeliveryID))
+	delivery, err := h.OrderHooks.ReadDelivery(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.StoreOrderDeliveryID))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.StoreOrderDeliveryToResource(event)), nil
+	return new(mapper.StoreOrderDeliveryToResource(delivery)), nil
 }
 
 func (h *Handlers) StoreOrderDeliveriesRetry(ctx context.Context, params externalapi.StoreOrderDeliveriesRetryParams) (*externalapi.StoreOrderDeliveryResource, error) {
-	s := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.StoreOrderDeliveryID)
-	if err := h.OrderHooks.RetryFailedEvent(ctx, s, id); err != nil {
-		return nil, err
-	}
-	event, err := h.OrderHooks.ReadEvent(ctx, s, id)
+	delivery, err := h.OrderHooks.RetryDelivery(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.StoreOrderDeliveryID))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.StoreOrderDeliveryToResource(event)), nil
+	return new(mapper.StoreOrderDeliveryToResource(delivery)), nil
 }

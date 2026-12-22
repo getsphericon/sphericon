@@ -16429,7 +16429,7 @@ export const SiteConnectionsDiscardStoreOrderEventResponse = zod.void()
 
 
 /**
- * Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.
+ * Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.
  */
 export const SiteConnectionsRetryStoreOrderEventParams = zod.object({
   "workspaceId": EntityId,
