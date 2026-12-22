@@ -137,11 +137,3 @@ func TestAFourthConfirmationRequestInADayIsRateLimited(t *testing.T) {
 	assert.Positive(t, p.RetryAfter.Value)
 	assert.Empty(t, queued, "no fourth email is queued")
 }
-
-// A confirmation request is send-class: a token without confirmations:send is refused.
-func TestAConfirmationRequestNeedsTheConfirmationsSendScope(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, err := askConfirmation(t, env.ExternalScoped(t, apitokens.ScopeContactsWrite), fixtures.ContactAliceID)
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}

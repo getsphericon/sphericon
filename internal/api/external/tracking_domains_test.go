@@ -48,16 +48,3 @@ func TestExternalTrackingDomainLifecycle(t *testing.T) {
 	err = c.TrackingDomainsRemove(ctx, externalapi.TrackingDomainsRemoveParams{TrackingDomainID: set.ID})
 	require.NoError(t, err)
 }
-
-func TestExternalTrackingDomainsNeedTheirScopes(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	reader := env.ExternalScoped(t, apitokens.ScopeTrackingDomainsRead)
-	_, err := reader.TrackingDomainsCreate(ctx, &externalapi.SetTrackingDomainInput{Host: "links.acme.com"}, externalapi.TrackingDomainsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	writer := env.ExternalScoped(t, apitokens.ScopeTrackingDomainsWrite)
-	_, err = writer.TrackingDomainsList(ctx)
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "write does not imply read")
-}

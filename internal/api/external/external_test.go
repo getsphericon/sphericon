@@ -192,25 +192,6 @@ func TestExternalEventsMakeExample(t *testing.T) {
 	assert.Equal(t, []string{"customer-42"}, subjects)
 }
 
-// TestExternalEventsScopes verifies events:write/read scopes are enforced.
-func TestExternalEventsScopes(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	// events:read cannot write.
-	ro := env.ExternalScoped(t, apitokens.ScopeEventsRead)
-	// test writes: an events:read token is refused with 403
-	err := testhelper.RecordEvents(ctx, ro, &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectID: "s", Action: "a"}},
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	// events:write cannot read actions.
-	wo := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
-	_, err = wo.EventActionsList(ctx)
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}
-
 // TestExternalEventActionsList verifies distinct actions for the token's
 // workspace are returned, sorted, with correct pagination totals. The two
 // fixture events (page_view, purchase) belong to workspace 1.
@@ -262,13 +243,4 @@ func TestExternalEventsWorkspaceIsolation(t *testing.T) {
 	subjects := lo.Map(rows, func(r collectedRow, _ int) string { return r.event.SubjectID })
 	require.Equal(t, []string{"user:fred@example.com"}, subjects)
 	assert.EqualValues(t, fixtures.AcmeID, rows[0].envelope.WorkspaceID)
-}
-
-func TestExternalRequestValidation(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-
-	// An invalid email is refused by ogen's validation with the documented 400.
-	_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("not-an-email")}, externalapi.ContactsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

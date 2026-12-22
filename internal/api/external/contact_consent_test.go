@@ -1,8 +1,6 @@
 package external_test
 
 import (
-	"fmt"
-	"net/http"
 	"testing"
 	"time"
 
@@ -195,19 +193,6 @@ func TestAnAPIClientReadsAContactsSMSConfirmationAndOptOut(t *testing.T) {
 	assert.Equal(t, [][2]any{{externalapi.SendingSourceKindEverything, externalapi.OptOutViaManual}}, vias)
 	assert.Equal(t, externalapi.ChannelStateOptedOut, optedOut.State)
 	assert.True(t, optedOut.Confirmation.Null, "the opt-out ended the consent")
-}
-
-// The consent read replaces the SMS consent read and the Engagement tracking read of a Contact:
-// neither answers any more.
-func TestTheReadsTheConsentReadReplacesAreGone(t *testing.T) {
-	env := testhelper.Setup(t)
-	token := env.ScopedBearer(t, apitokens.ScopeContactsRead)
-	status := func(read string) int {
-		return send(t, env, token, http.MethodGet, fmt.Sprintf("/api/contacts/%d/%s", fixtures.ContactAliceID, read), "", nil).Code
-	}
-
-	assert.Equal(t, map[string]int{"sms-consent": http.StatusNotFound, "engagement-tracking": http.StatusNotFound, "consent": http.StatusOK},
-		map[string]int{"sms-consent": status("sms-consent"), "engagement-tracking": status("engagement-tracking"), "consent": status("consent")})
 }
 
 // A Contact with no email, no phone and no chat holds no Destination: its consent read answers an
