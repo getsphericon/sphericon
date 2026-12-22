@@ -2,6 +2,7 @@
   webhook_endpoint_id: 101
   workspace_id: 1
   event_type: email.opened
+  origin: schedule
   delivery_id: evt_acme
   http_status: 200
   created_at: '{{hoursAgo 24}}'
@@ -10,6 +11,7 @@
   webhook_endpoint_id: 900
   workspace_id: 2
   event_type: contact.created
+  origin: schedule
   delivery_id: evt_globex
   http_status: 204
   created_at: '{{hoursAgo 24}}'
@@ -18,6 +20,7 @@
   webhook_endpoint_id: 21001
   workspace_id: 20
   event_type: automation.completed
+  origin: schedule
   delivery_id: evt_brightpath_1
   http_status: 503
   error_kind: http_status
@@ -27,6 +30,7 @@
   webhook_endpoint_id: 21001
   workspace_id: 20
   event_type: automation.completed
+  origin: schedule
   delivery_id: evt_brightpath_1
   http_status: 204
   created_at: '{{hoursAgo 2}}'
@@ -35,6 +39,7 @@
   webhook_endpoint_id: 21002
   workspace_id: 20
   event_type: contact.created
+  origin: schedule
   delivery_id: evt_brightpath_2
   http_status: 502
   error_kind: http_status
@@ -44,6 +49,7 @@
   webhook_endpoint_id: 21004
   workspace_id: 20
   event_type: contact.created
+  origin: schedule
   delivery_id: evt_brightpath_3
   error_kind: timeout
   created_at: '{{hoursAgo 96}}'
@@ -54,6 +60,7 @@
   updated_at: '{{daysAgo 1}}'
   delivery_id: 'evt_acme'
   event_type: 'email.opened'
+  origin: schedule
   http_status: 200
   webhook_endpoint_id: 985001
   workspace_id: 985000

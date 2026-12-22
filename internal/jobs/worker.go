@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -66,11 +67,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
-
-// QueueWebhooks isolates outbound webhook delivery from the default queue.
-// Webhook deliveries are external HTTP calls (up to webhook.DeliveryTimeout each),
-// so a burst of them must not starve broadcast sends and automation steps.
-const QueueWebhooks = "webhooks"
 
 // Client is the river client that works the jobs: every worker registered, the periodic jobs
 // scheduled. The modules queue work through a Queue, which needs none of what the workers drive.
@@ -174,7 +170,9 @@ type Deps struct {
 	Automations *automations.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
 	FrequencyCaps *frequencycap.Module
-	JoinDomains   *joindomains.Module
+	// AnalyticsStore prunes the removals the Analytics store has applied (ADR 0347).
+	AnalyticsStore *analyticsstore.Pruner
+	JoinDomains    *joindomains.Module
 	// Integrations reads an Integration's provider send quota (ADR 0023) and releases a deleted
 	// Telegram bot's webhook (ADR 0145).
 	Integrations  *integrations.Module
@@ -223,6 +221,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.RuleHTTPExecution, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
+	river.AddWorker(workers, NewRedeliverWebhookWorker(unscoped, deps.Endpoints))
 	river.AddWorker(workers, NewNoticeEventWorker(unscoped, deps.Notices, systemSender, deps.Bus.Registry()))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
 	river.AddWorker(workers, NewSendNotifyNoticeWorker(unscoped, systemSender))
@@ -252,7 +251,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewStreamReadWorker(deps))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
-	dispatcher := NewWebhookDispatcher()
+	dispatcher := NewWebhookDispatcher(now)
 	if deps.Webhooks != nil {
 		dispatcher = deps.Webhooks(dispatcher)
 	}
@@ -349,7 +348,7 @@ func Queues() map[string]river.QueueConfig {
 	return map[string]river.QueueConfig{
 		river.QueueDefault:     {MaxWorkers: 5},
 		broadcasts.Queue:       {MaxWorkers: 10},
-		QueueWebhooks:          {MaxWorkers: 5},
+		jobkind.QueueWebhooks:  {MaxWorkers: 5},
 		jobkind.QueueHTTPCalls: {MaxWorkers: 5},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
 		events.QueueEvents: {MaxWorkers: 10},
@@ -465,8 +464,14 @@ func corePeriodic(deps Deps) []periodic {
 		// Delete the store order deliveries settled more than 30 days ago (ADR 0324).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneStoreOrderEventsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
+		// Delete the Webhook attempts past their 30 days (ADR 0345).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookAttemptsArgs](deps)),
+		// Delete the Webhook deliveries past their 30 days (ADR 0345).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookDeliveriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
+		// Delete the Analytics store's removals past their 30 days (ADR 0347).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneAnalyticsRemovalsArgs](deps)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).
 		scheduled(every(workspaceErasureInterval), NewPruneWorker[EraseWorkspacesArgs](deps)),
 		// Delete stale Unverified Users (ADR 0030).

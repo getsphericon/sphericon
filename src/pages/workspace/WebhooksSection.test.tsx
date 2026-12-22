@@ -14,24 +14,33 @@ import {
   getSiteWebhooksListUrl,
   getSiteWebhooksCreateUrl,
   getSiteWebhooksUpdateUrl,
-  getSiteWebhooksRegenerateSecretUrl,
+  getSiteWebhookSecretRotationsCreateUrl,
   getSiteWebhooksTestUrl,
   getSiteWebhooksDeleteUrl,
 } from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
+import { Route as newWebhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { eventActions, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { WebhooksPage } from './settings/webhooks.tsx'
+import { NewWebhookModal } from './WebhooksSection.tsx'
 
 const WORKSPACE_ID = '101'
-const mount = routeMount(webhooksRoute, { workspaceId: WORKSPACE_ID })
+const mount = {
+  ...routeMount(webhooksRoute, { workspaceId: WORKSPACE_ID }),
+  destinations: [{ route: newWebhookRoute, ui: <NewWebhookModal /> }],
+}
+const LIST = `/workspaces/${WORKSPACE_ID}/settings/webhooks`
+const NEW = `${LIST}/new`
 
 function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookEndpointResource {
   return {
@@ -178,6 +187,45 @@ test('shows an endpoint turned off for failing with its last error', async () =>
   await expect.element(screen.getByText(/Timed out: 3 deliveries failed/)).toBeInTheDocument()
 })
 
+test('Add leads to the address of a new endpoint, and closing returns to the list as it was searched', async () => {
+  worker.use(list([endpoint()]))
+  const { screen, router } = await renderWithRouter(<WebhooksPage />, {
+    ...mount,
+    initialPath: `${LIST}?search=example&page=2`,
+  })
+
+  await screen.getByRole('link', { name: 'Add endpoint' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Add endpoint' })
+  await expect.element(dialog).toBeVisible()
+  expect(router.state.location.pathname).toBe(NEW)
+
+  await dialog.getByRole('button', { name: 'Close' }).click()
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST)
+  expect(router.state.location.search).toEqual({ search: 'example', page: 2 })
+})
+
+test('the address opens the form of a new endpoint', async () => {
+  worker.use(list([]))
+  const { screen } = await renderWithRouter(<WebhooksPage />, { ...mount, initialPath: NEW })
+
+  const dialog = screen.getByRole('dialog', { name: 'Add endpoint' })
+  await expect.element(dialog.getByLabelText(/^Endpoint URL/)).toHaveValue('')
+})
+
+test('tells a member without the permission so at the address of a new endpoint', async () => {
+  worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]), list([]))
+  const { screen } = await renderWithRouter(<WebhooksPage />, { ...mount, initialPath: NEW })
+
+  const dialog = screen.getByRole('dialog', { name: 'Add endpoint' })
+  await expect
+    .element(dialog.getByText('An Owner or Admin of this Workspace can give it', { exact: false }))
+    .toBeVisible()
+  await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
 test('creates an endpoint from the form', async () => {
   const bodies: unknown[] = []
   worker.use(
@@ -189,7 +237,7 @@ test('creates an endpoint from the form', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('button', { name: 'Add endpoint' }).click()
+  await screen.getByRole('link', { name: 'Add endpoint' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Endpoint URL/).fill('  https://example.com/new  ')
   await expectAccessible()
@@ -210,7 +258,7 @@ test('subscribes to complaints before any events have occurred', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('button', { name: 'Add endpoint' }).click()
+  await screen.getByRole('link', { name: 'Add endpoint' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Endpoint URL/).fill('https://example.com/complaints')
   await dialog.getByLabelText('Events', { exact: true }).fill('email.complained')
@@ -245,25 +293,32 @@ test('toggles an endpoint off', async () => {
   await expect.poll(() => bodies).toEqual([{ enabled: false }])
 })
 
-test('regenerates the secret after confirmation', async () => {
+test('rotates the secret after confirmation', async () => {
   let regenerated = false
   worker.use(
     list([endpoint()]),
     http.post<{ workspaceId: string; webhookId: string }>(
-      getSiteWebhooksRegenerateSecretUrl(':workspaceId', ':webhookId'),
+      getSiteWebhookSecretRotationsCreateUrl(':workspaceId', ':webhookId'),
       () => {
         regenerated = true
-        return HttpResponse.json(endpoint({ secret: 'whsec_2' }))
+        return HttpResponse.json(
+          {
+            startedAt: '2026-12-10T09:00:00Z',
+            previousSecretExpiresAt: '2026-12-11T09:00:00Z',
+            webhook: endpoint({ secret: 'whsec_2' }),
+          },
+          { status: 201 },
+        )
       },
     ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Regenerate secret' }).click()
+  await screen.getByRole('menuitem', { name: 'Rotate secret' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Regenerate secret' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Rotate secret' }).click()
 
   await expect.poll(() => regenerated).toBe(true)
 })
@@ -384,10 +439,40 @@ test('reports a create failure', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('button', { name: 'Add endpoint' }).click()
+  await screen.getByRole('link', { name: 'Add endpoint' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Endpoint URL/).fill('http://x.test')
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()
 
   await expect.element(screen.getByText('Failed to create webhook')).toBeInTheDocument()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(list([]))
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteWebhooksCreateUrl(WORKSPACE_ID), async () => {
+      await gate.hold()
+      return HttpResponse.json(endpoint(), { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderWithRouter(<WebhooksPage />, {
+    ...mount,
+    initialPath: NEW,
+  })
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Endpoint URL/).fill('https://example.com/hook')
+  await dialog.getByRole('button', { name: 'Add endpoint' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
+})
+
+test('the empty list offers Add endpoint at its address', async () => {
+  worker.use(list([]))
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+  await expect.element(screen.getByText('No webhook endpoints yet')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add endpoint' })
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  expect(links.first().element()).not.toBe(links.last().element())
 })

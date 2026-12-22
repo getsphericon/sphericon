@@ -10,15 +10,13 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
 import { IconChevronDown, IconX } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
-import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupLink.tsx'
-import { ProviderCatalogModal } from '../../components/sending-setup/ProviderCatalogModal.tsx'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import type {
   SiteIntegrationResource,
@@ -28,9 +26,10 @@ import type {
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useSiteSetupChecklistDismiss } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
+import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceId/automations/new.tsx'
+import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as apiAccessRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
+import { Route as newProviderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 
@@ -49,10 +48,10 @@ function FirstMessageMenu({ workspaceId }: { workspaceId: string }) {
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
-        <MenuItemLink to={broadcastsRoute.to} params={params}>
+        <MenuItemLink to={newBroadcastRoute.to} params={params}>
           {t(($) => $.broadcasts.addBroadcast)}
         </MenuItemLink>
-        <MenuItemLink to={automationsRoute.to} params={params}>
+        <MenuItemLink to={newAutomationRoute.to} params={params}>
           {t(($) => $.automations.addAutomation)}
         </MenuItemLink>
         <MenuItemLink to={apiAccessRoute.to} params={params}>
@@ -132,7 +131,6 @@ function ChecklistBlock({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const [picking, { open: openPicking, close: closePicking }] = useDisclosure(false)
   const dismiss = useSiteSetupChecklistDismiss({
     mutation: {
       onError: (error) =>
@@ -201,11 +199,11 @@ function ChecklistBlock({
               )}
             </Stack>
             {canManage && !ready && (
-              <Button {...headerControl} onClick={openPicking}>
+              <ButtonLink {...headerControl} to={newProviderRoute.to} params={params}>
                 {checklist.senders.length > 0
                   ? t(($) => $.settings.sendingProviders.addSender)
                   : t(($) => $.setupChecklist.start)}
-              </Button>
+              </ButtonLink>
             )}
           </Group>
           {unfinishedSenders.map(({ id, name, channel, status }) => (
@@ -242,9 +240,6 @@ function ChecklistBlock({
           <FirstMessageMenu workspaceId={workspaceId} />
         </Group>
       </Stack>
-      {picking && canManage && (
-        <ProviderCatalogModal workspaceId={workspaceId} onClose={closePicking} />
-      )}
     </Paper>
   )
 }

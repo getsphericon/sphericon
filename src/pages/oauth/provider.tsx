@@ -7,7 +7,7 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { useSiteConnectionsCreateOAuthAttemptCompletion } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
+import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { dataSourceLink } from '../../utils/dataSourceLink.ts'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
 

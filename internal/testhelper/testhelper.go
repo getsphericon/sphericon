@@ -57,6 +57,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -507,10 +508,11 @@ func storeDefaultSendCap(txDB *sql.DB, perDay int) error {
 // the database, ten times a rolled-back test, so only such a test takes it.
 func Committed() Option { return func(s *setup) { s.database = RealDBURL } }
 
-// CommittedAt is Committed on the database at dsn (RealDBURL), so a second Setup of one test is the
-// Instance restarted on what the first one wrote.
-func CommittedAt(dsn string) Option {
-	return func(s *setup) { s.database = func(*testing.T) string { return dsn } }
+// CommittedOn is Committed over the database at databaseURL, a clone the test made with RealDBURL: for a
+// test whose other process (the Analytics store, ADR 0347) reads the same database through its own
+// connection, or whose second Setup is the Instance restarted on what the first one wrote.
+func CommittedOn(databaseURL string) Option {
+	return func(s *setup) { s.database = func(*testing.T) string { return databaseURL } }
 }
 
 // WithFixtureDataset loads an opt-in fixture dataset in a database of the test's own.
@@ -755,7 +757,8 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(unscoped, do.MustInvoke[*noticedelivery.Module](injector), systemSender, do.MustInvoke[*events.Registry](injector)))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
 		add(tb, p, txDB, cfg, jobs.NewDeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector), mathrand.Float64))
-		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(unscoped, edition.Webhooks(jobs.NewWebhookDispatcher()), do.MustInvoke[*events.Registry](injector)))
+		add(tb, p, txDB, cfg, jobs.NewRedeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector)))
+		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(unscoped, edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[app.Clock](injector))), do.MustInvoke[*events.Registry](injector)))
 		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
 		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
 		// through the jobs that carry it.
@@ -1077,10 +1080,13 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneStoreOrderEventsArgs](jobs.Deps{OrderHooks: do.MustInvoke[*callbackinterpretation.OrderHooks](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneEventSourceIdentifiesArgs](jobs.Deps{EventSources: do.MustInvoke[*eventsources.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneWebhookAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneWebhookDeliveriesArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneSyncRunsArgs](jobs.Deps{Unscoped: do.MustInvoke[*ent.Unscoped](injector), Connections: do.MustInvoke[*connections.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneAnalyticsRemovalsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), AnalyticsStore: do.MustInvoke[*analyticsstore.Pruner](injector)}))
 	// The daily prunes of the Captured messages, the Unverified Users, the Passkey challenges and the
 	// Start tokens, and the erase of the Workspaces whose deletion is due.
 	appCfg := do.MustInvoke[*config.Config](injector)

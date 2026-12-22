@@ -262,6 +262,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "topic_archived":
 		return nil
+	case "webhook_endpoint_disabled":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -1459,6 +1461,8 @@ func (s StaffLicenseFeature) Validate() error {
 	case "retention":
 		return nil
 	case "staff":
+		return nil
+	case "analytics_store":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

@@ -3533,7 +3533,8 @@
           "unsubscribe_not_liftable",
           "image_storage_not_configured",
           "topic_fixed",
-          "topic_archived"
+          "topic_archived",
+          "webhook_endpoint_disabled"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
@@ -3660,6 +3661,10 @@
           },
           {
             "code": "topic_archived",
+            "status": 409
+          },
+          {
+            "code": "webhook_endpoint_disabled",
             "status": 409
           }
         ]
@@ -4433,7 +4438,7 @@
       },
       "StaffLicenseFeature": {
         "type": "string",
-        "enum": ["audit", "retention", "staff"],
+        "enum": ["audit", "retention", "staff", "analytics_store"],
         "description": "An Enterprise feature a License key switches on, each on its own (ADR 0035)"
       },
       "StaffLoginInput": {

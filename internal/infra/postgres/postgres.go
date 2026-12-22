@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"hash/fnv"
+	"strconv"
 	"time"
 )
 
@@ -127,6 +128,62 @@ func DestinationKey(kind string, workspaceID int64, channel, destination string)
 		key = key<<8 | int64(b)
 	}
 	return key
+}
+
+// safeHorizon is the lowest xid8 a transaction of this database may still write under, as a scalar
+// subquery (ADR 0251, ADR 0347). It is the least of three, all read by the one statement in this order:
+//
+//   - s.xmax, the reader's snapshot xmax: a transaction that has no xid yet gets one at or above the
+//     next xid, so it is above the horizon. The snapshot is taken before pg_stat_activity is read, so
+//     a transaction that gets its xid in between is above s.xmax too.
+//   - a, the backend_xid of every other session in current_database(): a transaction of another
+//     database cannot write these tables, so it does not hold the reader back (the cluster-wide
+//     pg_snapshot_xmin does). backend_xid is a 32-bit xid, widened to xid8 against s.xmax, which it
+//     is within 2^31 of. A xid above s.xmax is capped by s.xmax.
+//   - c, the xids in the snapshot's running list that have committed since: their rows are invisible
+//     to this statement, and a session that committed between the snapshot and the activity read is in
+//     no a. The dependency on a makes c run after a is read. An xid still running is in a (or is of
+//     another database); one that has not committed leaves c empty.
+//
+// pg_stat_activity shows backend_xid only for sessions of the connection's own role or of a member of
+// pg_read_all_stats, and the application connects as one role (SPHERICON_DATABASE_URL), so it sees
+// every session that can write these tables. Prepared (two-phase) transactions are not used (nothing
+// issues PREPARE TRANSACTION); one has no session, so it would be in no a and be passed.
+const safeHorizon = `WITH s AS (
+	SELECT pg_current_snapshot() AS snap, pg_snapshot_xmax(pg_current_snapshot())::text::numeric AS xmax
+), a AS MATERIALIZED (
+	SELECT s.xmax - ((s.xmax - backend_xid::text::numeric) % 4294967296) AS x
+	FROM s, pg_stat_activity
+	WHERE datname = current_database() AND pid <> pg_backend_pid() AND backend_xid IS NOT NULL
+), c AS MATERIALIZED (
+	SELECT i::text::numeric AS x
+	FROM s, pg_snapshot_xip(s.snap) AS i
+	WHERE (SELECT count(*) FROM a) >= 0 AND pg_xact_status(i) = 'committed'
+)
+SELECT LEAST(s.xmax, (SELECT min(x) FROM a), (SELECT min(x) FROM c))::text FROM s`
+
+// SafeHorizon is the oldest transaction still running in the current database: a row written by a
+// transaction below it is committed or rolled back, so a reader that stops there never sees a row
+// appear behind it (ADR 0251). It is an xid8, which never wraps.
+func SafeHorizon(ctx context.Context, q Queryer) (uint64, error) {
+	// raw sql: the horizon reads the server views pg_stat_activity and pg_snapshot_xip; ent has no entity for them.
+	rows, err := q.QueryContext(ctx, safeHorizon)
+	if err != nil {
+		return 0, fmt.Errorf("read the safe horizon: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	if !rows.Next() {
+		return 0, errors.Join(errors.New("read the safe horizon: no row"), rows.Err())
+	}
+	var text string
+	if err := rows.Scan(&text); err != nil {
+		return 0, fmt.Errorf("read the safe horizon: %w", err)
+	}
+	xid, err := strconv.ParseUint(text, 10, 64)
+	if err != nil {
+		return 0, fmt.Errorf("read the safe horizon %q: %w", text, err)
+	}
+	return xid, rows.Err()
 }
 
 // ServerMajor is the major version of the Postgres server (server_version_num is

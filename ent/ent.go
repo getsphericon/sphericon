@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -140,6 +141,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -205,6 +207,7 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			apitoken.Table:                      apitoken.ValidColumn,
+			analyticsremoval.Table:              analyticsremoval.ValidColumn,
 			attentionbaseline.Table:             attentionbaseline.ValidColumn,
 			attentionitem.Table:                 attentionitem.ValidColumn,
 			auditentry.Table:                    auditentry.ValidColumn,
@@ -332,6 +335,7 @@ func checkColumn(t, c string) error {
 			usertombstone.Table:                 usertombstone.ValidColumn,
 			visitor.Table:                       visitor.ValidColumn,
 			webhookattempt.Table:                webhookattempt.ValidColumn,
+			webhookdelivery.Table:               webhookdelivery.ValidColumn,
 			webhookendpoint.Table:               webhookendpoint.ValidColumn,
 			webhookendpointhealth.Table:         webhookendpointhealth.ValidColumn,
 			workspace.Table:                     workspace.ValidColumn,

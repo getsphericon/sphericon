@@ -28,6 +28,12 @@ const (
 	FieldURL = "url"
 	// FieldSecretEncrypted holds the string denoting the secret_encrypted field in the database.
 	FieldSecretEncrypted = "secret_encrypted"
+	// FieldPreviousSecretEncrypted holds the string denoting the previous_secret_encrypted field in the database.
+	FieldPreviousSecretEncrypted = "previous_secret_encrypted"
+	// FieldSecretRotatedAt holds the string denoting the secret_rotated_at field in the database.
+	FieldSecretRotatedAt = "secret_rotated_at"
+	// FieldPreviousSecretExpiresAt holds the string denoting the previous_secret_expires_at field in the database.
+	FieldPreviousSecretExpiresAt = "previous_secret_expires_at"
 	// FieldAPIVersion holds the string denoting the api_version field in the database.
 	FieldAPIVersion = "api_version"
 	// FieldEventTypes holds the string denoting the event_types field in the database.
@@ -42,6 +48,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeAttempts holds the string denoting the attempts edge name in mutations.
 	EdgeAttempts = "attempts"
+	// EdgeDeliveries holds the string denoting the deliveries edge name in mutations.
+	EdgeDeliveries = "deliveries"
 	// EdgeHealth holds the string denoting the health edge name in mutations.
 	EdgeHealth = "health"
 	// Table holds the table name of the webhookendpoint in the database.
@@ -60,6 +68,13 @@ const (
 	AttemptsInverseTable = "webhook_attempt"
 	// AttemptsColumn is the table column denoting the attempts relation/edge.
 	AttemptsColumn = "webhook_endpoint_id"
+	// DeliveriesTable is the table that holds the deliveries relation/edge.
+	DeliveriesTable = "webhook_deliveries"
+	// DeliveriesInverseTable is the table name for the WebhookDelivery entity.
+	// It exists in this package in order to avoid circular dependency with the "webhookdelivery" package.
+	DeliveriesInverseTable = "webhook_deliveries"
+	// DeliveriesColumn is the table column denoting the deliveries relation/edge.
+	DeliveriesColumn = "webhook_endpoint_id"
 	// HealthTable is the table that holds the health relation/edge.
 	HealthTable = "webhook_endpoint_health"
 	// HealthInverseTable is the table name for the WebhookEndpointHealth entity.
@@ -78,6 +93,9 @@ var Columns = []string{
 	FieldRevision,
 	FieldURL,
 	FieldSecretEncrypted,
+	FieldPreviousSecretEncrypted,
+	FieldSecretRotatedAt,
+	FieldPreviousSecretExpiresAt,
 	FieldAPIVersion,
 	FieldEventTypes,
 	FieldDisabledAt,
@@ -162,6 +180,21 @@ func BySecretEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSecretEncrypted, opts...).ToFunc()
 }
 
+// ByPreviousSecretEncrypted orders the results by the previous_secret_encrypted field.
+func ByPreviousSecretEncrypted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviousSecretEncrypted, opts...).ToFunc()
+}
+
+// BySecretRotatedAt orders the results by the secret_rotated_at field.
+func BySecretRotatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSecretRotatedAt, opts...).ToFunc()
+}
+
+// ByPreviousSecretExpiresAt orders the results by the previous_secret_expires_at field.
+func ByPreviousSecretExpiresAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPreviousSecretExpiresAt, opts...).ToFunc()
+}
+
 // ByAPIVersion orders the results by the api_version field.
 func ByAPIVersion(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAPIVersion, opts...).ToFunc()
@@ -203,6 +236,20 @@ func ByAttempts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByDeliveriesCount orders the results by deliveries count.
+func ByDeliveriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newDeliveriesStep(), opts...)
+	}
+}
+
+// ByDeliveries orders the results by deliveries terms.
+func ByDeliveries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDeliveriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByHealthField orders the results by health field.
 func ByHealthField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -223,6 +270,13 @@ func newAttemptsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AttemptsTable, AttemptsColumn),
 	)
 }
+func newDeliveriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DeliveriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, DeliveriesTable, DeliveriesColumn),
+	)
+}
 func newHealthStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -234,14 +288,18 @@ func newHealthStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace     = ""
-	ReadsOf_HasWorkspaceWith = "Workspace"
-	ReadsOf_ByWorkspaceField = "Workspace"
-	ReadsOf_HasAttempts      = "WebhookAttempt"
-	ReadsOf_HasAttemptsWith  = "WebhookAttempt"
-	ReadsOf_ByAttemptsCount  = "WebhookAttempt"
-	ReadsOf_ByAttempts       = "WebhookAttempt"
-	ReadsOf_HasHealth        = "WebhookEndpointHealth"
-	ReadsOf_HasHealthWith    = "WebhookEndpointHealth"
-	ReadsOf_ByHealthField    = "WebhookEndpointHealth"
+	ReadsOf_HasWorkspace      = ""
+	ReadsOf_HasWorkspaceWith  = "Workspace"
+	ReadsOf_ByWorkspaceField  = "Workspace"
+	ReadsOf_HasAttempts       = "WebhookAttempt"
+	ReadsOf_HasAttemptsWith   = "WebhookAttempt"
+	ReadsOf_ByAttemptsCount   = "WebhookAttempt"
+	ReadsOf_ByAttempts        = "WebhookAttempt"
+	ReadsOf_HasDeliveries     = "WebhookDelivery"
+	ReadsOf_HasDeliveriesWith = "WebhookDelivery"
+	ReadsOf_ByDeliveriesCount = "WebhookDelivery"
+	ReadsOf_ByDeliveries      = "WebhookDelivery"
+	ReadsOf_HasHealth         = "WebhookEndpointHealth"
+	ReadsOf_HasHealthWith     = "WebhookEndpointHealth"
+	ReadsOf_ByHealthField     = "WebhookEndpointHealth"
 )

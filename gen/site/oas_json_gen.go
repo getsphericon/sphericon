@@ -70,8 +70,8 @@ func (s *APITokenScope) Decode(d *jx.Decoder) error {
 		*s = APITokenScopeTemplatesWrite
 	case APITokenScopeWebhooksRead:
 		*s = APITokenScopeWebhooksRead
-	case APITokenScopeWebhooksRegenerate:
-		*s = APITokenScopeWebhooksRegenerate
+	case APITokenScopeWebhooksRotate:
+		*s = APITokenScopeWebhooksRotate
 	case APITokenScopeWebhooksTest:
 		*s = APITokenScopeWebhooksTest
 	case APITokenScopeCustomFieldsRead:
@@ -59103,8 +59103,8 @@ func (s *GrantableScope) Decode(d *jx.Decoder) error {
 		*s = GrantableScopeTemplatesWrite
 	case GrantableScopeWebhooksRead:
 		*s = GrantableScopeWebhooksRead
-	case GrantableScopeWebhooksRegenerate:
-		*s = GrantableScopeWebhooksRegenerate
+	case GrantableScopeWebhooksRotate:
+		*s = GrantableScopeWebhooksRotate
 	case GrantableScopeWebhooksTest:
 		*s = GrantableScopeWebhooksTest
 	case GrantableScopeCustomFieldsRead:
@@ -86421,8 +86421,8 @@ func (s *PersonalScope) Decode(d *jx.Decoder) error {
 		*s = PersonalScopeTemplatesWrite
 	case PersonalScopeWebhooksRead:
 		*s = PersonalScopeWebhooksRead
-	case PersonalScopeWebhooksRegenerate:
-		*s = PersonalScopeWebhooksRegenerate
+	case PersonalScopeWebhooksRotate:
+		*s = PersonalScopeWebhooksRotate
 	case PersonalScopeWebhooksTest:
 		*s = PersonalScopeWebhooksTest
 	case PersonalScopeCustomFieldsRead:
@@ -146760,6 +146760,102 @@ func (s *SiteRecoveryCodesInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteRedeliverWebhookInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteRedeliverWebhookInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("deliveryId")
+		e.Str(s.DeliveryID)
+	}
+}
+
+var jsonFieldsNameOfSiteRedeliverWebhookInput = [1]string{
+	0: "deliveryId",
+}
+
+// Decode decodes SiteRedeliverWebhookInput from json.
+func (s *SiteRedeliverWebhookInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteRedeliverWebhookInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "deliveryId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.DeliveryID = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"deliveryId\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteRedeliverWebhookInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteRedeliverWebhookInput) {
+					name = jsonFieldsNameOfSiteRedeliverWebhookInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteRedeliverWebhookInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteRedeliverWebhookInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteReplaceSendingRulesInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -168611,12 +168707,6 @@ func (s *SiteUpdateWebhookInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if len(s.RecentAttempts) != 0 {
-			e.FieldStart("recentAttempts")
-			e.Raw(s.RecentAttempts)
-		}
-	}
-	{
 		if len(s.CreatedAt) != 0 {
 			e.FieldStart("createdAt")
 			e.Raw(s.CreatedAt)
@@ -168630,7 +168720,7 @@ func (s *SiteUpdateWebhookInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteUpdateWebhookInput = [12]string{
+var jsonFieldsNameOfSiteUpdateWebhookInput = [11]string{
 	0:  "url",
 	1:  "eventTypes",
 	2:  "enabled",
@@ -168640,9 +168730,8 @@ var jsonFieldsNameOfSiteUpdateWebhookInput = [12]string{
 	6:  "disabledReason",
 	7:  "failure",
 	8:  "revision",
-	9:  "recentAttempts",
-	10: "createdAt",
-	11: "updatedAt",
+	9:  "createdAt",
+	10: "updatedAt",
 }
 
 // Decode decodes SiteUpdateWebhookInput from json.
@@ -168755,17 +168844,6 @@ func (s *SiteUpdateWebhookInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"revision\"")
-			}
-		case "recentAttempts":
-			if err := func() error {
-				v, err := d.RawAppend(nil)
-				s.RecentAttempts = jx.Raw(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"recentAttempts\"")
 			}
 		case "createdAt":
 			if err := func() error {
@@ -170018,6 +170096,14 @@ func (s *SiteWebhookAttempt) encodeFields(e *jx.Encoder) {
 		e.Str(s.EventType)
 	}
 	{
+		e.FieldStart("outcome")
+		s.Outcome.Encode(e)
+	}
+	{
+		e.FieldStart("origin")
+		s.Origin.Encode(e)
+	}
+	{
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
@@ -170035,13 +170121,15 @@ func (s *SiteWebhookAttempt) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWebhookAttempt = [6]string{
+var jsonFieldsNameOfSiteWebhookAttempt = [8]string{
 	0: "id",
 	1: "deliveryId",
 	2: "eventType",
-	3: "createdAt",
-	4: "httpStatus",
-	5: "errorKind",
+	3: "outcome",
+	4: "origin",
+	5: "createdAt",
+	6: "httpStatus",
+	7: "errorKind",
 }
 
 // Decode decodes SiteWebhookAttempt from json.
@@ -170087,8 +170175,28 @@ func (s *SiteWebhookAttempt) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"eventType\"")
 			}
-		case "createdAt":
+		case "outcome":
 			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Outcome.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"outcome\"")
+			}
+		case "origin":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.Origin.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"origin\"")
+			}
+		case "createdAt":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -170127,7 +170235,7 @@ func (s *SiteWebhookAttempt) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -170169,6 +170277,180 @@ func (s *SiteWebhookAttempt) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteWebhookAttempt) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteWebhookAttemptsListOK) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteWebhookAttemptsListOK) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("items")
+		e.ArrStart()
+		for _, elem := range s.Items {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("page")
+		e.Int32(s.Page)
+	}
+	{
+		e.FieldStart("pageSize")
+		e.Int32(s.PageSize)
+	}
+	{
+		e.FieldStart("totalItems")
+		e.Int32(s.TotalItems)
+	}
+	{
+		e.FieldStart("totalPages")
+		e.Int32(s.TotalPages)
+	}
+}
+
+var jsonFieldsNameOfSiteWebhookAttemptsListOK = [5]string{
+	0: "items",
+	1: "page",
+	2: "pageSize",
+	3: "totalItems",
+	4: "totalPages",
+}
+
+// Decode decodes SiteWebhookAttemptsListOK from json.
+func (s *SiteWebhookAttemptsListOK) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWebhookAttemptsListOK to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "items":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Items = make([]SiteWebhookAttempt, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteWebhookAttempt
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Items = append(s.Items, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"items\"")
+			}
+		case "page":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.Page = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"page\"")
+			}
+		case "pageSize":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.PageSize = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pageSize\"")
+			}
+		case "totalItems":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.TotalItems = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"totalItems\"")
+			}
+		case "totalPages":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.TotalPages = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"totalPages\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteWebhookAttemptsListOK")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteWebhookAttemptsListOK) {
+					name = jsonFieldsNameOfSiteWebhookAttemptsListOK[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteWebhookAttemptsListOK) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWebhookAttemptsListOK) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -170229,16 +170511,6 @@ func (s *SiteWebhookEndpointResource) encodeFields(e *jx.Encoder) {
 		s.Revision.Encode(e)
 	}
 	{
-		if s.RecentAttempts != nil {
-			e.FieldStart("recentAttempts")
-			e.ArrStart()
-			for _, elem := range s.RecentAttempts {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
@@ -170248,7 +170520,7 @@ func (s *SiteWebhookEndpointResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWebhookEndpointResource = [12]string{
+var jsonFieldsNameOfSiteWebhookEndpointResource = [11]string{
 	0:  "id",
 	1:  "url",
 	2:  "secret",
@@ -170258,9 +170530,8 @@ var jsonFieldsNameOfSiteWebhookEndpointResource = [12]string{
 	6:  "disabledReason",
 	7:  "failure",
 	8:  "revision",
-	9:  "recentAttempts",
-	10: "createdAt",
-	11: "updatedAt",
+	9:  "createdAt",
+	10: "updatedAt",
 }
 
 // Decode decodes SiteWebhookEndpointResource from json.
@@ -170376,25 +170647,8 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
-		case "recentAttempts":
-			if err := func() error {
-				s.RecentAttempts = make([]SiteWebhookAttempt, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem SiteWebhookAttempt
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.RecentAttempts = append(s.RecentAttempts, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"recentAttempts\"")
-			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -170404,7 +170658,7 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -170424,7 +170678,7 @@ func (s *SiteWebhookEndpointResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b00011111,
-		0b00001101,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -170466,6 +170720,226 @@ func (s *SiteWebhookEndpointResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteWebhookEndpointResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteWebhookRedeliveryResponse) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteWebhookRedeliveryResponse) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("deliveryId")
+		e.Str(s.DeliveryID)
+	}
+}
+
+var jsonFieldsNameOfSiteWebhookRedeliveryResponse = [1]string{
+	0: "deliveryId",
+}
+
+// Decode decodes SiteWebhookRedeliveryResponse from json.
+func (s *SiteWebhookRedeliveryResponse) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWebhookRedeliveryResponse to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "deliveryId":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.DeliveryID = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"deliveryId\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteWebhookRedeliveryResponse")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteWebhookRedeliveryResponse) {
+					name = jsonFieldsNameOfSiteWebhookRedeliveryResponse[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteWebhookRedeliveryResponse) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWebhookRedeliveryResponse) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteWebhookSecretRotationResponse) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteWebhookSecretRotationResponse) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("startedAt")
+		s.StartedAt.Encode(e)
+	}
+	{
+		e.FieldStart("previousSecretExpiresAt")
+		s.PreviousSecretExpiresAt.Encode(e)
+	}
+	{
+		e.FieldStart("webhook")
+		s.Webhook.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteWebhookSecretRotationResponse = [3]string{
+	0: "startedAt",
+	1: "previousSecretExpiresAt",
+	2: "webhook",
+}
+
+// Decode decodes SiteWebhookSecretRotationResponse from json.
+func (s *SiteWebhookSecretRotationResponse) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteWebhookSecretRotationResponse to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "startedAt":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.StartedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"startedAt\"")
+			}
+		case "previousSecretExpiresAt":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.PreviousSecretExpiresAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"previousSecretExpiresAt\"")
+			}
+		case "webhook":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Webhook.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"webhook\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteWebhookSecretRotationResponse")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteWebhookSecretRotationResponse) {
+					name = jsonFieldsNameOfSiteWebhookSecretRotationResponse[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteWebhookSecretRotationResponse) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteWebhookSecretRotationResponse) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -188007,6 +188481,88 @@ func (s WaitUntilWentOn) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *WaitUntilWentOn) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WebhookAttemptOrigin as json.
+func (s WebhookAttemptOrigin) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WebhookAttemptOrigin from json.
+func (s *WebhookAttemptOrigin) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WebhookAttemptOrigin to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WebhookAttemptOrigin(v) {
+	case WebhookAttemptOriginSchedule:
+		*s = WebhookAttemptOriginSchedule
+	case WebhookAttemptOriginRedelivery:
+		*s = WebhookAttemptOriginRedelivery
+	case WebhookAttemptOriginTest:
+		*s = WebhookAttemptOriginTest
+	default:
+		*s = WebhookAttemptOrigin(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WebhookAttemptOrigin) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WebhookAttemptOrigin) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes WebhookAttemptOutcome as json.
+func (s WebhookAttemptOutcome) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes WebhookAttemptOutcome from json.
+func (s *WebhookAttemptOutcome) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode WebhookAttemptOutcome to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch WebhookAttemptOutcome(v) {
+	case WebhookAttemptOutcomeDelivered:
+		*s = WebhookAttemptOutcomeDelivered
+	case WebhookAttemptOutcomeFailed:
+		*s = WebhookAttemptOutcomeFailed
+	default:
+		*s = WebhookAttemptOutcome(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s WebhookAttemptOutcome) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *WebhookAttemptOutcome) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

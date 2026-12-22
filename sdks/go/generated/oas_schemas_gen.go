@@ -309,7 +309,7 @@ const (
 	APITokenScopeTemplatesRead         APITokenScope = "templates:read"
 	APITokenScopeTemplatesWrite        APITokenScope = "templates:write"
 	APITokenScopeWebhooksRead          APITokenScope = "webhooks:read"
-	APITokenScopeWebhooksRegenerate    APITokenScope = "webhooks:regenerate"
+	APITokenScopeWebhooksRotate        APITokenScope = "webhooks:rotate"
 	APITokenScopeWebhooksTest          APITokenScope = "webhooks:test"
 	APITokenScopeCustomFieldsRead      APITokenScope = "custom_fields:read"
 	APITokenScopeCustomFieldsWrite     APITokenScope = "custom_fields:write"
@@ -357,7 +357,7 @@ func (APITokenScope) AllValues() []APITokenScope {
 		APITokenScopeTemplatesRead,
 		APITokenScopeTemplatesWrite,
 		APITokenScopeWebhooksRead,
-		APITokenScopeWebhooksRegenerate,
+		APITokenScopeWebhooksRotate,
 		APITokenScopeWebhooksTest,
 		APITokenScopeCustomFieldsRead,
 		APITokenScopeCustomFieldsWrite,
@@ -426,7 +426,7 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case APITokenScopeWebhooksRead:
 		return []byte(s), nil
-	case APITokenScopeWebhooksRegenerate:
+	case APITokenScopeWebhooksRotate:
 		return []byte(s), nil
 	case APITokenScopeWebhooksTest:
 		return []byte(s), nil
@@ -540,8 +540,8 @@ func (s *APITokenScope) UnmarshalText(data []byte) error {
 	case APITokenScopeWebhooksRead:
 		*s = APITokenScopeWebhooksRead
 		return nil
-	case APITokenScopeWebhooksRegenerate:
-		*s = APITokenScopeWebhooksRegenerate
+	case APITokenScopeWebhooksRotate:
+		*s = APITokenScopeWebhooksRotate
 		return nil
 	case APITokenScopeWebhooksTest:
 		*s = APITokenScopeWebhooksTest
@@ -2247,6 +2247,262 @@ func NewAttentionEventSourceObjectAttentionObjectSum(v AttentionEventSourceObjec
 	return s
 }
 
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/AttentionOpenedWebhookEvent
+type AttentionOpenedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type AttentionOpenedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data AttentionWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *AttentionOpenedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *AttentionOpenedWebhookEvent) GetType() AttentionOpenedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *AttentionOpenedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *AttentionOpenedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *AttentionOpenedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *AttentionOpenedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *AttentionOpenedWebhookEvent) GetData() AttentionWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *AttentionOpenedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *AttentionOpenedWebhookEvent) SetType(val AttentionOpenedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *AttentionOpenedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *AttentionOpenedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AttentionOpenedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *AttentionOpenedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *AttentionOpenedWebhookEvent) SetData(val AttentionWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type AttentionOpenedWebhookEventType string
+
+const (
+	AttentionOpenedWebhookEventTypeNeedsAttentionOpened AttentionOpenedWebhookEventType = "needs_attention.opened"
+)
+
+// AllValues returns all AttentionOpenedWebhookEventType values.
+func (AttentionOpenedWebhookEventType) AllValues() []AttentionOpenedWebhookEventType {
+	return []AttentionOpenedWebhookEventType{
+		AttentionOpenedWebhookEventTypeNeedsAttentionOpened,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionOpenedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionOpenedWebhookEventTypeNeedsAttentionOpened:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionOpenedWebhookEventType) UnmarshalText(data []byte) error {
+	switch AttentionOpenedWebhookEventType(data) {
+	case AttentionOpenedWebhookEventTypeNeedsAttentionOpened:
+		*s = AttentionOpenedWebhookEventTypeNeedsAttentionOpened
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/AttentionResolvedWebhookEvent
+type AttentionResolvedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type AttentionResolvedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data AttentionWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *AttentionResolvedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *AttentionResolvedWebhookEvent) GetType() AttentionResolvedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *AttentionResolvedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *AttentionResolvedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *AttentionResolvedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *AttentionResolvedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *AttentionResolvedWebhookEvent) GetData() AttentionWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *AttentionResolvedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *AttentionResolvedWebhookEvent) SetType(val AttentionResolvedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *AttentionResolvedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *AttentionResolvedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AttentionResolvedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *AttentionResolvedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *AttentionResolvedWebhookEvent) SetData(val AttentionWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type AttentionResolvedWebhookEventType string
+
+const (
+	AttentionResolvedWebhookEventTypeNeedsAttentionResolved AttentionResolvedWebhookEventType = "needs_attention.resolved"
+)
+
+// AllValues returns all AttentionResolvedWebhookEventType values.
+func (AttentionResolvedWebhookEventType) AllValues() []AttentionResolvedWebhookEventType {
+	return []AttentionResolvedWebhookEventType{
+		AttentionResolvedWebhookEventTypeNeedsAttentionResolved,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionResolvedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionResolvedWebhookEventTypeNeedsAttentionResolved:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionResolvedWebhookEventType) UnmarshalText(data []byte) error {
+	switch AttentionResolvedWebhookEventType(data) {
+	case AttentionResolvedWebhookEventTypeNeedsAttentionResolved:
+		*s = AttentionResolvedWebhookEventTypeNeedsAttentionResolved
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Any other object that needs attention, of the given `type`.
 // Ref: #/components/schemas/AttentionSendingDomainEnvelopeObject
 type AttentionSendingDomainEnvelopeObject struct {
@@ -2421,6 +2677,99 @@ func (s *AttentionSeverity) UnmarshalText(data []byte) error {
 	}
 }
 
+// The data sent to a receiver of needs_attention.opened or needs_attention.resolved.
+// Ref: #/components/schemas/AttentionWebhookData
+type AttentionWebhookData struct {
+	// The kind, an open enum (ADR 0345): `AttentionWebhookKind` lists the kinds known today, and a later
+	// release may add one, so a receiver accepts a string it does not know and ignores it. It is a plain
+	// string, as the generators ogen and Kiota cannot take `anyOf` of a string and its enum.
+	Kind   string                     `json:"kind"`
+	Object AttentionWebhookDataObject `json:"object"`
+	// When the source became blocked, or when first observed blocked if the source has no start time.
+	StartedAt Timestamp `json:"startedAt"`
+	// When the observer first found the item clear; null on needs_attention.opened.
+	ResolvedAt NilTimestamp `json:"resolvedAt"`
+	// The hard bounces, the messages sent and the Recipients left of a Broadcast held for its bounces, as
+	// they stood when the item opened; null on any other item and on needs_attention.resolved.
+	Bounces NilAttentionBounces `json:"bounces"`
+}
+
+// GetKind returns the value of Kind.
+func (s *AttentionWebhookData) GetKind() string {
+	return s.Kind
+}
+
+// GetObject returns the value of Object.
+func (s *AttentionWebhookData) GetObject() AttentionWebhookDataObject {
+	return s.Object
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *AttentionWebhookData) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetResolvedAt returns the value of ResolvedAt.
+func (s *AttentionWebhookData) GetResolvedAt() NilTimestamp {
+	return s.ResolvedAt
+}
+
+// GetBounces returns the value of Bounces.
+func (s *AttentionWebhookData) GetBounces() NilAttentionBounces {
+	return s.Bounces
+}
+
+// SetKind sets the value of Kind.
+func (s *AttentionWebhookData) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetObject sets the value of Object.
+func (s *AttentionWebhookData) SetObject(val AttentionWebhookDataObject) {
+	s.Object = val
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *AttentionWebhookData) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetResolvedAt sets the value of ResolvedAt.
+func (s *AttentionWebhookData) SetResolvedAt(val NilTimestamp) {
+	s.ResolvedAt = val
+}
+
+// SetBounces sets the value of Bounces.
+func (s *AttentionWebhookData) SetBounces(val NilAttentionBounces) {
+	s.Bounces = val
+}
+
+type AttentionWebhookDataObject struct {
+	Type AttentionWebhookObjectType `json:"type"`
+	// Public id of the resource or Workspace.
+	ID string `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionWebhookDataObject) GetType() AttentionWebhookObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionWebhookDataObject) GetID() string {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionWebhookDataObject) SetType(val AttentionWebhookObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionWebhookDataObject) SetID(val string) {
+	s.ID = val
+}
+
 // Any other object that needs attention, of the given `type`.
 // Ref: #/components/schemas/AttentionWebhookEndpointObject
 type AttentionWebhookEndpointObject struct {
@@ -2476,6 +2825,98 @@ func (s *AttentionWebhookEndpointObjectType) UnmarshalText(data []byte) error {
 	switch AttentionWebhookEndpointObjectType(data) {
 	case AttentionWebhookEndpointObjectTypeWebhookEndpoint:
 		*s = AttentionWebhookEndpointObjectTypeWebhookEndpoint
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The affected resource or Workspace.
+// Ref: #/components/schemas/AttentionWebhookObjectType
+type AttentionWebhookObjectType string
+
+const (
+	AttentionWebhookObjectTypeSendingDomain         AttentionWebhookObjectType = "sendingDomain"
+	AttentionWebhookObjectTypeSendingDomainEnvelope AttentionWebhookObjectType = "sendingDomainEnvelope"
+	AttentionWebhookObjectTypeIntegration           AttentionWebhookObjectType = "integration"
+	AttentionWebhookObjectTypeConnection            AttentionWebhookObjectType = "connection"
+	AttentionWebhookObjectTypeBroadcast             AttentionWebhookObjectType = "broadcast"
+	AttentionWebhookObjectTypeAutomation            AttentionWebhookObjectType = "automation"
+	AttentionWebhookObjectTypeWebhookEndpoint       AttentionWebhookObjectType = "webhookEndpoint"
+	AttentionWebhookObjectTypeEventSource           AttentionWebhookObjectType = "eventSource"
+	AttentionWebhookObjectTypeWorkspace             AttentionWebhookObjectType = "workspace"
+)
+
+// AllValues returns all AttentionWebhookObjectType values.
+func (AttentionWebhookObjectType) AllValues() []AttentionWebhookObjectType {
+	return []AttentionWebhookObjectType{
+		AttentionWebhookObjectTypeSendingDomain,
+		AttentionWebhookObjectTypeSendingDomainEnvelope,
+		AttentionWebhookObjectTypeIntegration,
+		AttentionWebhookObjectTypeConnection,
+		AttentionWebhookObjectTypeBroadcast,
+		AttentionWebhookObjectTypeAutomation,
+		AttentionWebhookObjectTypeWebhookEndpoint,
+		AttentionWebhookObjectTypeEventSource,
+		AttentionWebhookObjectTypeWorkspace,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionWebhookObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionWebhookObjectTypeSendingDomain:
+		return []byte(s), nil
+	case AttentionWebhookObjectTypeSendingDomainEnvelope:
+		return []byte(s), nil
+	case AttentionWebhookObjectTypeIntegration:
+		return []byte(s), nil
+	case AttentionWebhookObjectTypeConnection:
+		return []byte(s), nil
+	case AttentionWebhookObjectTypeBroadcast:
+		return []byte(s), nil
+	case AttentionWebhookObjectTypeAutomation:
+		return []byte(s), nil
+	case AttentionWebhookObjectTypeWebhookEndpoint:
+		return []byte(s), nil
+	case AttentionWebhookObjectTypeEventSource:
+		return []byte(s), nil
+	case AttentionWebhookObjectTypeWorkspace:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionWebhookObjectType) UnmarshalText(data []byte) error {
+	switch AttentionWebhookObjectType(data) {
+	case AttentionWebhookObjectTypeSendingDomain:
+		*s = AttentionWebhookObjectTypeSendingDomain
+		return nil
+	case AttentionWebhookObjectTypeSendingDomainEnvelope:
+		*s = AttentionWebhookObjectTypeSendingDomainEnvelope
+		return nil
+	case AttentionWebhookObjectTypeIntegration:
+		*s = AttentionWebhookObjectTypeIntegration
+		return nil
+	case AttentionWebhookObjectTypeConnection:
+		*s = AttentionWebhookObjectTypeConnection
+		return nil
+	case AttentionWebhookObjectTypeBroadcast:
+		*s = AttentionWebhookObjectTypeBroadcast
+		return nil
+	case AttentionWebhookObjectTypeAutomation:
+		*s = AttentionWebhookObjectTypeAutomation
+		return nil
+	case AttentionWebhookObjectTypeWebhookEndpoint:
+		*s = AttentionWebhookObjectTypeWebhookEndpoint
+		return nil
+	case AttentionWebhookObjectTypeEventSource:
+		*s = AttentionWebhookObjectTypeEventSource
+		return nil
+	case AttentionWebhookObjectTypeWorkspace:
+		*s = AttentionWebhookObjectTypeWorkspace
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -4250,6 +4691,229 @@ func (s *AuditEntryResource) SetUserAgent(val NilString) {
 	s.UserAgent = val
 }
 
+// The data of `audit.entry`: the entry as the Audit log shows it.
+// Ref: #/components/schemas/AuditEntryWebhookData
+type AuditEntryWebhookData struct {
+	Actor AuditActor `json:"actor"`
+	// What the actor acted with; null for the system and a staff member.
+	Credential NilAuditCredential `json:"credential"`
+	Action     AuditAction        `json:"action"`
+	Target     AuditTarget        `json:"target"`
+	// Before/after of the changed fields; secrets appear as changed only.
+	Diff      NilJSONObject `json:"diff"`
+	RequestID NilString     `json:"requestId"`
+	IP        NilString     `json:"ip"`
+	UserAgent NilString     `json:"userAgent"`
+}
+
+// GetActor returns the value of Actor.
+func (s *AuditEntryWebhookData) GetActor() AuditActor {
+	return s.Actor
+}
+
+// GetCredential returns the value of Credential.
+func (s *AuditEntryWebhookData) GetCredential() NilAuditCredential {
+	return s.Credential
+}
+
+// GetAction returns the value of Action.
+func (s *AuditEntryWebhookData) GetAction() AuditAction {
+	return s.Action
+}
+
+// GetTarget returns the value of Target.
+func (s *AuditEntryWebhookData) GetTarget() AuditTarget {
+	return s.Target
+}
+
+// GetDiff returns the value of Diff.
+func (s *AuditEntryWebhookData) GetDiff() NilJSONObject {
+	return s.Diff
+}
+
+// GetRequestID returns the value of RequestID.
+func (s *AuditEntryWebhookData) GetRequestID() NilString {
+	return s.RequestID
+}
+
+// GetIP returns the value of IP.
+func (s *AuditEntryWebhookData) GetIP() NilString {
+	return s.IP
+}
+
+// GetUserAgent returns the value of UserAgent.
+func (s *AuditEntryWebhookData) GetUserAgent() NilString {
+	return s.UserAgent
+}
+
+// SetActor sets the value of Actor.
+func (s *AuditEntryWebhookData) SetActor(val AuditActor) {
+	s.Actor = val
+}
+
+// SetCredential sets the value of Credential.
+func (s *AuditEntryWebhookData) SetCredential(val NilAuditCredential) {
+	s.Credential = val
+}
+
+// SetAction sets the value of Action.
+func (s *AuditEntryWebhookData) SetAction(val AuditAction) {
+	s.Action = val
+}
+
+// SetTarget sets the value of Target.
+func (s *AuditEntryWebhookData) SetTarget(val AuditTarget) {
+	s.Target = val
+}
+
+// SetDiff sets the value of Diff.
+func (s *AuditEntryWebhookData) SetDiff(val NilJSONObject) {
+	s.Diff = val
+}
+
+// SetRequestID sets the value of RequestID.
+func (s *AuditEntryWebhookData) SetRequestID(val NilString) {
+	s.RequestID = val
+}
+
+// SetIP sets the value of IP.
+func (s *AuditEntryWebhookData) SetIP(val NilString) {
+	s.IP = val
+}
+
+// SetUserAgent sets the value of UserAgent.
+func (s *AuditEntryWebhookData) SetUserAgent(val NilString) {
+	s.UserAgent = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/AuditEntryWebhookEvent
+type AuditEntryWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type AuditEntryWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data AuditEntryWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *AuditEntryWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *AuditEntryWebhookEvent) GetType() AuditEntryWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *AuditEntryWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *AuditEntryWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *AuditEntryWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *AuditEntryWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *AuditEntryWebhookEvent) GetData() AuditEntryWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *AuditEntryWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *AuditEntryWebhookEvent) SetType(val AuditEntryWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *AuditEntryWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *AuditEntryWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AuditEntryWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *AuditEntryWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *AuditEntryWebhookEvent) SetData(val AuditEntryWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type AuditEntryWebhookEventType string
+
+const (
+	AuditEntryWebhookEventTypeAuditEntry AuditEntryWebhookEventType = "audit.entry"
+)
+
+// AllValues returns all AuditEntryWebhookEventType values.
+func (AuditEntryWebhookEventType) AllValues() []AuditEntryWebhookEventType {
+	return []AuditEntryWebhookEventType{
+		AuditEntryWebhookEventTypeAuditEntry,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AuditEntryWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case AuditEntryWebhookEventTypeAuditEntry:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AuditEntryWebhookEventType) UnmarshalText(data []byte) error {
+	switch AuditEntryWebhookEventType(data) {
+	case AuditEntryWebhookEventTypeAuditEntry:
+		*s = AuditEntryWebhookEventTypeAuditEntry
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What an audited change was done to.
 // Ref: #/components/schemas/AuditTarget
 type AuditTarget struct {
@@ -4664,6 +5328,134 @@ func NewAutomationTelegramFiguresAutomationChannelFiguresSum(v AutomationTelegra
 	var s AutomationChannelFiguresSum
 	s.SetAutomationTelegramFigures(v)
 	return s
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/AutomationCompletedWebhookEvent
+type AutomationCompletedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type AutomationCompletedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EnrollmentCompletedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *AutomationCompletedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *AutomationCompletedWebhookEvent) GetType() AutomationCompletedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *AutomationCompletedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *AutomationCompletedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *AutomationCompletedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *AutomationCompletedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *AutomationCompletedWebhookEvent) GetData() EnrollmentCompletedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *AutomationCompletedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *AutomationCompletedWebhookEvent) SetType(val AutomationCompletedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *AutomationCompletedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *AutomationCompletedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AutomationCompletedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *AutomationCompletedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *AutomationCompletedWebhookEvent) SetData(val EnrollmentCompletedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type AutomationCompletedWebhookEventType string
+
+const (
+	AutomationCompletedWebhookEventTypeAutomationCompleted AutomationCompletedWebhookEventType = "automation.completed"
+)
+
+// AllValues returns all AutomationCompletedWebhookEventType values.
+func (AutomationCompletedWebhookEventType) AllValues() []AutomationCompletedWebhookEventType {
+	return []AutomationCompletedWebhookEventType{
+		AutomationCompletedWebhookEventTypeAutomationCompleted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationCompletedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationCompletedWebhookEventTypeAutomationCompleted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationCompletedWebhookEventType) UnmarshalText(data []byte) error {
+	switch AutomationCompletedWebhookEventType(data) {
+	case AutomationCompletedWebhookEventTypeAutomationCompleted:
+		*s = AutomationCompletedWebhookEventTypeAutomationCompleted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // What a person approves when they publish an automation (ADR 0132): who wrote its draft since it was
@@ -5089,6 +5881,134 @@ func (s *AutomationEnrollSkippedCounts) SetInactiveTarget(val int32) {
 // SetDateTrigger sets the value of DateTrigger.
 func (s *AutomationEnrollSkippedCounts) SetDateTrigger(val int32) {
 	s.DateTrigger = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/AutomationEnrolledWebhookEvent
+type AutomationEnrolledWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type AutomationEnrolledWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EnrollmentWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *AutomationEnrolledWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *AutomationEnrolledWebhookEvent) GetType() AutomationEnrolledWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *AutomationEnrolledWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *AutomationEnrolledWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *AutomationEnrolledWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *AutomationEnrolledWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *AutomationEnrolledWebhookEvent) GetData() EnrollmentWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *AutomationEnrolledWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *AutomationEnrolledWebhookEvent) SetType(val AutomationEnrolledWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *AutomationEnrolledWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *AutomationEnrolledWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AutomationEnrolledWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *AutomationEnrolledWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *AutomationEnrolledWebhookEvent) SetData(val EnrollmentWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type AutomationEnrolledWebhookEventType string
+
+const (
+	AutomationEnrolledWebhookEventTypeAutomationEnrolled AutomationEnrolledWebhookEventType = "automation.enrolled"
+)
+
+// AllValues returns all AutomationEnrolledWebhookEventType values.
+func (AutomationEnrolledWebhookEventType) AllValues() []AutomationEnrolledWebhookEventType {
+	return []AutomationEnrolledWebhookEventType{
+		AutomationEnrolledWebhookEventTypeAutomationEnrolled,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationEnrolledWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationEnrolledWebhookEventTypeAutomationEnrolled:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationEnrolledWebhookEventType) UnmarshalText(data []byte) error {
+	switch AutomationEnrolledWebhookEventType(data) {
+	case AutomationEnrolledWebhookEventTypeAutomationEnrolled:
+		*s = AutomationEnrolledWebhookEventTypeAutomationEnrolled
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // System Event actions eligible for Automation exit on at least one Channel.
@@ -5761,6 +6681,262 @@ func (s *AutomationExitSystemSelectionKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/AutomationExitedWebhookEvent
+type AutomationExitedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type AutomationExitedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EnrollmentExitWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *AutomationExitedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *AutomationExitedWebhookEvent) GetType() AutomationExitedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *AutomationExitedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *AutomationExitedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *AutomationExitedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *AutomationExitedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *AutomationExitedWebhookEvent) GetData() EnrollmentExitWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *AutomationExitedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *AutomationExitedWebhookEvent) SetType(val AutomationExitedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *AutomationExitedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *AutomationExitedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AutomationExitedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *AutomationExitedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *AutomationExitedWebhookEvent) SetData(val EnrollmentExitWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type AutomationExitedWebhookEventType string
+
+const (
+	AutomationExitedWebhookEventTypeAutomationExited AutomationExitedWebhookEventType = "automation.exited"
+)
+
+// AllValues returns all AutomationExitedWebhookEventType values.
+func (AutomationExitedWebhookEventType) AllValues() []AutomationExitedWebhookEventType {
+	return []AutomationExitedWebhookEventType{
+		AutomationExitedWebhookEventTypeAutomationExited,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationExitedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationExitedWebhookEventTypeAutomationExited:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationExitedWebhookEventType) UnmarshalText(data []byte) error {
+	switch AutomationExitedWebhookEventType(data) {
+	case AutomationExitedWebhookEventTypeAutomationExited:
+		*s = AutomationExitedWebhookEventTypeAutomationExited
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/AutomationFailedWebhookEvent
+type AutomationFailedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type AutomationFailedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EnrollmentFailedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *AutomationFailedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *AutomationFailedWebhookEvent) GetType() AutomationFailedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *AutomationFailedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *AutomationFailedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *AutomationFailedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *AutomationFailedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *AutomationFailedWebhookEvent) GetData() EnrollmentFailedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *AutomationFailedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *AutomationFailedWebhookEvent) SetType(val AutomationFailedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *AutomationFailedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *AutomationFailedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AutomationFailedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *AutomationFailedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *AutomationFailedWebhookEvent) SetData(val EnrollmentFailedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type AutomationFailedWebhookEventType string
+
+const (
+	AutomationFailedWebhookEventTypeAutomationFailed AutomationFailedWebhookEventType = "automation.failed"
+)
+
+// AllValues returns all AutomationFailedWebhookEventType values.
+func (AutomationFailedWebhookEventType) AllValues() []AutomationFailedWebhookEventType {
+	return []AutomationFailedWebhookEventType{
+		AutomationFailedWebhookEventTypeAutomationFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationFailedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationFailedWebhookEventTypeAutomationFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationFailedWebhookEventType) UnmarshalText(data []byte) error {
+	switch AutomationFailedWebhookEventType(data) {
+	case AutomationFailedWebhookEventTypeAutomationFailed:
+		*s = AutomationFailedWebhookEventTypeAutomationFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // System Event actions eligible for Automation goal on at least one Channel.
 // Ref: #/components/schemas/AutomationGoalAction
 type AutomationGoalAction string
@@ -5980,6 +7156,134 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationGoalActionTelegramEngagementTrackingDenied:
 		*s = AutomationGoalActionTelegramEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/AutomationGoalReachedWebhookEvent
+type AutomationGoalReachedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type AutomationGoalReachedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EnrollmentGoalWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *AutomationGoalReachedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *AutomationGoalReachedWebhookEvent) GetType() AutomationGoalReachedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *AutomationGoalReachedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *AutomationGoalReachedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *AutomationGoalReachedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *AutomationGoalReachedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *AutomationGoalReachedWebhookEvent) GetData() EnrollmentGoalWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *AutomationGoalReachedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *AutomationGoalReachedWebhookEvent) SetType(val AutomationGoalReachedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *AutomationGoalReachedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *AutomationGoalReachedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *AutomationGoalReachedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *AutomationGoalReachedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *AutomationGoalReachedWebhookEvent) SetData(val EnrollmentGoalWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type AutomationGoalReachedWebhookEventType string
+
+const (
+	AutomationGoalReachedWebhookEventTypeAutomationGoalReached AutomationGoalReachedWebhookEventType = "automation.goal_reached"
+)
+
+// AllValues returns all AutomationGoalReachedWebhookEventType values.
+func (AutomationGoalReachedWebhookEventType) AllValues() []AutomationGoalReachedWebhookEventType {
+	return []AutomationGoalReachedWebhookEventType{
+		AutomationGoalReachedWebhookEventTypeAutomationGoalReached,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationGoalReachedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationGoalReachedWebhookEventTypeAutomationGoalReached:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationGoalReachedWebhookEventType) UnmarshalText(data []byte) error {
+	switch AutomationGoalReachedWebhookEventType(data) {
+	case AutomationGoalReachedWebhookEventTypeAutomationGoalReached:
+		*s = AutomationGoalReachedWebhookEventTypeAutomationGoalReached
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -12272,6 +13576,57 @@ func (s *BootstrapTokenAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
+// The kind of a bounce: `sender` is a Sender rejection, the receiving side refusing the sender or the
+// message rather than the address.
+// Ref: #/components/schemas/BounceKind
+type BounceKind string
+
+const (
+	BounceKindHard   BounceKind = "hard"
+	BounceKindSoft   BounceKind = "soft"
+	BounceKindSender BounceKind = "sender"
+)
+
+// AllValues returns all BounceKind values.
+func (BounceKind) AllValues() []BounceKind {
+	return []BounceKind{
+		BounceKindHard,
+		BounceKindSoft,
+		BounceKindSender,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BounceKind) MarshalText() ([]byte, error) {
+	switch s {
+	case BounceKindHard:
+		return []byte(s), nil
+	case BounceKindSoft:
+		return []byte(s), nil
+	case BounceKindSender:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BounceKind) UnmarshalText(data []byte) error {
+	switch BounceKind(data) {
+	case BounceKindHard:
+		*s = BounceKindHard
+		return nil
+	case BounceKindSoft:
+		*s = BounceKindSoft
+		return nil
+	case BounceKindSender:
+		*s = BounceKindSender
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Branch path's Condition: the tree of tests the Contact, on its live data when the Enrollment
 // reaches the Branch, the Event the Enrollment began with and the messages the Enrollment was sent
 // match.
@@ -16518,6 +17873,46 @@ func (s *CapturedMessagesDeleteNoContent) SetSphericonVersion(val OptAPIVersion)
 
 func (*CapturedMessagesDeleteNoContent) capturedMessagesDeleteRes() {}
 
+// A Sending source whose Unsubscribe was carried.
+// Ref: #/components/schemas/CarriedSourceWebhookData
+type CarriedSourceWebhookData struct {
+	Kind SendingSourceKind `json:"kind"`
+	// The Automation of an `automation` source; null on every other kind.
+	AutomationID NilEntityID `json:"automationId"`
+	// The Topic of a `topic` source; null on every other kind.
+	TopicID NilEntityID `json:"topicId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CarriedSourceWebhookData) GetKind() SendingSourceKind {
+	return s.Kind
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *CarriedSourceWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *CarriedSourceWebhookData) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// SetKind sets the value of Kind.
+func (s *CarriedSourceWebhookData) SetKind(val SendingSourceKind) {
+	s.Kind = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *CarriedSourceWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *CarriedSourceWebhookData) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
 // A Contact's consent on one Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ChannelConsent
 type ChannelConsent struct {
@@ -19722,6 +21117,63 @@ func (s *ConsentHistoryKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// What a superseded consent observation saw.
+// Ref: #/components/schemas/ConsentObservation
+type ConsentObservation string
+
+const (
+	ConsentObservationStop            ConsentObservation = "stop"
+	ConsentObservationStart           ConsentObservation = "start"
+	ConsentObservationTrackingDenied  ConsentObservation = "tracking_denied"
+	ConsentObservationTrackingGranted ConsentObservation = "tracking_granted"
+)
+
+// AllValues returns all ConsentObservation values.
+func (ConsentObservation) AllValues() []ConsentObservation {
+	return []ConsentObservation{
+		ConsentObservationStop,
+		ConsentObservationStart,
+		ConsentObservationTrackingDenied,
+		ConsentObservationTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConsentObservation) MarshalText() ([]byte, error) {
+	switch s {
+	case ConsentObservationStop:
+		return []byte(s), nil
+	case ConsentObservationStart:
+		return []byte(s), nil
+	case ConsentObservationTrackingDenied:
+		return []byte(s), nil
+	case ConsentObservationTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConsentObservation) UnmarshalText(data []byte) error {
+	switch ConsentObservation(data) {
+	case ConsentObservationStop:
+		*s = ConsentObservationStop
+		return nil
+	case ConsentObservationStart:
+		*s = ConsentObservationStart
+		return nil
+	case ConsentObservationTrackingDenied:
+		*s = ConsentObservationTrackingDenied
+		return nil
+	case ConsentObservationTrackingGranted:
+		*s = ConsentObservationTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // How a person returned to a Sending source.
 // Ref: #/components/schemas/ConsentReturnVia
 type ConsentReturnVia string
@@ -19784,6 +21236,112 @@ func (s *ConsentReturnVia) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// The data of `contact.consent_superseded`.
+// Ref: #/components/schemas/ConsentSupersededWebhookData
+type ConsentSupersededWebhookData struct {
+	ContactID   EntityID                  `json:"contactId"`
+	Email       NilString                 `json:"email"`
+	Phone       NilString                 `json:"phone"`
+	Channel     EngagementTrackingChannel `json:"channel"`
+	Observation ConsentObservation        `json:"observation"`
+	// How the person stopped, on a stop.
+	Via NilString `json:"via"`
+	// Who recorded it, on a tracking observation.
+	Provenance    NilString   `json:"provenance"`
+	IntegrationID NilEntityID `json:"integrationId"`
+	ObservedAt    Timestamp   `json:"observedAt"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ConsentSupersededWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *ConsentSupersededWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetPhone returns the value of Phone.
+func (s *ConsentSupersededWebhookData) GetPhone() NilString {
+	return s.Phone
+}
+
+// GetChannel returns the value of Channel.
+func (s *ConsentSupersededWebhookData) GetChannel() EngagementTrackingChannel {
+	return s.Channel
+}
+
+// GetObservation returns the value of Observation.
+func (s *ConsentSupersededWebhookData) GetObservation() ConsentObservation {
+	return s.Observation
+}
+
+// GetVia returns the value of Via.
+func (s *ConsentSupersededWebhookData) GetVia() NilString {
+	return s.Via
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *ConsentSupersededWebhookData) GetProvenance() NilString {
+	return s.Provenance
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *ConsentSupersededWebhookData) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *ConsentSupersededWebhookData) GetObservedAt() Timestamp {
+	return s.ObservedAt
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ConsentSupersededWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *ConsentSupersededWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *ConsentSupersededWebhookData) SetPhone(val NilString) {
+	s.Phone = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ConsentSupersededWebhookData) SetChannel(val EngagementTrackingChannel) {
+	s.Channel = val
+}
+
+// SetObservation sets the value of Observation.
+func (s *ConsentSupersededWebhookData) SetObservation(val ConsentObservation) {
+	s.Observation = val
+}
+
+// SetVia sets the value of Via.
+func (s *ConsentSupersededWebhookData) SetVia(val NilString) {
+	s.Via = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *ConsentSupersededWebhookData) SetProvenance(val NilString) {
+	s.Provenance = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *ConsentSupersededWebhookData) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *ConsentSupersededWebhookData) SetObservedAt(val Timestamp) {
+	s.ObservedAt = val
 }
 
 // A Topic the consent read names, archived or not.
@@ -20209,6 +21767,386 @@ func (s *ContactConsentHeaders) SetResponse(val ContactConsent) {
 
 func (*ContactConsentHeaders) contactConsentsGetRes() {}
 
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/ContactConsentSupersededWebhookEvent
+type ContactConsentSupersededWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type ContactConsentSupersededWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data ConsentSupersededWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactConsentSupersededWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ContactConsentSupersededWebhookEvent) GetType() ContactConsentSupersededWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactConsentSupersededWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ContactConsentSupersededWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *ContactConsentSupersededWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactConsentSupersededWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *ContactConsentSupersededWebhookEvent) GetData() ConsentSupersededWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *ContactConsentSupersededWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ContactConsentSupersededWebhookEvent) SetType(val ContactConsentSupersededWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactConsentSupersededWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ContactConsentSupersededWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ContactConsentSupersededWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactConsentSupersededWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *ContactConsentSupersededWebhookEvent) SetData(val ConsentSupersededWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type ContactConsentSupersededWebhookEventType string
+
+const (
+	ContactConsentSupersededWebhookEventTypeContactConsentSuperseded ContactConsentSupersededWebhookEventType = "contact.consent_superseded"
+)
+
+// AllValues returns all ContactConsentSupersededWebhookEventType values.
+func (ContactConsentSupersededWebhookEventType) AllValues() []ContactConsentSupersededWebhookEventType {
+	return []ContactConsentSupersededWebhookEventType{
+		ContactConsentSupersededWebhookEventTypeContactConsentSuperseded,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactConsentSupersededWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactConsentSupersededWebhookEventTypeContactConsentSuperseded:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactConsentSupersededWebhookEventType) UnmarshalText(data []byte) error {
+	switch ContactConsentSupersededWebhookEventType(data) {
+	case ContactConsentSupersededWebhookEventTypeContactConsentSuperseded:
+		*s = ContactConsentSupersededWebhookEventTypeContactConsentSuperseded
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ContactCoreField
+type ContactCoreField string
+
+const (
+	ContactCoreFieldFirstName ContactCoreField = "firstName"
+	ContactCoreFieldLastName  ContactCoreField = "lastName"
+	ContactCoreFieldTimeZone  ContactCoreField = "timeZone"
+	ContactCoreFieldCountry   ContactCoreField = "country"
+	ContactCoreFieldLocale    ContactCoreField = "locale"
+	ContactCoreFieldBirthday  ContactCoreField = "birthday"
+	ContactCoreFieldCity      ContactCoreField = "city"
+	ContactCoreFieldAvatar    ContactCoreField = "avatar"
+)
+
+// AllValues returns all ContactCoreField values.
+func (ContactCoreField) AllValues() []ContactCoreField {
+	return []ContactCoreField{
+		ContactCoreFieldFirstName,
+		ContactCoreFieldLastName,
+		ContactCoreFieldTimeZone,
+		ContactCoreFieldCountry,
+		ContactCoreFieldLocale,
+		ContactCoreFieldBirthday,
+		ContactCoreFieldCity,
+		ContactCoreFieldAvatar,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactCoreField) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactCoreFieldFirstName:
+		return []byte(s), nil
+	case ContactCoreFieldLastName:
+		return []byte(s), nil
+	case ContactCoreFieldTimeZone:
+		return []byte(s), nil
+	case ContactCoreFieldCountry:
+		return []byte(s), nil
+	case ContactCoreFieldLocale:
+		return []byte(s), nil
+	case ContactCoreFieldBirthday:
+		return []byte(s), nil
+	case ContactCoreFieldCity:
+		return []byte(s), nil
+	case ContactCoreFieldAvatar:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactCoreField) UnmarshalText(data []byte) error {
+	switch ContactCoreField(data) {
+	case ContactCoreFieldFirstName:
+		*s = ContactCoreFieldFirstName
+		return nil
+	case ContactCoreFieldLastName:
+		*s = ContactCoreFieldLastName
+		return nil
+	case ContactCoreFieldTimeZone:
+		*s = ContactCoreFieldTimeZone
+		return nil
+	case ContactCoreFieldCountry:
+		*s = ContactCoreFieldCountry
+		return nil
+	case ContactCoreFieldLocale:
+		*s = ContactCoreFieldLocale
+		return nil
+	case ContactCoreFieldBirthday:
+		*s = ContactCoreFieldBirthday
+		return nil
+	case ContactCoreFieldCity:
+		*s = ContactCoreFieldCity
+		return nil
+	case ContactCoreFieldAvatar:
+		*s = ContactCoreFieldAvatar
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `contact.created`.
+// Ref: #/components/schemas/ContactCreatedWebhookData
+type ContactCreatedWebhookData struct {
+	ContactID EntityID `json:"contactId"`
+	// The Contact's email address.
+	Email string `json:"email"`
+	// How the Contact first came to exist.
+	Source ContactExportSource `json:"source"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactCreatedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *ContactCreatedWebhookData) GetEmail() string {
+	return s.Email
+}
+
+// GetSource returns the value of Source.
+func (s *ContactCreatedWebhookData) GetSource() ContactExportSource {
+	return s.Source
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactCreatedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *ContactCreatedWebhookData) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetSource sets the value of Source.
+func (s *ContactCreatedWebhookData) SetSource(val ContactExportSource) {
+	s.Source = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/ContactCreatedWebhookEvent
+type ContactCreatedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type ContactCreatedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data ContactCreatedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactCreatedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ContactCreatedWebhookEvent) GetType() ContactCreatedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactCreatedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ContactCreatedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *ContactCreatedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactCreatedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *ContactCreatedWebhookEvent) GetData() ContactCreatedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *ContactCreatedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ContactCreatedWebhookEvent) SetType(val ContactCreatedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactCreatedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ContactCreatedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ContactCreatedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactCreatedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *ContactCreatedWebhookEvent) SetData(val ContactCreatedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type ContactCreatedWebhookEventType string
+
+const (
+	ContactCreatedWebhookEventTypeContactCreated ContactCreatedWebhookEventType = "contact.created"
+)
+
+// AllValues returns all ContactCreatedWebhookEventType values.
+func (ContactCreatedWebhookEventType) AllValues() []ContactCreatedWebhookEventType {
+	return []ContactCreatedWebhookEventType{
+		ContactCreatedWebhookEventTypeContactCreated,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactCreatedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactCreatedWebhookEventTypeContactCreated:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactCreatedWebhookEventType) UnmarshalText(data []byte) error {
+	switch ContactCreatedWebhookEventType(data) {
+	case ContactCreatedWebhookEventTypeContactCreated:
+		*s = ContactCreatedWebhookEventTypeContactCreated
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
 // Ref: #/components/schemas/ContactEngagementTrackingInput
 type ContactEngagementTrackingInput struct {
@@ -20236,6 +22174,277 @@ func (s *ContactEngagementTrackingInput) SetEmail(val OptEngagementTrackingObser
 // SetSMS sets the value of SMS.
 func (s *ContactEngagementTrackingInput) SetSMS(val OptEngagementTrackingObservationInput) {
 	s.SMS = val
+}
+
+// The data of `contact.erased` (ADR 0021): the person's keys, so the receiver erases its own copies.
+// Ref: #/components/schemas/ContactErasedWebhookData
+type ContactErasedWebhookData struct {
+	// The erased Contact's subject id, or its id when it had none.
+	SubjectID string `json:"subjectId"`
+	// What the request named the person by.
+	IdentifierKind ErasureIdentifierKind `json:"identifierKind"`
+	// Who requested the Erasure.
+	RequesterKind ErasureRequesterKind `json:"requesterKind"`
+	// The User or API token that requested it.
+	RequesterID EntityID `json:"requesterId"`
+	// The erased Contact's id, which points at nothing any more; null when no Contact matched.
+	ContactID NilEntityID `json:"contactId"`
+	// The anonymous devices erased with the person, each with the namespace its id is in.
+	Visitors []ErasedVisitor `json:"visitors"`
+	// SHA-256 (hex) of the lowercased email address; null when there was none.
+	EmailHash NilString `json:"emailHash"`
+	// SHA-256 (hex) of the phone number; null when there was none.
+	PhoneHash NilString `json:"phoneHash"`
+}
+
+// GetSubjectID returns the value of SubjectID.
+func (s *ContactErasedWebhookData) GetSubjectID() string {
+	return s.SubjectID
+}
+
+// GetIdentifierKind returns the value of IdentifierKind.
+func (s *ContactErasedWebhookData) GetIdentifierKind() ErasureIdentifierKind {
+	return s.IdentifierKind
+}
+
+// GetRequesterKind returns the value of RequesterKind.
+func (s *ContactErasedWebhookData) GetRequesterKind() ErasureRequesterKind {
+	return s.RequesterKind
+}
+
+// GetRequesterID returns the value of RequesterID.
+func (s *ContactErasedWebhookData) GetRequesterID() EntityID {
+	return s.RequesterID
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactErasedWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetVisitors returns the value of Visitors.
+func (s *ContactErasedWebhookData) GetVisitors() []ErasedVisitor {
+	return s.Visitors
+}
+
+// GetEmailHash returns the value of EmailHash.
+func (s *ContactErasedWebhookData) GetEmailHash() NilString {
+	return s.EmailHash
+}
+
+// GetPhoneHash returns the value of PhoneHash.
+func (s *ContactErasedWebhookData) GetPhoneHash() NilString {
+	return s.PhoneHash
+}
+
+// SetSubjectID sets the value of SubjectID.
+func (s *ContactErasedWebhookData) SetSubjectID(val string) {
+	s.SubjectID = val
+}
+
+// SetIdentifierKind sets the value of IdentifierKind.
+func (s *ContactErasedWebhookData) SetIdentifierKind(val ErasureIdentifierKind) {
+	s.IdentifierKind = val
+}
+
+// SetRequesterKind sets the value of RequesterKind.
+func (s *ContactErasedWebhookData) SetRequesterKind(val ErasureRequesterKind) {
+	s.RequesterKind = val
+}
+
+// SetRequesterID sets the value of RequesterID.
+func (s *ContactErasedWebhookData) SetRequesterID(val EntityID) {
+	s.RequesterID = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactErasedWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetVisitors sets the value of Visitors.
+func (s *ContactErasedWebhookData) SetVisitors(val []ErasedVisitor) {
+	s.Visitors = val
+}
+
+// SetEmailHash sets the value of EmailHash.
+func (s *ContactErasedWebhookData) SetEmailHash(val NilString) {
+	s.EmailHash = val
+}
+
+// SetPhoneHash sets the value of PhoneHash.
+func (s *ContactErasedWebhookData) SetPhoneHash(val NilString) {
+	s.PhoneHash = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/ContactErasedWebhookEvent
+type ContactErasedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type ContactErasedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data ContactErasedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactErasedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ContactErasedWebhookEvent) GetType() ContactErasedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactErasedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ContactErasedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *ContactErasedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactErasedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *ContactErasedWebhookEvent) GetData() ContactErasedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *ContactErasedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ContactErasedWebhookEvent) SetType(val ContactErasedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactErasedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ContactErasedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ContactErasedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactErasedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *ContactErasedWebhookEvent) SetData(val ContactErasedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type ContactErasedWebhookEventType string
+
+const (
+	ContactErasedWebhookEventTypeContactErased ContactErasedWebhookEventType = "contact.erased"
+)
+
+// AllValues returns all ContactErasedWebhookEventType values.
+func (ContactErasedWebhookEventType) AllValues() []ContactErasedWebhookEventType {
+	return []ContactErasedWebhookEventType{
+		ContactErasedWebhookEventTypeContactErased,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactErasedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactErasedWebhookEventTypeContactErased:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactErasedWebhookEventType) UnmarshalText(data []byte) error {
+	switch ContactErasedWebhookEventType(data) {
+	case ContactErasedWebhookEventTypeContactErased:
+		*s = ContactErasedWebhookEventTypeContactErased
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ContactEventFieldKind
+type ContactEventFieldKind string
+
+const (
+	ContactEventFieldKindCore   ContactEventFieldKind = "core"
+	ContactEventFieldKindCustom ContactEventFieldKind = "custom"
+)
+
+// AllValues returns all ContactEventFieldKind values.
+func (ContactEventFieldKind) AllValues() []ContactEventFieldKind {
+	return []ContactEventFieldKind{
+		ContactEventFieldKindCore,
+		ContactEventFieldKindCustom,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactEventFieldKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactEventFieldKindCore:
+		return []byte(s), nil
+	case ContactEventFieldKindCustom:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactEventFieldKind) UnmarshalText(data []byte) error {
+	switch ContactEventFieldKind(data) {
+	case ContactEventFieldKindCore:
+		*s = ContactEventFieldKindCore
+		return nil
+	case ContactEventFieldKindCustom:
+		*s = ContactEventFieldKindCustom
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // The contact's place in one broadcast's audience (how its send ended, and whether it was opened or
@@ -21644,6 +23853,485 @@ func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+// The data of `contact.field_changed`.
+// Ref: #/components/schemas/ContactFieldChangedWebhookData
+type ContactFieldChangedWebhookData struct {
+	ContactID      EntityID              `json:"contactId"`
+	Email          NilString             `json:"email"`
+	FieldKind      ContactEventFieldKind `json:"fieldKind"`
+	CoreField      OptContactCoreField   `json:"coreField"`
+	CustomFieldKey OptString             `json:"customFieldKey"`
+	Operation      ContactFieldOperation `json:"operation"`
+	// The new typed value of a set operation. Omitted for a clear.
+	NewValue OptContactFieldChangedWebhookDataNewValue `json:"newValue"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactFieldChangedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *ContactFieldChangedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetFieldKind returns the value of FieldKind.
+func (s *ContactFieldChangedWebhookData) GetFieldKind() ContactEventFieldKind {
+	return s.FieldKind
+}
+
+// GetCoreField returns the value of CoreField.
+func (s *ContactFieldChangedWebhookData) GetCoreField() OptContactCoreField {
+	return s.CoreField
+}
+
+// GetCustomFieldKey returns the value of CustomFieldKey.
+func (s *ContactFieldChangedWebhookData) GetCustomFieldKey() OptString {
+	return s.CustomFieldKey
+}
+
+// GetOperation returns the value of Operation.
+func (s *ContactFieldChangedWebhookData) GetOperation() ContactFieldOperation {
+	return s.Operation
+}
+
+// GetNewValue returns the value of NewValue.
+func (s *ContactFieldChangedWebhookData) GetNewValue() OptContactFieldChangedWebhookDataNewValue {
+	return s.NewValue
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactFieldChangedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *ContactFieldChangedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetFieldKind sets the value of FieldKind.
+func (s *ContactFieldChangedWebhookData) SetFieldKind(val ContactEventFieldKind) {
+	s.FieldKind = val
+}
+
+// SetCoreField sets the value of CoreField.
+func (s *ContactFieldChangedWebhookData) SetCoreField(val OptContactCoreField) {
+	s.CoreField = val
+}
+
+// SetCustomFieldKey sets the value of CustomFieldKey.
+func (s *ContactFieldChangedWebhookData) SetCustomFieldKey(val OptString) {
+	s.CustomFieldKey = val
+}
+
+// SetOperation sets the value of Operation.
+func (s *ContactFieldChangedWebhookData) SetOperation(val ContactFieldOperation) {
+	s.Operation = val
+}
+
+// SetNewValue sets the value of NewValue.
+func (s *ContactFieldChangedWebhookData) SetNewValue(val OptContactFieldChangedWebhookDataNewValue) {
+	s.NewValue = val
+}
+
+// The new typed value of a set operation. Omitted for a clear.
+// ContactFieldChangedWebhookDataNewValue represents sum type.
+type ContactFieldChangedWebhookDataNewValue struct {
+	// Type selects the active sum variant, switch on this field.
+	Type    ContactFieldChangedWebhookDataNewValueType
+	String  string
+	Float64 float64
+	Bool    bool
+}
+
+// ContactFieldChangedWebhookDataNewValueType is oneOf type of ContactFieldChangedWebhookDataNewValue.
+type ContactFieldChangedWebhookDataNewValueType string
+
+// Possible values for ContactFieldChangedWebhookDataNewValueType.
+const (
+	StringContactFieldChangedWebhookDataNewValue  ContactFieldChangedWebhookDataNewValueType = "string"
+	Float64ContactFieldChangedWebhookDataNewValue ContactFieldChangedWebhookDataNewValueType = "float64"
+	BoolContactFieldChangedWebhookDataNewValue    ContactFieldChangedWebhookDataNewValueType = "bool"
+)
+
+// IsString reports whether ContactFieldChangedWebhookDataNewValue is string.
+func (s ContactFieldChangedWebhookDataNewValue) IsString() bool {
+	return s.Type == StringContactFieldChangedWebhookDataNewValue
+}
+
+// IsFloat64 reports whether ContactFieldChangedWebhookDataNewValue is float64.
+func (s ContactFieldChangedWebhookDataNewValue) IsFloat64() bool {
+	return s.Type == Float64ContactFieldChangedWebhookDataNewValue
+}
+
+// IsBool reports whether ContactFieldChangedWebhookDataNewValue is bool.
+func (s ContactFieldChangedWebhookDataNewValue) IsBool() bool {
+	return s.Type == BoolContactFieldChangedWebhookDataNewValue
+}
+
+// SetString sets ContactFieldChangedWebhookDataNewValue to string.
+func (s *ContactFieldChangedWebhookDataNewValue) SetString(v string) {
+	s.Type = StringContactFieldChangedWebhookDataNewValue
+	s.String = v
+}
+
+// GetString returns string and true boolean if ContactFieldChangedWebhookDataNewValue is string.
+func (s ContactFieldChangedWebhookDataNewValue) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringContactFieldChangedWebhookDataNewValue returns new ContactFieldChangedWebhookDataNewValue from string.
+func NewStringContactFieldChangedWebhookDataNewValue(v string) ContactFieldChangedWebhookDataNewValue {
+	var s ContactFieldChangedWebhookDataNewValue
+	s.SetString(v)
+	return s
+}
+
+// SetFloat64 sets ContactFieldChangedWebhookDataNewValue to float64.
+func (s *ContactFieldChangedWebhookDataNewValue) SetFloat64(v float64) {
+	s.Type = Float64ContactFieldChangedWebhookDataNewValue
+	s.Float64 = v
+}
+
+// GetFloat64 returns float64 and true boolean if ContactFieldChangedWebhookDataNewValue is float64.
+func (s ContactFieldChangedWebhookDataNewValue) GetFloat64() (v float64, ok bool) {
+	if !s.IsFloat64() {
+		return v, false
+	}
+	return s.Float64, true
+}
+
+// NewFloat64ContactFieldChangedWebhookDataNewValue returns new ContactFieldChangedWebhookDataNewValue from float64.
+func NewFloat64ContactFieldChangedWebhookDataNewValue(v float64) ContactFieldChangedWebhookDataNewValue {
+	var s ContactFieldChangedWebhookDataNewValue
+	s.SetFloat64(v)
+	return s
+}
+
+// SetBool sets ContactFieldChangedWebhookDataNewValue to bool.
+func (s *ContactFieldChangedWebhookDataNewValue) SetBool(v bool) {
+	s.Type = BoolContactFieldChangedWebhookDataNewValue
+	s.Bool = v
+}
+
+// GetBool returns bool and true boolean if ContactFieldChangedWebhookDataNewValue is bool.
+func (s ContactFieldChangedWebhookDataNewValue) GetBool() (v bool, ok bool) {
+	if !s.IsBool() {
+		return v, false
+	}
+	return s.Bool, true
+}
+
+// NewBoolContactFieldChangedWebhookDataNewValue returns new ContactFieldChangedWebhookDataNewValue from bool.
+func NewBoolContactFieldChangedWebhookDataNewValue(v bool) ContactFieldChangedWebhookDataNewValue {
+	var s ContactFieldChangedWebhookDataNewValue
+	s.SetBool(v)
+	return s
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/ContactFieldChangedWebhookEvent
+type ContactFieldChangedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type ContactFieldChangedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data ContactFieldChangedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactFieldChangedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ContactFieldChangedWebhookEvent) GetType() ContactFieldChangedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactFieldChangedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ContactFieldChangedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *ContactFieldChangedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactFieldChangedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *ContactFieldChangedWebhookEvent) GetData() ContactFieldChangedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *ContactFieldChangedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ContactFieldChangedWebhookEvent) SetType(val ContactFieldChangedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactFieldChangedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ContactFieldChangedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ContactFieldChangedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactFieldChangedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *ContactFieldChangedWebhookEvent) SetData(val ContactFieldChangedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type ContactFieldChangedWebhookEventType string
+
+const (
+	ContactFieldChangedWebhookEventTypeContactFieldChanged ContactFieldChangedWebhookEventType = "contact.field_changed"
+)
+
+// AllValues returns all ContactFieldChangedWebhookEventType values.
+func (ContactFieldChangedWebhookEventType) AllValues() []ContactFieldChangedWebhookEventType {
+	return []ContactFieldChangedWebhookEventType{
+		ContactFieldChangedWebhookEventTypeContactFieldChanged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactFieldChangedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactFieldChangedWebhookEventTypeContactFieldChanged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactFieldChangedWebhookEventType) UnmarshalText(data []byte) error {
+	switch ContactFieldChangedWebhookEventType(data) {
+	case ContactFieldChangedWebhookEventTypeContactFieldChanged:
+		*s = ContactFieldChangedWebhookEventTypeContactFieldChanged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/ContactFieldOperation
+type ContactFieldOperation string
+
+const (
+	ContactFieldOperationSet     ContactFieldOperation = "set"
+	ContactFieldOperationCleared ContactFieldOperation = "cleared"
+)
+
+// AllValues returns all ContactFieldOperation values.
+func (ContactFieldOperation) AllValues() []ContactFieldOperation {
+	return []ContactFieldOperation{
+		ContactFieldOperationSet,
+		ContactFieldOperationCleared,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactFieldOperation) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactFieldOperationSet:
+		return []byte(s), nil
+	case ContactFieldOperationCleared:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactFieldOperation) UnmarshalText(data []byte) error {
+	switch ContactFieldOperation(data) {
+	case ContactFieldOperationSet:
+		*s = ContactFieldOperationSet
+		return nil
+	case ContactFieldOperationCleared:
+		*s = ContactFieldOperationCleared
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/ContactOptOutsCarriedWebhookEvent
+type ContactOptOutsCarriedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type ContactOptOutsCarriedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data OptOutsCarriedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactOptOutsCarriedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ContactOptOutsCarriedWebhookEvent) GetType() ContactOptOutsCarriedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactOptOutsCarriedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ContactOptOutsCarriedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *ContactOptOutsCarriedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactOptOutsCarriedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *ContactOptOutsCarriedWebhookEvent) GetData() OptOutsCarriedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *ContactOptOutsCarriedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ContactOptOutsCarriedWebhookEvent) SetType(val ContactOptOutsCarriedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactOptOutsCarriedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ContactOptOutsCarriedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ContactOptOutsCarriedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactOptOutsCarriedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *ContactOptOutsCarriedWebhookEvent) SetData(val OptOutsCarriedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type ContactOptOutsCarriedWebhookEventType string
+
+const (
+	ContactOptOutsCarriedWebhookEventTypeContactOptOutsCarried ContactOptOutsCarriedWebhookEventType = "contact.opt_outs_carried"
+)
+
+// AllValues returns all ContactOptOutsCarriedWebhookEventType values.
+func (ContactOptOutsCarriedWebhookEventType) AllValues() []ContactOptOutsCarriedWebhookEventType {
+	return []ContactOptOutsCarriedWebhookEventType{
+		ContactOptOutsCarriedWebhookEventTypeContactOptOutsCarried,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactOptOutsCarriedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactOptOutsCarriedWebhookEventTypeContactOptOutsCarried:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactOptOutsCarriedWebhookEventType) UnmarshalText(data []byte) error {
+	switch ContactOptOutsCarriedWebhookEventType(data) {
+	case ContactOptOutsCarriedWebhookEventTypeContactOptOutsCarried:
+		*s = ContactOptOutsCarriedWebhookEventTypeContactOptOutsCarried
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342).
 // Ref: #/components/schemas/ContactPage
 type ContactPage struct {
@@ -22130,6 +24818,301 @@ func (s *ContactTagPageHeaders) SetResponse(val ContactTagPage) {
 }
 
 func (*ContactTagPageHeaders) tagsListForContactRes() {}
+
+// The data of `contact.tagged` and `contact.untagged`.
+// Ref: #/components/schemas/ContactTagWebhookData
+type ContactTagWebhookData struct {
+	ContactID EntityID  `json:"contactId"`
+	Email     NilString `json:"email"`
+	// The Tag's name.
+	Tag string `json:"tag"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactTagWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *ContactTagWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetTag returns the value of Tag.
+func (s *ContactTagWebhookData) GetTag() string {
+	return s.Tag
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactTagWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *ContactTagWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetTag sets the value of Tag.
+func (s *ContactTagWebhookData) SetTag(val string) {
+	s.Tag = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/ContactTaggedWebhookEvent
+type ContactTaggedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type ContactTaggedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data ContactTagWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactTaggedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ContactTaggedWebhookEvent) GetType() ContactTaggedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactTaggedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ContactTaggedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *ContactTaggedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactTaggedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *ContactTaggedWebhookEvent) GetData() ContactTagWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *ContactTaggedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ContactTaggedWebhookEvent) SetType(val ContactTaggedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactTaggedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ContactTaggedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ContactTaggedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactTaggedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *ContactTaggedWebhookEvent) SetData(val ContactTagWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type ContactTaggedWebhookEventType string
+
+const (
+	ContactTaggedWebhookEventTypeContactTagged ContactTaggedWebhookEventType = "contact.tagged"
+)
+
+// AllValues returns all ContactTaggedWebhookEventType values.
+func (ContactTaggedWebhookEventType) AllValues() []ContactTaggedWebhookEventType {
+	return []ContactTaggedWebhookEventType{
+		ContactTaggedWebhookEventTypeContactTagged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactTaggedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactTaggedWebhookEventTypeContactTagged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactTaggedWebhookEventType) UnmarshalText(data []byte) error {
+	switch ContactTaggedWebhookEventType(data) {
+	case ContactTaggedWebhookEventTypeContactTagged:
+		*s = ContactTaggedWebhookEventTypeContactTagged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/ContactUntaggedWebhookEvent
+type ContactUntaggedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type ContactUntaggedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data ContactTagWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *ContactUntaggedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *ContactUntaggedWebhookEvent) GetType() ContactUntaggedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *ContactUntaggedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *ContactUntaggedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *ContactUntaggedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *ContactUntaggedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *ContactUntaggedWebhookEvent) GetData() ContactTagWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *ContactUntaggedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *ContactUntaggedWebhookEvent) SetType(val ContactUntaggedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *ContactUntaggedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *ContactUntaggedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *ContactUntaggedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *ContactUntaggedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *ContactUntaggedWebhookEvent) SetData(val ContactTagWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type ContactUntaggedWebhookEventType string
+
+const (
+	ContactUntaggedWebhookEventTypeContactUntagged ContactUntaggedWebhookEventType = "contact.untagged"
+)
+
+// AllValues returns all ContactUntaggedWebhookEventType values.
+func (ContactUntaggedWebhookEventType) AllValues() []ContactUntaggedWebhookEventType {
+	return []ContactUntaggedWebhookEventType{
+		ContactUntaggedWebhookEventTypeContactUntagged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactUntaggedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactUntaggedWebhookEventTypeContactUntagged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactUntaggedWebhookEventType) UnmarshalText(data []byte) error {
+	switch ContactUntaggedWebhookEventType(data) {
+	case ContactUntaggedWebhookEventTypeContactUntagged:
+		*s = ContactUntaggedWebhookEventTypeContactUntagged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
 
 // ContactsDeleteNoContent is response for ContactsDelete operation.
 type ContactsDeleteNoContent struct {
@@ -25491,6 +28474,93 @@ func (s *CustomerEventSelectionKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// The data of a customer's own Event, whose `type` is its action.
+// Ref: #/components/schemas/CustomerEventWebhookData
+type CustomerEventWebhookData struct {
+	// The Contact the Event resolved to; null for an anonymous Event.
+	ContactID NilEntityID `json:"contactId"`
+	// The anonymous device the Event came from.
+	VisitorID NilString `json:"visitorId"`
+	// The namespace of that visitor id; null when the Event has no visitor.
+	VisitorNamespace NilString `json:"visitorNamespace"`
+	// The subject id the Event named.
+	SubjectID NilString `json:"subjectId"`
+	Email     NilString `json:"email"`
+	Phone     NilString `json:"phone"`
+	// The Event's properties, as they were sent.
+	Properties JSONObject `json:"properties"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *CustomerEventWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetVisitorID returns the value of VisitorID.
+func (s *CustomerEventWebhookData) GetVisitorID() NilString {
+	return s.VisitorID
+}
+
+// GetVisitorNamespace returns the value of VisitorNamespace.
+func (s *CustomerEventWebhookData) GetVisitorNamespace() NilString {
+	return s.VisitorNamespace
+}
+
+// GetSubjectID returns the value of SubjectID.
+func (s *CustomerEventWebhookData) GetSubjectID() NilString {
+	return s.SubjectID
+}
+
+// GetEmail returns the value of Email.
+func (s *CustomerEventWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetPhone returns the value of Phone.
+func (s *CustomerEventWebhookData) GetPhone() NilString {
+	return s.Phone
+}
+
+// GetProperties returns the value of Properties.
+func (s *CustomerEventWebhookData) GetProperties() JSONObject {
+	return s.Properties
+}
+
+// SetContactID sets the value of ContactID.
+func (s *CustomerEventWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetVisitorID sets the value of VisitorID.
+func (s *CustomerEventWebhookData) SetVisitorID(val NilString) {
+	s.VisitorID = val
+}
+
+// SetVisitorNamespace sets the value of VisitorNamespace.
+func (s *CustomerEventWebhookData) SetVisitorNamespace(val NilString) {
+	s.VisitorNamespace = val
+}
+
+// SetSubjectID sets the value of SubjectID.
+func (s *CustomerEventWebhookData) SetSubjectID(val NilString) {
+	s.SubjectID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *CustomerEventWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *CustomerEventWebhookData) SetPhone(val NilString) {
+	s.Phone = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *CustomerEventWebhookData) SetProperties(val JSONObject) {
+	s.Properties = val
+}
+
 // Ref: #/components/schemas/CustomerImportField
 type CustomerImportField struct {
 	Key     string `json:"key"`
@@ -25830,6 +28900,98 @@ func (s *CustomerImportSettings) SetParameters(val ImportStreamParameters) {
 // SetProgress sets the value of Progress.
 func (s *CustomerImportSettings) SetProgress(val CustomerImportPage) {
 	s.Progress = val
+}
+
+// A customer's own Event: its `type` is the action the customer sent, never one of a System event's
+// namespaces.
+// Ref: #/components/schemas/CustomerWebhookEvent
+type CustomerWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type string `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data CustomerEventWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *CustomerWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *CustomerWebhookEvent) GetType() string {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *CustomerWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *CustomerWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *CustomerWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *CustomerWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *CustomerWebhookEvent) GetData() CustomerEventWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *CustomerWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *CustomerWebhookEvent) SetType(val string) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *CustomerWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *CustomerWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *CustomerWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *CustomerWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *CustomerWebhookEvent) SetData(val CustomerEventWebhookData) {
+	s.Data = val
 }
 
 // A customer action in a customer-owned namespace.
@@ -27416,6 +30578,134 @@ func (s *EmailBlock) init() EmailBlock {
 	return m
 }
 
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailBouncedWebhookEvent
+type EmailBouncedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailBouncedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EmailDeliveryWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailBouncedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailBouncedWebhookEvent) GetType() EmailBouncedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailBouncedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailBouncedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailBouncedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailBouncedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailBouncedWebhookEvent) GetData() EmailDeliveryWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailBouncedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailBouncedWebhookEvent) SetType(val EmailBouncedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailBouncedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailBouncedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailBouncedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailBouncedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailBouncedWebhookEvent) SetData(val EmailDeliveryWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailBouncedWebhookEventType string
+
+const (
+	EmailBouncedWebhookEventTypeEmailBounced EmailBouncedWebhookEventType = "email.bounced"
+)
+
+// AllValues returns all EmailBouncedWebhookEventType values.
+func (EmailBouncedWebhookEventType) AllValues() []EmailBouncedWebhookEventType {
+	return []EmailBouncedWebhookEventType{
+		EmailBouncedWebhookEventTypeEmailBounced,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailBouncedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailBouncedWebhookEventTypeEmailBounced:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailBouncedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailBouncedWebhookEventType(data) {
+	case EmailBouncedWebhookEventTypeEmailBounced:
+		*s = EmailBouncedWebhookEventTypeEmailBounced
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Email's content of a Broadcast as stored.
 // Ref: #/components/schemas/EmailBroadcastContent
 type EmailBroadcastContent struct {
@@ -28153,6 +31443,1573 @@ type EmailBroadcastsUpdatePreconditionRequired ProblemDetailsHeaders
 
 func (*EmailBroadcastsUpdatePreconditionRequired) emailBroadcastsUpdateRes() {}
 
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailComplainedWebhookEvent
+type EmailComplainedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailComplainedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EmailDeliveryWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailComplainedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailComplainedWebhookEvent) GetType() EmailComplainedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailComplainedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailComplainedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailComplainedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailComplainedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailComplainedWebhookEvent) GetData() EmailDeliveryWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailComplainedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailComplainedWebhookEvent) SetType(val EmailComplainedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailComplainedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailComplainedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailComplainedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailComplainedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailComplainedWebhookEvent) SetData(val EmailDeliveryWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailComplainedWebhookEventType string
+
+const (
+	EmailComplainedWebhookEventTypeEmailComplained EmailComplainedWebhookEventType = "email.complained"
+)
+
+// AllValues returns all EmailComplainedWebhookEventType values.
+func (EmailComplainedWebhookEventType) AllValues() []EmailComplainedWebhookEventType {
+	return []EmailComplainedWebhookEventType{
+		EmailComplainedWebhookEventTypeEmailComplained,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailComplainedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailComplainedWebhookEventTypeEmailComplained:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailComplainedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailComplainedWebhookEventType(data) {
+	case EmailComplainedWebhookEventTypeEmailComplained:
+		*s = EmailComplainedWebhookEventTypeEmailComplained
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `email.confirmed` (ADR 0013).
+// Ref: #/components/schemas/EmailConfirmedWebhookData
+type EmailConfirmedWebhookData struct {
+	ContactID NilEntityID `json:"contactId"`
+	// The confirmed address.
+	Email      string                 `json:"email"`
+	Provenance ConfirmationProvenance `json:"provenance"`
+	// The confirming client's address, on a double opt-in.
+	IP NilString `json:"ip"`
+	// The wording the person was shown, on an imported Confirmation.
+	Wording NilString `json:"wording"`
+	// Where the consent was collected, on an imported Confirmation.
+	Source NilString `json:"source"`
+	// The brand the person agreed to hear from, on an imported Confirmation.
+	Brand NilString `json:"brand"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailConfirmedWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EmailConfirmedWebhookData) GetEmail() string {
+	return s.Email
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *EmailConfirmedWebhookData) GetProvenance() ConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetIP returns the value of IP.
+func (s *EmailConfirmedWebhookData) GetIP() NilString {
+	return s.IP
+}
+
+// GetWording returns the value of Wording.
+func (s *EmailConfirmedWebhookData) GetWording() NilString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *EmailConfirmedWebhookData) GetSource() NilString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *EmailConfirmedWebhookData) GetBrand() NilString {
+	return s.Brand
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailConfirmedWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EmailConfirmedWebhookData) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *EmailConfirmedWebhookData) SetProvenance(val ConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetIP sets the value of IP.
+func (s *EmailConfirmedWebhookData) SetIP(val NilString) {
+	s.IP = val
+}
+
+// SetWording sets the value of Wording.
+func (s *EmailConfirmedWebhookData) SetWording(val NilString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *EmailConfirmedWebhookData) SetSource(val NilString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *EmailConfirmedWebhookData) SetBrand(val NilString) {
+	s.Brand = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailConfirmedWebhookEvent
+type EmailConfirmedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailConfirmedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EmailConfirmedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailConfirmedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailConfirmedWebhookEvent) GetType() EmailConfirmedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailConfirmedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailConfirmedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailConfirmedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailConfirmedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailConfirmedWebhookEvent) GetData() EmailConfirmedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailConfirmedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailConfirmedWebhookEvent) SetType(val EmailConfirmedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailConfirmedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailConfirmedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailConfirmedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailConfirmedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailConfirmedWebhookEvent) SetData(val EmailConfirmedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailConfirmedWebhookEventType string
+
+const (
+	EmailConfirmedWebhookEventTypeEmailConfirmed EmailConfirmedWebhookEventType = "email.confirmed"
+)
+
+// AllValues returns all EmailConfirmedWebhookEventType values.
+func (EmailConfirmedWebhookEventType) AllValues() []EmailConfirmedWebhookEventType {
+	return []EmailConfirmedWebhookEventType{
+		EmailConfirmedWebhookEventTypeEmailConfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailConfirmedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailConfirmedWebhookEventTypeEmailConfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailConfirmedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailConfirmedWebhookEventType(data) {
+	case EmailConfirmedWebhookEventTypeEmailConfirmed:
+		*s = EmailConfirmedWebhookEventTypeEmailConfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailDelayedWebhookEvent
+type EmailDelayedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailDelayedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EmailDeliveryWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailDelayedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailDelayedWebhookEvent) GetType() EmailDelayedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailDelayedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailDelayedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailDelayedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailDelayedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailDelayedWebhookEvent) GetData() EmailDeliveryWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailDelayedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailDelayedWebhookEvent) SetType(val EmailDelayedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailDelayedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailDelayedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailDelayedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailDelayedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailDelayedWebhookEvent) SetData(val EmailDeliveryWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailDelayedWebhookEventType string
+
+const (
+	EmailDelayedWebhookEventTypeEmailDelayed EmailDelayedWebhookEventType = "email.delayed"
+)
+
+// AllValues returns all EmailDelayedWebhookEventType values.
+func (EmailDelayedWebhookEventType) AllValues() []EmailDelayedWebhookEventType {
+	return []EmailDelayedWebhookEventType{
+		EmailDelayedWebhookEventTypeEmailDelayed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailDelayedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailDelayedWebhookEventTypeEmailDelayed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailDelayedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailDelayedWebhookEventType(data) {
+	case EmailDelayedWebhookEventTypeEmailDelayed:
+		*s = EmailDelayedWebhookEventTypeEmailDelayed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `email.delayed`, `email.dropped`, `email.bounced` and `email.complained`.
+// Ref: #/components/schemas/EmailDeliveryWebhookData
+type EmailDeliveryWebhookData struct {
+	// When the provider observed it.
+	ObservedAt NilTimestamp `json:"observedAt"`
+	// The Contact of the address; null when the address belongs to no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// The address the email went to.
+	Email string `json:"email"`
+	// The RFC 3463 status code of a bounce.
+	StatusCode NilString `json:"statusCode"`
+	// `hard`, `soft` or `sender`, on a bounce. `sender` is a Sender rejection: the receiving side refused
+	// the sender or the message, not the address, as its status code says (subject 7 or 6, `x.3.4`,
+	// `x.2.3`, `x.1.7`, `x.1.8`); it suppresses no one and counts in no Bounce rate. The address is fine:
+	// do not delete it.
+	BounceKind NilBounceKind `json:"bounceKind"`
+	// The provider that reported it, its id in the provider catalog.
+	Provider NilString `json:"provider"`
+	// The provider's short explanation of a bounce, delay or drop.
+	Reason NilString `json:"reason"`
+	// The provider's id of the message.
+	ProviderMessageID NilString `json:"providerMessageId"`
+	// The Message the report was linked to.
+	OutboundMessageID NilEntityID `json:"outboundMessageId"`
+	BroadcastID       NilEntityID `json:"broadcastId"`
+	AutomationID      NilEntityID `json:"automationId"`
+	// The surface that sent the email.
+	Surface       NilMessageSurface    `json:"surface"`
+	SendingSource NilSendingSourceKind `json:"sendingSource"`
+	// The Sending domain the email was sent from.
+	SendingDomain NilString `json:"sendingDomain"`
+	// Whether the email went to a sender that delivers nowhere outside (a Test inbox).
+	Captured bool `json:"captured"`
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *EmailDeliveryWebhookData) GetObservedAt() NilTimestamp {
+	return s.ObservedAt
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailDeliveryWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EmailDeliveryWebhookData) GetEmail() string {
+	return s.Email
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *EmailDeliveryWebhookData) GetStatusCode() NilString {
+	return s.StatusCode
+}
+
+// GetBounceKind returns the value of BounceKind.
+func (s *EmailDeliveryWebhookData) GetBounceKind() NilBounceKind {
+	return s.BounceKind
+}
+
+// GetProvider returns the value of Provider.
+func (s *EmailDeliveryWebhookData) GetProvider() NilString {
+	return s.Provider
+}
+
+// GetReason returns the value of Reason.
+func (s *EmailDeliveryWebhookData) GetReason() NilString {
+	return s.Reason
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *EmailDeliveryWebhookData) GetProviderMessageID() NilString {
+	return s.ProviderMessageID
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *EmailDeliveryWebhookData) GetOutboundMessageID() NilEntityID {
+	return s.OutboundMessageID
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *EmailDeliveryWebhookData) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EmailDeliveryWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetSurface returns the value of Surface.
+func (s *EmailDeliveryWebhookData) GetSurface() NilMessageSurface {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *EmailDeliveryWebhookData) GetSendingSource() NilSendingSourceKind {
+	return s.SendingSource
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *EmailDeliveryWebhookData) GetSendingDomain() NilString {
+	return s.SendingDomain
+}
+
+// GetCaptured returns the value of Captured.
+func (s *EmailDeliveryWebhookData) GetCaptured() bool {
+	return s.Captured
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *EmailDeliveryWebhookData) SetObservedAt(val NilTimestamp) {
+	s.ObservedAt = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailDeliveryWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EmailDeliveryWebhookData) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *EmailDeliveryWebhookData) SetStatusCode(val NilString) {
+	s.StatusCode = val
+}
+
+// SetBounceKind sets the value of BounceKind.
+func (s *EmailDeliveryWebhookData) SetBounceKind(val NilBounceKind) {
+	s.BounceKind = val
+}
+
+// SetProvider sets the value of Provider.
+func (s *EmailDeliveryWebhookData) SetProvider(val NilString) {
+	s.Provider = val
+}
+
+// SetReason sets the value of Reason.
+func (s *EmailDeliveryWebhookData) SetReason(val NilString) {
+	s.Reason = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *EmailDeliveryWebhookData) SetProviderMessageID(val NilString) {
+	s.ProviderMessageID = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *EmailDeliveryWebhookData) SetOutboundMessageID(val NilEntityID) {
+	s.OutboundMessageID = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *EmailDeliveryWebhookData) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EmailDeliveryWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *EmailDeliveryWebhookData) SetSurface(val NilMessageSurface) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *EmailDeliveryWebhookData) SetSendingSource(val NilSendingSourceKind) {
+	s.SendingSource = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *EmailDeliveryWebhookData) SetSendingDomain(val NilString) {
+	s.SendingDomain = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *EmailDeliveryWebhookData) SetCaptured(val bool) {
+	s.Captured = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailDroppedWebhookEvent
+type EmailDroppedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailDroppedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EmailDeliveryWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailDroppedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailDroppedWebhookEvent) GetType() EmailDroppedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailDroppedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailDroppedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailDroppedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailDroppedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailDroppedWebhookEvent) GetData() EmailDeliveryWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailDroppedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailDroppedWebhookEvent) SetType(val EmailDroppedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailDroppedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailDroppedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailDroppedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailDroppedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailDroppedWebhookEvent) SetData(val EmailDeliveryWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailDroppedWebhookEventType string
+
+const (
+	EmailDroppedWebhookEventTypeEmailDropped EmailDroppedWebhookEventType = "email.dropped"
+)
+
+// AllValues returns all EmailDroppedWebhookEventType values.
+func (EmailDroppedWebhookEventType) AllValues() []EmailDroppedWebhookEventType {
+	return []EmailDroppedWebhookEventType{
+		EmailDroppedWebhookEventTypeEmailDropped,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailDroppedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailDroppedWebhookEventTypeEmailDropped:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailDroppedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailDroppedWebhookEventType(data) {
+	case EmailDroppedWebhookEventTypeEmailDropped:
+		*s = EmailDroppedWebhookEventTypeEmailDropped
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailEngagementTrackingDeniedWebhookEvent
+type EmailEngagementTrackingDeniedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailEngagementTrackingDeniedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EngagementTrackingWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) GetType() EmailEngagementTrackingDeniedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) GetData() EngagementTrackingWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) SetType(val EmailEngagementTrackingDeniedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailEngagementTrackingDeniedWebhookEvent) SetData(val EngagementTrackingWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailEngagementTrackingDeniedWebhookEventType string
+
+const (
+	EmailEngagementTrackingDeniedWebhookEventTypeEmailEngagementTrackingDenied EmailEngagementTrackingDeniedWebhookEventType = "email.engagement_tracking_denied"
+)
+
+// AllValues returns all EmailEngagementTrackingDeniedWebhookEventType values.
+func (EmailEngagementTrackingDeniedWebhookEventType) AllValues() []EmailEngagementTrackingDeniedWebhookEventType {
+	return []EmailEngagementTrackingDeniedWebhookEventType{
+		EmailEngagementTrackingDeniedWebhookEventTypeEmailEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailEngagementTrackingDeniedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailEngagementTrackingDeniedWebhookEventTypeEmailEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailEngagementTrackingDeniedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailEngagementTrackingDeniedWebhookEventType(data) {
+	case EmailEngagementTrackingDeniedWebhookEventTypeEmailEngagementTrackingDenied:
+		*s = EmailEngagementTrackingDeniedWebhookEventTypeEmailEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailEngagementTrackingGrantedWebhookEvent
+type EmailEngagementTrackingGrantedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailEngagementTrackingGrantedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EngagementTrackingWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) GetType() EmailEngagementTrackingGrantedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) GetData() EngagementTrackingWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) SetType(val EmailEngagementTrackingGrantedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailEngagementTrackingGrantedWebhookEvent) SetData(val EngagementTrackingWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailEngagementTrackingGrantedWebhookEventType string
+
+const (
+	EmailEngagementTrackingGrantedWebhookEventTypeEmailEngagementTrackingGranted EmailEngagementTrackingGrantedWebhookEventType = "email.engagement_tracking_granted"
+)
+
+// AllValues returns all EmailEngagementTrackingGrantedWebhookEventType values.
+func (EmailEngagementTrackingGrantedWebhookEventType) AllValues() []EmailEngagementTrackingGrantedWebhookEventType {
+	return []EmailEngagementTrackingGrantedWebhookEventType{
+		EmailEngagementTrackingGrantedWebhookEventTypeEmailEngagementTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailEngagementTrackingGrantedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailEngagementTrackingGrantedWebhookEventTypeEmailEngagementTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailEngagementTrackingGrantedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailEngagementTrackingGrantedWebhookEventType(data) {
+	case EmailEngagementTrackingGrantedWebhookEventTypeEmailEngagementTrackingGranted:
+		*s = EmailEngagementTrackingGrantedWebhookEventTypeEmailEngagementTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `email.opened`, which `email.unsubscribed` extends.
+// Ref: #/components/schemas/EmailEngagementWebhookData
+type EmailEngagementWebhookData struct {
+	// When the provider or the tracker observed it; null when it was not observed apart from the event.
+	ObservedAt NilTimestamp `json:"observedAt"`
+	ContactID  NilEntityID  `json:"contactId"`
+	// The address the email went to.
+	Email string `json:"email"`
+	// The Broadcast the email came from; null for any other email.
+	BroadcastID NilEntityID `json:"broadcastId"`
+	// The Automation the email came from; null for any other email.
+	AutomationID NilEntityID `json:"automationId"`
+	// The Automation message's version and Step; null for any other email.
+	AutomationStep NilWebhookAutomationStep `json:"automationStep"`
+	// The Message the event is about.
+	OutboundMessageID NilEntityID `json:"outboundMessageId"`
+	// The provider's id of the message.
+	ProviderMessageID NilString `json:"providerMessageId"`
+	// The link of a click; null for any other event.
+	URL NilString `json:"url"`
+	// Whether software, not the person, opened or clicked.
+	Machine bool `json:"machine"`
+	// The surface that sent the email.
+	Surface NilMessageSurface `json:"surface"`
+	// The kind of the Sending source the email was sent under.
+	SendingSource NilSendingSourceKind `json:"sendingSource"`
+	// The Sending domain the email was sent from.
+	SendingDomain NilString `json:"sendingDomain"`
+	// Whether the email went to a sender that delivers nowhere outside (a Test inbox).
+	Captured bool `json:"captured"`
+	// How the person unsubscribed, on `email.unsubscribed`; null on every other event.
+	Via NilOptOutVia `json:"via"`
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *EmailEngagementWebhookData) GetObservedAt() NilTimestamp {
+	return s.ObservedAt
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailEngagementWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EmailEngagementWebhookData) GetEmail() string {
+	return s.Email
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *EmailEngagementWebhookData) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EmailEngagementWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetAutomationStep returns the value of AutomationStep.
+func (s *EmailEngagementWebhookData) GetAutomationStep() NilWebhookAutomationStep {
+	return s.AutomationStep
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *EmailEngagementWebhookData) GetOutboundMessageID() NilEntityID {
+	return s.OutboundMessageID
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *EmailEngagementWebhookData) GetProviderMessageID() NilString {
+	return s.ProviderMessageID
+}
+
+// GetURL returns the value of URL.
+func (s *EmailEngagementWebhookData) GetURL() NilString {
+	return s.URL
+}
+
+// GetMachine returns the value of Machine.
+func (s *EmailEngagementWebhookData) GetMachine() bool {
+	return s.Machine
+}
+
+// GetSurface returns the value of Surface.
+func (s *EmailEngagementWebhookData) GetSurface() NilMessageSurface {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *EmailEngagementWebhookData) GetSendingSource() NilSendingSourceKind {
+	return s.SendingSource
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *EmailEngagementWebhookData) GetSendingDomain() NilString {
+	return s.SendingDomain
+}
+
+// GetCaptured returns the value of Captured.
+func (s *EmailEngagementWebhookData) GetCaptured() bool {
+	return s.Captured
+}
+
+// GetVia returns the value of Via.
+func (s *EmailEngagementWebhookData) GetVia() NilOptOutVia {
+	return s.Via
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *EmailEngagementWebhookData) SetObservedAt(val NilTimestamp) {
+	s.ObservedAt = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailEngagementWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EmailEngagementWebhookData) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *EmailEngagementWebhookData) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EmailEngagementWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetAutomationStep sets the value of AutomationStep.
+func (s *EmailEngagementWebhookData) SetAutomationStep(val NilWebhookAutomationStep) {
+	s.AutomationStep = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *EmailEngagementWebhookData) SetOutboundMessageID(val NilEntityID) {
+	s.OutboundMessageID = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *EmailEngagementWebhookData) SetProviderMessageID(val NilString) {
+	s.ProviderMessageID = val
+}
+
+// SetURL sets the value of URL.
+func (s *EmailEngagementWebhookData) SetURL(val NilString) {
+	s.URL = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *EmailEngagementWebhookData) SetMachine(val bool) {
+	s.Machine = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *EmailEngagementWebhookData) SetSurface(val NilMessageSurface) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *EmailEngagementWebhookData) SetSendingSource(val NilSendingSourceKind) {
+	s.SendingSource = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *EmailEngagementWebhookData) SetSendingDomain(val NilString) {
+	s.SendingDomain = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *EmailEngagementWebhookData) SetCaptured(val bool) {
+	s.Captured = val
+}
+
+// SetVia sets the value of Via.
+func (s *EmailEngagementWebhookData) SetVia(val NilOptOutVia) {
+	s.Via = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailOpenedWebhookEvent
+type EmailOpenedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailOpenedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EmailEngagementWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailOpenedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailOpenedWebhookEvent) GetType() EmailOpenedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailOpenedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailOpenedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailOpenedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailOpenedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailOpenedWebhookEvent) GetData() EmailEngagementWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailOpenedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailOpenedWebhookEvent) SetType(val EmailOpenedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailOpenedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailOpenedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailOpenedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailOpenedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailOpenedWebhookEvent) SetData(val EmailEngagementWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailOpenedWebhookEventType string
+
+const (
+	EmailOpenedWebhookEventTypeEmailOpened EmailOpenedWebhookEventType = "email.opened"
+)
+
+// AllValues returns all EmailOpenedWebhookEventType values.
+func (EmailOpenedWebhookEventType) AllValues() []EmailOpenedWebhookEventType {
+	return []EmailOpenedWebhookEventType{
+		EmailOpenedWebhookEventTypeEmailOpened,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailOpenedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailOpenedWebhookEventTypeEmailOpened:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailOpenedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailOpenedWebhookEventType(data) {
+	case EmailOpenedWebhookEventTypeEmailOpened:
+		*s = EmailOpenedWebhookEventTypeEmailOpened
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `email.resubscribed` (ADR 0013).
+// Ref: #/components/schemas/EmailResubscribedWebhookData
+type EmailResubscribedWebhookData struct {
+	ContactID EntityID `json:"contactId"`
+	Email     string   `json:"email"`
+	// The Sending source the address returned to.
+	Source SendingSourceKind `json:"source"`
+	// The Automation of an `automation` source; null on every other kind.
+	AutomationID NilEntityID `json:"automationId"`
+	// The Topic of a `topic` source; null on every other kind.
+	TopicID NilEntityID `json:"topicId"`
+	// How it returned: `confirmation`, `page` for the Preference page, or `api` where the customer's
+	// server lifted an opt-out it recorded (ADR 0270).
+	Via        ConsentReturnVia `json:"via"`
+	ObservedAt Timestamp        `json:"observedAt"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailResubscribedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EmailResubscribedWebhookData) GetEmail() string {
+	return s.Email
+}
+
+// GetSource returns the value of Source.
+func (s *EmailResubscribedWebhookData) GetSource() SendingSourceKind {
+	return s.Source
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EmailResubscribedWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *EmailResubscribedWebhookData) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetVia returns the value of Via.
+func (s *EmailResubscribedWebhookData) GetVia() ConsentReturnVia {
+	return s.Via
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *EmailResubscribedWebhookData) GetObservedAt() Timestamp {
+	return s.ObservedAt
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailResubscribedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EmailResubscribedWebhookData) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetSource sets the value of Source.
+func (s *EmailResubscribedWebhookData) SetSource(val SendingSourceKind) {
+	s.Source = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EmailResubscribedWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *EmailResubscribedWebhookData) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetVia sets the value of Via.
+func (s *EmailResubscribedWebhookData) SetVia(val ConsentReturnVia) {
+	s.Via = val
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *EmailResubscribedWebhookData) SetObservedAt(val Timestamp) {
+	s.ObservedAt = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailResubscribedWebhookEvent
+type EmailResubscribedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailResubscribedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EmailResubscribedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailResubscribedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailResubscribedWebhookEvent) GetType() EmailResubscribedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailResubscribedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailResubscribedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailResubscribedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailResubscribedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailResubscribedWebhookEvent) GetData() EmailResubscribedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailResubscribedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailResubscribedWebhookEvent) SetType(val EmailResubscribedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailResubscribedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailResubscribedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailResubscribedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailResubscribedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailResubscribedWebhookEvent) SetData(val EmailResubscribedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailResubscribedWebhookEventType string
+
+const (
+	EmailResubscribedWebhookEventTypeEmailResubscribed EmailResubscribedWebhookEventType = "email.resubscribed"
+)
+
+// AllValues returns all EmailResubscribedWebhookEventType values.
+func (EmailResubscribedWebhookEventType) AllValues() []EmailResubscribedWebhookEventType {
+	return []EmailResubscribedWebhookEventType{
+		EmailResubscribedWebhookEventTypeEmailResubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailResubscribedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailResubscribedWebhookEventTypeEmailResubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailResubscribedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailResubscribedWebhookEventType(data) {
+	case EmailResubscribedWebhookEventTypeEmailResubscribed:
+		*s = EmailResubscribedWebhookEventTypeEmailResubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
 // Ref: #/components/schemas/EmailSchemaResult
 type EmailSchemaResult struct {
@@ -28529,6 +33386,332 @@ func (s *EmailStepType) UnmarshalText(data []byte) error {
 	switch EmailStepType(data) {
 	case EmailStepTypeEmail:
 		*s = EmailStepTypeEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `email.unsubscribed`: an email's data, which names the Topic when the address left one
+// (ADR 0276). `sendingSource` is then `topic`, and `broadcastId` and `automationId` go on naming the
+// message whose link was used, when there was one.
+// Ref: #/components/schemas/EmailUnsubscribedWebhookData
+type EmailUnsubscribedWebhookData struct {
+	// When the provider or the tracker observed it; null when it was not observed apart from the event.
+	ObservedAt NilTimestamp `json:"observedAt"`
+	ContactID  NilEntityID  `json:"contactId"`
+	// The address the email went to.
+	Email string `json:"email"`
+	// The Broadcast the email came from; null for any other email.
+	BroadcastID NilEntityID `json:"broadcastId"`
+	// The Automation the email came from; null for any other email.
+	AutomationID NilEntityID `json:"automationId"`
+	// The Automation message's version and Step; null for any other email.
+	AutomationStep NilWebhookAutomationStep `json:"automationStep"`
+	// The Message the event is about.
+	OutboundMessageID NilEntityID `json:"outboundMessageId"`
+	// The provider's id of the message.
+	ProviderMessageID NilString `json:"providerMessageId"`
+	// The link of a click; null for any other event.
+	URL NilString `json:"url"`
+	// Whether software, not the person, opened or clicked.
+	Machine bool `json:"machine"`
+	// The surface that sent the email.
+	Surface NilMessageSurface `json:"surface"`
+	// The kind of the Sending source the email was sent under.
+	SendingSource NilSendingSourceKind `json:"sendingSource"`
+	// The Sending domain the email was sent from.
+	SendingDomain NilString `json:"sendingDomain"`
+	// Whether the email went to a sender that delivers nowhere outside (a Test inbox).
+	Captured bool `json:"captured"`
+	// How the person unsubscribed, on `email.unsubscribed`; null on every other event.
+	Via NilOptOutVia `json:"via"`
+	// The Topic of a `topic` Sending source; null on every other kind.
+	TopicID NilEntityID `json:"topicId"`
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *EmailUnsubscribedWebhookData) GetObservedAt() NilTimestamp {
+	return s.ObservedAt
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailUnsubscribedWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EmailUnsubscribedWebhookData) GetEmail() string {
+	return s.Email
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *EmailUnsubscribedWebhookData) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EmailUnsubscribedWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetAutomationStep returns the value of AutomationStep.
+func (s *EmailUnsubscribedWebhookData) GetAutomationStep() NilWebhookAutomationStep {
+	return s.AutomationStep
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *EmailUnsubscribedWebhookData) GetOutboundMessageID() NilEntityID {
+	return s.OutboundMessageID
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *EmailUnsubscribedWebhookData) GetProviderMessageID() NilString {
+	return s.ProviderMessageID
+}
+
+// GetURL returns the value of URL.
+func (s *EmailUnsubscribedWebhookData) GetURL() NilString {
+	return s.URL
+}
+
+// GetMachine returns the value of Machine.
+func (s *EmailUnsubscribedWebhookData) GetMachine() bool {
+	return s.Machine
+}
+
+// GetSurface returns the value of Surface.
+func (s *EmailUnsubscribedWebhookData) GetSurface() NilMessageSurface {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *EmailUnsubscribedWebhookData) GetSendingSource() NilSendingSourceKind {
+	return s.SendingSource
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *EmailUnsubscribedWebhookData) GetSendingDomain() NilString {
+	return s.SendingDomain
+}
+
+// GetCaptured returns the value of Captured.
+func (s *EmailUnsubscribedWebhookData) GetCaptured() bool {
+	return s.Captured
+}
+
+// GetVia returns the value of Via.
+func (s *EmailUnsubscribedWebhookData) GetVia() NilOptOutVia {
+	return s.Via
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *EmailUnsubscribedWebhookData) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *EmailUnsubscribedWebhookData) SetObservedAt(val NilTimestamp) {
+	s.ObservedAt = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailUnsubscribedWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EmailUnsubscribedWebhookData) SetEmail(val string) {
+	s.Email = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *EmailUnsubscribedWebhookData) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EmailUnsubscribedWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetAutomationStep sets the value of AutomationStep.
+func (s *EmailUnsubscribedWebhookData) SetAutomationStep(val NilWebhookAutomationStep) {
+	s.AutomationStep = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *EmailUnsubscribedWebhookData) SetOutboundMessageID(val NilEntityID) {
+	s.OutboundMessageID = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *EmailUnsubscribedWebhookData) SetProviderMessageID(val NilString) {
+	s.ProviderMessageID = val
+}
+
+// SetURL sets the value of URL.
+func (s *EmailUnsubscribedWebhookData) SetURL(val NilString) {
+	s.URL = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *EmailUnsubscribedWebhookData) SetMachine(val bool) {
+	s.Machine = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *EmailUnsubscribedWebhookData) SetSurface(val NilMessageSurface) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *EmailUnsubscribedWebhookData) SetSendingSource(val NilSendingSourceKind) {
+	s.SendingSource = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *EmailUnsubscribedWebhookData) SetSendingDomain(val NilString) {
+	s.SendingDomain = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *EmailUnsubscribedWebhookData) SetCaptured(val bool) {
+	s.Captured = val
+}
+
+// SetVia sets the value of Via.
+func (s *EmailUnsubscribedWebhookData) SetVia(val NilOptOutVia) {
+	s.Via = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *EmailUnsubscribedWebhookData) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/EmailUnsubscribedWebhookEvent
+type EmailUnsubscribedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type EmailUnsubscribedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EmailUnsubscribedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *EmailUnsubscribedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *EmailUnsubscribedWebhookEvent) GetType() EmailUnsubscribedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EmailUnsubscribedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *EmailUnsubscribedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *EmailUnsubscribedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EmailUnsubscribedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *EmailUnsubscribedWebhookEvent) GetData() EmailUnsubscribedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *EmailUnsubscribedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *EmailUnsubscribedWebhookEvent) SetType(val EmailUnsubscribedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EmailUnsubscribedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *EmailUnsubscribedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *EmailUnsubscribedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EmailUnsubscribedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *EmailUnsubscribedWebhookEvent) SetData(val EmailUnsubscribedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type EmailUnsubscribedWebhookEventType string
+
+const (
+	EmailUnsubscribedWebhookEventTypeEmailUnsubscribed EmailUnsubscribedWebhookEventType = "email.unsubscribed"
+)
+
+// AllValues returns all EmailUnsubscribedWebhookEventType values.
+func (EmailUnsubscribedWebhookEventType) AllValues() []EmailUnsubscribedWebhookEventType {
+	return []EmailUnsubscribedWebhookEventType{
+		EmailUnsubscribedWebhookEventTypeEmailUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EmailUnsubscribedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case EmailUnsubscribedWebhookEventTypeEmailUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EmailUnsubscribedWebhookEventType) UnmarshalText(data []byte) error {
+	switch EmailUnsubscribedWebhookEventType(data) {
+	case EmailUnsubscribedWebhookEventTypeEmailUnsubscribed:
+		*s = EmailUnsubscribedWebhookEventTypeEmailUnsubscribed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -29798,6 +34981,68 @@ func NewPresenceTestEngagementTrackingTestSum(v PresenceTest) EngagementTracking
 	return s
 }
 
+// The data of `email.engagement_tracking_granted`, `email.engagement_tracking_denied` and their `sms.`
+// and `telegram.` siblings.
+// Ref: #/components/schemas/EngagementTrackingWebhookData
+type EngagementTrackingWebhookData struct {
+	ContactID NilEntityID               `json:"contactId"`
+	Channel   EngagementTrackingChannel `json:"channel"`
+	// The address, the number in E.164 or the Telegram user id.
+	Destination string                       `json:"destination"`
+	Provenance  EngagementTrackingProvenance `json:"provenance"`
+	OccurredAt  Timestamp                    `json:"occurredAt"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EngagementTrackingWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetChannel returns the value of Channel.
+func (s *EngagementTrackingWebhookData) GetChannel() EngagementTrackingChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *EngagementTrackingWebhookData) GetDestination() string {
+	return s.Destination
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *EngagementTrackingWebhookData) GetProvenance() EngagementTrackingProvenance {
+	return s.Provenance
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EngagementTrackingWebhookData) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EngagementTrackingWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EngagementTrackingWebhookData) SetChannel(val EngagementTrackingChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *EngagementTrackingWebhookData) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *EngagementTrackingWebhookData) SetProvenance(val EngagementTrackingProvenance) {
+	s.Provenance = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EngagementTrackingWebhookData) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
 // An Action that enrolls the Contact in an Automation's live version, once ever.
 // Ref: #/components/schemas/EnrollAction
 type EnrollAction struct {
@@ -30075,6 +35320,79 @@ func (s *EnrollStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/EnrollmentCompletedWebhookData
+type EnrollmentCompletedWebhookData struct {
+	ContactID    EntityID  `json:"contactId"`
+	Email        NilString `json:"email"`
+	AutomationID EntityID  `json:"automationId"`
+	// Matches the Enrollment across its beginning and terminal outcome.
+	EnrollmentID EntityID `json:"enrollmentId"`
+	// The Automation version on which the Enrollment began.
+	AutomationVersion int32 `json:"automationVersion"`
+	// The last Step reached, when applicable.
+	StepID OptStepID `json:"stepId"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EnrollmentCompletedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EnrollmentCompletedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentCompletedWebhookData) GetAutomationID() EntityID {
+	return s.AutomationID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentCompletedWebhookData) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *EnrollmentCompletedWebhookData) GetAutomationVersion() int32 {
+	return s.AutomationVersion
+}
+
+// GetStepID returns the value of StepID.
+func (s *EnrollmentCompletedWebhookData) GetStepID() OptStepID {
+	return s.StepID
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EnrollmentCompletedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EnrollmentCompletedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentCompletedWebhookData) SetAutomationID(val EntityID) {
+	s.AutomationID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentCompletedWebhookData) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *EnrollmentCompletedWebhookData) SetAutomationVersion(val int32) {
+	s.AutomationVersion = val
+}
+
+// SetStepID sets the value of StepID.
+func (s *EnrollmentCompletedWebhookData) SetStepID(val OptStepID) {
+	s.StepID = val
+}
+
 // What exited an Enrollment before it completed.
 // Ref: #/components/schemas/EnrollmentExitReason
 type EnrollmentExitReason string
@@ -30144,6 +35462,186 @@ func (s *EnrollmentExitReason) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/EnrollmentExitWebhookData
+type EnrollmentExitWebhookData struct {
+	ContactID    EntityID  `json:"contactId"`
+	Email        NilString `json:"email"`
+	AutomationID EntityID  `json:"automationId"`
+	// Matches the Enrollment across its beginning and terminal outcome.
+	EnrollmentID EntityID `json:"enrollmentId"`
+	// The Automation version on which the Enrollment began.
+	AutomationVersion int32 `json:"automationVersion"`
+	// The last Step reached, when applicable.
+	StepID OptStepID `json:"stepId"`
+	// The Event action that decided the exit or goal, when one did.
+	DecidingAction OptString            `json:"decidingAction"`
+	Reason         EnrollmentExitReason `json:"reason"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EnrollmentExitWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EnrollmentExitWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentExitWebhookData) GetAutomationID() EntityID {
+	return s.AutomationID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentExitWebhookData) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *EnrollmentExitWebhookData) GetAutomationVersion() int32 {
+	return s.AutomationVersion
+}
+
+// GetStepID returns the value of StepID.
+func (s *EnrollmentExitWebhookData) GetStepID() OptStepID {
+	return s.StepID
+}
+
+// GetDecidingAction returns the value of DecidingAction.
+func (s *EnrollmentExitWebhookData) GetDecidingAction() OptString {
+	return s.DecidingAction
+}
+
+// GetReason returns the value of Reason.
+func (s *EnrollmentExitWebhookData) GetReason() EnrollmentExitReason {
+	return s.Reason
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EnrollmentExitWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EnrollmentExitWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentExitWebhookData) SetAutomationID(val EntityID) {
+	s.AutomationID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentExitWebhookData) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *EnrollmentExitWebhookData) SetAutomationVersion(val int32) {
+	s.AutomationVersion = val
+}
+
+// SetStepID sets the value of StepID.
+func (s *EnrollmentExitWebhookData) SetStepID(val OptStepID) {
+	s.StepID = val
+}
+
+// SetDecidingAction sets the value of DecidingAction.
+func (s *EnrollmentExitWebhookData) SetDecidingAction(val OptString) {
+	s.DecidingAction = val
+}
+
+// SetReason sets the value of Reason.
+func (s *EnrollmentExitWebhookData) SetReason(val EnrollmentExitReason) {
+	s.Reason = val
+}
+
+// Ref: #/components/schemas/EnrollmentFailedWebhookData
+type EnrollmentFailedWebhookData struct {
+	ContactID    EntityID  `json:"contactId"`
+	Email        NilString `json:"email"`
+	AutomationID EntityID  `json:"automationId"`
+	// Matches the Enrollment across its beginning and terminal outcome.
+	EnrollmentID EntityID `json:"enrollmentId"`
+	// The Automation version on which the Enrollment began.
+	AutomationVersion int32 `json:"automationVersion"`
+	// The last Step reached, when applicable.
+	StepID      OptStepID             `json:"stepId"`
+	FailureKind EnrollmentFailureKind `json:"failureKind"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EnrollmentFailedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EnrollmentFailedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentFailedWebhookData) GetAutomationID() EntityID {
+	return s.AutomationID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentFailedWebhookData) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *EnrollmentFailedWebhookData) GetAutomationVersion() int32 {
+	return s.AutomationVersion
+}
+
+// GetStepID returns the value of StepID.
+func (s *EnrollmentFailedWebhookData) GetStepID() OptStepID {
+	return s.StepID
+}
+
+// GetFailureKind returns the value of FailureKind.
+func (s *EnrollmentFailedWebhookData) GetFailureKind() EnrollmentFailureKind {
+	return s.FailureKind
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EnrollmentFailedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EnrollmentFailedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentFailedWebhookData) SetAutomationID(val EntityID) {
+	s.AutomationID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentFailedWebhookData) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *EnrollmentFailedWebhookData) SetAutomationVersion(val int32) {
+	s.AutomationVersion = val
+}
+
+// SetStepID sets the value of StepID.
+func (s *EnrollmentFailedWebhookData) SetStepID(val OptStepID) {
+	s.StepID = val
+}
+
+// SetFailureKind sets the value of FailureKind.
+func (s *EnrollmentFailedWebhookData) SetFailureKind(val EnrollmentFailureKind) {
+	s.FailureKind = val
 }
 
 // The failure category and any diagnostics from its HTTP Step.
@@ -30260,6 +35758,91 @@ func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// Ref: #/components/schemas/EnrollmentGoalWebhookData
+type EnrollmentGoalWebhookData struct {
+	ContactID    EntityID  `json:"contactId"`
+	Email        NilString `json:"email"`
+	AutomationID EntityID  `json:"automationId"`
+	// Matches the Enrollment across its beginning and terminal outcome.
+	EnrollmentID EntityID `json:"enrollmentId"`
+	// The Automation version on which the Enrollment began.
+	AutomationVersion int32 `json:"automationVersion"`
+	// The last Step reached, when applicable.
+	StepID OptStepID `json:"stepId"`
+	// The Event action that decided the exit or goal, when one did.
+	DecidingAction OptString `json:"decidingAction"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EnrollmentGoalWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EnrollmentGoalWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentGoalWebhookData) GetAutomationID() EntityID {
+	return s.AutomationID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentGoalWebhookData) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *EnrollmentGoalWebhookData) GetAutomationVersion() int32 {
+	return s.AutomationVersion
+}
+
+// GetStepID returns the value of StepID.
+func (s *EnrollmentGoalWebhookData) GetStepID() OptStepID {
+	return s.StepID
+}
+
+// GetDecidingAction returns the value of DecidingAction.
+func (s *EnrollmentGoalWebhookData) GetDecidingAction() OptString {
+	return s.DecidingAction
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EnrollmentGoalWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EnrollmentGoalWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentGoalWebhookData) SetAutomationID(val EntityID) {
+	s.AutomationID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentGoalWebhookData) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *EnrollmentGoalWebhookData) SetAutomationVersion(val int32) {
+	s.AutomationVersion = val
+}
+
+// SetStepID sets the value of StepID.
+func (s *EnrollmentGoalWebhookData) SetStepID(val OptStepID) {
+	s.StepID = val
+}
+
+// SetDecidingAction sets the value of DecidingAction.
+func (s *EnrollmentGoalWebhookData) SetDecidingAction(val OptString) {
+	s.DecidingAction = val
 }
 
 // The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a contact
@@ -31253,6 +36836,68 @@ func (s *EnrollmentTimelineStepBranchOutcomes) init() EnrollmentTimelineStepBran
 	return m
 }
 
+// The Enrollment identity carried by its beginning and every terminal outcome.
+// Ref: #/components/schemas/EnrollmentWebhookData
+type EnrollmentWebhookData struct {
+	ContactID    EntityID  `json:"contactId"`
+	Email        NilString `json:"email"`
+	AutomationID EntityID  `json:"automationId"`
+	// Matches the Enrollment across its beginning and terminal outcome.
+	EnrollmentID EntityID `json:"enrollmentId"`
+	// The Automation version on which the Enrollment began.
+	AutomationVersion int32 `json:"automationVersion"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EnrollmentWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *EnrollmentWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentWebhookData) GetAutomationID() EntityID {
+	return s.AutomationID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentWebhookData) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *EnrollmentWebhookData) GetAutomationVersion() int32 {
+	return s.AutomationVersion
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EnrollmentWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EnrollmentWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentWebhookData) SetAutomationID(val EntityID) {
+	s.AutomationID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentWebhookData) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *EnrollmentWebhookData) SetAutomationVersion(val int32) {
+	s.AutomationVersion = val
+}
+
 type EntityID string
 
 type EntryCooldownHours int32
@@ -31342,6 +36987,136 @@ func (s *EntryVerdict) UnmarshalText(data []byte) error {
 		return nil
 	case EntryVerdictSkipped:
 		*s = EntryVerdictSkipped
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// An anonymous device with the namespace its id is in.
+// Ref: #/components/schemas/ErasedVisitor
+type ErasedVisitor struct {
+	// The visitor id.
+	VisitorID string `json:"visitorId"`
+	// Whose id it is: the tracker's or a customer data platform's.
+	Namespace string `json:"namespace"`
+}
+
+// GetVisitorID returns the value of VisitorID.
+func (s *ErasedVisitor) GetVisitorID() string {
+	return s.VisitorID
+}
+
+// GetNamespace returns the value of Namespace.
+func (s *ErasedVisitor) GetNamespace() string {
+	return s.Namespace
+}
+
+// SetVisitorID sets the value of VisitorID.
+func (s *ErasedVisitor) SetVisitorID(val string) {
+	s.VisitorID = val
+}
+
+// SetNamespace sets the value of Namespace.
+func (s *ErasedVisitor) SetNamespace(val string) {
+	s.Namespace = val
+}
+
+// What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact
+// of a deleted User.
+// Ref: #/components/schemas/ErasureIdentifierKind
+type ErasureIdentifierKind string
+
+const (
+	ErasureIdentifierKindEmail     ErasureIdentifierKind = "email"
+	ErasureIdentifierKindVisitorID ErasureIdentifierKind = "visitor_id"
+	ErasureIdentifierKindContactID ErasureIdentifierKind = "contact_id"
+	ErasureIdentifierKindUserID    ErasureIdentifierKind = "user_id"
+)
+
+// AllValues returns all ErasureIdentifierKind values.
+func (ErasureIdentifierKind) AllValues() []ErasureIdentifierKind {
+	return []ErasureIdentifierKind{
+		ErasureIdentifierKindEmail,
+		ErasureIdentifierKindVisitorID,
+		ErasureIdentifierKindContactID,
+		ErasureIdentifierKindUserID,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ErasureIdentifierKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ErasureIdentifierKindEmail:
+		return []byte(s), nil
+	case ErasureIdentifierKindVisitorID:
+		return []byte(s), nil
+	case ErasureIdentifierKindContactID:
+		return []byte(s), nil
+	case ErasureIdentifierKindUserID:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ErasureIdentifierKind) UnmarshalText(data []byte) error {
+	switch ErasureIdentifierKind(data) {
+	case ErasureIdentifierKindEmail:
+		*s = ErasureIdentifierKindEmail
+		return nil
+	case ErasureIdentifierKindVisitorID:
+		*s = ErasureIdentifierKindVisitorID
+		return nil
+	case ErasureIdentifierKindContactID:
+		*s = ErasureIdentifierKindContactID
+		return nil
+	case ErasureIdentifierKindUserID:
+		*s = ErasureIdentifierKindUserID
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Who requested an Erasure.
+// Ref: #/components/schemas/ErasureRequesterKind
+type ErasureRequesterKind string
+
+const (
+	ErasureRequesterKindUser     ErasureRequesterKind = "user"
+	ErasureRequesterKindAPIToken ErasureRequesterKind = "api_token"
+)
+
+// AllValues returns all ErasureRequesterKind values.
+func (ErasureRequesterKind) AllValues() []ErasureRequesterKind {
+	return []ErasureRequesterKind{
+		ErasureRequesterKindUser,
+		ErasureRequesterKindAPIToken,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ErasureRequesterKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ErasureRequesterKindUser:
+		return []byte(s), nil
+	case ErasureRequesterKindAPIToken:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ErasureRequesterKind) UnmarshalText(data []byte) error {
+	switch ErasureRequesterKind(data) {
+	case ErasureRequesterKindUser:
+		*s = ErasureRequesterKindUser
+		return nil
+	case ErasureRequesterKindAPIToken:
+		*s = ErasureRequesterKindAPIToken
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -37920,6 +43695,501 @@ type MaxPerDay int32
 
 type MaxPerSecond int32
 
+// A tracked link visit correlated with its Outbound message.
+// Ref: #/components/schemas/MessageClickWebhookData
+type MessageClickWebhookData struct {
+	Channel           ChannelStateChannel  `json:"channel"`
+	Email             NilString            `json:"email"`
+	EnrollmentID      NilEntityID          `json:"enrollmentId"`
+	Surface           NilMessageSurface    `json:"surface"`
+	SendingSource     NilSendingSourceKind `json:"sendingSource"`
+	SendingDomain     NilString            `json:"sendingDomain"`
+	ProviderMessageID NilString            `json:"providerMessageId"`
+	// When the click was observed.
+	ObservedAt NilTimestamp `json:"observedAt"`
+	ContactID  NilEntityID  `json:"contactId"`
+	// Where the message went: an email address, a phone number in E.164, or a Telegram user ID.
+	Destination   string      `json:"destination"`
+	IntegrationID NilEntityID `json:"integrationId"`
+	// The link's target.
+	URL               string                   `json:"url"`
+	BroadcastID       NilEntityID              `json:"broadcastId"`
+	AutomationID      NilEntityID              `json:"automationId"`
+	AutomationStep    NilWebhookAutomationStep `json:"automationStep"`
+	OutboundMessageID EntityID                 `json:"outboundMessageId"`
+	// Whether software, not the person, clicked.
+	Machine bool `json:"machine"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageClickWebhookData) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetEmail returns the value of Email.
+func (s *MessageClickWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageClickWebhookData) GetEnrollmentID() NilEntityID {
+	return s.EnrollmentID
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageClickWebhookData) GetSurface() NilMessageSurface {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageClickWebhookData) GetSendingSource() NilSendingSourceKind {
+	return s.SendingSource
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *MessageClickWebhookData) GetSendingDomain() NilString {
+	return s.SendingDomain
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageClickWebhookData) GetProviderMessageID() NilString {
+	return s.ProviderMessageID
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *MessageClickWebhookData) GetObservedAt() NilTimestamp {
+	return s.ObservedAt
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageClickWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageClickWebhookData) GetDestination() string {
+	return s.Destination
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageClickWebhookData) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetURL returns the value of URL.
+func (s *MessageClickWebhookData) GetURL() string {
+	return s.URL
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageClickWebhookData) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageClickWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetAutomationStep returns the value of AutomationStep.
+func (s *MessageClickWebhookData) GetAutomationStep() NilWebhookAutomationStep {
+	return s.AutomationStep
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageClickWebhookData) GetOutboundMessageID() EntityID {
+	return s.OutboundMessageID
+}
+
+// GetMachine returns the value of Machine.
+func (s *MessageClickWebhookData) GetMachine() bool {
+	return s.Machine
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageClickWebhookData) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetEmail sets the value of Email.
+func (s *MessageClickWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageClickWebhookData) SetEnrollmentID(val NilEntityID) {
+	s.EnrollmentID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageClickWebhookData) SetSurface(val NilMessageSurface) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageClickWebhookData) SetSendingSource(val NilSendingSourceKind) {
+	s.SendingSource = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *MessageClickWebhookData) SetSendingDomain(val NilString) {
+	s.SendingDomain = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageClickWebhookData) SetProviderMessageID(val NilString) {
+	s.ProviderMessageID = val
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *MessageClickWebhookData) SetObservedAt(val NilTimestamp) {
+	s.ObservedAt = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageClickWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageClickWebhookData) SetDestination(val string) {
+	s.Destination = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageClickWebhookData) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetURL sets the value of URL.
+func (s *MessageClickWebhookData) SetURL(val string) {
+	s.URL = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageClickWebhookData) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageClickWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetAutomationStep sets the value of AutomationStep.
+func (s *MessageClickWebhookData) SetAutomationStep(val NilWebhookAutomationStep) {
+	s.AutomationStep = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageClickWebhookData) SetOutboundMessageID(val EntityID) {
+	s.OutboundMessageID = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *MessageClickWebhookData) SetMachine(val bool) {
+	s.Machine = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/MessageClickedWebhookEvent
+type MessageClickedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type MessageClickedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data MessageClickWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *MessageClickedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *MessageClickedWebhookEvent) GetType() MessageClickedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *MessageClickedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *MessageClickedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *MessageClickedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageClickedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *MessageClickedWebhookEvent) GetData() MessageClickWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *MessageClickedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *MessageClickedWebhookEvent) SetType(val MessageClickedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *MessageClickedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *MessageClickedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *MessageClickedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageClickedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *MessageClickedWebhookEvent) SetData(val MessageClickWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type MessageClickedWebhookEventType string
+
+const (
+	MessageClickedWebhookEventTypeMessageClicked MessageClickedWebhookEventType = "message.clicked"
+)
+
+// AllValues returns all MessageClickedWebhookEventType values.
+func (MessageClickedWebhookEventType) AllValues() []MessageClickedWebhookEventType {
+	return []MessageClickedWebhookEventType{
+		MessageClickedWebhookEventTypeMessageClicked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageClickedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageClickedWebhookEventTypeMessageClicked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageClickedWebhookEventType) UnmarshalText(data []byte) error {
+	switch MessageClickedWebhookEventType(data) {
+	case MessageClickedWebhookEventTypeMessageClicked:
+		*s = MessageClickedWebhookEventTypeMessageClicked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/MessageDeliveredWebhookEvent
+type MessageDeliveredWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type MessageDeliveredWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data MessageDeliveryWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *MessageDeliveredWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *MessageDeliveredWebhookEvent) GetType() MessageDeliveredWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *MessageDeliveredWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *MessageDeliveredWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *MessageDeliveredWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageDeliveredWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *MessageDeliveredWebhookEvent) GetData() MessageDeliveryWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *MessageDeliveredWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *MessageDeliveredWebhookEvent) SetType(val MessageDeliveredWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *MessageDeliveredWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *MessageDeliveredWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *MessageDeliveredWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageDeliveredWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *MessageDeliveredWebhookEvent) SetData(val MessageDeliveryWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type MessageDeliveredWebhookEventType string
+
+const (
+	MessageDeliveredWebhookEventTypeMessageDelivered MessageDeliveredWebhookEventType = "message.delivered"
+)
+
+// AllValues returns all MessageDeliveredWebhookEventType values.
+func (MessageDeliveredWebhookEventType) AllValues() []MessageDeliveredWebhookEventType {
+	return []MessageDeliveredWebhookEventType{
+		MessageDeliveredWebhookEventTypeMessageDelivered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageDeliveredWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageDeliveredWebhookEventTypeMessageDelivered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageDeliveredWebhookEventType) UnmarshalText(data []byte) error {
+	switch MessageDeliveredWebhookEventType(data) {
+	case MessageDeliveredWebhookEventTypeMessageDelivered:
+		*s = MessageDeliveredWebhookEventTypeMessageDelivered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Channels whose providers report final delivery.
+// Ref: #/components/schemas/MessageDeliveryChannel
+type MessageDeliveryChannel string
+
+const (
+	MessageDeliveryChannelEmail MessageDeliveryChannel = "email"
+	MessageDeliveryChannelSMS   MessageDeliveryChannel = "sms"
+)
+
+// AllValues returns all MessageDeliveryChannel values.
+func (MessageDeliveryChannel) AllValues() []MessageDeliveryChannel {
+	return []MessageDeliveryChannel{
+		MessageDeliveryChannelEmail,
+		MessageDeliveryChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageDeliveryChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageDeliveryChannelEmail:
+		return []byte(s), nil
+	case MessageDeliveryChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageDeliveryChannel) UnmarshalText(data []byte) error {
+	switch MessageDeliveryChannel(data) {
+	case MessageDeliveryChannelEmail:
+		*s = MessageDeliveryChannelEmail
+		return nil
+	case MessageDeliveryChannelSMS:
+		*s = MessageDeliveryChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered; `sent`,
 // accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`; `unconfirmed`)
 // and the provider's reports. `unconfirmed` is final: the provider's answer never came, so the message
@@ -38003,6 +44273,210 @@ func (s *MessageDeliveryState) UnmarshalText(data []byte) error {
 	}
 }
 
+// A delivery observation and the message references known when it was recorded.
+// Ref: #/components/schemas/MessageDeliveryWebhookData
+type MessageDeliveryWebhookData struct {
+	AutomationStep    NilWebhookAutomationStep `json:"automationStep"`
+	EnrollmentID      NilEntityID              `json:"enrollmentId"`
+	ProviderMessageID NilString                `json:"providerMessageId"`
+	Channel           MessageDeliveryChannel   `json:"channel"`
+	ObservedAt        NilTimestamp             `json:"observedAt"`
+	ContactID         NilEntityID              `json:"contactId"`
+	Email             NilString                `json:"email"`
+	Destination       NilString                `json:"destination"`
+	IntegrationID     NilEntityID              `json:"integrationId"`
+	OutboundMessageID NilEntityID              `json:"outboundMessageId"`
+	BroadcastID       NilEntityID              `json:"broadcastId"`
+	AutomationID      NilEntityID              `json:"automationId"`
+	Surface           NilMessageSurface        `json:"surface"`
+	SendingSource     NilSendingSourceKind     `json:"sendingSource"`
+	SendingDomain     NilString                `json:"sendingDomain"`
+	Reason            NilString                `json:"reason"`
+	Captured          bool                     `json:"captured"`
+	// The provider's code of an undelivered text.
+	ErrorCode NilString `json:"errorCode"`
+}
+
+// GetAutomationStep returns the value of AutomationStep.
+func (s *MessageDeliveryWebhookData) GetAutomationStep() NilWebhookAutomationStep {
+	return s.AutomationStep
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageDeliveryWebhookData) GetEnrollmentID() NilEntityID {
+	return s.EnrollmentID
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageDeliveryWebhookData) GetProviderMessageID() NilString {
+	return s.ProviderMessageID
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageDeliveryWebhookData) GetChannel() MessageDeliveryChannel {
+	return s.Channel
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *MessageDeliveryWebhookData) GetObservedAt() NilTimestamp {
+	return s.ObservedAt
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageDeliveryWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *MessageDeliveryWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageDeliveryWebhookData) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageDeliveryWebhookData) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageDeliveryWebhookData) GetOutboundMessageID() NilEntityID {
+	return s.OutboundMessageID
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageDeliveryWebhookData) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageDeliveryWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageDeliveryWebhookData) GetSurface() NilMessageSurface {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageDeliveryWebhookData) GetSendingSource() NilSendingSourceKind {
+	return s.SendingSource
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *MessageDeliveryWebhookData) GetSendingDomain() NilString {
+	return s.SendingDomain
+}
+
+// GetReason returns the value of Reason.
+func (s *MessageDeliveryWebhookData) GetReason() NilString {
+	return s.Reason
+}
+
+// GetCaptured returns the value of Captured.
+func (s *MessageDeliveryWebhookData) GetCaptured() bool {
+	return s.Captured
+}
+
+// GetErrorCode returns the value of ErrorCode.
+func (s *MessageDeliveryWebhookData) GetErrorCode() NilString {
+	return s.ErrorCode
+}
+
+// SetAutomationStep sets the value of AutomationStep.
+func (s *MessageDeliveryWebhookData) SetAutomationStep(val NilWebhookAutomationStep) {
+	s.AutomationStep = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageDeliveryWebhookData) SetEnrollmentID(val NilEntityID) {
+	s.EnrollmentID = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageDeliveryWebhookData) SetProviderMessageID(val NilString) {
+	s.ProviderMessageID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageDeliveryWebhookData) SetChannel(val MessageDeliveryChannel) {
+	s.Channel = val
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *MessageDeliveryWebhookData) SetObservedAt(val NilTimestamp) {
+	s.ObservedAt = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageDeliveryWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *MessageDeliveryWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageDeliveryWebhookData) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageDeliveryWebhookData) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageDeliveryWebhookData) SetOutboundMessageID(val NilEntityID) {
+	s.OutboundMessageID = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageDeliveryWebhookData) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageDeliveryWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageDeliveryWebhookData) SetSurface(val NilMessageSurface) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageDeliveryWebhookData) SetSendingSource(val NilSendingSourceKind) {
+	s.SendingSource = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *MessageDeliveryWebhookData) SetSendingDomain(val NilString) {
+	s.SendingDomain = val
+}
+
+// SetReason sets the value of Reason.
+func (s *MessageDeliveryWebhookData) SetReason(val NilString) {
+	s.Reason = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *MessageDeliveryWebhookData) SetCaptured(val bool) {
+	s.Captured = val
+}
+
+// SetErrorCode sets the value of ErrorCode.
+func (s *MessageDeliveryWebhookData) SetErrorCode(val NilString) {
+	s.ErrorCode = val
+}
+
 // What a test of an Enrollment's own message asks of it: that it was opened (an email Step's message
 // only) or clicked.
 // Ref: #/components/schemas/MessageEngagement
@@ -38045,6 +44519,455 @@ func (s *MessageEngagement) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/MessageFailedWebhookEvent
+type MessageFailedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type MessageFailedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data MessageOutcomeWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *MessageFailedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *MessageFailedWebhookEvent) GetType() MessageFailedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *MessageFailedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *MessageFailedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *MessageFailedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageFailedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *MessageFailedWebhookEvent) GetData() MessageOutcomeWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *MessageFailedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *MessageFailedWebhookEvent) SetType(val MessageFailedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *MessageFailedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *MessageFailedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *MessageFailedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageFailedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *MessageFailedWebhookEvent) SetData(val MessageOutcomeWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type MessageFailedWebhookEventType string
+
+const (
+	MessageFailedWebhookEventTypeMessageFailed MessageFailedWebhookEventType = "message.failed"
+)
+
+// AllValues returns all MessageFailedWebhookEventType values.
+func (MessageFailedWebhookEventType) AllValues() []MessageFailedWebhookEventType {
+	return []MessageFailedWebhookEventType{
+		MessageFailedWebhookEventTypeMessageFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageFailedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageFailedWebhookEventTypeMessageFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageFailedWebhookEventType) UnmarshalText(data []byte) error {
+	switch MessageFailedWebhookEventType(data) {
+	case MessageFailedWebhookEventTypeMessageFailed:
+		*s = MessageFailedWebhookEventTypeMessageFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/MessageOutcomeReason
+type MessageOutcomeReason string
+
+const (
+	MessageOutcomeReasonSuppressed             MessageOutcomeReason = "suppressed"
+	MessageOutcomeReasonUnsubscribedEverything MessageOutcomeReason = "unsubscribed_everything"
+	MessageOutcomeReasonUnsubscribedSource     MessageOutcomeReason = "unsubscribed_source"
+	MessageOutcomeReasonControlGroup           MessageOutcomeReason = "control_group"
+	MessageOutcomeReasonUnconfirmed            MessageOutcomeReason = "unconfirmed"
+	MessageOutcomeReasonNoDestination          MessageOutcomeReason = "no_destination"
+	MessageOutcomeReasonContactErased          MessageOutcomeReason = "contact_erased"
+	MessageOutcomeReasonNoLocalTime            MessageOutcomeReason = "no_local_time"
+	MessageOutcomeReasonFrequencyCap           MessageOutcomeReason = "frequency_cap"
+	MessageOutcomeReasonInvalidContent         MessageOutcomeReason = "invalid_content"
+	MessageOutcomeReasonProviderRefused        MessageOutcomeReason = "provider_refused"
+	MessageOutcomeReasonSettingsUnusable       MessageOutcomeReason = "settings_unusable"
+	MessageOutcomeReasonRetriesExhausted       MessageOutcomeReason = "retries_exhausted"
+	MessageOutcomeReasonRecipientFailed        MessageOutcomeReason = "recipient_failed"
+	MessageOutcomeReasonProviderAnswerUnknown  MessageOutcomeReason = "provider_answer_unknown"
+	MessageOutcomeReasonLeaseExpired           MessageOutcomeReason = "lease_expired"
+)
+
+// AllValues returns all MessageOutcomeReason values.
+func (MessageOutcomeReason) AllValues() []MessageOutcomeReason {
+	return []MessageOutcomeReason{
+		MessageOutcomeReasonSuppressed,
+		MessageOutcomeReasonUnsubscribedEverything,
+		MessageOutcomeReasonUnsubscribedSource,
+		MessageOutcomeReasonControlGroup,
+		MessageOutcomeReasonUnconfirmed,
+		MessageOutcomeReasonNoDestination,
+		MessageOutcomeReasonContactErased,
+		MessageOutcomeReasonNoLocalTime,
+		MessageOutcomeReasonFrequencyCap,
+		MessageOutcomeReasonInvalidContent,
+		MessageOutcomeReasonProviderRefused,
+		MessageOutcomeReasonSettingsUnusable,
+		MessageOutcomeReasonRetriesExhausted,
+		MessageOutcomeReasonRecipientFailed,
+		MessageOutcomeReasonProviderAnswerUnknown,
+		MessageOutcomeReasonLeaseExpired,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageOutcomeReason) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageOutcomeReasonSuppressed:
+		return []byte(s), nil
+	case MessageOutcomeReasonUnsubscribedEverything:
+		return []byte(s), nil
+	case MessageOutcomeReasonUnsubscribedSource:
+		return []byte(s), nil
+	case MessageOutcomeReasonControlGroup:
+		return []byte(s), nil
+	case MessageOutcomeReasonUnconfirmed:
+		return []byte(s), nil
+	case MessageOutcomeReasonNoDestination:
+		return []byte(s), nil
+	case MessageOutcomeReasonContactErased:
+		return []byte(s), nil
+	case MessageOutcomeReasonNoLocalTime:
+		return []byte(s), nil
+	case MessageOutcomeReasonFrequencyCap:
+		return []byte(s), nil
+	case MessageOutcomeReasonInvalidContent:
+		return []byte(s), nil
+	case MessageOutcomeReasonProviderRefused:
+		return []byte(s), nil
+	case MessageOutcomeReasonSettingsUnusable:
+		return []byte(s), nil
+	case MessageOutcomeReasonRetriesExhausted:
+		return []byte(s), nil
+	case MessageOutcomeReasonRecipientFailed:
+		return []byte(s), nil
+	case MessageOutcomeReasonProviderAnswerUnknown:
+		return []byte(s), nil
+	case MessageOutcomeReasonLeaseExpired:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageOutcomeReason) UnmarshalText(data []byte) error {
+	switch MessageOutcomeReason(data) {
+	case MessageOutcomeReasonSuppressed:
+		*s = MessageOutcomeReasonSuppressed
+		return nil
+	case MessageOutcomeReasonUnsubscribedEverything:
+		*s = MessageOutcomeReasonUnsubscribedEverything
+		return nil
+	case MessageOutcomeReasonUnsubscribedSource:
+		*s = MessageOutcomeReasonUnsubscribedSource
+		return nil
+	case MessageOutcomeReasonControlGroup:
+		*s = MessageOutcomeReasonControlGroup
+		return nil
+	case MessageOutcomeReasonUnconfirmed:
+		*s = MessageOutcomeReasonUnconfirmed
+		return nil
+	case MessageOutcomeReasonNoDestination:
+		*s = MessageOutcomeReasonNoDestination
+		return nil
+	case MessageOutcomeReasonContactErased:
+		*s = MessageOutcomeReasonContactErased
+		return nil
+	case MessageOutcomeReasonNoLocalTime:
+		*s = MessageOutcomeReasonNoLocalTime
+		return nil
+	case MessageOutcomeReasonFrequencyCap:
+		*s = MessageOutcomeReasonFrequencyCap
+		return nil
+	case MessageOutcomeReasonInvalidContent:
+		*s = MessageOutcomeReasonInvalidContent
+		return nil
+	case MessageOutcomeReasonProviderRefused:
+		*s = MessageOutcomeReasonProviderRefused
+		return nil
+	case MessageOutcomeReasonSettingsUnusable:
+		*s = MessageOutcomeReasonSettingsUnusable
+		return nil
+	case MessageOutcomeReasonRetriesExhausted:
+		*s = MessageOutcomeReasonRetriesExhausted
+		return nil
+	case MessageOutcomeReasonRecipientFailed:
+		*s = MessageOutcomeReasonRecipientFailed
+		return nil
+	case MessageOutcomeReasonProviderAnswerUnknown:
+		*s = MessageOutcomeReasonProviderAnswerUnknown
+		return nil
+	case MessageOutcomeReasonLeaseExpired:
+		*s = MessageOutcomeReasonLeaseExpired
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The final outcome of one logical Outbound message.
+// Ref: #/components/schemas/MessageOutcomeWebhookData
+type MessageOutcomeWebhookData struct {
+	AutomationStep    NilWebhookAutomationStep `json:"automationStep"`
+	EnrollmentID      NilEntityID              `json:"enrollmentId"`
+	Channel           ChannelStateChannel      `json:"channel"`
+	ContactID         NilEntityID              `json:"contactId"`
+	Email             NilString                `json:"email"`
+	Destination       NilString                `json:"destination"`
+	IntegrationID     NilEntityID              `json:"integrationId"`
+	BroadcastID       NilEntityID              `json:"broadcastId"`
+	AutomationID      NilEntityID              `json:"automationId"`
+	OutboundMessageID EntityID                 `json:"outboundMessageId"`
+	Surface           MessageSurface           `json:"surface"`
+	SendingSource     NilSendingSourceKind     `json:"sendingSource"`
+	SendingDomain     NilString                `json:"sendingDomain"`
+	ProviderMessageID NilString                `json:"providerMessageId"`
+	Reason            NilMessageOutcomeReason  `json:"reason"`
+	Captured          bool                     `json:"captured"`
+}
+
+// GetAutomationStep returns the value of AutomationStep.
+func (s *MessageOutcomeWebhookData) GetAutomationStep() NilWebhookAutomationStep {
+	return s.AutomationStep
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageOutcomeWebhookData) GetEnrollmentID() NilEntityID {
+	return s.EnrollmentID
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageOutcomeWebhookData) GetChannel() ChannelStateChannel {
+	return s.Channel
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageOutcomeWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *MessageOutcomeWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageOutcomeWebhookData) GetDestination() NilString {
+	return s.Destination
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageOutcomeWebhookData) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageOutcomeWebhookData) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageOutcomeWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageOutcomeWebhookData) GetOutboundMessageID() EntityID {
+	return s.OutboundMessageID
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageOutcomeWebhookData) GetSurface() MessageSurface {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageOutcomeWebhookData) GetSendingSource() NilSendingSourceKind {
+	return s.SendingSource
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *MessageOutcomeWebhookData) GetSendingDomain() NilString {
+	return s.SendingDomain
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageOutcomeWebhookData) GetProviderMessageID() NilString {
+	return s.ProviderMessageID
+}
+
+// GetReason returns the value of Reason.
+func (s *MessageOutcomeWebhookData) GetReason() NilMessageOutcomeReason {
+	return s.Reason
+}
+
+// GetCaptured returns the value of Captured.
+func (s *MessageOutcomeWebhookData) GetCaptured() bool {
+	return s.Captured
+}
+
+// SetAutomationStep sets the value of AutomationStep.
+func (s *MessageOutcomeWebhookData) SetAutomationStep(val NilWebhookAutomationStep) {
+	s.AutomationStep = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageOutcomeWebhookData) SetEnrollmentID(val NilEntityID) {
+	s.EnrollmentID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageOutcomeWebhookData) SetChannel(val ChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageOutcomeWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *MessageOutcomeWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageOutcomeWebhookData) SetDestination(val NilString) {
+	s.Destination = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageOutcomeWebhookData) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageOutcomeWebhookData) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageOutcomeWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageOutcomeWebhookData) SetOutboundMessageID(val EntityID) {
+	s.OutboundMessageID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageOutcomeWebhookData) SetSurface(val MessageSurface) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageOutcomeWebhookData) SetSendingSource(val NilSendingSourceKind) {
+	s.SendingSource = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *MessageOutcomeWebhookData) SetSendingDomain(val NilString) {
+	s.SendingDomain = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageOutcomeWebhookData) SetProviderMessageID(val NilString) {
+	s.ProviderMessageID = val
+}
+
+// SetReason sets the value of Reason.
+func (s *MessageOutcomeWebhookData) SetReason(val NilMessageOutcomeReason) {
+	s.Reason = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *MessageOutcomeWebhookData) SetCaptured(val bool) {
+	s.Captured = val
 }
 
 // One email the Workspace sent or tried to send: the record of a transactional send, which
@@ -38336,6 +45259,262 @@ func (s *MessageSender) UnmarshalText(data []byte) error {
 	}
 }
 
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/MessageSentWebhookEvent
+type MessageSentWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type MessageSentWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data MessageOutcomeWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *MessageSentWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *MessageSentWebhookEvent) GetType() MessageSentWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *MessageSentWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *MessageSentWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *MessageSentWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageSentWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *MessageSentWebhookEvent) GetData() MessageOutcomeWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *MessageSentWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *MessageSentWebhookEvent) SetType(val MessageSentWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *MessageSentWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *MessageSentWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *MessageSentWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageSentWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *MessageSentWebhookEvent) SetData(val MessageOutcomeWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type MessageSentWebhookEventType string
+
+const (
+	MessageSentWebhookEventTypeMessageSent MessageSentWebhookEventType = "message.sent"
+)
+
+// AllValues returns all MessageSentWebhookEventType values.
+func (MessageSentWebhookEventType) AllValues() []MessageSentWebhookEventType {
+	return []MessageSentWebhookEventType{
+		MessageSentWebhookEventTypeMessageSent,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageSentWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageSentWebhookEventTypeMessageSent:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageSentWebhookEventType) UnmarshalText(data []byte) error {
+	switch MessageSentWebhookEventType(data) {
+	case MessageSentWebhookEventTypeMessageSent:
+		*s = MessageSentWebhookEventTypeMessageSent
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/MessageSkippedWebhookEvent
+type MessageSkippedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type MessageSkippedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data MessageOutcomeWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *MessageSkippedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *MessageSkippedWebhookEvent) GetType() MessageSkippedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *MessageSkippedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *MessageSkippedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *MessageSkippedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageSkippedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *MessageSkippedWebhookEvent) GetData() MessageOutcomeWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *MessageSkippedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *MessageSkippedWebhookEvent) SetType(val MessageSkippedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *MessageSkippedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *MessageSkippedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *MessageSkippedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageSkippedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *MessageSkippedWebhookEvent) SetData(val MessageOutcomeWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type MessageSkippedWebhookEventType string
+
+const (
+	MessageSkippedWebhookEventTypeMessageSkipped MessageSkippedWebhookEventType = "message.skipped"
+)
+
+// AllValues returns all MessageSkippedWebhookEventType values.
+func (MessageSkippedWebhookEventType) AllValues() []MessageSkippedWebhookEventType {
+	return []MessageSkippedWebhookEventType{
+		MessageSkippedWebhookEventTypeMessageSkipped,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageSkippedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageSkippedWebhookEventTypeMessageSkipped:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageSkippedWebhookEventType) UnmarshalText(data []byte) error {
+	switch MessageSkippedWebhookEventType(data) {
+	case MessageSkippedWebhookEventTypeMessageSkipped:
+		*s = MessageSkippedWebhookEventTypeMessageSkipped
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // The style of an email message (ADR 0218): its colors, fonts and button radius, set when the message
 // is authored and changed for that message alone. A write without one takes the Workspace's saved
 // style. Every field is required.
@@ -38515,6 +45694,333 @@ func (s *MessageStyleInput) SetBodyFont(val FontFamily) {
 // SetButtonRadius sets the value of ButtonRadius.
 func (s *MessageStyleInput) SetButtonRadius(val int32) {
 	s.ButtonRadius = val
+}
+
+// The part of the product that asked for a send: the kind of its Outbound message, or a Test send.
+// Ref: #/components/schemas/MessageSurface
+type MessageSurface string
+
+const (
+	MessageSurfaceBroadcast     MessageSurface = "broadcast"
+	MessageSurfaceAutomation    MessageSurface = "automation"
+	MessageSurfaceTransactional MessageSurface = "transactional"
+	MessageSurfaceConfirmation  MessageSurface = "confirmation"
+	MessageSurfaceTest          MessageSurface = "test"
+	MessageSurfacePreference    MessageSurface = "preference"
+)
+
+// AllValues returns all MessageSurface values.
+func (MessageSurface) AllValues() []MessageSurface {
+	return []MessageSurface{
+		MessageSurfaceBroadcast,
+		MessageSurfaceAutomation,
+		MessageSurfaceTransactional,
+		MessageSurfaceConfirmation,
+		MessageSurfaceTest,
+		MessageSurfacePreference,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageSurface) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageSurfaceBroadcast:
+		return []byte(s), nil
+	case MessageSurfaceAutomation:
+		return []byte(s), nil
+	case MessageSurfaceTransactional:
+		return []byte(s), nil
+	case MessageSurfaceConfirmation:
+		return []byte(s), nil
+	case MessageSurfaceTest:
+		return []byte(s), nil
+	case MessageSurfacePreference:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageSurface) UnmarshalText(data []byte) error {
+	switch MessageSurface(data) {
+	case MessageSurfaceBroadcast:
+		*s = MessageSurfaceBroadcast
+		return nil
+	case MessageSurfaceAutomation:
+		*s = MessageSurfaceAutomation
+		return nil
+	case MessageSurfaceTransactional:
+		*s = MessageSurfaceTransactional
+		return nil
+	case MessageSurfaceConfirmation:
+		*s = MessageSurfaceConfirmation
+		return nil
+	case MessageSurfaceTest:
+		*s = MessageSurfaceTest
+		return nil
+	case MessageSurfacePreference:
+		*s = MessageSurfacePreference
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/MessageUnconfirmedWebhookEvent
+type MessageUnconfirmedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type MessageUnconfirmedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data MessageOutcomeWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *MessageUnconfirmedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *MessageUnconfirmedWebhookEvent) GetType() MessageUnconfirmedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *MessageUnconfirmedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *MessageUnconfirmedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *MessageUnconfirmedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageUnconfirmedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *MessageUnconfirmedWebhookEvent) GetData() MessageOutcomeWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *MessageUnconfirmedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *MessageUnconfirmedWebhookEvent) SetType(val MessageUnconfirmedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *MessageUnconfirmedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *MessageUnconfirmedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *MessageUnconfirmedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageUnconfirmedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *MessageUnconfirmedWebhookEvent) SetData(val MessageOutcomeWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type MessageUnconfirmedWebhookEventType string
+
+const (
+	MessageUnconfirmedWebhookEventTypeMessageUnconfirmed MessageUnconfirmedWebhookEventType = "message.unconfirmed"
+)
+
+// AllValues returns all MessageUnconfirmedWebhookEventType values.
+func (MessageUnconfirmedWebhookEventType) AllValues() []MessageUnconfirmedWebhookEventType {
+	return []MessageUnconfirmedWebhookEventType{
+		MessageUnconfirmedWebhookEventTypeMessageUnconfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageUnconfirmedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageUnconfirmedWebhookEventTypeMessageUnconfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageUnconfirmedWebhookEventType) UnmarshalText(data []byte) error {
+	switch MessageUnconfirmedWebhookEventType(data) {
+	case MessageUnconfirmedWebhookEventTypeMessageUnconfirmed:
+		*s = MessageUnconfirmedWebhookEventTypeMessageUnconfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/MessageUndeliveredWebhookEvent
+type MessageUndeliveredWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type MessageUndeliveredWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data MessageDeliveryWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *MessageUndeliveredWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *MessageUndeliveredWebhookEvent) GetType() MessageUndeliveredWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *MessageUndeliveredWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *MessageUndeliveredWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *MessageUndeliveredWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageUndeliveredWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *MessageUndeliveredWebhookEvent) GetData() MessageDeliveryWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *MessageUndeliveredWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *MessageUndeliveredWebhookEvent) SetType(val MessageUndeliveredWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *MessageUndeliveredWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *MessageUndeliveredWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *MessageUndeliveredWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageUndeliveredWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *MessageUndeliveredWebhookEvent) SetData(val MessageDeliveryWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type MessageUndeliveredWebhookEventType string
+
+const (
+	MessageUndeliveredWebhookEventTypeMessageUndelivered MessageUndeliveredWebhookEventType = "message.undelivered"
+)
+
+// AllValues returns all MessageUndeliveredWebhookEventType values.
+func (MessageUndeliveredWebhookEventType) AllValues() []MessageUndeliveredWebhookEventType {
+	return []MessageUndeliveredWebhookEventType{
+		MessageUndeliveredWebhookEventTypeMessageUndelivered,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageUndeliveredWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageUndeliveredWebhookEventTypeMessageUndelivered:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageUndeliveredWebhookEventType) UnmarshalText(data []byte) error {
+	switch MessageUndeliveredWebhookEventType(data) {
+	case MessageUndeliveredWebhookEventTypeMessageUndelivered:
+		*s = MessageUndeliveredWebhookEventTypeMessageUndelivered
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 type MinuteOfDay int32
@@ -39341,6 +46847,72 @@ func NewNilBoolFromPtr(v *bool) NilBool {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilBool) Ptr() *bool {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilBounceKind returns new NilBounceKind with value set to v.
+func NewNilBounceKind(v BounceKind) NilBounceKind {
+	return NilBounceKind{
+		Value: v,
+	}
+}
+
+// NilBounceKind is nullable BounceKind.
+type NilBounceKind struct {
+	Value BounceKind
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilBounceKind) SetTo(v BounceKind) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilBounceKind) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilBounceKind) SetToNull() {
+	o.Null = true
+	var v BounceKind
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilBounceKind) Get() (v BounceKind, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilBounceKind) Or(d BounceKind) BounceKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilBounceKindFromPtr returns new NilBounceKind with value set to *v.
+//
+// A nil v is null.
+func NewNilBounceKindFromPtr(v *BounceKind) NilBounceKind {
+	if v == nil {
+		return NilBounceKind{
+			Null: true,
+		}
+	}
+	return NewNilBounceKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilBounceKind) Ptr() *BounceKind {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -41130,6 +48702,138 @@ func (o NilMailboxProvider) Ptr() *MailboxProvider {
 	return &v
 }
 
+// NewNilMessageOutcomeReason returns new NilMessageOutcomeReason with value set to v.
+func NewNilMessageOutcomeReason(v MessageOutcomeReason) NilMessageOutcomeReason {
+	return NilMessageOutcomeReason{
+		Value: v,
+	}
+}
+
+// NilMessageOutcomeReason is nullable MessageOutcomeReason.
+type NilMessageOutcomeReason struct {
+	Value MessageOutcomeReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMessageOutcomeReason) SetTo(v MessageOutcomeReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMessageOutcomeReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMessageOutcomeReason) SetToNull() {
+	o.Null = true
+	var v MessageOutcomeReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMessageOutcomeReason) Get() (v MessageOutcomeReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMessageOutcomeReason) Or(d MessageOutcomeReason) MessageOutcomeReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMessageOutcomeReasonFromPtr returns new NilMessageOutcomeReason with value set to *v.
+//
+// A nil v is null.
+func NewNilMessageOutcomeReasonFromPtr(v *MessageOutcomeReason) NilMessageOutcomeReason {
+	if v == nil {
+		return NilMessageOutcomeReason{
+			Null: true,
+		}
+	}
+	return NewNilMessageOutcomeReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMessageOutcomeReason) Ptr() *MessageOutcomeReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilMessageSurface returns new NilMessageSurface with value set to v.
+func NewNilMessageSurface(v MessageSurface) NilMessageSurface {
+	return NilMessageSurface{
+		Value: v,
+	}
+}
+
+// NilMessageSurface is nullable MessageSurface.
+type NilMessageSurface struct {
+	Value MessageSurface
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMessageSurface) SetTo(v MessageSurface) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMessageSurface) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMessageSurface) SetToNull() {
+	o.Null = true
+	var v MessageSurface
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMessageSurface) Get() (v MessageSurface, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMessageSurface) Or(d MessageSurface) MessageSurface {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMessageSurfaceFromPtr returns new NilMessageSurface with value set to *v.
+//
+// A nil v is null.
+func NewNilMessageSurfaceFromPtr(v *MessageSurface) NilMessageSurface {
+	if v == nil {
+		return NilMessageSurface{
+			Null: true,
+		}
+	}
+	return NewNilMessageSurface(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMessageSurface) Ptr() *MessageSurface {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilName returns new NilName with value set to v.
 func NewNilName(v Name) NilName {
 	return NilName{
@@ -42120,6 +49824,72 @@ func (o NilSendingSource) Ptr() *SendingSource {
 	return &v
 }
 
+// NewNilSendingSourceKind returns new NilSendingSourceKind with value set to v.
+func NewNilSendingSourceKind(v SendingSourceKind) NilSendingSourceKind {
+	return NilSendingSourceKind{
+		Value: v,
+	}
+}
+
+// NilSendingSourceKind is nullable SendingSourceKind.
+type NilSendingSourceKind struct {
+	Value SendingSourceKind
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSendingSourceKind) SetTo(v SendingSourceKind) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSendingSourceKind) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSendingSourceKind) SetToNull() {
+	o.Null = true
+	var v SendingSourceKind
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSendingSourceKind) Get() (v SendingSourceKind, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSendingSourceKind) Or(d SendingSourceKind) SendingSourceKind {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSendingSourceKindFromPtr returns new NilSendingSourceKind with value set to *v.
+//
+// A nil v is null.
+func NewNilSendingSourceKindFromPtr(v *SendingSourceKind) NilSendingSourceKind {
+	if v == nil {
+		return NilSendingSourceKind{
+			Null: true,
+		}
+	}
+	return NewNilSendingSourceKind(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSendingSourceKind) Ptr() *SendingSourceKind {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSkippedReason returns new NilSkippedReason with value set to v.
 func NewNilSkippedReason(v SkippedReason) NilSkippedReason {
 	return NilSkippedReason{
@@ -42707,6 +50477,72 @@ func NewNilVersionNumberFromPtr(v *VersionNumber) NilVersionNumber {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilVersionNumber) Ptr() *VersionNumber {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWebhookAutomationStep returns new NilWebhookAutomationStep with value set to v.
+func NewNilWebhookAutomationStep(v WebhookAutomationStep) NilWebhookAutomationStep {
+	return NilWebhookAutomationStep{
+		Value: v,
+	}
+}
+
+// NilWebhookAutomationStep is nullable WebhookAutomationStep.
+type NilWebhookAutomationStep struct {
+	Value WebhookAutomationStep
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWebhookAutomationStep) SetTo(v WebhookAutomationStep) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWebhookAutomationStep) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWebhookAutomationStep) SetToNull() {
+	o.Null = true
+	var v WebhookAutomationStep
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWebhookAutomationStep) Get() (v WebhookAutomationStep, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWebhookAutomationStep) Or(d WebhookAutomationStep) WebhookAutomationStep {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWebhookAutomationStepFromPtr returns new NilWebhookAutomationStep with value set to *v.
+//
+// A nil v is null.
+func NewNilWebhookAutomationStepFromPtr(v *WebhookAutomationStep) NilWebhookAutomationStep {
+	if v == nil {
+		return NilWebhookAutomationStep{
+			Null: true,
+		}
+	}
+	return NewNilWebhookAutomationStep(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWebhookAutomationStep) Ptr() *WebhookAutomationStep {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -43306,6 +51142,518 @@ func (s *OnceEnrollmentOccurrenceRecurrence) UnmarshalText(data []byte) error {
 	switch OnceEnrollmentOccurrenceRecurrence(data) {
 	case OnceEnrollmentOccurrenceRecurrenceOnce:
 		*s = OnceEnrollmentOccurrenceRecurrenceOnce
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/OnsiteFormClickedWebhookEvent
+type OnsiteFormClickedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type OnsiteFormClickedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data CustomerEventWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *OnsiteFormClickedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *OnsiteFormClickedWebhookEvent) GetType() OnsiteFormClickedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *OnsiteFormClickedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *OnsiteFormClickedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *OnsiteFormClickedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *OnsiteFormClickedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *OnsiteFormClickedWebhookEvent) GetData() CustomerEventWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *OnsiteFormClickedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *OnsiteFormClickedWebhookEvent) SetType(val OnsiteFormClickedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *OnsiteFormClickedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *OnsiteFormClickedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *OnsiteFormClickedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *OnsiteFormClickedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *OnsiteFormClickedWebhookEvent) SetData(val CustomerEventWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type OnsiteFormClickedWebhookEventType string
+
+const (
+	OnsiteFormClickedWebhookEventTypeOnsiteFormClicked OnsiteFormClickedWebhookEventType = "onsite_form.clicked"
+)
+
+// AllValues returns all OnsiteFormClickedWebhookEventType values.
+func (OnsiteFormClickedWebhookEventType) AllValues() []OnsiteFormClickedWebhookEventType {
+	return []OnsiteFormClickedWebhookEventType{
+		OnsiteFormClickedWebhookEventTypeOnsiteFormClicked,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormClickedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormClickedWebhookEventTypeOnsiteFormClicked:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormClickedWebhookEventType) UnmarshalText(data []byte) error {
+	switch OnsiteFormClickedWebhookEventType(data) {
+	case OnsiteFormClickedWebhookEventTypeOnsiteFormClicked:
+		*s = OnsiteFormClickedWebhookEventTypeOnsiteFormClicked
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/OnsiteFormClosedWebhookEvent
+type OnsiteFormClosedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type OnsiteFormClosedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data CustomerEventWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *OnsiteFormClosedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *OnsiteFormClosedWebhookEvent) GetType() OnsiteFormClosedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *OnsiteFormClosedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *OnsiteFormClosedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *OnsiteFormClosedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *OnsiteFormClosedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *OnsiteFormClosedWebhookEvent) GetData() CustomerEventWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *OnsiteFormClosedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *OnsiteFormClosedWebhookEvent) SetType(val OnsiteFormClosedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *OnsiteFormClosedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *OnsiteFormClosedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *OnsiteFormClosedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *OnsiteFormClosedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *OnsiteFormClosedWebhookEvent) SetData(val CustomerEventWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type OnsiteFormClosedWebhookEventType string
+
+const (
+	OnsiteFormClosedWebhookEventTypeOnsiteFormClosed OnsiteFormClosedWebhookEventType = "onsite_form.closed"
+)
+
+// AllValues returns all OnsiteFormClosedWebhookEventType values.
+func (OnsiteFormClosedWebhookEventType) AllValues() []OnsiteFormClosedWebhookEventType {
+	return []OnsiteFormClosedWebhookEventType{
+		OnsiteFormClosedWebhookEventTypeOnsiteFormClosed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormClosedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormClosedWebhookEventTypeOnsiteFormClosed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormClosedWebhookEventType) UnmarshalText(data []byte) error {
+	switch OnsiteFormClosedWebhookEventType(data) {
+	case OnsiteFormClosedWebhookEventTypeOnsiteFormClosed:
+		*s = OnsiteFormClosedWebhookEventTypeOnsiteFormClosed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/OnsiteFormShownWebhookEvent
+type OnsiteFormShownWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type OnsiteFormShownWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data CustomerEventWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *OnsiteFormShownWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *OnsiteFormShownWebhookEvent) GetType() OnsiteFormShownWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *OnsiteFormShownWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *OnsiteFormShownWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *OnsiteFormShownWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *OnsiteFormShownWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *OnsiteFormShownWebhookEvent) GetData() CustomerEventWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *OnsiteFormShownWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *OnsiteFormShownWebhookEvent) SetType(val OnsiteFormShownWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *OnsiteFormShownWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *OnsiteFormShownWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *OnsiteFormShownWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *OnsiteFormShownWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *OnsiteFormShownWebhookEvent) SetData(val CustomerEventWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type OnsiteFormShownWebhookEventType string
+
+const (
+	OnsiteFormShownWebhookEventTypeOnsiteFormShown OnsiteFormShownWebhookEventType = "onsite_form.shown"
+)
+
+// AllValues returns all OnsiteFormShownWebhookEventType values.
+func (OnsiteFormShownWebhookEventType) AllValues() []OnsiteFormShownWebhookEventType {
+	return []OnsiteFormShownWebhookEventType{
+		OnsiteFormShownWebhookEventTypeOnsiteFormShown,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormShownWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormShownWebhookEventTypeOnsiteFormShown:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormShownWebhookEventType) UnmarshalText(data []byte) error {
+	switch OnsiteFormShownWebhookEventType(data) {
+	case OnsiteFormShownWebhookEventTypeOnsiteFormShown:
+		*s = OnsiteFormShownWebhookEventTypeOnsiteFormShown
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/OnsiteFormSubmittedWebhookEvent
+type OnsiteFormSubmittedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type OnsiteFormSubmittedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data CustomerEventWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *OnsiteFormSubmittedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *OnsiteFormSubmittedWebhookEvent) GetType() OnsiteFormSubmittedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *OnsiteFormSubmittedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *OnsiteFormSubmittedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *OnsiteFormSubmittedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *OnsiteFormSubmittedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *OnsiteFormSubmittedWebhookEvent) GetData() CustomerEventWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *OnsiteFormSubmittedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *OnsiteFormSubmittedWebhookEvent) SetType(val OnsiteFormSubmittedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *OnsiteFormSubmittedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *OnsiteFormSubmittedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *OnsiteFormSubmittedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *OnsiteFormSubmittedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *OnsiteFormSubmittedWebhookEvent) SetData(val CustomerEventWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type OnsiteFormSubmittedWebhookEventType string
+
+const (
+	OnsiteFormSubmittedWebhookEventTypeOnsiteFormSubmitted OnsiteFormSubmittedWebhookEventType = "onsite_form.submitted"
+)
+
+// AllValues returns all OnsiteFormSubmittedWebhookEventType values.
+func (OnsiteFormSubmittedWebhookEventType) AllValues() []OnsiteFormSubmittedWebhookEventType {
+	return []OnsiteFormSubmittedWebhookEventType{
+		OnsiteFormSubmittedWebhookEventTypeOnsiteFormSubmitted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormSubmittedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormSubmittedWebhookEventTypeOnsiteFormSubmitted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormSubmittedWebhookEventType) UnmarshalText(data []byte) error {
+	switch OnsiteFormSubmittedWebhookEventType(data) {
+	case OnsiteFormSubmittedWebhookEventTypeOnsiteFormSubmitted:
+		*s = OnsiteFormSubmittedWebhookEventTypeOnsiteFormSubmitted
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -44981,6 +53329,136 @@ func (o OptConsentChannel) Ptr() *ConsentChannel {
 	return &v
 }
 
+// NewOptConsentReturnVia returns new OptConsentReturnVia with value set to v.
+func NewOptConsentReturnVia(v ConsentReturnVia) OptConsentReturnVia {
+	return OptConsentReturnVia{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptConsentReturnVia is optional ConsentReturnVia.
+type OptConsentReturnVia struct {
+	Value ConsentReturnVia
+	Set   bool
+}
+
+// IsSet returns true if OptConsentReturnVia was set.
+func (o OptConsentReturnVia) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptConsentReturnVia) Reset() {
+	var v ConsentReturnVia
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptConsentReturnVia) SetTo(v ConsentReturnVia) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptConsentReturnVia) Get() (v ConsentReturnVia, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptConsentReturnVia) Or(d ConsentReturnVia) ConsentReturnVia {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptConsentReturnViaFromPtr returns new OptConsentReturnVia with value set to *v.
+//
+// A nil v is not set.
+func NewOptConsentReturnViaFromPtr(v *ConsentReturnVia) OptConsentReturnVia {
+	if v == nil {
+		return OptConsentReturnVia{}
+	}
+	return NewOptConsentReturnVia(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptConsentReturnVia) Ptr() *ConsentReturnVia {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptContactCoreField returns new OptContactCoreField with value set to v.
+func NewOptContactCoreField(v ContactCoreField) OptContactCoreField {
+	return OptContactCoreField{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptContactCoreField is optional ContactCoreField.
+type OptContactCoreField struct {
+	Value ContactCoreField
+	Set   bool
+}
+
+// IsSet returns true if OptContactCoreField was set.
+func (o OptContactCoreField) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptContactCoreField) Reset() {
+	var v ContactCoreField
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptContactCoreField) SetTo(v ContactCoreField) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptContactCoreField) Get() (v ContactCoreField, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptContactCoreField) Or(d ContactCoreField) ContactCoreField {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptContactCoreFieldFromPtr returns new OptContactCoreField with value set to *v.
+//
+// A nil v is not set.
+func NewOptContactCoreFieldFromPtr(v *ContactCoreField) OptContactCoreField {
+	if v == nil {
+		return OptContactCoreField{}
+	}
+	return NewOptContactCoreField(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptContactCoreField) Ptr() *ContactCoreField {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptContactEngagementTrackingInput returns new OptContactEngagementTrackingInput with value set to v.
 func NewOptContactEngagementTrackingInput(v ContactEngagementTrackingInput) OptContactEngagementTrackingInput {
 	return OptContactEngagementTrackingInput{
@@ -45039,6 +53517,71 @@ func NewOptContactEngagementTrackingInputFromPtr(v *ContactEngagementTrackingInp
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptContactEngagementTrackingInput) Ptr() *ContactEngagementTrackingInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptContactFieldChangedWebhookDataNewValue returns new OptContactFieldChangedWebhookDataNewValue with value set to v.
+func NewOptContactFieldChangedWebhookDataNewValue(v ContactFieldChangedWebhookDataNewValue) OptContactFieldChangedWebhookDataNewValue {
+	return OptContactFieldChangedWebhookDataNewValue{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptContactFieldChangedWebhookDataNewValue is optional ContactFieldChangedWebhookDataNewValue.
+type OptContactFieldChangedWebhookDataNewValue struct {
+	Value ContactFieldChangedWebhookDataNewValue
+	Set   bool
+}
+
+// IsSet returns true if OptContactFieldChangedWebhookDataNewValue was set.
+func (o OptContactFieldChangedWebhookDataNewValue) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptContactFieldChangedWebhookDataNewValue) Reset() {
+	var v ContactFieldChangedWebhookDataNewValue
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptContactFieldChangedWebhookDataNewValue) SetTo(v ContactFieldChangedWebhookDataNewValue) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptContactFieldChangedWebhookDataNewValue) Get() (v ContactFieldChangedWebhookDataNewValue, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptContactFieldChangedWebhookDataNewValue) Or(d ContactFieldChangedWebhookDataNewValue) ContactFieldChangedWebhookDataNewValue {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptContactFieldChangedWebhookDataNewValueFromPtr returns new OptContactFieldChangedWebhookDataNewValue with value set to *v.
+//
+// A nil v is not set.
+func NewOptContactFieldChangedWebhookDataNewValueFromPtr(v *ContactFieldChangedWebhookDataNewValue) OptContactFieldChangedWebhookDataNewValue {
+	if v == nil {
+		return OptContactFieldChangedWebhookDataNewValue{}
+	}
+	return NewOptContactFieldChangedWebhookDataNewValue(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptContactFieldChangedWebhookDataNewValue) Ptr() *ContactFieldChangedWebhookDataNewValue {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -48907,6 +57450,92 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 	}
 }
 
+// The data of `contact.opt_outs_carried`.
+// Ref: #/components/schemas/OptOutsCarriedWebhookData
+type OptOutsCarriedWebhookData struct {
+	ContactID EntityID                  `json:"contactId"`
+	Channel   EngagementTrackingChannel `json:"channel"`
+	// The Contact's new address, on email.
+	Email NilString `json:"email"`
+	// The Contact's new number, on sms.
+	Phone NilString `json:"phone"`
+	// The Sending sources whose Unsubscribes were carried to the new destination.
+	Sources []CarriedSourceWebhookData `json:"sources"`
+	// How they came: `address_change`.
+	Via        string    `json:"via"`
+	ObservedAt Timestamp `json:"observedAt"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *OptOutsCarriedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetChannel returns the value of Channel.
+func (s *OptOutsCarriedWebhookData) GetChannel() EngagementTrackingChannel {
+	return s.Channel
+}
+
+// GetEmail returns the value of Email.
+func (s *OptOutsCarriedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetPhone returns the value of Phone.
+func (s *OptOutsCarriedWebhookData) GetPhone() NilString {
+	return s.Phone
+}
+
+// GetSources returns the value of Sources.
+func (s *OptOutsCarriedWebhookData) GetSources() []CarriedSourceWebhookData {
+	return s.Sources
+}
+
+// GetVia returns the value of Via.
+func (s *OptOutsCarriedWebhookData) GetVia() string {
+	return s.Via
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *OptOutsCarriedWebhookData) GetObservedAt() Timestamp {
+	return s.ObservedAt
+}
+
+// SetContactID sets the value of ContactID.
+func (s *OptOutsCarriedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *OptOutsCarriedWebhookData) SetChannel(val EngagementTrackingChannel) {
+	s.Channel = val
+}
+
+// SetEmail sets the value of Email.
+func (s *OptOutsCarriedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *OptOutsCarriedWebhookData) SetPhone(val NilString) {
+	s.Phone = val
+}
+
+// SetSources sets the value of Sources.
+func (s *OptOutsCarriedWebhookData) SetSources(val []CarriedSourceWebhookData) {
+	s.Sources = val
+}
+
+// SetVia sets the value of Via.
+func (s *OptOutsCarriedWebhookData) SetVia(val string) {
+	s.Via = val
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *OptOutsCarriedWebhookData) SetObservedAt(val Timestamp) {
+	s.ObservedAt = val
+}
+
 // NewOptPathPreviewSend returns new OptPathPreviewSend with value set to v.
 func NewOptPathPreviewSend(v PathPreviewSend) OptPathPreviewSend {
 	return OptPathPreviewSend{
@@ -50655,6 +59284,71 @@ func NewOptWaitUntilWentOnFromPtr(v *WaitUntilWentOn) OptWaitUntilWentOn {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptWaitUntilWentOn) Ptr() *WaitUntilWentOn {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptWebhookAttemptOutcome returns new OptWebhookAttemptOutcome with value set to v.
+func NewOptWebhookAttemptOutcome(v WebhookAttemptOutcome) OptWebhookAttemptOutcome {
+	return OptWebhookAttemptOutcome{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWebhookAttemptOutcome is optional WebhookAttemptOutcome.
+type OptWebhookAttemptOutcome struct {
+	Value WebhookAttemptOutcome
+	Set   bool
+}
+
+// IsSet returns true if OptWebhookAttemptOutcome was set.
+func (o OptWebhookAttemptOutcome) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWebhookAttemptOutcome) Reset() {
+	var v WebhookAttemptOutcome
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWebhookAttemptOutcome) SetTo(v WebhookAttemptOutcome) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWebhookAttemptOutcome) Get() (v WebhookAttemptOutcome, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWebhookAttemptOutcome) Or(d WebhookAttemptOutcome) WebhookAttemptOutcome {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWebhookAttemptOutcomeFromPtr returns new OptWebhookAttemptOutcome with value set to *v.
+//
+// A nil v is not set.
+func NewOptWebhookAttemptOutcomeFromPtr(v *WebhookAttemptOutcome) OptWebhookAttemptOutcome {
+	if v == nil {
+		return OptWebhookAttemptOutcome{}
+	}
+	return NewOptWebhookAttemptOutcome(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWebhookAttemptOutcome) Ptr() *WebhookAttemptOutcome {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -54278,6 +62972,7 @@ const (
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
 	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
 	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
+	ProblemCodeWebhookEndpointDisabled         ProblemCode = "webhook_endpoint_disabled"
 )
 
 // AllValues returns all ProblemCode values.
@@ -54325,6 +63020,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeImageStorageNotConfigured,
 		ProblemCodeTopicFixed,
 		ProblemCodeTopicArchived,
+		ProblemCodeWebhookEndpointDisabled,
 	}
 }
 
@@ -54414,6 +63110,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeTopicFixed:
 		return []byte(s), nil
 	case ProblemCodeTopicArchived:
+		return []byte(s), nil
+	case ProblemCodeWebhookEndpointDisabled:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -54548,6 +63246,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeTopicArchived:
 		*s = ProblemCodeTopicArchived
+		return nil
+	case ProblemCodeWebhookEndpointDisabled:
+		*s = ProblemCodeWebhookEndpointDisabled
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -55107,12 +63808,15 @@ func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesCreateRes()             
 func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                    {}
 func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhookAttemptsGetRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhookAttemptsListRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhookRedeliveriesCreateRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhookSecretRotationsCreateRes()       {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()         {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                        {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()           {}
 func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()        {}
 func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                       {}
@@ -56221,6 +64925,771 @@ func (s *RateTriple) SetRate(val NilFloat64) {
 	s.Rate = val
 }
 
+// ReceiveAuditEntry2XX is 2XX pattern response for ReceiveAuditEntry operation.
+type ReceiveAuditEntry2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveAuditEntry2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveAuditEntry2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveAutomationCompleted2XX is 2XX pattern response for ReceiveAutomationCompleted operation.
+type ReceiveAutomationCompleted2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveAutomationCompleted2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveAutomationCompleted2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveAutomationEnrolled2XX is 2XX pattern response for ReceiveAutomationEnrolled operation.
+type ReceiveAutomationEnrolled2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveAutomationEnrolled2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveAutomationEnrolled2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveAutomationExited2XX is 2XX pattern response for ReceiveAutomationExited operation.
+type ReceiveAutomationExited2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveAutomationExited2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveAutomationExited2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveAutomationFailed2XX is 2XX pattern response for ReceiveAutomationFailed operation.
+type ReceiveAutomationFailed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveAutomationFailed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveAutomationFailed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveAutomationGoalReached2XX is 2XX pattern response for ReceiveAutomationGoalReached operation.
+type ReceiveAutomationGoalReached2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveAutomationGoalReached2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveAutomationGoalReached2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveContactConsentSuperseded2XX is 2XX pattern response for ReceiveContactConsentSuperseded operation.
+type ReceiveContactConsentSuperseded2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveContactConsentSuperseded2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveContactConsentSuperseded2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveContactCreated2XX is 2XX pattern response for ReceiveContactCreated operation.
+type ReceiveContactCreated2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveContactCreated2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveContactCreated2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveContactErased2XX is 2XX pattern response for ReceiveContactErased operation.
+type ReceiveContactErased2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveContactErased2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveContactErased2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveContactFieldChanged2XX is 2XX pattern response for ReceiveContactFieldChanged operation.
+type ReceiveContactFieldChanged2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveContactFieldChanged2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveContactFieldChanged2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveContactOptOutsCarried2XX is 2XX pattern response for ReceiveContactOptOutsCarried operation.
+type ReceiveContactOptOutsCarried2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveContactOptOutsCarried2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveContactOptOutsCarried2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveContactTagged2XX is 2XX pattern response for ReceiveContactTagged operation.
+type ReceiveContactTagged2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveContactTagged2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveContactTagged2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveContactUntagged2XX is 2XX pattern response for ReceiveContactUntagged operation.
+type ReceiveContactUntagged2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveContactUntagged2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveContactUntagged2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveCustomer2XX is 2XX pattern response for ReceiveCustomer operation.
+type ReceiveCustomer2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveCustomer2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveCustomer2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailBounced2XX is 2XX pattern response for ReceiveEmailBounced operation.
+type ReceiveEmailBounced2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailBounced2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailBounced2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailComplained2XX is 2XX pattern response for ReceiveEmailComplained operation.
+type ReceiveEmailComplained2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailComplained2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailComplained2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailConfirmed2XX is 2XX pattern response for ReceiveEmailConfirmed operation.
+type ReceiveEmailConfirmed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailConfirmed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailConfirmed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailDelayed2XX is 2XX pattern response for ReceiveEmailDelayed operation.
+type ReceiveEmailDelayed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailDelayed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailDelayed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailDropped2XX is 2XX pattern response for ReceiveEmailDropped operation.
+type ReceiveEmailDropped2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailDropped2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailDropped2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailEngagementTrackingDenied2XX is 2XX pattern response for ReceiveEmailEngagementTrackingDenied operation.
+type ReceiveEmailEngagementTrackingDenied2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailEngagementTrackingDenied2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailEngagementTrackingDenied2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailEngagementTrackingGranted2XX is 2XX pattern response for ReceiveEmailEngagementTrackingGranted operation.
+type ReceiveEmailEngagementTrackingGranted2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailEngagementTrackingGranted2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailEngagementTrackingGranted2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailOpened2XX is 2XX pattern response for ReceiveEmailOpened operation.
+type ReceiveEmailOpened2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailOpened2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailOpened2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailResubscribed2XX is 2XX pattern response for ReceiveEmailResubscribed operation.
+type ReceiveEmailResubscribed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailResubscribed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailResubscribed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveEmailUnsubscribed2XX is 2XX pattern response for ReceiveEmailUnsubscribed operation.
+type ReceiveEmailUnsubscribed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveEmailUnsubscribed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveEmailUnsubscribed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveMessageClicked2XX is 2XX pattern response for ReceiveMessageClicked operation.
+type ReceiveMessageClicked2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveMessageClicked2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveMessageClicked2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveMessageDelivered2XX is 2XX pattern response for ReceiveMessageDelivered operation.
+type ReceiveMessageDelivered2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveMessageDelivered2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveMessageDelivered2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveMessageFailed2XX is 2XX pattern response for ReceiveMessageFailed operation.
+type ReceiveMessageFailed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveMessageFailed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveMessageFailed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveMessageSent2XX is 2XX pattern response for ReceiveMessageSent operation.
+type ReceiveMessageSent2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveMessageSent2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveMessageSent2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveMessageSkipped2XX is 2XX pattern response for ReceiveMessageSkipped operation.
+type ReceiveMessageSkipped2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveMessageSkipped2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveMessageSkipped2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveMessageUnconfirmed2XX is 2XX pattern response for ReceiveMessageUnconfirmed operation.
+type ReceiveMessageUnconfirmed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveMessageUnconfirmed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveMessageUnconfirmed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveMessageUndelivered2XX is 2XX pattern response for ReceiveMessageUndelivered operation.
+type ReceiveMessageUndelivered2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveMessageUndelivered2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveMessageUndelivered2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveNeedsAttentionOpened2XX is 2XX pattern response for ReceiveNeedsAttentionOpened operation.
+type ReceiveNeedsAttentionOpened2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveNeedsAttentionOpened2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveNeedsAttentionOpened2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveNeedsAttentionResolved2XX is 2XX pattern response for ReceiveNeedsAttentionResolved operation.
+type ReceiveNeedsAttentionResolved2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveNeedsAttentionResolved2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveNeedsAttentionResolved2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveOnsiteFormClicked2XX is 2XX pattern response for ReceiveOnsiteFormClicked operation.
+type ReceiveOnsiteFormClicked2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveOnsiteFormClicked2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveOnsiteFormClicked2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveOnsiteFormClosed2XX is 2XX pattern response for ReceiveOnsiteFormClosed operation.
+type ReceiveOnsiteFormClosed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveOnsiteFormClosed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveOnsiteFormClosed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveOnsiteFormShown2XX is 2XX pattern response for ReceiveOnsiteFormShown operation.
+type ReceiveOnsiteFormShown2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveOnsiteFormShown2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveOnsiteFormShown2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveOnsiteFormSubmitted2XX is 2XX pattern response for ReceiveOnsiteFormSubmitted operation.
+type ReceiveOnsiteFormSubmitted2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveOnsiteFormSubmitted2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveOnsiteFormSubmitted2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveSMSConfirmed2XX is 2XX pattern response for ReceiveSMSConfirmed operation.
+type ReceiveSMSConfirmed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveSMSConfirmed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveSMSConfirmed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveSMSEngagementTrackingDenied2XX is 2XX pattern response for ReceiveSMSEngagementTrackingDenied operation.
+type ReceiveSMSEngagementTrackingDenied2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveSMSEngagementTrackingDenied2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveSMSEngagementTrackingDenied2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveSMSEngagementTrackingGranted2XX is 2XX pattern response for ReceiveSMSEngagementTrackingGranted operation.
+type ReceiveSMSEngagementTrackingGranted2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveSMSEngagementTrackingGranted2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveSMSEngagementTrackingGranted2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveSMSReceived2XX is 2XX pattern response for ReceiveSMSReceived operation.
+type ReceiveSMSReceived2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveSMSReceived2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveSMSReceived2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveSMSUnsubscribed2XX is 2XX pattern response for ReceiveSMSUnsubscribed operation.
+type ReceiveSMSUnsubscribed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveSMSUnsubscribed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveSMSUnsubscribed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveSuppressionAdded2XX is 2XX pattern response for ReceiveSuppressionAdded operation.
+type ReceiveSuppressionAdded2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveSuppressionAdded2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveSuppressionAdded2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveSuppressionLifted2XX is 2XX pattern response for ReceiveSuppressionLifted operation.
+type ReceiveSuppressionLifted2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveSuppressionLifted2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveSuppressionLifted2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveTelegramBound2XX is 2XX pattern response for ReceiveTelegramBound operation.
+type ReceiveTelegramBound2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveTelegramBound2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveTelegramBound2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveTelegramEngagementTrackingDenied2XX is 2XX pattern response for ReceiveTelegramEngagementTrackingDenied operation.
+type ReceiveTelegramEngagementTrackingDenied2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveTelegramEngagementTrackingDenied2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveTelegramEngagementTrackingDenied2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveTelegramEngagementTrackingGranted2XX is 2XX pattern response for ReceiveTelegramEngagementTrackingGranted operation.
+type ReceiveTelegramEngagementTrackingGranted2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveTelegramEngagementTrackingGranted2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveTelegramEngagementTrackingGranted2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveTelegramReceived2XX is 2XX pattern response for ReceiveTelegramReceived operation.
+type ReceiveTelegramReceived2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveTelegramReceived2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveTelegramReceived2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveTelegramResubscribed2XX is 2XX pattern response for ReceiveTelegramResubscribed operation.
+type ReceiveTelegramResubscribed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveTelegramResubscribed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveTelegramResubscribed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveTelegramUnbound2XX is 2XX pattern response for ReceiveTelegramUnbound operation.
+type ReceiveTelegramUnbound2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveTelegramUnbound2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveTelegramUnbound2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// ReceiveTelegramUnsubscribed2XX is 2XX pattern response for ReceiveTelegramUnsubscribed operation.
+type ReceiveTelegramUnsubscribed2XX struct {
+	StatusCode int
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *ReceiveTelegramUnsubscribed2XX) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *ReceiveTelegramUnsubscribed2XX) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
 // An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as
 // `imported`: a grant or a refusal, by the operation it is sent to.
 // Ref: #/components/schemas/RecordEngagementTrackingInput
@@ -56825,6 +66294,23 @@ func (s *RecordedEngagementTrackingConsentHeaders) SetResponse(val RecordedEngag
 
 func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingGrantsCreateRes()   {}
 func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingRefusalsCreateRes() {}
+
+// Request body for redelivering a kept delivery.
+// Ref: #/components/schemas/RedeliverWebhookInput
+type RedeliverWebhookInput struct {
+	// The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days.
+	DeliveryID string `json:"deliveryId"`
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *RedeliverWebhookInput) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *RedeliverWebhookInput) SetDeliveryID(val string) {
+	s.DeliveryID = val
+}
 
 // An Action that removes a Tag from the Contact.
 // Ref: #/components/schemas/RemoveTagAction
@@ -61523,6 +71009,667 @@ type SMSBroadcastsUpdatePreconditionRequired ProblemDetailsHeaders
 
 func (*SMSBroadcastsUpdatePreconditionRequired) sMSBroadcastsUpdateRes() {}
 
+// The data of `sms.confirmed` (ADR 0077).
+// Ref: #/components/schemas/SmsConfirmedWebhookData
+type SMSConfirmedWebhookData struct {
+	ContactID NilEntityID `json:"contactId"`
+	// Whether a keyword Confirmation also lifted an SMS opt-out. Null for imported and earlier proof.
+	LiftedRefusal NilBool `json:"liftedRefusal"`
+	// The confirmed number in E.164.
+	Phone      string                 `json:"phone"`
+	Provenance ConfirmationProvenance `json:"provenance"`
+	// The wording the person was shown, on an imported Confirmation.
+	Wording NilString `json:"wording"`
+	// Where the consent was collected, on an imported Confirmation.
+	Source NilString `json:"source"`
+	// The brand the person agreed to hear from, on an imported Confirmation.
+	Brand NilString `json:"brand"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SMSConfirmedWebhookData) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetLiftedRefusal returns the value of LiftedRefusal.
+func (s *SMSConfirmedWebhookData) GetLiftedRefusal() NilBool {
+	return s.LiftedRefusal
+}
+
+// GetPhone returns the value of Phone.
+func (s *SMSConfirmedWebhookData) GetPhone() string {
+	return s.Phone
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *SMSConfirmedWebhookData) GetProvenance() ConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *SMSConfirmedWebhookData) GetWording() NilString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *SMSConfirmedWebhookData) GetSource() NilString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *SMSConfirmedWebhookData) GetBrand() NilString {
+	return s.Brand
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SMSConfirmedWebhookData) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetLiftedRefusal sets the value of LiftedRefusal.
+func (s *SMSConfirmedWebhookData) SetLiftedRefusal(val NilBool) {
+	s.LiftedRefusal = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *SMSConfirmedWebhookData) SetPhone(val string) {
+	s.Phone = val
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *SMSConfirmedWebhookData) SetProvenance(val ConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *SMSConfirmedWebhookData) SetWording(val NilString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *SMSConfirmedWebhookData) SetSource(val NilString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *SMSConfirmedWebhookData) SetBrand(val NilString) {
+	s.Brand = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/SmsConfirmedWebhookEvent
+type SMSConfirmedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type SMSConfirmedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data SMSConfirmedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *SMSConfirmedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SMSConfirmedWebhookEvent) GetType() SMSConfirmedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SMSConfirmedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SMSConfirmedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *SMSConfirmedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SMSConfirmedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *SMSConfirmedWebhookEvent) GetData() SMSConfirmedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *SMSConfirmedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SMSConfirmedWebhookEvent) SetType(val SMSConfirmedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SMSConfirmedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SMSConfirmedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SMSConfirmedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SMSConfirmedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *SMSConfirmedWebhookEvent) SetData(val SMSConfirmedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type SMSConfirmedWebhookEventType string
+
+const (
+	SMSConfirmedWebhookEventTypeSMSConfirmed SMSConfirmedWebhookEventType = "sms.confirmed"
+)
+
+// AllValues returns all SMSConfirmedWebhookEventType values.
+func (SMSConfirmedWebhookEventType) AllValues() []SMSConfirmedWebhookEventType {
+	return []SMSConfirmedWebhookEventType{
+		SMSConfirmedWebhookEventTypeSMSConfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSConfirmedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSConfirmedWebhookEventTypeSMSConfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSConfirmedWebhookEventType) UnmarshalText(data []byte) error {
+	switch SMSConfirmedWebhookEventType(data) {
+	case SMSConfirmedWebhookEventTypeSMSConfirmed:
+		*s = SMSConfirmedWebhookEventTypeSMSConfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/SmsEngagementTrackingDeniedWebhookEvent
+type SMSEngagementTrackingDeniedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type SMSEngagementTrackingDeniedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EngagementTrackingWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) GetType() SMSEngagementTrackingDeniedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) GetData() EngagementTrackingWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) SetType(val SMSEngagementTrackingDeniedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *SMSEngagementTrackingDeniedWebhookEvent) SetData(val EngagementTrackingWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type SMSEngagementTrackingDeniedWebhookEventType string
+
+const (
+	SMSEngagementTrackingDeniedWebhookEventTypeSMSEngagementTrackingDenied SMSEngagementTrackingDeniedWebhookEventType = "sms.engagement_tracking_denied"
+)
+
+// AllValues returns all SMSEngagementTrackingDeniedWebhookEventType values.
+func (SMSEngagementTrackingDeniedWebhookEventType) AllValues() []SMSEngagementTrackingDeniedWebhookEventType {
+	return []SMSEngagementTrackingDeniedWebhookEventType{
+		SMSEngagementTrackingDeniedWebhookEventTypeSMSEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSEngagementTrackingDeniedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSEngagementTrackingDeniedWebhookEventTypeSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSEngagementTrackingDeniedWebhookEventType) UnmarshalText(data []byte) error {
+	switch SMSEngagementTrackingDeniedWebhookEventType(data) {
+	case SMSEngagementTrackingDeniedWebhookEventTypeSMSEngagementTrackingDenied:
+		*s = SMSEngagementTrackingDeniedWebhookEventTypeSMSEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/SmsEngagementTrackingGrantedWebhookEvent
+type SMSEngagementTrackingGrantedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type SMSEngagementTrackingGrantedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EngagementTrackingWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) GetType() SMSEngagementTrackingGrantedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) GetData() EngagementTrackingWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) SetType(val SMSEngagementTrackingGrantedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *SMSEngagementTrackingGrantedWebhookEvent) SetData(val EngagementTrackingWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type SMSEngagementTrackingGrantedWebhookEventType string
+
+const (
+	SMSEngagementTrackingGrantedWebhookEventTypeSMSEngagementTrackingGranted SMSEngagementTrackingGrantedWebhookEventType = "sms.engagement_tracking_granted"
+)
+
+// AllValues returns all SMSEngagementTrackingGrantedWebhookEventType values.
+func (SMSEngagementTrackingGrantedWebhookEventType) AllValues() []SMSEngagementTrackingGrantedWebhookEventType {
+	return []SMSEngagementTrackingGrantedWebhookEventType{
+		SMSEngagementTrackingGrantedWebhookEventTypeSMSEngagementTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSEngagementTrackingGrantedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSEngagementTrackingGrantedWebhookEventTypeSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSEngagementTrackingGrantedWebhookEventType) UnmarshalText(data []byte) error {
+	switch SMSEngagementTrackingGrantedWebhookEventType(data) {
+	case SMSEngagementTrackingGrantedWebhookEventTypeSMSEngagementTrackingGranted:
+		*s = SMSEngagementTrackingGrantedWebhookEventTypeSMSEngagementTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `sms.received`.
+// Ref: #/components/schemas/SmsReceivedWebhookData
+type SMSReceivedWebhookData struct {
+	ContactID EntityID  `json:"contactId"`
+	Email     NilString `json:"email"`
+	// The number the text came from, in E.164.
+	Phone         string   `json:"phone"`
+	IntegrationID EntityID `json:"integrationId"`
+	// The text, cut at 1 KiB.
+	Text string `json:"text"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SMSReceivedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *SMSReceivedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetPhone returns the value of Phone.
+func (s *SMSReceivedWebhookData) GetPhone() string {
+	return s.Phone
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SMSReceivedWebhookData) GetIntegrationID() EntityID {
+	return s.IntegrationID
+}
+
+// GetText returns the value of Text.
+func (s *SMSReceivedWebhookData) GetText() string {
+	return s.Text
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SMSReceivedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SMSReceivedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *SMSReceivedWebhookData) SetPhone(val string) {
+	s.Phone = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SMSReceivedWebhookData) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
+}
+
+// SetText sets the value of Text.
+func (s *SMSReceivedWebhookData) SetText(val string) {
+	s.Text = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/SmsReceivedWebhookEvent
+type SMSReceivedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type SMSReceivedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data SMSReceivedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *SMSReceivedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SMSReceivedWebhookEvent) GetType() SMSReceivedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SMSReceivedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SMSReceivedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *SMSReceivedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SMSReceivedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *SMSReceivedWebhookEvent) GetData() SMSReceivedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *SMSReceivedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SMSReceivedWebhookEvent) SetType(val SMSReceivedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SMSReceivedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SMSReceivedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SMSReceivedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SMSReceivedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *SMSReceivedWebhookEvent) SetData(val SMSReceivedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type SMSReceivedWebhookEventType string
+
+const (
+	SMSReceivedWebhookEventTypeSMSReceived SMSReceivedWebhookEventType = "sms.received"
+)
+
+// AllValues returns all SMSReceivedWebhookEventType values.
+func (SMSReceivedWebhookEventType) AllValues() []SMSReceivedWebhookEventType {
+	return []SMSReceivedWebhookEventType{
+		SMSReceivedWebhookEventTypeSMSReceived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSReceivedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSReceivedWebhookEventTypeSMSReceived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSReceivedWebhookEventType) UnmarshalText(data []byte) error {
+	switch SMSReceivedWebhookEventType(data) {
+	case SMSReceivedWebhookEventTypeSMSReceived:
+		*s = SMSReceivedWebhookEventTypeSMSReceived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Step that sends an SMS through the Integration it names.
 // Ref: #/components/schemas/SmsStep
 type SMSStep struct {
@@ -61718,6 +71865,206 @@ func (s *SMSStepType) UnmarshalText(data []byte) error {
 	switch SMSStepType(data) {
 	case SMSStepTypeSMS:
 		*s = SMSStepTypeSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `sms.unsubscribed`.
+// Ref: #/components/schemas/SmsUnsubscribedWebhookData
+type SMSUnsubscribedWebhookData struct {
+	ContactID EntityID  `json:"contactId"`
+	Email     NilString `json:"email"`
+	// The number in E.164.
+	Phone        string      `json:"phone"`
+	Via          OptOutVia   `json:"via"`
+	BroadcastID  NilEntityID `json:"broadcastId"`
+	AutomationID NilEntityID `json:"automationId"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SMSUnsubscribedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *SMSUnsubscribedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetPhone returns the value of Phone.
+func (s *SMSUnsubscribedWebhookData) GetPhone() string {
+	return s.Phone
+}
+
+// GetVia returns the value of Via.
+func (s *SMSUnsubscribedWebhookData) GetVia() OptOutVia {
+	return s.Via
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *SMSUnsubscribedWebhookData) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *SMSUnsubscribedWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SMSUnsubscribedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *SMSUnsubscribedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *SMSUnsubscribedWebhookData) SetPhone(val string) {
+	s.Phone = val
+}
+
+// SetVia sets the value of Via.
+func (s *SMSUnsubscribedWebhookData) SetVia(val OptOutVia) {
+	s.Via = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *SMSUnsubscribedWebhookData) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *SMSUnsubscribedWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/SmsUnsubscribedWebhookEvent
+type SMSUnsubscribedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type SMSUnsubscribedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data SMSUnsubscribedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *SMSUnsubscribedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SMSUnsubscribedWebhookEvent) GetType() SMSUnsubscribedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SMSUnsubscribedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SMSUnsubscribedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *SMSUnsubscribedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SMSUnsubscribedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *SMSUnsubscribedWebhookEvent) GetData() SMSUnsubscribedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *SMSUnsubscribedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SMSUnsubscribedWebhookEvent) SetType(val SMSUnsubscribedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SMSUnsubscribedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SMSUnsubscribedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SMSUnsubscribedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SMSUnsubscribedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *SMSUnsubscribedWebhookEvent) SetData(val SMSUnsubscribedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type SMSUnsubscribedWebhookEventType string
+
+const (
+	SMSUnsubscribedWebhookEventTypeSMSUnsubscribed SMSUnsubscribedWebhookEventType = "sms.unsubscribed"
+)
+
+// AllValues returns all SMSUnsubscribedWebhookEventType values.
+func (SMSUnsubscribedWebhookEventType) AllValues() []SMSUnsubscribedWebhookEventType {
+	return []SMSUnsubscribedWebhookEventType{
+		SMSUnsubscribedWebhookEventTypeSMSUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSUnsubscribedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSUnsubscribedWebhookEventTypeSMSUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSUnsubscribedWebhookEventType) UnmarshalText(data []byte) error {
+	switch SMSUnsubscribedWebhookEventType(data) {
+	case SMSUnsubscribedWebhookEventTypeSMSUnsubscribed:
+		*s = SMSUnsubscribedWebhookEventTypeSMSUnsubscribed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -69255,6 +79602,134 @@ func (s *StreamImportState) UnmarshalText(data []byte) error {
 	}
 }
 
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/SuppressionAddedWebhookEvent
+type SuppressionAddedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type SuppressionAddedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data SuppressionWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *SuppressionAddedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SuppressionAddedWebhookEvent) GetType() SuppressionAddedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SuppressionAddedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SuppressionAddedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *SuppressionAddedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SuppressionAddedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *SuppressionAddedWebhookEvent) GetData() SuppressionWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *SuppressionAddedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SuppressionAddedWebhookEvent) SetType(val SuppressionAddedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SuppressionAddedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SuppressionAddedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SuppressionAddedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SuppressionAddedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *SuppressionAddedWebhookEvent) SetData(val SuppressionWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type SuppressionAddedWebhookEventType string
+
+const (
+	SuppressionAddedWebhookEventTypeSuppressionAdded SuppressionAddedWebhookEventType = "suppression.added"
+)
+
+// AllValues returns all SuppressionAddedWebhookEventType values.
+func (SuppressionAddedWebhookEventType) AllValues() []SuppressionAddedWebhookEventType {
+	return []SuppressionAddedWebhookEventType{
+		SuppressionAddedWebhookEventTypeSuppressionAdded,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SuppressionAddedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case SuppressionAddedWebhookEventTypeSuppressionAdded:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SuppressionAddedWebhookEventType) UnmarshalText(data []byte) error {
+	switch SuppressionAddedWebhookEventType(data) {
+	case SuppressionAddedWebhookEventTypeSuppressionAdded:
+		*s = SuppressionAddedWebhookEventTypeSuppressionAdded
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Channel a destination can be suppressed on.
 // Ref: #/components/schemas/SuppressionChannel
 type SuppressionChannel string
@@ -69299,6 +79774,184 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 		return nil
 	case SuppressionChannelSMS:
 		*s = SuppressionChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/SuppressionLiftedWebhookEvent
+type SuppressionLiftedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type SuppressionLiftedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data SuppressionWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *SuppressionLiftedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SuppressionLiftedWebhookEvent) GetType() SuppressionLiftedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *SuppressionLiftedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SuppressionLiftedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *SuppressionLiftedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *SuppressionLiftedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *SuppressionLiftedWebhookEvent) GetData() SuppressionWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *SuppressionLiftedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SuppressionLiftedWebhookEvent) SetType(val SuppressionLiftedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *SuppressionLiftedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SuppressionLiftedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *SuppressionLiftedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *SuppressionLiftedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *SuppressionLiftedWebhookEvent) SetData(val SuppressionWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type SuppressionLiftedWebhookEventType string
+
+const (
+	SuppressionLiftedWebhookEventTypeSuppressionLifted SuppressionLiftedWebhookEventType = "suppression.lifted"
+)
+
+// AllValues returns all SuppressionLiftedWebhookEventType values.
+func (SuppressionLiftedWebhookEventType) AllValues() []SuppressionLiftedWebhookEventType {
+	return []SuppressionLiftedWebhookEventType{
+		SuppressionLiftedWebhookEventTypeSuppressionLifted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SuppressionLiftedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case SuppressionLiftedWebhookEventTypeSuppressionLifted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SuppressionLiftedWebhookEventType) UnmarshalText(data []byte) error {
+	switch SuppressionLiftedWebhookEventType(data) {
+	case SuppressionLiftedWebhookEventTypeSuppressionLifted:
+		*s = SuppressionLiftedWebhookEventTypeSuppressionLifted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The origin of an effective Suppression transition.
+// Ref: #/components/schemas/SuppressionOrigin
+type SuppressionOrigin string
+
+const (
+	SuppressionOriginManual   SuppressionOrigin = "manual"
+	SuppressionOriginProvider SuppressionOrigin = "provider"
+	SuppressionOriginImported SuppressionOrigin = "imported"
+)
+
+// AllValues returns all SuppressionOrigin values.
+func (SuppressionOrigin) AllValues() []SuppressionOrigin {
+	return []SuppressionOrigin{
+		SuppressionOriginManual,
+		SuppressionOriginProvider,
+		SuppressionOriginImported,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SuppressionOrigin) MarshalText() ([]byte, error) {
+	switch s {
+	case SuppressionOriginManual:
+		return []byte(s), nil
+	case SuppressionOriginProvider:
+		return []byte(s), nil
+	case SuppressionOriginImported:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SuppressionOrigin) UnmarshalText(data []byte) error {
+	switch SuppressionOrigin(data) {
+	case SuppressionOriginManual:
+		*s = SuppressionOriginManual
+		return nil
+	case SuppressionOriginProvider:
+		*s = SuppressionOriginProvider
+		return nil
+	case SuppressionOriginImported:
+		*s = SuppressionOriginImported
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -69603,6 +80256,57 @@ func (s *SuppressionResourceHeaders) SetResponse(val SuppressionResource) {
 }
 
 func (*SuppressionResourceHeaders) suppressionsCreateRes() {}
+
+// An effective transition in the Workspace's Suppression registry.
+// Ref: #/components/schemas/SuppressionWebhookData
+type SuppressionWebhookData struct {
+	// Shared by the addition and lift, including when the lift arrives first.
+	SuppressionID EntityID           `json:"suppressionId"`
+	Channel       SuppressionChannel `json:"channel"`
+	Reason        SuppressionReason  `json:"reason"`
+	// Who or what caused this transition.
+	Origin SuppressionOrigin `json:"origin"`
+}
+
+// GetSuppressionID returns the value of SuppressionID.
+func (s *SuppressionWebhookData) GetSuppressionID() EntityID {
+	return s.SuppressionID
+}
+
+// GetChannel returns the value of Channel.
+func (s *SuppressionWebhookData) GetChannel() SuppressionChannel {
+	return s.Channel
+}
+
+// GetReason returns the value of Reason.
+func (s *SuppressionWebhookData) GetReason() SuppressionReason {
+	return s.Reason
+}
+
+// GetOrigin returns the value of Origin.
+func (s *SuppressionWebhookData) GetOrigin() SuppressionOrigin {
+	return s.Origin
+}
+
+// SetSuppressionID sets the value of SuppressionID.
+func (s *SuppressionWebhookData) SetSuppressionID(val EntityID) {
+	s.SuppressionID = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SuppressionWebhookData) SetChannel(val SuppressionChannel) {
+	s.Channel = val
+}
+
+// SetReason sets the value of Reason.
+func (s *SuppressionWebhookData) SetReason(val SuppressionReason) {
+	s.Reason = val
+}
+
+// SetOrigin sets the value of Origin.
+func (s *SuppressionWebhookData) SetOrigin(val SuppressionOrigin) {
+	s.Origin = val
+}
 
 // SuppressionsGetOKHeaders wraps SuppressionResource with response headers.
 type SuppressionsGetOKHeaders struct {
@@ -71051,6 +81755,173 @@ func (s *TagsRemoveNoContent) SetSphericonVersion(val OptAPIVersion) {
 
 func (*TagsRemoveNoContent) tagsRemoveRes() {}
 
+// The data of `telegram.bound`.
+// Ref: #/components/schemas/TelegramBindingWebhookData
+type TelegramBindingWebhookData struct {
+	ContactID EntityID  `json:"contactId"`
+	Email     NilString `json:"email"`
+	// The Telegram bot's Integration.
+	IntegrationID EntityID `json:"integrationId"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramBindingWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *TelegramBindingWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramBindingWebhookData) GetIntegrationID() EntityID {
+	return s.IntegrationID
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramBindingWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *TelegramBindingWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramBindingWebhookData) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/TelegramBoundWebhookEvent
+type TelegramBoundWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type TelegramBoundWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data TelegramBindingWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramBoundWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *TelegramBoundWebhookEvent) GetType() TelegramBoundWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *TelegramBoundWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *TelegramBoundWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *TelegramBoundWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramBoundWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *TelegramBoundWebhookEvent) GetData() TelegramBindingWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *TelegramBoundWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *TelegramBoundWebhookEvent) SetType(val TelegramBoundWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *TelegramBoundWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *TelegramBoundWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *TelegramBoundWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramBoundWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *TelegramBoundWebhookEvent) SetData(val TelegramBindingWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type TelegramBoundWebhookEventType string
+
+const (
+	TelegramBoundWebhookEventTypeTelegramBound TelegramBoundWebhookEventType = "telegram.bound"
+)
+
+// AllValues returns all TelegramBoundWebhookEventType values.
+func (TelegramBoundWebhookEventType) AllValues() []TelegramBoundWebhookEventType {
+	return []TelegramBoundWebhookEventType{
+		TelegramBoundWebhookEventTypeTelegramBound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramBoundWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramBoundWebhookEventTypeTelegramBound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramBoundWebhookEventType) UnmarshalText(data []byte) error {
+	switch TelegramBoundWebhookEventType(data) {
+	case TelegramBoundWebhookEventTypeTelegramBound:
+		*s = TelegramBoundWebhookEventTypeTelegramBound
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Telegram's content of a Broadcast as stored.
 // Ref: #/components/schemas/TelegramBroadcastContent
 type TelegramBroadcastContent struct {
@@ -71806,6 +82677,703 @@ func (s *TelegramButtonInput) SetURL(val string) {
 	s.URL = val
 }
 
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/TelegramEngagementTrackingDeniedWebhookEvent
+type TelegramEngagementTrackingDeniedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type TelegramEngagementTrackingDeniedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EngagementTrackingWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetType() TelegramEngagementTrackingDeniedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) GetData() EngagementTrackingWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetType(val TelegramEngagementTrackingDeniedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *TelegramEngagementTrackingDeniedWebhookEvent) SetData(val EngagementTrackingWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type TelegramEngagementTrackingDeniedWebhookEventType string
+
+const (
+	TelegramEngagementTrackingDeniedWebhookEventTypeTelegramEngagementTrackingDenied TelegramEngagementTrackingDeniedWebhookEventType = "telegram.engagement_tracking_denied"
+)
+
+// AllValues returns all TelegramEngagementTrackingDeniedWebhookEventType values.
+func (TelegramEngagementTrackingDeniedWebhookEventType) AllValues() []TelegramEngagementTrackingDeniedWebhookEventType {
+	return []TelegramEngagementTrackingDeniedWebhookEventType{
+		TelegramEngagementTrackingDeniedWebhookEventTypeTelegramEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramEngagementTrackingDeniedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramEngagementTrackingDeniedWebhookEventTypeTelegramEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramEngagementTrackingDeniedWebhookEventType) UnmarshalText(data []byte) error {
+	switch TelegramEngagementTrackingDeniedWebhookEventType(data) {
+	case TelegramEngagementTrackingDeniedWebhookEventTypeTelegramEngagementTrackingDenied:
+		*s = TelegramEngagementTrackingDeniedWebhookEventTypeTelegramEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/TelegramEngagementTrackingGrantedWebhookEvent
+type TelegramEngagementTrackingGrantedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type TelegramEngagementTrackingGrantedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data EngagementTrackingWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetType() TelegramEngagementTrackingGrantedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) GetData() EngagementTrackingWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetType(val TelegramEngagementTrackingGrantedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *TelegramEngagementTrackingGrantedWebhookEvent) SetData(val EngagementTrackingWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type TelegramEngagementTrackingGrantedWebhookEventType string
+
+const (
+	TelegramEngagementTrackingGrantedWebhookEventTypeTelegramEngagementTrackingGranted TelegramEngagementTrackingGrantedWebhookEventType = "telegram.engagement_tracking_granted"
+)
+
+// AllValues returns all TelegramEngagementTrackingGrantedWebhookEventType values.
+func (TelegramEngagementTrackingGrantedWebhookEventType) AllValues() []TelegramEngagementTrackingGrantedWebhookEventType {
+	return []TelegramEngagementTrackingGrantedWebhookEventType{
+		TelegramEngagementTrackingGrantedWebhookEventTypeTelegramEngagementTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramEngagementTrackingGrantedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramEngagementTrackingGrantedWebhookEventTypeTelegramEngagementTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramEngagementTrackingGrantedWebhookEventType) UnmarshalText(data []byte) error {
+	switch TelegramEngagementTrackingGrantedWebhookEventType(data) {
+	case TelegramEngagementTrackingGrantedWebhookEventTypeTelegramEngagementTrackingGranted:
+		*s = TelegramEngagementTrackingGrantedWebhookEventTypeTelegramEngagementTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The Sending source the Telegram user left. Chat and provider stops cover everything.
+// Ref: #/components/schemas/TelegramOptOutWebhookScope
+type TelegramOptOutWebhookScope struct {
+	Kind SendingSourceKind `json:"kind"`
+	// The Automation of an `automation` scope; null on every other kind.
+	AutomationID NilEntityID `json:"automationId"`
+	// The Topic of a `topic` scope; null on every other kind.
+	TopicID NilEntityID `json:"topicId"`
+}
+
+// GetKind returns the value of Kind.
+func (s *TelegramOptOutWebhookScope) GetKind() SendingSourceKind {
+	return s.Kind
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *TelegramOptOutWebhookScope) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *TelegramOptOutWebhookScope) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// SetKind sets the value of Kind.
+func (s *TelegramOptOutWebhookScope) SetKind(val SendingSourceKind) {
+	s.Kind = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *TelegramOptOutWebhookScope) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *TelegramOptOutWebhookScope) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// The data of `telegram.received`.
+// Ref: #/components/schemas/TelegramReceivedWebhookData
+type TelegramReceivedWebhookData struct {
+	ContactID     EntityID  `json:"contactId"`
+	Email         NilString `json:"email"`
+	IntegrationID EntityID  `json:"integrationId"`
+	// The message, cut at 1 KiB.
+	Text string `json:"text"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramReceivedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *TelegramReceivedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramReceivedWebhookData) GetIntegrationID() EntityID {
+	return s.IntegrationID
+}
+
+// GetText returns the value of Text.
+func (s *TelegramReceivedWebhookData) GetText() string {
+	return s.Text
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramReceivedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *TelegramReceivedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramReceivedWebhookData) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
+}
+
+// SetText sets the value of Text.
+func (s *TelegramReceivedWebhookData) SetText(val string) {
+	s.Text = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/TelegramReceivedWebhookEvent
+type TelegramReceivedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type TelegramReceivedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data TelegramReceivedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramReceivedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *TelegramReceivedWebhookEvent) GetType() TelegramReceivedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *TelegramReceivedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *TelegramReceivedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *TelegramReceivedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramReceivedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *TelegramReceivedWebhookEvent) GetData() TelegramReceivedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *TelegramReceivedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *TelegramReceivedWebhookEvent) SetType(val TelegramReceivedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *TelegramReceivedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *TelegramReceivedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *TelegramReceivedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramReceivedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *TelegramReceivedWebhookEvent) SetData(val TelegramReceivedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type TelegramReceivedWebhookEventType string
+
+const (
+	TelegramReceivedWebhookEventTypeTelegramReceived TelegramReceivedWebhookEventType = "telegram.received"
+)
+
+// AllValues returns all TelegramReceivedWebhookEventType values.
+func (TelegramReceivedWebhookEventType) AllValues() []TelegramReceivedWebhookEventType {
+	return []TelegramReceivedWebhookEventType{
+		TelegramReceivedWebhookEventTypeTelegramReceived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramReceivedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramReceivedWebhookEventTypeTelegramReceived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramReceivedWebhookEventType) UnmarshalText(data []byte) error {
+	switch TelegramReceivedWebhookEventType(data) {
+	case TelegramReceivedWebhookEventTypeTelegramReceived:
+		*s = TelegramReceivedWebhookEventTypeTelegramReceived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `telegram.resubscribed`.
+// Ref: #/components/schemas/TelegramResubscribedWebhookData
+type TelegramResubscribedWebhookData struct {
+	TopicID       NilEntityID `json:"topicId"`
+	ContactID     EntityID    `json:"contactId"`
+	Email         NilString   `json:"email"`
+	IntegrationID NilEntityID `json:"integrationId"`
+	AutomationID  NilEntityID `json:"automationId"`
+	// The Sending source the person returned to.
+	Source SendingSourceKind `json:"source"`
+	// How it returned, when the Event records the origin.
+	Via        OptConsentReturnVia `json:"via"`
+	ObservedAt Timestamp           `json:"observedAt"`
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *TelegramResubscribedWebhookData) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramResubscribedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *TelegramResubscribedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramResubscribedWebhookData) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *TelegramResubscribedWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetSource returns the value of Source.
+func (s *TelegramResubscribedWebhookData) GetSource() SendingSourceKind {
+	return s.Source
+}
+
+// GetVia returns the value of Via.
+func (s *TelegramResubscribedWebhookData) GetVia() OptConsentReturnVia {
+	return s.Via
+}
+
+// GetObservedAt returns the value of ObservedAt.
+func (s *TelegramResubscribedWebhookData) GetObservedAt() Timestamp {
+	return s.ObservedAt
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *TelegramResubscribedWebhookData) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramResubscribedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *TelegramResubscribedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramResubscribedWebhookData) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *TelegramResubscribedWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetSource sets the value of Source.
+func (s *TelegramResubscribedWebhookData) SetSource(val SendingSourceKind) {
+	s.Source = val
+}
+
+// SetVia sets the value of Via.
+func (s *TelegramResubscribedWebhookData) SetVia(val OptConsentReturnVia) {
+	s.Via = val
+}
+
+// SetObservedAt sets the value of ObservedAt.
+func (s *TelegramResubscribedWebhookData) SetObservedAt(val Timestamp) {
+	s.ObservedAt = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/TelegramResubscribedWebhookEvent
+type TelegramResubscribedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type TelegramResubscribedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data TelegramResubscribedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramResubscribedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *TelegramResubscribedWebhookEvent) GetType() TelegramResubscribedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *TelegramResubscribedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *TelegramResubscribedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *TelegramResubscribedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramResubscribedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *TelegramResubscribedWebhookEvent) GetData() TelegramResubscribedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *TelegramResubscribedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *TelegramResubscribedWebhookEvent) SetType(val TelegramResubscribedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *TelegramResubscribedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *TelegramResubscribedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *TelegramResubscribedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramResubscribedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *TelegramResubscribedWebhookEvent) SetData(val TelegramResubscribedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type TelegramResubscribedWebhookEventType string
+
+const (
+	TelegramResubscribedWebhookEventTypeTelegramResubscribed TelegramResubscribedWebhookEventType = "telegram.resubscribed"
+)
+
+// AllValues returns all TelegramResubscribedWebhookEventType values.
+func (TelegramResubscribedWebhookEventType) AllValues() []TelegramResubscribedWebhookEventType {
+	return []TelegramResubscribedWebhookEventType{
+		TelegramResubscribedWebhookEventTypeTelegramResubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramResubscribedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramResubscribedWebhookEventTypeTelegramResubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramResubscribedWebhookEventType) UnmarshalText(data []byte) error {
+	switch TelegramResubscribedWebhookEventType(data) {
+	case TelegramResubscribedWebhookEventTypeTelegramResubscribed:
+		*s = TelegramResubscribedWebhookEventTypeTelegramResubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A Telegram start link: the person who opens it and presses Start binds their chat to the contact it
 // was issued for. The link works once.
 // Ref: #/components/schemas/TelegramStartLinkResource
@@ -72166,6 +83734,452 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 	switch TelegramStepType(data) {
 	case TelegramStepTypeTelegram:
 		*s = TelegramStepTypeTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Why a Contact lost a Telegram chat: the chat proved to be another Contact's by a start link
+// (`moved`), or Telegram no longer reaches it, a deactivated user or a chat that does not exist
+// (`gone`).
+// Ref: #/components/schemas/TelegramUnboundVia
+type TelegramUnboundVia string
+
+const (
+	TelegramUnboundViaMoved TelegramUnboundVia = "moved"
+	TelegramUnboundViaGone  TelegramUnboundVia = "gone"
+)
+
+// AllValues returns all TelegramUnboundVia values.
+func (TelegramUnboundVia) AllValues() []TelegramUnboundVia {
+	return []TelegramUnboundVia{
+		TelegramUnboundViaMoved,
+		TelegramUnboundViaGone,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramUnboundVia) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramUnboundViaMoved:
+		return []byte(s), nil
+	case TelegramUnboundViaGone:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramUnboundVia) UnmarshalText(data []byte) error {
+	switch TelegramUnboundVia(data) {
+	case TelegramUnboundViaMoved:
+		*s = TelegramUnboundViaMoved
+		return nil
+	case TelegramUnboundViaGone:
+		*s = TelegramUnboundViaGone
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `telegram.unbound`.
+// Ref: #/components/schemas/TelegramUnboundWebhookData
+type TelegramUnboundWebhookData struct {
+	ContactID EntityID  `json:"contactId"`
+	Email     NilString `json:"email"`
+	// The Telegram bot's Integration.
+	IntegrationID EntityID `json:"integrationId"`
+	// Why the Contact lost the chat.
+	Via TelegramUnboundVia `json:"via"`
+	// Set on `gone`, a machine observation (ADR 0301).
+	Machine bool `json:"machine"`
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramUnboundWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *TelegramUnboundWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramUnboundWebhookData) GetIntegrationID() EntityID {
+	return s.IntegrationID
+}
+
+// GetVia returns the value of Via.
+func (s *TelegramUnboundWebhookData) GetVia() TelegramUnboundVia {
+	return s.Via
+}
+
+// GetMachine returns the value of Machine.
+func (s *TelegramUnboundWebhookData) GetMachine() bool {
+	return s.Machine
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramUnboundWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *TelegramUnboundWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramUnboundWebhookData) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
+}
+
+// SetVia sets the value of Via.
+func (s *TelegramUnboundWebhookData) SetVia(val TelegramUnboundVia) {
+	s.Via = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *TelegramUnboundWebhookData) SetMachine(val bool) {
+	s.Machine = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/TelegramUnboundWebhookEvent
+type TelegramUnboundWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type TelegramUnboundWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data TelegramUnboundWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramUnboundWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *TelegramUnboundWebhookEvent) GetType() TelegramUnboundWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *TelegramUnboundWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *TelegramUnboundWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *TelegramUnboundWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramUnboundWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *TelegramUnboundWebhookEvent) GetData() TelegramUnboundWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *TelegramUnboundWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *TelegramUnboundWebhookEvent) SetType(val TelegramUnboundWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *TelegramUnboundWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *TelegramUnboundWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *TelegramUnboundWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramUnboundWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *TelegramUnboundWebhookEvent) SetData(val TelegramUnboundWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type TelegramUnboundWebhookEventType string
+
+const (
+	TelegramUnboundWebhookEventTypeTelegramUnbound TelegramUnboundWebhookEventType = "telegram.unbound"
+)
+
+// AllValues returns all TelegramUnboundWebhookEventType values.
+func (TelegramUnboundWebhookEventType) AllValues() []TelegramUnboundWebhookEventType {
+	return []TelegramUnboundWebhookEventType{
+		TelegramUnboundWebhookEventTypeTelegramUnbound,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramUnboundWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramUnboundWebhookEventTypeTelegramUnbound:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramUnboundWebhookEventType) UnmarshalText(data []byte) error {
+	switch TelegramUnboundWebhookEventType(data) {
+	case TelegramUnboundWebhookEventTypeTelegramUnbound:
+		*s = TelegramUnboundWebhookEventTypeTelegramUnbound
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The data of `telegram.unsubscribed`.
+// Ref: #/components/schemas/TelegramUnsubscribedWebhookData
+type TelegramUnsubscribedWebhookData struct {
+	Scope         TelegramOptOutWebhookScope `json:"scope"`
+	ContactID     EntityID                   `json:"contactId"`
+	Email         NilString                  `json:"email"`
+	IntegrationID NilEntityID                `json:"integrationId"`
+	Via           OptOutVia                  `json:"via"`
+	BroadcastID   NilEntityID                `json:"broadcastId"`
+	AutomationID  NilEntityID                `json:"automationId"`
+}
+
+// GetScope returns the value of Scope.
+func (s *TelegramUnsubscribedWebhookData) GetScope() TelegramOptOutWebhookScope {
+	return s.Scope
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramUnsubscribedWebhookData) GetContactID() EntityID {
+	return s.ContactID
+}
+
+// GetEmail returns the value of Email.
+func (s *TelegramUnsubscribedWebhookData) GetEmail() NilString {
+	return s.Email
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramUnsubscribedWebhookData) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetVia returns the value of Via.
+func (s *TelegramUnsubscribedWebhookData) GetVia() OptOutVia {
+	return s.Via
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *TelegramUnsubscribedWebhookData) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *TelegramUnsubscribedWebhookData) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// SetScope sets the value of Scope.
+func (s *TelegramUnsubscribedWebhookData) SetScope(val TelegramOptOutWebhookScope) {
+	s.Scope = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramUnsubscribedWebhookData) SetContactID(val EntityID) {
+	s.ContactID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *TelegramUnsubscribedWebhookData) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramUnsubscribedWebhookData) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetVia sets the value of Via.
+func (s *TelegramUnsubscribedWebhookData) SetVia(val OptOutVia) {
+	s.Via = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *TelegramUnsubscribedWebhookData) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *TelegramUnsubscribedWebhookData) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
+// the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
+// delivery by its `type`.
+// Ref: #/components/schemas/TelegramUnsubscribedWebhookEvent
+type TelegramUnsubscribedWebhookEvent struct {
+	// The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the
+	// `webhook-id` header too.
+	ID string `json:"id"`
+	// The event type: a System event's action, an operational subscription, or a customer's own action.
+	Type TelegramUnsubscribedWebhookEventType `json:"type"`
+	// When the event happened.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// The Workspace the event belongs to.
+	WorkspaceID EntityID `json:"workspaceId"`
+	// The subject the Event names (an email address or the customer's subject id); null for an anonymous
+	// Event and for an event that is no Event (an Audit entry, a Needs attention change).
+	Subject NilString `json:"subject"`
+	// The Contact the event is about; null for an anonymous Event and for an event about no Contact.
+	ContactID NilEntityID `json:"contactId"`
+	// What happened, shaped by `type`.
+	Data TelegramUnsubscribedWebhookData `json:"data"`
+}
+
+// GetID returns the value of ID.
+func (s *TelegramUnsubscribedWebhookEvent) GetID() string {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *TelegramUnsubscribedWebhookEvent) GetType() TelegramUnsubscribedWebhookEventType {
+	return s.Type
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *TelegramUnsubscribedWebhookEvent) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *TelegramUnsubscribedWebhookEvent) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetSubject returns the value of Subject.
+func (s *TelegramUnsubscribedWebhookEvent) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetContactID returns the value of ContactID.
+func (s *TelegramUnsubscribedWebhookEvent) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetData returns the value of Data.
+func (s *TelegramUnsubscribedWebhookEvent) GetData() TelegramUnsubscribedWebhookData {
+	return s.Data
+}
+
+// SetID sets the value of ID.
+func (s *TelegramUnsubscribedWebhookEvent) SetID(val string) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *TelegramUnsubscribedWebhookEvent) SetType(val TelegramUnsubscribedWebhookEventType) {
+	s.Type = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *TelegramUnsubscribedWebhookEvent) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *TelegramUnsubscribedWebhookEvent) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *TelegramUnsubscribedWebhookEvent) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *TelegramUnsubscribedWebhookEvent) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetData sets the value of Data.
+func (s *TelegramUnsubscribedWebhookEvent) SetData(val TelegramUnsubscribedWebhookData) {
+	s.Data = val
+}
+
+// The event type: a System event's action, an operational subscription, or a customer's own action.
+type TelegramUnsubscribedWebhookEventType string
+
+const (
+	TelegramUnsubscribedWebhookEventTypeTelegramUnsubscribed TelegramUnsubscribedWebhookEventType = "telegram.unsubscribed"
+)
+
+// AllValues returns all TelegramUnsubscribedWebhookEventType values.
+func (TelegramUnsubscribedWebhookEventType) AllValues() []TelegramUnsubscribedWebhookEventType {
+	return []TelegramUnsubscribedWebhookEventType{
+		TelegramUnsubscribedWebhookEventTypeTelegramUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TelegramUnsubscribedWebhookEventType) MarshalText() ([]byte, error) {
+	switch s {
+	case TelegramUnsubscribedWebhookEventTypeTelegramUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TelegramUnsubscribedWebhookEventType) UnmarshalText(data []byte) error {
+	switch TelegramUnsubscribedWebhookEventType(data) {
+	case TelegramUnsubscribedWebhookEventTypeTelegramUnsubscribed:
+		*s = TelegramUnsubscribedWebhookEventTypeTelegramUnsubscribed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -78659,6 +90673,407 @@ func (s *WaitUntilWentOn) UnmarshalText(data []byte) error {
 	}
 }
 
+// How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a
+// kept delivery sent again on request) or `test` (a sample event sent on request).
+// Ref: #/components/schemas/WebhookAttemptOrigin
+type WebhookAttemptOrigin string
+
+const (
+	WebhookAttemptOriginSchedule   WebhookAttemptOrigin = "schedule"
+	WebhookAttemptOriginRedelivery WebhookAttemptOrigin = "redelivery"
+	WebhookAttemptOriginTest       WebhookAttemptOrigin = "test"
+)
+
+// AllValues returns all WebhookAttemptOrigin values.
+func (WebhookAttemptOrigin) AllValues() []WebhookAttemptOrigin {
+	return []WebhookAttemptOrigin{
+		WebhookAttemptOriginSchedule,
+		WebhookAttemptOriginRedelivery,
+		WebhookAttemptOriginTest,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WebhookAttemptOrigin) MarshalText() ([]byte, error) {
+	switch s {
+	case WebhookAttemptOriginSchedule:
+		return []byte(s), nil
+	case WebhookAttemptOriginRedelivery:
+		return []byte(s), nil
+	case WebhookAttemptOriginTest:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WebhookAttemptOrigin) UnmarshalText(data []byte) error {
+	switch WebhookAttemptOrigin(data) {
+	case WebhookAttemptOriginSchedule:
+		*s = WebhookAttemptOriginSchedule
+		return nil
+	case WebhookAttemptOriginRedelivery:
+		*s = WebhookAttemptOriginRedelivery
+		return nil
+	case WebhookAttemptOriginTest:
+		*s = WebhookAttemptOriginTest
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether an attempt reached the receiver's 2xx answer. A response's enum is open (the `outcome`
+// filter takes the two named).
+// Ref: #/components/schemas/WebhookAttemptOutcome
+type WebhookAttemptOutcome string
+
+const (
+	WebhookAttemptOutcomeDelivered WebhookAttemptOutcome = "delivered"
+	WebhookAttemptOutcomeFailed    WebhookAttemptOutcome = "failed"
+)
+
+// AllValues returns all WebhookAttemptOutcome values.
+func (WebhookAttemptOutcome) AllValues() []WebhookAttemptOutcome {
+	return []WebhookAttemptOutcome{
+		WebhookAttemptOutcomeDelivered,
+		WebhookAttemptOutcomeFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WebhookAttemptOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case WebhookAttemptOutcomeDelivered:
+		return []byte(s), nil
+	case WebhookAttemptOutcomeFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WebhookAttemptOutcome) UnmarshalText(data []byte) error {
+	switch WebhookAttemptOutcome(data) {
+	case WebhookAttemptOutcomeDelivered:
+		*s = WebhookAttemptOutcomeDelivered
+		return nil
+	case WebhookAttemptOutcomeFailed:
+		*s = WebhookAttemptOutcomeFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A page of a Webhook endpoint's attempts, newest first, with the exact totals of the list as filtered
+// (ADR 0342).
+// Ref: #/components/schemas/WebhookAttemptPage
+type WebhookAttemptPage struct {
+	// The items of the page, in the order of the list.
+	Items []WebhookAttemptResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *WebhookAttemptPage) GetItems() []WebhookAttemptResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *WebhookAttemptPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *WebhookAttemptPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *WebhookAttemptPage) SetItems(val []WebhookAttemptResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *WebhookAttemptPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *WebhookAttemptPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// WebhookAttemptPageHeaders wraps WebhookAttemptPage with response headers.
+type WebhookAttemptPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           WebhookAttemptPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookAttemptPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookAttemptPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookAttemptPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *WebhookAttemptPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookAttemptPageHeaders) GetResponse() WebhookAttemptPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookAttemptPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookAttemptPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookAttemptPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *WebhookAttemptPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookAttemptPageHeaders) SetResponse(val WebhookAttemptPage) {
+	s.Response = val
+}
+
+func (*WebhookAttemptPageHeaders) webhookAttemptsListRes() {}
+
+// One request the app made to a Webhook endpoint, kept for 30 days (ADR 0345).
+// Ref: #/components/schemas/WebhookAttemptResource
+type WebhookAttemptResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The Webhook endpoint the request was made to.
+	WebhookID EntityID `json:"webhookId"`
+	// The delivery's `webhook-id`, shared by every attempt at the same delivery.
+	DeliveryID string `json:"deliveryId"`
+	// The type of the event the request carried.
+	EventType string `json:"eventType"`
+	// `delivered` when the receiver answered 2xx, `failed` otherwise.
+	Outcome WebhookAttemptOutcome `json:"outcome"`
+	// The HTTP status the receiver answered, when it answered.
+	Status OptInt32 `json:"status"`
+	// Why the request failed; absent when it was delivered.
+	Kind OptWebhookErrorKind `json:"kind"`
+	// How the attempt was made.
+	Origin WebhookAttemptOrigin `json:"origin"`
+	// When the request was made.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *WebhookAttemptResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetWebhookID returns the value of WebhookID.
+func (s *WebhookAttemptResource) GetWebhookID() EntityID {
+	return s.WebhookID
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *WebhookAttemptResource) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// GetEventType returns the value of EventType.
+func (s *WebhookAttemptResource) GetEventType() string {
+	return s.EventType
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *WebhookAttemptResource) GetOutcome() WebhookAttemptOutcome {
+	return s.Outcome
+}
+
+// GetStatus returns the value of Status.
+func (s *WebhookAttemptResource) GetStatus() OptInt32 {
+	return s.Status
+}
+
+// GetKind returns the value of Kind.
+func (s *WebhookAttemptResource) GetKind() OptWebhookErrorKind {
+	return s.Kind
+}
+
+// GetOrigin returns the value of Origin.
+func (s *WebhookAttemptResource) GetOrigin() WebhookAttemptOrigin {
+	return s.Origin
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *WebhookAttemptResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *WebhookAttemptResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetWebhookID sets the value of WebhookID.
+func (s *WebhookAttemptResource) SetWebhookID(val EntityID) {
+	s.WebhookID = val
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *WebhookAttemptResource) SetDeliveryID(val string) {
+	s.DeliveryID = val
+}
+
+// SetEventType sets the value of EventType.
+func (s *WebhookAttemptResource) SetEventType(val string) {
+	s.EventType = val
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *WebhookAttemptResource) SetOutcome(val WebhookAttemptOutcome) {
+	s.Outcome = val
+}
+
+// SetStatus sets the value of Status.
+func (s *WebhookAttemptResource) SetStatus(val OptInt32) {
+	s.Status = val
+}
+
+// SetKind sets the value of Kind.
+func (s *WebhookAttemptResource) SetKind(val OptWebhookErrorKind) {
+	s.Kind = val
+}
+
+// SetOrigin sets the value of Origin.
+func (s *WebhookAttemptResource) SetOrigin(val WebhookAttemptOrigin) {
+	s.Origin = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *WebhookAttemptResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// WebhookAttemptResourceHeaders wraps WebhookAttemptResource with response headers.
+type WebhookAttemptResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           WebhookAttemptResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookAttemptResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookAttemptResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookAttemptResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *WebhookAttemptResourceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookAttemptResourceHeaders) GetResponse() WebhookAttemptResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookAttemptResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookAttemptResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookAttemptResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *WebhookAttemptResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookAttemptResourceHeaders) SetResponse(val WebhookAttemptResource) {
+	s.Response = val
+}
+
+func (*WebhookAttemptResourceHeaders) webhookAttemptsGetRes() {}
+
+// The version and the Step of the Automation message an Event is about.
+// Ref: #/components/schemas/WebhookAutomationStep
+type WebhookAutomationStep struct {
+	// The Automation's version, by its number.
+	Version int32 `json:"version"`
+	// The Step's id, the same in every version.
+	StepID string `json:"stepId"`
+}
+
+// GetVersion returns the value of Version.
+func (s *WebhookAutomationStep) GetVersion() int32 {
+	return s.Version
+}
+
+// GetStepID returns the value of StepID.
+func (s *WebhookAutomationStep) GetStepID() string {
+	return s.StepID
+}
+
+// SetVersion sets the value of Version.
+func (s *WebhookAutomationStep) SetVersion(val int32) {
+	s.Version = val
+}
+
+// SetStepID sets the value of StepID.
+func (s *WebhookAutomationStep) SetStepID(val string) {
+	s.StepID = val
+}
+
 // Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the receiver
 // answered 410 Gone) and `persistent_failure` (deliveries failed for longer than the window). Absent
 // while the endpoint is enabled.
@@ -79282,6 +91697,84 @@ func (s *WebhookPageHeaders) SetResponse(val WebhookPage) {
 
 func (*WebhookPageHeaders) webhooksListRes() {}
 
+// What a Redelivery answers: the delivery that was queued to be sent again.
+// Ref: #/components/schemas/WebhookRedelivery
+type WebhookRedelivery struct {
+	// The delivery's `webhook-id`, the one the receiver gets again.
+	DeliveryID string `json:"deliveryId"`
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *WebhookRedelivery) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *WebhookRedelivery) SetDeliveryID(val string) {
+	s.DeliveryID = val
+}
+
+// WebhookRedeliveryHeaders wraps WebhookRedelivery with response headers.
+type WebhookRedeliveryHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           WebhookRedelivery
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookRedeliveryHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookRedeliveryHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookRedeliveryHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *WebhookRedeliveryHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookRedeliveryHeaders) GetResponse() WebhookRedelivery {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookRedeliveryHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookRedeliveryHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookRedeliveryHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *WebhookRedeliveryHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookRedeliveryHeaders) SetResponse(val WebhookRedelivery) {
+	s.Response = val
+}
+
+func (*WebhookRedeliveryHeaders) webhookRedeliveriesCreateRes() {}
+
 // Outbound webhook endpoint. The HMAC signing secret is deliberately absent: it is never returned
 // through the external API (view it in the app).
 // Ref: #/components/schemas/WebhookResource
@@ -79507,6 +92000,108 @@ func (s *WebhookResourceHeaders) SetResponse(val WebhookResource) {
 
 func (*WebhookResourceHeaders) webhooksCreateRes() {}
 
+// A started secret rotation. The new secret is shown here once.
+// Ref: #/components/schemas/WebhookSecretRotation
+type WebhookSecretRotation struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when the previous secret keeps signing beside the new one.
+	PreviousSecretExpiresAt Timestamp `json:"previousSecretExpiresAt"`
+	// The new signing secret. It is shown once: no read returns it afterwards.
+	Secret string `json:"secret"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *WebhookSecretRotation) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousSecretExpiresAt returns the value of PreviousSecretExpiresAt.
+func (s *WebhookSecretRotation) GetPreviousSecretExpiresAt() Timestamp {
+	return s.PreviousSecretExpiresAt
+}
+
+// GetSecret returns the value of Secret.
+func (s *WebhookSecretRotation) GetSecret() string {
+	return s.Secret
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *WebhookSecretRotation) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousSecretExpiresAt sets the value of PreviousSecretExpiresAt.
+func (s *WebhookSecretRotation) SetPreviousSecretExpiresAt(val Timestamp) {
+	s.PreviousSecretExpiresAt = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *WebhookSecretRotation) SetSecret(val string) {
+	s.Secret = val
+}
+
+// WebhookSecretRotationHeaders wraps WebhookSecretRotation with response headers.
+type WebhookSecretRotationHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           WebhookSecretRotation
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *WebhookSecretRotationHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *WebhookSecretRotationHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *WebhookSecretRotationHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *WebhookSecretRotationHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *WebhookSecretRotationHeaders) GetResponse() WebhookSecretRotation {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *WebhookSecretRotationHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *WebhookSecretRotationHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *WebhookSecretRotationHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *WebhookSecretRotationHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *WebhookSecretRotationHeaders) SetResponse(val WebhookSecretRotation) {
+	s.Response = val
+}
+
+func (*WebhookSecretRotationHeaders) webhookSecretRotationsCreateRes() {}
+
 // What the receiver answered to a test delivery. The endpoint's failure state is not touched.
 // Ref: #/components/schemas/WebhookTestResult
 type WebhookTestResult struct {
@@ -79729,9 +92324,8 @@ func (s *WebhooksGetOKHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
 
-func (*WebhooksGetOKHeaders) webhooksGetRes()              {}
-func (*WebhooksGetOKHeaders) webhooksRegenerateSecretRes() {}
-func (*WebhooksGetOKHeaders) webhooksUpdateRes()           {}
+func (*WebhooksGetOKHeaders) webhooksGetRes()    {}
+func (*WebhooksGetOKHeaders) webhooksUpdateRes() {}
 
 type WebhooksUpdatePreconditionFailed ProblemDetailsHeaders
 

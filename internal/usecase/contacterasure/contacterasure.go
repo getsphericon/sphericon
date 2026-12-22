@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes/unsubscribesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors/visitorsunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
@@ -229,6 +230,8 @@ type UseCase struct {
 	// reachBack takes what a refusal of the subject's Destinations deletes, should the Erasure come
 	// before the refusal's own use case.
 	reachBack *reachbackunchecked.Module
+	// analytics records the removal the Analytics store applies to its copy (ADR 0347).
+	analytics *analyticsstore.Module
 }
 
 // ErasureOwners are the modules whose records Contact erasure reads, preserves, or removes.
@@ -270,6 +273,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		chats:         owners.Chats,
 		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),
+		analytics:     analyticsstore.New(bus, now),
 		reachBack:     reachbackunchecked.New(bus.Registry(), owners.OutboundMessages, owners.Automations, owners.Orders, now),
 	}
 }
@@ -412,6 +416,11 @@ func (u *UseCase) steps() []step {
 		// detach its Broadcast recipients, Unsubscribes and Suppressions.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.contacts.DeleteIn(ctx, s, t.ContactID)
+		},
+		// The removal the Analytics store applies to its copy of the Contact's Events and Orders
+		// (ADR 0347), in this transaction: a rolled-back Erasure leaves none.
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			return u.analytics.RecordContact(ctx, s, t.ContactID)
 		},
 		u.publishErased,
 	}

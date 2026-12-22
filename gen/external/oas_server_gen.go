@@ -1485,6 +1485,39 @@ type Handler interface {
 	//
 	// DELETE /visitors/{visitorId}
 	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error
+	// WebhookAttemptsGet implements WebhookAttempts_get operation.
+	//
+	// Read one attempt.
+	//
+	// GET /webhook-attempts/{webhookAttemptId}
+	WebhookAttemptsGet(ctx context.Context, params WebhookAttemptsGetParams) (*WebhookAttemptResource, error)
+	// WebhookAttemptsList implements WebhookAttempts_list operation.
+	//
+	// List a Webhook endpoint's attempts, newest first, a page at a time, with the exact totals.
+	//
+	// GET /webhooks/{webhookId}/attempts
+	WebhookAttemptsList(ctx context.Context, params WebhookAttemptsListParams) (*WebhookAttemptPage, error)
+	// WebhookRedeliveriesCreate implements WebhookRedeliveries_create operation.
+	//
+	// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a
+	// receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry
+	// schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt
+	// appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409`
+	// (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its
+	// Contact, answers `404`. Needs the webhooks:write scope.
+	//
+	// POST /webhooks/{webhookId}/redeliveries
+	WebhookRedeliveriesCreate(ctx context.Context, req *RedeliverWebhookInput, params WebhookRedeliveriesCreateParams) (*WebhookRedelivery, error)
+	// WebhookSecretRotationsCreate implements WebhookSecretRotations_create operation.
+	//
+	// Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer;
+	// the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header,
+	// so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused
+	// with 409, whose body names when that rotation started and until when its previous secret signs.
+	// Needs a person: hidden from MCP. Needs the webhooks:rotate scope.
+	//
+	// POST /webhooks/{webhookId}/secret-rotations
+	WebhookSecretRotationsCreate(ctx context.Context, params WebhookSecretRotationsCreateParams) (*WebhookSecretRotation, error)
 	// WebhooksCreate implements Webhooks_create operation.
 	//
 	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
@@ -1516,13 +1549,6 @@ type Handler interface {
 	//
 	// GET /webhooks
 	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookPage, error)
-	// WebhooksRegenerateSecret implements Webhooks_regenerateSecret operation.
-	//
-	// Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never
-	// returned here: read it in the app. Needs the webhooks:regenerate scope.
-	//
-	// POST /webhooks/{webhookId}/regenerate-secret
-	WebhooksRegenerateSecret(ctx context.Context, params WebhooksRegenerateSecretParams) (*WebhooksGetOKHeaders, error)
 	// WebhooksUpdate implements Webhooks_update operation.
 	//
 	// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.

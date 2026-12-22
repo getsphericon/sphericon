@@ -49,7 +49,8 @@ public enum ProblemCode implements ValuedEnum {
     Unsubscribe_not_liftable("unsubscribe_not_liftable"),
     Image_storage_not_configured("image_storage_not_configured"),
     Topic_fixed("topic_fixed"),
-    Topic_archived("topic_archived");
+    Topic_archived("topic_archived"),
+    Webhook_endpoint_disabled("webhook_endpoint_disabled");
     public final String value;
     ProblemCode(final String value) {
         this.value = value;
@@ -102,6 +103,7 @@ public enum ProblemCode implements ValuedEnum {
             case "image_storage_not_configured": return Image_storage_not_configured;
             case "topic_fixed": return Topic_fixed;
             case "topic_archived": return Topic_archived;
+            case "webhook_endpoint_disabled": return Webhook_endpoint_disabled;
             default: return null;
         }
     }

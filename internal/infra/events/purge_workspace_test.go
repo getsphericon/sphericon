@@ -53,7 +53,7 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 	later := time.Now().Add(7 * 24 * time.Hour)
 	for _, ws := range []int64{fixtures.InitechID, fixtures.AcmeID} {
 		env.EnqueueJob(t, webhookJob(t, ws, 0, "bounced@example.com", "bounce"))
-		env.EnqueueDiscardedJob(t, jobs.DeliverWebhookArgs{WorkspaceID: ws, EndpointID: 1, EventName: "x", DeliveryID: "d", Body: []byte(`{"data":{"email":"bounced@example.com"}}`)})
+		env.EnqueueDiscardedJob(t, jobs.DeliverWebhookArgs{WorkspaceID: ws, EndpointID: 1, DeliveryID: "d"})
 		env.EnqueueScheduledJob(t, broadcasts.SendArgs{WorkspaceID: ws, BroadcastID: 1}, later)
 	}
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.InitechID, RunID: 1})

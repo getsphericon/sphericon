@@ -288,7 +288,7 @@ func TestAnHTTPActionRunsOnAQueueOfItsOwnWithTheRetryHorizonOfAHook(t *testing.T
 	// The Actions job queues the call with the options its args declare.
 	opts := rules.HTTPArgs{}.InsertOpts()
 	assert.Equal(t, jobkind.QueueHTTPCalls, opts.Queue)
-	assert.NotEqual(t, jobs.QueueWebhooks, opts.Queue)
+	assert.NotEqual(t, jobkind.QueueWebhooks, opts.Queue)
 	assert.Equal(t, webhook.HookMaxAttempts(), opts.MaxAttempts)
 	assert.True(t, opts.UniqueOpts.ByArgs, "a redelivered Actions job does not queue the call twice")
 

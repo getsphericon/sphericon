@@ -155,7 +155,10 @@ enum AttentionWebhookObjectType {
 
 /** The data sent to a receiver of needs_attention.opened or needs_attention.resolved. */
 model AttentionWebhookData {
-  kind: AttentionWebhookKind;
+  /** The kind, an open enum (ADR 0345): `AttentionWebhookKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know and ignores it. It is a plain string, as the generators ogen and Kiota cannot take `anyOf` of a string and its enum. */
+  @extension("x-open-enum", "AttentionWebhookKind")
+  kind: string;
+
   object: {
     type: AttentionWebhookObjectType;
 

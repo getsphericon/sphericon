@@ -642,6 +642,11 @@ func UserGetMe() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/me").Link()
 }
 
+// WebhookAttemptsList is the link of GET /site/workspaces/{workspaceId}/webhooks/{webhookId}/attempts (SiteWebhookAttempts_list).
+func WebhookAttemptsList(workspaceId, webhookId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/webhooks/{webhookId}/attempts").Link(workspaceId, webhookId)
+}
+
 // WebhooksGet is the link of GET /site/workspaces/{workspaceId}/webhooks/{webhookId} (SiteWebhooks_get).
 func WebhooksGet(workspaceId, webhookId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/webhooks/{webhookId}").Link(workspaceId, webhookId)

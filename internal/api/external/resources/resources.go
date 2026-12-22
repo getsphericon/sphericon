@@ -102,6 +102,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -1269,6 +1271,23 @@ type Converter interface {
 	SkippedEntryToResource(source *ent.AutomationSkippedEntry) externalapi.SkippedEntryResource
 	EnrollmentsToResources(source []*ent.AutomationRun) []externalapi.EnrollmentResource
 
+	// An attempt says whether it was delivered by its failure kind, which a delivered one has none of.
+	// goverter:map WebhookEndpointID WebhookID
+	// goverter:map HTTPStatus Status | optInt32
+	// goverter:map ErrorKind Kind | optWebhookAttemptKind
+	// goverter:map ErrorKind Outcome | webhookAttemptOutcome
+	WebhookAttemptToResource(source *ent.WebhookAttempt) externalapi.WebhookAttemptResource
+	// goverter:enum:transform value
+	WebhookAttemptOutcomeToResource(source webhookattemptoutcome.Outcome) externalapi.WebhookAttemptOutcome
+	// goverter:enum:transform value
+	WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) externalapi.WebhookAttemptOrigin
+	// A page of a Webhook endpoint's attempts read by number (ADR 0342).
+	WebhookAttemptPage(source pagination.Page[*ent.WebhookAttempt]) *externalapi.WebhookAttemptPage
+
+	// The new signing secret is shown once, as the answer to the rotation that made it.
+	// goverter:map Endpoint.Secret Secret
+	WebhookSecretRotationToResource(source webhookendpoints.SecretRotation) externalapi.WebhookSecretRotation
+
 	// The signing secret is deliberately never part of an /api response; the failure state
 	// is derived from the failure columns and a nil event filter renders as an empty list.
 	// goverter:map . Failure | webhookFailure
@@ -2218,6 +2237,17 @@ func webhookFailure(c Converter, e *ent.WebhookEndpoint) externalapi.OptWebhookF
 		Kind:                c.WebhookErrorKindToResource(*h.LastErrorKind),
 		Status:              optInt32(h.LastErrorStatus),
 	})
+}
+
+// webhookAttemptOutcome is whether the attempt with the failure kind was delivered
+// (webhookattemptoutcome.Of).
+func webhookAttemptOutcome(c Converter, kind *webhookerror.Kind) externalapi.WebhookAttemptOutcome {
+	return c.WebhookAttemptOutcomeToResource(webhookattemptoutcome.Of(kind))
+}
+
+// optWebhookAttemptKind is why the attempt failed; absent when it was delivered.
+func optWebhookAttemptKind(c Converter, v *webhookerror.Kind) externalapi.OptWebhookErrorKind {
+	return convert.OptVia[externalapi.OptWebhookErrorKind](v, c.WebhookErrorKindToResource)
 }
 
 // optWebhookDisabledReason is why the endpoint turned itself off; absent otherwise.

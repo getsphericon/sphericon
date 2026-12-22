@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
@@ -389,6 +390,36 @@ func HTTPStatusIsNil() predicate.WebhookAttempt {
 // HTTPStatusNotNil applies the NotNil predicate on the "http_status" field.
 func HTTPStatusNotNil() predicate.WebhookAttempt {
 	return predicate.WebhookAttempt(sql.FieldNotNull(FieldHTTPStatus))
+}
+
+// OriginEQ applies the EQ predicate on the "origin" field.
+func OriginEQ(v webhookattemptorigin.Origin) predicate.WebhookAttempt {
+	vc := v
+	return predicate.WebhookAttempt(sql.FieldEQ(FieldOrigin, vc))
+}
+
+// OriginNEQ applies the NEQ predicate on the "origin" field.
+func OriginNEQ(v webhookattemptorigin.Origin) predicate.WebhookAttempt {
+	vc := v
+	return predicate.WebhookAttempt(sql.FieldNEQ(FieldOrigin, vc))
+}
+
+// OriginIn applies the In predicate on the "origin" field.
+func OriginIn(vs ...webhookattemptorigin.Origin) predicate.WebhookAttempt {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WebhookAttempt(sql.FieldIn(FieldOrigin, v...))
+}
+
+// OriginNotIn applies the NotIn predicate on the "origin" field.
+func OriginNotIn(vs ...webhookattemptorigin.Origin) predicate.WebhookAttempt {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WebhookAttempt(sql.FieldNotIn(FieldOrigin, v...))
 }
 
 // ErrorKindEQ applies the EQ predicate on the "error_kind" field.

@@ -13,7 +13,7 @@ import type {
   AutomationReport,
 } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/skipped-entries.tsx'
+import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.tsx'
 import { pointsChange, shareChange } from '../../utils/change.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { shareOf } from '../../utils/shareOf.ts'

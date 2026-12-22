@@ -9,6 +9,9 @@ import (
 // APIToken is the predicate function for apitoken builders.
 type APIToken func(*sql.Selector)
 
+// AnalyticsRemoval is the predicate function for analyticsremoval builders.
+type AnalyticsRemoval func(*sql.Selector)
+
 // AttentionBaseline is the predicate function for attentionbaseline builders.
 type AttentionBaseline func(*sql.Selector)
 
@@ -389,6 +392,9 @@ type Visitor func(*sql.Selector)
 
 // WebhookAttempt is the predicate function for webhookattempt builders.
 type WebhookAttempt func(*sql.Selector)
+
+// WebhookDelivery is the predicate function for webhookdelivery builders.
+type WebhookDelivery func(*sql.Selector)
 
 // WebhookEndpoint is the predicate function for webhookendpoint builders.
 type WebhookEndpoint func(*sql.Selector)

@@ -44,3 +44,40 @@ Contact (ADR 0018).
 - A repeat of a client event id is stored once and counted once. A call type an Event source's
   door deliberately leaves unrecorded is received and neither written nor refused, so `received`
   can exceed `written` and `refusals` together.
+
+## Analytics store (ADR 0347)
+
+The app counts how each ask of the Analytics store ended, and the store, a process of its own, exports
+how far behind it is and what it holds. The store serves its metrics on the opt-in listener of its own
+`SPHERICON_METRICS_ADDR` and reads `OTEL_CONFIG_FILE` like the app. No label names a Workspace
+(ADR 0018): the lag is the least recently read Workspace's, and one Workspace's state is
+`GET /v1/workspaces/{id}` on the store's API.
+
+App:
+
+| Counter                     | Labels   | Counted when                                                                        |
+| --------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `analytics_store.answers`   |          | The store answered the Event tests of a read                                        |
+| `analytics_store.fallbacks` | `reason` | The read went to Postgres, which answers exactly, slower, for the reason it carries |
+
+- `reason` is `loading` (the Workspace's history is not loaded yet), `standby` (the store waits for
+  the writer's lock), `unsupported` (a test the store does not answer yet), `unreachable`, `timeout`
+  (past `SPHERICON_ANALYTICS_STORE_TIMEOUT`), `behind` (older than `SPHERICON_ANALYTICS_STORE_LAG`) or
+  `error`. An Instance without the license or the store's address makes no ask, and counts none.
+
+Store:
+
+| Metric                              | Type      | Unit | Meaning                                                             |
+| ----------------------------------- | --------- | ---- | ------------------------------------------------------------------- |
+| `analytics_store.watermark.age`     | gauge     | `s`  | How far behind Postgres the least recently read loaded Workspace is |
+| `analytics_store.workspaces.loaded` | gauge     |      | Workspaces loaded and answered                                      |
+| `analytics_store.pass.duration`     | histogram | `s`  | One pass of the loader: the loaded Workspaces, or a first load      |
+| `analytics_store.rows.loaded`       | counter   |      | Rows loaded from Postgres into the files                            |
+| `analytics_store.rewrites`          | counter   |      | Files rewritten to take deleted rows off the disk (starts at 0)     |
+| `analytics_store.rebuilds`          | counter   |      | Files deleted and loaded again from Postgres                        |
+| `analytics_store.files.open`        | gauge     |      | Workspace files attached to DuckDB                                  |
+| `analytics_store.memory`            | gauge     | `By` | Memory DuckDB holds                                                 |
+
+They are what the example rules `SphericonAnalyticsStoreBehind` and `SphericonAnalyticsStoreFallingBack`
+alert on. Over the Prometheus listener the duration reads `analytics_store_pass_duration_seconds` and
+the age `analytics_store_watermark_age_seconds`.

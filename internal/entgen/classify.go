@@ -129,6 +129,7 @@ func (c *checker) classify(n *gen.Type) *entity {
 	e.kind.Discardable = marked(n, schema.Discardable{})
 	e.kind.Versioned = marked(n, schema.Versioned{})
 	e.kind.Revised = marked(n, schema.Revised{})
+	e.kind.Streamed = marked(n, schema.Streamed{})
 	for _, f := range n.Fields {
 		mixedIn := f.Position != nil && f.Position.MixedIn
 		switch {

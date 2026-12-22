@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -82,6 +83,48 @@ func (_c *WebhookEndpointCreate) SetURL(v string) *WebhookEndpointCreate {
 // SetSecretEncrypted sets the "secret_encrypted" field.
 func (_c *WebhookEndpointCreate) SetSecretEncrypted(v string) *WebhookEndpointCreate {
 	_c.mutation.SetSecretEncrypted(v)
+	return _c
+}
+
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (_c *WebhookEndpointCreate) SetPreviousSecretEncrypted(v string) *WebhookEndpointCreate {
+	_c.mutation.SetPreviousSecretEncrypted(v)
+	return _c
+}
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (_c *WebhookEndpointCreate) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointCreate {
+	if v != nil {
+		_c.SetPreviousSecretEncrypted(*v)
+	}
+	return _c
+}
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (_c *WebhookEndpointCreate) SetSecretRotatedAt(v time.Time) *WebhookEndpointCreate {
+	_c.mutation.SetSecretRotatedAt(v)
+	return _c
+}
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (_c *WebhookEndpointCreate) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointCreate {
+	if v != nil {
+		_c.SetSecretRotatedAt(*v)
+	}
+	return _c
+}
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (_c *WebhookEndpointCreate) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointCreate {
+	_c.mutation.SetPreviousSecretExpiresAt(v)
+	return _c
+}
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (_c *WebhookEndpointCreate) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointCreate {
+	if v != nil {
+		_c.SetPreviousSecretExpiresAt(*v)
+	}
 	return _c
 }
 
@@ -163,6 +206,21 @@ func (_c *WebhookEndpointCreate) AddAttempts(v ...*WebhookAttempt) *WebhookEndpo
 		ids[i] = v[i].ID
 	}
 	return _c.AddAttemptIDs(ids...)
+}
+
+// AddDeliveryIDs adds the "deliveries" edge to the WebhookDelivery entity by IDs.
+func (_c *WebhookEndpointCreate) AddDeliveryIDs(ids ...int64) *WebhookEndpointCreate {
+	_c.mutation.AddDeliveryIDs(ids...)
+	return _c
+}
+
+// AddDeliveries adds the "deliveries" edges to the WebhookDelivery entity.
+func (_c *WebhookEndpointCreate) AddDeliveries(v ...*WebhookDelivery) *WebhookEndpointCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddDeliveryIDs(ids...)
 }
 
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
@@ -336,6 +394,18 @@ func (_c *WebhookEndpointCreate) createSpec() (*WebhookEndpoint, *sqlgraph.Creat
 		_spec.SetField(webhookendpoint.FieldSecretEncrypted, field.TypeString, value)
 		_node.SecretEncrypted = value
 	}
+	if value, ok := _c.mutation.PreviousSecretEncrypted(); ok {
+		_spec.SetField(webhookendpoint.FieldPreviousSecretEncrypted, field.TypeString, value)
+		_node.PreviousSecretEncrypted = &value
+	}
+	if value, ok := _c.mutation.SecretRotatedAt(); ok {
+		_spec.SetField(webhookendpoint.FieldSecretRotatedAt, field.TypeTime, value)
+		_node.SecretRotatedAt = &value
+	}
+	if value, ok := _c.mutation.PreviousSecretExpiresAt(); ok {
+		_spec.SetField(webhookendpoint.FieldPreviousSecretExpiresAt, field.TypeTime, value)
+		_node.PreviousSecretExpiresAt = &value
+	}
 	if value, ok := _c.mutation.APIVersion(); ok {
 		_spec.SetField(webhookendpoint.FieldAPIVersion, field.TypeString, value)
 		_node.APIVersion = value
@@ -382,6 +452,22 @@ func (_c *WebhookEndpointCreate) createSpec() (*WebhookEndpoint, *sqlgraph.Creat
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(webhookattempt.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DeliveriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   webhookendpoint.DeliveriesTable,
+			Columns: []string{webhookendpoint.DeliveriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(webhookdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

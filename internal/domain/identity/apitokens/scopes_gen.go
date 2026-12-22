@@ -28,7 +28,7 @@ const (
 	ScopeTemplatesRead         Scope = "templates:read"
 	ScopeTemplatesWrite        Scope = "templates:write"
 	ScopeWebhooksRead          Scope = "webhooks:read"
-	ScopeWebhooksRegenerate    Scope = "webhooks:regenerate"
+	ScopeWebhooksRotate        Scope = "webhooks:rotate"
 	ScopeWebhooksTest          Scope = "webhooks:test"
 	ScopeCustomFieldsRead      Scope = "custom_fields:read"
 	ScopeCustomFieldsWrite     Scope = "custom_fields:write"
@@ -75,7 +75,7 @@ var Scopes = []Scope{
 	ScopeTemplatesRead,
 	ScopeTemplatesWrite,
 	ScopeWebhooksRead,
-	ScopeWebhooksRegenerate,
+	ScopeWebhooksRotate,
 	ScopeWebhooksTest,
 	ScopeCustomFieldsRead,
 	ScopeCustomFieldsWrite,

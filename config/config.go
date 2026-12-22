@@ -138,6 +138,18 @@ type Environment struct {
 	// core. An expired key also runs the free core and logs a warning (ADR 0035); a malformed key or
 	// one whose signature does not verify stops the start.
 	LicenseKey string `env:"SPHERICON_LICENSE_KEY"`
+	// The address of the Analytics store (ADR 0347), such as `http://analytics-store:8090`. With the
+	// `analytics_store` license feature, Segment previews and counts read their Event tests from it;
+	// empty, or without the feature, Postgres answers them.
+	AnalyticsStoreURL string `env:"SPHERICON_ANALYTICS_STORE_URL"`
+	// The shared token the app sends the Analytics store, which must be the store's own
+	// `SPHERICON_ANALYTICS_STORE_TOKEN`.
+	AnalyticsStoreToken string `env:"SPHERICON_ANALYTICS_STORE_TOKEN"`
+	// How far behind the Events the Analytics store may be for the app to read from it, a Go duration;
+	// a store further behind is skipped and Postgres answers.
+	AnalyticsStoreLag time.Duration `env:"SPHERICON_ANALYTICS_STORE_LAG" envDefault:"15m"`
+	// How long the app waits for the Analytics store before it falls back to Postgres, a Go duration.
+	AnalyticsStoreTimeout time.Duration `env:"SPHERICON_ANALYTICS_STORE_TIMEOUT" envDefault:"3s"`
 
 	// The address of an external account page. With `SPHERICON_ACCOUNT_LINK_SIGNING_KEY`, a
 	// Workspace Owner sees an Account link that opens it with a signed token. The app never calls

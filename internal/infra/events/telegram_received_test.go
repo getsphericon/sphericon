@@ -117,7 +117,7 @@ func TestAReceivedEventTriggersAutomationsAndReachesWebhooks(t *testing.T) {
 	})
 	contacts := lo.Map(triggers, func(args map[string]any, _ int) any { return args["contact_id"] })
 	assert.Equal(t, []any{float64(fixtures.ContactLiamID)}, contacts)
-	delivered, ok := lo.Find(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs) bool { return d.EndpointID == fixtures.WebhookCodebasicsTelegramID })
+	delivered, ok := lo.Find(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery) bool { return d.EndpointID == fixtures.WebhookCodebasicsTelegramID })
 	require.True(t, ok, "the subscribed endpoint gets a delivery")
 	assert.Equal(t, systemevent.TelegramReceived, delivered.EventName)
 }

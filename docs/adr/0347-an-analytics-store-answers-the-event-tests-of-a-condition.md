@@ -51,6 +51,19 @@ Postgres once the Event tests are sets.
   Orders from the store in a batch job, which removes them from every answer. A DuckDB `DELETE`
   leaves the bytes in the file, so the Workspace's file is rewritten (or rebuilt) weekly, or sooner
   once deleted rows pass a threshold: the data leaves the disk within the month GDPR allows.
+- **Every hard delete of a row it copies reaches it the same way.** The store follows rows by the
+  `written_xid` they carry, and a deleted row has none, so a delete of an Event, an Order or an Order
+  movement (a restated Order's movements, the opens and clicks a refused tracking takes back) records
+  a removal of that row in the transaction of the delete, on every client of the application. The
+  loader applies the removals before the rows, so an edited Order is never counted twice. A Workspace's
+  final erasure records one removal instead of one for each row it deletes.
+- **Passes cover every loaded Workspace together.** A pass reads the removals and the rows between the
+  lowest file watermark and the horizon once for all loaded Workspaces, and applies them to each file
+  in its own transaction; a Workspace with no file is loaded on its own, beside the passes, so a large
+  first load holds none of the others back.
+- **Observability carries no Workspace** (ADR 0018). The spec asked for a watermark age for each
+  Workspace; no metric label names a Workspace, so the age exported is the least recently read
+  Workspace's, and one Workspace's state and watermark are read from the store's API.
 
 ## Considered options
 

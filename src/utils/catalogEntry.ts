@@ -8,3 +8,8 @@ export function catalogEntry(
 ) {
   return catalog?.find((entry) => entry.providerId === providerId)
 }
+
+// The entry of a Provider that is a Data source, such as the platform of a source's page.
+export function dataSourceEntry(catalog: SiteProviderCatalogEntry[], providerId: string) {
+  return catalog.find((entry) => entry.providerId === providerId && entry.dataSource !== undefined)
+}

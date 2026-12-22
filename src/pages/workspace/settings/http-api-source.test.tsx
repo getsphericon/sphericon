@@ -4,18 +4,23 @@ import { getSitePersonalTokensListMockHandler } from '../../../generated/site-or
 import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site-tokens/site-tokens.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as apiKeysRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
-import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/http-api.tsx'
+import { Route as newTokenRoute } from '../../../routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
+import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { NewApiTokenModal } from '../ApiKeysSection.tsx'
 import { ApiKeysPage } from './api-keys.tsx'
 import { HttpApiSourcePage } from './http-api-source.tsx'
 
 const mount = {
   ...routeMount(httpApiRoute, { workspaceId: '101' }),
-  destinations: [{ route: apiKeysRoute, ui: <ApiKeysPage /> }],
+  destinations: [
+    { route: apiKeysRoute, ui: <ApiKeysPage /> },
+    { route: newTokenRoute, ui: <NewApiTokenModal /> },
+  ],
 }
 
 test('a Member can read the scope and find API access without managing Workspace tokens', async () => {
@@ -31,9 +36,7 @@ test('a Member can read the scope and find API access without managing Workspace
   await expectAccessible()
   await screen.getByRole('link', { name: 'API access' }).click()
   await expect.element(screen.getByRole('heading', { name: 'API access' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('button', { name: 'Add API token' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add API token' })).not.toBeInTheDocument()
 })
 
 test('the HTTP API guide shows an authenticated sample for this instance', async () => {
@@ -59,6 +62,6 @@ test('a manager can open token creation from the HTTP API guide', async () => {
 
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await screen.getByRole('link', { name: 'API access' }).click()
-  await screen.getByRole('button', { name: 'Add API token' }).click()
+  await screen.getByRole('link', { name: 'Add API token' }).click()
   await expect.element(screen.getByRole('dialog', { name: 'Create token' })).toBeVisible()
 })

@@ -4,7 +4,7 @@ import { getSiteIntegrationsListMockHandler } from '../generated/site-orval/site
 import { getSiteTelegramListBindingsMockHandler } from '../generated/site-orval/site-telegram/site-telegram.msw.ts'
 import { getSiteTopicChoicesListMockHandler } from '../generated/site-orval/site-topics/site-topics.msw.ts'
 import { ContactChannelsPage } from '../pages/contacts/detail.tsx'
-import { Route as channelsRoute } from '../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
+import { Route as channelsRoute } from '../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
 import { NO_CONTACT_FIELDS, page, testId, TIMESTAMPS } from './payloads.ts'
 import { renderWithRouter } from './renderWithRouter.tsx'
 import { routeMount } from './routeMount.ts'

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
@@ -23,6 +24,7 @@ type Mutation struct {
 	event_type              *string
 	http_status             *int
 	addhttp_status          *int
+	origin                  *webhookattemptorigin.Origin
 	error_kind              *webhookerror.Kind
 	clearedFields           map[string]struct{}
 	workspace               *int64
@@ -213,6 +215,25 @@ func (m *Mutation) ResetHTTPStatus() {
 	delete(m.clearedFields, FieldHTTPStatus)
 }
 
+// SetOrigin sets the "origin" field.
+func (m *Mutation) SetOrigin(w webhookattemptorigin.Origin) {
+	m.origin = &w
+}
+
+// Origin returns the value of the "origin" field in the mutation.
+func (m *Mutation) Origin() (r webhookattemptorigin.Origin, exists bool) {
+	v := m.origin
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOrigin resets all changes to the "origin" field.
+func (m *Mutation) ResetOrigin() {
+	m.origin = nil
+}
+
 // SetErrorKind sets the "error_kind" field.
 func (m *Mutation) SetErrorKind(w webhookerror.Kind) {
 	m.error_kind = &w
@@ -333,7 +354,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -354,6 +375,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.http_status != nil {
 		fields = append(fields, FieldHTTPStatus)
+	}
+	if m.origin != nil {
+		fields = append(fields, FieldOrigin)
 	}
 	if m.error_kind != nil {
 		fields = append(fields, FieldErrorKind)
@@ -380,6 +404,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.EventType()
 	case FieldHTTPStatus:
 		return m.HTTPStatus()
+	case FieldOrigin:
+		return m.Origin()
 	case FieldErrorKind:
 		return m.ErrorKind()
 	}
@@ -446,6 +472,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetHTTPStatus(v)
+		return nil
+	case FieldOrigin:
+		v, ok := value.(webhookattemptorigin.Origin)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrigin(v)
 		return nil
 	case FieldErrorKind:
 		v, ok := value.(webhookerror.Kind)
@@ -553,6 +586,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldHTTPStatus:
 		m.ResetHTTPStatus()
+		return nil
+	case FieldOrigin:
+		m.ResetOrigin()
 		return nil
 	case FieldErrorKind:
 		m.ResetErrorKind()

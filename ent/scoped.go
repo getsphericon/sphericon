@@ -114,6 +114,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
@@ -168,6 +169,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
@@ -891,10 +893,22 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"webhook_attempt", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"webhook_attempt", "webhook_endpoint_id"}]["WebhookAttempt"] = edgeRef{edge: "webhook_endpoint", entity: "WebhookEndpoint"}
+	if serves[column{"webhook_deliveries", "webhook_endpoint_id"}] == nil {
+		serves[column{"webhook_deliveries", "webhook_endpoint_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"webhook_deliveries", "webhook_endpoint_id"}]["WebhookDelivery"] = edgeRef{edge: "webhook_endpoint", entity: "WebhookEndpoint"}
+	if serves[column{"webhook_deliveries", "contact_id"}] == nil {
+		serves[column{"webhook_deliveries", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"webhook_deliveries", "contact_id"}]["WebhookDelivery"] = edgeRef{edge: "contact", entity: "Contact"}
 	if serves[column{"webhook_attempt", "webhook_endpoint_id"}] == nil {
 		serves[column{"webhook_attempt", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"webhook_attempt", "webhook_endpoint_id"}]["WebhookEndpoint"] = edgeRef{edge: "attempts", entity: "WebhookAttempt"}
+	if serves[column{"webhook_deliveries", "webhook_endpoint_id"}] == nil {
+		serves[column{"webhook_deliveries", "webhook_endpoint_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"webhook_deliveries", "webhook_endpoint_id"}]["WebhookEndpoint"] = edgeRef{edge: "deliveries", entity: "WebhookDelivery"}
 	if serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] == nil {
 		serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
@@ -46625,6 +46639,14 @@ func (x *EventScopedCreate) SetNillableUpdatedAt(v *time.Time) *EventScopedCreat
 
 const RoleOf_EventScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *EventScopedCreate) SetWrittenXid(v uint64) *EventScopedCreate {
+	x.set = append(x.set, func(b *EventCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedCreate_SetWrittenXid = RoleStep
+
 // SetSourceID sets the "source_id" field.
 func (x *EventScopedCreate) SetSourceID(v string) *EventScopedCreate {
 	x.set = append(x.set, func(b *EventCreate) { b.SetSourceID(v) })
@@ -47242,6 +47264,30 @@ func (u *EventScopedUpsert) UpdateUpdatedAt() *EventScopedUpsert {
 
 const RoleOf_EventScopedUpsert_UpdateUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (u *EventScopedUpsert) SetWrittenXid(v uint64) *EventScopedUpsert {
+	u.u.Set(event.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_SetWrittenXid = RoleStep
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *EventScopedUpsert) AddWrittenXid(v uint64) *EventScopedUpsert {
+	u.u.Add(event.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_AddWrittenXid = RoleStep
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *EventScopedUpsert) UpdateWrittenXid() *EventScopedUpsert {
+	u.u.SetExcluded(event.FieldWrittenXid)
+	return u
+}
+
+const RoleOf_EventScopedUpsert_UpdateWrittenXid = RoleStep
+
 // SetSourceID sets the "source_id" field.
 func (u *EventScopedUpsert) SetSourceID(v string) *EventScopedUpsert {
 	u.u.Set(event.FieldSourceID, v)
@@ -47712,6 +47758,32 @@ func (x *EventScopedUpdateOne) SetUpdatedAt(v time.Time) *EventScopedUpdateOne {
 }
 
 const RoleOf_EventScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *EventScopedUpdateOne) SetWrittenXid(v uint64) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *EventScopedUpdateOne) SetNillableWrittenXid(v *uint64) *EventScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *EventScopedUpdateOne) AddWrittenXid(v int64) *EventScopedUpdateOne {
+	x.set = append(x.set, func(b *EventUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdateOne_AddWrittenXid = RoleStep
 
 // SetSourceID sets the "source_id" field.
 func (x *EventScopedUpdateOne) SetSourceID(v string) *EventScopedUpdateOne {
@@ -48228,6 +48300,32 @@ func (x *EventScopedUpdate) SetUpdatedAt(v time.Time) *EventScopedUpdate {
 }
 
 const RoleOf_EventScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *EventScopedUpdate) SetWrittenXid(v uint64) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *EventScopedUpdate) SetNillableWrittenXid(v *uint64) *EventScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_EventScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *EventScopedUpdate) AddWrittenXid(v int64) *EventScopedUpdate {
+	x.set = append(x.set, func(b *EventUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_EventScopedUpdate_AddWrittenXid = RoleStep
 
 // SetSourceID sets the "source_id" field.
 func (x *EventScopedUpdate) SetSourceID(v string) *EventScopedUpdate {
@@ -72738,6 +72836,14 @@ func (x *OrderScopedCreate) SetNillableUpdatedAt(v *time.Time) *OrderScopedCreat
 
 const RoleOf_OrderScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderScopedCreate) SetWrittenXid(v uint64) *OrderScopedCreate {
+	x.set = append(x.set, func(b *OrderCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedCreate_SetWrittenXid = RoleStep
+
 // SetOrderID sets the "order_id" field.
 func (x *OrderScopedCreate) SetOrderID(v string) *OrderScopedCreate {
 	x.set = append(x.set, func(b *OrderCreate) { b.SetOrderID(v) })
@@ -73110,6 +73216,30 @@ func (u *OrderScopedUpsert) UpdateUpdatedAt() *OrderScopedUpsert {
 }
 
 const RoleOf_OrderScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *OrderScopedUpsert) SetWrittenXid(v uint64) *OrderScopedUpsert {
+	u.u.Set(order.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_SetWrittenXid = RoleStep
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *OrderScopedUpsert) AddWrittenXid(v uint64) *OrderScopedUpsert {
+	u.u.Add(order.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_AddWrittenXid = RoleStep
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *OrderScopedUpsert) UpdateWrittenXid() *OrderScopedUpsert {
+	u.u.SetExcluded(order.FieldWrittenXid)
+	return u
+}
+
+const RoleOf_OrderScopedUpsert_UpdateWrittenXid = RoleStep
 
 // UpdateContactID sets the "contact_id" field to the value that was provided on create.
 func (u *OrderScopedUpsert) UpdateContactID() *OrderScopedUpsert {
@@ -73515,6 +73645,32 @@ func (x *OrderScopedUpdateOne) SetUpdatedAt(v time.Time) *OrderScopedUpdateOne {
 }
 
 const RoleOf_OrderScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderScopedUpdateOne) SetWrittenXid(v uint64) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *OrderScopedUpdateOne) SetNillableWrittenXid(v *uint64) *OrderScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *OrderScopedUpdateOne) AddWrittenXid(v int64) *OrderScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdateOne_AddWrittenXid = RoleStep
 
 // SetContactID sets the "contact_id" field.
 func (x *OrderScopedUpdateOne) SetContactID(v int64) *OrderScopedUpdateOne {
@@ -73981,6 +74137,32 @@ func (x *OrderScopedUpdate) SetUpdatedAt(v time.Time) *OrderScopedUpdate {
 }
 
 const RoleOf_OrderScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderScopedUpdate) SetWrittenXid(v uint64) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *OrderScopedUpdate) SetNillableWrittenXid(v *uint64) *OrderScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *OrderScopedUpdate) AddWrittenXid(v int64) *OrderScopedUpdate {
+	x.set = append(x.set, func(b *OrderUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderScopedUpdate_AddWrittenXid = RoleStep
 
 // SetContactID sets the "contact_id" field.
 func (x *OrderScopedUpdate) SetContactID(v int64) *OrderScopedUpdate {
@@ -75864,6 +76046,14 @@ func (x *OrderMovementScopedCreate) SetNillableUpdatedAt(v *time.Time) *OrderMov
 
 const RoleOf_OrderMovementScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderMovementScopedCreate) SetWrittenXid(v uint64) *OrderMovementScopedCreate {
+	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedCreate_SetWrittenXid = RoleStep
+
 // SetOrderID sets the "order_id" field.
 func (x *OrderMovementScopedCreate) SetOrderID(v int64) *OrderMovementScopedCreate {
 	x.set = append(x.set, func(b *OrderMovementCreate) { b.SetOrderID(v) })
@@ -76034,6 +76224,32 @@ func (x *OrderMovementScopedUpdateOne) SetUpdatedAt(v time.Time) *OrderMovementS
 
 const RoleOf_OrderMovementScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderMovementScopedUpdateOne) SetWrittenXid(v uint64) *OrderMovementScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderMovementUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *OrderMovementScopedUpdateOne) SetNillableWrittenXid(v *uint64) *OrderMovementScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *OrderMovementScopedUpdateOne) AddWrittenXid(v int64) *OrderMovementScopedUpdateOne {
+	x.set = append(x.set, func(b *OrderMovementUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdateOne_AddWrittenXid = RoleStep
+
 // Save updates the OrderMovement.
 func (x *OrderMovementScopedUpdateOne) Save(ctx context.Context) (*OrderMovement, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -76123,6 +76339,32 @@ func (x *OrderMovementScopedUpdate) SetUpdatedAt(v time.Time) *OrderMovementScop
 }
 
 const RoleOf_OrderMovementScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *OrderMovementScopedUpdate) SetWrittenXid(v uint64) *OrderMovementScopedUpdate {
+	x.set = append(x.set, func(b *OrderMovementUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *OrderMovementScopedUpdate) SetNillableWrittenXid(v *uint64) *OrderMovementScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *OrderMovementScopedUpdate) AddWrittenXid(v int64) *OrderMovementScopedUpdate {
+	x.set = append(x.set, func(b *OrderMovementUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_OrderMovementScopedUpdate_AddWrittenXid = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *OrderMovementScopedUpdate) build(s *Scoped) *OrderMovementUpdate {
@@ -109009,6 +109251,14 @@ func (x *WebhookAttemptScopedCreate) SetNillableHTTPStatus(v *int) *WebhookAttem
 
 const RoleOf_WebhookAttemptScopedCreate_SetNillableHTTPStatus = RoleStep
 
+// SetOrigin sets the "origin" field.
+func (x *WebhookAttemptScopedCreate) SetOrigin(v webhookattemptorigin.Origin) *WebhookAttemptScopedCreate {
+	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetOrigin(v) })
+	return x
+}
+
+const RoleOf_WebhookAttemptScopedCreate_SetOrigin = RoleStep
+
 // SetErrorKind sets the "error_kind" field.
 func (x *WebhookAttemptScopedCreate) SetErrorKind(v webhookerror.Kind) *WebhookAttemptScopedCreate {
 	x.set = append(x.set, func(b *WebhookAttemptCreate) { b.SetErrorKind(v) })
@@ -109289,6 +109539,706 @@ const (
 	RoleOf_WebhookAttemptScopedUpdate_Exec   = RoleStep
 )
 
+// WebhookDeliveryScoped reaches WebhookDelivery entities of one Workspace.
+type WebhookDeliveryScoped struct{ s *Scoped }
+
+// WebhookDelivery returns the WebhookDelivery entities of the Workspace.
+func (s *Scoped) WebhookDelivery() *WebhookDeliveryScoped { return &WebhookDeliveryScoped{s: s} }
+
+const (
+	TypeOf_WebhookDeliveryScoped             = TypeWrapper
+	EntityOf_WebhookDeliveryScoped           = "WebhookDelivery"
+	RoleOf_Scoped_WebhookDelivery            = RoleNone
+	RoleOf_WebhookDeliveryScoped_Query       = RoleRead
+	RoleOf_WebhookDeliveryScoped_Get         = RoleRead
+	RoleOf_WebhookDeliveryScoped_DeleteOneID = RoleStart
+	RoleOf_WebhookDeliveryScoped_UpdateOneID = RoleStart
+	RoleOf_WebhookDeliveryScoped_Delete      = RoleStart
+	RoleOf_WebhookDeliveryScoped_Create      = RoleStart
+	RoleOf_WebhookDeliveryScoped_CreateBulk  = RoleStart
+	RoleOf_WebhookDeliveryScoped_Update      = RoleStart
+)
+
+// inWebhookDelivery confines predicates of WebhookDelivery rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWebhookDelivery(ps ...predicate.WebhookDelivery) []predicate.WebhookDelivery {
+	return append([]predicate.WebhookDelivery{webhookdelivery.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WebhookDelivery query already confined to the Workspace.
+func (t *WebhookDeliveryScoped) Query() *WebhookDeliveryQuery {
+	return t.s.c.WebhookDelivery.Query().Where(t.s.inWebhookDelivery()...)
+}
+
+// Get returns the WebhookDelivery with the id; a row of another Workspace is not found.
+func (t *WebhookDeliveryScoped) Get(ctx context.Context, id int64) (*WebhookDelivery, error) {
+	return t.Query().Where(webhookdelivery.ID(id)).Only(ctx)
+}
+
+// writeWebhookDelivery runs a write of WebhookDelivery rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWebhookDelivery(ctx context.Context, verb string, where []predicate.WebhookDelivery, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookDelivery], error)) error {
+	return refusedReference(s.unrefusedWriteWebhookDelivery(ctx, verb, where, unchanged, run), "WebhookDelivery")
+}
+
+// refusedParentsWebhookDelivery is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// WebhookDelivery rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsWebhookDelivery(ctx context.Context, err error, ms ...*WebhookDeliveryMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteWebhookDelivery is writeWebhookDelivery before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteWebhookDelivery(ctx context.Context, verb string, where []predicate.WebhookDelivery, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookDelivery], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// WebhookDeliveryScopedDeleteOne deletes one WebhookDelivery: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WebhookDeliveryScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WebhookDelivery
+}
+
+// DeleteOneID deletes the WebhookDelivery with the id; a row of another Workspace is not found.
+func (t *WebhookDeliveryScoped) DeleteOneID(id int64) *WebhookDeliveryScopedDeleteOne {
+	return &WebhookDeliveryScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WebhookDeliveryScopedDeleteOne) Where(ps ...predicate.WebhookDelivery) *WebhookDeliveryScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WebhookDeliveryScopedDeleteOne     = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedDeleteOne_Where = RoleStep
+	RoleOf_WebhookDeliveryScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WebhookDeliveryScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWebhookDelivery(x.where...)
+	return x.s.writeWebhookDelivery(ctx, "delete", append([]predicate.WebhookDelivery{webhookdelivery.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		return wrote[WebhookDelivery]{gone: true}, s.c.WebhookDelivery.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WebhookDeliveryScopedDelete deletes the WebhookDelivery rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WebhookDeliveryScopedDelete struct {
+	s     *Scoped
+	where []predicate.WebhookDelivery
+}
+
+// Delete deletes the WebhookDelivery entities of the Workspace that match the predicates.
+func (t *WebhookDeliveryScoped) Delete() *WebhookDeliveryScopedDelete {
+	return &WebhookDeliveryScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WebhookDeliveryScopedDelete) Where(ps ...predicate.WebhookDelivery) *WebhookDeliveryScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedDelete       = TypeScopedDelete
+	EntityOf_WebhookDeliveryScopedDelete     = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedDelete_Where = RoleStep
+	RoleOf_WebhookDeliveryScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WebhookDeliveryScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWebhookDelivery(x.where...)
+	var n int
+	err := x.s.writeWebhookDelivery(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		var err error
+		n, err = s.c.WebhookDelivery.Delete().Where(where...).Exec(ctx)
+		return wrote[WebhookDelivery]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WebhookDeliveryScopedCreate creates a WebhookDelivery of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WebhookDeliveryScopedCreate struct {
+	s   *Scoped
+	set []func(*WebhookDeliveryCreate)
+}
+
+// Create starts a WebhookDelivery in the Workspace.
+func (t *WebhookDeliveryScoped) Create() *WebhookDeliveryScopedCreate {
+	return &WebhookDeliveryScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *WebhookDeliveryScopedCreate) raw(s *Scoped) *WebhookDeliveryCreate {
+	b := s.c.WebhookDelivery.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *WebhookDeliveryScopedCreate) build(s *Scoped) *WebhookDeliveryCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WebhookDeliveryScopedCreate) SetCreatedAt(v time.Time) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WebhookDeliveryScopedCreate) SetNillableCreatedAt(v *time.Time) *WebhookDeliveryScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WebhookDeliveryScopedCreate) SetUpdatedAt(v time.Time) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WebhookDeliveryScopedCreate) SetNillableUpdatedAt(v *time.Time) *WebhookDeliveryScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetWebhookEndpointID sets the "webhook_endpoint_id" field.
+func (x *WebhookDeliveryScopedCreate) SetWebhookEndpointID(v int64) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetWebhookEndpointID(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetWebhookEndpointID = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *WebhookDeliveryScopedCreate) SetContactID(v int64) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WebhookDeliveryScopedCreate) SetNillableContactID(v *int64) *WebhookDeliveryScopedCreate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetNillableContactID = RoleStep
+
+// SetDeliveryID sets the "delivery_id" field.
+func (x *WebhookDeliveryScopedCreate) SetDeliveryID(v string) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetDeliveryID(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetDeliveryID = RoleStep
+
+// SetEventType sets the "event_type" field.
+func (x *WebhookDeliveryScopedCreate) SetEventType(v string) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetEventType(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetEventType = RoleStep
+
+// SetBody sets the "body" field.
+func (x *WebhookDeliveryScopedCreate) SetBody(v []byte) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetBody(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetBody = RoleStep
+
+// SetWebhookEndpoint sets the "webhook_endpoint" edge to the WebhookEndpoint entity.
+func (x *WebhookDeliveryScopedCreate) SetWebhookEndpoint(v *WebhookEndpoint) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetWebhookEndpoint(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetWebhookEndpoint = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WebhookDeliveryScopedCreate) SetContact(v *Contact) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetContact = RoleStep
+
+const (
+	TypeOf_WebhookDeliveryScopedCreate                        = TypeScopedCreate
+	EntityOf_WebhookDeliveryScopedCreate                      = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedCreate_Save                   = RoleStep
+	RoleOf_WebhookDeliveryScopedCreate_Exec                   = RoleStep
+	RoleOf_WebhookDeliveryScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_WebhookDeliveryScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the WebhookDelivery.
+func (x *WebhookDeliveryScopedCreate) Save(ctx context.Context) (*WebhookDelivery, error) {
+	var created *WebhookDelivery
+	err := x.s.writeWebhookDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsWebhookDelivery(ctx, err, b.Mutation())
+			return wrote[WebhookDelivery]{}, err
+		}
+		return wrote[WebhookDelivery]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WebhookDeliveryScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WebhookDeliveryScopedCreateBulk creates several WebhookDelivery entities of one Workspace at once.
+type WebhookDeliveryScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WebhookDeliveryScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WebhookDeliveryScoped) CreateBulk(xs ...*WebhookDeliveryScopedCreate) *WebhookDeliveryScopedCreateBulk {
+	return &WebhookDeliveryScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WebhookDeliveryScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WebhookDelivery: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *WebhookDeliveryScopedCreateBulk) build(s *Scoped) *WebhookDeliveryCreateBulk {
+	builders := make([]*WebhookDeliveryCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.WebhookDelivery.CreateBulk(builders...)
+}
+
+// Save creates the WebhookDelivery entities.
+func (b *WebhookDeliveryScopedCreateBulk) Save(ctx context.Context) ([]*WebhookDelivery, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WebhookDelivery
+	err := b.s.writeWebhookDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsWebhookDelivery(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[WebhookDelivery]{}, err
+		}
+		return wrote[WebhookDelivery]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WebhookDeliveryScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_WebhookDeliveryScopedCreateBulk                 = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedCreateBulk_Save              = RoleStep
+	RoleOf_WebhookDeliveryScopedCreateBulk_Exec              = RoleStep
+	RoleOf_WebhookDeliveryScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// WebhookDeliveryScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type WebhookDeliveryScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_WebhookDeliveryScopedUpsert   = TypeScopedUpsert
+	EntityOf_WebhookDeliveryScopedUpsert = "WebhookDelivery"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *WebhookDeliveryScopedUpsert) SetUpdatedAt(v time.Time) *WebhookDeliveryScopedUpsert {
+	u.u.Set(webhookdelivery.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *WebhookDeliveryScopedUpsert) UpdateUpdatedAt() *WebhookDeliveryScopedUpsert {
+	u.u.SetExcluded(webhookdelivery.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// WebhookDeliveryScopedUpsertOne is the "upsert" of one WebhookDelivery: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type WebhookDeliveryScopedUpsertOne struct {
+	x        *WebhookDeliveryScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*WebhookDeliveryUpsertOne)
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_WebhookDeliveryScopedUpsertOne               = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_Update          = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_Exec            = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *WebhookDeliveryScopedCreate) OnConflictColumns(columns ...string) *WebhookDeliveryScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *WebhookDeliveryScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WebhookDeliveryScopedUpsertOne {
+	return &WebhookDeliveryScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WebhookDeliveryScopedUpsertOne) UpdateNewValues() *WebhookDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WebhookDeliveryScopedUpsertOne) Ignore() *WebhookDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WebhookDeliveryScopedUpsertOne) DoNothing() *WebhookDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WebhookDeliveryScopedUpsertOne) Update(set func(*WebhookDeliveryScopedUpsert)) *WebhookDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertOne) {
+		r.Update(func(s *WebhookDeliveryUpsert) { set(&WebhookDeliveryScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *WebhookDeliveryScopedUpsertOne) build(s *Scoped) (*WebhookDeliveryUpsertOne, *WebhookDeliveryMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *WebhookDeliveryScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *WebhookDeliveryScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeWebhookDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsWebhookDelivery(ctx, err, m)
+			return wrote[WebhookDelivery]{}, err
+		}
+		return wrote[WebhookDelivery]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// WebhookDeliveryScopedUpsertBulk is the "upsert" of several WebhookDelivery entities.
+type WebhookDeliveryScopedUpsertBulk struct {
+	b        *WebhookDeliveryScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*WebhookDeliveryUpsertBulk)
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_WebhookDeliveryScopedUpsertBulk               = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertBulk_Update          = RoleStep
+	RoleOf_WebhookDeliveryScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *WebhookDeliveryScopedCreateBulk) OnConflictColumns(columns ...string) *WebhookDeliveryScopedUpsertBulk {
+	return &WebhookDeliveryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *WebhookDeliveryScopedUpsertBulk) UpdateNewValues() *WebhookDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *WebhookDeliveryScopedUpsertBulk) Ignore() *WebhookDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *WebhookDeliveryScopedUpsertBulk) DoNothing() *WebhookDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *WebhookDeliveryScopedUpsertBulk) Update(set func(*WebhookDeliveryScopedUpsert)) *WebhookDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *WebhookDeliveryUpsertBulk) {
+		r.Update(func(s *WebhookDeliveryUpsert) { set(&WebhookDeliveryScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *WebhookDeliveryScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeWebhookDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[WebhookDelivery]{}, s.refusedParentsWebhookDelivery(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// WebhookDeliveryScopedUpdateOne updates one WebhookDelivery. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WebhookDeliveryScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WebhookDelivery
+	set   []func(*WebhookDeliveryUpdateOne)
+}
+
+// UpdateOneID updates the WebhookDelivery with the id; a row of another Workspace is not found.
+func (t *WebhookDeliveryScoped) UpdateOneID(id int64) *WebhookDeliveryScopedUpdateOne {
+	return &WebhookDeliveryScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WebhookDeliveryScopedUpdateOne) Where(ps ...predicate.WebhookDelivery) *WebhookDeliveryScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WebhookDeliveryScopedUpdateOne) SetUpdatedAt(v time.Time) *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// Save updates the WebhookDelivery.
+func (x *WebhookDeliveryScopedUpdateOne) Save(ctx context.Context) (*WebhookDelivery, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *WebhookDeliveryScopedUpdateOne) build(s *Scoped) *WebhookDeliveryUpdateOne {
+	b := s.c.WebhookDelivery.UpdateOneID(x.id).Where(s.inWebhookDelivery(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WebhookDeliveryScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WebhookDelivery, error) {
+	where := x.s.inWebhookDelivery(x.where...)
+	var updated *WebhookDelivery
+	err := x.s.writeWebhookDelivery(ctx, verb, append([]predicate.WebhookDelivery{webhookdelivery.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsWebhookDelivery(ctx, err, b.Mutation())
+		return wrote[WebhookDelivery]{rows: []*WebhookDelivery{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WebhookDeliveryScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WebhookDeliveryScopedUpdateOne     = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedUpdateOne_Where = RoleStep
+	RoleOf_WebhookDeliveryScopedUpdateOne_Save  = RoleStep
+	RoleOf_WebhookDeliveryScopedUpdateOne_Exec  = RoleStep
+)
+
+// WebhookDeliveryScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WebhookDeliveryScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WebhookDelivery
+	set   []func(*WebhookDeliveryUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WebhookDelivery entities of the Workspace that match the predicates.
+func (t *WebhookDeliveryScoped) Update() *WebhookDeliveryScopedUpdate {
+	return &WebhookDeliveryScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WebhookDeliveryScopedUpdate) Where(ps ...predicate.WebhookDelivery) *WebhookDeliveryScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WebhookDeliveryScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WebhookDeliveryScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(webhookdelivery.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WebhookDeliveryUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WebhookDeliveryScopedUpdate) SetUpdatedAt(v time.Time) *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_SetUpdatedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *WebhookDeliveryScopedUpdate) build(s *Scoped) *WebhookDeliveryUpdate {
+	b := s.c.WebhookDelivery.Update().Where(s.inWebhookDelivery(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *WebhookDeliveryScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWebhookDelivery(x.where...)
+	var n int
+	err := x.s.writeWebhookDelivery(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WebhookDelivery], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsWebhookDelivery(ctx, err, b.Mutation())
+		return wrote[WebhookDelivery]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WebhookDeliveryScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookDeliveryScopedUpdate        = TypeScopedUpdate
+	EntityOf_WebhookDeliveryScopedUpdate      = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedUpdate_Where  = RoleStep
+	RoleOf_WebhookDeliveryScopedUpdate_Modify = RoleStep
+	RoleOf_WebhookDeliveryScopedUpdate_Save   = RoleStep
+	RoleOf_WebhookDeliveryScopedUpdate_Exec   = RoleStep
+)
+
 // WebhookEndpointScoped reaches WebhookEndpoint entities of one Workspace.
 type WebhookEndpointScoped struct{ s *Scoped }
 
@@ -109356,6 +110306,19 @@ func (s *Scoped) refusedParentsWebhookEndpoint(ctx context.Context, err error, m
 		if len(ids) > 0 {
 			if n, countErr := s.c.WebhookAttempt.Query().Where(webhookattempt.IDIn(ids...), webhookattempt.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("attempts: WebhookAttempt: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.DeliveriesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.WebhookDelivery.Query().Where(webhookdelivery.IDIn(ids...), webhookdelivery.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("deliveries: WebhookDelivery: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -109606,6 +110569,60 @@ func (x *WebhookEndpointScopedCreate) SetSecretEncrypted(v string) *WebhookEndpo
 
 const RoleOf_WebhookEndpointScopedCreate_SetSecretEncrypted = RoleStep
 
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedCreate) SetPreviousSecretEncrypted(v string) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetPreviousSecretEncrypted(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetPreviousSecretEncrypted = RoleStep
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (x *WebhookEndpointScopedCreate) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointScopedCreate {
+	if v != nil {
+		x.SetPreviousSecretEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetNillablePreviousSecretEncrypted = RoleStep
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedCreate) SetSecretRotatedAt(v time.Time) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetSecretRotatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetSecretRotatedAt = RoleStep
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedCreate) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointScopedCreate {
+	if v != nil {
+		x.SetSecretRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetNillableSecretRotatedAt = RoleStep
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedCreate) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetPreviousSecretExpiresAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetPreviousSecretExpiresAt = RoleStep
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedCreate) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointScopedCreate {
+	if v != nil {
+		x.SetPreviousSecretExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_SetNillablePreviousSecretExpiresAt = RoleStep
+
 // SetAPIVersion sets the "api_version" field.
 func (x *WebhookEndpointScopedCreate) SetAPIVersion(v apiversion.Version) *WebhookEndpointScopedCreate {
 	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.SetAPIVersion(v) })
@@ -109691,6 +110708,22 @@ func (x *WebhookEndpointScopedCreate) AddAttempts(v ...*WebhookAttempt) *Webhook
 }
 
 const RoleOf_WebhookEndpointScopedCreate_AddAttempts = RoleStep
+
+// AddDeliveryIDs adds the "deliveries" edge to the WebhookDelivery entity by IDs.
+func (x *WebhookEndpointScopedCreate) AddDeliveryIDs(ids ...int64) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.AddDeliveryIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_AddDeliveryIDs = RoleStep
+
+// AddDeliveries adds the "deliveries" edges to the WebhookDelivery entity.
+func (x *WebhookEndpointScopedCreate) AddDeliveries(v ...*WebhookDelivery) *WebhookEndpointScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointCreate) { b.AddDeliveries(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedCreate_AddDeliveries = RoleStep
 
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (x *WebhookEndpointScopedCreate) SetHealthID(id int64) *WebhookEndpointScopedCreate {
@@ -109983,6 +111016,84 @@ func (x *WebhookEndpointScopedUpdateOne) SetNillableSecretEncrypted(v *string) *
 
 const RoleOf_WebhookEndpointScopedUpdateOne_SetNillableSecretEncrypted = RoleStep
 
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedUpdateOne) SetPreviousSecretEncrypted(v string) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetPreviousSecretEncrypted(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetPreviousSecretEncrypted = RoleStep
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdateOne) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointScopedUpdateOne {
+	if v != nil {
+		x.SetPreviousSecretEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetNillablePreviousSecretEncrypted = RoleStep
+
+// ClearPreviousSecretEncrypted clears the value of the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedUpdateOne) ClearPreviousSecretEncrypted() *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.ClearPreviousSecretEncrypted() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_ClearPreviousSecretEncrypted = RoleStep
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedUpdateOne) SetSecretRotatedAt(v time.Time) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetSecretRotatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetSecretRotatedAt = RoleStep
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdateOne) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointScopedUpdateOne {
+	if v != nil {
+		x.SetSecretRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetNillableSecretRotatedAt = RoleStep
+
+// ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedUpdateOne) ClearSecretRotatedAt() *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.ClearSecretRotatedAt() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_ClearSecretRotatedAt = RoleStep
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedUpdateOne) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetPreviousSecretExpiresAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetPreviousSecretExpiresAt = RoleStep
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdateOne) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointScopedUpdateOne {
+	if v != nil {
+		x.SetPreviousSecretExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_SetNillablePreviousSecretExpiresAt = RoleStep
+
+// ClearPreviousSecretExpiresAt clears the value of the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedUpdateOne) ClearPreviousSecretExpiresAt() *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.ClearPreviousSecretExpiresAt() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_ClearPreviousSecretExpiresAt = RoleStep
+
 // SetEventTypes sets the "event_types" field.
 func (x *WebhookEndpointScopedUpdateOne) SetEventTypes(v []string) *WebhookEndpointScopedUpdateOne {
 	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.SetEventTypes(v) })
@@ -110138,6 +111249,46 @@ func (x *WebhookEndpointScopedUpdateOne) RemoveAttempts(v ...*WebhookAttempt) *W
 }
 
 const RoleOf_WebhookEndpointScopedUpdateOne_RemoveAttempts = RoleStep
+
+// AddDeliveryIDs adds the "deliveries" edge to the WebhookDelivery entity by IDs.
+func (x *WebhookEndpointScopedUpdateOne) AddDeliveryIDs(ids ...int64) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.AddDeliveryIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_AddDeliveryIDs = RoleStep
+
+// AddDeliveries adds the "deliveries" edges to the WebhookDelivery entity.
+func (x *WebhookEndpointScopedUpdateOne) AddDeliveries(v ...*WebhookDelivery) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.AddDeliveries(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_AddDeliveries = RoleStep
+
+// ClearDeliveries clears the "deliveries" edges to the WebhookDelivery entity.
+func (x *WebhookEndpointScopedUpdateOne) ClearDeliveries() *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.ClearDeliveries() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_ClearDeliveries = RoleStep
+
+// RemoveDeliveryIDs removes the "deliveries" edge to WebhookDelivery entities by IDs.
+func (x *WebhookEndpointScopedUpdateOne) RemoveDeliveryIDs(ids ...int64) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.RemoveDeliveryIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_RemoveDeliveryIDs = RoleStep
+
+// RemoveDeliveries removes "deliveries" edges to WebhookDelivery entities.
+func (x *WebhookEndpointScopedUpdateOne) RemoveDeliveries(v ...*WebhookDelivery) *WebhookEndpointScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointUpdateOne) { b.RemoveDeliveries(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdateOne_RemoveDeliveries = RoleStep
 
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (x *WebhookEndpointScopedUpdateOne) SetHealthID(id int64) *WebhookEndpointScopedUpdateOne {
@@ -110308,6 +111459,84 @@ func (x *WebhookEndpointScopedUpdate) SetNillableSecretEncrypted(v *string) *Web
 
 const RoleOf_WebhookEndpointScopedUpdate_SetNillableSecretEncrypted = RoleStep
 
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedUpdate) SetPreviousSecretEncrypted(v string) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.SetPreviousSecretEncrypted(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetPreviousSecretEncrypted = RoleStep
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdate) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointScopedUpdate {
+	if v != nil {
+		x.SetPreviousSecretEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetNillablePreviousSecretEncrypted = RoleStep
+
+// ClearPreviousSecretEncrypted clears the value of the "previous_secret_encrypted" field.
+func (x *WebhookEndpointScopedUpdate) ClearPreviousSecretEncrypted() *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.ClearPreviousSecretEncrypted() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_ClearPreviousSecretEncrypted = RoleStep
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedUpdate) SetSecretRotatedAt(v time.Time) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.SetSecretRotatedAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetSecretRotatedAt = RoleStep
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdate) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointScopedUpdate {
+	if v != nil {
+		x.SetSecretRotatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetNillableSecretRotatedAt = RoleStep
+
+// ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
+func (x *WebhookEndpointScopedUpdate) ClearSecretRotatedAt() *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.ClearSecretRotatedAt() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_ClearSecretRotatedAt = RoleStep
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedUpdate) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.SetPreviousSecretExpiresAt(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetPreviousSecretExpiresAt = RoleStep
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (x *WebhookEndpointScopedUpdate) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointScopedUpdate {
+	if v != nil {
+		x.SetPreviousSecretExpiresAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_SetNillablePreviousSecretExpiresAt = RoleStep
+
+// ClearPreviousSecretExpiresAt clears the value of the "previous_secret_expires_at" field.
+func (x *WebhookEndpointScopedUpdate) ClearPreviousSecretExpiresAt() *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.ClearPreviousSecretExpiresAt() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_ClearPreviousSecretExpiresAt = RoleStep
+
 // SetEventTypes sets the "event_types" field.
 func (x *WebhookEndpointScopedUpdate) SetEventTypes(v []string) *WebhookEndpointScopedUpdate {
 	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.SetEventTypes(v) })
@@ -110463,6 +111692,46 @@ func (x *WebhookEndpointScopedUpdate) RemoveAttempts(v ...*WebhookAttempt) *Webh
 }
 
 const RoleOf_WebhookEndpointScopedUpdate_RemoveAttempts = RoleStep
+
+// AddDeliveryIDs adds the "deliveries" edge to the WebhookDelivery entity by IDs.
+func (x *WebhookEndpointScopedUpdate) AddDeliveryIDs(ids ...int64) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.AddDeliveryIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_AddDeliveryIDs = RoleStep
+
+// AddDeliveries adds the "deliveries" edges to the WebhookDelivery entity.
+func (x *WebhookEndpointScopedUpdate) AddDeliveries(v ...*WebhookDelivery) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.AddDeliveries(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_AddDeliveries = RoleStep
+
+// ClearDeliveries clears the "deliveries" edges to the WebhookDelivery entity.
+func (x *WebhookEndpointScopedUpdate) ClearDeliveries() *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.ClearDeliveries() })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_ClearDeliveries = RoleStep
+
+// RemoveDeliveryIDs removes the "deliveries" edge to WebhookDelivery entities by IDs.
+func (x *WebhookEndpointScopedUpdate) RemoveDeliveryIDs(ids ...int64) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.RemoveDeliveryIDs(ids...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_RemoveDeliveryIDs = RoleStep
+
+// RemoveDeliveries removes "deliveries" edges to WebhookDelivery entities.
+func (x *WebhookEndpointScopedUpdate) RemoveDeliveries(v ...*WebhookDelivery) *WebhookEndpointScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointUpdate) { b.RemoveDeliveries(v...) })
+	return x
+}
+
+const RoleOf_WebhookEndpointScopedUpdate_RemoveDeliveries = RoleStep
 
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by ID.
 func (x *WebhookEndpointScopedUpdate) SetHealthID(id int64) *WebhookEndpointScopedUpdate {

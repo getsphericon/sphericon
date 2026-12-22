@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
 
@@ -37,7 +38,7 @@ func TestQueueMetricsReportDepthAndOldestAge(t *testing.T) {
 	_, err = e.queue.Insert(ctx, broadcasts.SendArgs{WorkspaceID: fixtures.AcmeID, BroadcastID: fixtures.BroadcastDraftID, ScheduledAt: &later},
 		&river.InsertOpts{ScheduledAt: later})
 	require.NoError(t, err)
-	insertJob(t, e.pool, jobs.QueueWebhooks, rivertype.JobStateRunning, waiting)
+	insertJob(t, e.pool, jobkind.QueueWebhooks, rivertype.JobStateRunning, waiting)
 
 	scrape := metricstest.ScrapeMetrics(t)
 	queue := map[string]string{"queue": river.QueueDefault}
@@ -45,7 +46,7 @@ func TestQueueMetricsReportDepthAndOldestAge(t *testing.T) {
 	assert.InDelta(t, 2, depth, 0)
 	age := scrape.Value(t, "river_queue_oldest_available_age_seconds", queue)
 	assert.InDelta(t, time.Minute.Seconds(), age, 30, "the age is the oldest available job's wait")
-	for _, idle := range []string{broadcasts.Queue, jobs.QueueWebhooks} {
+	for _, idle := range []string{broadcasts.Queue, jobkind.QueueWebhooks} {
 		q := map[string]string{"queue": idle}
 		idleDepth := scrape.Value(t, "river_queue_depth", q)
 		assert.Zero(t, idleDepth, "queue %s has nothing ready", idle)

@@ -154,6 +154,8 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		"workspace_id", "contact_id", "updated_at",
 		// The input identifies the Workspace's delivery route. Visitor identity belongs to the platform.
 		event.FieldEventSourceInputID, event.FieldEmailInComplaintRate,
+		// The transaction id that the Analytics store reads the table by (ADR 0347) is storage bookkeeping.
+		event.FieldWrittenXid,
 		// Internal reaction eligibility and cycle protection are not personal attributes.
 		event.FieldLinkedOnRecording, event.FieldRuleCaused, event.FieldReactionSuppressed,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,

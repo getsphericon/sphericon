@@ -1,6 +1,5 @@
-import { Button, Menu, Stack, Text } from '@mantine/core'
+import { Menu, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
-import { useDisclosure } from '@mantine/hooks'
 import {
   IconArchive,
   IconArchiveOff,
@@ -9,11 +8,11 @@ import {
   IconPlayerPause,
   IconUpload,
 } from '@tabler/icons-react'
-import { linkOptions } from '@tanstack/react-router'
+import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButton } from '../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -29,14 +28,14 @@ import {
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
-import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
+import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceId/automations/new.tsx'
+import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
+import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { automationsListParams } from '../../utils/listParams.ts'
 import { offersPublication, publicationLabel } from '../../utils/publicationDecision.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
-import { AutomationCreateModal } from './create.tsx'
 import { useDeactivateAutomation } from './deactivateAutomation.tsx'
 import { TriggerCell } from './TriggerCell.tsx'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
@@ -102,7 +101,6 @@ export function AutomationsListPage() {
   const routeNavigate = automationsRoute.useNavigate()
   const automationReport = (record: { id: string }) =>
     linkOptions({ to: automationsReportRoute.to, params: { workspaceId, automationId: record.id } })
-  const [createOpened, { open: openCreate, close: closeCreate }] = useDisclosure(false)
 
   // A change of the order changes only its own keys of the search and starts again from the first
   // page.
@@ -132,9 +130,12 @@ export function AutomationsListPage() {
   const empty = {
     title: t(($) => $.automations.noRecords),
     action: (
-      <Button variant="default" onClick={openCreate}>
-        {t(($) => $.automations.addAutomation)}
-      </Button>
+      <EmptyAddLink
+        label={t(($) => $.automations.addAutomation)}
+        to={newAutomationRoute.to}
+        params={{ workspaceId }}
+        search
+      />
     ),
   }
 
@@ -225,7 +226,6 @@ export function AutomationsListPage() {
 
   return (
     <Stack flex={1}>
-      <AutomationCreateModal opened={createOpened} onClose={closeCreate} />
       {publishReview.modal}
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
@@ -234,7 +234,14 @@ export function AutomationsListPage() {
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}
         pageHeader={{
-          add: <AddButton label={t(($) => $.automations.addAutomation)} onClick={openCreate} />,
+          add: (
+            <AddButtonLink
+              label={t(($) => $.automations.addAutomation)}
+              to={newAutomationRoute.to}
+              params={{ workspaceId }}
+              search
+            />
+          ),
           toolbar: (
             <>
               <DataGrid.SelectFilter
@@ -341,6 +348,7 @@ export function AutomationsListPage() {
           },
         ]}
       />
+      <Outlet />
     </Stack>
   )
 }

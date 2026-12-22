@@ -16,6 +16,8 @@ type Tx struct {
 	config
 	// APIToken is the client for interacting with the APIToken builders.
 	APIToken *APITokenClient
+	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
+	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
 	AttentionBaseline *AttentionBaselineClient
 	// AttentionItem is the client for interacting with the AttentionItem builders.
@@ -270,6 +272,8 @@ type Tx struct {
 	Visitor *VisitorClient
 	// WebhookAttempt is the client for interacting with the WebhookAttempt builders.
 	WebhookAttempt *WebhookAttemptClient
+	// WebhookDelivery is the client for interacting with the WebhookDelivery builders.
+	WebhookDelivery *WebhookDeliveryClient
 	// WebhookEndpoint is the client for interacting with the WebhookEndpoint builders.
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
@@ -422,6 +426,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.APIToken = NewAPITokenClient(tx.config)
+	tx.AnalyticsRemoval = NewAnalyticsRemovalClient(tx.config)
 	tx.AttentionBaseline = NewAttentionBaselineClient(tx.config)
 	tx.AttentionItem = NewAttentionItemClient(tx.config)
 	tx.AuditEntry = NewAuditEntryClient(tx.config)
@@ -549,6 +554,7 @@ func (tx *Tx) init() {
 	tx.UserTombstone = NewUserTombstoneClient(tx.config)
 	tx.Visitor = NewVisitorClient(tx.config)
 	tx.WebhookAttempt = NewWebhookAttemptClient(tx.config)
+	tx.WebhookDelivery = NewWebhookDeliveryClient(tx.config)
 	tx.WebhookEndpoint = NewWebhookEndpointClient(tx.config)
 	tx.WebhookEndpointHealth = NewWebhookEndpointHealthClient(tx.config)
 	tx.Workspace = NewWorkspaceClient(tx.config)

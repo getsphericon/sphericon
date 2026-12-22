@@ -25,7 +25,7 @@ module Sphericon
         TemplatesRead: "templates:read",
         TemplatesWrite: "templates:write",
         WebhooksRead: "webhooks:read",
-        WebhooksRegenerate: "webhooks:regenerate",
+        WebhooksRotate: "webhooks:rotate",
         WebhooksTest: "webhooks:test",
         Custom_fieldsRead: "custom_fields:read",
         Custom_fieldsWrite: "custom_fields:write",

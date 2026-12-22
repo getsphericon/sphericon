@@ -1223,6 +1223,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeTopicFixed
 	case ProblemCodeTopicArchived:
 		*s = ProblemCodeTopicArchived
+	case ProblemCodeWebhookEndpointDisabled:
+		*s = ProblemCodeWebhookEndpointDisabled
 	default:
 		*s = ProblemCode(v)
 	}
@@ -6544,6 +6546,8 @@ func (s *StaffLicenseFeature) Decode(d *jx.Decoder) error {
 		*s = StaffLicenseFeatureRetention
 	case StaffLicenseFeatureStaff:
 		*s = StaffLicenseFeatureStaff
+	case StaffLicenseFeatureAnalyticsStore:
+		*s = StaffLicenseFeatureAnalyticsStore
 	default:
 		*s = StaffLicenseFeature(v)
 	}

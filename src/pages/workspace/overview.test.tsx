@@ -25,10 +25,7 @@ import {
 import { getSiteAttentionGetMockHandler } from '../../generated/site-orval/site-attention/site-attention.msw.ts'
 import { getSiteBroadcastsListMockHandler } from '../../generated/site-orval/site-broadcasts/site-broadcasts.msw.ts'
 import { getSiteBroadcastsListUrl } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import {
-  getSiteConnectionsListMockHandler,
-  getSiteConnectionsCatalogMockHandler,
-} from '../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteConnectionsListMockHandler } from '../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteIntegrationsListUrl } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { getSiteSetupChecklistGetMockHandler } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
@@ -49,7 +46,6 @@ import {
   SUMMARY_FIGURES,
   testId,
   workspace,
-  siteProvider,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
@@ -233,7 +229,7 @@ test('Continue setup on Overview opens the account page of a pending sender', as
   await screen.getByRole('button', { name: 'Choose a message type' }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
-    .toHaveAttribute('href', '/workspaces/101/broadcasts')
+    .toHaveAttribute('href', '/workspaces/101/broadcasts/new')
   await expect
     .element(screen.getByRole('menuitem', { name: 'Transactional email API access' }))
     .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
@@ -318,7 +314,7 @@ test('a done sending step shows no senders, a Transactional route alone completi
     .toHaveAttribute('aria-valuetext', '1 of 2 complete')
   await expect.element(screen.getByText(/Newsletter/)).not.toBeInTheDocument()
   await expect.element(screen.getByText(/Digest/)).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Add sender' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add sender' })).not.toBeInTheDocument()
 })
 
 test('a Member dismisses their unfinished checklist', async () => {
@@ -531,46 +527,31 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   await screen.getByRole('button', { name: 'Create', exact: true }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
-    .toHaveAttribute('href', '/workspaces/101/broadcasts')
+    .toHaveAttribute('href', '/workspaces/101/broadcasts/new')
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add automation' }))
-    .toHaveAttribute('href', '/workspaces/101/automations')
+    .toHaveAttribute('href', '/workspaces/101/automations/new')
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Channels', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Contacts', { exact: true })).not.toBeInTheDocument()
 })
 
-test('setup from an empty Workspace opens the shared sending provider picker', async () => {
+test('setup from an empty Workspace links to the catalog of sending providers', async () => {
   worker.use(
     getSiteSetupChecklistGetMockHandler({ ...pending, senders: [] }),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
-    getSiteConnectionsCatalogMockHandler([
-      siteProvider({
-        providerId: 'smtp',
-        displayName: 'SMTP',
-        description: '',
-        documentationUrl: '',
-        categories: ['email'],
-        capabilities: ['emailSend'],
-        setup: 'accountSchema',
-        accountSchema: '',
-        logoHash: '',
-      }),
-    ]),
-    getSiteConnectionsListMockHandler([]),
     getSiteIntegrationsListMockHandler([]),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
-  await screen.getByRole('button', { name: 'Start setup' }).click()
-  const modal = screen.getByRole('dialog')
-  await expect.element(modal.getByRole('heading', { name: 'Email' })).toBeVisible()
-  // The picker only picks: a Provider is a link to its page.
-  const smtp = modal.getByRole('link', { name: /^SMTP/ })
-  await expect.element(smtp).toBeVisible()
-  expect(linkTarget(smtp.element()).path).toBe(
-    '/workspaces/101/settings/sending-providers/smtp/accounts/new',
-  )
+  const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
+  const start = screen.getByRole('link', { name: 'Start setup' })
+  await expect
+    .element(start)
+    .toHaveAttribute('href', '/workspaces/101/settings/sending-providers/new')
+  await start.click()
+
+  expect(router.state.location.pathname).toBe('/workspaces/101/settings/sending-providers/new')
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
 // Emailed and texted: a row each, linked to its report, with the totals of the counts.

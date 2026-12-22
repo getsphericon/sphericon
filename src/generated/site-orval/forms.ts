@@ -62,7 +62,7 @@ export const AccountOptionsLookup = zod.object({
 export type AccountOptionsLookup = zod.input<typeof AccountOptionsLookup>;
 export type AccountOptionsLookupOutput = zod.output<typeof AccountOptionsLookup>;
 
-export const ApiTokenScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:regenerate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
+export const ApiTokenScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
 
 export type ApiTokenScope = zod.input<typeof ApiTokenScope>;
 export type ApiTokenScopeOutput = zod.output<typeof ApiTokenScope>;
@@ -6079,7 +6079,7 @@ export const GenericConfig = zod.object({
 export type GenericConfig = zod.input<typeof GenericConfig>;
 export type GenericConfigOutput = zod.output<typeof GenericConfig>;
 
-export const GrantableScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:regenerate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read']).describe('Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI\'s read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.');
+export const GrantableScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read']).describe('Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI\'s read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.');
 
 export type GrantableScope = zod.input<typeof GrantableScope>;
 export type GrantableScopeOutput = zod.output<typeof GrantableScope>;
@@ -6641,7 +6641,7 @@ export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:confi
 export type Permission = zod.input<typeof Permission>;
 export type PermissionOutput = zod.output<typeof Permission>;
 
-export const PersonalScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:regenerate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /site names it,\nso it is declared here and not with the external vocabulary.');
+export const PersonalScope = zod.enum(['attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /site names it,\nso it is declared here and not with the external vocabulary.');
 
 export type PersonalScope = zod.input<typeof PersonalScope>;
 export type PersonalScopeOutput = zod.output<typeof PersonalScope>;
@@ -10824,6 +10824,13 @@ export const SiteRecoveryCodesInput = zod.object({
 export type SiteRecoveryCodesInput = zod.input<typeof SiteRecoveryCodesInput>;
 export type SiteRecoveryCodesInputOutput = zod.output<typeof SiteRecoveryCodesInput>;
 
+export const SiteRedeliverWebhookInput = zod.object({
+  "deliveryId": zod.string().describe('The delivery\'s `deliveryId`, as an attempt lists it. A delivery is kept for 30 days.')
+}).describe('Request body for redelivering a kept delivery from the console');
+
+export type SiteRedeliverWebhookInput = zod.input<typeof SiteRedeliverWebhookInput>;
+export type SiteRedeliverWebhookInputOutput = zod.output<typeof SiteRedeliverWebhookInput>;
+
 export const siteReplaceSendingRulesInputFrequencyCapsMax = 300;
 
 export const siteReplaceSendingRulesInputSendingWindowsMax = 300;
@@ -12189,7 +12196,6 @@ export const SiteUpdateWebhookInput = zod.object({
   "disabledReason": zod.unknown().exactOptional().describe('The resource\'s `disabledReason` as read: taken and ignored'),
   "failure": zod.unknown().exactOptional().describe('The resource\'s `failure` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
-  "recentAttempts": zod.unknown().exactOptional().describe('The resource\'s `recentAttempts` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
 }).describe('Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)');
@@ -12274,6 +12280,16 @@ export const SiteVerifyEmailResult = zod.object({
 export type SiteVerifyEmailResult = zod.input<typeof SiteVerifyEmailResult>;
 export type SiteVerifyEmailResultOutput = zod.output<typeof SiteVerifyEmailResult>;
 
+export const WebhookAttemptOutcome = zod.enum(['delivered', 'failed']).describe('Whether an attempt reached the receiver\'s 2xx answer.');
+
+export type WebhookAttemptOutcome = zod.input<typeof WebhookAttemptOutcome>;
+export type WebhookAttemptOutcomeOutput = zod.output<typeof WebhookAttemptOutcome>;
+
+export const WebhookAttemptOrigin = zod.enum(['schedule', 'redelivery', 'test']).describe('How an attempt was made: `schedule` (the delivery\'s own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request).');
+
+export type WebhookAttemptOrigin = zod.input<typeof WebhookAttemptOrigin>;
+export type WebhookAttemptOriginOutput = zod.output<typeof WebhookAttemptOrigin>;
+
 export const WebhookErrorKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'network']).describe('Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`) and `network` (any other transport\nfailure).');
 
 export type WebhookErrorKind = zod.input<typeof WebhookErrorKind>;
@@ -12283,6 +12299,8 @@ export const SiteWebhookAttempt = zod.object({
   "id": EntityId,
   "deliveryId": zod.string(),
   "eventType": zod.string(),
+  "outcome": WebhookAttemptOutcome.describe('`delivered` when the receiver answered 2xx, `failed` otherwise'),
+  "origin": WebhookAttemptOrigin.describe('How the attempt was made'),
   "createdAt": Timestamp,
   "httpStatus": zod.int().exactOptional(),
   "errorKind": WebhookErrorKind.exactOptional()
@@ -12322,13 +12340,42 @@ export const SiteWebhookEndpointResource = zod.object({
   "disabledReason": WebhookDisabledReason.exactOptional().describe('Why the endpoint is off; present exactly when `disabledAt` is'),
   "failure": WebhookFailure.exactOptional().describe('Present while deliveries are failing; cleared by the next 2xx'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)'),
-  "recentAttempts": zod.array(SiteWebhookAttempt).exactOptional().describe('The latest 100 requests, newest first. Only included by the detail operation.'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp')
 }).describe('Webhook endpoint resource used by the site UI');
 
 export type SiteWebhookEndpointResource = zod.input<typeof SiteWebhookEndpointResource>;
 export type SiteWebhookEndpointResourceOutput = zod.output<typeof SiteWebhookEndpointResource>;
+
+export const SiteWebhookRedelivery = zod.object({
+  "id": EntityId.describe('Unique identifier')
+}).describe('A kept Webhook delivery sent again.');
+
+export type SiteWebhookRedelivery = zod.input<typeof SiteWebhookRedelivery>;
+export type SiteWebhookRedeliveryOutput = zod.output<typeof SiteWebhookRedelivery>;
+
+export const SiteWebhookRedeliveryResponse = zod.object({
+  "deliveryId": zod.string().describe('The delivery\'s `webhook-id`, the one the receiver gets again')
+}).describe('What a Redelivery answers: the delivery that was queued to be sent again.');
+
+export type SiteWebhookRedeliveryResponse = zod.input<typeof SiteWebhookRedeliveryResponse>;
+export type SiteWebhookRedeliveryResponseOutput = zod.output<typeof SiteWebhookRedeliveryResponse>;
+
+export const SiteWebhookSecretRotation = zod.object({
+  "id": EntityId.describe('Unique identifier')
+}).describe('A replacement of a Webhook endpoint\'s signing secret: the new secret signs at once and the previous one signs beside it for 24 hours.');
+
+export type SiteWebhookSecretRotation = zod.input<typeof SiteWebhookSecretRotation>;
+export type SiteWebhookSecretRotationOutput = zod.output<typeof SiteWebhookSecretRotation>;
+
+export const SiteWebhookSecretRotationResponse = zod.object({
+  "startedAt": Timestamp.describe('When the rotation started'),
+  "previousSecretExpiresAt": Timestamp.describe('Until when the previous secret keeps signing beside the new one'),
+  "webhook": SiteWebhookEndpointResource.describe('The endpoint under its new secret: its `secret` is the one to install')
+}).describe('A started secret rotation, with the endpoint as it stands under the new secret.');
+
+export type SiteWebhookSecretRotationResponse = zod.input<typeof SiteWebhookSecretRotationResponse>;
+export type SiteWebhookSecretRotationResponseOutput = zod.output<typeof SiteWebhookSecretRotationResponse>;
 
 export const SiteWorkspaceHold = zod.object({
   "id": EntityId.describe('Unique identifier'),
@@ -17840,14 +17887,59 @@ export const SiteWebhooksDeleteResponse = zod.void()
 
 
 /**
- * Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only.
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
  */
-export const SiteWebhooksRegenerateSecretParams = zod.object({
+export const SiteWebhookAttemptsListParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "webhookId": EntityId.describe('Unique identifier')
 })
 
-export const SiteWebhooksRegenerateSecretResponse = SiteWebhookEndpointResource
+export const siteWebhookAttemptsListQueryPageDefault = 1;
+export const siteWebhookAttemptsListQueryPageMin = 1;
+
+export const siteWebhookAttemptsListQueryPageSizeDefault = 25;
+export const siteWebhookAttemptsListQueryPageSizeMin = 1;
+export const siteWebhookAttemptsListQueryPageSizeMax = 100;
+
+
+
+export const SiteWebhookAttemptsListQueryParams = zod.object({
+  "page": zod.int().min(siteWebhookAttemptsListQueryPageMin).default(siteWebhookAttemptsListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteWebhookAttemptsListQueryPageSizeMin).max(siteWebhookAttemptsListQueryPageSizeMax).default(siteWebhookAttemptsListQueryPageSizeDefault).describe('Page size'),
+  "outcome": WebhookAttemptOutcome.exactOptional().describe('Only the attempts with this outcome')
+})
+
+export const SiteWebhookAttemptsListResponse = zod.object({
+  "items": zod.array(SiteWebhookAttempt).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+ */
+export const SiteWebhookRedeliveriesCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "webhookId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWebhookRedeliveriesCreateBody = SiteRedeliverWebhookInput
+
+export const SiteWebhookRedeliveriesCreateResponse = SiteWebhookRedeliveryResponse
+
+
+/**
+ * Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only.
+ */
+export const SiteWebhookSecretRotationsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "webhookId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWebhookSecretRotationsCreateResponse = SiteWebhookSecretRotationResponse
 
 
 /**

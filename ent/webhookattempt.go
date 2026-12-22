@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
@@ -34,6 +35,8 @@ type WebhookAttempt struct {
 	EventType string `json:"event_type,omitempty"`
 	// HTTPStatus holds the value of the "http_status" field.
 	HTTPStatus *int `json:"http_status,omitempty"`
+	// Origin holds the value of the "origin" field.
+	Origin webhookattemptorigin.Origin `json:"origin,omitempty"`
 	// ErrorKind holds the value of the "error_kind" field.
 	ErrorKind *webhookerror.Kind `json:"error_kind,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -82,7 +85,7 @@ func (*WebhookAttempt) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case webhookattempt.FieldID, webhookattempt.FieldWorkspaceID, webhookattempt.FieldWebhookEndpointID, webhookattempt.FieldHTTPStatus:
 			values[i] = new(sql.NullInt64)
-		case webhookattempt.FieldDeliveryID, webhookattempt.FieldEventType, webhookattempt.FieldErrorKind:
+		case webhookattempt.FieldDeliveryID, webhookattempt.FieldEventType, webhookattempt.FieldOrigin, webhookattempt.FieldErrorKind:
 			values[i] = new(sql.NullString)
 		case webhookattempt.FieldCreatedAt, webhookattempt.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -149,6 +152,12 @@ func (_m *WebhookAttempt) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.HTTPStatus = new(int)
 				*_m.HTTPStatus = int(value.Int64)
+			}
+		case webhookattempt.FieldOrigin:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field origin", values[i])
+			} else if value.Valid {
+				_m.Origin = webhookattemptorigin.Origin(value.String)
 			}
 		case webhookattempt.FieldErrorKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -225,6 +234,9 @@ func (_m *WebhookAttempt) String() string {
 		builder.WriteString("http_status=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("origin=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Origin))
 	builder.WriteString(", ")
 	if v := _m.ErrorKind; v != nil {
 		builder.WriteString("error_kind=")

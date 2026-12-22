@@ -21,6 +21,9 @@ enum StaffLicenseFeature {
 
   /** The Enterprise sections of the Staff console (ADR 0063) */
   staff: "staff",
+
+  /** The Analytics store (ADR 0347) */
+  analyticsStore: "analytics_store",
 }
 
 /** The Instance's License as the console needs it: which Enterprise features are on. Every signed-in

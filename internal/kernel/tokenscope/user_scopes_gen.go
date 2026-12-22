@@ -27,7 +27,7 @@ const (
 	GrantableScopeTemplatesRead       GrantableScope = "templates:read"
 	GrantableScopeTemplatesWrite      GrantableScope = "templates:write"
 	GrantableScopeWebhooksRead        GrantableScope = "webhooks:read"
-	GrantableScopeWebhooksRegenerate  GrantableScope = "webhooks:regenerate"
+	GrantableScopeWebhooksRotate      GrantableScope = "webhooks:rotate"
 	GrantableScopeWebhooksTest        GrantableScope = "webhooks:test"
 	GrantableScopeCustomFieldsRead    GrantableScope = "custom_fields:read"
 	GrantableScopeCustomFieldsWrite   GrantableScope = "custom_fields:write"
@@ -58,7 +58,7 @@ var GrantableScopes = []GrantableScope{
 	GrantableScopeTemplatesRead,
 	GrantableScopeTemplatesWrite,
 	GrantableScopeWebhooksRead,
-	GrantableScopeWebhooksRegenerate,
+	GrantableScopeWebhooksRotate,
 	GrantableScopeWebhooksTest,
 	GrantableScopeCustomFieldsRead,
 	GrantableScopeCustomFieldsWrite,
@@ -136,7 +136,7 @@ const (
 	PersonalScopeTemplatesRead        PersonalScope = "templates:read"
 	PersonalScopeTemplatesWrite       PersonalScope = "templates:write"
 	PersonalScopeWebhooksRead         PersonalScope = "webhooks:read"
-	PersonalScopeWebhooksRegenerate   PersonalScope = "webhooks:regenerate"
+	PersonalScopeWebhooksRotate       PersonalScope = "webhooks:rotate"
 	PersonalScopeWebhooksTest         PersonalScope = "webhooks:test"
 	PersonalScopeCustomFieldsRead     PersonalScope = "custom_fields:read"
 	PersonalScopeCustomFieldsWrite    PersonalScope = "custom_fields:write"
@@ -177,7 +177,7 @@ var PersonalScopes = []PersonalScope{
 	PersonalScopeTemplatesRead,
 	PersonalScopeTemplatesWrite,
 	PersonalScopeWebhooksRead,
-	PersonalScopeWebhooksRegenerate,
+	PersonalScopeWebhooksRotate,
 	PersonalScopeWebhooksTest,
 	PersonalScopeCustomFieldsRead,
 	PersonalScopeCustomFieldsWrite,

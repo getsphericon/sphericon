@@ -43,4 +43,5 @@ class ProblemCode(str, Enum):
     Image_storage_not_configured = "image_storage_not_configured",
     Topic_fixed = "topic_fixed",
     Topic_archived = "topic_archived",
+    Webhook_endpoint_disabled = "webhook_endpoint_disabled",
 

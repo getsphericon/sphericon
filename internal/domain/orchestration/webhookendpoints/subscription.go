@@ -3,6 +3,7 @@ package webhookendpoints
 import (
 	"context"
 	"slices"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
@@ -17,12 +18,16 @@ import (
 // The rules of a delivery are the endpoint's (ADR 0107): which endpoints an event goes to, and
 // whether a queued delivery still goes out and with which secret. The delivery job only sends.
 
-// Subscriptions reads which endpoints receive an event, for the dispatcher that queues their
-// deliveries. It needs nothing but the scope it is given.
-type Subscriptions struct{}
+// Subscriptions reads which endpoints receive an event, and keeps the delivery of it to each, for
+// the dispatcher that queues their deliveries. It needs nothing but the scope it is given and the
+// Instance clock.
+type Subscriptions struct {
+	now func() time.Time
+}
 
-// NewSubscriptions builds the dispatcher's reader of endpoint subscriptions.
-func NewSubscriptions() *Subscriptions { return &Subscriptions{} }
+// NewSubscriptions builds the dispatcher's reader of endpoint subscriptions; now is the Instance
+// clock, which dates the deliveries it keeps.
+func NewSubscriptions(now func() time.Time) *Subscriptions { return &Subscriptions{now: now} }
 
 // Subscribed returns the Workspace's enabled endpoints that receive the delivery. A filter that
 // names no Event receives ordinary live Events. An operational event requires explicit selection.
@@ -67,9 +72,10 @@ func (*Module) SubscribesToAttention(ctx context.Context, s *ent.Scoped) (bool, 
 	return s.WebhookEndpoint().Query().Where(AttentionSubscriber()).Exist(ctx)
 }
 
-// Delivery is where a queued delivery goes: the endpoint's URL and its opened signing secret.
+// Delivery is where a queued delivery goes: the endpoint's URL and its opened signing secret, with
+// the previous one while a Key rotation's overlap runs.
 type Delivery struct {
-	URL, Secret string
+	URL, Secret, PreviousSecret string
 }
 
 // DeliveryTo is the Delivery of a queued delivery to e, and false when it no longer goes out: the
@@ -78,9 +84,9 @@ func (m *Module) DeliveryTo(e *ent.WebhookEndpoint) (Delivery, bool, error) {
 	if e.DisabledAt != nil {
 		return Delivery{}, false, nil
 	}
-	secret, err := m.cipher.Decrypt(e.SecretEncrypted)
+	secret, previous, err := m.secretsOf(e)
 	if err != nil {
 		return Delivery{}, false, err
 	}
-	return Delivery{URL: e.URL, Secret: string(secret)}, true, nil
+	return Delivery{URL: e.URL, Secret: secret, PreviousSecret: previous}, true, nil
 }

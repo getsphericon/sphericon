@@ -17,6 +17,7 @@ import (
 	eejobs "github.com/getsphericon/sphericon/ee/jobs"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -235,8 +236,25 @@ func (env *TestEnv) RunScheduledJobs(t *testing.T, only ...river.JobArgs) {
 // PerformEnqueuedJobs.
 var EditionJobs = []river.JobArgs{eejobs.EntryEventArgs{}}
 
+// QueuedDelivery is a queued webhook delivery as its job and the kept Webhook delivery it names
+// show it (ADR 0345): the event type and the body are the delivery's, not the job's.
+type QueuedDelivery struct {
+	WorkspaceID, EndpointID int64
+	DeliveryID, EventName   string
+	Body                    json.RawMessage
+}
+
 // QueuedDeliveries are the queued webhook deliveries, oldest first.
-func (env *TestEnv) QueuedDeliveries(t *testing.T) []jobs.DeliverWebhookArgs {
+func (env *TestEnv) QueuedDeliveries(t *testing.T) []QueuedDelivery {
 	t.Helper()
-	return argsOf[jobs.DeliverWebhookArgs](t, env.JobRowsOf(t, jobs.DeliverWebhookArgs{}.Kind()))
+	queued := argsOf[jobs.DeliverWebhookArgs](t, env.JobRowsOf(t, jobs.DeliverWebhookArgs{}.Kind()))
+	return lo.Map(queued, func(args jobs.DeliverWebhookArgs, _ int) QueuedDelivery {
+		kept, err := env.DB.Scoped(args.WorkspaceID).WebhookDelivery().Query().
+			Where(webhookdelivery.WebhookEndpointID(args.EndpointID), webhookdelivery.DeliveryID(args.DeliveryID)).Only(t.Context())
+		require.NoError(t, err, "the delivery %s of endpoint %d is kept", args.DeliveryID, args.EndpointID)
+		return QueuedDelivery{
+			WorkspaceID: args.WorkspaceID, EndpointID: args.EndpointID,
+			DeliveryID: kept.DeliveryID, EventName: kept.EventType, Body: kept.Body,
+		}
+	})
 }

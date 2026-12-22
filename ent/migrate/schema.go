@@ -69,6 +69,34 @@ var (
 			},
 		},
 	}
+	// AnalyticsRemovalsColumns holds the columns for the "analytics_removals" table.
+	AnalyticsRemovalsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
+		{Name: "workspace_id", Type: field.TypeInt64},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"contact", "workspace", "event", "order", "order_movement"}},
+		{Name: "subject_id", Type: field.TypeInt64, Nullable: true},
+	}
+	// AnalyticsRemovalsTable holds the schema information for the "analytics_removals" table.
+	AnalyticsRemovalsTable = &schema.Table{
+		Name:       "analytics_removals",
+		Columns:    AnalyticsRemovalsColumns,
+		PrimaryKey: []*schema.Column{AnalyticsRemovalsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "analyticsremoval_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsRemovalsColumns[4], AnalyticsRemovalsColumns[3], AnalyticsRemovalsColumns[0]},
+			},
+			{
+				Name:    "analyticsremoval_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsRemovalsColumns[1]},
+			},
+		},
+	}
 	// AttentionBaselinesColumns holds the columns for the "attention_baselines" table.
 	AttentionBaselinesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -2326,6 +2354,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "source_id", Type: field.TypeString, Nullable: true},
 		{Name: "visitor_id", Type: field.TypeString, Nullable: true},
 		{Name: "subject_id", Type: field.TypeString, Nullable: true},
@@ -2362,67 +2391,72 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "events_contacts_events",
-				Columns:    []*schema.Column{EventsColumns[23]},
+				Columns:    []*schema.Column{EventsColumns[24]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_event_sources_event_source",
-				Columns:    []*schema.Column{EventsColumns[24]},
+				Columns:    []*schema.Column{EventsColumns[25]},
 				RefColumns: []*schema.Column{EventSourcesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "events_event_source_inputs_event_source_input",
-				Columns:    []*schema.Column{EventsColumns[25]},
+				Columns:    []*schema.Column{EventsColumns[26]},
 				RefColumns: []*schema.Column{EventSourceInputsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "events_broadcasts_broadcast",
-				Columns:    []*schema.Column{EventsColumns[26]},
+				Columns:    []*schema.Column{EventsColumns[27]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automations_automation",
-				Columns:    []*schema.Column{EventsColumns[27]},
+				Columns:    []*schema.Column{EventsColumns[28]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_automation_versions_automation_version",
-				Columns:    []*schema.Column{EventsColumns[28]},
+				Columns:    []*schema.Column{EventsColumns[29]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "events_workspaces_events",
-				Columns:    []*schema.Column{EventsColumns[29]},
+				Columns:    []*schema.Column{EventsColumns[30]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "event_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[3], EventsColumns[0]},
+			},
+			{
 				Name:    "event_workspace_id_source_id",
 				Unique:  true,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[3]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[4]},
 			},
 			{
 				Name:    "event_workspace_id_contact_id_action",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[23], EventsColumns[8]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[24], EventsColumns[9]},
 			},
 			{
 				Name:    "event_workspace_id_action_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[8], EventsColumns[10]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[9], EventsColumns[11]},
 			},
 			{
 				Name:    "event_workspace_id_email_action_email_run_at",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[6], EventsColumns[8], EventsColumns[11]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[7], EventsColumns[9], EventsColumns[12]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email_run_at IS NOT NULL",
 				},
@@ -2430,7 +2464,7 @@ var (
 			{
 				Name:    "event_workspace_id_email",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[6]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "action IN ('email.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
 				},
@@ -2438,7 +2472,7 @@ var (
 			{
 				Name:    "event_workspace_id_phone",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[7]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[8]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "action IN ('email.confirmed', 'sms.confirmed', 'email.unsubscribed', 'sms.unsubscribed', 'telegram.unsubscribed', 'email.resubscribed', 'telegram.resubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'contact.consent_superseded')",
 				},
@@ -2446,12 +2480,12 @@ var (
 			{
 				Name:    "event_workspace_id_event_source_id_visitor_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[24], EventsColumns[4]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[25], EventsColumns[5]},
 			},
 			{
 				Name:    "event_workspace_id_event_source_input_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[25]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[26]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "event_source_input_id IS NOT NULL",
 				},
@@ -2459,7 +2493,7 @@ var (
 			{
 				Name:    "event_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[26]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[27]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "broadcast_id IS NOT NULL",
 				},
@@ -2467,7 +2501,7 @@ var (
 			{
 				Name:    "event_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[27]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[28]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_id IS NOT NULL",
 				},
@@ -2475,7 +2509,7 @@ var (
 			{
 				Name:    "event_workspace_id_automation_version_id_automation_step_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[29], EventsColumns[28], EventsColumns[15]},
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[29], EventsColumns[16]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "automation_version_id IS NOT NULL",
 				},
@@ -3921,6 +3955,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "order_id", Type: field.TypeString},
 		{Name: "origin_key", Type: field.TypeString, Default: ""},
 		{Name: "currency", Type: field.TypeString},
@@ -3944,31 +3979,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "orders_contacts_orders",
-				Columns:    []*schema.Column{OrdersColumns[12]},
+				Columns:    []*schema.Column{OrdersColumns[13]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "orders_broadcasts_broadcast",
-				Columns:    []*schema.Column{OrdersColumns[13]},
+				Columns:    []*schema.Column{OrdersColumns[14]},
 				RefColumns: []*schema.Column{BroadcastsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_automations_automation",
-				Columns:    []*schema.Column{OrdersColumns[14]},
+				Columns:    []*schema.Column{OrdersColumns[15]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_automation_versions_credited_version",
-				Columns:    []*schema.Column{OrdersColumns[15]},
+				Columns:    []*schema.Column{OrdersColumns[16]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "orders_workspaces_orders",
-				Columns:    []*schema.Column{OrdersColumns[16]},
+				Columns:    []*schema.Column{OrdersColumns[17]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -3977,32 +4012,37 @@ var (
 			{
 				Name:    "order_workspace_id_origin_key_order_id",
 				Unique:  true,
-				Columns: []*schema.Column{OrdersColumns[16], OrdersColumns[4], OrdersColumns[3]},
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[5], OrdersColumns[4]},
+			},
+			{
+				Name:    "order_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[3], OrdersColumns[0]},
 			},
 			{
 				Name:    "order_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[16], OrdersColumns[12]},
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[13]},
 			},
 			{
 				Name:    "order_workspace_id_broadcast_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[16], OrdersColumns[13]},
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[14]},
 			},
 			{
 				Name:    "order_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[16], OrdersColumns[14]},
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[15]},
 			},
 			{
 				Name:    "order_workspace_id_credited_message_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[16], OrdersColumns[8]},
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[9]},
 			},
 			{
 				Name:    "order_workspace_id_credited_version_id_credited_step_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrdersColumns[16], OrdersColumns[15], OrdersColumns[9]},
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[16], OrdersColumns[10]},
 			},
 		},
 	}
@@ -4103,6 +4143,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "kind", Type: field.TypeEnum, Enums: []string{"completed", "updated", "refunded", "cancelled"}},
 		{Name: "currency", Type: field.TypeString},
 		{Name: "amount", Type: field.TypeInt64},
@@ -4118,27 +4159,32 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "order_movements_orders_movements",
-				Columns:    []*schema.Column{OrderMovementsColumns[7]},
+				Columns:    []*schema.Column{OrderMovementsColumns[8]},
 				RefColumns: []*schema.Column{OrdersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "order_movements_workspaces_order_movements",
-				Columns:    []*schema.Column{OrderMovementsColumns[8]},
+				Columns:    []*schema.Column{OrderMovementsColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "ordermovement_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[3], OrderMovementsColumns[0]},
+			},
+			{
 				Name:    "ordermovement_workspace_id_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{OrderMovementsColumns[8], OrderMovementsColumns[6]},
+				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[7]},
 			},
 			{
 				Name:    "ordermovement_workspace_id_order_id",
 				Unique:  false,
-				Columns: []*schema.Column{OrderMovementsColumns[8], OrderMovementsColumns[7]},
+				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[8]},
 			},
 		},
 	}
@@ -6271,6 +6317,7 @@ var (
 		{Name: "delivery_id", Type: field.TypeString},
 		{Name: "event_type", Type: field.TypeString},
 		{Name: "http_status", Type: field.TypeInt, Nullable: true},
+		{Name: "origin", Type: field.TypeEnum, Enums: []string{"schedule", "redelivery", "test"}},
 		{Name: "error_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"timeout", "blocked_address", "http_status", "network"}},
 		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -6283,13 +6330,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "webhook_attempt_webhook_endpoints_attempts",
-				Columns:    []*schema.Column{WebhookAttemptColumns[7]},
+				Columns:    []*schema.Column{WebhookAttemptColumns[8]},
 				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "webhook_attempt_workspaces_webhook_attempts",
-				Columns:    []*schema.Column{WebhookAttemptColumns[8]},
+				Columns:    []*schema.Column{WebhookAttemptColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -6298,7 +6345,62 @@ var (
 			{
 				Name:    "webhookattempt_workspace_id_webhook_endpoint_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookAttemptColumns[8], WebhookAttemptColumns[7], WebhookAttemptColumns[0]},
+				Columns: []*schema.Column{WebhookAttemptColumns[9], WebhookAttemptColumns[8], WebhookAttemptColumns[0]},
+			},
+		},
+	}
+	// WebhookDeliveriesColumns holds the columns for the "webhook_deliveries" table.
+	WebhookDeliveriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "delivery_id", Type: field.TypeString},
+		{Name: "event_type", Type: field.TypeString},
+		{Name: "body", Type: field.TypeBytes},
+		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WebhookDeliveriesTable holds the schema information for the "webhook_deliveries" table.
+	WebhookDeliveriesTable = &schema.Table{
+		Name:       "webhook_deliveries",
+		Columns:    WebhookDeliveriesColumns,
+		PrimaryKey: []*schema.Column{WebhookDeliveriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "webhook_deliveries_contacts_contact",
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[6]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_deliveries_webhook_endpoints_deliveries",
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[7]},
+				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_deliveries_workspaces_webhook_deliveries",
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "webhookdelivery_workspace_id_webhook_endpoint_id_delivery_id",
+				Unique:  true,
+				Columns: []*schema.Column{WebhookDeliveriesColumns[8], WebhookDeliveriesColumns[7], WebhookDeliveriesColumns[3]},
+			},
+			{
+				Name:    "webhookdelivery_workspace_id_contact_id",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookDeliveriesColumns[8], WebhookDeliveriesColumns[6]},
+			},
+			{
+				Name:    "webhookdelivery_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookDeliveriesColumns[1]},
 			},
 		},
 	}
@@ -6310,6 +6412,9 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "url", Type: field.TypeString},
 		{Name: "secret_encrypted", Type: field.TypeString},
+		{Name: "previous_secret_encrypted", Type: field.TypeString, Nullable: true},
+		{Name: "secret_rotated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "previous_secret_expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "api_version", Type: field.TypeString},
 		{Name: "event_types", Type: field.TypeJSON, Nullable: true},
 		{Name: "disabled_at", Type: field.TypeTime, Nullable: true},
@@ -6325,7 +6430,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "webhook_endpoints_workspaces_webhook_endpoints",
-				Columns:    []*schema.Column{WebhookEndpointsColumns[11]},
+				Columns:    []*schema.Column{WebhookEndpointsColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -6334,12 +6439,12 @@ var (
 			{
 				Name:    "webhookendpoint_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookEndpointsColumns[11], WebhookEndpointsColumns[1], WebhookEndpointsColumns[0]},
+				Columns: []*schema.Column{WebhookEndpointsColumns[14], WebhookEndpointsColumns[1], WebhookEndpointsColumns[0]},
 			},
 			{
 				Name:    "webhookendpoint_workspace_id_disabled_at",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookEndpointsColumns[11], WebhookEndpointsColumns[8]},
+				Columns: []*schema.Column{WebhookEndpointsColumns[14], WebhookEndpointsColumns[11]},
 			},
 		},
 	}
@@ -6497,6 +6602,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		APITokensTable,
+		AnalyticsRemovalsTable,
 		AttentionBaselinesTable,
 		AttentionItemsTable,
 		AuditEntriesTable,
@@ -6624,6 +6730,7 @@ var (
 		UserTombstonesTable,
 		VisitorsTable,
 		WebhookAttemptTable,
+		WebhookDeliveriesTable,
 		WebhookEndpointsTable,
 		WebhookEndpointHealthTable,
 		WorkspacesTable,
@@ -6637,6 +6744,9 @@ func init() {
 	APITokensTable.ForeignKeys[2].RefTable = WorkspacesTable
 	APITokensTable.Annotation = &entsql.Annotation{
 		Table: "api_tokens",
+	}
+	AnalyticsRemovalsTable.Annotation = &entsql.Annotation{
+		Table: "analytics_removals",
 	}
 	AttentionBaselinesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AttentionItemsTable.ForeignKeys[0].RefTable = WorkspacesTable
@@ -7242,6 +7352,12 @@ func init() {
 	WebhookAttemptTable.ForeignKeys[1].RefTable = WorkspacesTable
 	WebhookAttemptTable.Annotation = &entsql.Annotation{
 		Table: "webhook_attempt",
+	}
+	WebhookDeliveriesTable.ForeignKeys[0].RefTable = ContactsTable
+	WebhookDeliveriesTable.ForeignKeys[1].RefTable = WebhookEndpointsTable
+	WebhookDeliveriesTable.ForeignKeys[2].RefTable = WorkspacesTable
+	WebhookDeliveriesTable.Annotation = &entsql.Annotation{
+		Table: "webhook_deliveries",
 	}
 	WebhookEndpointsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WebhookEndpointsTable.Annotation = &entsql.Annotation{

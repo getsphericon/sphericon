@@ -21,6 +21,18 @@ func (f APITokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.APITokenMutation", m)
 }
 
+// The AnalyticsRemovalFunc type is an adapter to allow the use of ordinary
+// function as AnalyticsRemoval mutator.
+type AnalyticsRemovalFunc func(context.Context, *ent.AnalyticsRemovalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AnalyticsRemovalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AnalyticsRemovalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AnalyticsRemovalMutation", m)
+}
+
 // The AttentionBaselineFunc type is an adapter to allow the use of ordinary
 // function as AttentionBaseline mutator.
 type AttentionBaselineFunc func(context.Context, *ent.AttentionBaselineMutation) (ent.Value, error)
@@ -1543,6 +1555,18 @@ func (f WebhookAttemptFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookAttemptMutation", m)
+}
+
+// The WebhookDeliveryFunc type is an adapter to allow the use of ordinary
+// function as WebhookDelivery mutator.
+type WebhookDeliveryFunc func(context.Context, *ent.WebhookDeliveryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WebhookDeliveryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WebhookDeliveryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookDeliveryMutation", m)
 }
 
 // The WebhookEndpointFunc type is an adapter to allow the use of ordinary

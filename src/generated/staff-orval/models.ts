@@ -94,6 +94,7 @@ export const ProblemCode = {
   image_storage_not_configured: 'image_storage_not_configured',
   topic_fixed: 'topic_fixed',
   topic_archived: 'topic_archived',
+  webhook_endpoint_disabled: 'webhook_endpoint_disabled',
 } as const;
 
 /**
@@ -793,6 +794,7 @@ export const StaffLicenseFeature = {
   audit: 'audit',
   retention: 'retention',
   staff: 'staff',
+  analytics_store: 'analytics_store',
 } as const;
 
 /**

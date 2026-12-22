@@ -39,6 +39,7 @@ import (
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -1319,6 +1320,24 @@ func (c *InputsImpl) WaitUntilTimeOfDayIn(source external.WaitUntilTimeOfDayInpu
 		}
 	}
 	return automationstepTimeOfDay
+}
+func (c *InputsImpl) WebhookAttemptOutcomeIn(source external.WebhookAttemptOutcome) webhookattemptoutcome.Outcome {
+	var webhookattemptoutcomeOutcome webhookattemptoutcome.Outcome
+	switch source {
+	case external.WebhookAttemptOutcomeDelivered:
+		webhookattemptoutcomeOutcome = webhookattemptoutcome.Delivered
+	case external.WebhookAttemptOutcomeFailed:
+		webhookattemptoutcomeOutcome = webhookattemptoutcome.Failed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return webhookattemptoutcomeOutcome
+}
+func (c *InputsImpl) WebhookAttemptsInput(source external.WebhookAttemptsListParams) webhookendpoints.AttemptsInput {
+	var webhookendpointsAttemptsInput webhookendpoints.AttemptsInput
+	webhookendpointsAttemptsInput.Outcome = webhookAttemptOutcomePtrIn(c, source.Outcome)
+	// webhookendpointsAttemptsInput.Page: ignore
+	return webhookendpointsAttemptsInput
 }
 func (c *InputsImpl) WebhookCreate(source *external.CreateWebhookInput) webhookendpoints.CreateInput {
 	var webhookendpointsCreateInput webhookendpoints.CreateInput

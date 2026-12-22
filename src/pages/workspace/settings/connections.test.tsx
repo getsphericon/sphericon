@@ -30,10 +30,11 @@ import {
   getSiteConnectionsDeleteUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
+import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteInstanceGetReleaseMockHandler } from '../../../generated/site-orval/site-instance/site-instance.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as storeRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -48,7 +49,7 @@ import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
-import { ConnectStorePage } from './connect-store.tsx'
+import { PlatformSourcePage } from './platform-source.tsx'
 import { SendingProviderPage } from './sending-provider.tsx'
 
 const vonage: SiteProviderCatalogEntry = siteProvider({
@@ -508,6 +509,7 @@ test('configures and runs an import-only Data source using its declared customer
     getSiteConnectionsCatalogMockHandler([provider]),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteDataSourcesListMockHandler([]),
+    getSiteEventSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler({ ...store, waitingOrderEvents: 0 }),
     getSiteConnectionsListStoreOrderEventsMockHandler({
@@ -556,11 +558,13 @@ test('configures and runs an import-only Data source using its declared customer
     }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectStorePage />,
-    withSearch(routeMount(storeRoute, { workspaceId: workspace.id }), {
-      providerId: store.providerId,
-      connectionId: JSON.stringify(store.id),
-    }),
+    <PlatformSourcePage />,
+    withSearch(
+      routeMount(platformRoute, { workspaceId: workspace.id, platform: store.providerId }),
+      {
+        connectionId: JSON.stringify(store.id),
+      },
+    ),
   )
   await screen.getByRole('button', { name: 'People' }).click()
   const dialog = screen.getByRole('dialog', { name: 'People' })
@@ -635,6 +639,7 @@ test('runs a declared historical Event stream without a subscription', async () 
     getSiteConnectionsCatalogMockHandler([provider]),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteDataSourcesListMockHandler([]),
+    getSiteEventSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([connection]),
     getSiteConnectionsGetMockHandler({ ...connection, waitingOrderEvents: 0 }),
     getSiteStreamImportsGetMockHandler(() => current),
@@ -648,11 +653,13 @@ test('runs a declared historical Event stream without a subscription', async () 
     }),
   )
   const { screen } = await renderWithRouter(
-    <ConnectStorePage />,
-    withSearch(routeMount(storeRoute, { workspaceId: workspace.id }), {
-      providerId: connection.providerId,
-      connectionId: JSON.stringify(connection.id),
-    }),
+    <PlatformSourcePage />,
+    withSearch(
+      routeMount(platformRoute, { workspaceId: workspace.id, platform: connection.providerId }),
+      {
+        connectionId: JSON.stringify(connection.id),
+      },
+    ),
   )
   await screen.getByRole('button', { name: 'Ticket closures' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Ticket closures' })

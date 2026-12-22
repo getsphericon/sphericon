@@ -38,7 +38,7 @@ func TestSiteWebhooksNeedAnOwnerOrAdmin(t *testing.T) {
 		siteapi.SiteWebhooksUpdateParams{WorkspaceID: workspaceID, WebhookID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	_, err = member.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceID: workspaceID, WebhookID: id})
+	_, err = member.SiteWebhookSecretRotationsCreate(ctx, siteapi.SiteWebhookSecretRotationsCreateParams{WorkspaceID: workspaceID, WebhookID: id})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	_, err = member.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{EventType: testhelper.SiteSystemWebhook(systemevent.ContactCreated)},

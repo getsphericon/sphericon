@@ -16,6 +16,13 @@ model SiteWebhookAttempt {
   id: EntityId;
   deliveryId: string;
   eventType: string;
+
+  /** `delivered` when the receiver answered 2xx, `failed` otherwise */
+  outcome: WebhookAttemptOutcome;
+
+  /** How the attempt was made */
+  origin: WebhookAttemptOrigin;
+
   createdAt: Timestamp;
   httpStatus?: int32;
   errorKind?: WebhookErrorKind;
@@ -54,14 +61,55 @@ model SiteWebhookEndpointResource {
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
-  /** The latest 100 requests, newest first. Only included by the detail operation. */
-  recentAttempts?: SiteWebhookAttempt[];
-
   /** Creation timestamp */
   createdAt: Timestamp;
 
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/** A kept Webhook delivery sent again. */
+@resource("redeliveries")
+@segment("redeliveries")
+@parentResource(SiteWebhookEndpointResource)
+model SiteWebhookRedelivery {
+  /** Unique identifier */
+  @key("redeliveryId")
+  id: EntityId;
+}
+
+/** Request body for redelivering a kept delivery from the console */
+model SiteRedeliverWebhookInput {
+  /** The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days. */
+  deliveryId: string;
+}
+
+/** What a Redelivery answers: the delivery that was queued to be sent again. */
+model SiteWebhookRedeliveryResponse {
+  /** The delivery's `webhook-id`, the one the receiver gets again */
+  deliveryId: string;
+}
+
+/** A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours. */
+@resource("secret-rotations")
+@segment("secret-rotations")
+@parentResource(SiteWebhookEndpointResource)
+model SiteWebhookSecretRotation {
+  /** Unique identifier */
+  @key("secretRotationId")
+  id: EntityId;
+}
+
+/** A started secret rotation, with the endpoint as it stands under the new secret. */
+model SiteWebhookSecretRotationResponse {
+  /** When the rotation started */
+  startedAt: Timestamp;
+
+  /** Until when the previous secret keeps signing beside the new one */
+  previousSecretExpiresAt: Timestamp;
+
+  /** The endpoint under its new secret: its `secret` is the one to install */
+  webhook: SiteWebhookEndpointResource;
 }
 
 /**
@@ -82,14 +130,6 @@ interface SiteWebhooks
         @query search?: string,
       }
     > {
-  /** Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only. */
-  @action("regenerate-secret")
-  @autoRoute
-  @requiresPermissions(#[Permission.webhooksManage])
-  regenerateSecret(...ResourceParameters<SiteWebhookEndpointResource>):
-    | SiteWebhookEndpointResource
-    | SiteErrorResponse;
-
   /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Owners and admins only. */
   @action("test")
   @autoRoute
@@ -98,6 +138,55 @@ interface SiteWebhooks
     ...ResourceParameters<SiteWebhookEndpointResource>,
     @body body: TestWebhookInput,
   ): WebhookTestResult | SiteErrorResponse;
+}
+
+@tag("Site Webhooks")
+namespace SiteWebhookAttempts {
+  /** A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only. */
+  @get
+  @requiresPermissions(#[Permission.webhooksManage])
+  @action("attempts")
+  @autoRoute
+  op list(
+    ...ResourceParameters<SiteWebhookEndpointResource>,
+    ...PageQuery,
+
+    /** Only the attempts with this outcome */
+    @query outcome?: WebhookAttemptOutcome,
+  ): Page<SiteWebhookAttempt> | SiteErrorResponse;
+}
+
+@tag("Site Webhooks")
+namespace SiteWebhookRedeliveries {
+  /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only. */
+  @createsResource(SiteWebhookRedelivery)
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.webhooksManage])
+  op create(
+    ...ResourceCollectionParameters<SiteWebhookRedelivery>,
+    @body body: SiteRedeliverWebhookInput,
+  ):
+    | {
+        @statusCode statusCode: 202;
+        @body body: SiteWebhookRedeliveryResponse;
+      }
+    | SiteErrorResponse;
+}
+
+@tag("Site Webhooks")
+namespace SiteWebhookSecretRotations {
+  /** Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only. */
+  @createsResource(SiteWebhookSecretRotation)
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.webhooksManage])
+  op create(...ResourceCollectionParameters<SiteWebhookSecretRotation>):
+    | {
+        @statusCode statusCode: 201;
+        @body body: SiteWebhookSecretRotationResponse;
+      }
+    | SiteErrorResponse;
 }
 
 @@doc(SiteWebhooks.list, "List webhook endpoints. Owners and admins only.");

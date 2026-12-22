@@ -3,7 +3,12 @@ package postgres_test
 import (
 	"testing"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -30,4 +35,26 @@ func TestLockTxIsReleasedWhenTheTransactionEnds(t *testing.T) {
 	t.Cleanup(func() { _ = second.Rollback() })
 
 	require.NoError(t, postgres.LockTx(t.Context(), second, 7))
+}
+
+// A row written by a transaction still open is not below the horizon, so a reader that stops there
+// does not pass it; it is below once the transaction commits (ADR 0251).
+func TestARowOfATransactionStillOpenIsAboveTheHorizonUntilItCommits(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	var xid uint64
+
+	release := env.HoldOpen(t, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped, _ events.Publisher) error {
+		// test writes: a row whose transaction the test holds open
+		e, err := ts.Event().Create().SetAction("page.viewed").Save(t.Context())
+		xid = e.WrittenXid
+		return err
+	})
+	open, err := postgres.SafeHorizon(t.Context(), env.Unscoped)
+	require.NoError(t, err)
+	assert.LessOrEqual(t, open, xid, "an open transaction holds the horizon at or below its row")
+
+	release()
+	settled, err := postgres.SafeHorizon(t.Context(), env.Unscoped)
+	require.NoError(t, err)
+	assert.Less(t, xid, settled, "its row is settled once it commits")
 }

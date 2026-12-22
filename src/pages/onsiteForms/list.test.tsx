@@ -17,8 +17,8 @@ import {
   getSiteOnsiteFormsArchiveUrl,
   getSiteOnsiteFormsUnarchiveUrl,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
-import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
-import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/index.tsx'
+import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
+import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page } from '../../test/payloads.ts'

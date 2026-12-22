@@ -9,8 +9,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ee"
+	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ee/licensekey"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -39,4 +41,20 @@ func TestOnlyTheStaffLicenseServesTheEnterpriseSections(t *testing.T) {
 	assert.Nil(t, plain.StaffSections())
 	assert.Nil(t, off.StaffSections())
 	assert.NotNil(t, licensed.StaffSections())
+}
+
+func TestTheEventSetsAreTheStoreOnlyWhenLicensedAndConfigured(t *testing.T) {
+	cfg := analyticsclient.Config{URL: "http://analytics-store:8090", Token: "t", Lag: time.Minute, Timeout: time.Second}
+	build := func(l *licensekey.License, c analyticsclient.Config) condition.EventSets {
+		e, err := ee.New(ee.Deps{License: l, AnalyticsStore: c}, workspaceoversight.Config{Clock: time.Now})
+		require.NoError(t, err)
+		return e.EventSets()
+	}
+	unlicensed := build(testhelper.License(t, licensekey.FeatureAudit), cfg)
+	unconfigured := build(testhelper.License(t, licensekey.FeatureAnalyticsStore), analyticsclient.Config{})
+	filled := build(testhelper.License(t, licensekey.FeatureAnalyticsStore), cfg)
+
+	assert.Equal(t, condition.CoreSets, unlicensed)
+	assert.Equal(t, condition.CoreSets, unconfigured)
+	assert.IsType(t, &analyticsclient.Client{}, filled)
 }

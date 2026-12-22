@@ -246,7 +246,7 @@ func TestSiteLostSubscriptionAnswerAndConnectionEditLeaveTheOthersAlone(t *testi
 // The operator's rotation: restart on the rotated keyset, re-encrypt, retire the old key.
 func TestSiteSubscriptionDeliveriesAreVerifiedAfterAKeyRotation(t *testing.T) {
 	database := testhelper.RealDBURL(t)
-	d := newSubscriptionDesk(t, "embedded", testhelper.CommittedAt(database))
+	d := newSubscriptionDesk(t, "embedded", testhelper.CommittedOn(database))
 	d.subscribe("ticket-closed")
 	d.subscribe("ticket-resolved")
 	assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-closed", "ticket-1"))
@@ -263,7 +263,7 @@ func TestSiteSubscriptionDeliveriesAreVerifiedAfterAKeyRotation(t *testing.T) {
 	retired, err := secrets.Retire(rotated)
 	require.NoError(t, err)
 
-	after := testhelper.Setup(t, subscriptionExecution(t, d.desk, "embedded"), testhelper.CommittedAt(database),
+	after := testhelper.Setup(t, subscriptionExecution(t, d.desk, "embedded"), testhelper.CommittedOn(database),
 		testhelper.WithConfig(func(cfg *config.Config) { cfg.EncryptionKey = retired }))
 	assert.Equal(t, http.StatusNoContent, d.delivery(after, "ticket-closed", "ticket-3"))
 	assert.Equal(t, http.StatusNoContent, d.delivery(after, "ticket-resolved", "ticket-4"))

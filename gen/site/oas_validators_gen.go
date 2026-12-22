@@ -51,7 +51,7 @@ func (s APITokenScope) Validate() error {
 		return nil
 	case "webhooks:read":
 		return nil
-	case "webhooks:regenerate":
+	case "webhooks:rotate":
 		return nil
 	case "webhooks:test":
 		return nil
@@ -17516,7 +17516,7 @@ func (s GrantableScope) Validate() error {
 		return nil
 	case "webhooks:read":
 		return nil
-	case "webhooks:regenerate":
+	case "webhooks:rotate":
 		return nil
 	case "webhooks:test":
 		return nil
@@ -22587,7 +22587,7 @@ func (s PersonalScope) Validate() error {
 		return nil
 	case "webhooks:read":
 		return nil
-	case "webhooks:regenerate":
+	case "webhooks:rotate":
 		return nil
 	case "webhooks:test":
 		return nil
@@ -45350,6 +45350,28 @@ func (s *SiteWebhookAttempt) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.Outcome.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "outcome",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Origin.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "origin",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.ErrorKind.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -45364,6 +45386,46 @@ func (s *SiteWebhookAttempt) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "errorKind",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteWebhookAttemptsListOK) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
 			Error: err,
 		})
 	}
@@ -45465,28 +45527,26 @@ func (s *SiteWebhookEndpointResource) Validate() error {
 			Error: err,
 		})
 	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteWebhookSecretRotationResponse) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
 	if err := func() error {
-		var failures []validate.FieldError
-		for i, elem := range s.RecentAttempts {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
+		if err := s.Webhook.Validate(); err != nil {
+			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "recentAttempts",
+			Name:  "webhook",
 			Error: err,
 		})
 	}
@@ -50266,6 +50326,30 @@ func (s WaitUntilWentOn) Validate() error {
 	case "no_date":
 		return nil
 	case "beyond_bound":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s WebhookAttemptOrigin) Validate() error {
+	switch s {
+	case "schedule":
+		return nil
+	case "redelivery":
+		return nil
+	case "test":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s WebhookAttemptOutcome) Validate() error {
+	switch s {
+	case "delivered":
+		return nil
+	case "failed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

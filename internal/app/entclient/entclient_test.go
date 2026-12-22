@@ -6,15 +6,19 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspacefeed"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
@@ -307,4 +311,20 @@ func seal(t *testing.T, plaintext string) string {
 	sealed, err := testhelper.Cipher(t).Encrypt([]byte(plaintext))
 	require.NoError(t, err)
 	return sealed
+}
+
+// A hard delete of an Event leaves a removal for each row it deletes, in the transaction of the
+// delete, however the delete is made: the Analytics store follows it (ADR 0347).
+func TestAHardDeleteOfEventsRecordsAHardRemovalForEachRow(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	doomed := env.Unscoped.Event.Query().Where(event.ContactID(fixtures.ContactAliceID)).IDsX(ctx)
+	require.NotEmpty(t, doomed, "the fixture Contact has Events")
+
+	// test writes: the delete the removals record is the subject
+	env.Unscoped.Event.Delete().Where(event.ContactID(fixtures.ContactAliceID)).ExecX(ctx)
+
+	got := env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.KindEQ(analyticsremovalkind.Event)).AllX(ctx)
+	ids := lo.Map(got, func(r *ent.AnalyticsRemoval, _ int) int64 { return *r.SubjectID })
+	assert.ElementsMatch(t, doomed, ids)
 }

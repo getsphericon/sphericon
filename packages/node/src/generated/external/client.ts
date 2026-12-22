@@ -156,6 +156,7 @@ import type {
   RecordEventsInput,
   RecordEventsResult,
   RecordedEngagementTrackingConsent,
+  RedeliverWebhookInput,
   RuleDraftReview,
   RuleDryRunResource,
   RuleFiringPage,
@@ -284,13 +285,19 @@ import type {
   UpsertContactsResult,
   VersionNumber,
   VisitorsDeleteParams,
+  WebhookAttemptPage,
+  WebhookAttemptResource,
+  WebhookAttemptsListParams,
   WebhookPage,
+  WebhookRedeliveriesCreateHeaders,
+  WebhookRedelivery,
   WebhookResource,
+  WebhookSecretRotation,
+  WebhookSecretRotationsCreateHeaders,
   WebhookTestResult,
   WebhooksCreateHeaders,
   WebhooksCreateTestDeliveryHeaders,
   WebhooksListParams,
-  WebhooksRegenerateSecretHeaders,
   WebhooksUpdateHeaders,
   WorkspaceResource
 } from './models.ts';
@@ -11504,6 +11511,61 @@ export const visitorsDelete = async (visitorId: string,
 
 
 
+export type webhookAttemptsGetResponse200 = {
+  data: WebhookAttemptResource
+  status: 200
+}
+
+export type webhookAttemptsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type webhookAttemptsGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type webhookAttemptsGetResponseSuccess = (webhookAttemptsGetResponse200) & {
+  headers: Headers;
+};
+export type webhookAttemptsGetResponseError = (webhookAttemptsGetResponse429 | webhookAttemptsGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type webhookAttemptsGetResponse = (webhookAttemptsGetResponseSuccess | webhookAttemptsGetResponseError)
+
+export const getWebhookAttemptsGetUrl = (webhookAttemptId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/webhook-attempts/${encodeURIComponent(String(webhookAttemptId))}`
+}
+
+/**
+ * Read one attempt.
+ */
+export const webhookAttemptsGet = async (webhookAttemptId: string, options?: RequestInit): Promise<webhookAttemptsGetResponse> => {
+
+  const res = await fetch(getWebhookAttemptsGetUrl(webhookAttemptId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: webhookAttemptsGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhookAttemptsGetResponse
+}
+
+
+
 export type webhooksListResponse200 = {
   data: WebhookPage
   status: 200
@@ -11799,45 +11861,166 @@ export const webhooksDelete = async (webhookId: string, options?: RequestInit): 
 
 
 
-export type webhooksRegenerateSecretResponse200 = {
-  data: WebhookResource
+export type webhookAttemptsListResponse200 = {
+  data: WebhookAttemptPage
   status: 200
 }
 
-export type webhooksRegenerateSecretResponse429 = {
+export type webhookAttemptsListResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type webhooksRegenerateSecretResponseDefault = {
+export type webhookAttemptsListResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
-export type webhooksRegenerateSecretResponseSuccess = (webhooksRegenerateSecretResponse200) & {
+export type webhookAttemptsListResponseSuccess = (webhookAttemptsListResponse200) & {
   headers: Headers;
 };
-export type webhooksRegenerateSecretResponseError = (webhooksRegenerateSecretResponse429 | webhooksRegenerateSecretResponseDefault) & {
+export type webhookAttemptsListResponseError = (webhookAttemptsListResponse429 | webhookAttemptsListResponseDefault) & {
   headers: Headers;
 };
 
-export type webhooksRegenerateSecretResponse = (webhooksRegenerateSecretResponseSuccess | webhooksRegenerateSecretResponseError)
+export type webhookAttemptsListResponse = (webhookAttemptsListResponseSuccess | webhookAttemptsListResponseError)
 
-export const getWebhooksRegenerateSecretUrl = (webhookId: string,) => {
+export const getWebhookAttemptsListUrl = (webhookId: EntityId,
+    params?: WebhookAttemptsListParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/regenerate-secret`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/attempts?${stringifiedParams}` : `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/attempts`
 }
 
 /**
- * Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.
+ * List a Webhook endpoint's attempts, newest first, a page at a time, with the exact totals.
  */
-export const webhooksRegenerateSecret = async (webhookId: string,
-    headers?: WebhooksRegenerateSecretHeaders, options?: RequestInit): Promise<webhooksRegenerateSecretResponse> => {
+export const webhookAttemptsList = async (webhookId: EntityId,
+    params?: WebhookAttemptsListParams, options?: RequestInit): Promise<webhookAttemptsListResponse> => {
 
-  const res = await fetch(getWebhooksRegenerateSecretUrl(webhookId),
+  const res = await fetch(getWebhookAttemptsListUrl(webhookId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: webhookAttemptsListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhookAttemptsListResponse
+}
+
+
+
+export type webhookRedeliveriesCreateResponse202 = {
+  data: WebhookRedelivery
+  status: 202
+}
+
+export type webhookRedeliveriesCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type webhookRedeliveriesCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 202 | 429>
+}
+
+export type webhookRedeliveriesCreateResponseSuccess = (webhookRedeliveriesCreateResponse202) & {
+  headers: Headers;
+};
+export type webhookRedeliveriesCreateResponseError = (webhookRedeliveriesCreateResponse429 | webhookRedeliveriesCreateResponseDefault) & {
+  headers: Headers;
+};
+
+export type webhookRedeliveriesCreateResponse = (webhookRedeliveriesCreateResponseSuccess | webhookRedeliveriesCreateResponseError)
+
+export const getWebhookRedeliveriesCreateUrl = (webhookId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/redeliveries`
+}
+
+/**
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope.
+ */
+export const webhookRedeliveriesCreate = async (webhookId: string,
+    redeliverWebhookInput: RedeliverWebhookInput,
+    headers?: WebhookRedeliveriesCreateHeaders, options?: RequestInit): Promise<webhookRedeliveriesCreateResponse> => {
+
+  const res = await fetch(getWebhookRedeliveriesCreateUrl(webhookId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(redeliverWebhookInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: webhookRedeliveriesCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhookRedeliveriesCreateResponse
+}
+
+
+
+export type webhookSecretRotationsCreateResponse201 = {
+  data: WebhookSecretRotation
+  status: 201
+}
+
+export type webhookSecretRotationsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type webhookSecretRotationsCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 201 | 429>
+}
+
+export type webhookSecretRotationsCreateResponseSuccess = (webhookSecretRotationsCreateResponse201) & {
+  headers: Headers;
+};
+export type webhookSecretRotationsCreateResponseError = (webhookSecretRotationsCreateResponse429 | webhookSecretRotationsCreateResponseDefault) & {
+  headers: Headers;
+};
+
+export type webhookSecretRotationsCreateResponse = (webhookSecretRotationsCreateResponseSuccess | webhookSecretRotationsCreateResponseError)
+
+export const getWebhookSecretRotationsCreateUrl = (webhookId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/secret-rotations`
+}
+
+/**
+ * Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:rotate scope.
+ */
+export const webhookSecretRotationsCreate = async (webhookId: string,
+    headers?: WebhookSecretRotationsCreateHeaders, options?: RequestInit): Promise<webhookSecretRotationsCreateResponse> => {
+
+  const res = await fetch(getWebhookSecretRotationsCreateUrl(webhookId),
   {
     ...options,
     method: 'POST',
@@ -11849,8 +12032,8 @@ export const webhooksRegenerateSecret = async (webhookId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: webhooksRegenerateSecretResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as webhooksRegenerateSecretResponse
+  const data: webhookSecretRotationsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhookSecretRotationsCreateResponse
 }
 
 

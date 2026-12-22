@@ -162,6 +162,11 @@
   failing_since: '{{hoursAgo 1}}'
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+- id: 910005 # fixture: WebhookAcmeUnsignableHealth
+  webhook_endpoint_id: 910005
+  workspace_id: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
 - id: 910004 # fixture: WebhookCappedAttentionHealth
   webhook_endpoint_id: 910004
   workspace_id: 910200

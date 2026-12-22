@@ -11,7 +11,9 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateWebhookInput;
 use Sphericon\Generated\Models\WebhookResource;
-use Sphericon\Generated\Webhooks\Item\RegenerateSecret\RegenerateSecretRequestBuilder;
+use Sphericon\Generated\Webhooks\Item\Attempts\AttemptsRequestBuilder;
+use Sphericon\Generated\Webhooks\Item\Redeliveries\RedeliveriesRequestBuilder;
+use Sphericon\Generated\Webhooks\Item\SecretRotations\SecretRotationsRequestBuilder;
 use Sphericon\Generated\Webhooks\Item\TestDeliveries\TestDeliveriesRequestBuilder;
 
 /**
@@ -20,10 +22,24 @@ use Sphericon\Generated\Webhooks\Item\TestDeliveries\TestDeliveriesRequestBuilde
 class WithWebhookItemRequestBuilder extends BaseRequestBuilder 
 {
     /**
-     * The regenerateSecret property
+     * The attempts property
     */
-    public function regenerateSecret(): RegenerateSecretRequestBuilder {
-        return new RegenerateSecretRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function attempts(): AttemptsRequestBuilder {
+        return new AttemptsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The redeliveries property
+    */
+    public function redeliveries(): RedeliveriesRequestBuilder {
+        return new RedeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The secretRotations property
+    */
+    public function secretRotations(): SecretRotationsRequestBuilder {
+        return new SecretRotationsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
