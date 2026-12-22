@@ -87,9 +87,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         WebhooksRead,
         #pragma warning restore CS1591
-        [EnumMember(Value = "webhooks:regenerate")]
+        [EnumMember(Value = "webhooks:rotate")]
         #pragma warning disable CS1591
-        WebhooksRegenerate,
+        WebhooksRotate,
         #pragma warning restore CS1591
         [EnumMember(Value = "webhooks:test")]
         #pragma warning disable CS1591

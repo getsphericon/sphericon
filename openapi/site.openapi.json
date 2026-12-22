@@ -127,6 +127,9 @@
       "name": "Site Rules"
     },
     {
+      "name": "Site Webhooks"
+    },
+    {
       "name": "Site Tracking Domains"
     },
     {
@@ -164,9 +167,6 @@
     },
     {
       "name": "Site Templates"
-    },
-    {
-      "name": "Site Webhooks"
     },
     {
       "name": "Site Sending Domains"
@@ -24700,16 +24700,32 @@
         "x-required-permissions": ["webhooks:manage"]
       }
     },
-    "/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret": {
-      "post": {
-        "operationId": "SiteWebhooks_regenerateSecret",
-        "description": "Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only.",
+    "/workspaces/{workspaceId}/webhooks/{webhookId}/attempts": {
+      "get": {
+        "operationId": "SiteWebhookAttempts_list",
+        "description": "A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.workspaceId"
           },
           {
             "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.webhookId"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "description": "Only the attempts with this outcome",
+            "schema": {
+              "$ref": "#/components/schemas/WebhookAttemptOutcome"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -24718,7 +24734,166 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWebhookEndpointResource"
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteWebhookAttempt"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Webhooks"],
+        "x-required-permissions": ["webhooks:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/webhooks/{webhookId}/redeliveries": {
+      "post": {
+        "operationId": "SiteWebhookRedeliveries_create",
+        "description": "Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWebhookRedeliveryParentKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWebhookRedeliveryParentKey.webhookId"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The request has been accepted for processing, but processing has not yet completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWebhookRedeliveryResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Webhooks"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteRedeliverWebhookInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["webhooks:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/webhooks/{webhookId}/secret-rotations": {
+      "post": {
+        "operationId": "SiteWebhookSecretRotations_create",
+        "description": "Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWebhookSecretRotationParentKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteWebhookSecretRotationParentKey.webhookId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWebhookSecretRotationResponse"
                 }
               }
             }
@@ -26009,6 +26184,42 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteWebhookRedeliveryParentKey.webhookId": {
+        "name": "webhookId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWebhookRedeliveryParentKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWebhookSecretRotationParentKey.webhookId": {
+        "name": "webhookId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWebhookSecretRotationParentKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "SiteWorkspaceResourceKey": {
         "name": "workspaceId",
         "in": "path",
@@ -26119,7 +26330,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -38412,7 +38623,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -38486,7 +38697,7 @@
             "permission": "webhooks:manage"
           },
           {
-            "scope": "webhooks:regenerate",
+            "scope": "webhooks:rotate",
             "permission": "webhooks:manage"
           },
           {
@@ -41723,7 +41934,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -53805,6 +54016,18 @@
         "description": "Proof of the User's password (or a fresh provider login or Passkey check), for regenerating Recovery codes",
         "additionalProperties": false
       },
+      "SiteRedeliverWebhookInput": {
+        "type": "object",
+        "required": ["deliveryId"],
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "description": "The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days."
+          }
+        },
+        "description": "Request body for redelivering a kept delivery from the console",
+        "additionalProperties": false
+      },
       "SiteReplaceSendingRulesInput": {
         "type": "object",
         "required": ["frequencyCaps", "sendingWindows"],
@@ -58357,9 +58580,6 @@
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           },
-          "recentAttempts": {
-            "description": "The resource's `recentAttempts` as read: taken and ignored"
-          },
           "createdAt": {
             "description": "The resource's `createdAt` as read: taken and ignored"
           },
@@ -58593,7 +58813,7 @@
       },
       "SiteWebhookAttempt": {
         "type": "object",
-        "required": ["id", "deliveryId", "eventType", "createdAt"],
+        "required": ["id", "deliveryId", "eventType", "outcome", "origin", "createdAt"],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -58603,6 +58823,14 @@
           },
           "eventType": {
             "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/WebhookAttemptOutcome",
+            "description": "`delivered` when the receiver answered 2xx, `failed` otherwise"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/WebhookAttemptOrigin",
+            "description": "How the attempt was made"
           },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp"
@@ -58669,13 +58897,6 @@
             "$ref": "#/components/schemas/Revision",
             "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
           },
-          "recentAttempts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SiteWebhookAttempt"
-            },
-            "description": "The latest 100 requests, newest first. Only included by the detail operation."
-          },
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Creation timestamp"
@@ -58686,6 +58907,58 @@
           }
         },
         "description": "Webhook endpoint resource used by the site UI"
+      },
+      "SiteWebhookRedelivery": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A kept Webhook delivery sent again."
+      },
+      "SiteWebhookRedeliveryResponse": {
+        "type": "object",
+        "required": ["deliveryId"],
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "description": "The delivery's `webhook-id`, the one the receiver gets again"
+          }
+        },
+        "description": "What a Redelivery answers: the delivery that was queued to be sent again."
+      },
+      "SiteWebhookSecretRotation": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours."
+      },
+      "SiteWebhookSecretRotationResponse": {
+        "type": "object",
+        "required": ["startedAt", "previousSecretExpiresAt", "webhook"],
+        "properties": {
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the rotation started"
+          },
+          "previousSecretExpiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Until when the previous secret keeps signing beside the new one"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/SiteWebhookEndpointResource",
+            "description": "The endpoint under its new secret: its `secret` is the one to install"
+          }
+        },
+        "description": "A started secret rotation, with the endpoint as it stands under the new secret."
       },
       "SiteWorkspaceHold": {
         "type": "object",
@@ -62483,6 +62756,16 @@
         "type": "string",
         "enum": ["past", "no_date", "beyond_bound"],
         "description": "Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the\nfield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`)."
+      },
+      "WebhookAttemptOrigin": {
+        "type": "string",
+        "enum": ["schedule", "redelivery", "test"],
+        "description": "How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request)."
+      },
+      "WebhookAttemptOutcome": {
+        "type": "string",
+        "enum": ["delivered", "failed"],
+        "description": "Whether an attempt reached the receiver's 2xx answer."
       },
       "WebhookDisabledReason": {
         "type": "string",

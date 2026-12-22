@@ -495,28 +495,37 @@ var (
 	rn223AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 	}
-	rn224AllowedHeaders = map[string]string{
+	rn225AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn233AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
 		"POST": "Authorization,Content-Type,Idempotency-Key",
 	}
-	rn226AllowedHeaders = map[string]string{
+	rn228AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
 		"PATCH":  "Authorization,Content-Type,If-Match",
 	}
 	rn229AllowedHeaders = map[string]string{
-		"POST": "Authorization,Idempotency-Key",
-	}
-	rn227AllowedHeaders = map[string]string{
-		"POST": "Authorization,Content-Type,Idempotency-Key",
-	}
-	rn232AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 	rn231AllowedHeaders = map[string]string{
-		"GET": "Authorization",
+		"POST": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn232AllowedHeaders = map[string]string{
+		"POST": "Authorization,Idempotency-Key",
 	}
 	rn234AllowedHeaders = map[string]string{
+		"POST": "Authorization,Content-Type,Idempotency-Key",
+	}
+	rn237AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn236AllowedHeaders = map[string]string{
+		"GET": "Authorization",
+	}
+	rn239AllowedHeaders = map[string]string{
 		"GET": "Authorization",
 	}
 )
@@ -5585,69 +5594,74 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case 'e': // Prefix: "ebhooks"
+				case 'e': // Prefix: "ebhook"
 
-					if l := len("ebhooks"); len(elem) >= l && elem[0:l] == "ebhooks" {
+					if l := len("ebhook"); len(elem) >= l && elem[0:l] == "ebhook" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
 					if len(elem) == 0 {
-						switch r.Method {
-						case "GET":
-							s.handleWebhooksListRequest([0]string{}, elemIsEscaped, w, r)
-						case "POST":
-							s.handleWebhooksCreateRequest([0]string{}, elemIsEscaped, w, r)
-						default:
-							s.notAllowed(w, r, notAllowedParams{
-								allowedMethods: "GET,POST",
-								allowedHeaders: rn224AllowedHeaders,
-								acceptPost:     "application/json",
-								acceptPatch:    "",
-							})
-						}
-
-						return
+						break
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/"
+					case '-': // Prefix: "-attempts/"
 
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						if l := len("-attempts/"); len(elem) >= l && elem[0:l] == "-attempts/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
-						// Param: "webhookId"
-						// Match until "/"
+						// Param: "webhookAttemptId"
+						// Leaf parameter, slashes are prohibited
 						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
+						if idx >= 0 {
+							break
 						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
+						args[0] = elem
+						elem = ""
 
 						if len(elem) == 0 {
+							// Leaf node.
 							switch r.Method {
-							case "DELETE":
-								s.handleWebhooksDeleteRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
 							case "GET":
-								s.handleWebhooksGetRequest([1]string{
-									args[0],
-								}, elemIsEscaped, w, r)
-							case "PATCH":
-								s.handleWebhooksUpdateRequest([1]string{
+								s.handleWebhookAttemptsGetRequest([1]string{
 									args[0],
 								}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
-									allowedMethods: "DELETE,GET,PATCH",
-									allowedHeaders: rn226AllowedHeaders,
+									allowedMethods: "GET",
+									allowedHeaders: rn225AllowedHeaders,
 									acceptPost:     "",
-									acceptPatch:    "application/merge-patch+json",
+									acceptPatch:    "",
+								})
+							}
+
+							return
+						}
+
+					case 's': // Prefix: "s"
+
+						if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "GET":
+								s.handleWebhooksListRequest([0]string{}, elemIsEscaped, w, r)
+							case "POST":
+								s.handleWebhooksCreateRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, notAllowedParams{
+									allowedMethods: "GET,POST",
+									allowedHeaders: rn233AllowedHeaders,
+									acceptPost:     "application/json",
+									acceptPatch:    "",
 								})
 							}
 
@@ -5662,62 +5676,161 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 
+							// Param: "webhookId"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
 							if len(elem) == 0 {
-								break
+								switch r.Method {
+								case "DELETE":
+									s.handleWebhooksDeleteRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								case "GET":
+									s.handleWebhooksGetRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								case "PATCH":
+									s.handleWebhooksUpdateRequest([1]string{
+										args[0],
+									}, elemIsEscaped, w, r)
+								default:
+									s.notAllowed(w, r, notAllowedParams{
+										allowedMethods: "DELETE,GET,PATCH",
+										allowedHeaders: rn228AllowedHeaders,
+										acceptPost:     "",
+										acceptPatch:    "application/merge-patch+json",
+									})
+								}
+
+								return
 							}
 							switch elem[0] {
-							case 'r': // Prefix: "regenerate-secret"
+							case '/': // Prefix: "/"
 
-								if l := len("regenerate-secret"); len(elem) >= l && elem[0:l] == "regenerate-secret" {
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "POST":
-										s.handleWebhooksRegenerateSecretRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "POST",
-											allowedHeaders: rn229AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
-									}
-
-									return
-								}
-
-							case 't': // Prefix: "test-deliveries"
-
-								if l := len("test-deliveries"); len(elem) >= l && elem[0:l] == "test-deliveries" {
-									elem = elem[l:]
-								} else {
 									break
 								}
+								switch elem[0] {
+								case 'a': // Prefix: "attempts"
 
-								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "POST":
-										s.handleWebhooksCreateTestDeliveryRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "POST",
-											allowedHeaders: rn227AllowedHeaders,
-											acceptPost:     "application/json",
-											acceptPatch:    "",
-										})
+									if l := len("attempts"); len(elem) >= l && elem[0:l] == "attempts" {
+										elem = elem[l:]
+									} else {
+										break
 									}
 
-									return
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleWebhookAttemptsListRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET",
+												allowedHeaders: rn229AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 'r': // Prefix: "redeliveries"
+
+									if l := len("redeliveries"); len(elem) >= l && elem[0:l] == "redeliveries" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "POST":
+											s.handleWebhookRedeliveriesCreateRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "POST",
+												allowedHeaders: rn231AllowedHeaders,
+												acceptPost:     "application/json",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 's': // Prefix: "secret-rotations"
+
+									if l := len("secret-rotations"); len(elem) >= l && elem[0:l] == "secret-rotations" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "POST":
+											s.handleWebhookSecretRotationsCreateRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "POST",
+												allowedHeaders: rn232AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 't': // Prefix: "test-deliveries"
+
+									if l := len("test-deliveries"); len(elem) >= l && elem[0:l] == "test-deliveries" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "POST":
+											s.handleWebhooksCreateTestDeliveryRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "POST",
+												allowedHeaders: rn234AllowedHeaders,
+												acceptPost:     "application/json",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
 								}
 
 							}
@@ -5741,7 +5854,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET",
-								allowedHeaders: rn232AllowedHeaders,
+								allowedHeaders: rn237AllowedHeaders,
 								acceptPost:     "",
 								acceptPatch:    "",
 							})
@@ -5778,7 +5891,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn231AllowedHeaders,
+										allowedHeaders: rn236AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -5803,7 +5916,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "GET",
-										allowedHeaders: rn234AllowedHeaders,
+										allowedHeaders: rn239AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
 									})
@@ -10981,84 +11094,79 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case 'e': // Prefix: "ebhooks"
+				case 'e': // Prefix: "ebhook"
 
-					if l := len("ebhooks"); len(elem) >= l && elem[0:l] == "ebhooks" {
+					if l := len("ebhook"); len(elem) >= l && elem[0:l] == "ebhook" {
 						elem = elem[l:]
 					} else {
 						break
 					}
 
 					if len(elem) == 0 {
-						switch method {
-						case "GET":
-							r.name = WebhooksListOperation
-							r.summary = ""
-							r.operationID = "Webhooks_list"
-							r.operationGroup = ""
-							r.pathPattern = "/webhooks"
-							r.args = args
-							r.count = 0
-							return r, true
-						case "POST":
-							r.name = WebhooksCreateOperation
-							r.summary = ""
-							r.operationID = "Webhooks_create"
-							r.operationGroup = ""
-							r.pathPattern = "/webhooks"
-							r.args = args
-							r.count = 0
-							return r, true
-						default:
-							return
-						}
+						break
 					}
 					switch elem[0] {
-					case '/': // Prefix: "/"
+					case '-': // Prefix: "-attempts/"
 
-						if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+						if l := len("-attempts/"); len(elem) >= l && elem[0:l] == "-attempts/" {
 							elem = elem[l:]
 						} else {
 							break
 						}
 
-						// Param: "webhookId"
-						// Match until "/"
+						// Param: "webhookAttemptId"
+						// Leaf parameter, slashes are prohibited
 						idx := strings.IndexByte(elem, '/')
-						if idx < 0 {
-							idx = len(elem)
+						if idx >= 0 {
+							break
 						}
-						args[0] = elem[:idx]
-						elem = elem[idx:]
+						args[0] = elem
+						elem = ""
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "GET":
+								r.name = WebhookAttemptsGetOperation
+								r.summary = ""
+								r.operationID = "WebhookAttempts_get"
+								r.operationGroup = ""
+								r.pathPattern = "/webhook-attempts/{webhookAttemptId}"
+								r.args = args
+								r.count = 1
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 's': // Prefix: "s"
+
+						if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+							elem = elem[l:]
+						} else {
+							break
+						}
 
 						if len(elem) == 0 {
 							switch method {
-							case "DELETE":
-								r.name = WebhooksDeleteOperation
-								r.summary = ""
-								r.operationID = "Webhooks_delete"
-								r.operationGroup = ""
-								r.pathPattern = "/webhooks/{webhookId}"
-								r.args = args
-								r.count = 1
-								return r, true
 							case "GET":
-								r.name = WebhooksGetOperation
+								r.name = WebhooksListOperation
 								r.summary = ""
-								r.operationID = "Webhooks_get"
+								r.operationID = "Webhooks_list"
 								r.operationGroup = ""
-								r.pathPattern = "/webhooks/{webhookId}"
+								r.pathPattern = "/webhooks"
 								r.args = args
-								r.count = 1
+								r.count = 0
 								return r, true
-							case "PATCH":
-								r.name = WebhooksUpdateOperation
+							case "POST":
+								r.name = WebhooksCreateOperation
 								r.summary = ""
-								r.operationID = "Webhooks_update"
+								r.operationID = "Webhooks_create"
 								r.operationGroup = ""
-								r.pathPattern = "/webhooks/{webhookId}"
+								r.pathPattern = "/webhooks"
 								r.args = args
-								r.count = 1
+								r.count = 0
 								return r, true
 							default:
 								return
@@ -11073,58 +11181,161 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 
+							// Param: "webhookId"
+							// Match until "/"
+							idx := strings.IndexByte(elem, '/')
+							if idx < 0 {
+								idx = len(elem)
+							}
+							args[0] = elem[:idx]
+							elem = elem[idx:]
+
 							if len(elem) == 0 {
-								break
+								switch method {
+								case "DELETE":
+									r.name = WebhooksDeleteOperation
+									r.summary = ""
+									r.operationID = "Webhooks_delete"
+									r.operationGroup = ""
+									r.pathPattern = "/webhooks/{webhookId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "GET":
+									r.name = WebhooksGetOperation
+									r.summary = ""
+									r.operationID = "Webhooks_get"
+									r.operationGroup = ""
+									r.pathPattern = "/webhooks/{webhookId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								case "PATCH":
+									r.name = WebhooksUpdateOperation
+									r.summary = ""
+									r.operationID = "Webhooks_update"
+									r.operationGroup = ""
+									r.pathPattern = "/webhooks/{webhookId}"
+									r.args = args
+									r.count = 1
+									return r, true
+								default:
+									return
+								}
 							}
 							switch elem[0] {
-							case 'r': // Prefix: "regenerate-secret"
+							case '/': // Prefix: "/"
 
-								if l := len("regenerate-secret"); len(elem) >= l && elem[0:l] == "regenerate-secret" {
+								if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "POST":
-										r.name = WebhooksRegenerateSecretOperation
-										r.summary = ""
-										r.operationID = "Webhooks_regenerateSecret"
-										r.operationGroup = ""
-										r.pathPattern = "/webhooks/{webhookId}/regenerate-secret"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
-									}
-								}
-
-							case 't': // Prefix: "test-deliveries"
-
-								if l := len("test-deliveries"); len(elem) >= l && elem[0:l] == "test-deliveries" {
-									elem = elem[l:]
-								} else {
 									break
 								}
+								switch elem[0] {
+								case 'a': // Prefix: "attempts"
 
-								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "POST":
-										r.name = WebhooksCreateTestDeliveryOperation
-										r.summary = ""
-										r.operationID = "Webhooks_createTestDelivery"
-										r.operationGroup = ""
-										r.pathPattern = "/webhooks/{webhookId}/test-deliveries"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
+									if l := len("attempts"); len(elem) >= l && elem[0:l] == "attempts" {
+										elem = elem[l:]
+									} else {
+										break
 									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = WebhookAttemptsListOperation
+											r.summary = ""
+											r.operationID = "WebhookAttempts_list"
+											r.operationGroup = ""
+											r.pathPattern = "/webhooks/{webhookId}/attempts"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 'r': // Prefix: "redeliveries"
+
+									if l := len("redeliveries"); len(elem) >= l && elem[0:l] == "redeliveries" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "POST":
+											r.name = WebhookRedeliveriesCreateOperation
+											r.summary = ""
+											r.operationID = "WebhookRedeliveries_create"
+											r.operationGroup = ""
+											r.pathPattern = "/webhooks/{webhookId}/redeliveries"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 's': // Prefix: "secret-rotations"
+
+									if l := len("secret-rotations"); len(elem) >= l && elem[0:l] == "secret-rotations" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "POST":
+											r.name = WebhookSecretRotationsCreateOperation
+											r.summary = ""
+											r.operationID = "WebhookSecretRotations_create"
+											r.operationGroup = ""
+											r.pathPattern = "/webhooks/{webhookId}/secret-rotations"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 't': // Prefix: "test-deliveries"
+
+									if l := len("test-deliveries"); len(elem) >= l && elem[0:l] == "test-deliveries" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "POST":
+											r.name = WebhooksCreateTestDeliveryOperation
+											r.summary = ""
+											r.operationID = "Webhooks_createTestDelivery"
+											r.operationGroup = ""
+											r.pathPattern = "/webhooks/{webhookId}/test-deliveries"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
 								}
 
 							}

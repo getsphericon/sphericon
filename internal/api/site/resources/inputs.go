@@ -86,6 +86,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -182,6 +183,13 @@ type Inputs interface {
 	// The page is the request's page and page size, which the handler sets.
 	// goverter:ignore Page
 	SegmentContactsList(source siteapi.SiteSegmentContactsListParams) segments.ContactsListInput
+
+	// The page is the request's page and page size, which the handler sets.
+	// goverter:ignore Page
+	// goverter:map Outcome | webhookAttemptOutcomePtrIn
+	WebhookAttemptsInput(source siteapi.SiteWebhookAttemptsListParams) webhookendpoints.AttemptsInput
+	// goverter:enum:transform value
+	WebhookAttemptOutcomeIn(source siteapi.WebhookAttemptOutcome) webhookattemptoutcome.Outcome
 
 	// goverter:ignore Page
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
@@ -1857,4 +1865,9 @@ func confirmationEmailPtrIn(c Inputs, o siteapi.OptSiteUpdateConfirmationEmailIn
 
 func previewOptions(c Inputs, lookup siteapi.ConnectionOptionsInput) connections.SenderOptionsInput {
 	return c.ConnectionOptions(&lookup)
+}
+
+// webhookAttemptOutcomePtrIn is the outcome a list of attempts is narrowed to: nil for every attempt.
+func webhookAttemptOutcomePtrIn(c Inputs, o siteapi.OptWebhookAttemptOutcome) *webhookattemptoutcome.Outcome {
+	return convert.PtrVia(o, c.WebhookAttemptOutcomeIn)
 }

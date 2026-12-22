@@ -1223,6 +1223,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeTopicFixed
 	case ProblemCodeTopicArchived:
 		*s = ProblemCodeTopicArchived
+	case ProblemCodeWebhookEndpointDisabled:
+		*s = ProblemCodeWebhookEndpointDisabled
 	default:
 		*s = ProblemCode(v)
 	}

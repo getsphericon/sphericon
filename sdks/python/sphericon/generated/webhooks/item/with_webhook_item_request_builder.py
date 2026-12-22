@@ -17,7 +17,9 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.update_webhook_input import UpdateWebhookInput
     from ...models.webhook_resource import WebhookResource
-    from .regenerate_secret.regenerate_secret_request_builder import RegenerateSecretRequestBuilder
+    from .attempts.attempts_request_builder import AttemptsRequestBuilder
+    from .redeliveries.redeliveries_request_builder import RedeliveriesRequestBuilder
+    from .secret_rotations.secret_rotations_request_builder import SecretRotationsRequestBuilder
     from .test_deliveries.test_deliveries_request_builder import TestDeliveriesRequestBuilder
 
 class WithWebhookItemRequestBuilder(BaseRequestBuilder):
@@ -147,13 +149,31 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
         return WithWebhookItemRequestBuilder(self.request_adapter, raw_url)
     
     @property
-    def regenerate_secret(self) -> RegenerateSecretRequestBuilder:
+    def attempts(self) -> AttemptsRequestBuilder:
         """
-        The regenerateSecret property
+        The attempts property
         """
-        from .regenerate_secret.regenerate_secret_request_builder import RegenerateSecretRequestBuilder
+        from .attempts.attempts_request_builder import AttemptsRequestBuilder
 
-        return RegenerateSecretRequestBuilder(self.request_adapter, self.path_parameters)
+        return AttemptsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def redeliveries(self) -> RedeliveriesRequestBuilder:
+        """
+        The redeliveries property
+        """
+        from .redeliveries.redeliveries_request_builder import RedeliveriesRequestBuilder
+
+        return RedeliveriesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def secret_rotations(self) -> SecretRotationsRequestBuilder:
+        """
+        The secretRotations property
+        """
+        from .secret_rotations.secret_rotations_request_builder import SecretRotationsRequestBuilder
+
+        return SecretRotationsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def test_deliveries(self) -> TestDeliveriesRequestBuilder:

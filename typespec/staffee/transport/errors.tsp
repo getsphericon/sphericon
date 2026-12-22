@@ -232,6 +232,11 @@ enum ProblemCode {
    * or give the automation another one */
   @status(409)
   topicArchived: "topic_archived",
+
+  /** The Webhook endpoint is disabled (ADR 0345), so a kept delivery cannot be sent again to it.
+   * Nothing was sent; enable the endpoint first */
+  @status(409)
+  webhookEndpointDisabled: "webhook_endpoint_disabled",
 }
 
 /**

@@ -101,6 +101,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 )
@@ -7585,6 +7586,7 @@ func ScopedEntities() []*ScopedEntity {
 				if src.HTTPStatus != nil {
 					b.SetHTTPStatus(*src.HTTPStatus)
 				}
+				b.SetOrigin(src.Origin)
 				if src.ErrorKind != nil {
 					b.SetErrorKind(*src.ErrorKind)
 				}
@@ -7597,6 +7599,72 @@ func ScopedEntities() []*ScopedEntity {
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
 					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["WebhookDelivery"],
+			Name:           "WebhookDelivery",
+			Wrapper:        reflect.TypeFor[*WebhookDeliveryScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WebhookDeliveryUpdate](), reflect.TypeFor[*WebhookDeliveryUpdateOne](), reflect.TypeFor[*WebhookDeliveryScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.WebhookDelivery.Query().Where(webhookdelivery.WorkspaceID(ws)).Order(Asc(webhookdelivery.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.WebhookDelivery().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WebhookDelivery().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WebhookDelivery().Update().Where(webhookdelivery.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WebhookDelivery().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WebhookDelivery().Delete().Where(webhookdelivery.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.WebhookDelivery.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.WebhookDelivery().Create()
+				b.SetWebhookEndpointID(remap("webhook_endpoint", "WebhookEndpoint", src.WebhookEndpointID))
+				{
+					var stored int64
+					if src.ContactID != nil {
+						stored = *src.ContactID
+					}
+					if to := remap("contact", "Contact", stored); to != 0 {
+						b.SetContactID(to)
+					}
+				}
+				b.SetDeliveryID(src.DeliveryID)
+				b.SetEventType(src.EventType)
+				b.SetBody(src.Body)
+				switch via {
+				case ReplantBulk:
+					created, err := s.WebhookDelivery().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(webhookdelivery.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -7640,6 +7708,15 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRevision(src.Revision)
 				b.SetURL(src.URL)
 				b.SetSecretEncrypted(src.SecretEncrypted)
+				if src.PreviousSecretEncrypted != nil {
+					b.SetPreviousSecretEncrypted(*src.PreviousSecretEncrypted)
+				}
+				if src.SecretRotatedAt != nil {
+					b.SetSecretRotatedAt(*src.SecretRotatedAt)
+				}
+				if src.PreviousSecretExpiresAt != nil {
+					b.SetPreviousSecretExpiresAt(*src.PreviousSecretExpiresAt)
+				}
 				b.SetAPIVersion(src.APIVersion)
 				if !reflect.ValueOf(src.EventTypes).IsZero() {
 					b.SetEventTypes(src.EventTypes)
@@ -7674,6 +7751,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "attempts", Target: "WebhookAttempt", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.WebhookEndpoint().UpdateOneID(id).AddAttemptIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "deliveries", Target: "WebhookDelivery", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.WebhookEndpoint().UpdateOneID(id).AddDeliveryIDs(target).Exec(ctx)
 					},
 				},
 				{

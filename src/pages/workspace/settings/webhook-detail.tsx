@@ -1,21 +1,35 @@
-import { Badge, DataList, EmptyState, Group, Stack, Text, Title } from '@mantine/core'
+import { Badge, DataList, Menu, Stack } from '@mantine/core'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
+import { IconSend } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
-import { DataTable } from '../../../components/DataTable.tsx'
 import { EventActionName } from '../../../components/EventActionName.tsx'
+import { PagedTable } from '../../../components/PagedTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
-import type { SiteWebhookAttempt } from '../../../generated/site-orval/models.ts'
-import { getSiteWebhooksGetSuspenseQueryOptions } from '../../../generated/site-orval/site-webhooks/site-webhooks.ts'
+import { WebhookAttemptOutcome as zWebhookAttemptOutcome } from '../../../generated/site-orval/forms.ts'
+import type {
+  SiteWebhookAttempt,
+  WebhookAttemptOrigin,
+  WebhookAttemptOutcome,
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteWebhookAttemptsListQueryOptions,
+  getSiteWebhooksGetSuspenseQueryOptions,
+  useSiteWebhookRedeliveriesCreate,
+} from '../../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
-import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
+import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
+import { withPage } from '../../../searchSchemas.ts'
+import { webhookAttemptsListParams } from '../../../utils/listParams.ts'
 import { WebhookActions, WebhookEvents, WebhookStatus } from '../WebhooksSection.tsx'
 
 function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
@@ -32,34 +46,119 @@ function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
   return <Badge color={attempt.errorKind ? 'red' : 'teal'}>{result}</Badge>
 }
 
-function AttemptHistory({ attempts }: { attempts: SiteWebhookAttempt[] }) {
+// The endpoint's attempts, newest first, paged by number with the outcome filter in the route's
+// search. A row's menu sends its delivery again.
+function Attempts({ workspaceId, webhookId }: { workspaceId: string; webhookId: string }) {
+  const { t } = useTranslation()
   const { formatDateTime } = useFormat()
+  const actionFeedback = useMutationFeedback()
+  const search = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const redeliver = useSiteWebhookRedeliveriesCreate({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.webhooks.redeliveryQueued)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.webhooks.redeliveryError),
+        ),
+    },
+  })
+  const origins: Record<WebhookAttemptOrigin, string> = {
+    schedule: t(($) => $.settings.webhooks.originSchedule),
+    redelivery: t(($) => $.settings.webhooks.originRedelivery),
+    test: t(($) => $.settings.webhooks.originTest),
+  }
+  const outcomes: Record<WebhookAttemptOutcome, string> = {
+    delivered: t(($) => $.settings.webhooks.outcomeDelivered),
+    failed: t(($) => $.settings.webhooks.outcomeFailed),
+  }
+
   return (
-    <Stack p="sm">
-      {attempts.toReversed().map((attempt) => (
-        <Group key={attempt.id}>
-          <Text>{formatDateTime(attempt.createdAt)}</Text>
-          <AttemptResult attempt={attempt} />
-        </Group>
-      ))}
-    </Stack>
+    <PagedTable
+      onPageChange={(next) => void navigate({ search: withPage(next) })}
+      options={getSiteWebhookAttemptsListQueryOptions(
+        workspaceId,
+        webhookId,
+        webhookAttemptsListParams(search),
+      )}
+      search={search}
+      loadErrorTitle={t(($) => $.settings.webhooks.attemptsLoadError)}
+      collection={t(($) => $.settings.webhooks.attempts)}
+      pageHeader={{
+        order: 2,
+        toolbar: (
+          <DataGrid.SelectFilter
+            column="outcome"
+            multiple={false}
+            data={zWebhookAttemptOutcome.options.map((value) => ({
+              value,
+              label: outcomes[value],
+            }))}
+          />
+        ),
+      }}
+      empty={{ title: t(($) => $.settings.webhooks.noAttempts) }}
+      rowClick="none"
+      columns={[
+        {
+          id: 'time',
+          header: t(($) => $.settings.webhooks.requestTime),
+          cell: ({ row: { original: attempt } }) => formatDateTime(attempt.createdAt),
+        },
+        {
+          id: 'event',
+          header: t(($) => $.settings.webhooks.eventColumn),
+          cell: ({ row: { original: attempt } }) => <EventActionName action={attempt.eventType} />,
+        },
+        {
+          accessorKey: 'deliveryId',
+          header: t(($) => $.settings.webhooks.deliveryId),
+        },
+        {
+          id: 'origin',
+          header: t(($) => $.settings.webhooks.originColumn),
+          cell: ({ row: { original: attempt } }) => origins[attempt.origin],
+        },
+        {
+          accessorKey: 'outcome',
+          header: t(($) => $.settings.webhooks.outcomeColumn),
+          filterFn: selectFilterFn,
+          cell: ({ row: { original: attempt } }) => <AttemptResult attempt={attempt} />,
+        },
+        {
+          id: 'actions',
+          header: '',
+          meta: { type: 'actions' },
+          cell: ({ row: { original: attempt } }) => (
+            <RowActionsMenu>
+              <Menu.Item
+                leftSection={<IconSend size={16} />}
+                onClick={() =>
+                  redeliver.mutate({
+                    workspaceId,
+                    webhookId,
+                    data: { deliveryId: attempt.deliveryId },
+                  })
+                }
+              >
+                {t(($) => $.settings.webhooks.redeliver)}
+              </Menu.Item>
+            </RowActionsMenu>
+          ),
+        },
+      ]}
+    />
   )
 }
 
 function WebhookDetail() {
   const { workspaceId, webhookId } = Route.useParams()
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
-  const labelOf = useEventActionLabel()
-  const listOptions = getSiteWebhooksGetSuspenseQueryOptions(workspaceId, webhookId)
-  const { data } = useSuspenseQuery(listOptions)
+  const { data } = useSuspenseQuery(getSiteWebhooksGetSuspenseQueryOptions(workspaceId, webhookId))
 
   const navigate = Route.useNavigate()
   const historyOffered = useAuditLogOffered(workspaceId)
-  const groups = Map.groupBy(data.recentAttempts ?? [], (row) => row.deliveryId)
-  const deliveries = [...groups.values()].flatMap((attempts) =>
-    attempts[0] ? [{ latest: attempts[0], attempts }] : [],
-  )
 
   return (
     <Stack>
@@ -93,55 +192,7 @@ function WebhookDetail() {
           </DataList.ItemValue>
         </DataList.Item>
       </DataList>
-      <Title order={2}>{t(($) => $.settings.webhooks.recentDeliveries)}</Title>
-
-      <DataTable
-        refreshQueryKey={listOptions.queryKey}
-        data={deliveries}
-        // By the latest attempt, so an open delivery stays open when the attempts come again.
-        getRowId={(row) => row.latest.id}
-        emptyState={<EmptyState title={t(($) => $.settings.webhooks.noAttempts)} />}
-        columns={[
-          {
-            id: 'time',
-            header: t(($) => $.settings.webhooks.requestTime),
-            cell: ({ row: { original: delivery } }) => formatDateTime(delivery.latest.createdAt),
-          },
-          {
-            id: 'event',
-            accessorFn: (delivery) =>
-              delivery.latest.eventType + ' ' + labelOf(delivery.latest.eventType),
-            header: t(($) => $.settings.webhooks.testEventLabel),
-            cell: ({ row: { original: delivery } }) => (
-              <EventActionName action={delivery.latest.eventType} />
-            ),
-          },
-          {
-            accessorKey: 'latest.deliveryId',
-            header: t(($) => $.settings.webhooks.deliveryId),
-            cell: ({ row: { original: delivery } }) => delivery.latest.deliveryId,
-          },
-          {
-            id: 'status',
-            header: t(($) => $.settings.webhooks.statusColumn),
-            cell: ({ row: { original: delivery } }) => <AttemptResult attempt={delivery.latest} />,
-          },
-          {
-            id: 'attempts',
-            header: t(($) => $.settings.webhooks.recentAttempts),
-            meta: { align: 'end' },
-            cell: ({ row: { original: delivery } }) => delivery.attempts.length,
-          },
-        ]}
-        // A delivery tried more than once opens its attempts under it, by a click on the row or
-        // its chevron.
-        rowClick={{
-          expand: {
-            canExpand: (delivery) => delivery.attempts.length > 1,
-            content: (delivery) => <AttemptHistory attempts={delivery.attempts} />,
-          },
-        }}
-      />
+      <Attempts workspaceId={workspaceId} webhookId={webhookId} />
     </Stack>
   )
 }

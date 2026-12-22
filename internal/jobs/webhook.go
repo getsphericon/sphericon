@@ -2,7 +2,7 @@ package jobs
 
 import (
 	"context"
-	"encoding/json"
+	"time"
 
 	"github.com/riverqueue/river"
 
@@ -21,18 +21,17 @@ import (
 type DeliverWebhookArgs struct {
 	jobkind.Workspace
 
-	EndpointID int64  `json:"endpoint_id" river:"unique"`
-	EventName  string `json:"event_name"`
+	EndpointID int64 `json:"endpoint_id" river:"unique"`
+	// DeliveryID names the kept Webhook delivery (ADR 0345): the event type and the signed body
+	// are read from it, so the args hold no personal data.
 	DeliveryID string `json:"delivery_id" river:"unique"`
-	// Body is the signed JSON payload, kept as JSON in the args, where Erasure matches inside it.
-	Body json.RawMessage `json:"body"`
 }
 
 func (DeliverWebhookArgs) Kind() string { return "deliver_webhook" }
 
 func (DeliverWebhookArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{
-		Queue:       QueueWebhooks,
+		Queue:       jobkind.QueueWebhooks,
 		MaxAttempts: webhook.HookMaxAttempts(),
 		UniqueOpts:  river.UniqueOpts{ByArgs: true},
 	}
@@ -66,8 +65,7 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 		return err
 	}
 	x, err := w.mod.Deliver(ctx, s, job.Args.EndpointID, webhookendpoints.DeliverInput{
-		EventName: job.Args.EventName, DeliveryID: job.Args.DeliveryID, Body: job.Args.Body,
-		Attempt: attemptOf(job.JobRow),
+		DeliveryID: job.Args.DeliveryID, Attempt: attemptOf(job.JobRow),
 	})
 	if err != nil {
 		return err
@@ -75,10 +73,33 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[DeliverW
 	return riverResult(x)
 }
 
+// RedeliverWebhookWorker sends a kept Webhook delivery again (ADR 0345): one attempt, which its job
+// does not retry.
+type RedeliverWebhookWorker struct {
+	river.WorkerDefaults[webhookendpoints.RedeliverArgs]
+
+	ent *ent.Unscoped
+	mod *webhookendpoints.Module
+}
+
+// NewRedeliverWebhookWorker builds the worker that sends a Redelivery through endpoints.
+func NewRedeliverWebhookWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints.Module) *RedeliverWebhookWorker {
+	return &RedeliverWebhookWorker{ent: unscoped, mod: endpoints}
+}
+
+func (w *RedeliverWebhookWorker) Work(ctx context.Context, job *river.Job[webhookendpoints.RedeliverArgs]) error {
+	s, err := endpointScope(ctx, w.ent, job.Args.EndpointID)
+	if err != nil || s == nil {
+		return err
+	}
+	return w.mod.Redeliver(ctx, s, job.Args.EndpointID, job.Args.DeliveryID)
+}
+
 // NewWebhookDispatcher is the dispatcher that queues the deliveries of an event through the river
 // client of the job it runs in.
-func NewWebhookDispatcher() events.WebhookDispatcher {
-	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions()}
+// The deliveries it keeps are dated by now, the Instance clock.
+func NewWebhookDispatcher(now func() time.Time) events.WebhookDispatcher {
+	return webhookDispatcher{subscriptions: webhookendpoints.NewSubscriptions(now)}
 }
 
 type webhookDispatcher struct {
@@ -89,21 +110,11 @@ type webhookDispatcher struct {
 // (webhookendpoints.Subscriptions), enqueuing one delivery job each, all in one insert. The scope
 // comes from the caller (the webhooks consumer, which scopes to the event's Workspace).
 func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
-	endpoints, err := d.subscriptions.Subscribed(ctx, s, delivery)
+	endpoints, err := d.subscriptions.Keep(ctx, s, delivery)
 	if err != nil || len(endpoints) == 0 {
 		return err
 	}
-	body, err := delivery.Body(ctx)
-	if err != nil {
-		return err
-	}
 	return jobextension.QueueEach(ctx, endpoints, func(e *ent.WebhookEndpoint) river.JobArgs {
-		return DeliverWebhookArgs{
-			WorkspaceID: e.WorkspaceID,
-			EndpointID:  e.ID,
-			EventName:   delivery.Name,
-			DeliveryID:  delivery.ID,
-			Body:        body,
-		}
+		return DeliverWebhookArgs{WorkspaceID: e.WorkspaceID, EndpointID: e.ID, DeliveryID: delivery.ID}
 	})
 }

@@ -299,6 +299,8 @@ const (
 	EdgeSendingDomainEnvelopes = "sending_domain_envelopes"
 	// EdgeWebhookAttempts holds the string denoting the webhook_attempts edge name in mutations.
 	EdgeWebhookAttempts = "webhook_attempts"
+	// EdgeWebhookDeliveries holds the string denoting the webhook_deliveries edge name in mutations.
+	EdgeWebhookDeliveries = "webhook_deliveries"
 	// EdgeWebhookEndpointHealths holds the string denoting the webhook_endpoint_healths edge name in mutations.
 	EdgeWebhookEndpointHealths = "webhook_endpoint_healths"
 	// EdgeStanding holds the string denoting the standing edge name in mutations.
@@ -993,6 +995,13 @@ const (
 	WebhookAttemptsInverseTable = "webhook_attempt"
 	// WebhookAttemptsColumn is the table column denoting the webhook_attempts relation/edge.
 	WebhookAttemptsColumn = "workspace_id"
+	// WebhookDeliveriesTable is the table that holds the webhook_deliveries relation/edge.
+	WebhookDeliveriesTable = "webhook_deliveries"
+	// WebhookDeliveriesInverseTable is the table name for the WebhookDelivery entity.
+	// It exists in this package in order to avoid circular dependency with the "webhookdelivery" package.
+	WebhookDeliveriesInverseTable = "webhook_deliveries"
+	// WebhookDeliveriesColumn is the table column denoting the webhook_deliveries relation/edge.
+	WebhookDeliveriesColumn = "workspace_id"
 	// WebhookEndpointHealthsTable is the table that holds the webhook_endpoint_healths relation/edge.
 	WebhookEndpointHealthsTable = "webhook_endpoint_health"
 	// WebhookEndpointHealthsInverseTable is the table name for the WebhookEndpointHealth entity.
@@ -2735,6 +2744,20 @@ func ByWebhookAttempts(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByWebhookDeliveriesCount orders the results by webhook_deliveries count.
+func ByWebhookDeliveriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWebhookDeliveriesStep(), opts...)
+	}
+}
+
+// ByWebhookDeliveries orders the results by webhook_deliveries terms.
+func ByWebhookDeliveries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWebhookDeliveriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByWebhookEndpointHealthsCount orders the results by webhook_endpoint_healths count.
 func ByWebhookEndpointHealthsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3448,6 +3471,13 @@ func newWebhookAttemptsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, WebhookAttemptsTable, WebhookAttemptsColumn),
 	)
 }
+func newWebhookDeliveriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WebhookDeliveriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WebhookDeliveriesTable, WebhookDeliveriesColumn),
+	)
+}
 func newWebhookEndpointHealthsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3864,6 +3894,10 @@ const (
 	ReadsOf_HasWebhookAttemptsWith                = "WebhookAttempt"
 	ReadsOf_ByWebhookAttemptsCount                = "WebhookAttempt"
 	ReadsOf_ByWebhookAttempts                     = "WebhookAttempt"
+	ReadsOf_HasWebhookDeliveries                  = "WebhookDelivery"
+	ReadsOf_HasWebhookDeliveriesWith              = "WebhookDelivery"
+	ReadsOf_ByWebhookDeliveriesCount              = "WebhookDelivery"
+	ReadsOf_ByWebhookDeliveries                   = "WebhookDelivery"
 	ReadsOf_HasWebhookEndpointHealths             = "WebhookEndpointHealth"
 	ReadsOf_HasWebhookEndpointHealthsWith         = "WebhookEndpointHealth"
 	ReadsOf_ByWebhookEndpointHealthsCount         = "WebhookEndpointHealth"

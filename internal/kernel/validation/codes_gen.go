@@ -50,6 +50,7 @@ const (
 	CodeImageStorageNotConfigured       Code = "image_storage_not_configured"
 	CodeTopicFixed                      Code = "topic_fixed"
 	CodeTopicArchived                   Code = "topic_archived"
+	CodeWebhookEndpointDisabled         Code = "webhook_endpoint_disabled"
 )
 
 // Codes is every Code, in the contract's order.
@@ -96,4 +97,5 @@ var Codes = []Code{
 	CodeImageStorageNotConfigured,
 	CodeTopicFixed,
 	CodeTopicArchived,
+	CodeWebhookEndpointDisabled,
 }

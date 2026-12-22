@@ -266,6 +266,8 @@ type Tx struct {
 	Visitor *VisitorClient
 	// WebhookAttempt is the client for interacting with the WebhookAttempt builders.
 	WebhookAttempt *WebhookAttemptClient
+	// WebhookDelivery is the client for interacting with the WebhookDelivery builders.
+	WebhookDelivery *WebhookDeliveryClient
 	// WebhookEndpoint is the client for interacting with the WebhookEndpoint builders.
 	WebhookEndpoint *WebhookEndpointClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
@@ -543,6 +545,7 @@ func (tx *Tx) init() {
 	tx.UserTombstone = NewUserTombstoneClient(tx.config)
 	tx.Visitor = NewVisitorClient(tx.config)
 	tx.WebhookAttempt = NewWebhookAttemptClient(tx.config)
+	tx.WebhookDelivery = NewWebhookDeliveryClient(tx.config)
 	tx.WebhookEndpoint = NewWebhookEndpointClient(tx.config)
 	tx.WebhookEndpointHealth = NewWebhookEndpointHealthClient(tx.config)
 	tx.Workspace = NewWorkspaceClient(tx.config)

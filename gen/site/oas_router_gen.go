@@ -109,7 +109,7 @@ var (
 	rn58AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn440AllowedHeaders = map[string]string{
+	rn442AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn2AllowedHeaders = map[string]string{
@@ -142,7 +142,7 @@ var (
 	rn96AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn444AllowedHeaders = map[string]string{
+	rn446AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn136AllowedHeaders = map[string]string{
@@ -217,7 +217,7 @@ var (
 	rn395AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn446AllowedHeaders = map[string]string{
+	rn448AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn151AllowedHeaders = map[string]string{
@@ -241,7 +241,7 @@ var (
 	rn185AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn449AllowedHeaders = map[string]string{
+	rn451AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn198AllowedHeaders = map[string]string{
@@ -277,7 +277,7 @@ var (
 	rn243AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn451AllowedHeaders = map[string]string{
+	rn453AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn251AllowedHeaders = map[string]string{
@@ -319,7 +319,7 @@ var (
 	rn133AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn453AllowedHeaders = map[string]string{
+	rn455AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn326AllowedHeaders = map[string]string{
@@ -334,7 +334,7 @@ var (
 	rn331AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn454AllowedHeaders = map[string]string{
+	rn456AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn365AllowedHeaders = map[string]string{
@@ -355,7 +355,7 @@ var (
 	rn372AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn455AllowedHeaders = map[string]string{
+	rn457AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn375AllowedHeaders = map[string]string{
@@ -403,7 +403,7 @@ var (
 	rn410AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn457AllowedHeaders = map[string]string{
+	rn459AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn415AllowedHeaders = map[string]string{
@@ -412,13 +412,16 @@ var (
 	rn72AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn430AllowedHeaders = map[string]string{
+	rn436AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn432AllowedHeaders = map[string]string{
+	rn431AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn435AllowedHeaders = map[string]string{
+	rn434AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn437AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 )
@@ -2585,7 +2588,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET,POST",
-								allowedHeaders: rn440AllowedHeaders,
+								allowedHeaders: rn442AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -4325,7 +4328,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn444AllowedHeaders,
+													allowedHeaders: rn446AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -5919,7 +5922,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn446AllowedHeaders,
+														allowedHeaders: rn448AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -6385,7 +6388,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn449AllowedHeaders,
+													allowedHeaders: rn451AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -7552,7 +7555,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn451AllowedHeaders,
+												allowedHeaders: rn453AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8691,7 +8694,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn453AllowedHeaders,
+												allowedHeaders: rn455AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -9042,7 +9045,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,GET,PUT",
-													allowedHeaders: rn454AllowedHeaders,
+													allowedHeaders: rn456AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9658,7 +9661,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn455AllowedHeaders,
+														allowedHeaders: rn457AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -10565,7 +10568,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn457AllowedHeaders,
+														allowedHeaders: rn459AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -10753,7 +10756,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "GET,POST",
-											allowedHeaders: rn430AllowedHeaders,
+											allowedHeaders: rn436AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -10799,7 +10802,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "DELETE,GET,PUT",
-												allowedHeaders: rn432AllowedHeaders,
+												allowedHeaders: rn431AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10820,9 +10823,37 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											break
 										}
 										switch elem[0] {
-										case 'r': // Prefix: "regenerate-secret"
+										case 'a': // Prefix: "attempts"
 
-											if l := len("regenerate-secret"); len(elem) >= l && elem[0:l] == "regenerate-secret" {
+											if l := len("attempts"); len(elem) >= l && elem[0:l] == "attempts" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "GET":
+													s.handleSiteWebhookAttemptsListRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "GET",
+														allowedHeaders: nil,
+														acceptPost:     "",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case 'r': // Prefix: "redeliveries"
+
+											if l := len("redeliveries"); len(elem) >= l && elem[0:l] == "redeliveries" {
 												elem = elem[l:]
 											} else {
 												break
@@ -10832,7 +10863,35 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												// Leaf node.
 												switch r.Method {
 												case "POST":
-													s.handleSiteWebhooksRegenerateSecretRequest([2]string{
+													s.handleSiteWebhookRedeliveriesCreateRequest([2]string{
+														args[0],
+														args[1],
+													}, elemIsEscaped, w, r)
+												default:
+													s.notAllowed(w, r, notAllowedParams{
+														allowedMethods: "POST",
+														allowedHeaders: rn434AllowedHeaders,
+														acceptPost:     "application/json",
+														acceptPatch:    "",
+													})
+												}
+
+												return
+											}
+
+										case 's': // Prefix: "secret-rotations"
+
+											if l := len("secret-rotations"); len(elem) >= l && elem[0:l] == "secret-rotations" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch r.Method {
+												case "POST":
+													s.handleSiteWebhookSecretRotationsCreateRequest([2]string{
 														args[0],
 														args[1],
 													}, elemIsEscaped, w, r)
@@ -10867,7 +10926,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "POST",
-														allowedHeaders: rn435AllowedHeaders,
+														allowedHeaders: rn437AllowedHeaders,
 														acceptPost:     "application/json",
 														acceptPatch:    "",
 													})
@@ -21064,9 +21123,34 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											break
 										}
 										switch elem[0] {
-										case 'r': // Prefix: "regenerate-secret"
+										case 'a': // Prefix: "attempts"
 
-											if l := len("regenerate-secret"); len(elem) >= l && elem[0:l] == "regenerate-secret" {
+											if l := len("attempts"); len(elem) >= l && elem[0:l] == "attempts" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "GET":
+													r.name = SiteWebhookAttemptsListOperation
+													r.summary = ""
+													r.operationID = "SiteWebhookAttempts_list"
+													r.operationGroup = ""
+													r.pathPattern = "/workspaces/{workspaceId}/webhooks/{webhookId}/attempts"
+													r.args = args
+													r.count = 2
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case 'r': // Prefix: "redeliveries"
+
+											if l := len("redeliveries"); len(elem) >= l && elem[0:l] == "redeliveries" {
 												elem = elem[l:]
 											} else {
 												break
@@ -21076,11 +21160,36 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												// Leaf node.
 												switch method {
 												case "POST":
-													r.name = SiteWebhooksRegenerateSecretOperation
+													r.name = SiteWebhookRedeliveriesCreateOperation
 													r.summary = ""
-													r.operationID = "SiteWebhooks_regenerateSecret"
+													r.operationID = "SiteWebhookRedeliveries_create"
 													r.operationGroup = ""
-													r.pathPattern = "/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret"
+													r.pathPattern = "/workspaces/{workspaceId}/webhooks/{webhookId}/redeliveries"
+													r.args = args
+													r.count = 2
+													return r, true
+												default:
+													return
+												}
+											}
+
+										case 's': // Prefix: "secret-rotations"
+
+											if l := len("secret-rotations"); len(elem) >= l && elem[0:l] == "secret-rotations" {
+												elem = elem[l:]
+											} else {
+												break
+											}
+
+											if len(elem) == 0 {
+												// Leaf node.
+												switch method {
+												case "POST":
+													r.name = SiteWebhookSecretRotationsCreateOperation
+													r.summary = ""
+													r.operationID = "SiteWebhookSecretRotations_create"
+													r.operationGroup = ""
+													r.pathPattern = "/workspaces/{workspaceId}/webhooks/{webhookId}/secret-rotations"
 													r.args = args
 													r.count = 2
 													return r, true

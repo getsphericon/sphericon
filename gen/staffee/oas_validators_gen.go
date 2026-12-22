@@ -629,6 +629,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "topic_archived":
 		return nil
+	case "webhook_endpoint_disabled":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

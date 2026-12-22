@@ -18735,6 +18735,12 @@ const (
 	WebhookAcmeSmsStopsID = 910002
 	// WebhookAcmeSmsStopsURL is from fixtures/webhook_endpoints.
 	WebhookAcmeSmsStopsURL = "https://stops.codebasics.dev/hook"
+	// WebhookAcmeUnsignableHealthID is from fixtures/webhook_endpoint_health.
+	WebhookAcmeUnsignableHealthID = 910005
+	// WebhookAcmeUnsignableID is from fixtures/webhook_endpoints.
+	WebhookAcmeUnsignableID = 910005
+	// WebhookAcmeUnsignableURL is from fixtures/webhook_endpoints.
+	WebhookAcmeUnsignableURL = "https://unsignable.codebasics.dev/hook"
 	// WebhookAttentionKeptFirstID is from fixtures/webhook_endpoints.
 	WebhookAttentionKeptFirstID = 1130003
 	// WebhookAttentionKeptFirstURL is from fixtures/webhook_endpoints.
@@ -18783,6 +18789,16 @@ const (
 	WebhookCodebasicsTelegramUnboundURL = "https://codebasics.dev/webhooks/telegram-unbound"
 	// WebhookCodebasicsURL is from fixtures/webhook_endpoints.
 	WebhookCodebasicsURL = "https://codebasics.dev/webhooks/sphericon"
+	// WebhookDeliveryAcmeFailingID is from fixtures/webhook_deliveries.
+	WebhookDeliveryAcmeFailingID = 102
+	// WebhookDeliveryAcmeUnsealableID is from fixtures/webhook_deliveries.
+	WebhookDeliveryAcmeUnsealableID = 103
+	// WebhookDeliveryCodebasicsDisabledID is from fixtures/webhook_deliveries.
+	WebhookDeliveryCodebasicsDisabledID = 101
+	// WebhookDeliveryCodebasicsID is from fixtures/webhook_deliveries.
+	WebhookDeliveryCodebasicsID = 100
+	// WebhookDeliveryGlobexID is from fixtures/webhook_deliveries.
+	WebhookDeliveryGlobexID = 900
 	// WebhookGlobexAttentionID is from fixtures/webhook_endpoints.
 	WebhookGlobexAttentionID = 901
 	// WebhookGlobexAttentionURL is from fixtures/webhook_endpoints.

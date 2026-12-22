@@ -4,6 +4,8 @@
 # - client/request/validation: a request is checked against the contract before it is sent.
 # - client/request/options, client/editors: per-request options and request editors, which
 #   NewClient sets Sphericon-Version through.
+# - disable webhooks/client, webhooks/server: the payload types of `webhooks` stay, the SDK sends
+#   nothing to a receiver, and a WebhookClient does not compile with client/editors on.
 generator:
   convenient_errors: 'on'
   features:
@@ -15,4 +17,5 @@ generator:
       - client/editors
     disable:
       - paths/server
+      - webhooks/client
       - webhooks/server

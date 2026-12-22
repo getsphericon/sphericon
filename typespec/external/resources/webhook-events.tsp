@@ -1,6 +1,7 @@
 // The payloads a Webhook endpoint receives (ADR 0222): one model per event type, gathered in the
 // WebhookEvent union by `type`. No operation answers them; they are in the contract so that a
-// receiver can generate its types. The OpenAPI `webhooks` object waits until TypeSpec emits it.
+// receiver can generate its types. TypeSpec emits no OpenAPI `webhooks` object: `mise run generate` writes it from the union
+// (mise/scripts/generate-webhooks.ts, ADR 0345).
 
 namespace Sphericon;
 

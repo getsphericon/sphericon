@@ -83,7 +83,7 @@ var (
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"store_order_deliveries_get", "store_order_deliveries_list",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
-		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
+		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "webhook_attempts_get", "webhook_attempts_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
 		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
 	}
 	createTools = []string{
@@ -96,7 +96,7 @@ var (
 		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "connections_run_customer_import", "connections_run_event_import", "connections_run_order_import",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "store_order_deliveries_retry",
-		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
+		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhook_redeliveries_create",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
@@ -340,6 +340,36 @@ func TestMCPKeyRotationIsHidden(t *testing.T) {
 	for _, name := range toolNames(got) {
 		assert.NotContains(t, name, "integration_key_rotations")
 	}
+}
+
+// Rotating a Webhook endpoint's signing secret is hidden from agents: the new secret is shown once and
+// an agent never handles one (ADR 0345), even with the scope that rotates it.
+func TestMCPWebhookSecretRotationIsHidden(t *testing.T) {
+	env := testhelper.Setup(t)
+	got := toolNames(listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeWebhooksRotate))))
+
+	for _, name := range got {
+		assert.NotContains(t, name, "secret_rotations")
+	}
+}
+
+// Sending a kept Webhook delivery again is a tool of an agent, and the webhooks:write scope of /api
+// decides whether its call goes through (ADR 0345).
+func TestMCPWebhookRedeliveryNeedsTheWriteScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	args := map[string]any{"webhookId": testhelper.ID(fixtures.WebhookCodebasicsID), "deliveryId": "msg_1"}
+
+	reader := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeWebhooksRead))
+	listed := toolNames(listedTools(t, reader))
+	assert.Contains(t, listed, "webhook_redeliveries_create")
+	refused := call(t, reader, "webhook_redeliveries_create", args)
+	require.True(t, refused.IsError)
+	assert.Contains(t, refused.Text, "HTTP 403 Forbidden")
+	assert.Contains(t, refused.Text, "webhooks:write")
+
+	writer := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeWebhooksWrite))
+	accepted := call(t, writer, "webhook_redeliveries_create", args)
+	require.False(t, accepted.IsError, accepted.Text)
 }
 
 // Captured messages can be listed, read and deleted one by one by an agent, but wiping all of
@@ -1104,10 +1134,11 @@ func TestMCPStoreOrderDeliveriesPageByNumber(t *testing.T) {
 func TestMCPSetupListToolsPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	for name, scope := range map[string]apitokens.Scope{
-		"connections_list":     apitokens.ScopeIntegrationsRead,
-		"integrations_list":    apitokens.ScopeIntegrationsRead,
-		"sending_domains_list": apitokens.ScopeSendingDomainsRead,
-		"webhooks_list":        apitokens.ScopeWebhooksRead,
+		"connections_list":      apitokens.ScopeIntegrationsRead,
+		"integrations_list":     apitokens.ScopeIntegrationsRead,
+		"sending_domains_list":  apitokens.ScopeSendingDomainsRead,
+		"webhooks_list":         apitokens.ScopeWebhooksRead,
+		"webhook_attempts_list": apitokens.ScopeWebhooksRead,
 	} {
 		t.Run(name, func(t *testing.T) {
 			s := env.MCPClient(t, env.ScopedBearer(t, scope))

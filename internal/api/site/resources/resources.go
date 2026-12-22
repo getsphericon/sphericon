@@ -140,6 +140,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -1514,15 +1516,24 @@ type Converter interface {
 	// The signing secret is decrypted by the webhooks module, which the mapper cannot see:
 	// the handler attaches it. The failure state is derived from the failure columns, and an
 	// endpoint with no event filter shows an empty list, never null.
+	// An attempt says whether it was delivered by its failure kind, which a delivered one has none of.
 	// goverter:map ErrorKind ErrorKind | optWebhookErrorKind
+	// goverter:map ErrorKind Outcome | webhookAttemptOutcome
 	WebhookAttemptToResource(source *ent.WebhookAttempt) siteapi.SiteWebhookAttempt
+	// goverter:enum:transform value
+	WebhookAttemptOutcomeToResource(source webhookattemptoutcome.Outcome) siteapi.WebhookAttemptOutcome
+	// goverter:enum:transform value
+	WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) siteapi.WebhookAttemptOrigin
+	// A page of a Webhook endpoint's attempts.
+	WebhookAttemptsListPage(source pagination.Page[*ent.WebhookAttempt]) *siteapi.SiteWebhookAttemptsListOK
 
-	WebhookAttemptsToResources(source []*ent.WebhookAttempt) []siteapi.SiteWebhookAttempt
+	// A started rotation with the endpoint under its new secret, which the console shows.
+	// goverter:map Endpoint Webhook
+	WebhookSecretRotationToResource(source webhookendpoints.SecretRotation) (siteapi.SiteWebhookSecretRotationResponse, error)
 
 	// The endpoint with its decrypted signing secret, which the UI displays for signature
-	// verification, and the recent attempts of a read that loaded them (none otherwise).
+	// verification.
 	// goverter:autoMap WebhookEndpoint
-	// goverter:map WebhookEndpoint RecentAttempts | recentAttempts
 	// goverter:map WebhookEndpoint Failure | webhookFailure
 	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	// goverter:map WebhookEndpoint EventTypes | webhookSelections
@@ -3468,9 +3479,10 @@ func savedTemplateAuthors(c Converter, t *ent.EmailTemplate) []siteapi.Author {
 	return templateAuthors(c, t.Edges.Authors)
 }
 
-// recentAttempts are the recent attempts of an endpoint read with them, none otherwise.
-func recentAttempts(c Converter, e *ent.WebhookEndpoint) []siteapi.SiteWebhookAttempt {
-	return c.WebhookAttemptsToResources(e.Edges.Attempts)
+// webhookAttemptOutcome is whether the attempt with the failure kind was delivered
+// (webhookattemptoutcome.Of).
+func webhookAttemptOutcome(c Converter, kind *webhookerror.Kind) siteapi.WebhookAttemptOutcome {
+	return c.WebhookAttemptOutcomeToResource(webhookattemptoutcome.Of(kind))
 }
 
 // Instance holds the values of the Instance a Workspace resource names beside its own data (ADR

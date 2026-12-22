@@ -3423,6 +3423,37 @@ func (UnimplementedHandler) SiteUserUpdateMe(ctx context.Context, req *SiteUpdat
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWebhookAttemptsList implements SiteWebhookAttempts_list operation.
+//
+// A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins
+// only.
+//
+// GET /workspaces/{workspaceId}/webhooks/{webhookId}/attempts
+func (UnimplementedHandler) SiteWebhookAttemptsList(ctx context.Context, params SiteWebhookAttemptsListParams) (r *SiteWebhookAttemptsListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWebhookRedeliveriesCreate implements SiteWebhookRedeliveries_create operation.
+//
+// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt,
+// with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409
+// (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+//
+// POST /workspaces/{workspaceId}/webhooks/{webhookId}/redeliveries
+func (UnimplementedHandler) SiteWebhookRedeliveriesCreate(ctx context.Context, req *SiteRedeliverWebhookInput, params SiteWebhookRedeliveriesCreateParams) (r *SiteWebhookRedeliveryResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWebhookSecretRotationsCreate implements SiteWebhookSecretRotations_create operation.
+//
+// Replace the signing secret: the new one signs at once and the previous one signs beside it for 24
+// hours. Refuses a rotation during an overlap with 409. Owners and admins only.
+//
+// POST /workspaces/{workspaceId}/webhooks/{webhookId}/secret-rotations
+func (UnimplementedHandler) SiteWebhookSecretRotationsCreate(ctx context.Context, params SiteWebhookSecretRotationsCreateParams) (r *SiteWebhookSecretRotationResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWebhooksCreate implements SiteWebhooks_create operation.
 //
 // Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires
@@ -3457,16 +3488,6 @@ func (UnimplementedHandler) SiteWebhooksGet(ctx context.Context, params SiteWebh
 //
 // GET /workspaces/{workspaceId}/webhooks
 func (UnimplementedHandler) SiteWebhooksList(ctx context.Context, params SiteWebhooksListParams) (r *SiteWebhooksListOK, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteWebhooksRegenerateSecret implements SiteWebhooks_regenerateSecret operation.
-//
-// Replace the signing secret. The old one stops verifying at once; the new one is in the response.
-// Owners and admins only.
-//
-// POST /workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret
-func (UnimplementedHandler) SiteWebhooksRegenerateSecret(ctx context.Context, params SiteWebhooksRegenerateSecretParams) (r *SiteWebhookEndpointResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

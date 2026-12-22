@@ -122,7 +122,7 @@ export const ApiTokenScope = {
   'templates:read': 'templates:read',
   'templates:write': 'templates:write',
   'webhooks:read': 'webhooks:read',
-  'webhooks:regenerate': 'webhooks:regenerate',
+  'webhooks:rotate': 'webhooks:rotate',
   'webhooks:test': 'webhooks:test',
   'custom_fields:read': 'custom_fields:read',
   'custom_fields:write': 'custom_fields:write',
@@ -614,41 +614,6 @@ export const AttentionOpenedWebhookEventType = {
 } as const;
 
 /**
- * The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary.
- */
-export type AttentionWebhookKind = typeof AttentionWebhookKind[keyof typeof AttentionWebhookKind];
-
-
-export const AttentionWebhookKind = {
-  sendingDomainVerificationLost: 'sendingDomainVerificationLost',
-  sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
-  connectionProviderStopped: 'connectionProviderStopped',
-  connectionProviderRefused: 'connectionProviderRefused',
-  broadcastHeld: 'broadcastHeld',
-  automationCannotSend: 'automationCannotSend',
-  deliverabilityWarning: 'deliverabilityWarning',
-  sendCapSpent: 'sendCapSpent',
-  providerLimitSpent: 'providerLimitSpent',
-  scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap',
-  connectionProviderProbation: 'connectionProviderProbation',
-  connectionProviderSandbox: 'connectionProviderSandbox',
-  enrollmentsFailed: 'enrollmentsFailed',
-  broadcastFailed: 'broadcastFailed',
-  webhookDisabled: 'webhookDisabled',
-  sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
-  integrationNoInboundAdapter: 'integrationNoInboundAdapter',
-  integrationSilentIngestHook: 'integrationSilentIngestHook',
-  postalAddressMissing: 'postalAddressMissing',
-  consentStatementMissing: 'consentStatementMissing',
-  notifyCapReached: 'notifyCapReached',
-  mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain',
-  eventSourceQuiet: 'eventSourceQuiet',
-  automationTriggerQuiet: 'automationTriggerQuiet',
-  workspaceSuspended: 'workspaceSuspended',
-  staffHold: 'staffHold',
-} as const;
-
-/**
  * The affected resource or Workspace.
  */
 export type AttentionWebhookObjectType = typeof AttentionWebhookObjectType[keyof typeof AttentionWebhookObjectType];
@@ -676,7 +641,8 @@ export type AttentionWebhookDataObject = {
  * The data sent to a receiver of needs_attention.opened or needs_attention.resolved.
  */
 export interface AttentionWebhookData {
-  kind: AttentionWebhookKind;
+  /** The kind, an open enum (ADR 0345): `AttentionWebhookKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know and ignores it. It is a plain string, as the generators ogen and Kiota cannot take `anyOf` of a string and its enum. */
+  kind: string;
   object: AttentionWebhookDataObject;
   /** When the source became blocked, or when first observed blocked if the source has no start time. */
   startedAt: Timestamp;
@@ -735,6 +701,41 @@ export interface AttentionResolvedWebhookEvent {
   /** What happened, shaped by `type` */
   data: AttentionWebhookData;
 }
+
+/**
+ * The kind a Needs attention webhook delivers. Workspace standing adds two reasons to the report vocabulary.
+ */
+export type AttentionWebhookKind = typeof AttentionWebhookKind[keyof typeof AttentionWebhookKind];
+
+
+export const AttentionWebhookKind = {
+  sendingDomainVerificationLost: 'sendingDomainVerificationLost',
+  sendingDomainEnvelopeBroken: 'sendingDomainEnvelopeBroken',
+  connectionProviderStopped: 'connectionProviderStopped',
+  connectionProviderRefused: 'connectionProviderRefused',
+  broadcastHeld: 'broadcastHeld',
+  automationCannotSend: 'automationCannotSend',
+  deliverabilityWarning: 'deliverabilityWarning',
+  sendCapSpent: 'sendCapSpent',
+  providerLimitSpent: 'providerLimitSpent',
+  scheduledBroadcastOverSendCap: 'scheduledBroadcastOverSendCap',
+  connectionProviderProbation: 'connectionProviderProbation',
+  connectionProviderSandbox: 'connectionProviderSandbox',
+  enrollmentsFailed: 'enrollmentsFailed',
+  broadcastFailed: 'broadcastFailed',
+  webhookDisabled: 'webhookDisabled',
+  sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
+  integrationNoInboundAdapter: 'integrationNoInboundAdapter',
+  integrationSilentIngestHook: 'integrationSilentIngestHook',
+  postalAddressMissing: 'postalAddressMissing',
+  consentStatementMissing: 'consentStatementMissing',
+  notifyCapReached: 'notifyCapReached',
+  mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain',
+  eventSourceQuiet: 'eventSourceQuiet',
+  automationTriggerQuiet: 'automationTriggerQuiet',
+  workspaceSuspended: 'workspaceSuspended',
+  staffHold: 'staffHold',
+} as const;
 
 export type AttributeLeafKind = typeof AttributeLeafKind[keyof typeof AttributeLeafKind];
 
@@ -6932,6 +6933,7 @@ export const ProblemCode = {
   image_storage_not_configured: 'image_storage_not_configured',
   topic_fixed: 'topic_fixed',
   topic_archived: 'topic_archived',
+  webhook_endpoint_disabled: 'webhook_endpoint_disabled',
 } as const;
 
 /**
@@ -11996,7 +11998,7 @@ export const GrantableScope = {
   'templates:read': 'templates:read',
   'templates:write': 'templates:write',
   'webhooks:read': 'webhooks:read',
-  'webhooks:regenerate': 'webhooks:regenerate',
+  'webhooks:rotate': 'webhooks:rotate',
   'webhooks:test': 'webhooks:test',
   'custom_fields:read': 'custom_fields:read',
   'custom_fields:write': 'custom_fields:write',
@@ -13556,6 +13558,14 @@ export interface RecordedEngagementTrackingConsent {
   outcome: EngagementTrackingOutcome;
   /** The Destination's consent after the observation */
   consent: EngagementTrackingConsent;
+}
+
+/**
+ * Request body for redelivering a kept delivery
+ */
+export interface RedeliverWebhookInput {
+  /** The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days. */
+  deliveryId: string;
 }
 
 /**
@@ -16187,17 +16197,26 @@ export const Versions = {
 } as const;
 
 /**
- * Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the
- * receiver answered 410 Gone) and `persistent_failure` (deliveries failed for longer
- * than the window). Absent while the endpoint is enabled.
+ * How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request).
  */
-export type WebhookDisabledReason = typeof WebhookDisabledReason[keyof typeof WebhookDisabledReason];
+export type WebhookAttemptOrigin = typeof WebhookAttemptOrigin[keyof typeof WebhookAttemptOrigin];
 
 
-export const WebhookDisabledReason = {
-  owner: 'owner',
-  gone: 'gone',
-  persistent_failure: 'persistent_failure',
+export const WebhookAttemptOrigin = {
+  schedule: 'schedule',
+  redelivery: 'redelivery',
+  test: 'test',
+} as const;
+
+/**
+ * Whether an attempt reached the receiver's 2xx answer. A response's enum is open (the `outcome` filter takes the two named).
+ */
+export type WebhookAttemptOutcome = typeof WebhookAttemptOutcome[keyof typeof WebhookAttemptOutcome];
+
+
+export const WebhookAttemptOutcome = {
+  delivered: 'delivered',
+  failed: 'failed',
 } as const;
 
 /**
@@ -16214,6 +16233,56 @@ export const WebhookErrorKind = {
   blocked_address: 'blocked_address',
   http_status: 'http_status',
   network: 'network',
+} as const;
+
+/**
+ * One request the app made to a Webhook endpoint, kept for 30 days (ADR 0345).
+ */
+export interface WebhookAttemptResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The Webhook endpoint the request was made to */
+  webhookId: EntityId;
+  /** The delivery's `webhook-id`, shared by every attempt at the same delivery */
+  deliveryId: string;
+  /** The type of the event the request carried */
+  eventType: string;
+  /** `delivered` when the receiver answered 2xx, `failed` otherwise */
+  outcome: WebhookAttemptOutcome;
+  /** The HTTP status the receiver answered, when it answered */
+  status?: number;
+  /** Why the request failed; absent when it was delivered */
+  kind?: WebhookErrorKind;
+  /** How the attempt was made */
+  origin: WebhookAttemptOrigin;
+  /** When the request was made */
+  createdAt: Timestamp;
+}
+
+/**
+ * A page of a Webhook endpoint's attempts, newest first, with the exact totals of the list as filtered (ADR 0342)
+ */
+export interface WebhookAttemptPage {
+  /** The items of the page, in the order of the list */
+  items: WebhookAttemptResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
+ * Why an endpoint is off. A closed set: `owner` (a member turned it off), `gone` (the
+ * receiver answered 410 Gone) and `persistent_failure` (deliveries failed for longer
+ * than the window). Absent while the endpoint is enabled.
+ */
+export type WebhookDisabledReason = typeof WebhookDisabledReason[keyof typeof WebhookDisabledReason];
+
+
+export const WebhookDisabledReason = {
+  owner: 'owner',
+  gone: 'gone',
+  persistent_failure: 'persistent_failure',
 } as const;
 
 /**
@@ -16287,6 +16356,42 @@ export interface WebhookPage {
   totalItems: number;
   /** How many pages the list holds at this `pageSize`; 0 for an empty list */
   totalPages: number;
+}
+
+/**
+ * What a Redelivery answers: the delivery that was queued to be sent again.
+ */
+export interface WebhookRedelivery {
+  /** The delivery's `webhook-id`, the one the receiver gets again */
+  deliveryId: string;
+}
+
+/**
+ * A kept Webhook delivery sent again.
+ */
+export interface WebhookRedeliveryResource {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
+ * A started secret rotation. The new secret is shown here once.
+ */
+export interface WebhookSecretRotation {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when the previous secret keeps signing beside the new one */
+  previousSecretExpiresAt: Timestamp;
+  /** The new signing secret. It is shown once: no read returns it afterwards. */
+  secret: string;
+}
+
+/**
+ * A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours.
+ */
+export interface WebhookSecretRotationResource {
+  /** Unique identifier */
+  id: EntityId;
 }
 
 /**
@@ -17704,7 +17809,32 @@ export type WebhooksUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
-export type WebhooksRegenerateSecretHeaders = {
+export type WebhookAttemptsListParams = {
+  /** Only the attempts with this outcome */
+  outcome?: WebhookAttemptOutcome;
+  /**
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
+};
+
+export type WebhookRedeliveriesCreateHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type WebhookSecretRotationsCreateHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1

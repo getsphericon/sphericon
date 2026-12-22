@@ -66,11 +66,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
 
-// QueueWebhooks isolates outbound webhook delivery from the default queue.
-// Webhook deliveries are external HTTP calls (up to webhook.DeliveryTimeout each),
-// so a burst of them must not starve broadcast sends and automation steps.
-const QueueWebhooks = "webhooks"
-
 // Client is the river client that works the jobs: every worker registered, the periodic jobs
 // scheduled. The modules queue work through a Queue, which needs none of what the workers drive.
 type Client struct {
@@ -221,6 +216,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewRunRuleHTTPWorker(unscoped, deps.RuleHTTPExecution, rand.Float64))
 	river.AddWorker(workers, NewRunHTTPStepWorker(unscoped, deps.HTTPStepExecution, rand.Float64))
 	river.AddWorker(workers, NewDeliverWebhookWorker(unscoped, deps.Endpoints, rand.Float64))
+	river.AddWorker(workers, NewRedeliverWebhookWorker(unscoped, deps.Endpoints))
 	river.AddWorker(workers, NewNoticeEventWorker(unscoped, deps.Notices, systemSender, deps.Bus.Registry()))
 	river.AddWorker(workers, NewSendNoticeWorker(systemSender, now))
 	river.AddWorker(workers, NewSendNotifyNoticeWorker(unscoped, systemSender))
@@ -249,7 +245,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.StoreOrderSync))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
-	dispatcher := NewWebhookDispatcher()
+	dispatcher := NewWebhookDispatcher(now)
 	if deps.Webhooks != nil {
 		dispatcher = deps.Webhooks(dispatcher)
 	}
@@ -346,7 +342,7 @@ func Queues() map[string]river.QueueConfig {
 	return map[string]river.QueueConfig{
 		river.QueueDefault:     {MaxWorkers: 5},
 		broadcasts.Queue:       {MaxWorkers: 10},
-		QueueWebhooks:          {MaxWorkers: 5},
+		jobkind.QueueWebhooks:  {MaxWorkers: 5},
 		jobkind.QueueHTTPCalls: {MaxWorkers: 5},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
 		events.QueueEvents: {MaxWorkers: 10},
@@ -453,6 +449,10 @@ func corePeriodic(deps Deps) []periodic {
 		// Delete the store order deliveries settled more than 30 days ago (ADR 0324).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneStoreOrderEventsArgs](deps)),
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
+		// Delete the Webhook attempts past their 30 days (ADR 0345).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookAttemptsArgs](deps)),
+		// Delete the Webhook deliveries past their 30 days (ADR 0345).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookDeliveriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
 		// Delete the Analytics store's removals past their 30 days (ADR 0347).

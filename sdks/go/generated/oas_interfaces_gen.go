@@ -769,6 +769,22 @@ type VisitorsDeleteRes interface {
 	visitorsDeleteRes()
 }
 
+type WebhookAttemptsGetRes interface {
+	webhookAttemptsGetRes()
+}
+
+type WebhookAttemptsListRes interface {
+	webhookAttemptsListRes()
+}
+
+type WebhookRedeliveriesCreateRes interface {
+	webhookRedeliveriesCreateRes()
+}
+
+type WebhookSecretRotationsCreateRes interface {
+	webhookSecretRotationsCreateRes()
+}
+
 type WebhooksCreateRes interface {
 	webhooksCreateRes()
 }
@@ -787,10 +803,6 @@ type WebhooksGetRes interface {
 
 type WebhooksListRes interface {
 	webhooksListRes()
-}
-
-type WebhooksRegenerateSecretRes interface {
-	webhooksRegenerateSecretRes()
 }
 
 type WebhooksUpdateRes interface {

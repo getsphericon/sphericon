@@ -24,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // lowestDraw is the jitter source of the hook workers under test: it always draws 0, so every
@@ -115,7 +114,7 @@ func newHookRetryHarnessAt(t *testing.T, status int, retryAfter string, now time
 func (h *hookRetryHarness) work(maxAttempts int) (*rivertest.WorkResult, error) {
 	h.t.Helper()
 	inserted, err := h.env.queue.InsertTx(context.Background(), h.tx, jobs.DeliverWebhookArgs{
-		WorkspaceID: fixtures.AcmeID, EndpointID: h.endpointID, EventName: systemevent.EmailOpened, DeliveryID: "msg_1", Body: []byte(`{}`),
+		WorkspaceID: fixtures.AcmeID, EndpointID: h.endpointID, DeliveryID: "msg_1",
 	}, &river.InsertOpts{MaxAttempts: maxAttempts})
 	require.NoError(h.t, err)
 	// The clock moves only after the insert, so a test can age the job.

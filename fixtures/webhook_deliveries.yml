@@ -1,0 +1,51 @@
+# InRazedAll: its webhook deliveries rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  delivery_id: 'evt_acme'
+  event_type: 'email.opened'
+  body: '{"id":"evt_acme"}'
+  webhook_endpoint_id: 985001
+  workspace_id: 985000
+# The delivery `msg_1` of four Acme endpoints, which the delivery-job tests send: the job reads its body from here.
+- id: 100 # fixture: WebhookDeliveryCodebasics
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  delivery_id: 'msg_1'
+  event_type: 'email.opened'
+  body: '{"a":1}'
+  webhook_endpoint_id: 100
+  workspace_id: 1
+- id: 101 # fixture: WebhookDeliveryCodebasicsDisabled
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  delivery_id: 'msg_1'
+  event_type: 'email.opened'
+  body: '{"a":1}'
+  webhook_endpoint_id: 101
+  workspace_id: 1
+- id: 102 # fixture: WebhookDeliveryAcmeFailing
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  delivery_id: 'msg_1'
+  event_type: 'email.opened'
+  body: '{"a":1}'
+  webhook_endpoint_id: 910003
+  workspace_id: 1
+- id: 103 # fixture: WebhookDeliveryAcmeUnsealable
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  delivery_id: 'msg_1'
+  event_type: 'email.opened'
+  body: '{"a":1}'
+  webhook_endpoint_id: 910005
+  workspace_id: 1
+# The foreign row of the Globex workspace (workspace isolation test): a delivery of its endpoint.
+- id: 900 # fixture: WebhookDeliveryGlobex
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  delivery_id: 'msg_globex'
+  event_type: 'email.opened'
+  body: '{"a":1}'
+  webhook_endpoint_id: 900
+  workspace_id: 2

@@ -111,6 +111,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -222,6 +223,7 @@ type WorkspaceQuery struct {
 	withConnectionProviderStates       *ConnectionProviderStateQuery
 	withSendingDomainEnvelopes         *SendingDomainEnvelopeQuery
 	withWebhookAttempts                *WebhookAttemptQuery
+	withWebhookDeliveries              *WebhookDeliveryQuery
 	withWebhookEndpointHealths         *WebhookEndpointHealthQuery
 	withStanding                       *WorkspaceStandingQuery
 	withConsentStater                  *UserQuery
@@ -2418,6 +2420,28 @@ func (_q *WorkspaceQuery) QueryWebhookAttempts() *WebhookAttemptQuery {
 	return query
 }
 
+// QueryWebhookDeliveries chains the current query on the "webhook_deliveries" edge.
+func (_q *WorkspaceQuery) QueryWebhookDeliveries() *WebhookDeliveryQuery {
+	query := (&WebhookDeliveryClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(webhookdelivery.Table, webhookdelivery.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WebhookDeliveriesTable, workspace.WebhookDeliveriesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryWebhookEndpointHealths chains the current query on the "webhook_endpoint_healths" edge.
 func (_q *WorkspaceQuery) QueryWebhookEndpointHealths() *WebhookEndpointHealthQuery {
 	query := (&WebhookEndpointHealthClient{config: _q.config}).Query()
@@ -2774,6 +2798,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withConnectionProviderStates:       _q.withConnectionProviderStates.Clone(),
 		withSendingDomainEnvelopes:         _q.withSendingDomainEnvelopes.Clone(),
 		withWebhookAttempts:                _q.withWebhookAttempts.Clone(),
+		withWebhookDeliveries:              _q.withWebhookDeliveries.Clone(),
 		withWebhookEndpointHealths:         _q.withWebhookEndpointHealths.Clone(),
 		withStanding:                       _q.withStanding.Clone(),
 		withConsentStater:                  _q.withConsentStater.Clone(),
@@ -3862,6 +3887,17 @@ func (_q *WorkspaceQuery) WithWebhookAttempts(opts ...func(*WebhookAttemptQuery)
 	return _q
 }
 
+// WithWebhookDeliveries tells the query-builder to eager-load the nodes that are connected to
+// the "webhook_deliveries" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithWebhookDeliveries(opts ...func(*WebhookDeliveryQuery)) *WorkspaceQuery {
+	query := (&WebhookDeliveryClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWebhookDeliveries = query
+	return _q
+}
+
 // WithWebhookEndpointHealths tells the query-builder to eager-load the nodes that are connected to
 // the "webhook_endpoint_healths" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithWebhookEndpointHealths(opts ...func(*WebhookEndpointHealthQuery)) *WorkspaceQuery {
@@ -3973,7 +4009,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [101]bool{
+		loadedTypes = [102]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4072,6 +4108,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withConnectionProviderStates != nil,
 			_q.withSendingDomainEnvelopes != nil,
 			_q.withWebhookAttempts != nil,
+			_q.withWebhookDeliveries != nil,
 			_q.withWebhookEndpointHealths != nil,
 			_q.withStanding != nil,
 			_q.withConsentStater != nil,
@@ -4836,6 +4873,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadWebhookAttempts(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.WebhookAttempts = []*WebhookAttempt{} },
 			func(n *Workspace, e *WebhookAttempt) { n.Edges.WebhookAttempts = append(n.Edges.WebhookAttempts, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withWebhookDeliveries; query != nil {
+		if err := _q.loadWebhookDeliveries(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.WebhookDeliveries = []*WebhookDelivery{} },
+			func(n *Workspace, e *WebhookDelivery) {
+				n.Edges.WebhookDeliveries = append(n.Edges.WebhookDeliveries, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -7793,6 +7839,36 @@ func (_q *WorkspaceQuery) loadWebhookAttempts(ctx context.Context, query *Webhoo
 	}
 	query.Where(predicate.WebhookAttempt(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.WebhookAttemptsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadWebhookDeliveries(ctx context.Context, query *WebhookDeliveryQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WebhookDelivery)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(webhookdelivery.FieldWorkspaceID)
+	}
+	query.Where(predicate.WebhookDelivery(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.WebhookDeliveriesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

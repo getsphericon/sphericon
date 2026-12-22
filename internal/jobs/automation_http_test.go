@@ -411,7 +411,7 @@ func TestHTTPStepRunsOnAQueueOfItsOwn(t *testing.T) {
 	listed := h.JobRowsOf(t, automations.RunHTTPStepArgs{}.Kind())
 	queued := listed[0]
 	assert.Equal(t, jobkind.QueueHTTPCalls, queued.Queue)
-	assert.NotEqual(t, jobs.QueueWebhooks, queued.Queue)
+	assert.NotEqual(t, jobkind.QueueWebhooks, queued.Queue)
 	assert.Equal(t, webhook.HookMaxAttempts(), queued.MaxAttempts)
 
 	next := h.worker(h.rcv.allow).NextRetry(&river.Job[automations.RunHTTPStepArgs]{JobRow: &rivertype.JobRow{Attempt: 2, AttemptedAt: &h.clock}})

@@ -57,6 +57,7 @@ import com.sphericon.generated.trackingdomains.TrackingDomainsRequestBuilder;
 import com.sphericon.generated.unsubscribelifts.UnsubscribeLiftsRequestBuilder;
 import com.sphericon.generated.unsubscribes.UnsubscribesRequestBuilder;
 import com.sphericon.generated.visitors.VisitorsRequestBuilder;
+import com.sphericon.generated.webhookattempts.WebhookAttemptsRequestBuilder;
 import com.sphericon.generated.webhooks.WebhooksRequestBuilder;
 import com.sphericon.generated.workspace.WorkspaceRequestBuilder;
 import java.util.HashMap;
@@ -409,6 +410,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public VisitorsRequestBuilder visitors() {
         return new VisitorsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The webhookAttempts property
+     * @return a {@link WebhookAttemptsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public WebhookAttemptsRequestBuilder webhookAttempts() {
+        return new WebhookAttemptsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The webhooks property

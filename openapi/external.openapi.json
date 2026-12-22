@@ -58,6 +58,9 @@
       "name": "Brand Kit"
     },
     {
+      "name": "Webhooks"
+    },
+    {
       "name": "Tokens"
     },
     {
@@ -91,7 +94,7 @@
       "name": "Templates"
     },
     {
-      "name": "Webhooks"
+      "name": "Webhook attempts"
     }
   ],
   "paths": {
@@ -30278,6 +30281,143 @@
         "x-required-scopes": ["contacts:erase"]
       }
     },
+    "/webhook-attempts/{webhookAttemptId}": {
+      "get": {
+        "operationId": "WebhookAttempts_get",
+        "description": "Read one attempt.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookAttemptResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookAttemptResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Webhook attempts"],
+        "x-required-scopes": ["webhooks:read"]
+      }
+    },
     "/webhooks": {
       "get": {
         "operationId": "Webhooks_list",
@@ -31094,29 +31234,62 @@
         "x-required-scopes": ["webhooks:write"]
       }
     },
-    "/webhooks/{webhookId}/regenerate-secret": {
-      "post": {
-        "operationId": "Webhooks_regenerateSecret",
-        "description": "Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.",
+    "/webhooks/{webhookId}/attempts": {
+      "get": {
+        "operationId": "WebhookAttempts_list",
+        "description": "List a Webhook endpoint's attempts, newest first, a page at a time, with the exact totals.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+            "name": "webhookId",
+            "in": "path",
+            "required": true,
+            "description": "The Webhook endpoint the attempts were made to",
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
           },
           {
-            "$ref": "#/components/parameters/WebhookResourceKey"
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "description": "Only the attempts with this outcome",
+            "schema": {
+              "$ref": "#/components/schemas/WebhookAttemptOutcome"
+            },
+            "explode": false
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "The number of the page, from 1: 1 when absent. A page past the last one is empty",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
+            },
+            "explode": false
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page: 25 when absent, at most 100; a larger size is refused",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
           }
         ],
         "responses": {
           "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
             "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
               "RateLimit": {
                 "required": false,
                 "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
@@ -31149,7 +31322,298 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WebhookResource"
+                  "$ref": "#/components/schemas/WebhookAttemptPage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Webhook attempts"],
+        "x-required-scopes": ["webhooks:read"]
+      }
+    },
+    "/webhooks/{webhookId}/redeliveries": {
+      "post": {
+        "operationId": "WebhookRedeliveries_create",
+        "description": "Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its Contact, answers `404`. Needs the webhooks:write scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookRedeliveryResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The answer of a Redelivery: `202` with the delivery queued. Its attempt shows in the attempt list, with origin `redelivery`.",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookRedelivery"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Webhooks"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeliverWebhookInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["webhooks:write"]
+      }
+    },
+    "/webhooks/{webhookId}/secret-rotations": {
+      "post": {
+        "operationId": "WebhookSecretRotations_create",
+        "description": "Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:rotate scope.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WebhookSecretRotationResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The answer of a secret rotation: `201` with the rotation. It names no address: a rotation is not read afterwards.",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookSecretRotation"
                 }
               }
             }
@@ -31239,7 +31703,10 @@
         },
         "tags": ["Webhooks"],
         "x-effect": "change",
-        "x-required-scopes": ["webhooks:regenerate"]
+        "x-required-scopes": ["webhooks:rotate"],
+        "x-mcp": {
+          "hidden": true
+        }
       }
     },
     "/webhooks/{webhookId}/test-deliveries": {
@@ -31800,6 +32267,1130 @@
       }
     }
   },
+  "webhooks": {
+    "onsite_form.shown": {
+      "post": {
+        "operationId": "receive-onsite-form-shown",
+        "summary": "Receive onsite_form.shown",
+        "description": "A delivery of the event type `onsite_form.shown` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormShownWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "onsite_form.closed": {
+      "post": {
+        "operationId": "receive-onsite-form-closed",
+        "summary": "Receive onsite_form.closed",
+        "description": "A delivery of the event type `onsite_form.closed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormClosedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "onsite_form.clicked": {
+      "post": {
+        "operationId": "receive-onsite-form-clicked",
+        "summary": "Receive onsite_form.clicked",
+        "description": "A delivery of the event type `onsite_form.clicked` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormClickedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "onsite_form.submitted": {
+      "post": {
+        "operationId": "receive-onsite-form-submitted",
+        "summary": "Receive onsite_form.submitted",
+        "description": "A delivery of the event type `onsite_form.submitted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OnsiteFormSubmittedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.created": {
+      "post": {
+        "operationId": "receive-contact-created",
+        "summary": "Receive contact.created",
+        "description": "A delivery of the event type `contact.created` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreatedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.erased": {
+      "post": {
+        "operationId": "receive-contact-erased",
+        "summary": "Receive contact.erased",
+        "description": "A delivery of the event type `contact.erased` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactErasedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.opened": {
+      "post": {
+        "operationId": "receive-email-opened",
+        "summary": "Receive email.opened",
+        "description": "A delivery of the event type `email.opened` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOpenedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.unsubscribed": {
+      "post": {
+        "operationId": "receive-email-unsubscribed",
+        "summary": "Receive email.unsubscribed",
+        "description": "A delivery of the event type `email.unsubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailUnsubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.clicked": {
+      "post": {
+        "operationId": "receive-message-clicked",
+        "summary": "Receive message.clicked",
+        "description": "A delivery of the event type `message.clicked` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageClickedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.sent": {
+      "post": {
+        "operationId": "receive-message-sent",
+        "summary": "Receive message.sent",
+        "description": "A delivery of the event type `message.sent` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageSentWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.skipped": {
+      "post": {
+        "operationId": "receive-message-skipped",
+        "summary": "Receive message.skipped",
+        "description": "A delivery of the event type `message.skipped` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageSkippedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.failed": {
+      "post": {
+        "operationId": "receive-message-failed",
+        "summary": "Receive message.failed",
+        "description": "A delivery of the event type `message.failed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageFailedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.unconfirmed": {
+      "post": {
+        "operationId": "receive-message-unconfirmed",
+        "summary": "Receive message.unconfirmed",
+        "description": "A delivery of the event type `message.unconfirmed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageUnconfirmedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.delivered": {
+      "post": {
+        "operationId": "receive-message-delivered",
+        "summary": "Receive message.delivered",
+        "description": "A delivery of the event type `message.delivered` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageDeliveredWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.delayed": {
+      "post": {
+        "operationId": "receive-email-delayed",
+        "summary": "Receive email.delayed",
+        "description": "A delivery of the event type `email.delayed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDelayedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.dropped": {
+      "post": {
+        "operationId": "receive-email-dropped",
+        "summary": "Receive email.dropped",
+        "description": "A delivery of the event type `email.dropped` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailDroppedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.bounced": {
+      "post": {
+        "operationId": "receive-email-bounced",
+        "summary": "Receive email.bounced",
+        "description": "A delivery of the event type `email.bounced` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailBouncedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.complained": {
+      "post": {
+        "operationId": "receive-email-complained",
+        "summary": "Receive email.complained",
+        "description": "A delivery of the event type `email.complained` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailComplainedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.confirmed": {
+      "post": {
+        "operationId": "receive-email-confirmed",
+        "summary": "Receive email.confirmed",
+        "description": "A delivery of the event type `email.confirmed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailConfirmedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.tagged": {
+      "post": {
+        "operationId": "receive-contact-tagged",
+        "summary": "Receive contact.tagged",
+        "description": "A delivery of the event type `contact.tagged` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactTaggedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.untagged": {
+      "post": {
+        "operationId": "receive-contact-untagged",
+        "summary": "Receive contact.untagged",
+        "description": "A delivery of the event type `contact.untagged` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUntaggedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.field_changed": {
+      "post": {
+        "operationId": "receive-contact-field-changed",
+        "summary": "Receive contact.field_changed",
+        "description": "A delivery of the event type `contact.field_changed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactFieldChangedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.enrolled": {
+      "post": {
+        "operationId": "receive-automation-enrolled",
+        "summary": "Receive automation.enrolled",
+        "description": "A delivery of the event type `automation.enrolled` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationEnrolledWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.completed": {
+      "post": {
+        "operationId": "receive-automation-completed",
+        "summary": "Receive automation.completed",
+        "description": "A delivery of the event type `automation.completed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationCompletedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.goal_reached": {
+      "post": {
+        "operationId": "receive-automation-goal-reached",
+        "summary": "Receive automation.goal_reached",
+        "description": "A delivery of the event type `automation.goal_reached` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationGoalReachedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.exited": {
+      "post": {
+        "operationId": "receive-automation-exited",
+        "summary": "Receive automation.exited",
+        "description": "A delivery of the event type `automation.exited` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationExitedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "automation.failed": {
+      "post": {
+        "operationId": "receive-automation-failed",
+        "summary": "Receive automation.failed",
+        "description": "A delivery of the event type `automation.failed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomationFailedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.bound": {
+      "post": {
+        "operationId": "receive-telegram-bound",
+        "summary": "Receive telegram.bound",
+        "description": "A delivery of the event type `telegram.bound` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramBoundWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.unbound": {
+      "post": {
+        "operationId": "receive-telegram-unbound",
+        "summary": "Receive telegram.unbound",
+        "description": "A delivery of the event type `telegram.unbound` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramUnboundWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.received": {
+      "post": {
+        "operationId": "receive-telegram-received",
+        "summary": "Receive telegram.received",
+        "description": "A delivery of the event type `telegram.received` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramReceivedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.unsubscribed": {
+      "post": {
+        "operationId": "receive-telegram-unsubscribed",
+        "summary": "Receive telegram.unsubscribed",
+        "description": "A delivery of the event type `telegram.unsubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramUnsubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.resubscribed": {
+      "post": {
+        "operationId": "receive-telegram-resubscribed",
+        "summary": "Receive telegram.resubscribed",
+        "description": "A delivery of the event type `telegram.resubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramResubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.received": {
+      "post": {
+        "operationId": "receive-sms-received",
+        "summary": "Receive sms.received",
+        "description": "A delivery of the event type `sms.received` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsReceivedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "message.undelivered": {
+      "post": {
+        "operationId": "receive-message-undelivered",
+        "summary": "Receive message.undelivered",
+        "description": "A delivery of the event type `message.undelivered` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageUndeliveredWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.confirmed": {
+      "post": {
+        "operationId": "receive-sms-confirmed",
+        "summary": "Receive sms.confirmed",
+        "description": "A delivery of the event type `sms.confirmed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsConfirmedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.unsubscribed": {
+      "post": {
+        "operationId": "receive-sms-unsubscribed",
+        "summary": "Receive sms.unsubscribed",
+        "description": "A delivery of the event type `sms.unsubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsUnsubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.engagement_tracking_granted": {
+      "post": {
+        "operationId": "receive-email-engagement-tracking-granted",
+        "summary": "Receive email.engagement_tracking_granted",
+        "description": "A delivery of the event type `email.engagement_tracking_granted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailEngagementTrackingGrantedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.engagement_tracking_denied": {
+      "post": {
+        "operationId": "receive-email-engagement-tracking-denied",
+        "summary": "Receive email.engagement_tracking_denied",
+        "description": "A delivery of the event type `email.engagement_tracking_denied` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailEngagementTrackingDeniedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.engagement_tracking_granted": {
+      "post": {
+        "operationId": "receive-sms-engagement-tracking-granted",
+        "summary": "Receive sms.engagement_tracking_granted",
+        "description": "A delivery of the event type `sms.engagement_tracking_granted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsEngagementTrackingGrantedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "sms.engagement_tracking_denied": {
+      "post": {
+        "operationId": "receive-sms-engagement-tracking-denied",
+        "summary": "Receive sms.engagement_tracking_denied",
+        "description": "A delivery of the event type `sms.engagement_tracking_denied` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsEngagementTrackingDeniedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.engagement_tracking_granted": {
+      "post": {
+        "operationId": "receive-telegram-engagement-tracking-granted",
+        "summary": "Receive telegram.engagement_tracking_granted",
+        "description": "A delivery of the event type `telegram.engagement_tracking_granted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramEngagementTrackingGrantedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "telegram.engagement_tracking_denied": {
+      "post": {
+        "operationId": "receive-telegram-engagement-tracking-denied",
+        "summary": "Receive telegram.engagement_tracking_denied",
+        "description": "A delivery of the event type `telegram.engagement_tracking_denied` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramEngagementTrackingDeniedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "email.resubscribed": {
+      "post": {
+        "operationId": "receive-email-resubscribed",
+        "summary": "Receive email.resubscribed",
+        "description": "A delivery of the event type `email.resubscribed` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailResubscribedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.consent_superseded": {
+      "post": {
+        "operationId": "receive-contact-consent-superseded",
+        "summary": "Receive contact.consent_superseded",
+        "description": "A delivery of the event type `contact.consent_superseded` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactConsentSupersededWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "contact.opt_outs_carried": {
+      "post": {
+        "operationId": "receive-contact-opt-outs-carried",
+        "summary": "Receive contact.opt_outs_carried",
+        "description": "A delivery of the event type `contact.opt_outs_carried` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactOptOutsCarriedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "audit.entry": {
+      "post": {
+        "operationId": "receive-audit-entry",
+        "summary": "Receive audit.entry",
+        "description": "A delivery of the event type `audit.entry` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditEntryWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "needs_attention.opened": {
+      "post": {
+        "operationId": "receive-needs-attention-opened",
+        "summary": "Receive needs_attention.opened",
+        "description": "A delivery of the event type `needs_attention.opened` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttentionOpenedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "needs_attention.resolved": {
+      "post": {
+        "operationId": "receive-needs-attention-resolved",
+        "summary": "Receive needs_attention.resolved",
+        "description": "A delivery of the event type `needs_attention.resolved` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttentionResolvedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "suppression.added": {
+      "post": {
+        "operationId": "receive-suppression-added",
+        "summary": "Receive suppression.added",
+        "description": "A delivery of the event type `suppression.added` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppressionAddedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "suppression.lifted": {
+      "post": {
+        "operationId": "receive-suppression-lifted",
+        "summary": "Receive suppression.lifted",
+        "description": "A delivery of the event type `suppression.lifted` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppressionLiftedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
+    "customer": {
+      "post": {
+        "operationId": "receive-customer",
+        "summary": "Receive customer",
+        "description": "A delivery of the event type `customer` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    }
+  },
   "security": [
     {
       "BearerAuth": []
@@ -32149,7 +33740,34 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "WebhookAttemptResourceKey": {
+        "name": "webhookAttemptId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "WebhookRedeliveryResourceParentKey": {
+        "name": "webhookId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "WebhookResourceKey": {
+        "name": "webhookId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "WebhookSecretRotationResourceParentKey": {
         "name": "webhookId",
         "in": "path",
         "required": true,
@@ -32364,7 +33982,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -32983,7 +34601,9 @@
         "required": ["kind", "object", "startedAt", "resolvedAt", "bounces"],
         "properties": {
           "kind": {
-            "$ref": "#/components/schemas/AttentionWebhookKind"
+            "type": "string",
+            "description": "The kind, an open enum (ADR 0345): `AttentionWebhookKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know and ignores it. It is a plain string, as the generators ogen and Kiota cannot take `anyOf` of a string and its enum.",
+            "x-open-enum": "AttentionWebhookKind"
           },
           "object": {
             "type": "object",
@@ -49554,7 +51174,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -49628,7 +51248,7 @@
             "permission": "webhooks:manage"
           },
           {
-            "scope": "webhooks:regenerate",
+            "scope": "webhooks:rotate",
             "permission": "webhooks:manage"
           },
           {
@@ -54727,7 +56347,8 @@
           "unsubscribe_not_liftable",
           "image_storage_not_configured",
           "topic_fixed",
-          "topic_archived"
+          "topic_archived",
+          "webhook_endpoint_disabled"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
@@ -54854,6 +56475,10 @@
           },
           {
             "code": "topic_archived",
+            "status": 409
+          },
+          {
+            "code": "webhook_endpoint_disabled",
             "status": 409
           }
         ]
@@ -55472,6 +57097,23 @@
             }
           }
         ]
+      },
+      "RedeliverWebhookInput": {
+        "type": "object",
+        "required": ["deliveryId"],
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "description": "The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days."
+          }
+        },
+        "description": "Request body for redelivering a kept delivery",
+        "examples": [
+          {
+            "deliveryId": "evt_01hzxc1d2e3f4g5h6j7k8m9n0p"
+          }
+        ],
+        "additionalProperties": false
       },
       "RegionalFormat": {
         "type": "string",
@@ -64396,6 +66038,124 @@
         "enum": ["past", "no_date", "beyond_bound"],
         "description": "Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the\nfield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`)."
       },
+      "WebhookAttemptOrigin": {
+        "type": "string",
+        "enum": ["schedule", "redelivery", "test"],
+        "description": "How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request)."
+      },
+      "WebhookAttemptOutcome": {
+        "type": "string",
+        "enum": ["delivered", "failed"],
+        "description": "Whether an attempt reached the receiver's 2xx answer. A response's enum is open (the `outcome` filter takes the two named)."
+      },
+      "WebhookAttemptPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookAttemptResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of a Webhook endpoint's attempts, newest first, with the exact totals of the list as filtered (ADR 0342)",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "9101",
+                "webhookId": "7201",
+                "deliveryId": "evt_01hzxc1d2e3f4g5h6j7k8m9n0p",
+                "eventType": "contact.created",
+                "outcome": "failed",
+                "status": 503,
+                "kind": "http_status",
+                "origin": "schedule",
+                "createdAt": "2026-03-14T09:30:00Z"
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
+      },
+      "WebhookAttemptResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "webhookId",
+          "deliveryId",
+          "eventType",
+          "outcome",
+          "origin",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "webhookId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Webhook endpoint the request was made to"
+          },
+          "deliveryId": {
+            "type": "string",
+            "description": "The delivery's `webhook-id`, shared by every attempt at the same delivery"
+          },
+          "eventType": {
+            "type": "string",
+            "description": "The type of the event the request carried"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/WebhookAttemptOutcome",
+            "description": "`delivered` when the receiver answered 2xx, `failed` otherwise"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The HTTP status the receiver answered, when it answered"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/WebhookErrorKind",
+            "description": "Why the request failed; absent when it was delivered"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/WebhookAttemptOrigin",
+            "description": "How the attempt was made"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the request was made"
+          }
+        },
+        "description": "One request the app made to a Webhook endpoint, kept for 30 days (ADR 0345).",
+        "examples": [
+          {
+            "id": "9101",
+            "webhookId": "7201",
+            "deliveryId": "evt_01hzxc1d2e3f4g5h6j7k8m9n0p",
+            "eventType": "contact.created",
+            "outcome": "failed",
+            "status": 503,
+            "kind": "http_status",
+            "origin": "schedule",
+            "createdAt": "2026-03-14T09:30:00Z"
+          }
+        ]
+      },
       "WebhookAutomationStep": {
         "type": "object",
         "required": ["version", "stepId"],
@@ -64777,6 +66537,33 @@
           }
         ]
       },
+      "WebhookRedelivery": {
+        "type": "object",
+        "required": ["deliveryId"],
+        "properties": {
+          "deliveryId": {
+            "type": "string",
+            "description": "The delivery's `webhook-id`, the one the receiver gets again"
+          }
+        },
+        "description": "What a Redelivery answers: the delivery that was queued to be sent again.",
+        "examples": [
+          {
+            "deliveryId": "evt_01hzxc1d2e3f4g5h6j7k8m9n0p"
+          }
+        ]
+      },
+      "WebhookRedeliveryResource": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A kept Webhook delivery sent again."
+      },
       "WebhookResource": {
         "type": "object",
         "required": [
@@ -64856,6 +66643,43 @@
             "updatedAt": "2026-03-01T10:00:00Z"
           }
         ]
+      },
+      "WebhookSecretRotation": {
+        "type": "object",
+        "required": ["startedAt", "previousSecretExpiresAt", "secret"],
+        "properties": {
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the rotation started"
+          },
+          "previousSecretExpiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Until when the previous secret keeps signing beside the new one"
+          },
+          "secret": {
+            "type": "string",
+            "description": "The new signing secret. It is shown once: no read returns it afterwards."
+          }
+        },
+        "description": "A started secret rotation. The new secret is shown here once.",
+        "examples": [
+          {
+            "startedAt": "2026-12-10T09:00:00Z",
+            "previousSecretExpiresAt": "2026-12-11T09:00:00Z",
+            "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+          }
+        ]
+      },
+      "WebhookSecretRotationResource": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours."
       },
       "WebhookTestResult": {
         "type": "object",

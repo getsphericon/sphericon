@@ -328,6 +328,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("connection_provider_states", ConnectionProviderState.Type),
 		edge.To("sending_domain_envelopes", SendingDomainEnvelope.Type),
 		edge.To("webhook_attempts", WebhookAttempt.Type),
+		edge.To("webhook_deliveries", WebhookDelivery.Type),
 		edge.To("webhook_endpoint_healths", WebhookEndpointHealth.Type),
 		edge.To("standing", WorkspaceStanding.Type).Unique(),
 		// The statement is a fact that outlives the User who made it.

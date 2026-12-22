@@ -42,6 +42,25 @@ func (WebhookEndpoint) Fields() []ent.Field {
 		field.String("secret_encrypted").
 			Sensitive().
 			Annotations(Sensitive{}),
+		// The secret a Key rotation replaced, sealed like secret_encrypted: it signs beside the
+		// current one until previous_secret_expires_at (ADR 0345).
+		field.String("previous_secret_encrypted").
+			Optional().
+			Nillable().
+			Sensitive().
+			Annotations(Sensitive{}),
+		// When the latest Key rotation started; null until the first one.
+		field.Time("secret_rotated_at").
+			Optional().
+			Nillable().
+			Annotations(Attribute(reasonHistory)),
+		// When the previous secret stops signing. A rotation is one write conditioned on this moment
+		// being null or past, so a rotation during an overlap writes nothing; a read compares it with
+		// the clock.
+		field.Time("previous_secret_expires_at").
+			Optional().
+			Nillable().
+			Annotations(Attribute("the end of the previous secret's overlap, written with the rotation it belongs to; the next rotation's conditional write and a read compare it with the clock")),
 		// The version of the external API the endpoint pins (ADR 0222): the current one when it is made.
 		// Each delivery names it in Sphericon-Version.
 		field.String("api_version").
@@ -79,6 +98,7 @@ func (WebhookEndpoint) Fields() []ent.Field {
 func (WebhookEndpoint) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("attempts", WebhookAttempt.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("deliveries", WebhookDelivery.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		// Its failure run (ADR 0168) dies with it.
 		edge.To("health", WebhookEndpointHealth.Type).
 			Unique().

@@ -2,7 +2,9 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
-require_relative "./regenerate_secret/regenerate_secret_request_builder"
+require_relative "./attempts/attempts_request_builder"
+require_relative "./redeliveries/redeliveries_request_builder"
+require_relative "./secret_rotations/secret_rotations_request_builder"
 require_relative "./test_deliveries/test_deliveries_request_builder"
 
 module Sphericon
@@ -11,9 +13,19 @@ module Sphericon
       module Item
         # Builds and executes requests for operations under #webhooks#{webhookId}
         class WithWebhookItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-          # The regenerateSecret property
-          def regenerate_secret
-            Sphericon::Generated::Webhooks::Item::RegenerateSecret::RegenerateSecretRequestBuilder.new(@path_parameters, @request_adapter)
+          # The attempts property
+          def attempts
+            Sphericon::Generated::Webhooks::Item::Attempts::AttemptsRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The redeliveries property
+          def redeliveries
+            Sphericon::Generated::Webhooks::Item::Redeliveries::RedeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The secretRotations property
+          def secret_rotations
+            Sphericon::Generated::Webhooks::Item::SecretRotations::SecretRotationsRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The testDeliveries property

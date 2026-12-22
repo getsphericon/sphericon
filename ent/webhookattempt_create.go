@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
@@ -86,6 +87,12 @@ func (_c *WebhookAttemptCreate) SetNillableHTTPStatus(v *int) *WebhookAttemptCre
 	if v != nil {
 		_c.SetHTTPStatus(*v)
 	}
+	return _c
+}
+
+// SetOrigin sets the "origin" field.
+func (_c *WebhookAttemptCreate) SetOrigin(v webhookattemptorigin.Origin) *WebhookAttemptCreate {
+	_c.mutation.SetOrigin(v)
 	return _c
 }
 
@@ -184,6 +191,14 @@ func (_c *WebhookAttemptCreate) check() error {
 	if _, ok := _c.mutation.EventType(); !ok {
 		return &ValidationError{Name: "event_type", err: errors.New(`ent: missing required field "WebhookAttempt.event_type"`)}
 	}
+	if _, ok := _c.mutation.Origin(); !ok {
+		return &ValidationError{Name: "origin", err: errors.New(`ent: missing required field "WebhookAttempt.origin"`)}
+	}
+	if v, ok := _c.mutation.Origin(); ok {
+		if err := webhookattempt.OriginValidator(v); err != nil {
+			return &ValidationError{Name: "origin", err: fmt.Errorf(`ent: validator failed for field "WebhookAttempt.origin": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.ErrorKind(); ok {
 		if err := webhookattempt.ErrorKindValidator(v); err != nil {
 			return &ValidationError{Name: "error_kind", err: fmt.Errorf(`ent: validator failed for field "WebhookAttempt.error_kind": %w`, err)}
@@ -246,6 +261,10 @@ func (_c *WebhookAttemptCreate) createSpec() (*WebhookAttempt, *sqlgraph.CreateS
 	if value, ok := _c.mutation.HTTPStatus(); ok {
 		_spec.SetField(webhookattempt.FieldHTTPStatus, field.TypeInt, value)
 		_node.HTTPStatus = &value
+	}
+	if value, ok := _c.mutation.Origin(); ok {
+		_spec.SetField(webhookattempt.FieldOrigin, field.TypeEnum, value)
+		_node.Origin = value
 	}
 	if value, ok := _c.mutation.ErrorKind(); ok {
 		_spec.SetField(webhookattempt.FieldErrorKind, field.TypeEnum, value)

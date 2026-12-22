@@ -87,4 +87,5 @@ enum ProblemCode {
   imageStorageNotConfigured: "image_storage_not_configured",
   topicFixed: "topic_fixed",
   topicArchived: "topic_archived",
+  webhookEndpointDisabled: "webhook_endpoint_disabled",
 }

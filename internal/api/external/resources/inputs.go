@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -246,6 +247,13 @@ type Inputs interface {
 	// goverter:map From | optTimestampIn
 	// goverter:map To | optTimestampIn
 	AuditFilter(source externalapi.AuditEntriesListParams) events.AuditFilter
+	// The page is the request's page and page size, which the handler sets.
+	// goverter:ignore Page
+	// goverter:map Outcome | webhookAttemptOutcomePtrIn
+	WebhookAttemptsInput(source externalapi.WebhookAttemptsListParams) webhookendpoints.AttemptsInput
+	// goverter:enum:transform value
+	WebhookAttemptOutcomeIn(source externalapi.WebhookAttemptOutcome) webhookattemptoutcome.Outcome
+
 	// The Contact a Data export names by its id.
 	// goverter:map ContactID ID | entityKeyPtrIn
 	// goverter:ignore Email
@@ -1327,3 +1335,8 @@ func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.
 // providerIDIn is the adapter id a contract's plain string names (the catalog's set is open, so the
 // contract carries no enum).
 func providerIDIn(v string) providers.ID { return providers.ID(v) }
+
+// webhookAttemptOutcomePtrIn is the outcome a list of attempts is narrowed to: nil for every attempt.
+func webhookAttemptOutcomePtrIn(c Inputs, o externalapi.OptWebhookAttemptOutcome) *webhookattemptoutcome.Outcome {
+	return convert.PtrVia(o, c.WebhookAttemptOutcomeIn)
+}

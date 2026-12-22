@@ -58,7 +58,7 @@ enum GrantableScope {
   webhooksRead: "webhooks:read",
 
   @grantedWith(Permission.webhooksManage)
-  webhooksRegenerate: "webhooks:regenerate",
+  webhooksRotate: "webhooks:rotate",
 
   @grantedWith(Permission.webhooksManage)
   webhooksTest: "webhooks:test",

@@ -175,5 +175,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Topic_archived,
         #pragma warning restore CS1591
+        [EnumMember(Value = "webhook_endpoint_disabled")]
+        #pragma warning disable CS1591
+        Webhook_endpoint_disabled,
+        #pragma warning restore CS1591
     }
 }

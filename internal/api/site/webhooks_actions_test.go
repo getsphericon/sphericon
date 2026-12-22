@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
@@ -22,26 +23,30 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func TestSiteWebhookRegenerateSecretReturnsTheNewSecretAndIsAudited(t *testing.T) {
+func TestSiteWebhookSecretRotationReturnsTheNewSecretAndIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
+	params := siteapi.SiteWebhookSecretRotationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
 
-	hook, err := owner.SiteWebhooksRegenerateSecret(ctx, params)
+	rotation, err := owner.SiteWebhookSecretRotationsCreate(ctx, params)
 	require.NoError(t, err)
-	assert.NotEqual(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", hook.Secret)
+	assert.NotEqual(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", rotation.Webhook.Secret)
+	assert.Equal(t, 24*time.Hour, time.Time(rotation.PreviousSecretExpiresAt).Sub(time.Time(rotation.StartedAt)))
 
 	got, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
-	assert.Equal(t, hook.Secret, got.Secret)
+	assert.Equal(t, rotation.Webhook.Secret, got.Secret)
 
 	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "webhook_endpoint.update")
 	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{strconv.FormatInt(fixtures.WebhookCodebasicsID, 10)}, targets)
 	assert.Equal(t, siteapi.AuditActorKindUser, entries[0].Actor.Kind)
 
-	_, err = owner.SiteWebhooksRegenerateSecret(ctx, siteapi.SiteWebhooksRegenerateSecretParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookGlobexID)})
+	_, err = owner.SiteWebhookSecretRotationsCreate(ctx, params)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+
+	_, err = owner.SiteWebhookSecretRotationsCreate(ctx, siteapi.SiteWebhookSecretRotationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -59,10 +64,18 @@ func TestSiteWebhookTestSendReportsTheAnswerAndIsAudited(t *testing.T) {
 	assert.Equal(t, siteapi.WebhookErrorKindHTTPStatus, got.Kind.Value)
 	assert.Equal(t, int32(http.StatusGone), got.Status.Value)
 
-	detail, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
+	listed, err := owner.SiteWebhookAttemptsList(ctx, siteapi.SiteWebhookAttemptsListParams{WorkspaceID: params.WorkspaceID, WebhookID: params.WebhookID})
 	require.NoError(t, err)
-	require.NotEmpty(t, detail.RecentAttempts)
-	attempt := detail.RecentAttempts[0]
+	require.NotEmpty(t, listed.Items)
+	attempt := listed.Items[0]
+	assert.Equal(t, siteapi.WebhookAttemptOutcomeFailed, attempt.Outcome)
+	assert.Equal(t, siteapi.WebhookAttemptOriginTest, attempt.Origin)
+	delivered, err := owner.SiteWebhookAttemptsList(ctx, siteapi.SiteWebhookAttemptsListParams{
+		WorkspaceID: params.WorkspaceID, WebhookID: params.WebhookID, Outcome: siteapi.NewOptWebhookAttemptOutcome(siteapi.WebhookAttemptOutcomeDelivered),
+	})
+	require.NoError(t, err)
+	assert.Empty(t, delivered.Items, "the filter keeps the failed attempt out of the delivered list")
+	assert.EqualValues(t, 0, delivered.TotalItems)
 	assert.Equal(t, systemevent.EmailOpened, attempt.EventType)
 	assert.Equal(t, got.Status, attempt.HTTPStatus)
 	assert.Equal(t, got.Kind, attempt.ErrorKind)
@@ -192,7 +205,7 @@ func TestInstanceActivityReachesAWebhookThatSelectsIt(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 	receipts := env.QueuedDeliveries(t)
-	received := lo.FilterMap(receipts, func(queued jobs.DeliverWebhookArgs, _ int) (string, bool) {
+	received := lo.FilterMap(receipts, func(queued testhelper.QueuedDelivery, _ int) (string, bool) {
 		return queued.EventName, queued.EndpointID == testhelper.Key(endpoint.ID)
 	})
 	assert.Equal(t, []string{string(systemevent.InstanceActivitySignupStarted)}, received)
@@ -200,4 +213,21 @@ func TestInstanceActivityReachesAWebhookThatSelectsIt(t *testing.T) {
 
 func webhookRefusalFields(fields siteapi.SiteErrorFields) []string {
 	return lo.Keys(fields)
+}
+
+func TestSiteWebhookRedeliveryIsRefusedForAnUnkeptDeliveryAndADisabledEndpoint(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	params := siteapi.SiteWebhookRedeliveriesCreateParams{WorkspaceID: workspaceID, WebhookID: idStr(fixtures.WebhookCodebasicsID)}
+
+	_, err := owner.SiteWebhookRedeliveriesCreate(ctx, &siteapi.SiteRedeliverWebhookInput{DeliveryID: "evt_unknown"}, params)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+
+	_, err = owner.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Enabled: siteapi.NewOptBool(false)},
+		siteapi.SiteWebhooksUpdateParams{WorkspaceID: workspaceID, WebhookID: params.WebhookID})
+	require.NoError(t, err)
+	_, err = owner.SiteWebhookRedeliveriesCreate(ctx, &siteapi.SiteRedeliverWebhookInput{DeliveryID: "evt_unknown"}, params)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }

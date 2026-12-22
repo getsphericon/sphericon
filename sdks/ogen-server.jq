@@ -6,10 +6,14 @@
 # contract, the SDKs and the rateLimitHeaders decorator check keep them. The 412, 428 and 429
 # responses are dropped too: the server writes them through its error handler, never as a typed
 # handler answer, and each would bring back the per-operation sum type (ADR 0344, ADR 0103).
+# The `webhooks` object describes what a receiver is sent, not what the server serves (ADR 0345): the
+# server sends no request through a generated client, and ogen would build a client for it that does
+# not compile with the client editors on.
 def serverStatuses: ["412", "428", "429"];
 def serverWritten: ["RateLimit", "RateLimit-Policy", "Sphericon-Version", "Idempotent-Replayed"];
 
-.paths |= with_entries(
+del(.webhooks)
+| .paths |= with_entries(
   .value |= with_entries(
     if (.value | type) == "object" and (.value.responses | type) == "object"
     then .value.responses |= del(.[serverStatuses[]])

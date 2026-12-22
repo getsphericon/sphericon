@@ -16,30 +16,36 @@ import (
 
 // Mutation represents an operation that mutates the WebhookEndpoint nodes in the graph.
 type Mutation struct {
-	op                   ent.Op
-	typ                  string
-	created_at           *time.Time
-	updated_at           *time.Time
-	revision             *int64
-	addrevision          *int64
-	url                  *string
-	secret_encrypted     *string
-	api_version          *apiversion.Version
-	event_types          *[]string
-	appendevent_types    []string
-	disabled_at          *time.Time
-	health_generation    *int64
-	addhealth_generation *int64
-	disabled_reason      *webhookdisabled.Reason
-	clearedFields        map[string]struct{}
-	workspace            *int64
-	clearedworkspace     bool
-	attempts             map[int64]struct{}
-	removedattempts      map[int64]struct{}
-	clearedattempts      bool
-	health               *int64
-	clearedhealth        bool
-	predicates           []predicate.WebhookEndpoint
+	op                         ent.Op
+	typ                        string
+	created_at                 *time.Time
+	updated_at                 *time.Time
+	revision                   *int64
+	addrevision                *int64
+	url                        *string
+	secret_encrypted           *string
+	previous_secret_encrypted  *string
+	secret_rotated_at          *time.Time
+	previous_secret_expires_at *time.Time
+	api_version                *apiversion.Version
+	event_types                *[]string
+	appendevent_types          []string
+	disabled_at                *time.Time
+	health_generation          *int64
+	addhealth_generation       *int64
+	disabled_reason            *webhookdisabled.Reason
+	clearedFields              map[string]struct{}
+	workspace                  *int64
+	clearedworkspace           bool
+	attempts                   map[int64]struct{}
+	removedattempts            map[int64]struct{}
+	clearedattempts            bool
+	deliveries                 map[int64]struct{}
+	removeddeliveries          map[int64]struct{}
+	cleareddeliveries          bool
+	health                     *int64
+	clearedhealth              bool
+	predicates                 []predicate.WebhookEndpoint
 }
 
 // NewMutation creates a new Mutation for the WebhookEndpoint entity.
@@ -188,6 +194,102 @@ func (m *Mutation) SecretEncrypted() (r string, exists bool) {
 // ResetSecretEncrypted resets all changes to the "secret_encrypted" field.
 func (m *Mutation) ResetSecretEncrypted() {
 	m.secret_encrypted = nil
+}
+
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (m *Mutation) SetPreviousSecretEncrypted(s string) {
+	m.previous_secret_encrypted = &s
+}
+
+// PreviousSecretEncrypted returns the value of the "previous_secret_encrypted" field in the mutation.
+func (m *Mutation) PreviousSecretEncrypted() (r string, exists bool) {
+	v := m.previous_secret_encrypted
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPreviousSecretEncrypted clears the value of the "previous_secret_encrypted" field.
+func (m *Mutation) ClearPreviousSecretEncrypted() {
+	m.previous_secret_encrypted = nil
+	m.clearedFields[FieldPreviousSecretEncrypted] = struct{}{}
+}
+
+// PreviousSecretEncryptedCleared returns if the "previous_secret_encrypted" field was cleared in this mutation.
+func (m *Mutation) PreviousSecretEncryptedCleared() bool {
+	_, ok := m.clearedFields[FieldPreviousSecretEncrypted]
+	return ok
+}
+
+// ResetPreviousSecretEncrypted resets all changes to the "previous_secret_encrypted" field.
+func (m *Mutation) ResetPreviousSecretEncrypted() {
+	m.previous_secret_encrypted = nil
+	delete(m.clearedFields, FieldPreviousSecretEncrypted)
+}
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (m *Mutation) SetSecretRotatedAt(t time.Time) {
+	m.secret_rotated_at = &t
+}
+
+// SecretRotatedAt returns the value of the "secret_rotated_at" field in the mutation.
+func (m *Mutation) SecretRotatedAt() (r time.Time, exists bool) {
+	v := m.secret_rotated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
+func (m *Mutation) ClearSecretRotatedAt() {
+	m.secret_rotated_at = nil
+	m.clearedFields[FieldSecretRotatedAt] = struct{}{}
+}
+
+// SecretRotatedAtCleared returns if the "secret_rotated_at" field was cleared in this mutation.
+func (m *Mutation) SecretRotatedAtCleared() bool {
+	_, ok := m.clearedFields[FieldSecretRotatedAt]
+	return ok
+}
+
+// ResetSecretRotatedAt resets all changes to the "secret_rotated_at" field.
+func (m *Mutation) ResetSecretRotatedAt() {
+	m.secret_rotated_at = nil
+	delete(m.clearedFields, FieldSecretRotatedAt)
+}
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (m *Mutation) SetPreviousSecretExpiresAt(t time.Time) {
+	m.previous_secret_expires_at = &t
+}
+
+// PreviousSecretExpiresAt returns the value of the "previous_secret_expires_at" field in the mutation.
+func (m *Mutation) PreviousSecretExpiresAt() (r time.Time, exists bool) {
+	v := m.previous_secret_expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPreviousSecretExpiresAt clears the value of the "previous_secret_expires_at" field.
+func (m *Mutation) ClearPreviousSecretExpiresAt() {
+	m.previous_secret_expires_at = nil
+	m.clearedFields[FieldPreviousSecretExpiresAt] = struct{}{}
+}
+
+// PreviousSecretExpiresAtCleared returns if the "previous_secret_expires_at" field was cleared in this mutation.
+func (m *Mutation) PreviousSecretExpiresAtCleared() bool {
+	_, ok := m.clearedFields[FieldPreviousSecretExpiresAt]
+	return ok
+}
+
+// ResetPreviousSecretExpiresAt resets all changes to the "previous_secret_expires_at" field.
+func (m *Mutation) ResetPreviousSecretExpiresAt() {
+	m.previous_secret_expires_at = nil
+	delete(m.clearedFields, FieldPreviousSecretExpiresAt)
 }
 
 // SetAPIVersion sets the "api_version" field.
@@ -455,6 +557,60 @@ func (m *Mutation) ResetAttempts() {
 	m.removedattempts = nil
 }
 
+// AddDeliveryIDs adds the "deliveries" edge to the WebhookDelivery entity by ids.
+func (m *Mutation) AddDeliveryIDs(ids ...int64) {
+	if m.deliveries == nil {
+		m.deliveries = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.deliveries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDeliveries clears the "deliveries" edge to the WebhookDelivery entity.
+func (m *Mutation) ClearDeliveries() {
+	m.cleareddeliveries = true
+}
+
+// DeliveriesCleared reports if the "deliveries" edge to the WebhookDelivery entity was cleared.
+func (m *Mutation) DeliveriesCleared() bool {
+	return m.cleareddeliveries
+}
+
+// RemoveDeliveryIDs removes the "deliveries" edge to the WebhookDelivery entity by IDs.
+func (m *Mutation) RemoveDeliveryIDs(ids ...int64) {
+	if m.removeddeliveries == nil {
+		m.removeddeliveries = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.deliveries, ids[i])
+		m.removeddeliveries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDeliveries returns the removed IDs of the "deliveries" edge to the WebhookDelivery entity.
+func (m *Mutation) RemovedDeliveriesIDs() (ids []int64) {
+	for id := range m.removeddeliveries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DeliveriesIDs returns the "deliveries" edge IDs in the mutation.
+func (m *Mutation) DeliveriesIDs() (ids []int64) {
+	for id := range m.deliveries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDeliveries resets all changes to the "deliveries" edge.
+func (m *Mutation) ResetDeliveries() {
+	m.deliveries = nil
+	m.cleareddeliveries = false
+	m.removeddeliveries = nil
+}
+
 // SetHealthID sets the "health" edge to the WebhookEndpointHealth entity by id.
 func (m *Mutation) SetHealthID(id int64) {
 	m.health = &id
@@ -528,7 +684,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -546,6 +702,15 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.secret_encrypted != nil {
 		fields = append(fields, FieldSecretEncrypted)
+	}
+	if m.previous_secret_encrypted != nil {
+		fields = append(fields, FieldPreviousSecretEncrypted)
+	}
+	if m.secret_rotated_at != nil {
+		fields = append(fields, FieldSecretRotatedAt)
+	}
+	if m.previous_secret_expires_at != nil {
+		fields = append(fields, FieldPreviousSecretExpiresAt)
 	}
 	if m.api_version != nil {
 		fields = append(fields, FieldAPIVersion)
@@ -582,6 +747,12 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.URL()
 	case FieldSecretEncrypted:
 		return m.SecretEncrypted()
+	case FieldPreviousSecretEncrypted:
+		return m.PreviousSecretEncrypted()
+	case FieldSecretRotatedAt:
+		return m.SecretRotatedAt()
+	case FieldPreviousSecretExpiresAt:
+		return m.PreviousSecretExpiresAt()
 	case FieldAPIVersion:
 		return m.APIVersion()
 	case FieldEventTypes:
@@ -649,6 +820,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSecretEncrypted(v)
+		return nil
+	case FieldPreviousSecretEncrypted:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPreviousSecretEncrypted(v)
+		return nil
+	case FieldSecretRotatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSecretRotatedAt(v)
+		return nil
+	case FieldPreviousSecretExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPreviousSecretExpiresAt(v)
 		return nil
 	case FieldAPIVersion:
 		v, ok := value.(apiversion.Version)
@@ -742,6 +934,15 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldPreviousSecretEncrypted) {
+		fields = append(fields, FieldPreviousSecretEncrypted)
+	}
+	if m.FieldCleared(FieldSecretRotatedAt) {
+		fields = append(fields, FieldSecretRotatedAt)
+	}
+	if m.FieldCleared(FieldPreviousSecretExpiresAt) {
+		fields = append(fields, FieldPreviousSecretExpiresAt)
+	}
 	if m.FieldCleared(FieldEventTypes) {
 		fields = append(fields, FieldEventTypes)
 	}
@@ -768,6 +969,15 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldPreviousSecretEncrypted:
+		m.ClearPreviousSecretEncrypted()
+		return nil
+	case FieldSecretRotatedAt:
+		m.ClearSecretRotatedAt()
+		return nil
+	case FieldPreviousSecretExpiresAt:
+		m.ClearPreviousSecretExpiresAt()
+		return nil
 	case FieldEventTypes:
 		m.ClearEventTypes()
 		return nil
@@ -806,6 +1016,15 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSecretEncrypted:
 		m.ResetSecretEncrypted()
 		return nil
+	case FieldPreviousSecretEncrypted:
+		m.ResetPreviousSecretEncrypted()
+		return nil
+	case FieldSecretRotatedAt:
+		m.ResetSecretRotatedAt()
+		return nil
+	case FieldPreviousSecretExpiresAt:
+		m.ResetPreviousSecretExpiresAt()
+		return nil
 	case FieldAPIVersion:
 		m.ResetAPIVersion()
 		return nil
@@ -827,12 +1046,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.attempts != nil {
 		edges = append(edges, EdgeAttempts)
+	}
+	if m.deliveries != nil {
+		edges = append(edges, EdgeDeliveries)
 	}
 	if m.health != nil {
 		edges = append(edges, EdgeHealth)
@@ -854,6 +1076,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeDeliveries:
+		ids := make([]ent.Value, 0, len(m.deliveries))
+		for id := range m.deliveries {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeHealth:
 		if id := m.health; id != nil {
 			return []ent.Value{*id}
@@ -864,9 +1092,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.removedattempts != nil {
 		edges = append(edges, EdgeAttempts)
+	}
+	if m.removeddeliveries != nil {
+		edges = append(edges, EdgeDeliveries)
 	}
 	return edges
 }
@@ -881,18 +1112,27 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeDeliveries:
+		ids := make([]ent.Value, 0, len(m.removeddeliveries))
+		for id := range m.removeddeliveries {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedattempts {
 		edges = append(edges, EdgeAttempts)
+	}
+	if m.cleareddeliveries {
+		edges = append(edges, EdgeDeliveries)
 	}
 	if m.clearedhealth {
 		edges = append(edges, EdgeHealth)
@@ -908,6 +1148,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeAttempts:
 		return m.clearedattempts
+	case EdgeDeliveries:
+		return m.cleareddeliveries
 	case EdgeHealth:
 		return m.clearedhealth
 	}
@@ -937,6 +1179,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAttempts:
 		m.ResetAttempts()
+		return nil
+	case EdgeDeliveries:
+		m.ResetDeliveries()
 		return nil
 	case EdgeHealth:
 		m.ResetHealth()

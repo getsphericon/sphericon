@@ -17,6 +17,7 @@ import type {
   SiteTagsListParams,
   SiteTemplatesListParams,
   SiteTransactionalEmailsListParams,
+  SiteWebhookAttemptsListParams,
   SiteWebhooksListParams,
   SiteEventsListParams,
   SiteLiveEventsListParams,
@@ -207,6 +208,14 @@ export const transactionalEmailsListParams = (
   ...paging(search, 20),
   ...searched(search),
   ...(search.deliveryState && { deliveryState: search.deliveryState }),
+})
+
+// An endpoint's attempts: the page and the outcome picked.
+export const webhookAttemptsListParams = (
+  search: Paged & Filters<Pick<SiteWebhookAttemptsListParams, 'outcome'>>,
+): SiteWebhookAttemptsListParams => ({
+  ...paging(search, 25),
+  ...(search.outcome && { outcome: search.outcome }),
 })
 
 export const webhooksListParams = (search: TextSearch): SiteWebhooksListParams => ({

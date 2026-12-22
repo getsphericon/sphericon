@@ -60,6 +60,7 @@ if TYPE_CHECKING:
     from .unsubscribe_lifts.unsubscribe_lifts_request_builder import UnsubscribeLiftsRequestBuilder
     from .visitors.visitors_request_builder import VisitorsRequestBuilder
     from .webhooks.webhooks_request_builder import WebhooksRequestBuilder
+    from .webhook_attempts.webhook_attempts_request_builder import WebhookAttemptsRequestBuilder
     from .workspace.workspace_request_builder import WorkspaceRequestBuilder
 
 class ApiClient(BaseRequestBuilder):
@@ -474,6 +475,15 @@ class ApiClient(BaseRequestBuilder):
         from .visitors.visitors_request_builder import VisitorsRequestBuilder
 
         return VisitorsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def webhook_attempts(self) -> WebhookAttemptsRequestBuilder:
+        """
+        The webhookAttempts property
+        """
+        from .webhook_attempts.webhook_attempts_request_builder import WebhookAttemptsRequestBuilder
+
+        return WebhookAttemptsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def webhooks(self) -> WebhooksRequestBuilder:

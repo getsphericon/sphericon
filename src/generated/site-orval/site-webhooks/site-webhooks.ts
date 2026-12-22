@@ -31,8 +31,13 @@ import type {
 import type {
   CreateWebhookInput,
   SiteError,
+  SiteRedeliverWebhookInput,
   SiteUpdateWebhookInput,
+  SiteWebhookAttemptsList200,
+  SiteWebhookAttemptsListParams,
   SiteWebhookEndpointResource,
+  SiteWebhookRedeliveryResponse,
+  SiteWebhookSecretRotationResponse,
   SiteWebhooksList200,
   SiteWebhooksListParams,
   TestWebhookInput,
@@ -831,25 +836,375 @@ export const useSiteWebhooksDelete = <TError = globalThis.Error & { info?: SiteE
       > => {
       return useMutation(getSiteWebhooksDeleteMutationOptions(options), queryClient);
     }
-    export const getSiteWebhooksRegenerateSecretUrl = (workspaceId: string,
+    export const getSiteWebhookAttemptsListUrl = (workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/site/workspaces/${workspaceId}/webhooks/${webhookId}/attempts?${stringifiedParams}` : `/site/workspaces/${workspaceId}/webhooks/${webhookId}/attempts`
+}
+
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export const siteWebhookAttemptsList = async (workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: RequestInit): Promise<SiteWebhookAttemptsList200> => {
+
+  const res = await fetch(getSiteWebhookAttemptsListUrl(workspaceId,webhookId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWebhookAttemptsList200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWebhookAttemptsList200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWebhookAttemptsListQueryKey = (workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams,) => {
+    const queryKey = [
+    `/site/workspaces/${workspaceId}/webhooks/${webhookId}/attempts`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteWebhookAttemptsListQueryOptions = <TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWebhookAttemptsListQueryKey(workspaceId,webhookId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWebhookAttemptsList>>> = ({ signal }) => siteWebhookAttemptsList(workspaceId,webhookId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && webhookId !== null && webhookId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> }
+}
+
+export type SiteWebhookAttemptsListQueryResult = NonNullable<Awaited<ReturnType<typeof siteWebhookAttemptsList>>>
+export type SiteWebhookAttemptsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export function useSiteWebhookAttemptsList<TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string,
+    params: undefined |  SiteWebhookAttemptsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWebhookAttemptsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteWebhookAttemptsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> }
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export function useSiteWebhookAttemptsList<TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWebhookAttemptsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteWebhookAttemptsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> }
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export function useSiteWebhookAttemptsList<TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> }
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export function useSiteWebhookAttemptsList<TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> } {
+
+  const queryOptions = getSiteWebhookAttemptsListQueryOptions(workspaceId,webhookId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWebhookAttemptsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWebhookAttemptsListQueryKey(workspaceId,webhookId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWebhookAttemptsList>>> = ({ signal }) => siteWebhookAttemptsList(workspaceId,webhookId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWebhookAttemptsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWebhookAttemptsList>>>
+export type SiteWebhookAttemptsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export function useSiteWebhookAttemptsListSuspense<TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string,
+    params: undefined |  SiteWebhookAttemptsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> }
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export function useSiteWebhookAttemptsListSuspense<TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> }
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export function useSiteWebhookAttemptsListSuspense<TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> }
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export function useSiteWebhookAttemptsListSuspense<TData = Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    webhookId: string,
+    params?: SiteWebhookAttemptsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> } {
+
+  const queryOptions = getSiteWebhookAttemptsListSuspenseQueryOptions(workspaceId,webhookId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhookAttemptsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWebhookRedeliveriesCreateUrl = (workspaceId: string,
     webhookId: string,) => {
 
 
 
 
-  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}/regenerate-secret`
+  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}/redeliveries`
 }
 
 /**
- * Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only.
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param webhookId Unique identifier
  */
-export const siteWebhooksRegenerateSecret = async (workspaceId: string,
-    webhookId: string, options?: RequestInit): Promise<SiteWebhookEndpointResource> => {
+export const siteWebhookRedeliveriesCreate = async (workspaceId: string,
+    webhookId: string,
+    siteRedeliverWebhookInput: SiteRedeliverWebhookInput, options?: RequestInit): Promise<SiteWebhookRedeliveryResponse> => {
 
-  const res = await fetch(getSiteWebhooksRegenerateSecretUrl(workspaceId,webhookId),
+  const res = await fetch(getSiteWebhookRedeliveriesCreateUrl(workspaceId,webhookId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteRedeliverWebhookInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWebhookRedeliveryResponse, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWebhookRedeliveryResponse = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWebhookRedeliveriesCreateMutationKey = () => ['siteWebhookRedeliveriesCreate'] as const;
+
+export const getSiteWebhookRedeliveriesCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhookRedeliveriesCreate>>, TError,SiteWebhookRedeliveriesCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWebhookRedeliveriesCreate>>, TError,SiteWebhookRedeliveriesCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteWebhookRedeliveriesCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWebhookRedeliveriesCreate>>, SiteWebhookRedeliveriesCreateMutationVariables> = (props) => {
+          const {workspaceId,webhookId,data} = props ?? {};
+
+          return  siteWebhookRedeliveriesCreate(workspaceId,webhookId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWebhookRedeliveriesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhookRedeliveriesCreate>>>
+    export type SiteWebhookRedeliveriesCreateMutationBody = SiteRedeliverWebhookInput
+    export type SiteWebhookRedeliveriesCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWebhookRedeliveriesCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+webhookId: string;data: SiteRedeliverWebhookInput}
+
+    /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only. */
+export const useSiteWebhookRedeliveriesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhookRedeliveriesCreate>>, TError,SiteWebhookRedeliveriesCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWebhookRedeliveriesCreate>>,
+        TError,
+        SiteWebhookRedeliveriesCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWebhookRedeliveriesCreateMutationOptions(options), queryClient);
+    }
+    export const getSiteWebhookSecretRotationsCreateUrl = (workspaceId: string,
+    webhookId: string,) => {
+
+
+
+
+  return `/site/workspaces/${workspaceId}/webhooks/${webhookId}/secret-rotations`
+}
+
+/**
+ * Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
+export const siteWebhookSecretRotationsCreate = async (workspaceId: string,
+    webhookId: string, options?: RequestInit): Promise<SiteWebhookSecretRotationResponse> => {
+
+  const res = await fetch(getSiteWebhookSecretRotationsCreateUrl(workspaceId,webhookId),
   {
     ...options,
     method: 'POST'
@@ -862,7 +1217,7 @@ export const siteWebhooksRegenerateSecret = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteWebhookEndpointResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteWebhookSecretRotationResponse, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -871,7 +1226,7 @@ export const siteWebhooksRegenerateSecret = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteWebhookEndpointResource = body ? JSON.parse(body) : {}
+  const data: SiteWebhookSecretRotationResponse = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -879,13 +1234,13 @@ export const siteWebhooksRegenerateSecret = async (workspaceId: string,
 
 
 
-export const getSiteWebhooksRegenerateSecretMutationKey = () => ['siteWebhooksRegenerateSecret'] as const;
+export const getSiteWebhookSecretRotationsCreateMutationKey = () => ['siteWebhookSecretRotationsCreate'] as const;
 
-export const getSiteWebhooksRegenerateSecretMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>, TError,SiteWebhooksRegenerateSecretMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>, TError,SiteWebhooksRegenerateSecretMutationVariables, TContext> => {
+export const getSiteWebhookSecretRotationsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>, TError,SiteWebhookSecretRotationsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>, TError,SiteWebhookSecretRotationsCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteWebhooksRegenerateSecretMutationKey();
+const mutationKey = getSiteWebhookSecretRotationsCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -895,10 +1250,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>, SiteWebhooksRegenerateSecretMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>, SiteWebhookSecretRotationsCreateMutationVariables> = (props) => {
           const {workspaceId,webhookId} = props ?? {};
 
-          return  siteWebhooksRegenerateSecret(workspaceId,webhookId,fetchOptions)
+          return  siteWebhookSecretRotationsCreate(workspaceId,webhookId,fetchOptions)
         }
 
 
@@ -908,10 +1263,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWebhooksRegenerateSecretMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>>
+    export type SiteWebhookSecretRotationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>>
 
-    export type SiteWebhooksRegenerateSecretMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWebhooksRegenerateSecretMutationVariables = {
+    export type SiteWebhookSecretRotationsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWebhookSecretRotationsCreateMutationVariables = {
 /**
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
@@ -920,16 +1275,16 @@ workspaceId: string;
 /** Unique identifier */
 webhookId: string}
 
-    /** Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only. */
-export const useSiteWebhooksRegenerateSecret = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>, TError,SiteWebhooksRegenerateSecretMutationVariables, TContext>, fetch?: RequestInit}
+    /** Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only. */
+export const useSiteWebhookSecretRotationsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>, TError,SiteWebhookSecretRotationsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>,
+        Awaited<ReturnType<typeof siteWebhookSecretRotationsCreate>>,
         TError,
-        SiteWebhooksRegenerateSecretMutationVariables,
+        SiteWebhookSecretRotationsCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWebhooksRegenerateSecretMutationOptions(options), queryClient);
+      return useMutation(getSiteWebhookSecretRotationsCreateMutationOptions(options), queryClient);
     }
     export const getSiteWebhooksTestUrl = (workspaceId: string,
     webhookId: string,) => {

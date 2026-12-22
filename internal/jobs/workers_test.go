@@ -149,7 +149,7 @@ func (e *riverEnv) workCtx() context.Context {
 // on its own. It rolls back with the test.
 func (e *riverEnv) clearQueue(t *testing.T) {
 	t.Helper()
-	_, err := e.queue.JobDeleteMany(t.Context(), river.NewJobDeleteManyParams().Queues(river.QueueDefault, broadcasts.Queue, jobs.QueueWebhooks, jobkind.QueueHTTPCalls))
+	_, err := e.queue.JobDeleteMany(t.Context(), river.NewJobDeleteManyParams().Queues(river.QueueDefault, broadcasts.Queue, jobkind.QueueWebhooks, jobkind.QueueHTTPCalls))
 	require.NoError(t, err)
 }
 
@@ -210,19 +210,19 @@ func TestDispatchFansOutToMatchingEnabledEndpoints(t *testing.T) {
 	e := newRiverEnv(t)
 
 	// Endpoint 100 filters to three event types; 101 is disabled.
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
 	kinds := e.queued(t)
 	assert.Equal(t, []string{jobs.DeliverWebhookArgs{}.Kind()}, kinds)
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// Filtered out: no endpoint of the workspace subscribes to it.
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
+	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// An endpoint with no filter receives every event (Globex's, workspace 2).
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
+	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID, fixtures.WebhookGlobexID}, endpoints)
 }
@@ -233,12 +233,12 @@ func TestDispatchRetriedQueuesEachDeliveryOnce(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
+	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID, fixtures.WebhookInitechAuditID}, endpoints)
 }
@@ -262,12 +262,12 @@ func TestDispatchSendsAuditEntriesOnlyToEndpointsThatSelectThem(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
+	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-audit")))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
 	e.clearQueue(t)
-	require.NoError(t, jobs.NewWebhookDispatcher().Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
+	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(systemevent.ContactCreated, "d-contact")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints, "an empty filter still receives customer events")
 }
@@ -384,7 +384,7 @@ func TestDeliverWebhookWorker(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	args := func(id int64) jobs.DeliverWebhookArgs {
-		return jobs.DeliverWebhookArgs{EndpointID: id, EventName: systemevent.EmailOpened, DeliveryID: "msg_1", Body: []byte(`{"a":1}`)}
+		return jobs.DeliverWebhookArgs{EndpointID: id, DeliveryID: "msg_1"}
 	}
 	rcv := newWebhookReceiver(t)
 	worker := func(allow webhook.Allowlist) *jobs.DeliverWebhookWorker {
@@ -432,7 +432,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 		return deliverWebhookWorker(env, toReceiver(target, webhook.NewClientAllowing(timeout, allow)), func() time.Time { return clock })
 	}
 	deliver := func(w *jobs.DeliverWebhookWorker) error {
-		return w.Work(ctx, job(jobs.DeliverWebhookArgs{EndpointID: fixtures.WebhookCodebasicsID, EventName: systemevent.EmailOpened, DeliveryID: "msg_1", Body: []byte(`{}`)}))
+		return w.Work(ctx, job(jobs.DeliverWebhookArgs{EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
 	}
 	state := func() *ent.WebhookEndpoint {
 		return ws.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().OnlyX(ctx)
@@ -530,7 +530,7 @@ func newDisableHarness(t *testing.T) *disableHarness {
 
 func (h *disableHarness) deliver() error {
 	return h.w.Work(context.Background(), job(jobs.DeliverWebhookArgs{
-		EndpointID: fixtures.WebhookCodebasicsID, EventName: systemevent.EmailOpened, DeliveryID: "msg_1", Body: []byte(`{}`),
+		EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1",
 	}))
 }
 
@@ -577,7 +577,7 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	// A delivery that was already enqueued finds the endpoint off: no request, no second mail.
 	require.NoError(t, h.deliver())
 	received := h.rcv.receivedJSON(t)
-	assert.Equal(t, []any{map[string]any{}}, received, "only the delivery that met the 410")
+	assert.Equal(t, []any{map[string]any{"a": float64(1)}}, received, "only the delivery that met the 410")
 	msgs = h.env.SystemMail.Messages()
 	notified = testhelper.MailRecipients(msgs)
 	assert.ElementsMatch(t, ownerEmails, notified)

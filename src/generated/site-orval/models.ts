@@ -115,7 +115,7 @@ export const ApiTokenScope = {
   'templates:read': 'templates:read',
   'templates:write': 'templates:write',
   'webhooks:read': 'webhooks:read',
-  'webhooks:regenerate': 'webhooks:regenerate',
+  'webhooks:rotate': 'webhooks:rotate',
   'webhooks:test': 'webhooks:test',
   'custom_fields:read': 'custom_fields:read',
   'custom_fields:write': 'custom_fields:write',
@@ -10201,7 +10201,7 @@ export const GrantableScope = {
   'templates:read': 'templates:read',
   'templates:write': 'templates:write',
   'webhooks:read': 'webhooks:read',
-  'webhooks:regenerate': 'webhooks:regenerate',
+  'webhooks:rotate': 'webhooks:rotate',
   'webhooks:test': 'webhooks:test',
   'custom_fields:read': 'custom_fields:read',
   'custom_fields:write': 'custom_fields:write',
@@ -11062,7 +11062,7 @@ export const PersonalScope = {
   'templates:read': 'templates:read',
   'templates:write': 'templates:write',
   'webhooks:read': 'webhooks:read',
-  'webhooks:regenerate': 'webhooks:regenerate',
+  'webhooks:rotate': 'webhooks:rotate',
   'webhooks:test': 'webhooks:test',
   'custom_fields:read': 'custom_fields:read',
   'custom_fields:write': 'custom_fields:write',
@@ -17506,6 +17506,14 @@ export interface SiteRecoveryCodesInput {
 }
 
 /**
+ * Request body for redelivering a kept delivery from the console
+ */
+export interface SiteRedeliverWebhookInput {
+  /** The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days. */
+  deliveryId: string;
+}
+
+/**
  * Replace the Workspace's sending rules as a whole: a cap or a window left out is removed
  */
 export interface SiteReplaceSendingRulesInput {
@@ -19725,8 +19733,6 @@ export interface SiteUpdateWebhookInput {
   failure?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
-  /** The resource's `recentAttempts` as read: taken and ignored */
-  recentAttempts?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */
   createdAt?: unknown;
   /** The resource's `updatedAt` as read: taken and ignored */
@@ -19886,6 +19892,29 @@ export interface SiteVerifyEmailResult {
 }
 
 /**
+ * Whether an attempt reached the receiver's 2xx answer.
+ */
+export type WebhookAttemptOutcome = typeof WebhookAttemptOutcome[keyof typeof WebhookAttemptOutcome];
+
+
+export const WebhookAttemptOutcome = {
+  delivered: 'delivered',
+  failed: 'failed',
+} as const;
+
+/**
+ * How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request).
+ */
+export type WebhookAttemptOrigin = typeof WebhookAttemptOrigin[keyof typeof WebhookAttemptOrigin];
+
+
+export const WebhookAttemptOrigin = {
+  schedule: 'schedule',
+  redelivery: 'redelivery',
+  test: 'test',
+} as const;
+
+/**
  * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
  * time), `blocked_address` (the URL names an address this instance does not permit),
  * `http_status` (a non-2xx answer, see `status`) and `network` (any other transport
@@ -19908,6 +19937,10 @@ export interface SiteWebhookAttempt {
   id: EntityId;
   deliveryId: string;
   eventType: string;
+  /** `delivered` when the receiver answered 2xx, `failed` otherwise */
+  outcome: WebhookAttemptOutcome;
+  /** How the attempt was made */
+  origin: WebhookAttemptOrigin;
   createdAt: Timestamp;
   httpStatus?: number;
   errorKind?: WebhookErrorKind;
@@ -19970,12 +20003,46 @@ export interface SiteWebhookEndpointResource {
   failure?: WebhookFailure;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
-  /** The latest 100 requests, newest first. Only included by the detail operation. */
-  recentAttempts?: SiteWebhookAttempt[];
   /** Creation timestamp */
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/**
+ * A kept Webhook delivery sent again.
+ */
+export interface SiteWebhookRedelivery {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
+ * What a Redelivery answers: the delivery that was queued to be sent again.
+ */
+export interface SiteWebhookRedeliveryResponse {
+  /** The delivery's `webhook-id`, the one the receiver gets again */
+  deliveryId: string;
+}
+
+/**
+ * A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours.
+ */
+export interface SiteWebhookSecretRotation {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
+ * A started secret rotation, with the endpoint as it stands under the new secret.
+ */
+export interface SiteWebhookSecretRotationResponse {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when the previous secret keeps signing beside the new one */
+  previousSecretExpiresAt: Timestamp;
+  /** The endpoint under its new secret: its `secret` is the one to install */
+  webhook: SiteWebhookEndpointResource;
 }
 
 /**
@@ -22046,6 +22113,38 @@ export type SiteWebhooksListParams = {
 export type SiteWebhooksList200 = {
   /** List of items */
   items: SiteWebhookEndpointResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteWebhookAttemptsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Only the attempts with this outcome */
+  outcome?: WebhookAttemptOutcome;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteWebhookAttemptsList200 = {
+  /** List of items */
+  items: SiteWebhookAttempt[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

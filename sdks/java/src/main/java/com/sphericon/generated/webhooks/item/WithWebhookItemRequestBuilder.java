@@ -11,7 +11,9 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateWebhookInput;
 import com.sphericon.generated.models.WebhookResource;
-import com.sphericon.generated.webhooks.item.regeneratesecret.RegenerateSecretRequestBuilder;
+import com.sphericon.generated.webhooks.item.attempts.AttemptsRequestBuilder;
+import com.sphericon.generated.webhooks.item.redeliveries.RedeliveriesRequestBuilder;
+import com.sphericon.generated.webhooks.item.secretrotations.SecretRotationsRequestBuilder;
 import com.sphericon.generated.webhooks.item.testdeliveries.TestDeliveriesRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
@@ -23,12 +25,28 @@ import java.util.Objects;
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
     /**
-     * The regenerateSecret property
-     * @return a {@link RegenerateSecretRequestBuilder}
+     * The attempts property
+     * @return a {@link AttemptsRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public RegenerateSecretRequestBuilder regenerateSecret() {
-        return new RegenerateSecretRequestBuilder(pathParameters, requestAdapter);
+    public AttemptsRequestBuilder attempts() {
+        return new AttemptsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The redeliveries property
+     * @return a {@link RedeliveriesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public RedeliveriesRequestBuilder redeliveries() {
+        return new RedeliveriesRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The secretRotations property
+     * @return a {@link SecretRotationsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public SecretRotationsRequestBuilder secretRotations() {
+        return new SecretRotationsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The testDeliveries property

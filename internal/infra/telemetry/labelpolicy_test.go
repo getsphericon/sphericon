@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -119,7 +120,7 @@ func runJob(t *testing.T, env *testhelper.TestEnv, cfg *config.Config, srvAddr, 
 	require.NoError(t, err)
 	admin := testhelper.RiverClientOn(t, pool)
 	purge := func() {
-		_, err := admin.JobDeleteMany(ctx, river.NewJobDeleteManyParams().Queues(river.QueueDefault, broadcasts.Queue, jobs.QueueWebhooks, events.QueueEvents))
+		_, err := admin.JobDeleteMany(ctx, river.NewJobDeleteManyParams().Queues(river.QueueDefault, broadcasts.Queue, jobkind.QueueWebhooks, events.QueueEvents))
 		require.NoError(t, err)
 	}
 	purge()

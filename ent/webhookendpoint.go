@@ -34,6 +34,12 @@ type WebhookEndpoint struct {
 	URL string `json:"url,omitempty"`
 	// SecretEncrypted holds the value of the "secret_encrypted" field.
 	SecretEncrypted string `json:"-"`
+	// PreviousSecretEncrypted holds the value of the "previous_secret_encrypted" field.
+	PreviousSecretEncrypted *string `json:"-"`
+	// SecretRotatedAt holds the value of the "secret_rotated_at" field.
+	SecretRotatedAt *time.Time `json:"secret_rotated_at,omitempty"`
+	// PreviousSecretExpiresAt holds the value of the "previous_secret_expires_at" field.
+	PreviousSecretExpiresAt *time.Time `json:"previous_secret_expires_at,omitempty"`
 	// APIVersion holds the value of the "api_version" field.
 	APIVersion apiversion.Version `json:"api_version,omitempty"`
 	// EventTypes holds the value of the "event_types" field.
@@ -56,11 +62,13 @@ type WebhookEndpointEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Attempts holds the value of the attempts edge.
 	Attempts []*WebhookAttempt `json:"attempts,omitempty"`
+	// Deliveries holds the value of the deliveries edge.
+	Deliveries []*WebhookDelivery `json:"deliveries,omitempty"`
 	// Health holds the value of the health edge.
 	Health *WebhookEndpointHealth `json:"health,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -83,12 +91,21 @@ func (e WebhookEndpointEdges) AttemptsOrErr() ([]*WebhookAttempt, error) {
 	return nil, &NotLoadedError{edge: "attempts"}
 }
 
+// DeliveriesOrErr returns the Deliveries value or an error if the edge
+// was not loaded in eager-loading.
+func (e WebhookEndpointEdges) DeliveriesOrErr() ([]*WebhookDelivery, error) {
+	if e.loadedTypes[2] {
+		return e.Deliveries, nil
+	}
+	return nil, &NotLoadedError{edge: "deliveries"}
+}
+
 // HealthOrErr returns the Health value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e WebhookEndpointEdges) HealthOrErr() (*WebhookEndpointHealth, error) {
 	if e.Health != nil {
 		return e.Health, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: webhookendpointhealth.Label}
 	}
 	return nil, &NotLoadedError{edge: "health"}
@@ -103,9 +120,9 @@ func (*WebhookEndpoint) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case webhookendpoint.FieldID, webhookendpoint.FieldWorkspaceID, webhookendpoint.FieldRevision, webhookendpoint.FieldHealthGeneration:
 			values[i] = new(sql.NullInt64)
-		case webhookendpoint.FieldURL, webhookendpoint.FieldSecretEncrypted, webhookendpoint.FieldAPIVersion, webhookendpoint.FieldDisabledReason:
+		case webhookendpoint.FieldURL, webhookendpoint.FieldSecretEncrypted, webhookendpoint.FieldPreviousSecretEncrypted, webhookendpoint.FieldAPIVersion, webhookendpoint.FieldDisabledReason:
 			values[i] = new(sql.NullString)
-		case webhookendpoint.FieldCreatedAt, webhookendpoint.FieldUpdatedAt, webhookendpoint.FieldDisabledAt:
+		case webhookendpoint.FieldCreatedAt, webhookendpoint.FieldUpdatedAt, webhookendpoint.FieldSecretRotatedAt, webhookendpoint.FieldPreviousSecretExpiresAt, webhookendpoint.FieldDisabledAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -163,6 +180,27 @@ func (_m *WebhookEndpoint) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field secret_encrypted", values[i])
 			} else if value.Valid {
 				_m.SecretEncrypted = value.String
+			}
+		case webhookendpoint.FieldPreviousSecretEncrypted:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_secret_encrypted", values[i])
+			} else if value.Valid {
+				_m.PreviousSecretEncrypted = new(string)
+				*_m.PreviousSecretEncrypted = value.String
+			}
+		case webhookendpoint.FieldSecretRotatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field secret_rotated_at", values[i])
+			} else if value.Valid {
+				_m.SecretRotatedAt = new(time.Time)
+				*_m.SecretRotatedAt = value.Time
+			}
+		case webhookendpoint.FieldPreviousSecretExpiresAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field previous_secret_expires_at", values[i])
+			} else if value.Valid {
+				_m.PreviousSecretExpiresAt = new(time.Time)
+				*_m.PreviousSecretExpiresAt = value.Time
 			}
 		case webhookendpoint.FieldAPIVersion:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -222,6 +260,11 @@ func (_m *WebhookEndpoint) QueryAttempts() *WebhookAttemptQuery {
 	return NewWebhookEndpointClient(_m.config).QueryAttempts(_m)
 }
 
+// QueryDeliveries queries the "deliveries" edge of the WebhookEndpoint entity.
+func (_m *WebhookEndpoint) QueryDeliveries() *WebhookDeliveryQuery {
+	return NewWebhookEndpointClient(_m.config).QueryDeliveries(_m)
+}
+
 // QueryHealth queries the "health" edge of the WebhookEndpoint entity.
 func (_m *WebhookEndpoint) QueryHealth() *WebhookEndpointHealthQuery {
 	return NewWebhookEndpointClient(_m.config).QueryHealth(_m)
@@ -266,6 +309,18 @@ func (_m *WebhookEndpoint) String() string {
 	builder.WriteString(_m.URL)
 	builder.WriteString(", ")
 	builder.WriteString("secret_encrypted=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("previous_secret_encrypted=<sensitive>")
+	builder.WriteString(", ")
+	if v := _m.SecretRotatedAt; v != nil {
+		builder.WriteString("secret_rotated_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.PreviousSecretExpiresAt; v != nil {
+		builder.WriteString("previous_secret_expires_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("api_version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.APIVersion))
