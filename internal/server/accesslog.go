@@ -1,6 +1,8 @@
 package server
 
 import (
+	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -17,10 +19,11 @@ import (
 // headers, body and client address are not logged. It sits outside the timeout and the limiter,
 // so a 429, a 413 and a 504 are recorded with the status the client got.
 //
-// A 5xx is an error. A 4xx is the answer the request called for (a wrong password, a visitor who is
-// not signed in), so it is logged at the level of a success: info, or debug on a public endpoint
-// that a page or a mailbox calls constantly (the open pixel, the tracker, collect). The probes are
-// not logged at all.
+// A 5xx is an error, unless the client hung up before the answer: its request's context is canceled
+// then (a request that ran out of time has passed its deadline instead). A 4xx is the answer the
+// request called for (a wrong password, a visitor who is not signed in), so it is logged at the
+// level of a success: info, or debug on a public endpoint that a page or a mailbox calls constantly
+// (the open pixel, the tracker, collect). The probes are not logged at all.
 func accessLog(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == paths.Healthz || r.URL.Path == paths.Readyz {
@@ -35,7 +38,7 @@ func accessLog(next http.Handler) http.Handler {
 		if status == 0 {
 			status = http.StatusOK
 		}
-		slog.Log(r.Context(), accessLevel(r.URL.Path, status), "request",
+		slog.Log(r.Context(), accessLevel(r.Context(), r.URL.Path, status), "request",
 			"method", r.Method,
 			"path", logging.RedactedPath(r.URL.Path),
 			"status", status,
@@ -45,9 +48,10 @@ func accessLog(next http.Handler) http.Handler {
 	})
 }
 
-func accessLevel(path string, status int) slog.Level {
+func accessLevel(ctx context.Context, path string, status int) slog.Level {
+	hungUp := errors.Is(ctx.Err(), context.Canceled)
 	switch {
-	case status >= http.StatusInternalServerError:
+	case status >= http.StatusInternalServerError && !hungUp:
 		return slog.LevelError
 	case path == "/t.js" || strings.HasPrefix(path, paths.Forms+"/") || strings.HasPrefix(path, paths.LinkOpen) || isCollectPath(path):
 		return slog.LevelDebug
