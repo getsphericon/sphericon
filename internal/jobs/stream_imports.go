@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 )
@@ -53,9 +52,9 @@ func (w *StreamImportWorker) Work(ctx context.Context, job *river.Job[connection
 		Prepare: func(reader v1.ImportReader) connections.PrepareImportEffects {
 			switch reader {
 			case v1.ImportReader_IMPORT_READER_CUSTOMERS:
-				return w.customers.Prepare
+				return w.customers.Prepare()
 			case v1.ImportReader_IMPORT_READER_ORDERS:
-				return w.orders.PrepareImport
+				return w.orders.PrepareImport()
 			case v1.ImportReader_IMPORT_READER_EVENTS, v1.ImportReader_IMPORT_READER_UNSPECIFIED:
 			}
 			return w.history.Prepare(target)
@@ -86,6 +85,6 @@ func (w *SweepStreamImportsWorker) Work(ctx context.Context, _ *river.Job[SweepS
 		return err
 	}
 	return jobextension.QueueEach(ctx, due, func(run connections.DueImport) river.JobArgs {
-		return connections.StreamImportArgs{Workspace: jobkind.Workspace{WorkspaceID: run.WorkspaceID}, ConnectionID: run.ConnectionID, StreamID: run.StreamID}
+		return connections.StreamImportArgs{WorkspaceID: run.WorkspaceID, ConnectionID: run.ConnectionID, StreamID: run.StreamID}
 	})
 }

@@ -49,7 +49,7 @@ func NewOrderSync(accounts *Module, recording *eventrecording.Module) *OrderSync
 
 func (m *OrderSync) RunOrderImport(ctx context.Context, s *ent.Scoped, run ImportRun, options ImportOptions) (OrderImportProgress, error) {
 	_, err := m.accounts.runImportPage(ctx, s, ImportPageInput{
-		Run: run, Reader: v1.ImportReader_IMPORT_READER_ORDERS, Prepare: m.PrepareImport,
+		Run: run, Reader: v1.ImportReader_IMPORT_READER_ORDERS, Prepare: m.prepareImport,
 	}, &importstream.Settings{SyncMode: options.SyncMode, Parameters: options.Parameters})
 	if err != nil {
 		return OrderImportProgress{}, err
@@ -57,8 +57,11 @@ func (m *OrderSync) RunOrderImport(ctx context.Context, s *ent.Scoped, run Impor
 	return m.accounts.ReadOrderImportProgress(ctx, s, run.Target.ConnectionID, run.Target.StreamID)
 }
 
-// PrepareImport applies a page of historical orders (PrepareImportEffects).
-func (m *OrderSync) PrepareImport(_ context.Context, binding AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+// PrepareImport applies the pages of historical orders.
+func (m *OrderSync) PrepareImport() PrepareImportEffects { return m.prepareImport }
+
+// prepareImport applies a page of historical orders (PrepareImportEffects).
+func (m *OrderSync) prepareImport(_ context.Context, binding AccountBinding, _ importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
 	return func(ctx context.Context, ts *ent.Scoped, progress *importstream.Progress) error {
 		if err := m.recordOrderPage(ctx, ts, binding, page, nil); err != nil {
 			return err

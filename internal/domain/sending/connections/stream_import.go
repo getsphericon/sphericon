@@ -5,17 +5,10 @@ import (
 	"errors"
 	"time"
 
-	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqljson"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/connectionimportstream"
-	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
-	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -108,18 +101,28 @@ func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, target Imp
 	return streamImport(state, held), nil
 }
 
-// StreamReader is what the stream reads, as its Provider declares it.
-func (m *Module) StreamReader(ctx context.Context, s *ent.Scoped, target ImportTarget) (v1.ImportReader, error) {
-	row, err := m.readImportConnection(ctx, s, target.ConnectionID)
+// StreamImportCommand names a stream's import a Member drives. Allow refuses the Member by what the
+// stream reads, which only its Provider declares.
+type StreamImportCommand struct {
+	Target ImportTarget
+	Allow  func(v1.ImportReader) error
+}
+
+// allow asks command.Allow about what the stream reads.
+func (m *Module) allow(ctx context.Context, s *ent.Scoped, command StreamImportCommand) error {
+	row, err := m.readImportConnection(ctx, s, command.Target.ConnectionID)
 	if err != nil {
-		return 0, err
+		return err
 	}
 	source, err := m.catalog.DataSource(ctx, row.ProviderID)
 	if err != nil {
-		return 0, err
+		return err
 	}
-	stream, err := providercatalog.ImportStream(source, target.StreamID)
-	return stream.GetReader(), err
+	stream, err := providercatalog.ImportStream(source, command.Target.StreamID)
+	if err != nil {
+		return err
+	}
+	return command.Allow(stream.GetReader())
 }
 
 // importSettings checks settings against what the stream declares and keeps what its reader takes.
@@ -139,7 +142,11 @@ func importSettings(access importAccess, settings importstream.Settings) (import
 }
 
 // SaveStreamImport saves what a stream's import reads. Changed settings end its run.
-func (m *Module) SaveStreamImport(ctx context.Context, s *ent.Scoped, target ImportTarget, settings importstream.Settings) (StreamImport, error) {
+func (m *Module) SaveStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand, settings importstream.Settings) (StreamImport, error) {
+	if err := m.allow(ctx, s, command); err != nil {
+		return StreamImport{}, err
+	}
+	target := command.Target
 	access, err := m.requireImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	if err != nil {
 		return StreamImport{}, err
@@ -155,8 +162,8 @@ func (m *Module) SaveStreamImport(ctx context.Context, s *ent.Scoped, target Imp
 }
 
 // StartStreamImport starts a run from the beginning with the saved settings.
-func (m *Module) StartStreamImport(ctx context.Context, s *ent.Scoped, target ImportTarget) (StreamImport, error) {
-	return m.run(ctx, s, target, func(state importstream.State) (importstream.State, error) {
+func (m *Module) StartStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
+	return m.run(ctx, s, command, func(state importstream.State) (importstream.State, error) {
 		if state.Progress.Phase == importstream.InProgress {
 			return state, ErrImportRunning
 		}
@@ -166,8 +173,8 @@ func (m *Module) StartStreamImport(ctx context.Context, s *ent.Scoped, target Im
 
 // ResumeStreamImport goes on with a paused or failed run from its position. A run that goes on
 // already is left as it is.
-func (m *Module) ResumeStreamImport(ctx context.Context, s *ent.Scoped, target ImportTarget) (StreamImport, error) {
-	return m.run(ctx, s, target, func(state importstream.State) (importstream.State, error) {
+func (m *Module) ResumeStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
+	return m.run(ctx, s, command, func(state importstream.State) (importstream.State, error) {
 		switch state.Progress.Phase {
 		case importstream.InProgress, importstream.Paused, importstream.Failed:
 			return state, nil
@@ -179,7 +186,11 @@ func (m *Module) ResumeStreamImport(ctx context.Context, s *ent.Scoped, target I
 
 // run sets a stream's import running from the position from gives, with its job, once the account
 // can read the stream with its saved settings.
-func (m *Module) run(ctx context.Context, s *ent.Scoped, target ImportTarget, from func(importstream.State) (importstream.State, error)) (StreamImport, error) {
+func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCommand, from func(importstream.State) (importstream.State, error)) (StreamImport, error) {
+	if err := m.allow(ctx, s, command); err != nil {
+		return StreamImport{}, err
+	}
+	target := command.Target
 	id, streamID := target.ConnectionID, target.StreamID
 	row, saved, err := m.readImportStream(ctx, s, id, streamID)
 	if err != nil {
@@ -216,7 +227,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, target ImportTarget, fr
 		if err := m.saveStreamIn(ctx, lock, id, access.account, streamUpdate{id: streamID, state: next}); err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, StreamImportArgs{Workspace: jobkind.Workspace{WorkspaceID: ts.WorkspaceID()}, ConnectionID: id, StreamID: streamID}, nil)
+		return q.Enqueue(ctx, StreamImportArgs{WorkspaceID: ts.WorkspaceID(), ConnectionID: id, StreamID: streamID}, nil)
 	})
 	if err != nil {
 		return StreamImport{}, err
@@ -226,7 +237,11 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, target ImportTarget, fr
 
 // PauseStreamImport stops a run until it is resumed. A page being read is dropped. An import that
 // does not run is left as it is.
-func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, target ImportTarget) (StreamImport, error) {
+func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
+	if err := m.allow(ctx, s, command); err != nil {
+		return StreamImport{}, err
+	}
+	target := command.Target
 	id, streamID := target.ConnectionID, target.StreamID
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := lock.Scope()
@@ -341,40 +356,4 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 		return true, jobrun.Outcome{Err: err}
 	}
 	return true, jobrun.Outcome{Wait: wait}
-}
-
-// DueImport names a running import, and its Workspace.
-type DueImport struct {
-	WorkspaceID  int64
-	ConnectionID int64
-	StreamID     string
-}
-
-// ImportsDue lists, across Workspaces, the running imports of the kept, unheld Connections of the
-// live Workspaces: those the periodic sweep queues a job for, one whose job waits or works already
-// getting none beside it.
-func (m *Module) ImportsDue(ctx context.Context, u *ent.Unscoped) ([]DueImport, error) {
-	rows, err := u.ConnectionImportStream.Query().
-		Where(running(), connectionimportstream.HasConnectionWith(
-			connection.Paused(false), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live()),
-			connection.HasProviderStateWith(connectionproviderstate.SettingsStoppedAtIsNil()),
-		)).
-		Order(ent.Asc(connectionimportstream.FieldID)).
-		Select(connectionimportstream.FieldID, connectionimportstream.FieldWorkspaceID, connectionimportstream.FieldConnectionID,
-			connectionimportstream.FieldStreamID).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	due := make([]DueImport, len(rows))
-	for i, row := range rows {
-		due[i] = DueImport{WorkspaceID: row.WorkspaceID, ConnectionID: row.ConnectionID, StreamID: row.StreamID}
-	}
-	return due, nil
-}
-
-func running() predicate.ConnectionImportStream {
-	return func(s *sql.Selector) {
-		s.Where(sqljson.ValueEQ(connectionimportstream.FieldProgress, string(importstream.InProgress), sqljson.Path("Phase")))
-	}
 }

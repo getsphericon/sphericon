@@ -79,11 +79,14 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, target connections
 }
 
 func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, run connections.ImportRun) (importstream.Progress, error) {
-	return u.connections.RunImportPage(ctx, s, connections.ImportPageInput{Run: run, Reader: v1.ImportReader_IMPORT_READER_CUSTOMERS, Prepare: u.Prepare})
+	return u.connections.RunImportPage(ctx, s, connections.ImportPageInput{Run: run, Reader: v1.ImportReader_IMPORT_READER_CUSTOMERS, Prepare: u.prepare})
 }
 
-// Prepare applies a page of customers through Contact intake (connections.PrepareImportEffects).
-func (u *UseCase) Prepare(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+// Prepare applies the pages of customers through Contact intake.
+func (u *UseCase) Prepare() connections.PrepareImportEffects { return u.prepare }
+
+// prepare applies a page of customers (connections.PrepareImportEffects).
+func (u *UseCase) prepare(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
 	store := accountIdentity(binding, page)
 	rows := make([]contacts.IntakeInput, 0, len(page.GetOperations()))
 	var skipped int64

@@ -62,12 +62,13 @@ func setupDeskImport(t *testing.T, mode string) *deskImport {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now), supportDeskJourneyFixtures(t))
 	d := &deskImport{env: env, desk: desk, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	// test writes: authorize the desk and configure the stream the test imports.
+	// test writes: authorize the desk the test imports from.
 	account, err := d.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		ProviderID: integrationstest.SupportDeskProviderID, Name: "Support desk", Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: d.workspace})
 	require.NoError(t, err)
 	d.connection = account.ID
+	// test writes: configure the stream the test imports.
 	saved, err := d.owner.SiteStreamImportsUpdate(t.Context(), &siteapi.SetStreamImportInput{
 		SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{},
 	}, siteapi.SiteStreamImportsUpdateParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
@@ -84,14 +85,17 @@ func (d *deskImport) read(t *testing.T, client *siteapi.Client) *siteapi.StreamI
 }
 
 func (d *deskImport) start(ctx context.Context, client *siteapi.Client) (*siteapi.StreamImport, error) {
+	// test writes: the run is the operation under test.
 	return client.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
 }
 
 func (d *deskImport) pause(ctx context.Context, client *siteapi.Client) (*siteapi.StreamImport, error) {
+	// test writes: the run is the operation under test.
 	return client.SiteStreamImportsPause(ctx, siteapi.SiteStreamImportsPauseParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
 }
 
 func (d *deskImport) resume(ctx context.Context, client *siteapi.Client) (*siteapi.StreamImport, error) {
+	// test writes: the run is the operation under test.
 	return client.SiteStreamImportsResume(ctx, siteapi.SiteStreamImportsResumeParams{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
 }
 
@@ -117,6 +121,7 @@ func inBothModes(t *testing.T, test func(t *testing.T, d *deskImport)) {
 
 func TestSiteStreamImportRunsInTheBackground(t *testing.T) {
 	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
 		ctx := t.Context()
 		member := d.env.SiteActor(t, fixtures.MemberMaryEmail)
 		_, err := d.start(ctx, member)
@@ -154,6 +159,7 @@ func TestSiteStreamImportRunsInTheBackground(t *testing.T) {
 
 func TestSiteStreamImportRetriesFromTheCommittedPage(t *testing.T) {
 	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
 		var down atomic.Bool
 		down.Store(true)
 		d.desk.betweenPages = func() error {
@@ -224,6 +230,7 @@ func TestSiteStreamImportContinuesPastItsTimeLimit(t *testing.T) {
 
 func TestSiteStreamImportPausesAndResumes(t *testing.T) {
 	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
 		ctx := context.WithoutCancel(t.Context())
 		d.desk.betweenPages = func() error {
 			d.desk.betweenPages = nil
@@ -288,8 +295,8 @@ func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
 	require.NoError(t, err)
 	lost, err := secrets.NewCipher(keyset)
 	require.NoError(t, err)
-	// test writes: the startup check of an Instance, with the key the settings open for or another.
 	judge := func(cipher *secrets.Cipher) {
+		// test writes: the startup check of an Instance, with the key the settings open for or another.
 		check := connections.NewCompatibility(d.env.Unscoped, cipher, time.Now, integrations.SenderSettingsWriter())
 		assert.Empty(t, check(ctx, providerexec.NewRegistry(), nil, d.desk.Manifest()))
 	}

@@ -32,8 +32,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
-	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -734,15 +732,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*callbackinterpretation.OrderHooks](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSweepStoreOrdersWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewReconcileStoreOrdersWorker(unscoped, do.MustInvoke[*connections.OrderSync](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSweepStreamImportsWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewStreamImportWorker(jobs.Deps{
-			Unscoped: unscoped, Clock: do.MustInvoke[app.Clock](injector),
-			Connections:    do.MustInvoke[*connections.Module](injector),
-			StoreOrderSync: do.MustInvoke[*connections.OrderSync](injector),
-			CustomerImport: do.MustInvoke[*customerimport.UseCase](injector),
-			EventImport:    do.MustInvoke[*eventimport.UseCase](injector),
-		}))
-
+		addStreamImportWorkers(tb, p, txDB, cfg, injector, unscoped)
 		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewDeleteImageFilesWorker(do.MustInvoke[*images.Module](injector)))
