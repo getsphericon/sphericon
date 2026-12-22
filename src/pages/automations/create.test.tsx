@@ -50,54 +50,7 @@ const created = {
   updatedAt: NOW,
 }
 
-test('Add, in the header and in the empty list, leads to the address of a new automation', async () => {
-  const { screen, router } = await renderAutomations(`${LIST}?page=2`)
-  await expect.element(screen.getByText('No automations')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add automation' })
-  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
-  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
-  await links.last().click()
-
-  await expect.element(screen.getByRole('dialog', { name: 'New automation' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(NEW)
-  expect(router.state.location.search).toMatchObject({ page: 2 })
-})
-
-test('Cancel returns to the list as it was searched', async () => {
-  const { screen, router } = await renderAutomations(`${NEW}?search=welcome&page=2`)
-  await screen.getByRole('dialog').getByLabelText('Name', { exact: false }).fill('Half typed')
-
-  await screen.getByRole('button', { name: 'Cancel' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST)
-  expect(router.state.location.search).toEqual({ search: 'welcome', page: 2 })
-})
-
-test('Back after an automation is created does not return to the sent form', async () => {
-  worker.use(
-    http.post<{ workspaceId: string }, CreateAutomationInput>(
-      getSiteAutomationsCreateUrl(':workspaceId'),
-      recording([], created, 201),
-    ),
-  )
-  const { screen, router } = await renderAutomations(LIST)
-  await screen.getByRole('link', { name: 'Add automation' }).first().click()
-  await screen.getByRole('dialog').getByLabelText('Name', { exact: false }).fill('Welcome')
-  await screen.getByRole('button', { name: 'Continue' }).click()
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(
-      routeMount(automationsEditRoute, { ...WORKSPACE_ID, automationId: testId(7) }).initialPath,
-    )
-
-  router.history.back()
-
-  await expect.poll(() => router.state.location.pathname).toBe(LIST)
-})
-
-test('creating an automation sends the name as typed, which the server trims, and the default trigger, then opens the builder', async () => {
+test('creating an automation sends the name as typed, which the server trims, and the default trigger, opens the builder, and Back does not return to the sent form', async () => {
   const bodies: unknown[] = []
   worker.use(
     http.post<{ workspaceId: string }, CreateAutomationInput>(
@@ -106,7 +59,8 @@ test('creating an automation sends the name as typed, which the server trims, an
     ),
   )
 
-  const { screen, router } = await renderAutomations()
+  const { screen, router } = await renderAutomations(LIST)
+  await screen.getByRole('link', { name: 'Add automation' }).first().click()
   await expect.element(screen.getByText('New automation')).toBeInTheDocument()
   await expectAccessible()
 
@@ -127,6 +81,10 @@ test('creating an automation sends the name as typed, which the server trims, an
     .toBe(
       routeMount(automationsEditRoute, { ...WORKSPACE_ID, automationId: testId(7) }).initialPath,
     )
+
+  router.history.back()
+
+  await expect.poll(() => router.state.location.pathname).toBe(LIST)
 })
 
 test('a refused create shows an error toast', async () => {

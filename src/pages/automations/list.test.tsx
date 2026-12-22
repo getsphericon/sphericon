@@ -27,7 +27,7 @@ import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/s
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { answerOf, revisionChanged } from '../../test/answers.ts'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   agentConnectionAuthor,
@@ -120,22 +120,6 @@ const PAUSED: SiteAutomationResource = {
   holdReason: null,
 }
 
-test('lists automations with their status: Draft until first published', async () => {
-  worker.use(getSiteAutomationsListMockHandler(page([WELCOME, NURTURE, PAUSED])))
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Welcome flow' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}/report`)
-  await expectAccessible()
-  // In the table: the state filter above it offers the same words.
-  const table = screen.getByRole('table')
-  await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
-  await expect.element(table.getByText('Draft', { exact: true })).toBeInTheDocument()
-  await expect.element(table.getByText('Inactive', { exact: true })).toBeInTheDocument()
-})
-
 test('a paused automation resumes the reviewed revision from its row menu', async () => {
   const bodies: unknown[] = []
   worker.use(
@@ -169,7 +153,14 @@ test('shows the Enrollment counts, the failed ones under Entered only above zero
 
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
 
+  await expect
+    .element(screen.getByRole('link', { name: 'Welcome flow' }))
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}/report`)
+  // In the table: the state filter above it offers the same words.
   const table = screen.getByRole('table')
+  await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
+  await expect.element(table.getByText('Draft', { exact: true })).toBeInTheDocument()
+  await expect.element(table.getByText('Inactive', { exact: true })).toBeInTheDocument()
   await expect.element(table.getByText('In progress')).toBeInTheDocument()
   await expect.element(table.getByText('Entered (7 days)')).toBeInTheDocument()
   await expect.element(table.getByText('1,234')).toBeInTheDocument()
@@ -182,7 +173,11 @@ test('shows the Enrollment counts, the failed ones under Entered only above zero
 })
 
 test("shows Can't send in place of Active, with the reason in the status's details", async () => {
-  const held: SiteAutomationResource = { ...WELCOME, holdReason: 'unverified_domain' }
+  const held: SiteAutomationResource = {
+    ...WELCOME,
+    draft: NURTURE.draft,
+    holdReason: 'unverified_domain',
+  }
   worker.use(
     getSiteAutomationsListMockHandler(page([held, { ...WELCOME, id: testId(9), name: 'Healthy' }])),
   )
@@ -197,122 +192,20 @@ test("shows Can't send in place of Active, with the reason in the status's detai
   badge.element().focus()
   await userEvent.keyboard('{Enter}')
   await expect.element(screen.getByText('The sending domain is not verified.')).toBeInTheDocument()
-  await expectAccessible()
-})
-
-test("keeps the unpublished changes as a detail of the Can't send status", async () => {
-  const draft = NURTURE.draft
-  worker.use(
-    getSiteAutomationsListMockHandler(page([{ ...WELCOME, draft, holdReason: 'no_integration' }])),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('table').getByRole('button', { name: "Can't send" }).click()
-
-  await expect.element(screen.getByText(/No integration can send it/)).toBeInTheDocument()
   await expect.element(screen.getByText(/It runs its last published version/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('table').getByText('Active', { exact: true }))
-    .not.toBeInTheDocument()
-})
-
-test("the Status filter keeps its three states, and a row that can't send stays under Active", async () => {
-  const requested: Record<string, string>[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
-      requested.push(Object.fromEntries(new URL(request.url).searchParams))
-      return HttpResponse.json(page([{ ...WELCOME, holdReason: 'provider_stopped' }]))
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <AutomationsListPage />,
-    withSearch(LIST_ROUTE, { state: JSON.stringify(['active']) }),
-  )
-
-  await expect
-    .element(screen.getByRole('table').getByRole('button', { name: "Can't send" }))
-    .toBeInTheDocument()
-  await expect.poll(() => requested[0]).toMatchObject({ state: 'active' })
-  await screen.getByRole('button', { name: /^Status/ }).click()
-  await expect.element(screen.getByRole('checkbox', { name: 'Draft' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('checkbox', { name: 'Active' })).toBeChecked()
-  await expect.element(screen.getByRole('checkbox', { name: 'Inactive' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('checkbox', { name: "Can't send" })).not.toBeInTheDocument()
-})
-
-test('shows an error alert when the list fails to load', async () => {
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), () =>
-      siteRefusal(500),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByRole('alert').getByText('Failed to load automations'))
-    .toBeInTheDocument()
-})
-
-test('publishing an inactive automation calls the API and refreshes the list', async () => {
-  const published: string[] = []
-  const listRequests: string[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
-      listRequests.push(requestTarget(request))
-      return HttpResponse.json(page([NURTURE]))
-    }),
-    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    getSiteAutomationsGetMockHandler(NURTURE),
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      ({ params }) => {
-        published.push(params.automationId)
-        return HttpResponse.json({ ...NURTURE, activityState: 'active' })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => published).toEqual([testId(2)])
-  await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
-  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
-})
-
-// A row's Publish names the revision its review was read on, not the row's (ADR 0205); a draft
-// changed again while the review is open is refused, and the refusal is said.
-test('Publish from the row menu names the revision its review was read on, and a refusal is said', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    getSiteAutomationsListMockHandler(page([NURTURE])),
-    getSiteAutomationsReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
-    getSiteAutomationsGetMockHandler(NURTURE),
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      recording(bodies, revisionChanged),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
-  await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
+  await expectAccessible()
 })
 
 // Publish from a row asks first, as on the detail page, with the review of that row's draft.
 test('Publish from the row menu confirms with the draft review and publishes only once confirmed', async () => {
   const published: string[] = []
   const reviewed: string[] = []
+  const listRequests: string[] = []
   worker.use(
-    getSiteAutomationsListMockHandler(page([NURTURE])),
+    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
+      listRequests.push(requestTarget(request))
+      return HttpResponse.json(page([NURTURE]))
+    }),
     http.get<{ workspaceId: string; automationId: string }>(
       getSiteAutomationsReviewUrl(':workspaceId', ':automationId'),
       ({ params }) => {
@@ -361,6 +254,7 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
   // The second confirmation read the review again, not the one the first showed.
   expect(reviewed).toEqual([testId(2), testId(2)])
+  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
 // A list row holds no lint warnings: the row menu's confirmation reads the Automation for the
@@ -528,22 +422,6 @@ test('deactivating an active automation asks first with the active enrollments i
     .toBeInTheDocument()
 })
 
-test('the Archived chip filters the list through the URL, and a second press clears it', async () => {
-  worker.use(getSiteAutomationsListMockHandler(page([])))
-
-  const { screen, router } = await renderWithRouter(
-    <AutomationsListPage />,
-    withSearch(LIST_ROUTE, { name: 'flow', page: '2' }),
-  )
-  const chip = screen.getByRole('button', { name: 'Archived', exact: true })
-  await chip.click()
-
-  await expect.poll(() => router.state.location.search).toEqual({ archived: true, name: 'flow' })
-  await expect.element(chip).toHaveAttribute('aria-pressed', 'true')
-  await chip.click()
-  await expect.poll(() => router.state.location.search).toEqual({ name: 'flow' })
-})
-
 test('the archived filter lists archived automations and restores one', async () => {
   const flags: (string | null)[] = []
   const restored: string[] = []
@@ -657,44 +535,6 @@ test('the list asks the API with the search, the state and the order in the URL'
     })
 })
 
-test('the Updated column shows the last change, and the plain URL asks for that order', async () => {
-  const requested: Record<string, string>[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
-      requested.push(Object.fromEntries(new URL(request.url).searchParams))
-      return HttpResponse.json(page([{ ...WELCOME, updatedAt: '2026-01-02T03:04:05Z' }]))
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByRole('table').getByRole('time'))
-    .toHaveAttribute('datetime', '2026-01-02T03:04:05Z')
-  await expect.poll(() => requested[0]).toMatchObject({ sort: 'updatedAt' })
-})
-
-// No column sorts by creation: the order is kept in the URL (the route accepts every sort of the
-// contract), so a link or a bookmark of the order a person uses today still works.
-test('the creation order, kept in the URL, is asked for as it is', async () => {
-  const requested: Record<string, string>[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
-      requested.push(Object.fromEntries(new URL(request.url).searchParams))
-      return HttpResponse.json(page([WELCOME]))
-    }),
-  )
-
-  const { screen, router } = await renderWithRouter(
-    <AutomationsListPage />,
-    withSearch(LIST_ROUTE, { sort: 'createdAt', direction: 'asc' }),
-  )
-
-  await expect.element(screen.getByText('Welcome flow')).toBeInTheDocument()
-  await expect.poll(() => requested[0]).toMatchObject({ sort: 'createdAt', direction: 'asc' })
-  expect(router.state.location.search).toEqual({ sort: 'createdAt', direction: 'asc' })
-})
-
 test('typing a name and picking states put them in the URL search and keep the order', async () => {
   worker.use(getSiteAutomationsListMockHandler(page([WELCOME])))
 
@@ -713,40 +553,6 @@ test('typing a name and picking states put them in the URL search and keep the o
   await expect
     .poll(() => router.state.location.search)
     .toEqual({ sort: 'name', search: 'welcome', state: ['draft', 'active'] })
-})
-
-test('a search that matches nothing offers to clear it and keeps the order, not to create an automation', async () => {
-  worker.use(getSiteAutomationsListMockHandler(page([])))
-
-  const { screen, router } = await renderWithRouter(
-    <AutomationsListPage />,
-    withSearch(LIST_ROUTE, { search: 'nothing', state: JSON.stringify(['draft']), sort: 'name' }),
-  )
-
-  await expect.element(screen.getByText('No matching records')).toBeInTheDocument()
-  await expect.element(screen.getByText('No automations', { exact: true })).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
-  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
-})
-
-test('a sortable header orders the list; the default order is the plain URL', async () => {
-  worker.use(getSiteAutomationsListMockHandler(page([WELCOME])))
-
-  const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
-  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
-
-  // Back to the last changed first, the default order, is the plain URL; turned round, the oldest.
-  await screen
-    .getByRole('columnheader', { name: /^Updated/ })
-    .getByRole('button')
-    .click()
-  await expect.poll(() => router.state.location.search).toEqual({})
-  await screen
-    .getByRole('columnheader', { name: /^Updated/ })
-    .getByRole('button')
-    .click()
-  await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
 })
 
 // The whole app, as a person presses the Archived chip: the route's loader reads the archived

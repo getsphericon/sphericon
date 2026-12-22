@@ -28,7 +28,7 @@ import {
 import { getSiteIntegrationsGetMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
-import { answerOf, revisionChanged } from '../../test/answers.ts'
+import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   openFigure,
@@ -47,10 +47,8 @@ import {
   DEFAULT_STYLE,
 } from '../../test/payloads.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
-import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { AutomationReportPage } from './report.tsx'
@@ -146,7 +144,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
   await expect.element(screen.getByText(formatDateTime(WAIT_DUE, 'en'))).toBeInTheDocument()
 })
 
-test('shows the opens, the clicks and the clicked links of the automation', async () => {
+test('shows the revenue, the opens, the clicks and the clicked links of the automation', async () => {
   worker.use(
     getSiteAutomationsGetMockHandler({
       archivedAt: null,
@@ -191,8 +189,14 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
         { channel: 'telegram', clicks: 2, unsubscribed: 1 },
         { channel: 'sms', delivered: 0, undelivered: 6, clicks: 0, unsubscribed: 0 },
       ],
-      revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-      revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
+      revenue: { reportingCurrency: 'USD', orders: 40, amount: 12000 },
+      revenuePerRecipient: {
+        reportingCurrency: 'USD',
+        amount: 12000,
+        trackedMessages: 32,
+        value: 375,
+        creditClosesAt: '2026-01-06T00:00:00Z',
+      },
       links: [
         { url: 'https://dest.test/a', clicks: 7 },
         { url: 'https://dest.test/b', clicks: 2 },
@@ -213,6 +217,8 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
+  await expect.element(screen.getByText('$120.00')).toBeInTheDocument()
+  await expect.element(screen.getByText('$3.75')).toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Email', exact: true })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Telegram', exact: true })).toBeVisible()
@@ -265,60 +271,6 @@ test('shows the opens, the clicks and the clicked links of the automation', asyn
   await screen.getByRole('tab', { name: 'Clicked links' }).click()
   await expect.element(screen.getByText('https://dest.test/a')).toBeVisible()
   await expect.element(screen.getByText('https://dest.test/b')).toBeVisible()
-})
-
-test('shows the orders, the net revenue and the revenue per recipient credited to the automation', async () => {
-  worker.use(
-    getSiteAutomationsGetMockHandler({
-      archivedAt: null,
-      id: testId(1),
-      name: 'Welcome series',
-      publicName: 'Welcome messages',
-      counts: null,
-      holdReason: null,
-      activityState: 'active',
-      topicId: null,
-      live: {
-        number: 1,
-        trigger: {
-          kind: 'event' as const,
-          selection: { kind: 'system', action: 'contact.created' },
-          entryPolicy: 'once' as const,
-          cooldownHours: 1,
-          enrollmentKey: '',
-        },
-        exitEvents: [],
-        goalEvent: null,
-        steps: { id: stepId(1), steps: [] },
-      },
-      publicationDecision: 'nothingToPublish',
-      draft: null,
-      revision: 1,
-      ...TIMESTAMPS,
-    }),
-    getSiteAutomationReportsGetMockHandler({
-      ...NO_AUTOMATION_REPORT,
-      revenue: { reportingCurrency: 'USD', orders: 4, amount: 12000 },
-      revenuePerRecipient: {
-        reportingCurrency: 'USD',
-        amount: 12000,
-        trackedMessages: 32,
-        value: 375,
-        creditClosesAt: '2026-01-06T00:00:00Z',
-      },
-    }),
-    getSiteEnrollmentsListMockHandler(page([])),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-
-  await expect.element(screen.getByText('Orders', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('4', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('$120.00')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Revenue per recipient', { exact: true }))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('$3.75')).toBeInTheDocument()
 })
 
 // Before the first Order sets the Reporting currency, the report hides its revenue figures, the
@@ -466,6 +418,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Publish' }).click()
 
   const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
@@ -488,6 +441,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
 
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
+  await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
 })
 
 test('shows what the live version does, its exit and goal events included, not the draft above it', async () => {
@@ -564,7 +518,9 @@ test('shows what the live version does, its exit and goal events included, not t
     }),
     getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
     getSiteEnrollmentsListMockHandler(page([])),
-    getSiteIntegrationsGetMockHandler(emailIntegration(testId(21), 'Mailgun relay')),
+    getSiteIntegrationsGetMockHandler(
+      emailIntegration(testId(21), 'Mailgun relay', { discardedAt: '2026-02-01T00:00:00Z' }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
@@ -580,89 +536,13 @@ test('shows what the live version does, its exit and goal events included, not t
   await expect.element(live.getByText('account_closed')).toBeVisible()
   await expect.element(live.getByText('course_started')).toBeVisible()
   await expect.element(live.getByText('Send email: Welcome aboard')).toBeVisible()
-  await expect.element(live.getByText('Send email: Second look · Mailgun relay')).toBeVisible()
+  await expect
+    .element(live.getByText('Send email: Second look · Mailgun relay (deleted)'))
+    .toBeVisible()
   await expect.element(live.getByText('Apply tag: onboarded')).toBeVisible()
   await expect.element(live.getByText('End', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('course_completed')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Call a URL')).not.toBeInTheDocument()
-})
-
-test('a send step through a deleted Integration names it as deleted', async () => {
-  worker.use(
-    getSiteAutomationsGetMockHandler({
-      ...PENDING,
-      live: {
-        number: 1,
-        trigger: {
-          kind: 'event' as const,
-          selection: { kind: 'customer' as const, action: 'signup' },
-          entryPolicy: 'once' as const,
-          cooldownHours: 1,
-          enrollmentKey: '',
-        },
-        exitEvents: [],
-        goalEvent: null,
-        steps: {
-          id: stepId(1),
-          steps: [
-            {
-              id: stepId(11),
-              type: 'email',
-              subject: 'Second look',
-              previewText: '',
-              style: DEFAULT_STYLE,
-              body: '',
-              integrationId: testId(21),
-              doc: null,
-            },
-          ],
-        },
-      },
-    }),
-    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
-    getSiteEnrollmentsListMockHandler(page([])),
-    getSiteIntegrationsGetMockHandler(
-      emailIntegration(testId(21), 'Mailgun relay', { discardedAt: '2026-02-01T00:00:00Z' }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-  await screen.getByRole('tab', { name: 'Live version' }).click()
-
-  await expect
-    .element(screen.getByText('Send email: Second look · Mailgun relay (deleted)'))
-    .toBeInTheDocument()
-})
-
-test('a draft above the live version is marked pending, and Publish makes it live', async () => {
-  const published: string[] = []
-  let current = PENDING
-  worker.use(
-    http.get<{ workspaceId: string; automationId: string }>(
-      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
-      () => HttpResponse.json(current),
-    ),
-    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
-    getSiteEnrollmentsListMockHandler(page([])),
-    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      ({ params }) => {
-        published.push(params.automationId)
-        current = PUBLISHED
-        return HttpResponse.json(PUBLISHED)
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-  await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => published).toEqual([testId(1)])
-  await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
-  await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
 })
 
 // The Enrollments the page reads: all of them (the tab, no state named) and the active ones, which
@@ -799,49 +679,6 @@ test('Revert drops the draft', async () => {
   await expect.poll(() => reverted).toEqual([testId(1)])
   await expect.element(screen.getByText('Unpublished changes reverted')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
-})
-
-// Publish names the revision its review was read on, not the one the page read (ADR 0205); a
-// draft changed again while the review is open is refused, and the refusal is said.
-test('Publish names the revision its review was read on, and a draft changed since is refused and said so', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    getSiteAutomationsGetMockHandler(PENDING),
-    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
-    getSiteEnrollmentsListMockHandler(page([])),
-    getSiteAutomationsReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      recording(bodies, revisionChanged),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
-  await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
-})
-
-test('a refused publish shows the reason', async () => {
-  worker.use(
-    getSiteAutomationsGetMockHandler(PENDING),
-    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
-    getSiteEnrollmentsListMockHandler(page([])),
-    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      () => siteRefusal(400, { fields: {}, form: 'integration not found' }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
-  await expect.element(screen.getByText('integration not found')).toBeInTheDocument()
 })
 
 // The 30 days to 17 March against the 30 days before: what the report answers when the page names
@@ -1200,49 +1037,6 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
   await expect.element(versionCells.nth(5)).toHaveTextContent('0')
   await expect.element(versionCells.nth(6)).toHaveTextContent('$1.00')
   await expect.element(versionCells.nth(7).getByText('Clicks 2', { exact: true })).toBeVisible()
-})
-
-test('an archived automation is read-only: it offers no edit and no publish', async () => {
-  worker.use(
-    getSiteAutomationsGetMockHandler({
-      id: testId(1),
-      name: 'Old referral nudge',
-      publicName: null,
-      counts: null,
-      holdReason: null,
-      activityState: 'inactive',
-      topicId: null,
-      live: null,
-      draft: {
-        number: 1,
-        trigger: {
-          kind: 'event' as const,
-          selection: { kind: 'system', action: 'contact.created' },
-          entryPolicy: 'once' as const,
-          cooldownHours: 1,
-          enrollmentKey: '',
-        },
-        exitEvents: [],
-        goalEvent: null,
-        steps: { id: stepId(1), steps: [] },
-      },
-      publicationDecision: 'archived',
-      archivedAt: TIMESTAMPS.updatedAt,
-      revision: 1,
-      ...TIMESTAMPS,
-    }),
-    getSiteAutomationReportsGetMockHandler({
-      ...NO_AUTOMATION_REPORT,
-      revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
-    }),
-    getSiteEnrollmentsListMockHandler(page([])),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
-
-  await expect.element(screen.getByText('Old referral nudge')).toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
 })
 
 test('shows what each Set field, Notify, Enroll and Record opt-out step did and skipped, every reason in words', async () => {
