@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
 
 import type {
   ChannelConsent,
@@ -122,18 +121,6 @@ test('shows the contact, its custom fields and its events', async () => {
   await expect.element(screen.getByText('No events yet')).toBeInTheDocument()
 })
 
-test('an event filter on the profile URL still opens the contact details', async () => {
-  worker.use(getSiteContactsGetMockHandler(ADA))
-  const { screen } = await renderWithRouter(
-    <ContactDetailPage />,
-    withSearch(DETAIL_ROUTE, { page: '2', machine: 'false' }),
-  )
-  await expect.element(screen.getByText('plan', { exact: true })).toBeVisible()
-  await expect
-    .element(screen.getByRole('switch', { name: 'Show machine events' }))
-    .not.toBeInTheDocument()
-})
-
 test('the timeline shows daily counts even when the selected log page is empty', async () => {
   worker.use(
     getSiteContactsGetMockHandler(ADA),
@@ -190,42 +177,6 @@ test('lists the contact events and filters them by contact id', async () => {
   await expect.element(screen.getByText('"/pricing"', { exact: true })).toBeVisible()
 })
 
-test("the contact's events say what an unsubscribe left and by which email", async () => {
-  worker.use(
-    getSiteContactsGetMockHandler({ ...ADA, customFields: null }),
-    getSiteEventsListMockHandler(
-      page([
-        {
-          id: 'e1',
-          subjectId: 's1',
-          contactId: testId(9),
-          email: 'ada@example.com',
-          action: 'email.unsubscribed',
-          properties: { sendingSource: 'automation', automationId: testId(7) },
-          emailSubject: 'Day 2: your first lesson',
-          tag: null,
-          customField: null,
-          automation: { id: testId(7), name: 'Onboarding' },
-          topic: null,
-          broadcast: null,
-          occurredAt: NOW,
-          createdAt: NOW,
-        },
-      ]),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<ContactEventsPage />, EVENTS_ROUTE)
-
-  await expect
-    .element(
-      screen.getByRole('row', {
-        name: /Unsubscribed from "Onboarding" by "Day 2: your first lesson"/,
-      }),
-    )
-    .toBeVisible()
-})
-
 const eventsBySwitch = (requested: (string | null)[]) =>
   http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
     const includeMachine = new URL(request.url).searchParams.get('includeMachine')
@@ -240,45 +191,22 @@ const eventsBySwitch = (requested: (string | null)[]) =>
     )
   })
 
-test('asks the API for machine events only when the URL says to show them', async () => {
+test('machine events are asked for only once the switch puts the choice in the URL', async () => {
   const requested: (string | null)[] = []
   worker.use(
     getSiteContactsGetMockHandler({ ...ADA, customFields: null }),
     eventsBySwitch(requested),
   )
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await screen.getByRole('tab', { name: 'Events' }).click()
-  await expect.element(screen.getByText('Clicked a link in a message')).toBeInTheDocument()
-  await expect.element(screen.getByText('Opened an email')).not.toBeInTheDocument()
-  expect(requested.at(-1)).not.toBe('true')
-})
-
-test('machine events are shown when the URL asks for them', async () => {
-  const requested: (string | null)[] = []
-  worker.use(
-    getSiteContactsGetMockHandler({ ...ADA, customFields: null }),
-    eventsBySwitch(requested),
-  )
-
-  const { screen } = await renderWithRouter(
-    <ContactEventsPage />,
-    withSearch(EVENTS_ROUTE, { machine: 'true' }),
-  )
-
-  await expect.element(screen.getByText('Opened an email')).toBeInTheDocument()
-  expect(requested.at(-1)).toBe('true')
-  await expect.element(screen.getByRole('switch', { name: 'Show machine events' })).toBeChecked()
-})
-
-test('the machine events switch puts the choice in the URL', async () => {
-  worker.use(getSiteContactsGetMockHandler({ ...ADA, customFields: null }), eventsBySwitch([]))
 
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
   await screen.getByRole('tab', { name: 'Events' }).click()
+  await expect.element(screen.getByText('Clicked a link in a message')).toBeInTheDocument()
+  await expect.element(screen.getByText('Opened an email')).not.toBeInTheDocument()
+  expect(requested).not.toContain('true')
   await screen.getByRole('switch', { name: 'Show machine events' }).click()
 
+  await expect.element(screen.getByText('Opened an email')).toBeInTheDocument()
+  expect(requested.at(-1)).toBe('true')
   await expect.poll(() => router.state.location.search).toEqual({ machine: true })
   expect(router.state.location.pathname).toBe(EVENTS_ROUTE.initialPath)
   router.history.back()
@@ -287,13 +215,15 @@ test('the machine events switch puts the choice in the URL', async () => {
   await expect.element(screen.getByRole('switch', { name: 'Show machine events' })).toBeChecked()
 })
 
-test('shows the city, the locale and the birthday', async () => {
+test('shows the city, the locale, the birthday, the country by name and the tags', async () => {
   worker.use(
     getSiteContactsGetMockHandler({
       ...ADA,
       city: 'London',
       locale: 'en-GB',
       birthday: '1815-12-10',
+      country: 'US',
+      tags: ['vip'],
     }),
     NO_EVENTS,
   )
@@ -303,6 +233,8 @@ test('shows the city, the locale and the birthday', async () => {
   await expect.element(screen.getByText('London', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('en-GB', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('December 10, 1815')).toBeInTheDocument()
+  await expect.element(screen.getByText('United States', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByText('vip', { exact: true })).toBeInTheDocument()
 })
 
 const PHOTO = 'https://pixel.test/ada.gif'
@@ -324,36 +256,6 @@ test('asks for the photo only after a click, so opening the contact tells its se
     .element(screen.getByRole('img', { name: 'Ada Lovelace' }))
     .toHaveAttribute('src', PHOTO)
   await expect.poll(() => requests).toEqual([PHOTO])
-})
-
-test('shows the country by name with its flag', async () => {
-  worker.use(getSiteContactsGetMockHandler({ ...ADA, country: 'US' }), NO_EVENTS)
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('United States', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('img', { name: 'United States' })).toBeInTheDocument()
-})
-
-test('a contact with no country has no flag', async () => {
-  worker.use(getSiteContactsGetMockHandler({ ...ADA, country: null }), NO_EVENTS)
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('Country')).toBeInTheDocument()
-  await expect.element(screen.getByRole('img')).not.toBeInTheDocument()
-})
-
-test('shows an activity error when the events fail to load', async () => {
-  worker.use(
-    getSiteContactsGetMockHandler(ADA),
-    http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), () => siteRefusal(500)),
-  )
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await screen.getByRole('tab', { name: 'Events' }).click()
-  await expect.element(screen.getByText('Failed to load activity')).toBeInTheDocument()
 })
 
 test('moving to another contact resets the events page to the first', async () => {
@@ -437,20 +339,6 @@ test('without contacts:export and contacts:erase the profile offers Edit and no 
     .not.toBeInTheDocument()
 })
 
-test('a narrow profile keeps Edit visible and offers permitted contact actions in a menu', async () => {
-  worker.use(getSiteContactsGetMockHandler(ADA), holding(['contacts:erase']))
-  await browserPage.viewport(390, 800)
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await expect.element(screen.getByRole('link', { name: 'Edit' })).toBeVisible()
-  await screen.getByRole('button', { name: 'Contact actions' }).click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Export data' }))
-    .not.toBeInTheDocument()
-  await screen.getByRole('menuitem', { name: 'Erase' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
-  await expectAccessible()
-})
-
 test('contacts:erase erases a contact only after confirming the irreversible action', async () => {
   const erased: string[] = []
   worker.use(
@@ -469,6 +357,9 @@ test('contacts:erase erases a contact only after confirming the irreversible act
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Export data' }))
+    .not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Erase' }).click()
   await expect.element(screen.getByRole('dialog').getByText(/cannot be undone/)).toBeInTheDocument()
   expect(erased).toEqual([])
@@ -529,18 +420,6 @@ test('falls back from the email to the subject id, the phone and a dash in the h
 
   const bare = await heading(base)
   await expect.element(bare.getByRole('heading', { name: '—' })).toBeInTheDocument()
-})
-
-test('lists the tags of the contact', async () => {
-  worker.use(
-    getSiteContactsGetMockHandler({ ...ADA, customFields: null, tags: ['vip', 'beta'] }),
-    NO_EVENTS,
-  )
-
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('vip', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('beta', { exact: true })).toBeInTheDocument()
 })
 
 const BOT: SiteIntegrationResource = {

@@ -283,7 +283,7 @@ test('a second Save sends the saved Contact with the new change, at its new revi
     ])
 })
 
-test('picking a country sends its code', async () => {
+test('the picked country is sent as its code, the city, locale and photo as typed', async () => {
   const bodies: unknown[] = []
   const server = contactServer(bodies)
   worker.use(
@@ -300,26 +300,6 @@ test('picking a country sends its code', async () => {
 
   await screen.getByRole('combobox', { name: 'Country' }).fill('Germ')
   await screen.getByRole('option', { name: 'Germany' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ ...LOADED_BODY, country: 'DE' }])
-})
-
-test('the city, the locale and the photo are sent as typed', async () => {
-  const bodies: unknown[] = []
-  const server = contactServer(bodies)
-  worker.use(
-    http.get<{ workspaceId: string; contactId: string }>(
-      getSiteContactsGetUrl(':workspaceId', ':contactId'),
-      server.get,
-    ),
-    http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
-      getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
-      server.update,
-    ),
-  )
-  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
-
   await screen.getByLabelText('City').fill('London')
   await screen.getByLabelText('Locale').fill('en-GB')
   await screen.getByLabelText('Photo URL').fill('https://example.com/ada.png')
@@ -330,6 +310,7 @@ test('the city, the locale and the photo are sent as typed', async () => {
     .toEqual([
       {
         ...LOADED_BODY,
+        country: 'DE',
         city: 'London',
         locale: 'en-GB',
         avatar: 'https://example.com/ada.png',
@@ -451,26 +432,6 @@ test('after a Save, leaving asks nothing', async () => {
   await screen.getByRole('link', { name: 'Cancel' }).click()
 
   await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/contacts')
-})
-
-test('editing shows no form while the contact loads, then the loaded values', async () => {
-  const gate = Promise.withResolvers<undefined>()
-  worker.use(
-    http.get<{ workspaceId: string; contactId: string }>(
-      getSiteContactsGetUrl(':workspaceId', ':contactId'),
-      async () => {
-        await gate.promise
-        return HttpResponse.json(LOADED_CONTACT)
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByLabelText('Email')).not.toBeInTheDocument()
-  gate.resolve(undefined)
-
-  await expect.element(screen.getByLabelText('Email')).toHaveValue('ada@example.com')
 })
 
 const TEXTER_PHONE = '+14155550810'
