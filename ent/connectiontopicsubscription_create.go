@@ -107,6 +107,20 @@ func (_c *ConnectionTopicSubscriptionCreate) SetNillableOperation(v *string) *Co
 	return _c
 }
 
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (_c *ConnectionTopicSubscriptionCreate) SetLeaseEndsAt(v time.Time) *ConnectionTopicSubscriptionCreate {
+	_c.mutation.SetLeaseEndsAt(v)
+	return _c
+}
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (_c *ConnectionTopicSubscriptionCreate) SetNillableLeaseEndsAt(v *time.Time) *ConnectionTopicSubscriptionCreate {
+	if v != nil {
+		_c.SetLeaseEndsAt(*v)
+	}
+	return _c
+}
+
 // SetIssue sets the "issue" field.
 func (_c *ConnectionTopicSubscriptionCreate) SetIssue(v string) *ConnectionTopicSubscriptionCreate {
 	_c.mutation.SetIssue(v)
@@ -305,6 +319,10 @@ func (_c *ConnectionTopicSubscriptionCreate) createSpec() (*ConnectionTopicSubsc
 	if value, ok := _c.mutation.Operation(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldOperation, field.TypeString, value)
 		_node.Operation = value
+	}
+	if value, ok := _c.mutation.LeaseEndsAt(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldLeaseEndsAt, field.TypeTime, value)
+		_node.LeaseEndsAt = &value
 	}
 	if value, ok := _c.mutation.Issue(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldIssue, field.TypeString, value)

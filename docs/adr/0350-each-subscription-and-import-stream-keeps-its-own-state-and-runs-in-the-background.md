@@ -24,6 +24,9 @@ stream, whatever is left of its window. Nothing records when a run started or wh
 - **One row for each subscription and each Import stream of a Connection.** It holds its settings, its
   state and its position, and a subscription its own sealed key. The Connection keeps its name,
   authorization, settings version and limits.
+- **One change of a subscription runs at a time.** The app asks the service with no transaction open, so a
+  slow service holds no connection to the database and no lock. A second change of the same
+  subscription is refused until the first is answered, or for a minute when its process stopped.
 - **An import is background work of the app.** The adapter still returns one page per call. The app
   commits each page with its position, continues after a restart, and queues the rest when a job
   reaches its time limit. The console and the APIs start, pause and resume an import and show its

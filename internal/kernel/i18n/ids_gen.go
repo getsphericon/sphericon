@@ -565,6 +565,7 @@ var (
 	ErrorsStreamImportNotPaused                           = ID{key: "errors.stream_import_not_paused"}
 	ErrorsStreamImportRunning                             = ID{key: "errors.stream_import_running"}
 	ErrorsSubjectIdExists                                 = ID{key: "errors.subject_id_exists"}
+	ErrorsSubscriptionChangeInProgress                    = ID{key: "errors.subscription_change_in_progress"}
 	ErrorsSubscriptionTopicNotOffered                     = ID{key: "errors.subscription_topic_not_offered"}
 	ErrorsSuppressionNotFound                             = ID{key: "errors.suppression_not_found"}
 	ErrorsSuspensionActorInvalid                          = ID{key: "errors.suspension_actor_invalid"}

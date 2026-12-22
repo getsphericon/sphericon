@@ -110,6 +110,26 @@ func (_u *ConnectionTopicSubscriptionUpdate) ClearOperation() *ConnectionTopicSu
 	return _u
 }
 
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (_u *ConnectionTopicSubscriptionUpdate) SetLeaseEndsAt(v time.Time) *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.SetLeaseEndsAt(v)
+	return _u
+}
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (_u *ConnectionTopicSubscriptionUpdate) SetNillableLeaseEndsAt(v *time.Time) *ConnectionTopicSubscriptionUpdate {
+	if v != nil {
+		_u.SetLeaseEndsAt(*v)
+	}
+	return _u
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (_u *ConnectionTopicSubscriptionUpdate) ClearLeaseEndsAt() *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.ClearLeaseEndsAt()
+	return _u
+}
+
 // SetIssue sets the "issue" field.
 func (_u *ConnectionTopicSubscriptionUpdate) SetIssue(v string) *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.SetIssue(v)
@@ -243,6 +263,12 @@ func (_u *ConnectionTopicSubscriptionUpdate) sqlSave(ctx context.Context) (_node
 	if _u.mutation.OperationCleared() {
 		_spec.ClearField(connectiontopicsubscription.FieldOperation, field.TypeString)
 	}
+	if value, ok := _u.mutation.LeaseEndsAt(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldLeaseEndsAt, field.TypeTime, value)
+	}
+	if _u.mutation.LeaseEndsAtCleared() {
+		_spec.ClearField(connectiontopicsubscription.FieldLeaseEndsAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Issue(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldIssue, field.TypeString, value)
 	}
@@ -351,6 +377,26 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableOperation(v *string) 
 // ClearOperation clears the value of the "operation" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) ClearOperation() *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.ClearOperation()
+	return _u
+}
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetLeaseEndsAt(v time.Time) *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.SetLeaseEndsAt(v)
+	return _u
+}
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *ConnectionTopicSubscriptionUpdateOne {
+	if v != nil {
+		_u.SetLeaseEndsAt(*v)
+	}
+	return _u
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) ClearLeaseEndsAt() *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.ClearLeaseEndsAt()
 	return _u
 }
 
@@ -516,6 +562,12 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) sqlSave(ctx context.Context) (_n
 	}
 	if _u.mutation.OperationCleared() {
 		_spec.ClearField(connectiontopicsubscription.FieldOperation, field.TypeString)
+	}
+	if value, ok := _u.mutation.LeaseEndsAt(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldLeaseEndsAt, field.TypeTime, value)
+	}
+	if _u.mutation.LeaseEndsAtCleared() {
+		_spec.ClearField(connectiontopicsubscription.FieldLeaseEndsAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Issue(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldIssue, field.TypeString, value)

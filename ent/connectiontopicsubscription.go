@@ -41,6 +41,8 @@ type ConnectionTopicSubscription struct {
 	SubscriptionState topicstate.State `json:"subscription_state,omitempty"`
 	// Operation holds the value of the "operation" field.
 	Operation string `json:"-"`
+	// LeaseEndsAt holds the value of the "lease_ends_at" field.
+	LeaseEndsAt *time.Time `json:"lease_ends_at,omitempty"`
 	// Issue holds the value of the "issue" field.
 	Issue string `json:"issue,omitempty"`
 	// RegisteredAt holds the value of the "registered_at" field.
@@ -99,7 +101,7 @@ func (*ConnectionTopicSubscription) scanValues(columns []string) ([]any, error) 
 			values[i] = new(sql.NullInt64)
 		case connectiontopicsubscription.FieldTopicID, connectiontopicsubscription.FieldSubscriptionState, connectiontopicsubscription.FieldOperation, connectiontopicsubscription.FieldIssue, connectiontopicsubscription.FieldCallbackEncrypted:
 			values[i] = new(sql.NullString)
-		case connectiontopicsubscription.FieldCreatedAt, connectiontopicsubscription.FieldUpdatedAt, connectiontopicsubscription.FieldRegisteredAt:
+		case connectiontopicsubscription.FieldCreatedAt, connectiontopicsubscription.FieldUpdatedAt, connectiontopicsubscription.FieldLeaseEndsAt, connectiontopicsubscription.FieldRegisteredAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -183,6 +185,13 @@ func (_m *ConnectionTopicSubscription) assignValues(columns []string, values []a
 				return fmt.Errorf("unexpected type %T for field operation", values[i])
 			} else if value.Valid {
 				_m.Operation = value.String
+			}
+		case connectiontopicsubscription.FieldLeaseEndsAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field lease_ends_at", values[i])
+			} else if value.Valid {
+				_m.LeaseEndsAt = new(time.Time)
+				*_m.LeaseEndsAt = value.Time
 			}
 		case connectiontopicsubscription.FieldIssue:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -275,6 +284,11 @@ func (_m *ConnectionTopicSubscription) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.SubscriptionState))
 	builder.WriteString(", ")
 	builder.WriteString("operation=<sensitive>")
+	builder.WriteString(", ")
+	if v := _m.LeaseEndsAt; v != nil {
+		builder.WriteString("lease_ends_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("issue=")
 	builder.WriteString(_m.Issue)

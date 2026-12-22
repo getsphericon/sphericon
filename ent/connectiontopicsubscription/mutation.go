@@ -25,6 +25,7 @@ type Mutation struct {
 	active             *bool
 	subscription_state *topicstate.State
 	operation          *string
+	lease_ends_at      *time.Time
 	issue              *string
 	registered_at      *time.Time
 	callback_encrypted *string
@@ -266,6 +267,38 @@ func (m *Mutation) ResetOperation() {
 	delete(m.clearedFields, FieldOperation)
 }
 
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (m *Mutation) SetLeaseEndsAt(t time.Time) {
+	m.lease_ends_at = &t
+}
+
+// LeaseEndsAt returns the value of the "lease_ends_at" field in the mutation.
+func (m *Mutation) LeaseEndsAt() (r time.Time, exists bool) {
+	v := m.lease_ends_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (m *Mutation) ClearLeaseEndsAt() {
+	m.lease_ends_at = nil
+	m.clearedFields[FieldLeaseEndsAt] = struct{}{}
+}
+
+// LeaseEndsAtCleared returns if the "lease_ends_at" field was cleared in this mutation.
+func (m *Mutation) LeaseEndsAtCleared() bool {
+	_, ok := m.clearedFields[FieldLeaseEndsAt]
+	return ok
+}
+
+// ResetLeaseEndsAt resets all changes to the "lease_ends_at" field.
+func (m *Mutation) ResetLeaseEndsAt() {
+	m.lease_ends_at = nil
+	delete(m.clearedFields, FieldLeaseEndsAt)
+}
+
 // SetIssue sets the "issue" field.
 func (m *Mutation) SetIssue(s string) {
 	m.issue = &s
@@ -424,7 +457,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -454,6 +487,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.operation != nil {
 		fields = append(fields, FieldOperation)
+	}
+	if m.lease_ends_at != nil {
+		fields = append(fields, FieldLeaseEndsAt)
 	}
 	if m.issue != nil {
 		fields = append(fields, FieldIssue)
@@ -492,6 +528,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.SubscriptionState()
 	case FieldOperation:
 		return m.Operation()
+	case FieldLeaseEndsAt:
+		return m.LeaseEndsAt()
 	case FieldIssue:
 		return m.Issue()
 	case FieldRegisteredAt:
@@ -584,6 +622,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOperation(v)
 		return nil
+	case FieldLeaseEndsAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLeaseEndsAt(v)
+		return nil
 	case FieldIssue:
 		v, ok := value.(string)
 		if !ok {
@@ -644,6 +689,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldOperation) {
 		fields = append(fields, FieldOperation)
 	}
+	if m.FieldCleared(FieldLeaseEndsAt) {
+		fields = append(fields, FieldLeaseEndsAt)
+	}
 	if m.FieldCleared(FieldIssue) {
 		fields = append(fields, FieldIssue)
 	}
@@ -666,6 +714,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldOperation:
 		m.ClearOperation()
+		return nil
+	case FieldLeaseEndsAt:
+		m.ClearLeaseEndsAt()
 		return nil
 	case FieldIssue:
 		m.ClearIssue()
@@ -707,6 +758,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldOperation:
 		m.ResetOperation()
+		return nil
+	case FieldLeaseEndsAt:
+		m.ResetLeaseEndsAt()
 		return nil
 	case FieldIssue:
 		m.ResetIssue()

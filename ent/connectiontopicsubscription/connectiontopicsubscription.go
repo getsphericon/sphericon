@@ -36,6 +36,8 @@ const (
 	FieldSubscriptionState = "subscription_state"
 	// FieldOperation holds the string denoting the operation field in the database.
 	FieldOperation = "operation"
+	// FieldLeaseEndsAt holds the string denoting the lease_ends_at field in the database.
+	FieldLeaseEndsAt = "lease_ends_at"
 	// FieldIssue holds the string denoting the issue field in the database.
 	FieldIssue = "issue"
 	// FieldRegisteredAt holds the string denoting the registered_at field in the database.
@@ -77,6 +79,7 @@ var Columns = []string{
 	FieldActive,
 	FieldSubscriptionState,
 	FieldOperation,
+	FieldLeaseEndsAt,
 	FieldIssue,
 	FieldRegisteredAt,
 	FieldCallbackEncrypted,
@@ -164,6 +167,11 @@ func BySubscriptionState(opts ...sql.OrderTermOption) OrderOption {
 // ByOperation orders the results by the operation field.
 func ByOperation(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOperation, opts...).ToFunc()
+}
+
+// ByLeaseEndsAt orders the results by the lease_ends_at field.
+func ByLeaseEndsAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLeaseEndsAt, opts...).ToFunc()
 }
 
 // ByIssue orders the results by the issue field.
