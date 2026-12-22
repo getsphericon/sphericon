@@ -88,6 +88,66 @@ func (_u *WebhookEndpointUpdate) SetNillableSecretEncrypted(v *string) *WebhookE
 	return _u
 }
 
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (_u *WebhookEndpointUpdate) SetPreviousSecretEncrypted(v string) *WebhookEndpointUpdate {
+	_u.mutation.SetPreviousSecretEncrypted(v)
+	return _u
+}
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (_u *WebhookEndpointUpdate) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointUpdate {
+	if v != nil {
+		_u.SetPreviousSecretEncrypted(*v)
+	}
+	return _u
+}
+
+// ClearPreviousSecretEncrypted clears the value of the "previous_secret_encrypted" field.
+func (_u *WebhookEndpointUpdate) ClearPreviousSecretEncrypted() *WebhookEndpointUpdate {
+	_u.mutation.ClearPreviousSecretEncrypted()
+	return _u
+}
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (_u *WebhookEndpointUpdate) SetSecretRotatedAt(v time.Time) *WebhookEndpointUpdate {
+	_u.mutation.SetSecretRotatedAt(v)
+	return _u
+}
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (_u *WebhookEndpointUpdate) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointUpdate {
+	if v != nil {
+		_u.SetSecretRotatedAt(*v)
+	}
+	return _u
+}
+
+// ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
+func (_u *WebhookEndpointUpdate) ClearSecretRotatedAt() *WebhookEndpointUpdate {
+	_u.mutation.ClearSecretRotatedAt()
+	return _u
+}
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (_u *WebhookEndpointUpdate) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointUpdate {
+	_u.mutation.SetPreviousSecretExpiresAt(v)
+	return _u
+}
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (_u *WebhookEndpointUpdate) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointUpdate {
+	if v != nil {
+		_u.SetPreviousSecretExpiresAt(*v)
+	}
+	return _u
+}
+
+// ClearPreviousSecretExpiresAt clears the value of the "previous_secret_expires_at" field.
+func (_u *WebhookEndpointUpdate) ClearPreviousSecretExpiresAt() *WebhookEndpointUpdate {
+	_u.mutation.ClearPreviousSecretExpiresAt()
+	return _u
+}
+
 // SetEventTypes sets the "event_types" field.
 func (_u *WebhookEndpointUpdate) SetEventTypes(v []string) *WebhookEndpointUpdate {
 	_u.mutation.SetEventTypes(v)
@@ -336,6 +396,24 @@ func (_u *WebhookEndpointUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if value, ok := _u.mutation.SecretEncrypted(); ok {
 		_spec.SetField(webhookendpoint.FieldSecretEncrypted, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.PreviousSecretEncrypted(); ok {
+		_spec.SetField(webhookendpoint.FieldPreviousSecretEncrypted, field.TypeString, value)
+	}
+	if _u.mutation.PreviousSecretEncryptedCleared() {
+		_spec.ClearField(webhookendpoint.FieldPreviousSecretEncrypted, field.TypeString)
+	}
+	if value, ok := _u.mutation.SecretRotatedAt(); ok {
+		_spec.SetField(webhookendpoint.FieldSecretRotatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SecretRotatedAtCleared() {
+		_spec.ClearField(webhookendpoint.FieldSecretRotatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PreviousSecretExpiresAt(); ok {
+		_spec.SetField(webhookendpoint.FieldPreviousSecretExpiresAt, field.TypeTime, value)
+	}
+	if _u.mutation.PreviousSecretExpiresAtCleared() {
+		_spec.ClearField(webhookendpoint.FieldPreviousSecretExpiresAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.EventTypes(); ok {
 		_spec.SetField(webhookendpoint.FieldEventTypes, field.TypeJSON, value)
 	}
@@ -516,6 +594,66 @@ func (_u *WebhookEndpointUpdateOne) SetNillableSecretEncrypted(v *string) *Webho
 	if v != nil {
 		_u.SetSecretEncrypted(*v)
 	}
+	return _u
+}
+
+// SetPreviousSecretEncrypted sets the "previous_secret_encrypted" field.
+func (_u *WebhookEndpointUpdateOne) SetPreviousSecretEncrypted(v string) *WebhookEndpointUpdateOne {
+	_u.mutation.SetPreviousSecretEncrypted(v)
+	return _u
+}
+
+// SetNillablePreviousSecretEncrypted sets the "previous_secret_encrypted" field if the given value is not nil.
+func (_u *WebhookEndpointUpdateOne) SetNillablePreviousSecretEncrypted(v *string) *WebhookEndpointUpdateOne {
+	if v != nil {
+		_u.SetPreviousSecretEncrypted(*v)
+	}
+	return _u
+}
+
+// ClearPreviousSecretEncrypted clears the value of the "previous_secret_encrypted" field.
+func (_u *WebhookEndpointUpdateOne) ClearPreviousSecretEncrypted() *WebhookEndpointUpdateOne {
+	_u.mutation.ClearPreviousSecretEncrypted()
+	return _u
+}
+
+// SetSecretRotatedAt sets the "secret_rotated_at" field.
+func (_u *WebhookEndpointUpdateOne) SetSecretRotatedAt(v time.Time) *WebhookEndpointUpdateOne {
+	_u.mutation.SetSecretRotatedAt(v)
+	return _u
+}
+
+// SetNillableSecretRotatedAt sets the "secret_rotated_at" field if the given value is not nil.
+func (_u *WebhookEndpointUpdateOne) SetNillableSecretRotatedAt(v *time.Time) *WebhookEndpointUpdateOne {
+	if v != nil {
+		_u.SetSecretRotatedAt(*v)
+	}
+	return _u
+}
+
+// ClearSecretRotatedAt clears the value of the "secret_rotated_at" field.
+func (_u *WebhookEndpointUpdateOne) ClearSecretRotatedAt() *WebhookEndpointUpdateOne {
+	_u.mutation.ClearSecretRotatedAt()
+	return _u
+}
+
+// SetPreviousSecretExpiresAt sets the "previous_secret_expires_at" field.
+func (_u *WebhookEndpointUpdateOne) SetPreviousSecretExpiresAt(v time.Time) *WebhookEndpointUpdateOne {
+	_u.mutation.SetPreviousSecretExpiresAt(v)
+	return _u
+}
+
+// SetNillablePreviousSecretExpiresAt sets the "previous_secret_expires_at" field if the given value is not nil.
+func (_u *WebhookEndpointUpdateOne) SetNillablePreviousSecretExpiresAt(v *time.Time) *WebhookEndpointUpdateOne {
+	if v != nil {
+		_u.SetPreviousSecretExpiresAt(*v)
+	}
+	return _u
+}
+
+// ClearPreviousSecretExpiresAt clears the value of the "previous_secret_expires_at" field.
+func (_u *WebhookEndpointUpdateOne) ClearPreviousSecretExpiresAt() *WebhookEndpointUpdateOne {
+	_u.mutation.ClearPreviousSecretExpiresAt()
 	return _u
 }
 
@@ -796,6 +934,24 @@ func (_u *WebhookEndpointUpdateOne) sqlSave(ctx context.Context) (_node *Webhook
 	}
 	if value, ok := _u.mutation.SecretEncrypted(); ok {
 		_spec.SetField(webhookendpoint.FieldSecretEncrypted, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.PreviousSecretEncrypted(); ok {
+		_spec.SetField(webhookendpoint.FieldPreviousSecretEncrypted, field.TypeString, value)
+	}
+	if _u.mutation.PreviousSecretEncryptedCleared() {
+		_spec.ClearField(webhookendpoint.FieldPreviousSecretEncrypted, field.TypeString)
+	}
+	if value, ok := _u.mutation.SecretRotatedAt(); ok {
+		_spec.SetField(webhookendpoint.FieldSecretRotatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.SecretRotatedAtCleared() {
+		_spec.ClearField(webhookendpoint.FieldSecretRotatedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.PreviousSecretExpiresAt(); ok {
+		_spec.SetField(webhookendpoint.FieldPreviousSecretExpiresAt, field.TypeTime, value)
+	}
+	if _u.mutation.PreviousSecretExpiresAtCleared() {
+		_spec.ClearField(webhookendpoint.FieldPreviousSecretExpiresAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventTypes(); ok {
 		_spec.SetField(webhookendpoint.FieldEventTypes, field.TypeJSON, value)

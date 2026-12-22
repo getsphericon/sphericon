@@ -77,16 +77,6 @@ interface Webhooks
       {},
       WebhookPage
     > {
-  /** Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope. */
-  @action("regenerate-secret")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.webhooksRegenerate])
-  @effect(Effect.change)
-  regenerateSecret(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<WebhookResource>,
-  ): ETagged<WebhookResource> | ApiProblem;
-
   /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope. */
   @action("test-deliveries")
   @autoRoute
@@ -97,6 +87,55 @@ interface Webhooks
     ...ResourceParameters<WebhookResource>,
     @body body: TestWebhookInput,
   ): RateLimited<WebhookTestResult> | ApiProblem;
+}
+
+/** A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours. */
+@resource("secret-rotations")
+@segment("secret-rotations")
+@parentResource(WebhookResource)
+model WebhookSecretRotationResource {
+  /** Unique identifier */
+  @key("secretRotationId")
+  id: EntityId;
+}
+
+/** A started secret rotation. The new secret is shown here once. */
+@example(#{
+  startedAt: "2026-12-10T09:00:00Z",
+  previousSecretExpiresAt: "2026-12-11T09:00:00Z",
+  secret: "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+})
+model WebhookSecretRotation {
+  /** When the rotation started */
+  startedAt: Timestamp;
+
+  /** Until when the previous secret keeps signing beside the new one */
+  previousSecretExpiresAt: Timestamp;
+
+  /** The new signing secret. It is shown once: no read returns it afterwards. */
+  secret: string;
+}
+
+/** The answer of a secret rotation: `201` with the rotation. It names no address: a rotation is not read afterwards. */
+model WebhookSecretRotationCreated {
+  @statusCode statusCode: 201;
+  ...ApiResponseHeaders;
+  ...IdempotentReplayHeader;
+  @body body: WebhookSecretRotation;
+}
+
+@tag("Webhooks")
+namespace WebhookSecretRotations {
+  /** Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope. */
+  @createsResource(WebhookSecretRotationResource)
+  @post
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.webhooksRegenerate])
+  @effect(Effect.change)
+  op create(
+    ...ResourceCollectionParameters<WebhookSecretRotationResource>,
+    ...IdempotencyKeyHeader,
+  ): WebhookSecretRotationCreated | ApiProblem;
 }
 
 @@doc(

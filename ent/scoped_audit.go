@@ -1098,19 +1098,23 @@ func auditChangeTrackingDomain(verb string, before, after *TrackingDomain) (chan
 
 // auditSensitiveWebhookEndpoint lists the WebhookEndpoint fields whose values never reach the Audit log.
 var auditSensitiveWebhookEndpoint = map[string]bool{
-	"url":              true,
-	"secret_encrypted": true,
+	"url":                       true,
+	"secret_encrypted":          true,
+	"previous_secret_encrypted": true,
 }
 
 // auditFields maps every audited field of the WebhookEndpoint to its value.
 func (e *WebhookEndpoint) auditFields() map[string]any {
 	return map[string]any{
-		"url":              e.URL,
-		"secret_encrypted": e.SecretEncrypted,
-		"api_version":      e.APIVersion,
-		"event_types":      e.EventTypes,
-		"disabled_at":      derefAudit(e.DisabledAt),
-		"disabled_reason":  derefAudit(e.DisabledReason),
+		"url":                        e.URL,
+		"secret_encrypted":           e.SecretEncrypted,
+		"previous_secret_encrypted":  derefAudit(e.PreviousSecretEncrypted),
+		"secret_rotated_at":          derefAudit(e.SecretRotatedAt),
+		"previous_secret_expires_at": derefAudit(e.PreviousSecretExpiresAt),
+		"api_version":                e.APIVersion,
+		"event_types":                e.EventTypes,
+		"disabled_at":                derefAudit(e.DisabledAt),
+		"disabled_reason":            derefAudit(e.DisabledReason),
 	}
 }
 

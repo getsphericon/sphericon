@@ -12369,6 +12369,22 @@ export const SiteWebhookEndpointResource = zod.object({
 export type SiteWebhookEndpointResource = zod.input<typeof SiteWebhookEndpointResource>;
 export type SiteWebhookEndpointResourceOutput = zod.output<typeof SiteWebhookEndpointResource>;
 
+export const SiteWebhookSecretRotation = zod.object({
+  "id": EntityId.describe('Unique identifier')
+}).describe('A replacement of a Webhook endpoint\'s signing secret: the new secret signs at once and the previous one signs beside it for 24 hours.');
+
+export type SiteWebhookSecretRotation = zod.input<typeof SiteWebhookSecretRotation>;
+export type SiteWebhookSecretRotationOutput = zod.output<typeof SiteWebhookSecretRotation>;
+
+export const SiteWebhookSecretRotationResponse = zod.object({
+  "startedAt": Timestamp.describe('When the rotation started'),
+  "previousSecretExpiresAt": Timestamp.describe('Until when the previous secret keeps signing beside the new one'),
+  "webhook": SiteWebhookEndpointResource.describe('The endpoint under its new secret: its `secret` is the one to install')
+}).describe('A started secret rotation, with the endpoint as it stands under the new secret.');
+
+export type SiteWebhookSecretRotationResponse = zod.input<typeof SiteWebhookSecretRotationResponse>;
+export type SiteWebhookSecretRotationResponseOutput = zod.output<typeof SiteWebhookSecretRotationResponse>;
+
 export const SiteWorkspaceHold = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "key": zod.string().describe('The setter\'s key, unique per Workspace'),
@@ -17850,14 +17866,14 @@ export const SiteWebhooksDeleteResponse = zod.void()
 
 
 /**
- * Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only.
+ * Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only.
  */
-export const SiteWebhooksRegenerateSecretParams = zod.object({
+export const SiteWebhookSecretRotationsCreateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "webhookId": EntityId.describe('Unique identifier')
 })
 
-export const SiteWebhooksRegenerateSecretResponse = SiteWebhookEndpointResource
+export const SiteWebhookSecretRotationsCreateResponse = SiteWebhookSecretRotationResponse
 
 
 /**

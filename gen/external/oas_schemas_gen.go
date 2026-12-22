@@ -71260,6 +71260,47 @@ func (s *WebhookResourceHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
 
+// A started secret rotation. The new secret is shown here once.
+// Ref: #/components/schemas/WebhookSecretRotation
+type WebhookSecretRotation struct {
+	// When the rotation started.
+	StartedAt Timestamp `json:"startedAt"`
+	// Until when the previous secret keeps signing beside the new one.
+	PreviousSecretExpiresAt Timestamp `json:"previousSecretExpiresAt"`
+	// The new signing secret. It is shown once: no read returns it afterwards.
+	Secret string `json:"secret"`
+}
+
+// GetStartedAt returns the value of StartedAt.
+func (s *WebhookSecretRotation) GetStartedAt() Timestamp {
+	return s.StartedAt
+}
+
+// GetPreviousSecretExpiresAt returns the value of PreviousSecretExpiresAt.
+func (s *WebhookSecretRotation) GetPreviousSecretExpiresAt() Timestamp {
+	return s.PreviousSecretExpiresAt
+}
+
+// GetSecret returns the value of Secret.
+func (s *WebhookSecretRotation) GetSecret() string {
+	return s.Secret
+}
+
+// SetStartedAt sets the value of StartedAt.
+func (s *WebhookSecretRotation) SetStartedAt(val Timestamp) {
+	s.StartedAt = val
+}
+
+// SetPreviousSecretExpiresAt sets the value of PreviousSecretExpiresAt.
+func (s *WebhookSecretRotation) SetPreviousSecretExpiresAt(val Timestamp) {
+	s.PreviousSecretExpiresAt = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *WebhookSecretRotation) SetSecret(val string) {
+	s.Secret = val
+}
+
 // What the receiver answered to a test delivery. The endpoint's failure state is not touched.
 // Ref: #/components/schemas/WebhookTestResult
 type WebhookTestResult struct {

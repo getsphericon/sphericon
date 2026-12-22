@@ -19974,6 +19974,26 @@ export interface SiteWebhookEndpointResource {
 }
 
 /**
+ * A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours.
+ */
+export interface SiteWebhookSecretRotation {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
+ * A started secret rotation, with the endpoint as it stands under the new secret.
+ */
+export interface SiteWebhookSecretRotationResponse {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when the previous secret keeps signing beside the new one */
+  previousSecretExpiresAt: Timestamp;
+  /** The endpoint under its new secret: its `secret` is the one to install */
+  webhook: SiteWebhookEndpointResource;
+}
+
+/**
  * A Staff hold on the Workspace's outbound sending (ADR 0009), as the Workspace's
  * members see it. It is not a suspension: it is set from outside, carries its own
  * message, and lifts by itself at its expiry.

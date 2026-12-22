@@ -1118,6 +1118,7 @@ module Sphericon
       autoload :WebhookFailure, ::File.expand_path("webhook_failure", __dir__)
       autoload :WebhookPage, ::File.expand_path("webhook_page", __dir__)
       autoload :WebhookResource, ::File.expand_path("webhook_resource", __dir__)
+      autoload :WebhookSecretRotation, ::File.expand_path("webhook_secret_rotation", __dir__)
       autoload :WebhookTestResult, ::File.expand_path("webhook_test_result", __dir__)
       autoload :WithinLastTest, ::File.expand_path("within_last_test", __dir__)
       autoload :WithinLastTestInput, ::File.expand_path("within_last_test_input", __dir__)

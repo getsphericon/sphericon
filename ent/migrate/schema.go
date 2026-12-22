@@ -6139,6 +6139,9 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "url", Type: field.TypeString},
 		{Name: "secret_encrypted", Type: field.TypeString},
+		{Name: "previous_secret_encrypted", Type: field.TypeString, Nullable: true},
+		{Name: "secret_rotated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "previous_secret_expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "api_version", Type: field.TypeString},
 		{Name: "event_types", Type: field.TypeJSON, Nullable: true},
 		{Name: "disabled_at", Type: field.TypeTime, Nullable: true},
@@ -6154,7 +6157,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "webhook_endpoints_workspaces_webhook_endpoints",
-				Columns:    []*schema.Column{WebhookEndpointsColumns[11]},
+				Columns:    []*schema.Column{WebhookEndpointsColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -6163,12 +6166,12 @@ var (
 			{
 				Name:    "webhookendpoint_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookEndpointsColumns[11], WebhookEndpointsColumns[1], WebhookEndpointsColumns[0]},
+				Columns: []*schema.Column{WebhookEndpointsColumns[14], WebhookEndpointsColumns[1], WebhookEndpointsColumns[0]},
 			},
 			{
 				Name:    "webhookendpoint_workspace_id_disabled_at",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookEndpointsColumns[11], WebhookEndpointsColumns[8]},
+				Columns: []*schema.Column{WebhookEndpointsColumns[14], WebhookEndpointsColumns[11]},
 			},
 		},
 	}

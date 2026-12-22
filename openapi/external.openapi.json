@@ -58,6 +58,9 @@
       "name": "Brand Kit"
     },
     {
+      "name": "Webhooks"
+    },
+    {
       "name": "Tokens"
     },
     {
@@ -89,9 +92,6 @@
     },
     {
       "name": "Templates"
-    },
-    {
-      "name": "Webhooks"
     }
   ],
   "paths": {
@@ -31094,29 +31094,22 @@
         "x-required-scopes": ["webhooks:write"]
       }
     },
-    "/webhooks/{webhookId}/regenerate-secret": {
+    "/webhooks/{webhookId}/secret-rotations": {
       "post": {
-        "operationId": "Webhooks_regenerateSecret",
-        "description": "Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.",
+        "operationId": "WebhookSecretRotations_create",
+        "description": "Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+            "$ref": "#/components/parameters/WebhookSecretRotationResourceParentKey"
           },
           {
-            "$ref": "#/components/parameters/WebhookResourceKey"
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
           }
         ],
         "responses": {
-          "200": {
-            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
+          "201": {
+            "description": "The answer of a secret rotation: `201` with the rotation. It names no address: a rotation is not read afterwards.",
             "headers": {
-              "ETag": {
-                "required": true,
-                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
-                "schema": {
-                  "type": "string"
-                }
-              },
               "RateLimit": {
                 "required": false,
                 "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
@@ -31149,7 +31142,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WebhookResource"
+                  "$ref": "#/components/schemas/WebhookSecretRotation"
                 }
               }
             }
@@ -31239,7 +31232,10 @@
         },
         "tags": ["Webhooks"],
         "x-effect": "change",
-        "x-required-scopes": ["webhooks:regenerate"]
+        "x-required-scopes": ["webhooks:regenerate"],
+        "x-mcp": {
+          "hidden": true
+        }
       }
     },
     "/webhooks/{webhookId}/test-deliveries": {
@@ -32150,6 +32146,15 @@
         }
       },
       "WebhookResourceKey": {
+        "name": "webhookId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "WebhookSecretRotationResourceParentKey": {
         "name": "webhookId",
         "in": "path",
         "required": true,
@@ -64867,6 +64872,43 @@
             "updatedAt": "2026-03-01T10:00:00Z"
           }
         ]
+      },
+      "WebhookSecretRotation": {
+        "type": "object",
+        "required": ["startedAt", "previousSecretExpiresAt", "secret"],
+        "properties": {
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the rotation started"
+          },
+          "previousSecretExpiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Until when the previous secret keeps signing beside the new one"
+          },
+          "secret": {
+            "type": "string",
+            "description": "The new signing secret. It is shown once: no read returns it afterwards."
+          }
+        },
+        "description": "A started secret rotation. The new secret is shown here once.",
+        "examples": [
+          {
+            "startedAt": "2026-12-10T09:00:00Z",
+            "previousSecretExpiresAt": "2026-12-11T09:00:00Z",
+            "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
+          }
+        ]
+      },
+      "WebhookSecretRotationResource": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours."
       },
       "WebhookTestResult": {
         "type": "object",

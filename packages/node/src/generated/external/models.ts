@@ -16297,6 +16297,26 @@ export interface WebhookPage {
 }
 
 /**
+ * A started secret rotation. The new secret is shown here once.
+ */
+export interface WebhookSecretRotation {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when the previous secret keeps signing beside the new one */
+  previousSecretExpiresAt: Timestamp;
+  /** The new signing secret. It is shown once: no read returns it afterwards. */
+  secret: string;
+}
+
+/**
+ * A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours.
+ */
+export interface WebhookSecretRotationResource {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
  * What the receiver answered to a test delivery. The endpoint's failure state is not touched.
  */
 export interface WebhookTestResult {
@@ -17711,7 +17731,7 @@ export type WebhooksUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
-export type WebhooksRegenerateSecretHeaders = {
+export type WebhookSecretRotationsCreateHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1

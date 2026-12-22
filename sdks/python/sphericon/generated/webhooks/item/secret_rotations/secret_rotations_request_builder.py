@@ -15,26 +15,26 @@ from warnings import warn
 
 if TYPE_CHECKING:
     from ....models.problem_details import ProblemDetails
-    from ....models.webhook_resource import WebhookResource
+    from ....models.webhook_secret_rotation import WebhookSecretRotation
 
-class RegenerateSecretRequestBuilder(BaseRequestBuilder):
+class SecretRotationsRequestBuilder(BaseRequestBuilder):
     """
-    Builds and executes requests for operations under /webhooks/{webhookId}/regenerate-secret
+    Builds and executes requests for operations under /webhooks/{webhookId}/secret-rotations
     """
     def __init__(self,request_adapter: RequestAdapter, path_parameters: Union[str, dict[str, Any]]) -> None:
         """
-        Instantiates a new RegenerateSecretRequestBuilder and sets the default values.
+        Instantiates a new SecretRotationsRequestBuilder and sets the default values.
         param path_parameters: The raw url or the url-template parameters for the request.
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/webhooks/{webhookId}/regenerate-secret", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/webhooks/{webhookId}/secret-rotations", path_parameters)
     
-    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WebhookResource]:
+    async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WebhookSecretRotation]:
         """
-        Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.
+        Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[WebhookResource]
+        Returns: Optional[WebhookSecretRotation]
         """
         request_info = self.to_post_request_information(
             request_configuration
@@ -47,13 +47,13 @@ class RegenerateSecretRequestBuilder(BaseRequestBuilder):
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ....models.webhook_resource import WebhookResource
+        from ....models.webhook_secret_rotation import WebhookSecretRotation
 
-        return await self.request_adapter.send_async(request_info, WebhookResource, error_mapping)
+        return await self.request_adapter.send_async(request_info, WebhookSecretRotation, error_mapping)
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.
+        Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -62,18 +62,18 @@ class RegenerateSecretRequestBuilder(BaseRequestBuilder):
         request_info.headers.try_add("Accept", "application/json")
         return request_info
     
-    def with_url(self,raw_url: str) -> RegenerateSecretRequestBuilder:
+    def with_url(self,raw_url: str) -> SecretRotationsRequestBuilder:
         """
         Returns a request builder with the provided arbitrary URL. Using this method means any other path or query parameters are ignored.
         param raw_url: The raw URL to use for the request builder.
-        Returns: RegenerateSecretRequestBuilder
+        Returns: SecretRotationsRequestBuilder
         """
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
-        return RegenerateSecretRequestBuilder(self.request_adapter, raw_url)
+        return SecretRotationsRequestBuilder(self.request_adapter, raw_url)
     
     @dataclass
-    class RegenerateSecretRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
+    class SecretRotationsRequestBuilderPostRequestConfiguration(RequestConfiguration[QueryParameters]):
         """
         Configuration for the request such as headers, query parameters, and middleware options.
         """

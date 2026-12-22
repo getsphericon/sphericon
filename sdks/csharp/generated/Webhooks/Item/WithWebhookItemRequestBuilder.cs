@@ -4,7 +4,7 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Models;
-using Sphericon.Generated.Webhooks.Item.RegenerateSecret;
+using Sphericon.Generated.Webhooks.Item.SecretRotations;
 using Sphericon.Generated.Webhooks.Item.TestDeliveries;
 using System.Collections.Generic;
 using System.IO;
@@ -19,10 +19,10 @@ namespace Sphericon.Generated.Webhooks.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithWebhookItemRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>The regenerateSecret property</summary>
-        public global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder RegenerateSecret
+        /// <summary>The secretRotations property</summary>
+        public global::Sphericon.Generated.Webhooks.Item.SecretRotations.SecretRotationsRequestBuilder SecretRotations
         {
-            get => new global::Sphericon.Generated.Webhooks.Item.RegenerateSecret.RegenerateSecretRequestBuilder(PathParameters, RequestAdapter);
+            get => new global::Sphericon.Generated.Webhooks.Item.SecretRotations.SecretRotationsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The testDeliveries property</summary>
         public global::Sphericon.Generated.Webhooks.Item.TestDeliveries.TestDeliveriesRequestBuilder TestDeliveries

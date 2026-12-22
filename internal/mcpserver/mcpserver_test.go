@@ -96,7 +96,7 @@ var (
 		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "connections_run_customer_import", "connections_run_event_import", "connections_run_order_import",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "store_order_deliveries_retry",
-		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
+		"topics_archive", "topics_unarchive", "tracking_domains_verify",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
@@ -339,6 +339,19 @@ func TestMCPKeyRotationIsHidden(t *testing.T) {
 
 	for _, name := range toolNames(got) {
 		assert.NotContains(t, name, "integration_key_rotations")
+	}
+}
+
+// Rotating a Webhook endpoint's signing secret is hidden from agents: the new secret is shown once and
+// an agent never handles one (ADR 0345).
+func TestMCPWebhookSecretRotationIsHidden(t *testing.T) {
+	env := testhelper.Setup(t)
+	got := toolNames(listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.Scopes...))))
+
+	assert.Contains(t, got, "webhooks_create")
+	for _, name := range got {
+		assert.NotContains(t, name, "secret_rotations")
+		assert.NotContains(t, name, "regenerate_secret")
 	}
 }
 

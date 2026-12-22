@@ -14,7 +14,7 @@ import {
   getSiteWebhooksListUrl,
   getSiteWebhooksCreateUrl,
   getSiteWebhooksUpdateUrl,
-  getSiteWebhooksRegenerateSecretUrl,
+  getSiteWebhookSecretRotationsCreateUrl,
   getSiteWebhooksTestUrl,
   getSiteWebhooksDeleteUrl,
 } from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
@@ -245,25 +245,32 @@ test('toggles an endpoint off', async () => {
   await expect.poll(() => bodies).toEqual([{ enabled: false }])
 })
 
-test('regenerates the secret after confirmation', async () => {
+test('rotates the secret after confirmation', async () => {
   let regenerated = false
   worker.use(
     list([endpoint()]),
     http.post<{ workspaceId: string; webhookId: string }>(
-      getSiteWebhooksRegenerateSecretUrl(':workspaceId', ':webhookId'),
+      getSiteWebhookSecretRotationsCreateUrl(':workspaceId', ':webhookId'),
       () => {
         regenerated = true
-        return HttpResponse.json(endpoint({ secret: 'whsec_2' }))
+        return HttpResponse.json(
+          {
+            startedAt: '2026-12-10T09:00:00Z',
+            previousSecretExpiresAt: '2026-12-11T09:00:00Z',
+            webhook: endpoint({ secret: 'whsec_2' }),
+          },
+          { status: 201 },
+        )
       },
     ),
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Regenerate secret' }).click()
+  await screen.getByRole('menuitem', { name: 'Rotate secret' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Regenerate secret' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Rotate secret' }).click()
 
   await expect.poll(() => regenerated).toBe(true)
 })

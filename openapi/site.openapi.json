@@ -127,6 +127,9 @@
       "name": "Site Rules"
     },
     {
+      "name": "Site Webhooks"
+    },
+    {
       "name": "Site Tracking Domains"
     },
     {
@@ -164,9 +167,6 @@
     },
     {
       "name": "Site Templates"
-    },
-    {
-      "name": "Site Webhooks"
     },
     {
       "name": "Site Sending Domains"
@@ -24700,25 +24700,25 @@
         "x-required-permissions": ["webhooks:manage"]
       }
     },
-    "/workspaces/{workspaceId}/webhooks/{webhookId}/regenerate-secret": {
+    "/workspaces/{workspaceId}/webhooks/{webhookId}/secret-rotations": {
       "post": {
-        "operationId": "SiteWebhooks_regenerateSecret",
-        "description": "Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only.",
+        "operationId": "SiteWebhookSecretRotations_create",
+        "description": "Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.workspaceId"
+            "$ref": "#/components/parameters/SiteWebhookSecretRotationParentKey.workspaceId"
           },
           {
-            "$ref": "#/components/parameters/SiteWebhookEndpointResourceKey.webhookId"
+            "$ref": "#/components/parameters/SiteWebhookSecretRotationParentKey.webhookId"
           }
         ],
         "responses": {
-          "200": {
-            "description": "The request has succeeded.",
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteWebhookEndpointResource"
+                  "$ref": "#/components/schemas/SiteWebhookSecretRotationResponse"
                 }
               }
             }
@@ -26001,6 +26001,24 @@
         }
       },
       "SiteWebhookEndpointResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWebhookSecretRotationParentKey.webhookId": {
+        "name": "webhookId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWebhookSecretRotationParentKey.workspaceId": {
         "name": "workspaceId",
         "in": "path",
         "required": true,
@@ -58679,6 +58697,36 @@
           }
         },
         "description": "Webhook endpoint resource used by the site UI"
+      },
+      "SiteWebhookSecretRotation": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          }
+        },
+        "description": "A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours."
+      },
+      "SiteWebhookSecretRotationResponse": {
+        "type": "object",
+        "required": ["startedAt", "previousSecretExpiresAt", "webhook"],
+        "properties": {
+          "startedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the rotation started"
+          },
+          "previousSecretExpiresAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Until when the previous secret keeps signing beside the new one"
+          },
+          "webhook": {
+            "$ref": "#/components/schemas/SiteWebhookEndpointResource",
+            "description": "The endpoint under its new secret: its `secret` is the one to install"
+          }
+        },
+        "description": "A started secret rotation, with the endpoint as it stands under the new secret."
       },
       "SiteWorkspaceHold": {
         "type": "object",

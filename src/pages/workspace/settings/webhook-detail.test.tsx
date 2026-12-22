@@ -119,7 +119,7 @@ test('copies the selected endpoint’s secret and returns to the list after dele
 
   await screen.getByRole('button', { name: 'Webhook actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Disable' })).toBeVisible()
-  await expect.element(screen.getByRole('menuitem', { name: 'Regenerate secret' })).toBeVisible()
+  await expect.element(screen.getByRole('menuitem', { name: 'Rotate secret' })).toBeVisible()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog

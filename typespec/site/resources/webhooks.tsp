@@ -64,6 +64,28 @@ model SiteWebhookEndpointResource {
   updatedAt: Timestamp;
 }
 
+/** A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours. */
+@resource("secret-rotations")
+@segment("secret-rotations")
+@parentResource(SiteWebhookEndpointResource)
+model SiteWebhookSecretRotation {
+  /** Unique identifier */
+  @key("secretRotationId")
+  id: EntityId;
+}
+
+/** A started secret rotation, with the endpoint as it stands under the new secret. */
+model SiteWebhookSecretRotationResponse {
+  /** When the rotation started */
+  startedAt: Timestamp;
+
+  /** Until when the previous secret keeps signing beside the new one */
+  previousSecretExpiresAt: Timestamp;
+
+  /** The endpoint under its new secret: its `secret` is the one to install */
+  webhook: SiteWebhookEndpointResource;
+}
+
 /**
  * Webhook endpoints are managed by owners and admins only: the resource carries the
  * signing secret, so every operation, reads included, is refused to a member with 403.
@@ -82,14 +104,6 @@ interface SiteWebhooks
         @query search?: string,
       }
     > {
-  /** Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only. */
-  @action("regenerate-secret")
-  @autoRoute
-  @requiresPermissions(#[Permission.webhooksManage])
-  regenerateSecret(...ResourceParameters<SiteWebhookEndpointResource>):
-    | SiteWebhookEndpointResource
-    | SiteErrorResponse;
-
   /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Owners and admins only. */
   @action("test")
   @autoRoute
@@ -98,6 +112,21 @@ interface SiteWebhooks
     ...ResourceParameters<SiteWebhookEndpointResource>,
     @body body: TestWebhookInput,
   ): WebhookTestResult | SiteErrorResponse;
+}
+
+@tag("Site Webhooks")
+namespace SiteWebhookSecretRotations {
+  /** Replace the signing secret: the new one signs at once and the previous one signs beside it for 24 hours. Refuses a rotation during an overlap with 409. Owners and admins only. */
+  @createsResource(SiteWebhookSecretRotation)
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.webhooksManage])
+  op create(...ResourceCollectionParameters<SiteWebhookSecretRotation>):
+    | {
+        @statusCode statusCode: 201;
+        @body body: SiteWebhookSecretRotationResponse;
+      }
+    | SiteErrorResponse;
 }
 
 @@doc(SiteWebhooks.list, "List webhook endpoints. Owners and admins only.");

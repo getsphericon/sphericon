@@ -9,19 +9,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 )
 
-// WebhooksRegenerateSecret replaces the endpoint's signing secret. The new secret is
-// not part of the response: the external API never returns it.
-func (h *Handlers) WebhooksRegenerateSecret(ctx context.Context, params externalapi.WebhooksRegenerateSecretParams) (*externalapi.WebhooksGetOKHeaders, error) {
-	e, err := h.Webhooks.RegenerateSecret(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.WebhookID))
+// WebhookSecretRotationsCreate gives the endpoint a new signing secret (ADR 0345): it signs at once
+// and is shown here once, and the previous one signs beside it for 24 hours. Hidden from MCP,
+// because an agent never handles a signing secret.
+func (h *Handlers) WebhookSecretRotationsCreate(ctx context.Context, params externalapi.WebhookSecretRotationsCreateParams) (*externalapi.WebhookSecretRotation, error) {
+	rotation, err := h.Webhooks.RotateSecret(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.WebhookID))
 	if err != nil {
 		return nil, err
 	}
-	resource, err := webhookResource(e)
-	if err != nil {
-		return nil, err
-	}
-	read := mapper.WebhookETagged(resource)
-	return &read, nil
+	return &externalapi.WebhookSecretRotation{
+		StartedAt:               externalapi.Timestamp(rotation.StartedAt),
+		PreviousSecretExpiresAt: externalapi.Timestamp(rotation.PreviousSecretExpiresAt),
+		Secret:                  rotation.Endpoint.Secret,
+	}, nil
 }
 
 // WebhooksCreateTestDelivery sends a sample event to the endpoint and returns what the receiver

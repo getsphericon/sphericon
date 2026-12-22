@@ -1,15 +1,21 @@
 package external_test
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
+	"strings"
 	"testing"
+	"time"
 
+	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -17,25 +23,87 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func TestExternalWebhookRegenerateSecretReplacesItAndNeverReturnsIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	id := entityIDString(fixtures.WebhookCodebasicsID)
-	before, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(ctx)
+// signatureOf is the signature of secret over the body at the delivery header's own timestamp. The
+// library's Verify is not used: its tolerance reads the wall clock, which a test with a moved Instance
+// clock is not at.
+func signatureOf(t *testing.T, secret string, body []byte, header http.Header) string {
+	t.Helper()
+	signer, err := standardwebhooks.NewWebhook(secret)
 	require.NoError(t, err)
+	seconds, err := strconv.ParseInt(header.Get(standardwebhooks.HeaderWebhookTimestamp), 10, 64)
+	require.NoError(t, err)
+	signature, err := signer.Sign(header.Get(standardwebhooks.HeaderWebhookID), time.Unix(seconds, 0), body)
+	require.NoError(t, err)
+	return signature
+}
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: id})
+func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndSignsWithBothDuringTheOverlap(t *testing.T) {
+	ctx := t.Context()
+	var calls []http.Header
+	var bodies [][]byte
+	rcv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		calls = append(calls, r.Header.Clone())
+		bodies = append(bodies, body)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(rcv.Close)
+	// whole seconds: the contract carries timestamps to the second
+	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL), testhelper.WithClock(clock.Now))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	// test writes: an endpoint whose first secret the receiver knows
+	endpoint, err := owner.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://example.com/rotation"}, siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
+	require.NoError(t, err)
+	params := externalapi.WebhookSecretRotationsCreateParams{WebhookID: externalapi.EntityID(endpoint.ID)}
+	test := externalapi.WebhooksCreateTestDeliveryParams{WebhookID: externalapi.EntityID(endpoint.ID)}
+	input := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
+
+	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksWrite).WebhookSecretRotationsCreate(ctx, params)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	hook, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: id})
+	started := clock.Now()
+	// test writes: the rotation under test
+	rotation, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhookSecretRotationsCreate(ctx, params)
 	require.NoError(t, err)
-	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.Response.URL)
+	assert.NotEqual(t, endpoint.Secret, rotation.Secret)
+	assert.Equal(t, started, time.Time(rotation.StartedAt))
+	assert.True(t, started.Add(24*time.Hour).Equal(time.Time(rotation.PreviousSecretExpiresAt)))
 
-	after, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(ctx)
+	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
+	_, err = tester.WebhooksCreateTestDelivery(ctx, input, test)
 	require.NoError(t, err)
-	assert.NotEqual(t, before.SecretEncrypted, after.SecretEncrypted)
+	require.NotEmpty(t, calls)
+	overlapHeader, overlapBody := calls[len(calls)-1], bodies[len(bodies)-1]
+	overlapSignatures := strings.Fields(overlapHeader.Get(standardwebhooks.HeaderWebhookSignature))
+	wantBoth := []string{signatureOf(t, rotation.Secret, overlapBody, overlapHeader), signatureOf(t, endpoint.Secret, overlapBody, overlapHeader)}
+	assert.ElementsMatch(t, wantBoth, overlapSignatures, "both secrets sign during the overlap, in one header")
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: entityIDString(fixtures.WebhookGlobexID)})
+	clock.Advance(time.Hour)
+	// test writes: a second rotation during the overlap is refused, which is what is under test
+	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhookSecretRotationsCreate(ctx, params)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	require.True(t, refused.KeyRotation.Set)
+	assert.True(t, started.Equal(time.Time(refused.KeyRotation.Value.StartedAt)))
+
+	shown, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: workspaceID, WebhookID: endpoint.ID})
+	require.NoError(t, err)
+	assert.Equal(t, rotation.Secret, shown.Secret, "the console keeps showing the current secret")
+
+	clock.Set(started.Add(24 * time.Hour))
+	_, err = tester.WebhooksCreateTestDelivery(ctx, input, test)
+	require.NoError(t, err)
+	afterHeader, afterBody := calls[len(calls)-1], bodies[len(bodies)-1]
+	afterSignatures := strings.Fields(afterHeader.Get(standardwebhooks.HeaderWebhookSignature))
+	wantNew := []string{signatureOf(t, rotation.Secret, afterBody, afterHeader)}
+	assert.Equal(t, wantNew, afterSignatures, "only the new secret signs after the overlap")
+
+	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhookSecretRotationsCreate(ctx, externalapi.WebhookSecretRotationsCreateParams{WebhookID: entityIDString(fixtures.WebhookGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -82,7 +150,7 @@ func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate, apitokens.ScopeWebhooksTest)
 	id := entityIDString(fixtures.WebhookCodebasicsID)
 
-	_, err := c.WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: id})
+	_, err := c.WebhookSecretRotationsCreate(ctx, externalapi.WebhookSecretRotationsCreateParams{WebhookID: id})
 	require.NoError(t, err)
 	_, err = c.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: id})
 	require.NoError(t, err)

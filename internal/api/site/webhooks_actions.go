@@ -8,19 +8,22 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// SiteWebhooksRegenerateSecret replaces the endpoint's signing secret and returns the
-// endpoint with the new one.
-func (h *Handlers) SiteWebhooksRegenerateSecret(ctx context.Context, params siteapi.SiteWebhooksRegenerateSecretParams) (*siteapi.SiteWebhookEndpointResource, error) {
-	scoped := workspaceScope(ctx)
-	e, err := h.Webhooks.RegenerateSecret(ctx, scoped, resources.EntityKey(params.WebhookID))
+// SiteWebhookSecretRotationsCreate gives the endpoint a new signing secret; the previous one signs
+// beside it for 24 hours (ADR 0345). The answer carries the endpoint with the new secret.
+func (h *Handlers) SiteWebhookSecretRotationsCreate(ctx context.Context, params siteapi.SiteWebhookSecretRotationsCreateParams) (*siteapi.SiteWebhookSecretRotationResponse, error) {
+	rotation, err := h.Webhooks.RotateSecret(ctx, workspaceScope(ctx), resources.EntityKey(params.WebhookID))
 	if err != nil {
 		return nil, err
 	}
-	resource, err := webhookResource(e)
+	resource, err := webhookResource(rotation.Endpoint)
 	if err != nil {
 		return nil, err
 	}
-	return &resource, nil
+	return &siteapi.SiteWebhookSecretRotationResponse{
+		StartedAt:               siteapi.Timestamp(rotation.StartedAt),
+		PreviousSecretExpiresAt: siteapi.Timestamp(rotation.PreviousSecretExpiresAt),
+		Webhook:                 resource,
+	}, nil
 }
 
 // SiteWebhooksTest sends a sample event to the endpoint and returns what the receiver

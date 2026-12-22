@@ -1379,6 +1379,14 @@ type VisitorsDeleteParams struct {
 	VisitorNamespace OptString `json:",omitempty,omitzero"`
 }
 
+// WebhookSecretRotationsCreateParams is parameters of WebhookSecretRotations_create operation.
+type WebhookSecretRotationsCreateParams struct {
+	// Unique identifier.
+	WebhookID EntityID
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
 // WebhooksCreateParams is parameters of Webhooks_create operation.
 type WebhooksCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -1411,14 +1419,6 @@ type WebhooksListParams struct {
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
-}
-
-// WebhooksRegenerateSecretParams is parameters of Webhooks_regenerateSecret operation.
-type WebhooksRegenerateSecretParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// Unique identifier.
-	WebhookID EntityID
 }
 
 // WebhooksUpdateParams is parameters of Webhooks_update operation.

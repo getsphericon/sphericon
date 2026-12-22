@@ -301,11 +301,12 @@ import type {
   VisitorsDeleteParams,
   WebhookPage,
   WebhookResource,
+  WebhookSecretRotation,
+  WebhookSecretRotationsCreateHeaders,
   WebhookTestResult,
   WebhooksCreateHeaders,
   WebhooksCreateTestDeliveryHeaders,
   WebhooksListParams,
-  WebhooksRegenerateSecretHeaders,
   WebhooksUpdateHeaders,
   WorkspaceResource
 } from './models.ts';
@@ -11986,45 +11987,45 @@ export const webhooksDelete = async (webhookId: string, options?: RequestInit): 
 
 
 
-export type webhooksRegenerateSecretResponse200 = {
-  data: WebhookResource
-  status: 200
+export type webhookSecretRotationsCreateResponse201 = {
+  data: WebhookSecretRotation
+  status: 201
 }
 
-export type webhooksRegenerateSecretResponse429 = {
+export type webhookSecretRotationsCreateResponse429 = {
   data: ProblemDetails
   status: 429
 }
 
-export type webhooksRegenerateSecretResponseDefault = {
+export type webhookSecretRotationsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
-export type webhooksRegenerateSecretResponseSuccess = (webhooksRegenerateSecretResponse200) & {
+export type webhookSecretRotationsCreateResponseSuccess = (webhookSecretRotationsCreateResponse201) & {
   headers: Headers;
 };
-export type webhooksRegenerateSecretResponseError = (webhooksRegenerateSecretResponse429 | webhooksRegenerateSecretResponseDefault) & {
+export type webhookSecretRotationsCreateResponseError = (webhookSecretRotationsCreateResponse429 | webhookSecretRotationsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type webhooksRegenerateSecretResponse = (webhooksRegenerateSecretResponseSuccess | webhooksRegenerateSecretResponseError)
+export type webhookSecretRotationsCreateResponse = (webhookSecretRotationsCreateResponseSuccess | webhookSecretRotationsCreateResponseError)
 
-export const getWebhooksRegenerateSecretUrl = (webhookId: string,) => {
-
-
+export const getWebhookSecretRotationsCreateUrl = (webhookId: string,) => {
 
 
-  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/regenerate-secret`
+
+
+  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/secret-rotations`
 }
 
 /**
- * Replace the endpoint's signing secret; the old one stops verifying at once. The new secret is never returned here: read it in the app. Needs the webhooks:regenerate scope.
+ * Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.
  */
-export const webhooksRegenerateSecret = async (webhookId: string,
-    headers?: WebhooksRegenerateSecretHeaders, options?: RequestInit): Promise<webhooksRegenerateSecretResponse> => {
+export const webhookSecretRotationsCreate = async (webhookId: string,
+    headers?: WebhookSecretRotationsCreateHeaders, options?: RequestInit): Promise<webhookSecretRotationsCreateResponse> => {
 
-  const res = await fetch(getWebhooksRegenerateSecretUrl(webhookId),
+  const res = await fetch(getWebhookSecretRotationsCreateUrl(webhookId),
   {
     ...options,
     method: 'POST',
@@ -12036,8 +12037,8 @@ export const webhooksRegenerateSecret = async (webhookId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: webhooksRegenerateSecretResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as webhooksRegenerateSecretResponse
+  const data: webhookSecretRotationsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhookSecretRotationsCreateResponse
 }
 
 

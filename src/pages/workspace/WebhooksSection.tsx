@@ -64,7 +64,7 @@ import {
   useSiteWebhooksTest,
   useSiteWebhooksUpdate,
   useSiteWebhooksDelete,
-  useSiteWebhooksRegenerateSecret,
+  useSiteWebhookSecretRotationsCreate,
   useSiteWebhooksCreate,
   getSiteWebhooksListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
@@ -550,13 +550,13 @@ export function WebhookActions({
     consequence: t(($) => $.settings.webhooks.deleteConfirmDescription),
     remove: (id) => deleteEndpointMutation.mutate({ workspaceId, webhookId: id }),
   })
-  const regenerateMutation = useSiteWebhooksRegenerateSecret({
+  const rotateMutation = useSiteWebhookSecretRotationsCreate({
     mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.settings.webhooks.regenerated)),
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.webhooks.rotated)),
       onError: (error) =>
         actionFeedback.error(
           error,
-          t(($) => $.settings.webhooks.regenerateError),
+          t(($) => $.settings.webhooks.rotateError),
         ),
     },
   })
@@ -598,18 +598,18 @@ export function WebhookActions({
         leftSection={<IconKey size={16} />}
         onClick={() =>
           confirm({
-            title: t(($) => $.settings.webhooks.regenerateConfirmTitle),
-            description: t(($) => $.settings.webhooks.regenerateConfirmBody),
-            confirmLabel: t(($) => $.settings.webhooks.regenerate),
+            title: t(($) => $.settings.webhooks.rotateConfirmTitle),
+            description: t(($) => $.settings.webhooks.rotateConfirmBody),
+            confirmLabel: t(($) => $.settings.webhooks.rotate),
             onConfirm: () =>
-              regenerateMutation.mutate({
+              rotateMutation.mutate({
                 workspaceId: path.workspaceId,
                 webhookId: path.webhookId,
               }),
           })
         }
       >
-        {t(($) => $.settings.webhooks.regenerate)}
+        {t(($) => $.settings.webhooks.rotate)}
       </Menu.Item>
       <Menu.Item
         leftSection={<IconTrash size={16} />}
