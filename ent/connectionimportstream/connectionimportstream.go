@@ -36,6 +36,8 @@ const (
 	FieldRevision = "revision"
 	// FieldReconciliation holds the string denoting the reconciliation field in the database.
 	FieldReconciliation = "reconciliation"
+	// FieldReconcileAt holds the string denoting the reconcile_at field in the database.
+	FieldReconcileAt = "reconcile_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
@@ -72,6 +74,7 @@ var Columns = []string{
 	FieldOccurredBefore,
 	FieldRevision,
 	FieldReconciliation,
+	FieldReconcileAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -138,6 +141,11 @@ func ByOccurredBefore(opts ...sql.OrderTermOption) OrderOption {
 // ByRevision orders the results by the revision field.
 func ByRevision(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRevision, opts...).ToFunc()
+}
+
+// ByReconcileAt orders the results by the reconcile_at field.
+func ByReconcileAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReconcileAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

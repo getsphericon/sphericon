@@ -190,6 +190,8 @@ type TestEnv struct {
 	buildWorkers func(testing.TB) performers // builds the workers of PerformEnqueuedJobs (workers)
 	workers      performers                  // built once per env, at the first job worked, as the job client registers each once
 	tb           testing.TB                  // the test, for the Notices' jobs SystemMail works before a read
+	// working counts the jobs being worked, one inside another (widenForWork).
+	working int
 	// riverClient is river's insert-only client over SQLDB (RiverClientOn), which the job helpers
 	// queue and read through.
 	riverClient *river.Client[*sql.Tx]
@@ -736,8 +738,8 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
 		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*callbackinterpretation.OrderHooks](injector)))
-		add(tb, p, txDB, cfg, jobs.NewSweepStoreOrdersWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
-		add(tb, p, txDB, cfg, jobs.NewReconcileStoreOrdersWorker(unscoped, do.MustInvoke[*connections.OrderSync](injector)))
+		add(tb, p, txDB, cfg, jobs.NewSweepStreamReconciliationsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
+		add(tb, p, txDB, cfg, &jobs.QueueStreamReconciliationWorker{})
 		addStreamImportWorkers(tb, p, txDB, cfg, injector, unscoped)
 		add(tb, p, txDB, cfg, jobs.NewBroadcastUnsubscribeEventWorker(client, do.MustInvoke[*broadcasts.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewMessageObservationWorker(client, do.MustInvoke[*messageobservation.UseCase](injector)))

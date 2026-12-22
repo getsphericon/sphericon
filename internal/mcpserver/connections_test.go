@@ -67,7 +67,7 @@ func TestMCPRunsImportsUnderTheAPIScopes(t *testing.T) {
 	require.False(t, saved.IsError, saved.Text)
 	started := call(t, manager, "stream_imports_start", at(testhelper.ImportStoreOrders))
 	require.False(t, started.IsError, started.Text)
-	env.PerformEnqueuedJobs(t, connections.StreamImportArgs{})
+	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
 	done := call(t, manager, "stream_imports_get", at(testhelper.ImportStoreOrders))
 	require.False(t, done.IsError, done.Text)
 	assert.Contains(t, done.Text, `"state":"complete"`)

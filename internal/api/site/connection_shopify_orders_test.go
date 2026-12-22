@@ -255,10 +255,8 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []string {
 	clock.Advance(time.Hour + time.Minute)
 	reconciliationPurchaseAt = clock.Now().UTC().Format(time.RFC3339)
 	clock.Advance(5 * time.Minute)
-	env.EnqueueJob(t, jobs.SweepStoreOrdersArgs{})
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "19.00", true))
-	env.PerformEnqueuedJobs(t, jobs.SweepStoreOrdersArgs{}, jobs.ReconcileStoreOrdersArgs{}, jobs.ProcessStoreOrderArgs{},
-		jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	reconcileStreams(t, env, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	assert.Equal(t, http.StatusOK, post("44", shopifyFixtureShop, "8.00", true))
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	got = revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))

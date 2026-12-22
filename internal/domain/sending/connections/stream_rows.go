@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -80,8 +81,9 @@ func writeStreamState(ctx context.Context, s *ent.Scoped, connectionID int64, st
 	return update.Exec(ctx)
 }
 
-// writeReconciliation saves the window left to read of a stream, or ends its reconciliation with nil.
-func writeReconciliation(ctx context.Context, s *ent.Scoped, connectionID int64, streamID string, window *importstream.Reconciliation) error {
+// writeReconciliation saves the window left to read of a stream and when it is next due, or ends
+// its reconciliation with a nil window.
+func writeReconciliation(ctx context.Context, s *ent.Scoped, connectionID int64, streamID string, window *importstream.Reconciliation, due time.Time) error {
 	row, err := streamRow(ctx, s, connectionID, streamID)
 	if err != nil {
 		return err
@@ -91,11 +93,11 @@ func writeReconciliation(ctx context.Context, s *ent.Scoped, connectionID int64,
 		return nil
 	case row == nil:
 		return s.ConnectionImportStream().Create().SetConnectionID(connectionID).SetStreamID(streamID).
-			SetSettings(importstream.Settings{}).SetProgress(importstream.Progress{}).SetReconciliation(window).Exec(ctx)
+			SetSettings(importstream.Settings{}).SetProgress(importstream.Progress{}).SetReconciliation(window).SetReconcileAt(due).Exec(ctx)
 	case window == nil:
-		return s.ConnectionImportStream().UpdateOneID(row.ID).ClearReconciliation().Exec(ctx)
+		return s.ConnectionImportStream().UpdateOneID(row.ID).ClearReconciliation().ClearReconcileAt().Exec(ctx)
 	default:
-		return s.ConnectionImportStream().UpdateOneID(row.ID).SetReconciliation(window).Exec(ctx)
+		return s.ConnectionImportStream().UpdateOneID(row.ID).SetReconciliation(window).SetReconcileAt(due).Exec(ctx)
 	}
 }
 

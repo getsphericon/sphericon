@@ -1337,6 +1337,7 @@ var (
 		{Name: "occurred_before", Type: field.TypeTime, Nullable: true},
 		{Name: "revision", Type: field.TypeInt64, Default: 0},
 		{Name: "reconciliation", Type: field.TypeJSON, Nullable: true},
+		{Name: "reconcile_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -1348,13 +1349,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_import_streams_connections_import_streams",
-				Columns:    []*schema.Column{ConnectionImportStreamsColumns[10]},
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[11]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_import_streams_workspaces_connection_import_streams",
-				Columns:    []*schema.Column{ConnectionImportStreamsColumns[11]},
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[12]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1363,7 +1364,7 @@ var (
 			{
 				Name:    "connectionimportstream_workspace_id_connection_id_stream_id",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionImportStreamsColumns[11], ConnectionImportStreamsColumns[10], ConnectionImportStreamsColumns[3]},
+				Columns: []*schema.Column{ConnectionImportStreamsColumns[12], ConnectionImportStreamsColumns[11], ConnectionImportStreamsColumns[3]},
 			},
 		},
 	}

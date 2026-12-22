@@ -2013,6 +2013,9 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.Reconciliation).IsZero() {
 					b.SetReconciliation(src.Reconciliation)
 				}
+				if src.ReconcileAt != nil {
+					b.SetReconcileAt(*src.ReconcileAt)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.ConnectionImportStream().CreateBulk(b).Save(ctx)
