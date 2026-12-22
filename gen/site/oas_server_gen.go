@@ -704,10 +704,11 @@ type Handler interface {
 	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) ([]ConnectionResource, error)
 	// SiteConnectionsListStoreOrderEvents implements SiteConnections_listStoreOrderEvents operation.
 	//
-	// Read a page of verified order deliveries for this Connection, newest first.
+	// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+	// for this Connection (ADR 0342).
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*SiteConnectionsListStoreOrderEventsOK, error)
 	// SiteConnectionsListTopicSubscriptions implements SiteConnections_listTopicSubscriptions operation.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
@@ -1235,6 +1236,15 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/integrations
 	SiteIntegrationsCreate(ctx context.Context, req *SiteCreateIntegrationInput, params SiteIntegrationsCreateParams) (*SiteIntegrationResource, error)
+	// SiteIntegrationsCreateKeyRotation implements SiteIntegrations_createKeyRotation operation.
+	//
+	// Replace the integration's hook key: the new key takes over at once and the previous hook URL keeps
+	// accepting callbacks for 24 hours; a hook URL registered at the Provider follows the new key at once
+	// (the Provider's refusal is a 400). Refuses a rotation during an overlap with 409; a deleted
+	// integration answers 404. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/integrations/{integrationId}/key-rotations
+	SiteIntegrationsCreateKeyRotation(ctx context.Context, params SiteIntegrationsCreateKeyRotationParams) (*SiteIntegrationKeyRotationResponse, error)
 	// SiteIntegrationsDelete implements SiteIntegrations_delete operation.
 	//
 	// Delete an integration for good: it leaves the list, gives up the default and is never restored; what
@@ -1262,14 +1272,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/integrations
 	SiteIntegrationsList(ctx context.Context, params SiteIntegrationsListParams) ([]SiteIntegrationResource, error)
-	// SiteIntegrationsRegenerateKey implements SiteIntegrations_regenerateKey operation.
-	//
-	// Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at
-	// the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
-	// and admins only.
-	//
-	// POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key
-	SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (*SiteIntegrationResource, error)
 	// SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
 	//
 	// Save the integration's Connection and sender settings. A provider that refused a send holds the

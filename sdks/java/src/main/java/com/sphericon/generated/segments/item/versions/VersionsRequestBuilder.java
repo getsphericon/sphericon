@@ -11,7 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.SegmentVersionPage;
-import com.sphericon.generated.segments.item.versions.item.WithNumberItemRequestBuilder;
+import com.sphericon.generated.segments.item.versions.item.WithSegmentVersionNumberItemRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,15 +23,15 @@ import java.util.Objects;
 public class VersionsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.segments.item.versions.item collection
-     * @param number The version&apos;s number within the segment
-     * @return a {@link WithNumberItemRequestBuilder}
+     * @param segmentVersionNumber The version&apos;s number within the segment
+     * @return a {@link WithSegmentVersionNumberItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public WithNumberItemRequestBuilder byNumber(@jakarta.annotation.Nonnull final Integer number) {
-        Objects.requireNonNull(number);
+    public WithSegmentVersionNumberItemRequestBuilder bySegmentVersionNumber(@jakarta.annotation.Nonnull final Integer segmentVersionNumber) {
+        Objects.requireNonNull(segmentVersionNumber);
         final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("number", number);
-        return new WithNumberItemRequestBuilder(urlTplParams, requestAdapter);
+        urlTplParams.put("segmentVersionNumber", segmentVersionNumber);
+        return new WithSegmentVersionNumberItemRequestBuilder(urlTplParams, requestAdapter);
     }
     /**
      * Instantiates a new {@link VersionsRequestBuilder} and sets the default values.
@@ -52,6 +52,7 @@ public class VersionsRequestBuilder extends BaseRequestBuilder {
     /**
      * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
      * @return a {@link SegmentVersionPage}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -62,12 +63,14 @@ public class VersionsRequestBuilder extends BaseRequestBuilder {
      * List a segment&apos;s versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SegmentVersionPage}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public SegmentVersionPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, SegmentVersionPage::createFromDiscriminatorValue);
     }

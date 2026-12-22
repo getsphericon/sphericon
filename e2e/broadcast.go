@@ -44,7 +44,7 @@ func (w *Workspace) SendBroadcast(b Broadcast) externalapi.EntityID {
 func (w *Workspace) RequireBroadcastSent(id externalapi.EntityID) {
 	w.t.Helper()
 	require.EventuallyWithT(w.t, func(check *assert.CollectT) {
-		result, err := w.api.BroadcastsGet(w.t.Context(), externalapi.BroadcastsGetParams{BroadcastID: id})
+		result, err := w.api.EmailBroadcastsGet(w.t.Context(), externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 		if assert.NoError(check, err) {
 			assert.Equal(check, externalapi.BroadcastSendStateSent, result.Response.SendState)
 		}
@@ -72,14 +72,14 @@ func (w *Workspace) activate(id, segment externalapi.EntityID) {
 	ctx := w.t.Context()
 	// Each write names the revision it was made on (ADR 0119): the draft as read, then as the
 	// segment change left it.
-	read, err := w.api.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastID: id})
-	draft := ok[externalapi.BroadcastSummaryHeaders](w.t, "read broadcast", read, err)
-	aud, err := w.api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: segment},
-		externalapi.BroadcastsSetSegmentParams{IfMatch: draft.ETag, BroadcastID: id})
+	read, err := w.api.EmailBroadcastsGet(ctx, externalapi.EmailBroadcastsGetParams{BroadcastID: id})
+	draft := ok[externalapi.EmailBroadcastsGetOKHeaders](w.t, "read broadcast", read, err)
+	aud, err := w.api.EmailBroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: segment},
+		externalapi.EmailBroadcastsSetSegmentParams{IfMatch: draft.ETag, BroadcastID: id})
 	targeted := ok[externalapi.BroadcastSummaryHeaders](w.t, "set segment", aud, err)
 
-	sched, err := w.api.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: externalapi.BroadcastScheduleInput{OneOf: externalapi.NewMomentScheduleInputBroadcastScheduleInputSum(externalapi.MomentScheduleInput{Kind: externalapi.MomentScheduleInputKindMoment, At: externalapi.Timestamp(w.env.now())})}},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Response.Revision)), BroadcastID: id})
+	sched, err := w.api.EmailBroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: externalapi.BroadcastScheduleInput{OneOf: externalapi.NewMomentScheduleInputBroadcastScheduleInputSum(externalapi.MomentScheduleInput{Kind: externalapi.MomentScheduleInputKindMoment, At: externalapi.Timestamp(w.env.now())})}},
+		externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Response.Revision)), BroadcastID: id})
 	ok[externalapi.BroadcastSummaryHeaders](w.t, "schedule broadcast", sched, err)
 }
 

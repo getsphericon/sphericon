@@ -15,7 +15,7 @@ import (
 // --- the date scheduler (ADR 0126): a tick every minute, a job per Automation ---
 
 // DateTickArgs is the scheduler's tick: every minute it queues the decision of each active
-// Automation whose live version has a date or Segment Trigger.
+// Automation whose live version has a date Trigger.
 type DateTickArgs struct{}
 
 func (DateTickArgs) Kind() string { return "automation_date_tick" }

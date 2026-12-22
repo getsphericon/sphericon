@@ -81,7 +81,3 @@ export function deliveryNoticesSet(sender: SiteIntegrationResource) {
 export function hasTestSend(sender: SiteIntegrationResource) {
   return emailOnly[sender.channel] && sender.enabled
 }
-
-export function hasSetupAfterReady(channel: IntegrationChannel) {
-  return emailOnly[channel]
-}

@@ -36,7 +36,7 @@ func TestExternalBroadcastReportCountsTheSkippedByReasonAndTheWaitingByCause(t *
 	ctx := t.Context()
 
 	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CeilingID, apitokens.ScopeBroadcastsRead))
-	report, err := reader.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastCeilingACID)})
+	report, err := reader.EmailBroadcastsReport(ctx, externalapi.EmailBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastCeilingACID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, skippedBy(map[externalapi.SkippedReason]int32{externalapi.SkippedReasonSuppressed: 1}), report.SkippedByReason)

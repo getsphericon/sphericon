@@ -979,10 +979,11 @@ func (UnimplementedHandler) SiteConnectionsList(ctx context.Context, params Site
 
 // SiteConnectionsListStoreOrderEvents implements SiteConnections_listStoreOrderEvents operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first.
+// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+// for this Connection (ADR 0342).
 //
 // GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-func (UnimplementedHandler) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (r *StoreOrderEventHistory, _ error) {
+func (UnimplementedHandler) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (r *SiteConnectionsListStoreOrderEventsOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1741,6 +1742,18 @@ func (UnimplementedHandler) SiteIntegrationsCreate(ctx context.Context, req *Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteIntegrationsCreateKeyRotation implements SiteIntegrations_createKeyRotation operation.
+//
+// Replace the integration's hook key: the new key takes over at once and the previous hook URL keeps
+// accepting callbacks for 24 hours; a hook URL registered at the Provider follows the new key at once
+// (the Provider's refusal is a 400). Refuses a rotation during an overlap with 409; a deleted
+// integration answers 404. Owners and admins only.
+//
+// POST /workspaces/{workspaceId}/integrations/{integrationId}/key-rotations
+func (UnimplementedHandler) SiteIntegrationsCreateKeyRotation(ctx context.Context, params SiteIntegrationsCreateKeyRotationParams) (r *SiteIntegrationKeyRotationResponse, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteIntegrationsDelete implements SiteIntegrations_delete operation.
 //
 // Delete an integration for good: it leaves the list, gives up the default and is never restored; what
@@ -1777,17 +1790,6 @@ func (UnimplementedHandler) SiteIntegrationsInspectHook(ctx context.Context, par
 //
 // GET /workspaces/{workspaceId}/integrations
 func (UnimplementedHandler) SiteIntegrationsList(ctx context.Context, params SiteIntegrationsListParams) (r []SiteIntegrationResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteIntegrationsRegenerateKey implements SiteIntegrations_regenerateKey operation.
-//
-// Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at
-// the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners
-// and admins only.
-//
-// POST /workspaces/{workspaceId}/integrations/{integrationId}/regenerate-key
-func (UnimplementedHandler) SiteIntegrationsRegenerateKey(ctx context.Context, params SiteIntegrationsRegenerateKeyParams) (r *SiteIntegrationResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -123,7 +123,8 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   `no-hand-mapped-list`). A paged list response is a page method of the `Converter` from the
   module's page (`ContactsListPage(source pagination.Page[*ent.Contact]) *…ContactsListOK`, also
   `useEmptyOnNil:slice`), named after the response, so the handler returns it and writes no
-  envelope (ast-grep rule `no-hand-paged-response`). A feed read after a cursor is the same: the
+  envelope (ast-grep rule `no-hand-paged-response`). Every list pages by number (ADR 0342); a cursor
+  belongs to a `/service` feed and to the `/staff` job list. A feed read after a cursor is the same: the
   module builds a `pagination.CursorPage` with `pagination.Cursor(rows, limit, cursor, cursorOf)`
   from the limit+1 rows it read, and the page method (`UserFeedPage(source
   pagination.CursorPage[…]) *…UserFeedPage`) maps its items, `NextCursor` and `HasMore`; the rule
@@ -186,8 +187,8 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   one (`ApiResponseHeaders`, which spreads `RateLimitHeaders` and `ApiVersionHeader`;
   `@everyOperationDeclares("rateLimitHeaders")`, ADR 0222). The published contract, the SDKs and that check
   keep them, but the server's ogen types do not: `mise run generate:ogen` builds `gen/external` from the
-  contract through `sdks/ogen-server.jq`, which drops these headers and `Idempotent-Replayed` (each has one
-  writer, the middleware or the Idempotency-Key replay, never a handler), so no converter or handler maps
+  contract through `sdks/ogen-server.jq`, which drops these headers, `Idempotent-Replayed` and the `412`, `428` and `429` responses (ADR 0344; the headers each has one
+  writer, the middleware or the Idempotency-Key replay, never a handler; the statuses are written by `NewError`), so no converter or handler maps
   them and an answer with no other header is the bare `T` (an empty success is `error` alone). The other surfaces declare none of the three. An operation of /api that does not
   return `| ApiProblem` (the `Problem` with the version header, which the check accepts as the
   `Problem`) fails `tsp compile` (`@everyOperationDeclares("problem")` on every surface but

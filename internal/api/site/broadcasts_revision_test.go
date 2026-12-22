@@ -28,9 +28,9 @@ func TestSiteSendNowFromAnEditorLoadedBeforeASegmentChangeIsRefused(t *testing.T
 
 	api := env.ExternalScoped(t, apitokens.ScopeBroadcastsWrite)
 	// test writes: the segment change over the external API is the concurrent edit that makes the loaded editor stale
-	_, err = api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{
+	_, err = api.EmailBroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{
 		SegmentID: testhelper.EID[externalapi.EntityID](fixtures.SegmentProPlanID),
-	}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(shown.Revision))), BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
+	}, externalapi.EmailBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(shown.Revision))), BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 
 	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: shown.Revision},

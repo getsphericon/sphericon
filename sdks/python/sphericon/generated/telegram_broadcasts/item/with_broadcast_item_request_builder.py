@@ -17,6 +17,14 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.telegram_broadcast_resource import TelegramBroadcastResource
     from ...models.update_telegram_broadcast_input import UpdateTelegramBroadcastInput
+    from .archive.archive_request_builder import ArchiveRequestBuilder
+    from .cancel.cancel_request_builder import CancelRequestBuilder
+    from .report.report_request_builder import ReportRequestBuilder
+    from .review.review_request_builder import ReviewRequestBuilder
+    from .schedule.schedule_request_builder import ScheduleRequestBuilder
+    from .segment.segment_request_builder import SegmentRequestBuilder
+    from .unarchive.unarchive_request_builder import UnarchiveRequestBuilder
+    from .unschedule.unschedule_request_builder import UnscheduleRequestBuilder
 
 class WithBroadcastItemRequestBuilder(BaseRequestBuilder):
     """
@@ -43,6 +51,7 @@ class WithBroadcastItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -66,6 +75,9 @@ class WithBroadcastItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "412": ProblemDetails,
+            "428": ProblemDetails,
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -109,6 +121,78 @@ class WithBroadcastItemRequestBuilder(BaseRequestBuilder):
         if raw_url is None:
             raise TypeError("raw_url cannot be null.")
         return WithBroadcastItemRequestBuilder(self.request_adapter, raw_url)
+    
+    @property
+    def archive(self) -> ArchiveRequestBuilder:
+        """
+        The archive property
+        """
+        from .archive.archive_request_builder import ArchiveRequestBuilder
+
+        return ArchiveRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def cancel(self) -> CancelRequestBuilder:
+        """
+        The cancel property
+        """
+        from .cancel.cancel_request_builder import CancelRequestBuilder
+
+        return CancelRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def report(self) -> ReportRequestBuilder:
+        """
+        The report property
+        """
+        from .report.report_request_builder import ReportRequestBuilder
+
+        return ReportRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def review(self) -> ReviewRequestBuilder:
+        """
+        The review property
+        """
+        from .review.review_request_builder import ReviewRequestBuilder
+
+        return ReviewRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def schedule(self) -> ScheduleRequestBuilder:
+        """
+        The schedule property
+        """
+        from .schedule.schedule_request_builder import ScheduleRequestBuilder
+
+        return ScheduleRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def segment(self) -> SegmentRequestBuilder:
+        """
+        The segment property
+        """
+        from .segment.segment_request_builder import SegmentRequestBuilder
+
+        return SegmentRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def unarchive(self) -> UnarchiveRequestBuilder:
+        """
+        The unarchive property
+        """
+        from .unarchive.unarchive_request_builder import UnarchiveRequestBuilder
+
+        return UnarchiveRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def unschedule(self) -> UnscheduleRequestBuilder:
+        """
+        The unschedule property
+        """
+        from .unschedule.unschedule_request_builder import UnscheduleRequestBuilder
+
+        return UnscheduleRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithBroadcastItemRequestBuilderGetRequestConfiguration(RequestConfiguration[QueryParameters]):

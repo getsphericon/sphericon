@@ -7,7 +7,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -64,5 +63,5 @@ func (h *Handlers) SendingDomainRatesList(ctx context.Context, params externalap
 	if err != nil {
 		return nil, err
 	}
-	return mapper.SendingDomainRatesList(pagination.NewestPage[reputation.DomainRates]{Items: rates}, days), nil
+	return mapper.SendingDomainRatesList(pagination.Whole(rates), days), nil
 }

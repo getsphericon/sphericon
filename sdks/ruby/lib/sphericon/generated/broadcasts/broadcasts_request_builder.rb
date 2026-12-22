@@ -2,24 +2,12 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../models/models"
-require_relative "./item/with_broadcast_item_request_builder"
 
 module Sphericon
   module Generated
     module Broadcasts
       # Builds and executes requests for operations under #broadcasts
       class BroadcastsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-        # Gets an item from the Sphericon::Generated.broadcasts.item collection
-        # @param broadcast_id Unique identifier
-        # @return a with_broadcast_item_request_builder
-        def by_broadcast_id(broadcast_id)
-          raise StandardError, "broadcast_id cannot be null" if broadcast_id.nil?
-
-          url_tpl_params = @path_parameters.clone
-          url_tpl_params["broadcastId"] = broadcast_id
-          Sphericon::Generated::Broadcasts::Item::WithBroadcastItemRequestBuilder.new(url_tpl_params, @request_adapter)
-        end
-
         # Instantiates a new BroadcastsRequestBuilder and sets the default values.
         # @param path_parameters Path parameters for the request
         # @param request_adapter The request adapter to use to execute the requests.
@@ -34,6 +22,7 @@ module Sphericon
         def get(request_configuration = nil)
           request_info = to_get_request_information(request_configuration)
           error_mapping = {}
+          error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::BroadcastPage.create_from_discriminator_value(pn) }, error_mapping)
         end

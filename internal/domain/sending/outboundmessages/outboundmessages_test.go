@@ -726,7 +726,8 @@ func TestATakeoverRaisesTheAttemptAndSetsANewLeaseEnd(t *testing.T) {
 	assert.True(t, after.LeaseEndsAt.After(*before.LeaseEndsAt), "a new lease end")
 }
 
-// Failing a lapsed claim reads the lease end: a released claim (no lease end) is failed, a live one is not.
+// Failing a lapsed claim reads the lease end: a released claim (no lease end) is failed, a live
+// one is not and is reported in progress.
 func TestMarkFailedReadsTheLeaseEnd(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -738,7 +739,7 @@ func TestMarkFailedReadsTheLeaseEnd(t *testing.T) {
 	env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:lapse-live")).
 		SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)
 
-	require.NoError(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")))
+	require.ErrorIs(t, newModule(env).MarkFailed(ctx, s, "tx:lapse-live", errors.New("spent")), outboundmessages.ErrInProgress)
 	live := byKey(t, env, "tx:lapse-live")
 	assert.Equal(t, deliverystate.Pending, live.DeliveryState, "a live lease is not failed")
 

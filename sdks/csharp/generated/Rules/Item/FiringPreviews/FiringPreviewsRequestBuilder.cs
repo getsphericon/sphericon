@@ -40,6 +40,7 @@ namespace Sphericon.Generated.Rules.Item.FiringPreviews
         /// <param name="body">Request body for dry-running a Rule on a stored Event</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -54,6 +55,7 @@ namespace Sphericon.Generated.Rules.Item.FiringPreviews
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.RuleDryRunResource>(requestInfo, global::Sphericon.Generated.Models.RuleDryRunResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);

@@ -17,7 +17,6 @@ if TYPE_CHECKING:
     from ..models.broadcast_channel import BroadcastChannel
     from ..models.broadcast_page import BroadcastPage
     from ..models.problem_details import ProblemDetails
-    from .item.with_broadcast_item_request_builder import WithBroadcastItemRequestBuilder
 
 class BroadcastsRequestBuilder(BaseRequestBuilder):
     """
@@ -32,20 +31,6 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/broadcasts{?archived,channel,page,pageSize}", path_parameters)
     
-    def by_broadcast_id(self,broadcast_id: str) -> WithBroadcastItemRequestBuilder:
-        """
-        Gets an item from the sphericon.generated.broadcasts.item collection
-        param broadcast_id: Unique identifier
-        Returns: WithBroadcastItemRequestBuilder
-        """
-        if broadcast_id is None:
-            raise TypeError("broadcast_id cannot be null.")
-        from .item.with_broadcast_item_request_builder import WithBroadcastItemRequestBuilder
-
-        url_tpl_params = get_path_parameters(self.path_parameters)
-        url_tpl_params["broadcastId"] = broadcast_id
-        return WithBroadcastItemRequestBuilder(self.request_adapter, url_tpl_params)
-    
     async def get(self,request_configuration: Optional[RequestConfiguration[BroadcastsRequestBuilderGetQueryParameters]] = None) -> Optional[BroadcastPage]:
         """
         List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
@@ -58,6 +43,7 @@ class BroadcastsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:

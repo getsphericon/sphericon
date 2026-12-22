@@ -48,6 +48,7 @@ public class WithCustomFieldItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Get a custom field by ID. The answer&apos;s `ETag` is its Revision
      * @return a {@link CustomFieldResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,12 +59,14 @@ public class WithCustomFieldItemRequestBuilder extends BaseRequestBuilder {
      * Get a custom field by ID. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link CustomFieldResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public CustomFieldResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, CustomFieldResource::createFromDiscriminatorValue);
     }
@@ -71,6 +74,9 @@ public class WithCustomFieldItemRequestBuilder extends BaseRequestBuilder {
      * Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
      * @param body Request body for updating a custom field: its key never changes
      * @return a {@link CustomFieldResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -82,6 +88,9 @@ public class WithCustomFieldItemRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for updating a custom field: its key never changes
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link CustomFieldResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -89,6 +98,9 @@ public class WithCustomFieldItemRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("412", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("428", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, CustomFieldResource::createFromDiscriminatorValue);
     }

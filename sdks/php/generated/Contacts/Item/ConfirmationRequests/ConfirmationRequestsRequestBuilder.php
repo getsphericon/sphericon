@@ -39,6 +39,7 @@ class ConfirmationRequestsRequestBuilder extends BaseRequestBuilder
     public function post(?ConfirmationRequestsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ConfirmationRequestResult::class, 'createFromDiscriminatorValue'], $errorMappings);

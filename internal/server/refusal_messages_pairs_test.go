@@ -156,7 +156,7 @@ func TestPairRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API test of a webhook with a blank event type is refused with "Choose a valid event and applicable Channels"
-				return refusalOf(c.WebhooksTest(t.Context(), &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, externalapi.WebhooksTestParams{WebhookID: testhelper.EID[externalapi.EntityID](missing)}))
+				return refusalOf(c.WebhooksCreateTestDelivery(t.Context(), &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: testhelper.EID[externalapi.EntityID](missing)}))
 			},
 		},
 		{

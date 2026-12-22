@@ -1,5 +1,3 @@
-import "../transport/cursor-pages.tsp";
-
 using TypeSpec.Http;
 
 namespace Sphericon;

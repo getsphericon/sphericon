@@ -20,7 +20,6 @@ import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupLink.tsx'
 import { ProviderCatalogModal } from '../../components/sending-setup/ProviderCatalogModal.tsx'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
-import { hasSetupAfterReady } from '../../components/sending-setup/senderSetup.ts'
 import type {
   SiteIntegrationResource,
   SiteSetupProgress,
@@ -87,18 +86,16 @@ function ManagerChecklist(props: ChecklistProps) {
   return <ChecklistBlock {...props} canManage senders={records} />
 }
 
-// Where a sender of the checklist is looked after: its account's page, as manage when it cannot
-// send, as continue or test otherwise.
+// Where a sender that is not ready is looked after: its account's page, as manage when it cannot
+// send, as continue otherwise.
 function SenderLink({
   workspaceId,
   sender,
   status,
-  channel,
 }: {
   workspaceId: string
   sender: SiteIntegrationResource | undefined
   status: SiteSetupSender['status']
-  channel: SiteSetupSender['channel']
 }) {
   const { t } = useTranslation()
   if (sender === undefined) {
@@ -111,9 +108,6 @@ function SenderLink({
       </AnchorLink>
     )
   }
-  if (status === 'ready' && !hasSetupAfterReady(channel)) {
-    return null
-  }
   return (
     <ContinueSetupLink
       {...headerControl}
@@ -121,9 +115,7 @@ function SenderLink({
       workspaceId={workspaceId}
       sender={sender}
     >
-      {status === 'ready'
-        ? t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)
-        : t(($) => $.settings.sendingProviders.continueSetup)}
+      {t(($) => $.settings.sendingProviders.continueSetup)}
     </ContinueSetupLink>
   )
 }
@@ -153,6 +145,8 @@ function ChecklistBlock({
   const ready = checklist.senders.some(
     ({ status, transactionalReady }) => status === 'ready' || transactionalReady,
   )
+  // A done step only says so: its senders are looked after in the settings.
+  const unfinishedSenders = ready ? [] : checklist.senders
   const progress = t(($) => $.setupChecklist.progress, { completed: Number(ready), total: 2 })
   const dismissLabel = t(($) => $.setupChecklist.dismiss)
   const params = { workspaceId }
@@ -206,7 +200,7 @@ function ChecklistBlock({
                 </Text>
               )}
             </Stack>
-            {canManage && (
+            {canManage && !ready && (
               <Button {...headerControl} onClick={openPicking}>
                 {checklist.senders.length > 0
                   ? t(($) => $.settings.sendingProviders.addSender)
@@ -214,7 +208,7 @@ function ChecklistBlock({
               </Button>
             )}
           </Group>
-          {checklist.senders.map(({ id, name, channel, status, transactionalReady }) => (
+          {unfinishedSenders.map(({ id, name, channel, status }) => (
             <Group key={id} justify="space-between">
               <Stack gap={2}>
                 <Text size="sm">
@@ -223,8 +217,7 @@ function ChecklistBlock({
                   {t(($) => $.settings.integrations.channels[channel])}
                 </Text>
                 <Text size="sm" c="dimmed">
-                  {t(($) => $.setupChecklist.senderStatus[status])}{' '}
-                  {transactionalReady && t(($) => $.setupChecklist.transactionalReady)}
+                  {t(($) => $.setupChecklist.senderStatus[status])}
                 </Text>
               </Stack>
               {canManage && (
@@ -232,7 +225,6 @@ function ChecklistBlock({
                   workspaceId={workspaceId}
                   sender={senders.find((sender) => sender.id === id)}
                   status={status}
-                  channel={channel}
                 />
               )}
             </Group>

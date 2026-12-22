@@ -39,6 +39,7 @@ class WithEngagementTrackingConsentItemRequestBuilder extends BaseRequestBuilder
     public function get(?WithEngagementTrackingConsentItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [EngagementTrackingConsentResource::class, 'createFromDiscriminatorValue'], $errorMappings);

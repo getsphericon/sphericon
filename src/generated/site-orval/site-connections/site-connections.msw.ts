@@ -67,6 +67,7 @@ import type {
   SiteCompleteConnectionOAuthInput,
   SiteConnectionDependencies,
   SiteConnectionOAuthRedirect,
+  SiteConnectionsListStoreOrderEvents200,
   SiteCreateConnectionInput,
   SiteProviderCatalogEntry,
   SiteReception,
@@ -74,8 +75,7 @@ import type {
   SiteStartConnectionOAuthInput,
   SiteTopicSubscription,
   SiteTopicSubscriptionChange,
-  SiteUpdateConnectionInput,
-  StoreOrderEventHistory
+  SiteUpdateConnectionInput
 } from '../models.ts';
 
 
@@ -119,7 +119,7 @@ export const getSiteConnectionsUpdateEventImportResponseMock = (overrideResponse
 
 export const getSiteConnectionsRunEventImportResponseMock = (overrideResponse: Partial<Extract<EventImportProgress, object>> = {}): EventImportProgress => ({started: faker.datatype.boolean(), complete: faker.datatype.boolean(), failed: faker.datatype.boolean(), recorded: faker.number.int(), skipped: faker.number.int(), ...overrideResponse})
 
-export const getSiteConnectionsListStoreOrderEventsResponseMock = (overrideResponse: Partial<Extract<StoreOrderEventHistory, object>> = {}): StoreOrderEventHistory => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), outcome: faker.helpers.arrayElement(Object.values(StoreOrderEventOutcome)), ...(faker.datatype.boolean() ? {operations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(BusinessOperationKind)), outcome: faker.helpers.arrayElement(Object.values(BusinessOperationOutcome)), ...(faker.datatype.boolean() ? {reason: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {propertiesAsOf: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})}))} : {}), receivedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {acknowledgedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...(faker.datatype.boolean() ? {acknowledgedBy: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})})), nextCursor: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), ...overrideResponse})
+export const getSiteConnectionsListStoreOrderEventsResponseMock = (overrideResponse: Partial<Extract<SiteConnectionsListStoreOrderEvents200, object>> = {}): SiteConnectionsListStoreOrderEvents200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), outcome: faker.helpers.arrayElement(Object.values(StoreOrderEventOutcome)), ...(faker.datatype.boolean() ? {operations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(BusinessOperationKind)), outcome: faker.helpers.arrayElement(Object.values(BusinessOperationOutcome)), ...(faker.datatype.boolean() ? {reason: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {propertiesAsOf: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})}))} : {}), receivedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {acknowledgedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...(faker.datatype.boolean() ? {acknowledgedBy: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteConnectionsGetOrderImportResponseMock = (overrideResponse: Partial<Extract<OrderImportProgress, object>> = {}): OrderImportProgress => ({syncMode: faker.string.alpha({length: {min: 10, max: 20}}), parameters: {
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
@@ -362,7 +362,7 @@ export const getSiteConnectionsRunEventImportMockHandler = (overrideResponse?: E
   }, options)
 }
 
-export const getSiteConnectionsListStoreOrderEventsMockHandler = (overrideResponse?: StoreOrderEventHistory | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<StoreOrderEventHistory> | StoreOrderEventHistory), options?: RequestHandlerOptions) => {
+export const getSiteConnectionsListStoreOrderEventsMockHandler = (overrideResponse?: SiteConnectionsListStoreOrderEvents200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConnectionsListStoreOrderEvents200> | SiteConnectionsListStoreOrderEvents200), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/order-events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
 
 

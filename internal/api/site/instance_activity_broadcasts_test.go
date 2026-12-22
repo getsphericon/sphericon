@@ -133,6 +133,6 @@ func TestInstanceActivityRecordsOnlyTheCurrentScheduledBroadcastStart(t *testing
 func unschedule(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
 	// test writes: the withdrawal of the schedule is the operation under test: its start must record no Instance activity
-	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
+	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).EmailBroadcastsUnschedule(t.Context(), externalapi.EmailBroadcastsUnscheduleParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 }

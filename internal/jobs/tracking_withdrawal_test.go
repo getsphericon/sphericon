@@ -22,11 +22,24 @@ import (
 // the chats that granted tracking recorded: FayOnly (Fay's chat alone; Bea is texted without a grant),
 // AllButTiaOther (every chat but Tia's second) and All.
 
-// grantingReport is the report of a Granting Broadcast, as the customer reads it through /api.
+// grantingClient is the external API client of the Granting Workspace, as the customer reads it through /api.
+func grantingClient(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+	t.Helper()
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GrantingID, apitokens.ScopeBroadcastsRead))
+}
+
+// grantingReport is the report of a Granting Telegram Broadcast, as the customer reads it through /api.
 func grantingReport(t *testing.T, env *testhelper.TestEnv, broadcastID int64) *externalapi.BroadcastReport {
 	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GrantingID, apitokens.ScopeBroadcastsRead))
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](broadcastID)})
+	report, err := grantingClient(t, env).TelegramBroadcastsReport(t.Context(), externalapi.TelegramBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](broadcastID)})
+	require.NoError(t, err)
+	return report
+}
+
+// grantingSMSReport is the report of a Granting SMS Broadcast, as the customer reads it through /api.
+func grantingSMSReport(t *testing.T, env *testhelper.TestEnv, broadcastID int64) *externalapi.BroadcastReport {
+	t.Helper()
+	report, err := grantingClient(t, env).SMSBroadcastsReport(t.Context(), externalapi.SMSBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](broadcastID)})
 	require.NoError(t, err)
 	return report
 }
@@ -52,7 +65,7 @@ func TestADefaultTurnedToDontTrackWithdrawsSMSAndTelegramMessagesWithoutAGrant(t
 
 	turnGrantingDefaultOff(t, env)
 
-	sms := grantingReport(t, env, fixtures.BroadcastGrantingFayOnlySmsID)
+	sms := grantingSMSReport(t, env, fixtures.BroadcastGrantingFayOnlySmsID)
 	telegram := grantingReport(t, env, fixtures.BroadcastGrantingFayOnlyTelegramID)
 	assert.Equal(t, int32(1), sms.SentCount)
 	assert.Equal(t, int32(1), sms.UntrackedCount, "the SMS to a number without a granted is withdrawn")

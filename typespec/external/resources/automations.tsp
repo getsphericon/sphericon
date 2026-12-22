@@ -31,9 +31,6 @@ model AutomationResource {
   /** What it does now: the version new enrollments begin on; null until first published */
   live: AutomationVersion | null;
 
-  /** Observation progress and the most recent gap for a live Segment Trigger. */
-  segmentObservation?: SegmentObservation;
-
   /** Unpublished changes, the one version above live; null when there are none */
   draft: AutomationVersion | null;
 
@@ -76,8 +73,7 @@ interface Automations
       ApiTokenScope.automationsRead,
       ApiTokenScope.automationsWrite,
       AutomationsListFilter,
-      AutomationPage,
-      NumberedQuery
+      AutomationPage
     > {
   /** Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope. */
   @action("publish")
@@ -197,12 +193,3 @@ namespace AutomationPathPreviews {
     @body input: PathPreviewInput,
   ): RateLimited<PathPreviewResult> | ApiProblem;
 }
-
-@@doc(
-  Automations.create,
-  "Create an inactive Automation. Selecting a Segment Trigger also requires segments:read."
-);
-@@doc(
-  Automations.update,
-  "Update an Automation draft. Sending a Segment Trigger also requires segments:read."
-);

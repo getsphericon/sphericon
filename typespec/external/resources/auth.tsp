@@ -32,9 +32,9 @@ model ApiTokenInfo {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ExampleApiToken], nextCursor: null })
-model ApiTokenList is CursorPage<ApiTokenInfo>;
+/** A page of the Workspace's API tokens, ascending by id, with the exact totals (ADR 0342) */
+@example(#{ items: #[ExampleApiToken], totalItems: 1, totalPages: 1 })
+model ApiTokenPage is NumberedPage<ApiTokenInfo>;
 
 @example(#{
   name: "CI deploy",
@@ -72,13 +72,13 @@ namespace Tokens {
     | Created<CreateApiTokenResponse>
     | ApiProblem;
 
-  /** List the Workspace's API tokens, newest first, a page at a time */
+  /** List the Workspace's API tokens, ascending by id, a page at a time */
   @list
   @get
   // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensRead])
-  op list(...CursorQuery): RateLimited<ApiTokenList> | ApiProblem;
+  op list(...NumberedQuery): RateLimited<ApiTokenPage> | ApiProblem;
 
   /** Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret */
   @get

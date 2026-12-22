@@ -53,6 +53,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
     public function get(?ConfirmationsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ConfirmationPage::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -68,6 +69,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
     public function post(CreateConfirmationInput $body, ?ConfirmationsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ConfirmationResource::class, 'createFromDiscriminatorValue'], $errorMappings);

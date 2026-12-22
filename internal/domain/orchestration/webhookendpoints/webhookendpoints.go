@@ -450,17 +450,6 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 	return page.MapErr(func(e *ent.WebhookEndpoint) (Endpoint, error) { return m.open(ctx, s, e) })
 }
 
-// Page returns one page of the Workspace's endpoints read by cursor (ADR 0222), newest first with
-// the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, search string) (pagination.NewestPage[Endpoint], error) {
-	page, err := pagination.ReadNewest(ctx, listQuery(s, search), p, func(r *ent.WebhookEndpoint) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
-	if err != nil {
-		return pagination.NewestPage[Endpoint]{}, err
-	}
-	return page.
-		MapErr(func(e *ent.WebhookEndpoint) (Endpoint, error) { return m.open(ctx, s, e) })
-}
-
 // listQuery is the endpoints a search lets through, with their health.
 func listQuery(s *ent.Scoped, search string) *ent.WebhookEndpointQuery {
 	q := s.WebhookEndpoint().Query().WithHealth()

@@ -36,7 +36,6 @@ import (
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	callbackinterpretation "github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -1939,6 +1938,13 @@ func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInp
 	}
 	return workspaceviewSetSecondFactorRequirementInput
 }
+func (c *InputsImpl) SegmentContactsList(source site.SiteSegmentContactsListParams) segments.ContactsListInput {
+	var segmentsContactsListInput segments.ContactsListInput
+	segmentsContactsListInput.SegmentID = EntityKey(source.SegmentID)
+	segmentsContactsListInput.Search = stringIn(source.Search)
+	// segmentsContactsListInput.Page: ignore
+	return segmentsContactsListInput
+}
 func (c *InputsImpl) SegmentCreate(source *site.CreateSegmentInput) (segments.CreateInput, error) {
 	var segmentsCreateInput segments.CreateInput
 	if source != nil {
@@ -2321,13 +2327,6 @@ func (c *InputsImpl) SplitPathStepInputType(source site.SplitPathStepInputSumTyp
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiAutomationStepInputSumType
-}
-func (c *InputsImpl) StoreOrderEventHistory(source site.SiteConnectionsListStoreOrderEventsParams) callbackinterpretation.HistoryInput {
-	var callbackinterpretationHistoryInput callbackinterpretation.HistoryInput
-	callbackinterpretationHistoryInput.ConnectionID = EntityKey(source.ConnectionID)
-	callbackinterpretationHistoryInput.Cursor = stringIn(source.Cursor)
-	callbackinterpretationHistoryInput.Limit = limitIn(source.Limit)
-	return callbackinterpretationHistoryInput
 }
 func (c *InputsImpl) SuppressionChannel(source site.SuppressionChannel) channels.Channel {
 	var channelsChannel channels.Channel

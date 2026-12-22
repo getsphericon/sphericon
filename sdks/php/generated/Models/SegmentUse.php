@@ -59,7 +59,7 @@ class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the channel property value. The channel of a broadcast; null for an automation and an on-site form
+     * Gets the channel property value. The channel of a broadcast; null for an on-site form
      * @return BroadcastChannel|null
     */
     public function getChannel(): ?BroadcastChannel {
@@ -86,7 +86,7 @@ class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the id property value. The id of the broadcast, automation or on-site form, by its kind
+     * Gets the id property value. The id of the broadcast or on-site form, by its kind
      * @return string|null
     */
     public function getId(): ?string {
@@ -98,7 +98,7 @@ class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the kind property value. What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
+     * Gets the kind property value. What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
      * @return UsedByKind|null
     */
     public function getKind(): ?UsedByKind {
@@ -110,7 +110,7 @@ class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the name property value. The name of the broadcast, automation or on-site form
+     * Gets the name property value. The name of the broadcast or on-site form
      * @return string|null
     */
     public function getName(): ?string {
@@ -163,7 +163,7 @@ class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the channel property value. The channel of a broadcast; null for an automation and an on-site form
+     * Sets the channel property value. The channel of a broadcast; null for an on-site form
      * @param BroadcastChannel|null $value Value to set for the channel property.
     */
     public function setChannel(?BroadcastChannel $value): void {
@@ -171,7 +171,7 @@ class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the id property value. The id of the broadcast, automation or on-site form, by its kind
+     * Sets the id property value. The id of the broadcast or on-site form, by its kind
      * @param string|null $value Value to set for the id property.
     */
     public function setId(?string $value): void {
@@ -179,7 +179,7 @@ class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the kind property value. What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
+     * Sets the kind property value. What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use
      * @param UsedByKind|null $value Value to set for the kind property.
     */
     public function setKind(?UsedByKind $value): void {
@@ -187,7 +187,7 @@ class SegmentUse implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the name property value. The name of the broadcast, automation or on-site form
+     * Sets the name property value. The name of the broadcast or on-site form
      * @param string|null $value Value to set for the name property.
     */
     public function setName(?string $value): void {

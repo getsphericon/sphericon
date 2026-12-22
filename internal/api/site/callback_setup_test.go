@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"sync"
 	"testing"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -143,7 +144,8 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(capable))
 	require.NoError(t, registry.Register(plain))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now))
 	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
 	// A sender on a Provider that declares the capability is registered on save.
@@ -174,19 +176,20 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 
 	// A new hook key moves a registered sender first; a manual or a callback-less sender is left alone.
 	before := capable.held("ALPHA")
-	moved, err := f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
+	moved, err := rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	require.NoError(t, err)
 	require.NotEqual(t, registered.HookURL, moved.HookURL)
 	assert.Equal(t, moved.HookURL, capable.held("SENDER1"))
 	state = callbackSetupOf(t, moved)
 	assert.Equal(t, siteapi.CallbackSetupRegistered, state)
-	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: f.workspace, IntegrationID: none.ID})
+	_, err = rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: none.ID})
 	require.NoError(t, err)
 	assert.Equal(t, before, capable.held("ALPHA"))
 
-	// A move the Provider refuses keeps the old key.
+	// A move the Provider refuses keeps the old key; the overlap of the rotation above is over.
+	clock.Advance(25 * time.Hour)
 	capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS})
-	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
+	_, err = rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(problem.Fields), "config.connectionId")
 	assert.Contains(t, map[string]string(problem.Fields)["config.connectionId"], "Fixture SMS vonage")

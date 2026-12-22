@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row perSending domain): every item in one response, no `nextCursor` and no total (ADR 0222).
+    /// The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row perSending domain): every item in one response, no page and no total (ADR 0222).
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ProviderCatalogList : IAdditionalDataHolder, IBackedModel, IParsable

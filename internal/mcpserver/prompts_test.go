@@ -139,7 +139,7 @@ func TestMCPWinBackPromptNamesTheAudienceAndCountsItsRecipients(t *testing.T) {
 	assert.Contains(t, body, "`segmentId`", "the draft is written with its audience")
 	assert.Contains(t, body, "`channel`", "the preview is asked on the Broadcast's Channel")
 	assert.Contains(t, body, "`recipients`", "the count read back is the recipients")
-	assert.NotContains(t, body, "broadcasts_set_segment", "the audience is named at create, not after")
+	assert.NotContains(t, body, "email_broadcasts_set_segment", "the audience is named at create, not after")
 }
 
 // The win-back prompt authors an email Broadcast, so it writes, previews and reads it back with the

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.update_connection_input import UpdateConnectionInput
     from .authorization.authorization_request_builder import AuthorizationRequestBuilder
-    from .check.check_request_builder import CheckRequestBuilder
+    from .checks.checks_request_builder import ChecksRequestBuilder
     from .customer_import.customer_import_request_builder import CustomerImportRequestBuilder
     from .dependencies.dependencies_request_builder import DependenciesRequestBuilder
     from .event_import.event_import_request_builder import EventImportRequestBuilder
@@ -54,6 +54,7 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -72,6 +73,7 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -95,6 +97,7 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -160,13 +163,13 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         return AuthorizationRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def check(self) -> CheckRequestBuilder:
+    def checks(self) -> ChecksRequestBuilder:
         """
-        The check property
+        The checks property
         """
-        from .check.check_request_builder import CheckRequestBuilder
+        from .checks.checks_request_builder import ChecksRequestBuilder
 
-        return CheckRequestBuilder(self.request_adapter, self.path_parameters)
+        return ChecksRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def customer_import(self) -> CustomerImportRequestBuilder:

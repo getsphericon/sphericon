@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from ...models.integration_resource import IntegrationResource
     from ...models.problem_details import ProblemDetails
     from ...models.update_integration_input import UpdateIntegrationInput
-    from .regenerate_key.regenerate_key_request_builder import RegenerateKeyRequestBuilder
+    from .key_rotations.key_rotations_request_builder import KeyRotationsRequestBuilder
 
 class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
     """
@@ -44,6 +44,7 @@ class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -62,6 +63,7 @@ class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -85,6 +87,9 @@ class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "412": ProblemDetails,
+            "428": ProblemDetails,
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -141,13 +146,13 @@ class WithIntegrationItemRequestBuilder(BaseRequestBuilder):
         return WithIntegrationItemRequestBuilder(self.request_adapter, raw_url)
     
     @property
-    def regenerate_key(self) -> RegenerateKeyRequestBuilder:
+    def key_rotations(self) -> KeyRotationsRequestBuilder:
         """
-        The regenerateKey property
+        The keyRotations property
         """
-        from .regenerate_key.regenerate_key_request_builder import RegenerateKeyRequestBuilder
+        from .key_rotations.key_rotations_request_builder import KeyRotationsRequestBuilder
 
-        return RegenerateKeyRequestBuilder(self.request_adapter, self.path_parameters)
+        return KeyRotationsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithIntegrationItemRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):

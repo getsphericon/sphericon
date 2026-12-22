@@ -38,6 +38,7 @@ public class PrivacyErasuresRequestBuilder extends BaseRequestBuilder {
     /**
      * Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it, and it also anonymizes delivery records to an address that never had acontact. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
      * @param body The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void post(@jakarta.annotation.Nonnull final PrivacyRequestInput body) {
@@ -47,12 +48,14 @@ public class PrivacyErasuresRequestBuilder extends BaseRequestBuilder {
      * Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it, and it also anonymizes delivery records to an address that never had acontact. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
      * @param body The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void post(@jakarta.annotation.Nonnull final PrivacyRequestInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }

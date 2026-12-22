@@ -97,6 +97,15 @@ extern dec everyOperationDeclares(
 );
 
 /**
+ * The errors a client handles apart, derived from what each operation of the surface declares (ADR
+ * 0344): `TooManyRequests` (`429`) on every operation that declares the rate-limit headers, and
+ * `PreconditionFailed` (`412`) and `PreconditionRequired` (`428`) on every operation that takes
+ * `If-Match`; the surface declares these `@error` models, each with the one problem body. The
+ * operation's own `default` stays.
+ */
+extern dec derivedErrors(target: Reflection.Namespace);
+
+/**
  * Every request body of the surface is a closed object at every depth (ADR 0148): a property the
  * contract does not declare is refused. A map in a body must be declared `@openMap`.
  */

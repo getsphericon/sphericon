@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Integrations\Item\RegenerateKey\RegenerateKeyRequestBuilder;
+use Sphericon\Generated\Integrations\Item\KeyRotations\KeyRotationsRequestBuilder;
 use Sphericon\Generated\Models\IntegrationResource;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateIntegrationInput;
@@ -19,10 +19,10 @@ use Sphericon\Generated\Models\UpdateIntegrationInput;
 class WithIntegrationItemRequestBuilder extends BaseRequestBuilder 
 {
     /**
-     * The regenerateKey property
+     * The keyRotations property
     */
-    public function regenerateKey(): RegenerateKeyRequestBuilder {
-        return new RegenerateKeyRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function keyRotations(): KeyRotationsRequestBuilder {
+        return new KeyRotationsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -48,6 +48,7 @@ class WithIntegrationItemRequestBuilder extends BaseRequestBuilder
     public function delete(?WithIntegrationItemRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toDeleteRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendNoContentAsync($requestInfo, $errorMappings);
@@ -62,6 +63,7 @@ class WithIntegrationItemRequestBuilder extends BaseRequestBuilder
     public function get(?WithIntegrationItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [IntegrationResource::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -77,6 +79,9 @@ class WithIntegrationItemRequestBuilder extends BaseRequestBuilder
     public function patch(UpdateIntegrationInput $body, ?WithIntegrationItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '412' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '428' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [IntegrationResource::class, 'createFromDiscriminatorValue'], $errorMappings);

@@ -103,8 +103,7 @@ interface Contacts
       ApiTokenScope.contactsWrite,
       ApiTokenScope.contactsErase,
       {},
-      ContactPage,
-      NumberedQuery
+      ContactPage
     > {}
 
 /**
@@ -281,6 +280,10 @@ namespace ContactsBatch {
    * that brings an email address new to the workspace fails when the address's domain cannot
    * receive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS
    * does not answer for is accepted.
+   *
+   * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
+   * without consent: it is not a confirmation of a subscription. The consent a customer collected
+   * is recorded only through `POST /confirmations`.
    */
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])

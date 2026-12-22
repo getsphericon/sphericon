@@ -1,8 +1,12 @@
 // Package pagination is the one page shape of every module List.
 //
-// Order rule: each module owns one order, used by both API surfaces. History
+// Order rule: each module owns one order, used by every surface. History
 // (Broadcasts, Automations runs, events) lists newest first, by id descending;
 // catalogues (Templates, Segments, Tags, ...) list ascending by id.
+//
+// A list pages by number (ADR 0342): Page, List and Params. A cursor belongs to a feed (CursorPage,
+// Cursor) and to the /staff job list, which wraps River's cursor (IDCursor); IDPage is the keyset
+// read of an internal iteration (an export, a send), never of a list.
 package pagination
 
 import (
@@ -160,8 +164,8 @@ func (p CursorPage[T]) Map[U any](f func(T) U) CursorPage[U] {
 	return CursorPage[U]{Items: items, NextCursor: p.NextCursor, HasMore: p.HasMore}
 }
 
-// IDPage is one page of rows read by their id, beyond an id cursor: a log newest first before it, a
-// list ascending after it. It holds the items and the id cursor of the next page, 0 on the last one.
+// IDPage is one page of rows read by their id, beyond an id cursor: an internal keyset iteration (the
+// Audit log export, a Segment's Members) newest first before it, or ascending after it. It holds the items and the id cursor of the next page, 0 on the last one.
 type IDPage[T any] struct {
 	Items []T
 	Next  int64

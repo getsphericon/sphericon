@@ -53,13 +53,14 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     public function get(?AutomationsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [AutomationPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
-     * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+     * Create a resource
      * @param CreateAutomationInput $body Request body for creating an automation (always created inactive)
      * @param AutomationsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<AutomationResource|null>
@@ -68,6 +69,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     public function post(CreateAutomationInput $body, ?AutomationsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [AutomationResource::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -95,7 +97,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+     * Create a resource
      * @param CreateAutomationInput $body Request body for creating an automation (always created inactive)
      * @param AutomationsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

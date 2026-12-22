@@ -4,10 +4,14 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"time"
 
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -70,6 +74,22 @@ func newMailbox() *mailbox {
 func refusingMailbox(err error) *mailbox {
 	box := newMailbox()
 	box.err = err
+	return box
+}
+
+// takenOverMailbox is a mailbox whose sender fails every send after another attempt took over the claim
+// for an hour of now, as an attempt that outlived its lease finds: its failure cannot release a claim
+// that is no longer its own.
+func takenOverMailbox(env *testhelper.TestEnv, now func() time.Time) *mailbox {
+	box := refusingMailbox(errors.New("smtp unavailable"))
+	send := box.sender.SendFunc
+	box.sender.SendFunc = func(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+		// test writes: another attempt taking over the claim while this send is in flight is the race under test.
+		env.Unscoped.OutboundMessage.Update().
+			Where(outboundmessage.Destination(msg.To), outboundmessage.DeliveryStateEQ(deliverystate.Pending)).
+			AddAttempt(1).SetLeaseEndsAt(now().Add(time.Hour)).ExecX(ctx)
+		return send(ctx, msg)
+	}
 	return box
 }
 

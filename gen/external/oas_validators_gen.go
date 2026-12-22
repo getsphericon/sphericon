@@ -71,7 +71,7 @@ func (s *APITokenInfo) Validate() error {
 	return nil
 }
 
-func (s *APITokenList) Validate() error {
+func (s *APITokenPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -4305,11 +4305,6 @@ func (s AutomationTriggerInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case SegmentTriggerInputAutomationTriggerInputSum:
-		if err := s.SegmentTriggerInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -4324,11 +4319,6 @@ func (s AutomationTriggerSum) Validate() error {
 		return nil
 	case DateTriggerAutomationTriggerSum:
 		if err := s.DateTrigger.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SegmentTriggerAutomationTriggerSum:
-		if err := s.SegmentTrigger.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -8520,46 +8510,6 @@ func (s ConnectionHookState) Validate() error {
 	}
 }
 
-func (s *ConnectionList) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if s.Items == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Items {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "items",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *ConnectionOptionsInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -8657,6 +8607,46 @@ func (s *ConnectionOptionsPage) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "options",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ConnectionPage) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
 			Error: err,
 		})
 	}
@@ -18323,7 +18313,30 @@ func (s IntegrationConfigSum) Validate() error {
 	}
 }
 
-func (s *IntegrationList) Validate() error {
+func (s *IntegrationKeyRotation) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Integration.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "integration",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *IntegrationPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -26558,150 +26571,6 @@ func (s *SegmentResourceHeaders) Validate() error {
 	return nil
 }
 
-func (s *SegmentTrigger) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Segment.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "segment",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.EntryPolicy.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "entryPolicy",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.CooldownHours.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "cooldownHours",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SegmentTriggerInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.SegmentID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "segmentId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.EntryPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "entryPolicy",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.CooldownHours.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "cooldownHours",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SegmentTriggerInputKind) Validate() error {
-	switch s {
-	case "segment":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SegmentTriggerKind) Validate() error {
-	switch s {
-	case "segment":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SegmentUse) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -27093,7 +26962,41 @@ func (s SendingDomainEnvelopeState) Validate() error {
 	}
 }
 
-func (s *SendingDomainList) Validate() error {
+func (s *SendingDomainMailFrom) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Status.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "status",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.OnMxFailure.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "onMxFailure",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SendingDomainPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -27124,40 +27027,6 @@ func (s *SendingDomainList) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "items",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SendingDomainMailFrom) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "status",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.OnMxFailure.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "onMxFailure",
 			Error: err,
 		})
 	}
@@ -34595,7 +34464,24 @@ func (s *WebhookFailure) Validate() error {
 	return nil
 }
 
-func (s *WebhookList) Validate() error {
+func (s WebhookOperationalAction) Validate() error {
+	switch s {
+	case "audit.entry":
+		return nil
+	case "needs_attention.opened":
+		return nil
+	case "needs_attention.resolved":
+		return nil
+	case "suppression.added":
+		return nil
+	case "suppression.lifted":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *WebhookPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -34633,23 +34519,6 @@ func (s *WebhookList) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s WebhookOperationalAction) Validate() error {
-	switch s {
-	case "audit.entry":
-		return nil
-	case "needs_attention.opened":
-		return nil
-	case "needs_attention.resolved":
-		return nil
-	case "suppression.added":
-		return nil
-	case "suppression.lifted":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *WebhookResource) Validate() error {

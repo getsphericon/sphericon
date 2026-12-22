@@ -112,7 +112,7 @@ func (s *APITokenInfoHeaders) Validate() error {
 	return nil
 }
 
-func (s *APITokenList) Validate() error {
+func (s *APITokenPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -152,7 +152,7 @@ func (s *APITokenList) Validate() error {
 	return nil
 }
 
-func (s *APITokenListHeaders) Validate() error {
+func (s *APITokenPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -4610,11 +4610,6 @@ func (s AutomationTriggerInputSum) Validate() error {
 			return err
 		}
 		return nil
-	case SegmentTriggerInputAutomationTriggerInputSum:
-		if err := s.SegmentTriggerInput.Validate(); err != nil {
-			return err
-		}
-		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -4629,11 +4624,6 @@ func (s AutomationTriggerSum) Validate() error {
 		return nil
 	case DateTriggerAutomationTriggerSum:
 		if err := s.DateTrigger.Validate(); err != nil {
-			return err
-		}
-		return nil
-	case SegmentTriggerAutomationTriggerSum:
-		if err := s.SegmentTrigger.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -5174,6 +5164,54 @@ func (s *AutomationsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *AutomationsPublishPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *AutomationsPublishPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *AutomationsRevertPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *AutomationsRevertPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *AutomationsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *AutomationsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -7671,36 +7709,6 @@ func (s *BroadcastSummaryHeaders) Validate() error {
 	return nil
 }
 
-func (s *BroadcastsDeleteSegmentNoContent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.SphericonVersion.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "SphericonVersion",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *BusinessOperation) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -9397,87 +9405,6 @@ func (s ConnectionHookState) Validate() error {
 	}
 }
 
-func (s *ConnectionList) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if s.Items == nil {
-			return errors.New("nil is invalid value")
-		}
-		var failures []validate.FieldError
-		for i, elem := range s.Items {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "items",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *ConnectionListHeaders) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.SphericonVersion.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "SphericonVersion",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Response.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "Response",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *ConnectionOptionsInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -9585,6 +9512,87 @@ func (s *ConnectionOptionsPage) Validate() error {
 }
 
 func (s *ConnectionOptionsPageHeaders) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "Response",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ConnectionPage) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ConnectionPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -11706,6 +11714,22 @@ func (s *ContactsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ContactsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *ContactsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -14189,6 +14213,22 @@ func (s *CustomFieldUnreadCountHeaders) Validate() error {
 	return nil
 }
 
+func (s *CustomFieldsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *CustomFieldsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *CustomerEventSelection) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -15859,6 +15899,52 @@ func (s *EmailBroadcastResourceHeaders) Validate() error {
 	return nil
 }
 
+func (s *EmailBroadcastsDeleteSegmentNoContent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsDeleteSegmentPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsDeleteSegmentPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *EmailBroadcastsGetOKHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -15896,6 +15982,54 @@ func (s *EmailBroadcastsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsSchedulePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsSchedulePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsSetSegmentPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsSetSegmentPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *EmailBroadcastsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -20363,7 +20497,71 @@ func (s IntegrationConfigSum) Validate() error {
 	}
 }
 
-func (s *IntegrationList) Validate() error {
+func (s *IntegrationKeyRotation) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Integration.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "integration",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *IntegrationKeyRotationHeaders) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "Response",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *IntegrationPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -20403,7 +20601,7 @@ func (s *IntegrationList) Validate() error {
 	return nil
 }
 
-func (s *IntegrationListHeaders) Validate() error {
+func (s *IntegrationPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -20683,6 +20881,22 @@ func (s *IntegrationsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *IntegrationsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *IntegrationsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -25293,6 +25507,47 @@ func (s *ProblemDetails) Validate() error {
 	return nil
 }
 
+func (s *ProblemDetailsHeaders) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "Response",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *ProblemDetailsStatusCodeWithHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -28501,6 +28756,54 @@ func (s *RulesGetOKHeaders) Validate() error {
 	return nil
 }
 
+func (s *RulesPublishPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *RulesPublishPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *RulesRevertPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *RulesRevertPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *RulesUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *RulesUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *SMSBroadcastContent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -28736,6 +29039,52 @@ func (s *SMSBroadcastResourceHeaders) Validate() error {
 	return nil
 }
 
+func (s *SMSBroadcastsDeleteSegmentNoContent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SMSBroadcastsDeleteSegmentPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *SMSBroadcastsDeleteSegmentPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *SMSBroadcastsGetOKHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -28777,6 +29126,38 @@ func (s *SMSBroadcastsGetOKHeaders) Validate() error {
 	return nil
 }
 
+func (s *SMSBroadcastsSchedulePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *SMSBroadcastsSchedulePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *SMSBroadcastsSetSegmentPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *SMSBroadcastsSetSegmentPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *SMSBroadcastsTestSendNoContent) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -28803,6 +29184,22 @@ func (s *SMSBroadcastsTestSendNoContent) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SMSBroadcastsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *SMSBroadcastsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -29451,150 +29848,6 @@ func (s *SegmentResourceHeaders) Validate() error {
 	return nil
 }
 
-func (s *SegmentTrigger) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Segment.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "segment",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.EntryPolicy.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "entryPolicy",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.CooldownHours.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "cooldownHours",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SegmentTriggerInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.SegmentID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "segmentId",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.EntryPolicy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "entryPolicy",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.CooldownHours.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "cooldownHours",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s SegmentTriggerInputKind) Validate() error {
-	switch s {
-	case "segment":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s SegmentTriggerKind) Validate() error {
-	switch s {
-	case "segment":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *SegmentUse) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -29943,6 +30196,22 @@ func (s *SegmentsGetOKHeaders) Validate() error {
 	return nil
 }
 
+func (s *SegmentsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *SegmentsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *SendCap) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -30127,7 +30396,41 @@ func (s SendingDomainEnvelopeState) Validate() error {
 	}
 }
 
-func (s *SendingDomainList) Validate() error {
+func (s *SendingDomainMailFrom) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Status.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "status",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.OnMxFailure.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "onMxFailure",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SendingDomainPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -30167,7 +30470,7 @@ func (s *SendingDomainList) Validate() error {
 	return nil
 }
 
-func (s *SendingDomainListHeaders) Validate() error {
+func (s *SendingDomainPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -30199,40 +30502,6 @@ func (s *SendingDomainListHeaders) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "Response",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *SendingDomainMailFrom) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Status.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "status",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.OnMxFailure.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "onMxFailure",
 			Error: err,
 		})
 	}
@@ -34141,6 +34410,52 @@ func (s *TelegramBroadcastResourceHeaders) Validate() error {
 	return nil
 }
 
+func (s *TelegramBroadcastsDeleteSegmentNoContent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.SphericonVersion.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "SphericonVersion",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsDeleteSegmentPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsDeleteSegmentPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *TelegramBroadcastsGetOKHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -34178,6 +34493,54 @@ func (s *TelegramBroadcastsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsSchedulePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsSchedulePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsSetSegmentPreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsSetSegmentPreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TelegramBroadcastsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -34656,6 +35019,22 @@ func (s *TemplatesGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *TemplatesUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TemplatesUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -35294,6 +35673,22 @@ func (s *TopicsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *TopicsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *TopicsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }
@@ -38869,7 +39264,24 @@ func (s *WebhookFailure) Validate() error {
 	return nil
 }
 
-func (s *WebhookList) Validate() error {
+func (s WebhookOperationalAction) Validate() error {
+	switch s {
+	case "audit.entry":
+		return nil
+	case "needs_attention.opened":
+		return nil
+	case "needs_attention.resolved":
+		return nil
+	case "suppression.added":
+		return nil
+	case "suppression.lifted":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *WebhookPage) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -38909,7 +39321,7 @@ func (s *WebhookList) Validate() error {
 	return nil
 }
 
-func (s *WebhookListHeaders) Validate() error {
+func (s *WebhookPageHeaders) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -38948,23 +39360,6 @@ func (s *WebhookListHeaders) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s WebhookOperationalAction) Validate() error {
-	switch s {
-	case "audit.entry":
-		return nil
-	case "needs_attention.opened":
-		return nil
-	case "needs_attention.resolved":
-		return nil
-	case "suppression.added":
-		return nil
-	case "suppression.lifted":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *WebhookResource) Validate() error {
@@ -39255,6 +39650,22 @@ func (s *WebhooksGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *WebhooksUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *WebhooksUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }

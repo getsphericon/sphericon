@@ -12,7 +12,7 @@ import com.sphericon.generated.models.ProblemDetails;
 import com.sphericon.generated.models.UpdateWebhookInput;
 import com.sphericon.generated.models.WebhookResource;
 import com.sphericon.generated.webhooks.item.regeneratesecret.RegenerateSecretRequestBuilder;
-import com.sphericon.generated.webhooks.item.test.TestRequestBuilder;
+import com.sphericon.generated.webhooks.item.testdeliveries.TestDeliveriesRequestBuilder;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -31,12 +31,12 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return new RegenerateSecretRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The test property
-     * @return a {@link TestRequestBuilder}
+     * The testDeliveries property
+     * @return a {@link TestDeliveriesRequestBuilder}
      */
     @jakarta.annotation.Nonnull
-    public TestRequestBuilder test() {
-        return new TestRequestBuilder(pathParameters, requestAdapter);
+    public TestDeliveriesRequestBuilder testDeliveries() {
+        return new TestDeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Instantiates a new {@link WithWebhookItemRequestBuilder} and sets the default values.
@@ -56,6 +56,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Delete a resource
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void delete() {
@@ -64,17 +65,20 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Delete a resource
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void delete(@jakarta.annotation.Nullable final java.util.function.Consumer<DeleteRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toDeleteRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
      * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @return a {@link WebhookResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -85,12 +89,14 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
      * Get a resource by ID. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public WebhookResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookResource::createFromDiscriminatorValue);
     }
@@ -98,6 +104,9 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
      * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
      * @param body Request body for updating a webhook endpoint
      * @return a {@link WebhookResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -109,6 +118,9 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for updating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookResource}
+     * @throws ProblemDetails When receiving a 412 status code
+     * @throws ProblemDetails When receiving a 428 status code
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -116,6 +128,9 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("412", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("428", ProblemDetails::createFromDiscriminatorValue);
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookResource::createFromDiscriminatorValue);
     }

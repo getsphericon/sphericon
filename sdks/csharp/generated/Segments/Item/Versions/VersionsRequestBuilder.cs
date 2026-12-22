@@ -20,27 +20,27 @@ namespace Sphericon.Generated.Segments.Item.Versions
     {
         /// <summary>Gets an item from the Sphericon.Generated.segments.item.versions.item collection</summary>
         /// <param name="position">The version&apos;s number within the segment</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Segments.Item.Versions.Item.WithNumberItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Segments.Item.Versions.Item.WithNumberItemRequestBuilder this[int position]
+        /// <returns>A <see cref="global::Sphericon.Generated.Segments.Item.Versions.Item.WithSegmentVersionNumberItemRequestBuilder"/></returns>
+        public global::Sphericon.Generated.Segments.Item.Versions.Item.WithSegmentVersionNumberItemRequestBuilder this[int position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("number", position);
-                return new global::Sphericon.Generated.Segments.Item.Versions.Item.WithNumberItemRequestBuilder(urlTplParams, RequestAdapter);
+                urlTplParams.Add("segmentVersionNumber", position);
+                return new global::Sphericon.Generated.Segments.Item.Versions.Item.WithSegmentVersionNumberItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>Gets an item from the Sphericon.Generated.segments.item.versions.item collection</summary>
         /// <param name="position">The version&apos;s number within the segment</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Segments.Item.Versions.Item.WithNumberItemRequestBuilder"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Segments.Item.Versions.Item.WithSegmentVersionNumberItemRequestBuilder"/></returns>
         [Obsolete("This indexer is deprecated and will be removed in the next major version. Use the one with the typed parameter instead.")]
-        public global::Sphericon.Generated.Segments.Item.Versions.Item.WithNumberItemRequestBuilder this[string position]
+        public global::Sphericon.Generated.Segments.Item.Versions.Item.WithSegmentVersionNumberItemRequestBuilder this[string position]
         {
             get
             {
                 var urlTplParams = new Dictionary<string, object>(PathParameters);
-                if (!string.IsNullOrWhiteSpace(position)) urlTplParams.Add("number", position);
-                return new global::Sphericon.Generated.Segments.Item.Versions.Item.WithNumberItemRequestBuilder(urlTplParams, RequestAdapter);
+                if (!string.IsNullOrWhiteSpace(position)) urlTplParams.Add("segmentVersionNumber", position);
+                return new global::Sphericon.Generated.Segments.Item.Versions.Item.WithSegmentVersionNumberItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
         /// <summary>
@@ -65,6 +65,7 @@ namespace Sphericon.Generated.Segments.Item.Versions
         /// <returns>A <see cref="global::Sphericon.Generated.Models.SegmentVersionPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -78,6 +79,7 @@ namespace Sphericon.Generated.Segments.Item.Versions
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SegmentVersionPage>(requestInfo, global::Sphericon.Generated.Models.SegmentVersionPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);

@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from ...models.update_webhook_input import UpdateWebhookInput
     from ...models.webhook_resource import WebhookResource
     from .regenerate_secret.regenerate_secret_request_builder import RegenerateSecretRequestBuilder
-    from .test.test_request_builder import TestRequestBuilder
+    from .test_deliveries.test_deliveries_request_builder import TestDeliveriesRequestBuilder
 
 class WithWebhookItemRequestBuilder(BaseRequestBuilder):
     """
@@ -45,6 +45,7 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -63,6 +64,7 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -86,6 +88,9 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
         from ...models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "412": ProblemDetails,
+            "428": ProblemDetails,
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -151,13 +156,13 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
         return RegenerateSecretRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def test(self) -> TestRequestBuilder:
+    def test_deliveries(self) -> TestDeliveriesRequestBuilder:
         """
-        The test property
+        The testDeliveries property
         """
-        from .test.test_request_builder import TestRequestBuilder
+        from .test_deliveries.test_deliveries_request_builder import TestDeliveriesRequestBuilder
 
-        return TestRequestBuilder(self.request_adapter, self.path_parameters)
+        return TestDeliveriesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class WithWebhookItemRequestBuilderDeleteRequestConfiguration(RequestConfiguration[QueryParameters]):

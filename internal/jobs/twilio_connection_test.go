@@ -155,24 +155,26 @@ func TestTwilioConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 			require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 			afterStop := canSendMarketingSMS(t, env, number)
 			assert.False(t, afterStop)
-			// test writes: assert that only the rotated callback URL can resume consent.
-			rotated, err := actor.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{
+			// test writes: assert that the rotated callback URL, and the previous one through its overlap, apply a reply.
+			rotation, err := actor.SiteIntegrationsCreateKeyRotation(ctx, siteapi.SiteIntegrationsCreateKeyRotationParams{
 				WorkspaceID: workspace, IntegrationID: route.ID,
 			})
 			require.NoError(t, err)
+			rotated := rotation.Integration
 			cfg, ok := rotated.Config.OneOf.GetSiteGenericConfig()
 			require.True(t, ok)
 			assert.Equal(t, siteapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))
 			rotatedHook := testhelper.Receive(t, numberHooks, "Twilio registered the rotated callback")
 			require.Equal(t, rotated.HookURL, rotatedHook)
-			start := url.Values{"AccountSid": {accountSID}, "MessageSid": {"SM" + strings.Repeat("abcdef01", 4)},
-				"From": {number}, "To": {sender}, "Body": {"START"}}
-			response = env.PostTwilioCallback(t, route.HookURL, authToken, start)
-			require.Equal(t, http.StatusNotFound, response.Code)
+			// The previous hook URL keeps reading callbacks through the overlap (ADR 0344); its expiry is
+			// the hooks suite's.
+			replyTwilio(t, env, route.HookURL, authToken, accountSID, "abcdef01", number, sender, "START")
 			afterOldHook := canSendMarketingSMS(t, env, number)
-			assert.False(t, afterOldHook)
-			response = env.PostTwilioCallback(t, rotated.HookURL, authToken, start)
-			require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+			assert.True(t, afterOldHook)
+			replyTwilio(t, env, rotated.HookURL, authToken, accountSID, "01234567", number, sender, "STOP")
+			afterRotatedStop := canSendMarketingSMS(t, env, number)
+			assert.False(t, afterRotatedStop)
+			replyTwilio(t, env, rotated.HookURL, authToken, accountSID, "89abcdef", number, sender, "START")
 			afterStart := canSendMarketingSMS(t, env, number)
 			assert.True(t, afterStart)
 		})
@@ -196,4 +198,13 @@ func canSendMarketingSMS(t *testing.T, env *testhelper.TestEnv, number string) b
 	})
 	require.NoError(t, err)
 	return state.Eligible
+}
+
+// replyTwilio posts a subscriber's reply (STOP or START) to a callback URL and requires it read.
+func replyTwilio(t *testing.T, env *testhelper.TestEnv, hook, authToken, accountSID, sidTail, number, sender, body string) {
+	t.Helper()
+	reply := url.Values{"AccountSid": {accountSID}, "MessageSid": {"SM" + strings.Repeat(sidTail, 4)},
+		"From": {number}, "To": {sender}, "Body": {body}}
+	response := env.PostTwilioCallback(t, hook, authToken, reply)
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 }

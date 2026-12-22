@@ -82,11 +82,13 @@ func Domain(address string) string {
 	if err != nil {
 		return ""
 	}
-	d, ok := domainname.Normalize(parsed.Domain())
-	if !ok {
-		return ""
-	}
-	return d
+	return registrable(parsed)
+}
+
+// registrable is the domain of address as DNS reads it, "" when it is no registrable domain.
+func registrable(address emailaddress.Address) string {
+	domain, _ := domainname.Normalize(address.Domain())
+	return domain
 }
 
 // Flags are the traits of address worth the importer's attention, in a fixed order.
@@ -96,7 +98,7 @@ func Flags(address string) []Flag {
 		return nil
 	}
 	var out []Flag
-	if _, ok := disposable()[Domain(address)]; ok {
+	if _, ok := disposable()[registrable(parsed)]; ok {
 		out = append(out, Disposable)
 	}
 	// The list holds lower-case local parts: Info@ is a role as info@ is.

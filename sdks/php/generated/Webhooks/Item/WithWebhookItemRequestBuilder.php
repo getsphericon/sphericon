@@ -12,7 +12,7 @@ use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\UpdateWebhookInput;
 use Sphericon\Generated\Models\WebhookResource;
 use Sphericon\Generated\Webhooks\Item\RegenerateSecret\RegenerateSecretRequestBuilder;
-use Sphericon\Generated\Webhooks\Item\Test\TestRequestBuilder;
+use Sphericon\Generated\Webhooks\Item\TestDeliveries\TestDeliveriesRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /webhooks/{webhookId}
@@ -27,10 +27,10 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
-     * The test property
+     * The testDeliveries property
     */
-    public function test(): TestRequestBuilder {
-        return new TestRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function testDeliveries(): TestDeliveriesRequestBuilder {
+        return new TestDeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -56,6 +56,7 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     public function delete(?WithWebhookItemRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toDeleteRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendNoContentAsync($requestInfo, $errorMappings);
@@ -70,6 +71,7 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     public function get(?WithWebhookItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [WebhookResource::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -85,6 +87,9 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     public function patch(UpdateWebhookInput $body, ?WithWebhookItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '412' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '428' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [WebhookResource::class, 'createFromDiscriminatorValue'], $errorMappings);

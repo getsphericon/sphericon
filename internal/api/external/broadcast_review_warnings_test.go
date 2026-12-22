@@ -17,10 +17,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// reviewOfAcme reads the review of the Acme Broadcast id over /api and returns it.
+// reviewOfAcme reads the review of the Acme email Broadcast id over /api and returns it.
 func reviewOfAcme(t *testing.T, env *testhelper.TestEnv, id int64) *externalapi.BroadcastReview {
 	t.Helper()
-	r, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastID: entityIDString(id)})
+	r, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: entityIDString(id)})
+	require.NoError(t, err)
+	return r
+}
+
+// reviewOfAcmeSMS reads the review of the Acme SMS Broadcast id over /api and returns it.
+func reviewOfAcmeSMS(t *testing.T, env *testhelper.TestEnv, id int64) *externalapi.BroadcastReview {
+	t.Helper()
+	r, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).SMSBroadcastsReview(t.Context(), externalapi.SMSBroadcastsReviewParams{BroadcastID: entityIDString(id)})
 	require.NoError(t, err)
 	return r
 }
@@ -33,7 +41,7 @@ func warned(r *externalapi.BroadcastReview, code externalapi.ReviewWarningCode) 
 func reviewOfSurge(t *testing.T, env *testhelper.TestEnv, id int64) *externalapi.BroadcastReview {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SurgeID, apitokens.ScopeBroadcastsRead))
-	r, err := c.BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastID: entityIDString(id)})
+	r, err := c.EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: entityIDString(id)})
 	require.NoError(t, err)
 	return r
 }
@@ -43,7 +51,7 @@ func TestTheReviewWarnsOfAnEmailsContentAndNotOfAnSMS(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	email := reviewOfAcme(t, env, fixtures.BroadcastDraftID)
-	sms := reviewOfAcme(t, env, fixtures.BroadcastSmsDraftID)
+	sms := reviewOfAcmeSMS(t, env, fixtures.BroadcastSmsDraftID)
 
 	content := warned(email, externalapi.ReviewWarningCodeContent)
 	require.NotEmpty(t, content, "the draft's message has a finding of the lint")
@@ -120,8 +128,8 @@ func TestABroadcastWithAVolumeWarningCanBeScheduledAndSent(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SurgeID, apitokens.ScopeBroadcastsSend, apitokens.ScopeBroadcastsRead))
 
 	// test writes: the schedule is the operation under test: a warning does not refuse it
-	_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(r.Revision)), BroadcastID: entityIDString(id)})
+	_, err := c.EmailBroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
+		externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(r.Revision)), BroadcastID: entityIDString(id)})
 	require.NoError(t, err)
 	s := env.DB.Scoped(fixtures.SurgeID)
 	// test writes: the send is the operation under test: a warning does not refuse it

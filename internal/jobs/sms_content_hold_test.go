@@ -177,12 +177,12 @@ func TestTheExternalAPIReadsTheContentHoldAndCancelsItsBroadcast(t *testing.T) {
 	token := r.env.ScopedBearerFor(t, fixtures.SmsContentHoldID, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	client := r.env.ExternalWithToken(t, token)
 	id := testhelper.EID[externalapi.EntityID](fixtures.BroadcastSmsContentHoldExactShareID)
-	reported, err := client.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: id})
+	reported, err := client.SMSBroadcastsReport(t.Context(), externalapi.SMSBroadcastsReportParams{BroadcastID: id})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.HoldReasonContentRefused, reported.HoldReason.Value)
 
 	// test writes: Cancel ends the held Broadcast and leaves its pending Recipients unsent.
-	cancelled, err := client.BroadcastsCancel(t.Context(), externalapi.BroadcastsCancelParams{BroadcastID: id})
+	cancelled, err := client.SMSBroadcastsCancel(t.Context(), externalapi.SMSBroadcastsCancelParams{BroadcastID: id})
 	require.NoError(t, err)
 	assert.EqualValues(t, 2, cancelled.Response.Unsent.Value)
 	r.report(11, "30007")

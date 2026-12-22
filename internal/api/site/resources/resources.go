@@ -126,7 +126,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
@@ -789,7 +788,6 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
 	// goverter:map DraftVersion Draft | automationVersionOrNull
-	// goverter:map . SegmentObservation | segmentObservation
 	// An Automation read as a row has no lint warnings of its email steps to show.
 	// goverter:map Warnings | noStepWarnings
 	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
@@ -804,7 +802,6 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
-	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Ended | noEnded
 	// goverter:map Counts | noCounts
 	// goverter:map HoldReason | noHold
@@ -815,7 +812,6 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
-	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | endedCount
 	// goverter:map Counts | noCounts
@@ -831,7 +827,6 @@ type Converter interface {
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
 	// goverter:map Warnings | noStepWarnings
 	// goverter:map Ended | noEnded
-	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Counts | enrollmentCountsOrNull
 	// goverter:map Hold HoldReason | holdOrNull
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
@@ -1273,7 +1268,6 @@ type Converter interface {
 
 	// goverter:map . Failure | enrollmentFailure
 	// goverter:map Occurrence | enrollmentOccurrence
-	// goverter:map SegmentEntry | segmentEnrollmentEntry
 	// goverter:map . Awaited | enrollmentAwaited
 	// goverter:map . HTTP | enrollmentHTTP
 	// goverter:map . Timeline | enrollmentTimeline
@@ -1614,9 +1608,7 @@ type Converter interface {
 	TopicSubscriptionToResource(source connections.TopicSubscription) siteapi.SiteTopicSubscription
 	TopicSubscriptionsToResource(source []connections.TopicSubscription) []siteapi.SiteTopicSubscription
 
-	// A page of a Connection's order event history: its cursor is absent on the last page.
-	// goverter:map Next NextCursor | omitEmpty
-	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) siteapi.StoreOrderEventHistory
+	StoreOrderEventsListPage(source pagination.Page[*ent.StoreOrderEvent]) *siteapi.SiteConnectionsListStoreOrderEventsOK
 
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
 
@@ -2618,20 +2610,6 @@ func segmentCondition(g conditiontree.Segment) (siteapi.SegmentCondition, error)
 // filter is checked as a stored Condition is (convert.Document).
 func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.AutomationTrigger, error) {
 	switch t := automations.TriggerOf(v).(type) {
-	case automations.SegmentTrigger:
-		// The Segment's live reference is loaded with the version (WithTriggerSegment): its current name
-		// and archive time, never a copy.
-		seg := v.Edges.TriggerSegment
-		if seg == nil {
-			return siteapi.AutomationTrigger{}, fmt.Errorf("version %d has a Segment trigger without its Segment loaded", v.ID)
-		}
-		trigger := siteapi.SegmentTrigger{
-			Kind:           siteapi.SegmentTriggerKindSegment,
-			Segment:        c.SegmentRefToResource(segments.RefOf(seg)),
-			SegmentVersion: nilVersionNumber(t.Version),
-			EntryPolicy:    c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
-		}
-		return siteapi.AutomationTrigger{OneOf: siteapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil
 	case automations.DateTrigger:
 		return siteapi.AutomationTrigger{OneOf: siteapi.NewDateTriggerAutomationTriggerSum(c.DateTriggerToResource(t.Date))}, nil
 	case automations.EventTrigger:
@@ -3841,35 +3819,6 @@ func optConnectionOAuthMetadata(c Converter, metadata *connections.OAuthMetadata
 
 func optEventSourcePreviousKey(c Converter, key *eventsources.PreviousKey) siteapi.OptSiteEventSourcePreviousKey {
 	return convert.OptVia[siteapi.OptSiteEventSourcePreviousKey](key, c.EventSourcePreviousKeyToResource)
-}
-
-func segmentObservation(a *ent.Automation) siteapi.OptSegmentObservation {
-	c := a.Edges.OccurrenceCursor
-	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegmentID == nil {
-		return siteapi.OptSegmentObservation{}
-	}
-	return siteapi.NewOptSegmentObservation(siteapi.SegmentObservation{
-		StartedAt:  timestamp(c.SpanStartedAt),
-		ObservedAt: segmentObservationTime(c.SegmentObservedAt),
-		GapAt:      segmentObservationTime(c.SegmentGapAt),
-	})
-}
-
-func segmentObservationTime(t *time.Time) siteapi.OptTimestamp {
-	if t == nil {
-		return siteapi.OptTimestamp{}
-	}
-	return siteapi.NewOptTimestamp(timestamp(*t))
-}
-
-func segmentEnrollmentEntry(entry *segmenttrigger.Entry) siteapi.OptSegmentEnrollmentEntry {
-	if entry == nil {
-		return siteapi.OptSegmentEnrollmentEntry{}
-	}
-	return siteapi.NewOptSegmentEnrollmentEntry(siteapi.SegmentEnrollmentEntry{
-		Version:    siteapi.VersionNumber(entry.Version),
-		ObservedAt: timestamp(entry.ObservedAt),
-	})
 }
 
 func enrollmentTargetReason(c Converter, reason enrollmenttarget.Reason) siteapi.NilEnrollmentTargetUnavailableReason {

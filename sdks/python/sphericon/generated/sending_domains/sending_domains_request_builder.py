@@ -16,7 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.create_sending_domain_input import CreateSendingDomainInput
     from ..models.problem_details import ProblemDetails
-    from ..models.sending_domain_list import SendingDomainList
+    from ..models.sending_domain_page import SendingDomainPage
     from ..models.sending_domain_resource import SendingDomainResource
     from .item.with_sending_domain_item_request_builder import WithSendingDomainItemRequestBuilder
     from .rates.rates_request_builder import RatesRequestBuilder
@@ -32,7 +32,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/sending-domains{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/sending-domains{?page,pageSize}", path_parameters)
     
     def by_sending_domain_id(self,sending_domain_id: str) -> WithSendingDomainItemRequestBuilder:
         """
@@ -48,11 +48,11 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["sendingDomainId"] = sending_domain_id
         return WithSendingDomainItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[SendingDomainsRequestBuilderGetQueryParameters]] = None) -> Optional[SendingDomainList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[SendingDomainsRequestBuilderGetQueryParameters]] = None) -> Optional[SendingDomainPage]:
         """
-        List resources with pagination
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[SendingDomainList]
+        Returns: Optional[SendingDomainPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -60,13 +60,14 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.sending_domain_list import SendingDomainList
+        from ..models.sending_domain_page import SendingDomainPage
 
-        return await self.request_adapter.send_async(request_info, SendingDomainList, error_mapping)
+        return await self.request_adapter.send_async(request_info, SendingDomainPage, error_mapping)
     
     async def post(self,body: CreateSendingDomainInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SendingDomainResource]:
         """
@@ -83,6 +84,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -93,7 +95,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[SendingDomainsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources with pagination
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -139,13 +141,27 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class SendingDomainsRequestBuilderGetQueryParameters():
         """
-        List resources with pagination
+        List resources, a page at a time
         """
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
     
     @dataclass

@@ -8519,18 +8519,14 @@ const (
 	EnrollmentTargetDraftDateID = 940001
 	// EnrollmentTargetDraftDateName is from fixtures/automations.
 	EnrollmentTargetDraftDateName = "Target Z"
-	// EnrollmentTargetDraftSegmentID is from fixtures/automations.
-	EnrollmentTargetDraftSegmentID = 940004
-	// EnrollmentTargetDraftSegmentName is from fixtures/automations.
-	EnrollmentTargetDraftSegmentName = "Target Z segment"
-	// EnrollmentTargetDraftSegmentWithLiveID is from fixtures/automations.
-	EnrollmentTargetDraftSegmentWithLiveID = 940002
-	// EnrollmentTargetDraftSegmentWithLiveName is from fixtures/automations.
-	EnrollmentTargetDraftSegmentWithLiveName = "Target Z"
 	// EnrollmentTargetLiveDateWithDraftID is from fixtures/automations.
 	EnrollmentTargetLiveDateWithDraftID = 940003
 	// EnrollmentTargetLiveDateWithDraftName is from fixtures/automations.
 	EnrollmentTargetLiveDateWithDraftName = "Target Z date"
+	// EnrollmentTargetLiveEventID is from fixtures/automations.
+	EnrollmentTargetLiveEventID = 940002
+	// EnrollmentTargetLiveEventName is from fixtures/automations.
+	EnrollmentTargetLiveEventName = "Target Z"
 	// EnrollmentTargetSourceID is from fixtures/automations.
 	EnrollmentTargetSourceID = 940005
 	// EnrollmentTargetSourceName is from fixtures/automations.
@@ -17151,6 +17147,12 @@ const (
 	SxCursorInboxName = "SxCursor test inbox"
 	// SxCursorName is from fixtures/workspaces.
 	SxCursorName = "SxCursor"
+	// SxCursorOrderEventAID is from fixtures/store_order_events.
+	SxCursorOrderEventAID = 944151
+	// SxCursorOrderEventBID is from fixtures/store_order_events.
+	SxCursorOrderEventBID = 944152
+	// SxCursorOrderEventCID is from fixtures/store_order_events.
+	SxCursorOrderEventCID = 944153
 	// SxCursorRuleAID is from fixtures/rules.
 	SxCursorRuleAID = 944101
 	// SxCursorRuleAName is from fixtures/rules.
@@ -17183,6 +17185,10 @@ const (
 	SxCursorSmtpIngestKey = "omik_test_sxcursorsmtp"
 	// SxCursorSmtpName is from fixtures/integrations.
 	SxCursorSmtpName = "SxCursor SMTP"
+	// SxCursorStoreID is from fixtures/connections.
+	SxCursorStoreID = 944150
+	// SxCursorStoreName is from fixtures/connections.
+	SxCursorStoreName = "Orders store (SxCursor)"
 	// SxCursorSuppressionADestination is from fixtures/suppressions.
 	SxCursorSuppressionADestination = "sxcursor-page-a@example.com"
 	// SxCursorSuppressionAID is from fixtures/suppressions.
@@ -17227,6 +17233,14 @@ const (
 	SxCursorTokenAuditPrefix = "sc0000909463"
 	// SxCursorTokenAuditSecret is from fixtures/api_tokens.
 	SxCursorTokenAuditSecret = "scoped-token-secret-00000000000000909463"
+	// SxCursorTokenAutomationsEnrollmentsID is from fixtures/api_tokens.
+	SxCursorTokenAutomationsEnrollmentsID = 949918
+	// SxCursorTokenAutomationsEnrollmentsName is from fixtures/api_tokens.
+	SxCursorTokenAutomationsEnrollmentsName = "scoped automations:read,enrollments:read"
+	// SxCursorTokenAutomationsEnrollmentsPrefix is from fixtures/api_tokens.
+	SxCursorTokenAutomationsEnrollmentsPrefix = "sc0000949918"
+	// SxCursorTokenAutomationsEnrollmentsSecret is from fixtures/api_tokens.
+	SxCursorTokenAutomationsEnrollmentsSecret = "scoped-token-secret-00000000000000949918"
 	// SxCursorTokenAutomationsID is from fixtures/api_tokens.
 	SxCursorTokenAutomationsID = 909451
 	// SxCursorTokenAutomationsName is from fixtures/api_tokens.
@@ -17251,6 +17265,14 @@ const (
 	SxCursorTokenCapturedMessagesPrefix = "sc0000909454"
 	// SxCursorTokenCapturedMessagesSecret is from fixtures/api_tokens.
 	SxCursorTokenCapturedMessagesSecret = "scoped-token-secret-00000000000000909454"
+	// SxCursorTokenContactsCustomFieldsID is from fixtures/api_tokens.
+	SxCursorTokenContactsCustomFieldsID = 949919
+	// SxCursorTokenContactsCustomFieldsName is from fixtures/api_tokens.
+	SxCursorTokenContactsCustomFieldsName = "scoped contacts:read,custom_fields:read"
+	// SxCursorTokenContactsCustomFieldsPrefix is from fixtures/api_tokens.
+	SxCursorTokenContactsCustomFieldsPrefix = "sc0000949919"
+	// SxCursorTokenContactsCustomFieldsSecret is from fixtures/api_tokens.
+	SxCursorTokenContactsCustomFieldsSecret = "scoped-token-secret-00000000000000949919"
 	// SxCursorTokenContactsID is from fixtures/api_tokens.
 	SxCursorTokenContactsID = 909455
 	// SxCursorTokenContactsName is from fixtures/api_tokens.
@@ -17283,6 +17305,14 @@ const (
 	SxCursorTokenIntegrationsPrefix = "sc0000909456"
 	// SxCursorTokenIntegrationsSecret is from fixtures/api_tokens.
 	SxCursorTokenIntegrationsSecret = "scoped-token-secret-00000000000000909456"
+	// SxCursorTokenIntegrationsWriteID is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteID = 909464
+	// SxCursorTokenIntegrationsWriteName is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteName = "scoped integrations:write"
+	// SxCursorTokenIntegrationsWritePrefix is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWritePrefix = "sc0000909464"
+	// SxCursorTokenIntegrationsWriteSecret is from fixtures/api_tokens.
+	SxCursorTokenIntegrationsWriteSecret = "scoped-token-secret-00000000000000909464"
 	// SxCursorTokenSegmentsID is from fixtures/api_tokens.
 	SxCursorTokenSegmentsID = 909458
 	// SxCursorTokenSegmentsName is from fixtures/api_tokens.

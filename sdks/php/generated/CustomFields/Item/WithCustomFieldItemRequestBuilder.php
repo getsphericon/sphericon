@@ -48,6 +48,7 @@ class WithCustomFieldItemRequestBuilder extends BaseRequestBuilder
     public function get(?WithCustomFieldItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [CustomFieldResource::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -63,6 +64,9 @@ class WithCustomFieldItemRequestBuilder extends BaseRequestBuilder
     public function patch(UpdateCustomFieldInput $body, ?WithCustomFieldItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '412' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '428' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [CustomFieldResource::class, 'createFromDiscriminatorValue'], $errorMappings);

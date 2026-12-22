@@ -34,9 +34,9 @@ func (u *UseCase) Accounts(ctx context.Context, s *ent.Scoped) (WithUsage[[]*ent
 	return withUsage(ctx, s, u.limits, rows, err)
 }
 
-// AccountPage reads a page of accounts for the external API.
-func (u *UseCase) AccountPage(ctx context.Context, s *ent.Scoped, params pagination.NewestParams) (WithUsage[pagination.NewestPage[*ent.Connection]], error) {
-	page, err := u.connections.Page(ctx, s, params)
+// AccountList reads a page of accounts for the external API, in the order of Accounts.
+func (u *UseCase) AccountList(ctx context.Context, s *ent.Scoped, p pagination.Params) (WithUsage[pagination.Page[*ent.Connection]], error) {
+	page, err := u.connections.List(ctx, s, p)
 	return withUsage(ctx, s, u.limits, page, err)
 }
 

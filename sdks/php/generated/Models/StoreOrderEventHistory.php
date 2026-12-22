@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Itsfields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it andspreads `CursorQuery` is one an SDK generator can page through.
+ * A page of a list read by number, with the exact totals of the list. A page past the last onehas no `items` and the same totals. Its query carries TypeSpec's page-number paging decorators,so an operation marked `@list` that answers it and spreads `NumberedQuery` is one an SDK generatorcan page through.
 */
 class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -67,12 +67,13 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
         $o = $this;
         return  [
             'items' => fn(ParseNode $n) => $o->setItems($n->getCollectionOfObjectValues([StoreOrderEvent::class, 'createFromDiscriminatorValue'])),
-            'nextCursor' => fn(ParseNode $n) => $o->setNextCursor($n->getObjectValue([StoreOrderEventHistory_nextCursor::class, 'createFromDiscriminatorValue'])),
+            'totalItems' => fn(ParseNode $n) => $o->setTotalItems($n->getIntegerValue()),
+            'totalPages' => fn(ParseNode $n) => $o->setTotalPages($n->getIntegerValue()),
         ];
     }
 
     /**
-     * Gets the items property value. The items property
+     * Gets the items property value. The items of the page, in the order of the list
      * @return array<StoreOrderEvent>|null
     */
     public function getItems(): ?array {
@@ -86,15 +87,27 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Gets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @return StoreOrderEventHistory_nextCursor|null
+     * Gets the totalItems property value. How many items the whole list holds, whatever the page
+     * @return int|null
     */
-    public function getNextCursor(): ?StoreOrderEventHistory_nextCursor {
-        $val = $this->getBackingStore()->get('nextCursor');
-        if (is_null($val) || $val instanceof StoreOrderEventHistory_nextCursor) {
+    public function getTotalItems(): ?int {
+        $val = $this->getBackingStore()->get('totalItems');
+        if (is_null($val) || is_int($val)) {
             return $val;
         }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'nextCursor'");
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'totalItems'");
+    }
+
+    /**
+     * Gets the totalPages property value. How many pages the list holds at this `pageSize`; 0 for an empty list
+     * @return int|null
+    */
+    public function getTotalPages(): ?int {
+        $val = $this->getBackingStore()->get('totalPages');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'totalPages'");
     }
 
     /**
@@ -103,7 +116,8 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('items', $this->getItems());
-        $writer->writeObjectValue('nextCursor', $this->getNextCursor());
+        $writer->writeIntegerValue('totalItems', $this->getTotalItems());
+        $writer->writeIntegerValue('totalPages', $this->getTotalPages());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -124,7 +138,7 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the items property value. The items property
+     * Sets the items property value. The items of the page, in the order of the list
      * @param array<StoreOrderEvent>|null $value Value to set for the items property.
     */
     public function setItems(?array $value): void {
@@ -132,11 +146,19 @@ class StoreOrderEventHistory implements AdditionalDataHolder, BackedModel, Parsa
     }
 
     /**
-     * Sets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @param StoreOrderEventHistory_nextCursor|null $value Value to set for the nextCursor property.
+     * Sets the totalItems property value. How many items the whole list holds, whatever the page
+     * @param int|null $value Value to set for the totalItems property.
     */
-    public function setNextCursor(?StoreOrderEventHistory_nextCursor $value): void {
-        $this->getBackingStore()->set('nextCursor', $value);
+    public function setTotalItems(?int $value): void {
+        $this->getBackingStore()->set('totalItems', $value);
+    }
+
+    /**
+     * Sets the totalPages property value. How many pages the list holds at this `pageSize`; 0 for an empty list
+     * @param int|null $value Value to set for the totalPages property.
+    */
+    public function setTotalPages(?int $value): void {
+        $this->getBackingStore()->set('totalPages', $value);
     }
 
 }

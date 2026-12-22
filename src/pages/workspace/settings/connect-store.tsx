@@ -55,7 +55,7 @@ function ConnectStore() {
               connectionId={connectionId}
               onSelect={(id) =>
                 void navigate({
-                  search: (previous) => ({ ...previous, connectionId: id }),
+                  search: (previous) => ({ ...previous, connectionId: id, page: 1 }),
                   replace: id === undefined,
                   resetScroll: false,
                 })

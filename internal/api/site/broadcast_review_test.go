@@ -139,7 +139,7 @@ func TestScheduleApprovesTheAuthorsSoFar(t *testing.T) {
 	assert.Empty(t, afterSchedule.Authors)
 
 	// test writes: the unschedule is the step the schedule's approval of the authors is checked against
-	_, err = env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
+	_, err = env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).EmailBroadcastsUnschedule(ctx, externalapi.EmailBroadcastsUnscheduleParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 	afterUnschedule := reviewOf(t, env, id)
 	assert.Empty(t, afterUnschedule.Authors)
@@ -238,7 +238,7 @@ func TestTheReviewListsRefusalsInEachSurfacesFieldNotation(t *testing.T) {
 	require.NoError(t, err)
 
 	site := reviewOf(t, env, id)
-	api, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
+	api, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).EmailBroadcastsReview(ctx, externalapi.EmailBroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 	_, scheduleErr := john.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: site.Revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})

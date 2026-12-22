@@ -11,22 +11,15 @@ import {
   getSiteSegmentUsesListSuspenseQueryOptions,
   getSiteSegmentUsesListQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/report.tsx'
 import { Route as onsiteFormRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/index.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 
-// Where the use is read: a Broadcast's report, an Automation's report, an On-site form's page.
+// Where the use is read: a Broadcast's report, an On-site form's page.
 function linkFor(workspaceId: string, use: SegmentUse) {
   if (use.kind === 'broadcast') {
     return linkOptions({
       to: broadcastRoutes[use.channel ?? 'email'].report,
       params: { workspaceId, broadcastId: use.id },
-    })
-  }
-  if (use.kind === 'automation') {
-    return linkOptions({
-      to: automationReportRoute.to,
-      params: { workspaceId, automationId: use.id },
     })
   }
   return linkOptions({
@@ -35,7 +28,7 @@ function linkFor(workspaceId: string, use: SegmentUse) {
   })
 }
 
-// What pins a Segment's versions (ADR 0316): each armed Broadcast, Automation and On-site form,
+// What pins a Segment's versions (ADR 0316): each armed Broadcast and On-site form,
 // with the version it pinned. Nothing is shown for a Segment nothing uses.
 export function SegmentUses({
   workspaceId,
@@ -115,9 +108,6 @@ export function SegmentSaveNotice({
   const uses: string[] = []
   if (count('broadcast') > 0) {
     uses.push(t(($) => $.segments.uses.noticeBroadcasts, { count: count('broadcast') }))
-  }
-  if (count('automation') > 0) {
-    uses.push(t(($) => $.segments.uses.noticeAutomations, { count: count('automation') }))
   }
   if (count('onsiteForm') > 0) {
     uses.push(t(($) => $.segments.uses.noticeForms, { count: count('onsiteForm') }))

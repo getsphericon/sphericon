@@ -39,6 +39,7 @@ class ConsentRequestBuilder extends BaseRequestBuilder
     public function get(?ConsentRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ContactConsent::class, 'createFromDiscriminatorValue'], $errorMappings);

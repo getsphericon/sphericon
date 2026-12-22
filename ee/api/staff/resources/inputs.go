@@ -26,7 +26,6 @@ import (
 // goverter:extend StaffeeEntityID
 // goverter:extend StaffeeEntityKey
 // goverter:extend staffStringIn
-// goverter:extend staffIntIn
 // goverter:extend staffMaxPerDayIn
 // goverter:extend staffTimestampIn
 // goverter:extend staffHoldActionURLIn
@@ -46,6 +45,10 @@ type StaffInputs interface {
 	// goverter:map Review Reviews | staffReviewsIn
 	// goverter:map Review Reasons | staffReasonsIn
 	WorkspacesList(source staffeeapi.StaffWorkspacesListParams) workspaceoversight.ListWorkspacesInput
+
+	// The page is the request's page and page size, which the handler sets.
+	// goverter:ignore Page
+	AuditEntries(source staffeeapi.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput
 
 	// goverter:ignore By
 	SendCapSet(source *staffeeapi.StaffSendCapInput) workspaceoversight.SetSendCapInput
@@ -101,7 +104,6 @@ func staffReasonsIn(source []staffeeapi.StaffWorkspaceReview) []workspaceoversig
 }
 
 func staffStringIn(o staffeeapi.OptString) string { return o.Or("") }
-func staffIntIn(o staffeeapi.OptInt32) int        { return int(o.Value) }
 func staffSearchIn(o staffeeapi.OptString) string { return strings.TrimSpace(o.Value) }
 func staffMaxPerDayIn(v staffeeapi.MaxPerDay) *int {
 	perDay := int(v)

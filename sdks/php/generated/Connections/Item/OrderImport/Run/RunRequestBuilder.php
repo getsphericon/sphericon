@@ -41,6 +41,7 @@ class RunRequestBuilder extends BaseRequestBuilder
     public function post(RunOrderImportInput $body, ?RunRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [OrderImportProgress::class, 'createFromDiscriminatorValue'], $errorMappings);

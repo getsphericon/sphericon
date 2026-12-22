@@ -65,7 +65,7 @@ func sendRows(t *testing.T, env *testhelper.TestEnv) keptSends {
 // sentBroadcastReport is the sent Broadcast's report on /api.
 func sentBroadcastReport(t *testing.T, api *externalapi.Client) *externalapi.BroadcastReport {
 	t.Helper()
-	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentID)})
+	report, err := api.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentID)})
 	require.NoError(t, err)
 	return report
 }

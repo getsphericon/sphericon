@@ -1478,3 +1478,9 @@
   provider_sandbox: false
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+- id: 944150
+  connection_id: 944150
+  workspace_id: 944100
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

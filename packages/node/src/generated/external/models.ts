@@ -10,6 +10,7 @@
  * - **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as "other", instead of failing.
  * - **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.
  * - **The version travels in a header, not in the path.** `Sphericon-Version: YYYY-MM-DD` is an optional request header naming the version the client speaks (`ApiVersion`). A credential pins the current version when it is created: a request without the header is answered at its credential's pinned version, so a client that never sends it does not break when the instance upgrades. A version the API does not have is refused with `400` and the code `unknown_api_version`, whose `servedVersions` lists the versions the instance serves, oldest first. Every response carries `Sphericon-Version` with the version it was answered at.
+ * - **A list pages by number** (ADR 0342). It takes `page` (from 1) and `pageSize` (25 when absent, at most 100) and answers `items`, `totalItems` and `totalPages`; a page past the last one has no items and the same totals. A set that is bounded answers all its items in one response, with no page. There is no cursor on this API.
  * - **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike.
  * OpenAPI spec version: 1.0.0
  */
@@ -174,12 +175,15 @@ export interface ApiTokenInfo {
 }
 
 /**
- * A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's API tokens, ascending by id, with the exact totals (ADR 0342)
  */
-export interface ApiTokenList {
+export interface ApiTokenPage {
+  /** The items of the page, in the order of the list */
   items: ApiTokenInfo[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -2843,50 +2847,10 @@ export interface DateTrigger {
   localTime: LocalTime;
 }
 
-export type SegmentTriggerKind = typeof SegmentTriggerKind[keyof typeof SegmentTriggerKind];
-
-
-export const SegmentTriggerKind = {
-  segment: 'segment',
-} as const;
-
-/**
- * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
- * Separate from a resource's revision, which every write moves.
- */
-export type VersionNumber = number;
-
-/**
- * A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
- */
-export interface SegmentRef {
-  /** Unique identifier of the segment */
-  id: EntityId;
-  /** The segment's current name */
-  name: Name;
-  /** When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it */
-  archivedAt: Timestamp | null;
-  /** The number of the segment's latest version: a use that pinned an older one is behind it */
-  version: VersionNumber;
-}
-
-/**
- * A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version.
- */
-export interface SegmentTrigger {
-  kind: SegmentTriggerKind;
-  /** The segment the trigger observes, by its live reference */
-  segment: SegmentRef;
-  /** The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft */
-  segmentVersion: VersionNumber | null;
-  entryPolicy: EntryPolicy;
-  cooldownHours: EntryCooldownHours;
-}
-
 /**
  * What enrolls a Contact in an automation.
  */
-export type AutomationTrigger = EventTrigger | DateTrigger | SegmentTrigger;
+export type AutomationTrigger = EventTrigger | DateTrigger;
 
 /**
  * An Event matcher that reaches the Enrollment's goal (ADR 0133).
@@ -4450,18 +4414,6 @@ export interface AutomationVersion {
 }
 
 /**
- * Observation of the current Segment Trigger. Present while that Trigger is active.
- */
-export interface SegmentObservation {
-  /** When this active observation started. */
-  startedAt: Timestamp;
-  /** Last completed observation. Unset while the initial baseline is being established. */
-  observedAt?: Timestamp;
-  /** The most recent reset after an observation gap longer than 24 hours. */
-  gapAt?: Timestamp;
-}
-
-/**
  * An Automation: an event-triggered, ordered sequence of steps. Edits write a draft beside the
  * live version, and only publishing (a send-class operation) changes what it does. Created
  * automations are always inactive, with the definition as their draft.
@@ -4479,8 +4431,6 @@ export interface AutomationResource {
   activityState: AutomationActivityState;
   /** What it does now: the version new enrollments begin on; null until first published */
   live: AutomationVersion | null;
-  /** Observation progress and the most recent gap for a live Segment Trigger. */
-  segmentObservation?: SegmentObservation;
   /** Unpublished changes, the one version above live; null when there are none */
   draft: AutomationVersion | null;
   /** When the automation was archived; null while it is kept */
@@ -6504,27 +6454,10 @@ export interface DateTriggerInput {
   localTime: LocalTime;
 }
 
-export type SegmentTriggerInputKind = typeof SegmentTriggerInputKind[keyof typeof SegmentTriggerInputKind];
-
-
-export const SegmentTriggerInputKind = {
-  segment: 'segment',
-} as const;
-
-/**
- * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).
- */
-export interface SegmentTriggerInput {
-  kind: SegmentTriggerInputKind;
-  segmentId: EntityId;
-  entryPolicy?: EntryPolicy;
-  cooldownHours?: EntryCooldownHours;
-}
-
 /**
  * What enrolls a Contact in an automation, as a request writes it.
  */
-export type AutomationTriggerInput = EventTriggerInput | DateTriggerInput | SegmentTriggerInput;
+export type AutomationTriggerInput = EventTriggerInput | DateTriggerInput;
 
 export interface BindingEventProperties {
   integrationId: number;
@@ -6685,6 +6618,12 @@ export const BroadcastSendState = {
   cancelled: 'cancelled',
 } as const;
 
+/**
+ * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
+ * Separate from a resource's revision, which every write moves.
+ */
+export type VersionNumber = number;
+
 export type MomentScheduleKind = typeof MomentScheduleKind[keyof typeof MomentScheduleKind];
 
 
@@ -6750,6 +6689,20 @@ export interface BroadcastLifecycle {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/**
+ * A segment as a use of it names it (ADR 0316): a broadcast's audience or an on-site form's. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+ */
+export interface SegmentRef {
+  /** Unique identifier of the segment */
+  id: EntityId;
+  /** The segment's current name */
+  name: Name;
+  /** When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it */
+  archivedAt: Timestamp | null;
+  /** The number of the segment's latest version: a use that pinned an older one is behind it */
+  version: VersionNumber;
 }
 
 /**
@@ -7782,6 +7735,48 @@ export interface ConnectionDependencies {
   topicSubscriptions: boolean;
 }
 
+export interface ConnectionOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * Delivery channel an integration belongs to
+ */
+export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
+
+
+export const IntegrationChannel = {
+  email: 'email',
+  sms: 'sms',
+  telegram: 'telegram',
+} as const;
+
+/**
+ * The upstream settings that determine the available resources.
+ */
+export interface IntegrationOptionDependencies {[key: string]: string}
+
+/**
+ * Search the available sender resources on this account.
+ */
+export interface ConnectionOptionsInput {
+  /** The Channel whose sender settings declare this option. */
+  channel: IntegrationChannel;
+  /** The property in the Channel's sender schema that declares the source. */
+  field: string;
+  dependencies?: IntegrationOptionDependencies;
+  /** @maxLength 256 */
+  search?: string;
+  /** @maxLength 2048 */
+  pageToken?: string;
+}
+
+export interface ConnectionOptionsPage {
+  options: ConnectionOption[];
+  nextPageToken: string;
+}
+
 /**
  * Where an effective Provider limit comes from
  */
@@ -7907,56 +7902,15 @@ export interface ConnectionResource {
 }
 
 /**
- * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its
- * fields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and
- * spreads `CursorQuery` is one an SDK generator can page through.
+ * A page of the Workspace's Connections, ordered by name with the id as the tiebreaker, with the exact totals (ADR 0342)
  */
-export interface ConnectionList {
+export interface ConnectionPage {
+  /** The items of the page, in the order of the list */
   items: ConnectionResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
-export interface ConnectionOption {
-  value: string;
-  label: string;
-}
-
-/**
- * Delivery channel an integration belongs to
- */
-export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
-
-
-export const IntegrationChannel = {
-  email: 'email',
-  sms: 'sms',
-  telegram: 'telegram',
-} as const;
-
-/**
- * The upstream settings that determine the available resources.
- */
-export interface IntegrationOptionDependencies {[key: string]: string}
-
-/**
- * Search the available sender resources on this account.
- */
-export interface ConnectionOptionsInput {
-  /** The Channel whose sender settings declare this option. */
-  channel: IntegrationChannel;
-  /** The property in the Channel's sender schema that declares the source. */
-  field: string;
-  dependencies?: IntegrationOptionDependencies;
-  /** @maxLength 256 */
-  search?: string;
-  /** @maxLength 2048 */
-  pageToken?: string;
-}
-
-export interface ConnectionOptionsPage {
-  options: ConnectionOption[];
-  nextPageToken: string;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -8135,6 +8089,16 @@ export interface SoleOwnedWorkspace {
 }
 
 /**
+ * A Key rotation still in its overlap: what a refused second rotation names
+ */
+export interface KeyRotationRefusal {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when its previous key is accepted */
+  previousKeyExpiresAt: Timestamp;
+}
+
+/**
  * RFC 9457 Problem Details
  */
 export interface ProblemDetails {
@@ -8173,6 +8137,8 @@ export interface ProblemDetails {
      * handed over or deleted first; empty when the refusal is another rule's
      */
   workspaces?: SoleOwnedWorkspace[];
+  /** The Key rotation whose overlap refused a new one (a 409, ADR 0344): when it started and until when its previous key is accepted */
+  keyRotation?: KeyRotationRefusal;
   /**
      * The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
      * (ADR 0222): what the client can name in `Sphericon-Version` instead
@@ -11565,15 +11531,6 @@ export const EnrollmentProgressState = {
 } as const;
 
 /**
- * The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).
- */
-export interface SegmentEnrollmentEntry {
-  /** The number of the Segment version the Trigger had pinned when the entry was observed */
-  version: VersionNumber;
-  observedAt: Timestamp;
-}
-
-/**
  * The copy an Enrollment keeps of the Event one of its Wait for event Steps arrived on (ADR 0136), which later Steps read as `awaited.<name>`.
  */
 export interface KeptEvent {
@@ -11774,8 +11731,6 @@ export interface EnrollmentResource {
      * rule's enroll action began
      */
   occurrence?: EnrollmentOccurrence;
-  /** The Segment version and observation that started this Enrollment (ADR 0316). */
-  segmentEntry?: SegmentEnrollmentEntry;
   /** Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps */
   currentStepId?: StepId;
   /** When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178) */
@@ -12195,12 +12150,35 @@ export interface IntegrationResource {
 }
 
 /**
- * A page of the Workspace's Integrations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A started Key rotation, with the Integration as it stands under the new key
  */
-export interface IntegrationList {
+export interface IntegrationKeyRotation {
+  /** When the rotation started */
+  startedAt: Timestamp;
+  /** Until when the previous hook URL keeps accepting callbacks */
+  previousKeyExpiresAt: Timestamp;
+  /** The Integration under its new key: its `hookUrl` is the one to paste into the provider */
+  integration: IntegrationResource;
+}
+
+/**
+ * A replacement of an Integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours (ADR 0344).
+ */
+export interface IntegrationKeyRotationResource {
+  /** Unique identifier */
+  id: EntityId;
+}
+
+/**
+ * A page of the Workspace's Integrations, ascending by id, with the exact totals (ADR 0342)
+ */
+export interface IntegrationPage {
+  /** The items of the page, in the order of the list */
   items: IntegrationResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -13501,7 +13479,7 @@ export interface ProviderCatalogEntry {
 
 /**
  * The answer of a list that is a bounded set (an Instance catalog, an aggregate with a row per
- * Sending domain): every item in one response, no `nextCursor` and no total (ADR 0222).
+ * Sending domain): every item in one response, no page and no total (ADR 0222).
  */
 export interface ProviderCatalogList {
   /** Every item of the set */
@@ -14055,20 +14033,20 @@ export interface SegmentPage {
  * One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is disarmed or adopts a newer one
  */
 export interface SegmentUse {
-  /** The id of the broadcast, automation or on-site form, by its kind */
+  /** The id of the broadcast or on-site form, by its kind */
   id: EntityId;
-  /** What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
+  /** What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use */
   kind: UsedByKind;
-  /** The name of the broadcast, automation or on-site form */
+  /** The name of the broadcast or on-site form */
   name: Name;
-  /** The channel of a broadcast; null for an automation and an on-site form */
+  /** The channel of a broadcast; null for an on-site form */
   channel: BroadcastChannel | null;
   /** The number of the segment version the use pinned */
   segmentVersion: VersionNumber;
 }
 
 /**
- * Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.
+ * Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.
  */
 export interface SegmentUseList {
   items: SegmentUse[];
@@ -14249,12 +14227,15 @@ export interface SendingDomainResource {
 }
 
 /**
- * A page of the Workspace's Sending domains. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Sending domains, ascending by id, with the exact totals (ADR 0342)
  */
-export interface SendingDomainList {
+export interface SendingDomainPage {
+  /** The items of the page, in the order of the list */
   items: SendingDomainResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -14907,14 +14888,18 @@ export interface StoreOrderEvent {
 }
 
 /**
- * A page of a list read by cursor that ends: `nextCursor` is null on the last page. Its
- * fields carry TypeSpec's paging decorators, so an operation marked `@list` that answers it and
- * spreads `CursorQuery` is one an SDK generator can page through.
+ * A page of a list read by number, with the exact totals of the list. A page past the last one
+ * has no `items` and the same totals. Its query carries TypeSpec's page-number paging decorators,
+ * so an operation marked `@list` that answers it and spreads `NumberedQuery` is one an SDK generator
+ * can page through.
  */
 export interface StoreOrderEventHistory {
+  /** The items of the page, in the order of the list */
   items: StoreOrderEvent[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16302,12 +16287,15 @@ export interface WebhookResource {
 }
 
 /**
- * A page of the Workspace's Webhook endpoints. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Webhook endpoints, ascending by id, with the exact totals (ADR 0342)
  */
-export interface WebhookList {
+export interface WebhookPage {
+  /** The items of the page, in the order of the list */
   items: WebhookResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16629,75 +16617,6 @@ export type BroadcastsListParams = {
   channel?: BroadcastsListFilterChannelParameter;
 };
 
-export type BroadcastsArchiveHeaders = {
-  /**
-   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-   * @minLength 1
-   * @maxLength 255
-   */
-  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
-export type BroadcastsCancelHeaders = {
-  /**
-   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-   * @minLength 1
-   * @maxLength 255
-   */
-  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
-export type BroadcastsScheduleHeaders = {
-  /**
-   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-   * @minLength 1
-   * @maxLength 255
-   */
-  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-  /**
-   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-   * resource has moved since
-   */
-  'If-Match': IfMatchParameter;
-};
-
-export type BroadcastsSetSegmentHeaders = {
-  /**
-   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-   * resource has moved since
-   */
-  'If-Match': IfMatchParameter;
-};
-
-export type BroadcastsDeleteSegmentHeaders = {
-  /**
-   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
-   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
-   * resource has moved since
-   */
-  'If-Match': IfMatchParameter;
-};
-
-export type BroadcastsUnarchiveHeaders = {
-  /**
-   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-   * @minLength 1
-   * @maxLength 255
-   */
-  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
-export type BroadcastsUnscheduleHeaders = {
-  /**
-   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-   * @minLength 1
-   * @maxLength 255
-   */
-  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
 export type CapturedMessagesListParams = {
   /**
    * The number of the page, from 1: 1 when absent. A page past the last one is empty
@@ -16736,14 +16655,17 @@ export type ConfirmationsListParams = {
 };
 
 export type ConnectionsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ConnectionsCreateHeaders = {
@@ -16809,14 +16731,17 @@ export type ConnectionsRunEventImportHeaders = {
 };
 
 export type ConnectionsListStoreOrderEventsParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ConnectionsGetOrderImportParams = {
@@ -16984,7 +16909,76 @@ export type EmailBroadcastsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
+export type EmailBroadcastsArchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EmailBroadcastsCancelHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EmailBroadcastsScheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type EmailBroadcastsSetSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type EmailBroadcastsDeleteSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
 export type EmailBroadcastsTestSendHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EmailBroadcastsUnarchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EmailBroadcastsUnscheduleHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -17044,14 +17038,17 @@ export type EventsCreateHeaders = {
 };
 
 export type IntegrationsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type IntegrationsCreateHeaders = {
@@ -17072,7 +17069,7 @@ export type IntegrationsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
-export type IntegrationsRegenerateKeyHeaders = {
+export type IntegrationKeyRotationsCreateHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -17260,14 +17257,17 @@ export type SegmentVersionsListParams = {
 };
 
 export type SendingDomainsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type SendingDomainsCreateHeaders = {
@@ -17315,7 +17315,76 @@ export type SmsBroadcastsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
+export type SmsBroadcastsArchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type SmsBroadcastsCancelHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type SmsBroadcastsScheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type SmsBroadcastsSetSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type SmsBroadcastsDeleteSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
 export type SmsBroadcastsTestSendHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type SmsBroadcastsUnarchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type SmsBroadcastsUnscheduleHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -17379,6 +17448,75 @@ export type TelegramBroadcastsUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
+export type TelegramBroadcastsArchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type TelegramBroadcastsCancelHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type TelegramBroadcastsScheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type TelegramBroadcastsSetSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type TelegramBroadcastsDeleteSegmentHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
+};
+
+export type TelegramBroadcastsUnarchiveHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type TelegramBroadcastsUnscheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
 export type TemplatesListParams = {
   /**
    * The number of the page, from 1: 1 when absent. A page past the last one is empty
@@ -17423,14 +17561,17 @@ export type TokensCreateHeaders = {
 };
 
 export type TokensListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type TopicsListParams = {
@@ -17541,14 +17682,17 @@ export type VisitorsDeleteParams = {
 };
 
 export type WebhooksListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type WebhooksCreateHeaders = {
@@ -17578,7 +17722,7 @@ export type WebhooksRegenerateSecretHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
-export type WebhooksTestHeaders = {
+export type WebhooksCreateTestDeliveryHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1

@@ -39,10 +39,10 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 	// test writes: a malformed number is refused with 400
 	badNumber := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSMSBroadcastInput{Phone: "not a number"},
 		externalapi.SMSBroadcastsTestSendParams{BroadcastID: made.Response.ID})
-	_, err = c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(made.Response.ID))))), BroadcastID: made.Response.ID})
+	_, err = c.SMSBroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
+		externalapi.SMSBroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(made.Response.ID))))), BroadcastID: made.Response.ID})
 	require.NoError(t, err)
-	report, err := c.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastID: made.Response.ID})
+	report, err := c.SMSBroadcastsReport(ctx, externalapi.SMSBroadcastsReportParams{BroadcastID: made.Response.ID})
 	require.NoError(t, err)
 	deleted := c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(twilio)})
 

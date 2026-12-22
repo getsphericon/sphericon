@@ -42,29 +42,9 @@ func BrandKitGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/brand-kit").Link()
 }
 
-// BroadcastsGet is the link of GET /api/broadcasts/{broadcastId} (Broadcasts_get).
-func BroadcastsGet(broadcastId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}").Link(broadcastId)
-}
-
-// BroadcastsGetSegment is the link of GET /api/broadcasts/{broadcastId}/segment (Broadcasts_getSegment).
-func BroadcastsGetSegment(broadcastId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}/segment").Link(broadcastId)
-}
-
 // BroadcastsList is the link of GET /api/broadcasts (Broadcasts_list).
 func BroadcastsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/broadcasts").Link()
-}
-
-// BroadcastsReport is the link of GET /api/broadcasts/{broadcastId}/report (Broadcasts_report).
-func BroadcastsReport(broadcastId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}/report").Link(broadcastId)
-}
-
-// BroadcastsReview is the link of GET /api/broadcasts/{broadcastId}/review (Broadcasts_review).
-func BroadcastsReview(broadcastId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}/review").Link(broadcastId)
 }
 
 // CapturedMessagesGet is the link of GET /api/captured-messages/{capturedMessageId} (CapturedMessages_get).
@@ -85,11 +65,6 @@ func ConfirmationsGet(confirmationId string) applink.Link {
 // ConfirmationsList is the link of GET /api/confirmations (Confirmations_list).
 func ConfirmationsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/confirmations").Link()
-}
-
-// ConnectionsCatalog is the link of GET /api/provider-catalog (Connections_catalog).
-func ConnectionsCatalog() applink.Link {
-	return applink.NewEndpoint(paths.API + "/provider-catalog").Link()
 }
 
 // ConnectionsDependencies is the link of GET /api/connections/{connectionId}/dependencies (Connections_dependencies).
@@ -167,6 +142,21 @@ func EmailBroadcastsGet(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/email-broadcasts/{broadcastId}").Link(broadcastId)
 }
 
+// EmailBroadcastsGetSegment is the link of GET /api/email-broadcasts/{broadcastId}/segment (EmailBroadcasts_getSegment).
+func EmailBroadcastsGetSegment(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/email-broadcasts/{broadcastId}/segment").Link(broadcastId)
+}
+
+// EmailBroadcastsReport is the link of GET /api/email-broadcasts/{broadcastId}/report (EmailBroadcasts_report).
+func EmailBroadcastsReport(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/email-broadcasts/{broadcastId}/report").Link(broadcastId)
+}
+
+// EmailBroadcastsReview is the link of GET /api/email-broadcasts/{broadcastId}/review (EmailBroadcasts_review).
+func EmailBroadcastsReview(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/email-broadcasts/{broadcastId}/review").Link(broadcastId)
+}
+
 // EmailSchemaGet is the link of GET /api/emails/schema (EmailSchema_get).
 func EmailSchemaGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/emails/schema").Link()
@@ -222,6 +212,11 @@ func MessagesGet(messageId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/messages/{messageId}").Link(messageId)
 }
 
+// ProvidersList is the link of GET /api/providers (Providers_list).
+func ProvidersList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/providers").Link()
+}
+
 // RuleFiringsList is the link of GET /api/rules/{ruleId}/firings (RuleFirings_list).
 func RuleFiringsList(ruleId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/rules/{ruleId}/firings").Link(ruleId)
@@ -247,9 +242,9 @@ func SegmentUsesList(segmentId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/segments/{segmentId}/uses").Link(segmentId)
 }
 
-// SegmentVersionsGet is the link of GET /api/segments/{segmentId}/versions/{number} (SegmentVersions_get).
-func SegmentVersionsGet(segmentId, number string) applink.Link {
-	return applink.NewEndpoint(paths.API+"/segments/{segmentId}/versions/{number}").Link(segmentId, number)
+// SegmentVersionsGet is the link of GET /api/segments/{segmentId}/versions/{segmentVersionNumber} (SegmentVersions_get).
+func SegmentVersionsGet(segmentId, segmentVersionNumber string) applink.Link {
+	return applink.NewEndpoint(paths.API+"/segments/{segmentId}/versions/{segmentVersionNumber}").Link(segmentId, segmentVersionNumber)
 }
 
 // SegmentVersionsList is the link of GET /api/segments/{segmentId}/versions (SegmentVersions_list).
@@ -292,6 +287,21 @@ func SMSBroadcastsGet(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}").Link(broadcastId)
 }
 
+// SMSBroadcastsGetSegment is the link of GET /api/sms-broadcasts/{broadcastId}/segment (SmsBroadcasts_getSegment).
+func SMSBroadcastsGetSegment(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}/segment").Link(broadcastId)
+}
+
+// SMSBroadcastsReport is the link of GET /api/sms-broadcasts/{broadcastId}/report (SmsBroadcasts_report).
+func SMSBroadcastsReport(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}/report").Link(broadcastId)
+}
+
+// SMSBroadcastsReview is the link of GET /api/sms-broadcasts/{broadcastId}/review (SmsBroadcasts_review).
+func SMSBroadcastsReview(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}/review").Link(broadcastId)
+}
+
 // SuppressionsGet is the link of GET /api/suppressions/{suppressionId} (Suppressions_get).
 func SuppressionsGet(suppressionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/suppressions/{suppressionId}").Link(suppressionId)
@@ -315,6 +325,21 @@ func TagsListForContact(contactId string) applink.Link {
 // TelegramBroadcastsGet is the link of GET /api/telegram-broadcasts/{broadcastId} (TelegramBroadcasts_get).
 func TelegramBroadcastsGet(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/telegram-broadcasts/{broadcastId}").Link(broadcastId)
+}
+
+// TelegramBroadcastsGetSegment is the link of GET /api/telegram-broadcasts/{broadcastId}/segment (TelegramBroadcasts_getSegment).
+func TelegramBroadcastsGetSegment(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/telegram-broadcasts/{broadcastId}/segment").Link(broadcastId)
+}
+
+// TelegramBroadcastsReport is the link of GET /api/telegram-broadcasts/{broadcastId}/report (TelegramBroadcasts_report).
+func TelegramBroadcastsReport(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/telegram-broadcasts/{broadcastId}/report").Link(broadcastId)
+}
+
+// TelegramBroadcastsReview is the link of GET /api/telegram-broadcasts/{broadcastId}/review (TelegramBroadcasts_review).
+func TelegramBroadcastsReview(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/telegram-broadcasts/{broadcastId}/review").Link(broadcastId)
 }
 
 // TemplatesGet is the link of GET /api/templates/{templateId} (Templates_get).

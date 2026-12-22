@@ -17,12 +17,12 @@ import (
 
 // IntegrationsList returns the Workspace's sending-provider Integrations with the Send
 // rate limit as enforced and the last 24 hours of usage.
-func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationList, error) {
-	page, err := h.Integrations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) IntegrationsList(ctx context.Context, params externalapi.IntegrationsListParams) (*externalapi.IntegrationPage, error) {
+	page, err := h.Integrations.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.IntegrationList(page)
+	return mapper.IntegrationPage(page)
 }
 
 // IntegrationsCreate stores a new Integration; credentials are sealed and never returned.
@@ -76,19 +76,23 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	return &read, nil
 }
 
-// IntegrationsRegenerateKey gives the Integration a new hook key: the old hook URL stops
-// working at once. Hidden from MCP, because it breaks a working URL and needs a person.
-func (h *Handlers) IntegrationsRegenerateKey(ctx context.Context, params externalapi.IntegrationsRegenerateKeyParams) (*externalapi.IntegrationsGetOKHeaders, error) {
-	v, err := h.Integrations.RegenerateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
+// IntegrationKeyRotationsCreate rotates the Integration's hook key (ADR 0344): the new key takes over
+// at once and the previous hook URL keeps accepting callbacks for 24 hours. Hidden from MCP, because
+// it moves a working URL and needs a person.
+func (h *Handlers) IntegrationKeyRotationsCreate(ctx context.Context, params externalapi.IntegrationKeyRotationsCreateParams) (*externalapi.IntegrationKeyRotation, error) {
+	rotation, err := h.Integrations.RotateKey(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.IntegrationID))
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.IntegrationToResource(v)
+	res, err := mapper.IntegrationToResource(rotation.View)
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(res)
-	return &read, nil
+	return &externalapi.IntegrationKeyRotation{
+		StartedAt:            externalapi.Timestamp(rotation.StartedAt),
+		PreviousKeyExpiresAt: externalapi.Timestamp(rotation.PreviousKeyExpiresAt),
+		Integration:          res,
+	}, nil
 }
 
 // IntegrationsDelete deletes an Integration for good (ADR 0049): it leaves the list and gives up

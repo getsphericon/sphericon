@@ -1,7 +1,7 @@
 // Command ticketcheck runs the checks of internal/ticketcheck: that every ADR says whether it is
 // built (`adrs`, part of `mise run check:adr`), that a ticket ready for an agent is ready
-// (`issues`, `mise run tickets:check`, and .github/workflows/tickets.yml with --apply), and that a
-// ticket or a spec written on disk is, before it is published (`draft`, `mise run tickets:draft`).
+// (`issues`, `mise run tickets:check`), and that a ticket or a spec written on disk is, before it is
+// published (`draft`, `mise run tickets:draft`).
 package main
 
 import (
@@ -18,7 +18,6 @@ import (
 
 const (
 	adrDir     = "docs/adr"
-	flagApply  = "apply"
 	flagParent = "parent"
 	argFile    = "file"
 )
@@ -56,12 +55,8 @@ func newRoot() *cli.Command {
 				Name:      "issues",
 				Usage:     "the named issues, or every open ready-for-agent issue, build on built ADRs, carry a native edge for each `Blocked by` issue, are sliced when a spec, and name the implementing sub-issue in hand-offs to open sliced specs",
 				ArgsUsage: "[<number>...]",
-				Flags: []cli.Flag{&cli.BoolFlag{
-					Name:  flagApply,
-					Usage: "move a ready-for-agent issue that fails to needs-triage with a comment, instead of failing",
-				}},
 				Action: func(ctx context.Context, cmd *cli.Command) error {
-					return checkIssues(ctx, cmd.Args().Slice(), cmd.Bool(flagApply))
+					return checkIssues(ctx, cmd.Args().Slice())
 				},
 			},
 			{
@@ -118,13 +113,13 @@ func newRoot() *cli.Command {
 	}
 }
 
-func checkIssues(ctx context.Context, args []string, apply bool) error {
+func checkIssues(ctx context.Context, args []string) error {
 	adrs, err := ticketcheck.LoadADRs(adrDir)
 	if err != nil {
 		return err
 	}
 	tracker := ticketcheck.Tracker{}
-	issues, err := selectIssues(ctx, tracker, args, apply)
+	issues, err := selectIssues(ctx, tracker, args)
 	if err != nil {
 		return err
 	}
@@ -140,13 +135,8 @@ func checkIssues(ctx context.Context, args []string, apply bool) error {
 		}
 		failed++
 		report.Write(os.Stdout, fmt.Sprintf("#%d %s", issue.Number, issue.Title))
-		if apply {
-			if err := tracker.TakeBack(ctx, issue.Number, report); err != nil {
-				return err
-			}
-		}
 	}
-	if failed > 0 && !apply {
+	if failed > 0 {
 		return fmt.Errorf("%d ticket(s) not ready for an agent: wait for a ticket that builds each unbuilt ADR "+
 			"(a native edge) or add a line `Without ADR <NNNN>: <why>`, give each `Blocked by` issue a native edge, "+
 			"slice a spec with `/to-tickets`, and name its implementing sub-issue in hand-offs", failed)
@@ -154,9 +144,8 @@ func checkIssues(ctx context.Context, args []string, apply bool) error {
 	return nil
 }
 
-// selectIssues returns the named issues, or every open ready-for-agent issue. With --apply only a
-// ready-for-agent issue is checked: the label is what the check takes back.
-func selectIssues(ctx context.Context, tracker ticketcheck.Tracker, args []string, apply bool) ([]ticketcheck.Issue, error) {
+// selectIssues returns the named issues, or every open ready-for-agent issue.
+func selectIssues(ctx context.Context, tracker ticketcheck.Tracker, args []string) ([]ticketcheck.Issue, error) {
 	if len(args) == 0 {
 		return tracker.Ready(ctx)
 	}
@@ -166,12 +155,9 @@ func selectIssues(ctx context.Context, tracker ticketcheck.Tracker, args []strin
 		if err != nil {
 			return nil, fmt.Errorf("%q is not an issue number", arg)
 		}
-		issue, ready, err := tracker.Issue(ctx, number)
+		issue, err := tracker.Issue(ctx, number)
 		if err != nil {
 			return nil, err
-		}
-		if apply && !ready {
-			continue
 		}
 		issues = append(issues, issue)
 	}

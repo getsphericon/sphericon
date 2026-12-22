@@ -89,7 +89,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -561,12 +560,10 @@ type Converter interface {
 	ProviderCatalogToResources(source []providercatalog.Entry) []externalapi.ProviderCatalogEntry
 	OptionPageToResource(source providercatalog.OptionsPage) externalapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) externalapi.ConnectionOption
-	// goverter:map Next NextCursor | omitEmpty
 	// goverter:context usage
-	ConnectionList(source pagination.NewestPage[*ent.Connection], usage map[int64]int) externalapi.ConnectionList
-	// A page of a Connection's order event history: its cursor is absent on the last page.
-	// goverter:map Next NextCursor | omitEmpty
-	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) externalapi.StoreOrderEventHistory
+	ConnectionPage(source pagination.Page[*ent.Connection], usage map[int64]int) externalapi.ConnectionPage
+	// A page of a Connection's order deliveries read by number (ADR 0342).
+	StoreOrderEventHistory(source pagination.Page[*ent.StoreOrderEvent]) *externalapi.StoreOrderEventHistory
 	// A Confirmation request's status as the contract words its outcome.
 	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
 	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
@@ -961,8 +958,7 @@ type Converter interface {
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
 	APITokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
 	APITokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
-	// goverter:map Next NextCursor | omitEmpty
-	APITokenList(source pagination.NewestPage[*ent.APIToken]) *externalapi.APITokenList
+	APITokenPage(source pagination.Page[*ent.APIToken]) *externalapi.APITokenPage
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
@@ -1024,7 +1020,6 @@ type Converter interface {
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
 	// goverter:map DraftVersion Draft | automationVersionOrNull
-	// goverter:map . SegmentObservation | segmentObservation
 	// Only a Deactivate answers the Enrollments it ended (AutomationDeactivatedToResource).
 	// goverter:map Ended | noEnded
 	AutomationToResource(source *ent.Automation) (externalapi.AutomationResource, error)
@@ -1032,7 +1027,6 @@ type Converter interface {
 	// goverter:autoMap Automation
 	// goverter:map Automation.LiveVersion Live | automationVersionOrNull
 	// goverter:map Automation.DraftVersion Draft | automationVersionOrNull
-	// goverter:map Automation SegmentObservation | segmentObservation
 	// goverter:map Ended | endedCount
 	AutomationDeactivatedToResource(source automations.Deactivated) (externalapi.AutomationResource, error)
 	// An Automation a Deactivate answers: its Revision is the ETag (ADR 0222).
@@ -1208,7 +1202,6 @@ type Converter interface {
 
 	// goverter:map . Failure | enrollmentFailure
 	// goverter:map Occurrence | enrollmentOccurrence
-	// goverter:map SegmentEntry | segmentEnrollmentEntry
 	// goverter:map . Awaited | enrollmentAwaited
 	// goverter:map . HTTP | enrollmentHTTP
 	// goverter:map . Timeline | enrollmentTimeline
@@ -1413,8 +1406,6 @@ type Converter interface {
 	// Pages: a list response is the module's pagination.Page mapped whole, its items through
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
 	// page of resources (Page.Map).
-	// A list read newest first (ADR 0222) is the module's pagination.NewestPage, its Next the
-	// nextCursor, null on the last page.
 	ContactPage(source pagination.Page[*ent.Contact]) *externalapi.ContactPage
 	SegmentPage(source pagination.Page[*ent.Segment]) (*externalapi.SegmentPage, error)
 	TopicPage(source pagination.Page[*ent.Topic]) *externalapi.TopicPage
@@ -1437,17 +1428,14 @@ type Converter interface {
 	EngagementTrackingConsentPage(source pagination.Page[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentPage
 	CustomFieldPage(source pagination.Page[*ent.CustomField]) *externalapi.CustomFieldPage
 	EventActionList(source pagination.Page[string]) *externalapi.EventActionList
-	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
-	WebhookList(source pagination.NewestPage[externalapi.WebhookResource]) *externalapi.WebhookList
-	// goverter:map Next NextCursor | omitEmpty
+	WebhookPage(source pagination.Page[externalapi.WebhookResource]) *externalapi.WebhookPage
 	// goverter:skipCopySameType
-	SendingDomainList(source pagination.NewestPage[externalapi.SendingDomainResource]) *externalapi.SendingDomainList
-	// goverter:map Next NextCursor | omitEmpty
-	IntegrationList(source pagination.NewestPage[integrations.View]) (*externalapi.IntegrationList, error)
+	SendingDomainPage(source pagination.Page[externalapi.SendingDomainResource]) *externalapi.SendingDomainPage
+	IntegrationPage(source pagination.Page[integrations.View]) (*externalapi.IntegrationPage, error)
 	// The window is the one the request named, which the rates do not carry.
 	// goverter:context windowDays
-	SendingDomainRatesList(source pagination.NewestPage[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
+	SendingDomainRatesList(source pagination.Page[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
 	// goverter:context windowDays
 	// goverter:map Domain.ID SendingDomainID
 	// goverter:map Domain.Domain Domain
@@ -1959,20 +1947,6 @@ func segmentCondition(g conditiontree.Segment) (externalapi.SegmentCondition, er
 // filter is checked as a stored Condition is (convert.Document).
 func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.AutomationTrigger, error) {
 	switch t := automations.TriggerOf(v).(type) {
-	case automations.SegmentTrigger:
-		// The Segment's live reference is loaded with the version (WithTriggerSegment): its current name
-		// and archive time, never a copy.
-		seg := v.Edges.TriggerSegment
-		if seg == nil {
-			return externalapi.AutomationTrigger{}, fmt.Errorf("version %d has a Segment trigger without its Segment loaded", v.ID)
-		}
-		trigger := externalapi.SegmentTrigger{
-			Kind:           externalapi.SegmentTriggerKindSegment,
-			Segment:        c.SegmentRefToResource(segments.RefOf(seg)),
-			SegmentVersion: nilVersionNumber(t.Version),
-			EntryPolicy:    c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
-		}
-		return externalapi.AutomationTrigger{OneOf: externalapi.NewSegmentTriggerAutomationTriggerSum(trigger)}, nil
 	case automations.DateTrigger:
 		return externalapi.AutomationTrigger{OneOf: externalapi.NewDateTriggerAutomationTriggerSum(c.DateTriggerToResource(t.Date))}, nil
 	case automations.EventTrigger:
@@ -2930,35 +2904,6 @@ func storeOrderEventKind(event *ent.StoreOrderEvent) string {
 
 func connectionLocation(id externalapi.EntityID) string {
 	return apilinks.ConnectionsGet(string(id)).String()
-}
-
-func segmentObservation(a *ent.Automation) externalapi.OptSegmentObservation {
-	c := a.Edges.OccurrenceCursor
-	if c == nil || a.LiveVersion() == nil || a.LiveVersion().TriggerSegmentID == nil {
-		return externalapi.OptSegmentObservation{}
-	}
-	return externalapi.NewOptSegmentObservation(externalapi.SegmentObservation{
-		StartedAt:  timestamp(c.SpanStartedAt),
-		ObservedAt: segmentObservationTime(c.SegmentObservedAt),
-		GapAt:      segmentObservationTime(c.SegmentGapAt),
-	})
-}
-
-func segmentObservationTime(t *time.Time) externalapi.OptTimestamp {
-	if t == nil {
-		return externalapi.OptTimestamp{}
-	}
-	return externalapi.NewOptTimestamp(timestamp(*t))
-}
-
-func segmentEnrollmentEntry(entry *segmenttrigger.Entry) externalapi.OptSegmentEnrollmentEntry {
-	if entry == nil {
-		return externalapi.OptSegmentEnrollmentEntry{}
-	}
-	return externalapi.NewOptSegmentEnrollmentEntry(externalapi.SegmentEnrollmentEntry{
-		Version:    externalapi.VersionNumber(entry.Version),
-		ObservedAt: timestamp(entry.ObservedAt),
-	})
 }
 
 // providerIDOut is an adapter id as the contract carries it, a plain string.

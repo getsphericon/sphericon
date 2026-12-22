@@ -66,13 +66,14 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in integr
 	return u.marked(ctx, s, view)
 }
 
-// RegenerateKey gives a sender a new hook key.
-func (u *UseCase) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (integrations.View, error) {
-	view, err := u.senders.RegenerateKey(ctx, s, id)
+// RotateKey gives a sender a new hook key, the previous one keeping its overlap.
+func (u *UseCase) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (integrations.KeyRotation, error) {
+	rotation, err := u.senders.RotateKey(ctx, s, id)
 	if err != nil {
-		return integrations.View{}, err
+		return integrations.KeyRotation{}, err
 	}
-	return u.marked(ctx, s, view)
+	rotation.View, err = u.marked(ctx, s, rotation.View)
+	return rotation, err
 }
 
 // Account reads an account with its grant metadata; it needs attention when any of its senders does.

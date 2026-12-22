@@ -16,7 +16,7 @@ import (
 
 func listedIntegrationIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityID {
 	t.Helper()
-	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{Limit: externalapi.NewOptInt32(100)})
+	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{PageSize: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	return lo.Map(list.Items, func(i externalapi.IntegrationResource, _ int) externalapi.EntityID { return i.ID })
 }
@@ -61,7 +61,7 @@ func TestExternalIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 		externalapi.IntegrationsUpdateParams{IntegrationID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.IntegrationsRegenerateKey(ctx, externalapi.IntegrationsRegenerateKeyParams{IntegrationID: id})
+	_, err = c.IntegrationKeyRotationsCreate(ctx, externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	row, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: id})

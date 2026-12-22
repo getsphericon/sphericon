@@ -12,10 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
-// inProgressRetryDelay is how soon a job looks again at a send whose claim another attempt
-// holds: it is not a failure and not a hold, just a race to wait out.
-const inProgressRetryDelay = 30 * time.Second
-
 // RunQueued runs a queued plan job: the delivery sequence of a Broadcast that was claimed for the
 // job (Send or Schedule). Its plan may not claim a draft, so a Broadcast unscheduled since the job
 // was queued stays one. A wake of a Continue (args.Resume) plans nothing: it schedules the sends of the
@@ -51,20 +47,11 @@ func (d *Delivery) DeliverRecipient(ctx context.Context, s *ent.Scoped, recipien
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return jobrun.Outcome{} // decided meanwhile: a stale job
 	}
-	out := outcomeOf(err)
-	if out.Err == nil || out.Wait > 0 || !attempt.Final(out.Err) {
-		return out
-	}
-	gerr := d.giveUp(ctx, s, recipientID, err)
-	if gerr != nil {
-		// A give-up that cannot be recorded is returned with the failure, so the job is not lost.
-		return outcomeOf(errors.Join(err, gerr))
-	}
-	return jobrun.Outcome{Err: err}
+	return outboundmessages.AfterFailure(err, attempt, outcomeOf, func() error { return d.giveUp(ctx, s, recipientID, err) })
 }
 
-// outcomeOf reads an error of the delivery: nil is done, a hold, a Deferral or a live claim waits
-// the time it asks for, and anything else spends an attempt.
+// outcomeOf reads an error of the delivery: a hold or a Deferral of the Broadcast's own waits the time
+// it asks for, and any other error is Outbound send's to read (outboundmessages.FailureOutcome).
 func outcomeOf(err error) jobrun.Outcome {
 	if _, held := errors.AsType[*HeldError](err); held {
 		return jobrun.Outcome{Err: err, Wait: sendpolicy.HoldRetry().After}
@@ -72,8 +59,5 @@ func outcomeOf(err error) jobrun.Outcome {
 	if deferred, ok := errors.AsType[*DeferredError](err); ok {
 		return jobrun.Outcome{Err: err, Wait: deferred.Delay}
 	}
-	if errors.Is(err, outboundmessages.ErrInProgress) {
-		return jobrun.Outcome{Err: err, Wait: inProgressRetryDelay}
-	}
-	return jobrun.Outcome{Err: err}
+	return outboundmessages.FailureOutcome(err)
 }

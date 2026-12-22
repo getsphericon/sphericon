@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -37,11 +38,20 @@ type Ingest struct {
 	connections *connections.Module
 	catalog     *messaging.Catalog
 	appURL      origin.Origin
+	now         func() time.Time
+}
+
+// IngestConfig is what callback handling is set up with beside its modules.
+type IngestConfig struct {
+	// AppURL is the public origin used for hook URLs.
+	AppURL origin.Origin
+	// Now is the Instance clock the overlap of a replaced hook key is counted by.
+	Now func() time.Time
 }
 
 // NewIngest builds callback handling and its Provider responses.
-func NewIngest(cipher *secrets.Cipher, h *handler.Handler, confirm Confirmer, accounts *connections.Module, catalog *messaging.Catalog, appURL origin.Origin) *Ingest {
-	return &Ingest{cipher: cipher, handler: h, confirm: confirm, connections: accounts, catalog: catalog, appURL: appURL}
+func NewIngest(cipher *secrets.Cipher, h *handler.Handler, confirm Confirmer, accounts *connections.Module, catalog *messaging.Catalog, cfg IngestConfig) *Ingest {
+	return &Ingest{cipher: cipher, handler: h, confirm: confirm, connections: accounts, catalog: catalog, appURL: cfg.AppURL, now: cfg.Now}
 }
 
 // InboundView is an Integration's Inbound adapter as its readers see it: the settings without a

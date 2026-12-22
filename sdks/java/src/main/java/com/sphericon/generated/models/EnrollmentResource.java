@@ -154,7 +154,7 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(21);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(20);
         deserializerMap.put("automationId", (n) -> { this.setAutomationId(n.getStringValue()); });
         deserializerMap.put("awaited", (n) -> { this.setAwaited(n.getCollectionOfObjectValues(KeptEvent::createFromDiscriminatorValue)); });
         deserializerMap.put("contactId", (n) -> { this.setContactId(n.getStringValue()); });
@@ -173,7 +173,6 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("ordinal", (n) -> { this.setOrdinal(n.getIntegerValue()); });
         deserializerMap.put("progressState", (n) -> { this.setProgressState(n.getEnumValue(EnrollmentProgressState::forValue)); });
         deserializerMap.put("resumeAt", (n) -> { this.setResumeAt(n.getOffsetDateTimeValue()); });
-        deserializerMap.put("segmentEntry", (n) -> { this.setSegmentEntry(n.getObjectValue(SegmentEnrollmentEntry::createFromDiscriminatorValue)); });
         deserializerMap.put("timeline", (n) -> { this.setTimeline(n.getCollectionOfObjectValues(EnrollmentTimelineStep::createFromDiscriminatorValue)); });
         deserializerMap.put("updatedAt", (n) -> { this.setUpdatedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
@@ -235,14 +234,6 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("resumeAt");
     }
     /**
-     * Gets the segmentEntry property value. The Segment version and observation that started this Enrollment (ADR 0316).
-     * @return a {@link SegmentEnrollmentEntry}
-     */
-    @jakarta.annotation.Nullable
-    public SegmentEnrollmentEntry getSegmentEntry() {
-        return this.backingStore.get("segmentEntry");
-    }
-    /**
      * Gets the timeline property value. The Steps the Enrollment reached, in order.
      * @return a {@link java.util.List<EnrollmentTimelineStep>}
      */
@@ -282,7 +273,6 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeIntegerValue("ordinal", this.getOrdinal());
         writer.writeEnumValue("progressState", this.getProgressState());
         writer.writeOffsetDateTimeValue("resumeAt", this.getResumeAt());
-        writer.writeObjectValue("segmentEntry", this.getSegmentEntry());
         writer.writeCollectionOfObjectValues("timeline", this.getTimeline());
         writer.writeOffsetDateTimeValue("updatedAt", this.getUpdatedAt());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -427,13 +417,6 @@ public class EnrollmentResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setResumeAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("resumeAt", value);
-    }
-    /**
-     * Sets the segmentEntry property value. The Segment version and observation that started this Enrollment (ADR 0316).
-     * @param value Value to set for the segmentEntry property.
-     */
-    public void setSegmentEntry(@jakarta.annotation.Nullable final SegmentEnrollmentEntry value) {
-        this.backingStore.set("segmentEntry", value);
     }
     /**
      * Sets the timeline property value. The Steps the Enrollment reached, in order.

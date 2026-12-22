@@ -3,7 +3,7 @@
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
 require_relative "./regenerate_secret/regenerate_secret_request_builder"
-require_relative "./test/test_request_builder"
+require_relative "./test_deliveries/test_deliveries_request_builder"
 
 module Sphericon
   module Generated
@@ -16,9 +16,9 @@ module Sphericon
             Sphericon::Generated::Webhooks::Item::RegenerateSecret::RegenerateSecretRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The test property
-          def test
-            Sphericon::Generated::Webhooks::Item::Test::TestRequestBuilder.new(@path_parameters, @request_adapter)
+          # The testDeliveries property
+          def test_deliveries
+            Sphericon::Generated::Webhooks::Item::TestDeliveries::TestDeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # Instantiates a new WithWebhookItemRequestBuilder and sets the default values.
@@ -35,6 +35,7 @@ module Sphericon
           def delete(request_configuration = nil)
             request_info = to_delete_request_information(request_configuration)
             error_mapping = {}
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_no_response_content_async(request_info, error_mapping)
           end
@@ -45,6 +46,7 @@ module Sphericon
           def get(request_configuration = nil)
             request_info = to_get_request_information(request_configuration)
             error_mapping = {}
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::WebhookResource.create_from_discriminator_value(pn) }, error_mapping)
           end
@@ -58,6 +60,9 @@ module Sphericon
 
             request_info = to_patch_request_information(body, request_configuration)
             error_mapping = {}
+            error_mapping["412"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            error_mapping["428"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::WebhookResource.create_from_discriminator_value(pn) }, error_mapping)
           end
