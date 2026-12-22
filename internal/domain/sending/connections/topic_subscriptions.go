@@ -416,6 +416,7 @@ func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, accoun
 		VerificationSettings: reception.Verification,
 	})
 	if err != nil {
+		slog.WarnContext(ctx, "a topic subscription got no answer from its service", "connection", row.ID, "topic", sent.TopicID, "err", err)
 		return IssueTemporarilyUnavailable, nil
 	}
 	issue := checkIssue(result.GetIssue())

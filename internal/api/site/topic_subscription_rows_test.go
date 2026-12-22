@@ -273,10 +273,10 @@ func TestSiteAnAbandonedSubscriptionRequestIsSettled(t *testing.T) {
 	d := newSubscriptionDesk(t, "embedded", testhelper.Committed())
 	answer := d.desk.holdNext("ticket-closed")
 	ctx, leave := context.WithCancel(t.Context())
-	done := make(chan struct{})
+	done := make(chan error, 1)
 	go func() {
-		defer close(done)
-		_, _ = d.set(ctx, "ticket-closed", true)
+		_, err := d.set(ctx, "ticket-closed", true)
+		done <- err
 	}()
 	<-answer.arrived
 	leave()
