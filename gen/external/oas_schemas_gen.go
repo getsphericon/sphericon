@@ -187,7 +187,7 @@ const (
 	APITokenScopeTemplatesRead         APITokenScope = "templates:read"
 	APITokenScopeTemplatesWrite        APITokenScope = "templates:write"
 	APITokenScopeWebhooksRead          APITokenScope = "webhooks:read"
-	APITokenScopeWebhooksRegenerate    APITokenScope = "webhooks:regenerate"
+	APITokenScopeWebhooksRotate        APITokenScope = "webhooks:rotate"
 	APITokenScopeWebhooksTest          APITokenScope = "webhooks:test"
 	APITokenScopeCustomFieldsRead      APITokenScope = "custom_fields:read"
 	APITokenScopeCustomFieldsWrite     APITokenScope = "custom_fields:write"
@@ -235,7 +235,7 @@ func (APITokenScope) AllValues() []APITokenScope {
 		APITokenScopeTemplatesRead,
 		APITokenScopeTemplatesWrite,
 		APITokenScopeWebhooksRead,
-		APITokenScopeWebhooksRegenerate,
+		APITokenScopeWebhooksRotate,
 		APITokenScopeWebhooksTest,
 		APITokenScopeCustomFieldsRead,
 		APITokenScopeCustomFieldsWrite,
@@ -304,7 +304,7 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case APITokenScopeWebhooksRead:
 		return []byte(s), nil
-	case APITokenScopeWebhooksRegenerate:
+	case APITokenScopeWebhooksRotate:
 		return []byte(s), nil
 	case APITokenScopeWebhooksTest:
 		return []byte(s), nil
@@ -418,8 +418,8 @@ func (s *APITokenScope) UnmarshalText(data []byte) error {
 	case APITokenScopeWebhooksRead:
 		*s = APITokenScopeWebhooksRead
 		return nil
-	case APITokenScopeWebhooksRegenerate:
-		*s = APITokenScopeWebhooksRegenerate
+	case APITokenScopeWebhooksRotate:
+		*s = APITokenScopeWebhooksRotate
 		return nil
 	case APITokenScopeWebhooksTest:
 		*s = APITokenScopeWebhooksTest

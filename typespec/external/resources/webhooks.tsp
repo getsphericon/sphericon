@@ -205,11 +205,11 @@ model WebhookSecretRotationCreated {
 
 @tag("Webhooks")
 namespace WebhookSecretRotations {
-  /** Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope. */
+  /** Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:rotate scope. */
   @createsResource(WebhookSecretRotationResource)
   @post
   @autoRoute
-  @requiresScopes(#[ApiTokenScope.webhooksRegenerate])
+  @requiresScopes(#[ApiTokenScope.webhooksRotate])
   @effect(Effect.change)
   op create(
     ...ResourceCollectionParameters<WebhookSecretRotationResource>,
@@ -228,14 +228,14 @@ model WebhookRedeliveryResource {
 }
 
 /** Request body for redelivering a kept delivery */
-@example(#{ deliveryId: "msg_2Lh9KRb0pzN3LV2JVqUV0M" })
+@example(#{ deliveryId: "evt_01hzxc1d2e3f4g5h6j7k8m9n0p" })
 model RedeliverWebhookInput {
   /** The delivery's `webhook-id`, as an attempt lists it as `deliveryId`. A delivery is kept for 30 days. */
   deliveryId: string;
 }
 
 /** What a Redelivery answers: the delivery that was queued to be sent again. */
-@example(#{ deliveryId: "msg_2Lh9KRb0pzN3LV2JVqUV0M" })
+@example(#{ deliveryId: "evt_01hzxc1d2e3f4g5h6j7k8m9n0p" })
 model WebhookRedelivery {
   /** The delivery's `webhook-id`, the one the receiver gets again */
   deliveryId: string;
@@ -256,7 +256,7 @@ namespace WebhookRedeliveries {
   @post
   @autoRoute
   @requiresScopes(#[ApiTokenScope.webhooksWrite])
-  @effect(Effect.create)
+  @effect(Effect.change)
   op create(
     ...ResourceCollectionParameters<WebhookRedeliveryResource>,
     ...IdempotencyKeyHeader,

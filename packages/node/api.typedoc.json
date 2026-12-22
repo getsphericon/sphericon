@@ -192011,7 +192011,7 @@
 						},
 						{
 							"id": 5702,
-							"name": "webhooks:regenerate",
+							"name": "webhooks:rotate",
 							"variant": "declaration",
 							"kind": 1024,
 							"flags": {
@@ -192019,9 +192019,9 @@
 							},
 							"type": {
 								"type": "literal",
-								"value": "webhooks:regenerate"
+								"value": "webhooks:rotate"
 							},
-							"defaultValue": "'webhooks:regenerate'"
+							"defaultValue": "'webhooks:rotate'"
 						},
 						{
 							"id": 5703,
@@ -209550,7 +209550,7 @@
 						},
 						{
 							"id": 10823,
-							"name": "webhooks:regenerate",
+							"name": "webhooks:rotate",
 							"variant": "declaration",
 							"kind": 1024,
 							"flags": {
@@ -209558,9 +209558,9 @@
 							},
 							"type": {
 								"type": "literal",
-								"value": "webhooks:regenerate"
+								"value": "webhooks:rotate"
 							},
-							"defaultValue": "'webhooks:regenerate'"
+							"defaultValue": "'webhooks:rotate'"
 						},
 						{
 							"id": 10824,
@@ -250970,7 +250970,7 @@
 							},
 							{
 								"kind": "text",
-								"text": " header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope."
+								"text": " header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:rotate scope."
 							}
 						]
 					},
@@ -280331,7 +280331,7 @@
 		"5702": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.webhooks:regenerate"
+			"qualifiedName": "__object.webhooks:rotate"
 		},
 		"5703": {
 			"packageName": "@sphericon/node",
@@ -305886,7 +305886,7 @@
 		"10823": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "__object.webhooks:regenerate"
+			"qualifiedName": "__object.webhooks:rotate"
 		},
 		"10824": {
 			"packageName": "@sphericon/node",

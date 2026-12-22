@@ -1593,7 +1593,7 @@ type Invoker interface {
 	// the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header,
 	// so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused
 	// with 409, whose body names when that rotation started and until when its previous secret signs.
-	// Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.
+	// Needs a person: hidden from MCP. Needs the webhooks:rotate scope.
 	//
 	// POST /webhooks/{webhookId}/secret-rotations
 	WebhookSecretRotationsCreate(ctx context.Context, params WebhookSecretRotationsCreateParams, options ...RequestOption) (WebhookSecretRotationsCreateRes, error)
@@ -35889,7 +35889,7 @@ func (c *Client) sendWebhookRedeliveriesCreate(ctx context.Context, request *Red
 // the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header,
 // so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused
 // with 409, whose body names when that rotation started and until when its previous secret signs.
-// Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.
+// Needs a person: hidden from MCP. Needs the webhooks:rotate scope.
 //
 // POST /webhooks/{webhookId}/secret-rotations
 func (c *Client) WebhookSecretRotationsCreate(ctx context.Context, params WebhookSecretRotationsCreateParams, options ...RequestOption) (WebhookSecretRotationsCreateRes, error) {

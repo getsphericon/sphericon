@@ -26330,7 +26330,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -38620,7 +38620,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -38694,7 +38694,7 @@
             "permission": "webhooks:manage"
           },
           {
-            "scope": "webhooks:regenerate",
+            "scope": "webhooks:rotate",
             "permission": "webhooks:manage"
           },
           {
@@ -41931,7 +41931,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",

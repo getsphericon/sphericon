@@ -28,7 +28,7 @@ public enum ApiTokenScope implements ValuedEnum {
     TemplatesRead("templates:read"),
     TemplatesWrite("templates:write"),
     WebhooksRead("webhooks:read"),
-    WebhooksRegenerate("webhooks:regenerate"),
+    WebhooksRotate("webhooks:rotate"),
     WebhooksTest("webhooks:test"),
     Custom_fieldsRead("custom_fields:read"),
     Custom_fieldsWrite("custom_fields:write"),
@@ -81,7 +81,7 @@ public enum ApiTokenScope implements ValuedEnum {
             case "templates:read": return TemplatesRead;
             case "templates:write": return TemplatesWrite;
             case "webhooks:read": return WebhooksRead;
-            case "webhooks:regenerate": return WebhooksRegenerate;
+            case "webhooks:rotate": return WebhooksRotate;
             case "webhooks:test": return WebhooksTest;
             case "custom_fields:read": return Custom_fieldsRead;
             case "custom_fields:write": return Custom_fieldsWrite;

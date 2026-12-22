@@ -51,7 +51,7 @@ func (s APITokenScope) Validate() error {
 		return nil
 	case "webhooks:read":
 		return nil
-	case "webhooks:regenerate":
+	case "webhooks:rotate":
 		return nil
 	case "webhooks:test":
 		return nil
@@ -17475,7 +17475,7 @@ func (s GrantableScope) Validate() error {
 		return nil
 	case "webhooks:read":
 		return nil
-	case "webhooks:regenerate":
+	case "webhooks:rotate":
 		return nil
 	case "webhooks:test":
 		return nil
@@ -22542,7 +22542,7 @@ func (s PersonalScope) Validate() error {
 		return nil
 	case "webhooks:read":
 		return nil
-	case "webhooks:regenerate":
+	case "webhooks:rotate":
 		return nil
 	case "webhooks:test":
 		return nil

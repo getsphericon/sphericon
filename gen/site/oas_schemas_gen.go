@@ -66,7 +66,7 @@ const (
 	APITokenScopeTemplatesRead         APITokenScope = "templates:read"
 	APITokenScopeTemplatesWrite        APITokenScope = "templates:write"
 	APITokenScopeWebhooksRead          APITokenScope = "webhooks:read"
-	APITokenScopeWebhooksRegenerate    APITokenScope = "webhooks:regenerate"
+	APITokenScopeWebhooksRotate        APITokenScope = "webhooks:rotate"
 	APITokenScopeWebhooksTest          APITokenScope = "webhooks:test"
 	APITokenScopeCustomFieldsRead      APITokenScope = "custom_fields:read"
 	APITokenScopeCustomFieldsWrite     APITokenScope = "custom_fields:write"
@@ -114,7 +114,7 @@ func (APITokenScope) AllValues() []APITokenScope {
 		APITokenScopeTemplatesRead,
 		APITokenScopeTemplatesWrite,
 		APITokenScopeWebhooksRead,
-		APITokenScopeWebhooksRegenerate,
+		APITokenScopeWebhooksRotate,
 		APITokenScopeWebhooksTest,
 		APITokenScopeCustomFieldsRead,
 		APITokenScopeCustomFieldsWrite,
@@ -183,7 +183,7 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case APITokenScopeWebhooksRead:
 		return []byte(s), nil
-	case APITokenScopeWebhooksRegenerate:
+	case APITokenScopeWebhooksRotate:
 		return []byte(s), nil
 	case APITokenScopeWebhooksTest:
 		return []byte(s), nil
@@ -297,8 +297,8 @@ func (s *APITokenScope) UnmarshalText(data []byte) error {
 	case APITokenScopeWebhooksRead:
 		*s = APITokenScopeWebhooksRead
 		return nil
-	case APITokenScopeWebhooksRegenerate:
-		*s = APITokenScopeWebhooksRegenerate
+	case APITokenScopeWebhooksRotate:
+		*s = APITokenScopeWebhooksRotate
 		return nil
 	case APITokenScopeWebhooksTest:
 		*s = APITokenScopeWebhooksTest
@@ -32923,7 +32923,7 @@ const (
 	GrantableScopeTemplatesRead       GrantableScope = "templates:read"
 	GrantableScopeTemplatesWrite      GrantableScope = "templates:write"
 	GrantableScopeWebhooksRead        GrantableScope = "webhooks:read"
-	GrantableScopeWebhooksRegenerate  GrantableScope = "webhooks:regenerate"
+	GrantableScopeWebhooksRotate      GrantableScope = "webhooks:rotate"
 	GrantableScopeWebhooksTest        GrantableScope = "webhooks:test"
 	GrantableScopeCustomFieldsRead    GrantableScope = "custom_fields:read"
 	GrantableScopeCustomFieldsWrite   GrantableScope = "custom_fields:write"
@@ -32955,7 +32955,7 @@ func (GrantableScope) AllValues() []GrantableScope {
 		GrantableScopeTemplatesRead,
 		GrantableScopeTemplatesWrite,
 		GrantableScopeWebhooksRead,
-		GrantableScopeWebhooksRegenerate,
+		GrantableScopeWebhooksRotate,
 		GrantableScopeWebhooksTest,
 		GrantableScopeCustomFieldsRead,
 		GrantableScopeCustomFieldsWrite,
@@ -33008,7 +33008,7 @@ func (s GrantableScope) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case GrantableScopeWebhooksRead:
 		return []byte(s), nil
-	case GrantableScopeWebhooksRegenerate:
+	case GrantableScopeWebhooksRotate:
 		return []byte(s), nil
 	case GrantableScopeWebhooksTest:
 		return []byte(s), nil
@@ -33090,8 +33090,8 @@ func (s *GrantableScope) UnmarshalText(data []byte) error {
 	case GrantableScopeWebhooksRead:
 		*s = GrantableScopeWebhooksRead
 		return nil
-	case GrantableScopeWebhooksRegenerate:
-		*s = GrantableScopeWebhooksRegenerate
+	case GrantableScopeWebhooksRotate:
+		*s = GrantableScopeWebhooksRotate
 		return nil
 	case GrantableScopeWebhooksTest:
 		*s = GrantableScopeWebhooksTest
@@ -58823,7 +58823,7 @@ const (
 	PersonalScopeTemplatesRead        PersonalScope = "templates:read"
 	PersonalScopeTemplatesWrite       PersonalScope = "templates:write"
 	PersonalScopeWebhooksRead         PersonalScope = "webhooks:read"
-	PersonalScopeWebhooksRegenerate   PersonalScope = "webhooks:regenerate"
+	PersonalScopeWebhooksRotate       PersonalScope = "webhooks:rotate"
 	PersonalScopeWebhooksTest         PersonalScope = "webhooks:test"
 	PersonalScopeCustomFieldsRead     PersonalScope = "custom_fields:read"
 	PersonalScopeCustomFieldsWrite    PersonalScope = "custom_fields:write"
@@ -58865,7 +58865,7 @@ func (PersonalScope) AllValues() []PersonalScope {
 		PersonalScopeTemplatesRead,
 		PersonalScopeTemplatesWrite,
 		PersonalScopeWebhooksRead,
-		PersonalScopeWebhooksRegenerate,
+		PersonalScopeWebhooksRotate,
 		PersonalScopeWebhooksTest,
 		PersonalScopeCustomFieldsRead,
 		PersonalScopeCustomFieldsWrite,
@@ -58928,7 +58928,7 @@ func (s PersonalScope) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case PersonalScopeWebhooksRead:
 		return []byte(s), nil
-	case PersonalScopeWebhooksRegenerate:
+	case PersonalScopeWebhooksRotate:
 		return []byte(s), nil
 	case PersonalScopeWebhooksTest:
 		return []byte(s), nil
@@ -59030,8 +59030,8 @@ func (s *PersonalScope) UnmarshalText(data []byte) error {
 	case PersonalScopeWebhooksRead:
 		*s = PersonalScopeWebhooksRead
 		return nil
-	case PersonalScopeWebhooksRegenerate:
-		*s = PersonalScopeWebhooksRegenerate
+	case PersonalScopeWebhooksRotate:
+		*s = PersonalScopeWebhooksRotate
 		return nil
 	case PersonalScopeWebhooksTest:
 		*s = PersonalScopeWebhooksTest

@@ -153,7 +153,7 @@ func (s APITokenScope) Validate() error {
 		return nil
 	case "webhooks:read":
 		return nil
-	case "webhooks:regenerate":
+	case "webhooks:rotate":
 		return nil
 	case "webhooks:test":
 		return nil

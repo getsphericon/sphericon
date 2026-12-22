@@ -439,8 +439,8 @@ func (s *APITokenScope) Decode(d *jx.Decoder) error {
 		*s = APITokenScopeTemplatesWrite
 	case APITokenScopeWebhooksRead:
 		*s = APITokenScopeWebhooksRead
-	case APITokenScopeWebhooksRegenerate:
-		*s = APITokenScopeWebhooksRegenerate
+	case APITokenScopeWebhooksRotate:
+		*s = APITokenScopeWebhooksRotate
 	case APITokenScopeWebhooksTest:
 		*s = APITokenScopeWebhooksTest
 	case APITokenScopeCustomFieldsRead:

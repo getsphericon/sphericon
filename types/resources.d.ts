@@ -4902,6 +4902,7 @@ export default interface Resources {
         "errorHttpStatus": "HTTP {{status}}",
         "errorNetwork": "Network error",
         "errorTimeout": "Timed out",
+        "eventColumn": "Event type",
         "eventsCount": "{{count, number}} event" | "{{count, number}} events",
         "eventsHint": "Leave empty to receive ordinary live events. Operational events must be selected.",
         "eventsLabel": "Events",

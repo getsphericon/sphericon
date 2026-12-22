@@ -70,8 +70,8 @@ func (s *APITokenScope) Decode(d *jx.Decoder) error {
 		*s = APITokenScopeTemplatesWrite
 	case APITokenScopeWebhooksRead:
 		*s = APITokenScopeWebhooksRead
-	case APITokenScopeWebhooksRegenerate:
-		*s = APITokenScopeWebhooksRegenerate
+	case APITokenScopeWebhooksRotate:
+		*s = APITokenScopeWebhooksRotate
 	case APITokenScopeWebhooksTest:
 		*s = APITokenScopeWebhooksTest
 	case APITokenScopeCustomFieldsRead:
@@ -59311,8 +59311,8 @@ func (s *GrantableScope) Decode(d *jx.Decoder) error {
 		*s = GrantableScopeTemplatesWrite
 	case GrantableScopeWebhooksRead:
 		*s = GrantableScopeWebhooksRead
-	case GrantableScopeWebhooksRegenerate:
-		*s = GrantableScopeWebhooksRegenerate
+	case GrantableScopeWebhooksRotate:
+		*s = GrantableScopeWebhooksRotate
 	case GrantableScopeWebhooksTest:
 		*s = GrantableScopeWebhooksTest
 	case GrantableScopeCustomFieldsRead:
@@ -86640,8 +86640,8 @@ func (s *PersonalScope) Decode(d *jx.Decoder) error {
 		*s = PersonalScopeTemplatesWrite
 	case PersonalScopeWebhooksRead:
 		*s = PersonalScopeWebhooksRead
-	case PersonalScopeWebhooksRegenerate:
-		*s = PersonalScopeWebhooksRegenerate
+	case PersonalScopeWebhooksRotate:
+		*s = PersonalScopeWebhooksRotate
 	case PersonalScopeWebhooksTest:
 		*s = PersonalScopeWebhooksTest
 	case PersonalScopeCustomFieldsRead:

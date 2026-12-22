@@ -31561,14 +31561,14 @@
             }
           }
         },
-        "x-effect": "create",
+        "x-effect": "change",
         "x-required-scopes": ["webhooks:write"]
       }
     },
     "/webhooks/{webhookId}/secret-rotations": {
       "post": {
         "operationId": "WebhookSecretRotations_create",
-        "description": "Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:regenerate scope.",
+        "description": "Replace the endpoint's signing secret. The new secret signs at once and is shown once in the answer; the previous one signs beside it for 24 hours, the two signatures in one `webhook-signature` header, so a receiver verifies with either while it is redeployed. A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous secret signs. Needs a person: hidden from MCP. Needs the webhooks:rotate scope.",
         "parameters": [
           {
             "$ref": "#/components/parameters/WebhookSecretRotationResourceParentKey"
@@ -31703,7 +31703,7 @@
         },
         "tags": ["Webhooks"],
         "x-effect": "change",
-        "x-required-scopes": ["webhooks:regenerate"],
+        "x-required-scopes": ["webhooks:rotate"],
         "x-mcp": {
           "hidden": true
         }
@@ -33982,7 +33982,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -51171,7 +51171,7 @@
           "templates:read",
           "templates:write",
           "webhooks:read",
-          "webhooks:regenerate",
+          "webhooks:rotate",
           "webhooks:test",
           "custom_fields:read",
           "custom_fields:write",
@@ -51245,7 +51245,7 @@
             "permission": "webhooks:manage"
           },
           {
-            "scope": "webhooks:regenerate",
+            "scope": "webhooks:rotate",
             "permission": "webhooks:manage"
           },
           {
@@ -57121,7 +57121,7 @@
         "description": "Request body for redelivering a kept delivery",
         "examples": [
           {
-            "deliveryId": "msg_2Lh9KRb0pzN3LV2JVqUV0M"
+            "deliveryId": "evt_01hzxc1d2e3f4g5h6j7k8m9n0p"
           }
         ],
         "additionalProperties": false
@@ -66560,7 +66560,7 @@
         "description": "What a Redelivery answers: the delivery that was queued to be sent again.",
         "examples": [
           {
-            "deliveryId": "msg_2Lh9KRb0pzN3LV2JVqUV0M"
+            "deliveryId": "evt_01hzxc1d2e3f4g5h6j7k8m9n0p"
           }
         ]
       },

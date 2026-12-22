@@ -25,7 +25,7 @@ class ApiTokenScope extends Enum {
     public const TEMPLATES_READ = "templates:read";
     public const TEMPLATES_WRITE = "templates:write";
     public const WEBHOOKS_READ = "webhooks:read";
-    public const WEBHOOKS_REGENERATE = "webhooks:regenerate";
+    public const WEBHOOKS_ROTATE = "webhooks:rotate";
     public const WEBHOOKS_TEST = "webhooks:test";
     public const CUSTOM_FIELDS_READ = "custom_fields:read";
     public const CUSTOM_FIELDS_WRITE = "custom_fields:write";
