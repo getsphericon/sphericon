@@ -102,7 +102,7 @@ func setupDeskReleases(t *testing.T, execution string, first func(*v1.DataSource
 	}
 	active := &switchingRouter{start(first)}
 	env := testhelper.Setup(t, append([]testhelper.Option{
-		testhelper.WithProviderExecutor(active), testhelper.WorkspaceMailThroughExecutor(), supportDeskJourneyFixtures(t),
+		testhelper.WithProviderExecutor(active), testhelper.WorkspaceMailThroughExecutor(), supportDeskJourneyFixtures(),
 	}, opts...)...)
 	d := &deskReleases{
 		deskImport: &deskImport{env: env, desk: desk, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: acme()},

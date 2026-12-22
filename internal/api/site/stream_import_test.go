@@ -89,7 +89,7 @@ func setupImportOf[P providerexec.Provider](t *testing.T, mode string, wrap func
 		execution = configuredProviderExecution(t, adapter)
 	}
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now), supportDeskJourneyFixtures(t))
+	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now), supportDeskJourneyFixtures())
 	d := &deskImport{env: env, desk: desk, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	// test writes: authorize the desk the test imports from.
 	account, err := d.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{

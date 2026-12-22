@@ -514,17 +514,13 @@ func CommittedOn(databaseURL string) Option {
 	return func(s *setup) { s.database = func(*testing.T) string { return databaseURL } }
 }
 
-// WithFixtureDataset loads an opt-in fixture dataset in a database of the test's own.
-func WithFixtureDataset(ctx context.Context, name string) Option {
+// WithFixtureDataset is Committed over a database that also holds an opt-in fixture dataset, loaded
+// once per process.
+func WithFixtureDataset(name string) Option {
 	return func(s *setup) {
 		s.database = func(t *testing.T) string {
 			t.Helper()
-			url := EmptyDBURL(t)
-			database, err := sql.Open("pgx", url)
-			require.NoError(t, err, "open the fixture database")
-			defer cleanup.Close(database, "fixture database")
-			require.NoError(t, migrateFixtures(ctx, database, s.cfg, name), "load the fixture dataset")
-			return url
+			return cloneURL(t, datasetDB(t, name))
 		}
 	}
 }

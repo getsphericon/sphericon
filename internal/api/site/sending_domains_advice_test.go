@@ -20,7 +20,7 @@ import (
 func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	ctx := t.Context()
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithFixtureDataset(ctx, "sending-domain-volume"))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithFixtureDataset("sending-domain-volume"))
 	now := env.FixturesNow().Truncate(time.Second)
 	clock.Set(now.Add(-2 * time.Hour))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)

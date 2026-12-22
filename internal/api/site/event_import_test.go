@@ -30,7 +30,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 				w.WriteHeader(http.StatusNoContent)
 			}))
 			t.Cleanup(receiver.Close)
-			env := testhelper.Setup(t, execution, testhelper.WithWebhookReceiver(receiver.URL), supportDeskJourneyFixtures(t))
+			env := testhelper.Setup(t, execution, testhelper.WithWebhookReceiver(receiver.URL), supportDeskJourneyFixtures())
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 			person := testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID)
