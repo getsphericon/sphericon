@@ -81,13 +81,12 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 
 func TestExternalListsRefuseALimitOverTheMaximumAndACursorNoPageHandedOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeTokensRead)
 	ctx := t.Context()
 	bad := externalapi.NewOptString("not a cursor!")
 
-	_, err := c.WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
+	_, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRead).WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	_, err = c.TokensList(ctx, externalapi.TokensListParams{Cursor: bad})
+	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).TokensList(ctx, externalapi.TokensListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 

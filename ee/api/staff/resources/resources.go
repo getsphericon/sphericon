@@ -37,7 +37,6 @@ import (
 // goverter:extend staffTimestamp
 // goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilStringFromPtr
 // goverter:extend nilTimestamp
-// goverter:extend omitEmpty
 // goverter:extend staffAuditDiff
 // goverter:extend staffAuditCredential
 // goverter:extend github.com/getsphericon/sphericon/gen/staffee:NewNilFloat64FromPtr
@@ -188,8 +187,6 @@ func abuseWarning(c StaffConverter, w *reputation.Warning) staffeeapi.NilAbuseWa
 }
 
 func staffTimestamp(t time.Time) staffeeapi.Timestamp { return staffeeapi.Timestamp(t) }
-
-func omitEmpty(s string) staffeeapi.NilString { return convert.NilNonZero[staffeeapi.NilString](s) }
 
 func nilTimestamp(t *time.Time) staffeeapi.NilTimestamp {
 	return staffeeapi.NewNilTimestampFromPtr((*staffeeapi.Timestamp)(t))

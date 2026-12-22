@@ -71,6 +71,12 @@ func (c *StaffInputsImpl) SetHold(source *staffee.HoldInput) workspaceoversight.
 	}
 	return workspaceoversightSetStaffHoldInput
 }
+func (c *StaffInputsImpl) WorkspaceAuditList(source staffee.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput {
+	var workspaceoversightAuditEntriesInput workspaceoversight.AuditEntriesInput
+	workspaceoversightAuditEntriesInput.Action = staffStringIn(source.Action)
+	// workspaceoversightAuditEntriesInput.Page: ignore
+	return workspaceoversightAuditEntriesInput
+}
 func (c *StaffInputsImpl) WorkspaceSuspend(source *staffee.StaffSuspendInput) workspaceoversight.SuspendWorkspaceInput {
 	var workspaceoversightSuspendWorkspaceInput workspaceoversight.SuspendWorkspaceInput
 	if source != nil {

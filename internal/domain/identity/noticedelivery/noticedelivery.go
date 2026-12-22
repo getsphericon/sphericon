@@ -31,7 +31,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
@@ -756,16 +755,9 @@ func (u *AccountNotices) emailChanged(ctx context.Context, e *identityevents.Ema
 // Membership and has an address, read now, so a Member who left since gets nothing. The subject
 // names the Workspace and the Rule or Automation and no Contact value; the body is the frame (the
 // source, the Contact as the Notify worded it, a link to the Contact) and the author's text, which
-// the Notify rendered with every Contact-supplied value inert. A Contact erased since the Notify
-// ran is told of to nobody: no Notice is issued (ADR 0021).
+// the Notify rendered with every Contact-supplied value inert. The consumer that calls it has
+// found the Contact still there (ADR 0021): the Contact belongs to a module above identity.
 func (u *Module) notify(ctx context.Context, e *orchestrationevents.NotifyQueued) ([]Notice, error) {
-	exists, err := u.client.Scoped(e.WorkspaceID).Contact().Query().Where(contact.ID(e.ContactID)).Exist(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("notice: load the contact of notify in workspace %d: %w", e.WorkspaceID, err)
-	}
-	if !exists {
-		return nil, nil
-	}
 	ws, err := u.workspace(ctx, e.WorkspaceID)
 	if err != nil {
 		return nil, err

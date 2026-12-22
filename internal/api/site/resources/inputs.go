@@ -625,6 +625,10 @@ type Inputs interface {
 	// goverter:map Condition | segmentConditionIn
 	SegmentPreview(source *siteapi.SitePreviewSegmentInput) (segmentpreview.Input, error)
 
+	// The page is read by number, which the handler sets (pagination.ParamsOf).
+	// goverter:ignore Page
+	SegmentContactsList(source siteapi.SiteSegmentContactsListParams) segments.ContactsListInput
+
 	TopicCreate(source *siteapi.SiteCreateTopicInput) topics.CreateInput
 	// goverter:ignore Revision
 	// goverter:map Name | nameSet

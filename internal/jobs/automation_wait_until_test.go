@@ -167,8 +167,9 @@ func TestAnExitEventDuringAWaitUntilEndsTheEnrollmentThere(t *testing.T) {
 	assert.NotNil(t, records[0].LeftAt, "the Wait until was left as the Enrollment ended")
 }
 
-// Erasing the Contact during a Wait until removes its queued job with it.
-func TestErasingTheContactDuringAWaitUntilRemovesTheQueuedJob(t *testing.T) {
+// Erasing the Contact during a Wait until leaves its queued job to the worker (ADR 0021), which
+// finds the Enrollment gone with the Contact and ends the job.
+func TestTheQueuedJobOfAWaitUntilEndsAfterTheContactIsErased(t *testing.T) {
 	newYork := zoneOf(t, "America/New_York")
 	env, _ := waitUntilEnv(t, time.Date(2027, time.January, 15, 18, 0, 0, 0, newYork))
 	runID := standingOn(t, env, fixtures.AutomationJlWaitUntilID, fixtures.ContactJlWaitUntilLiamID)
@@ -176,10 +177,12 @@ func TestErasingTheContactDuringAWaitUntilRemovesTheQueuedJob(t *testing.T) {
 	queued := queuedSteps(t, env)
 	require.Equal(t, []map[string]any{waitJob}, queued)
 
-	// test writes: the Erasure during the wait is the operation under test: it removes the Wait until's queued job with the Contact.
+	// test writes: the Erasure during the wait is the operation under test: it leaves the Wait until's queued job to its worker.
 	err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlWaitUntilID, apitokens.ScopeContactsErase)).ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactJlWaitUntilLiamID)})
 	require.NoError(t, err)
 
+	runSteps(t, env)
+
 	left := queuedSteps(t, env)
-	assert.Empty(t, left, "the Wait until's job went with the Contact")
+	assert.Empty(t, left, "the Wait until's job ended with the Enrollment gone")
 }

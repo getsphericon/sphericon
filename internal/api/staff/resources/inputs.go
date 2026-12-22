@@ -4,6 +4,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
@@ -36,6 +37,9 @@ type Inputs interface {
 	ChangePassword(source *staffapi.StaffChangePasswordInput) staffmembers.ChangePasswordInput
 	ReplaceAuthenticator(source *staffapi.StaffReplaceAuthenticatorInput) staffmembers.ReplaceAuthenticatorInput
 	JobList(source staffapi.StaffJobsListParams) jobqueue.ListInput
+	// The page is read by number, which the handler sets (pagination.ParamsOf).
+	// goverter:ignore Page
+	InstanceAuditEntries(source staffapi.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput
 	SignupItemCreate(source *staffapi.StaffSignupItemInput) signupitems.Input
 	// The item is the path's, which the handler sets.
 	// goverter:ignore ID

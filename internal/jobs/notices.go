@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/noticedelivery"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -43,15 +44,17 @@ func callsForNotices(p events.Published) bool {
 type NoticeEventWorker struct {
 	river.WorkerDefaults[NoticeEventArgs]
 
+	ent      *ent.Unscoped
 	notices  *noticedelivery.Module
 	sender   messaging.EmailSender
 	registry *events.Registry
 }
 
 // NewNoticeEventWorker is the Notices' consumer's worker over Notice delivery and the System
-// sender (nil on an Instance with no outbound mail).
-func NewNoticeEventWorker(notices *noticedelivery.Module, sender messaging.EmailSender, registry *events.Registry) *NoticeEventWorker {
-	return &NoticeEventWorker{notices: notices, sender: sender, registry: registry}
+// sender (nil on an Instance with no outbound mail). It finds the Contact of a Notify through
+// unscoped.
+func NewNoticeEventWorker(unscoped *ent.Unscoped, notices *noticedelivery.Module, sender messaging.EmailSender, registry *events.Registry) *NoticeEventWorker {
+	return &NoticeEventWorker{ent: unscoped, notices: notices, sender: sender, registry: registry}
 }
 
 func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEventArgs]) error {
@@ -63,6 +66,12 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 	ev, err := w.registry.Decode(env)
 	if err != nil {
 		return err
+	}
+	if notify, ok := ev.(*orchestrationevents.NotifyQueued); ok {
+		s, err := contactScope(ctx, w.ent, notify.ContactID, notify.WorkspaceID)
+		if err != nil || s == nil {
+			return err // erased since the Notify ran: nobody is told of it (ADR 0021)
+		}
 	}
 	notices, err := w.notices.Issue(ctx, ev)
 	if err != nil {

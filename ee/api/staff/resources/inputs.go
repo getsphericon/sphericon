@@ -26,7 +26,6 @@ import (
 // goverter:extend StaffeeEntityID
 // goverter:extend StaffeeEntityKey
 // goverter:extend staffStringIn
-// goverter:extend staffIntIn
 // goverter:extend staffMaxPerDayIn
 // goverter:extend staffTimestampIn
 // goverter:extend staffHoldActionURLIn
@@ -52,6 +51,10 @@ type StaffInputs interface {
 	// Clearing the Send cap is no cap at all: PerDay stays nil.
 	// goverter:ignore By PerDay
 	SendCapClear(source staffeeapi.StaffWorkspacesClearSendCapParams) workspaceoversight.SetSendCapInput
+
+	// The page is read by number, which the handler sets (pagination.ParamsOf).
+	// goverter:ignore Page
+	WorkspaceAuditList(source staffeeapi.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput
 
 	// goverter:ignore By
 	WorkspaceSuspend(source *staffeeapi.StaffSuspendInput) workspaceoversight.SuspendWorkspaceInput
@@ -101,7 +104,6 @@ func staffReasonsIn(source []staffeeapi.StaffWorkspaceReview) []workspaceoversig
 }
 
 func staffStringIn(o staffeeapi.OptString) string { return o.Or("") }
-func staffIntIn(o staffeeapi.OptInt32) int        { return int(o.Value) }
 func staffSearchIn(o staffeeapi.OptString) string { return strings.TrimSpace(o.Value) }
 func staffMaxPerDayIn(v staffeeapi.MaxPerDay) *int {
 	perDay := int(v)

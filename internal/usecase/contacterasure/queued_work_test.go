@@ -95,7 +95,7 @@ func TestAQueuedBroadcastSendOfAnErasedContactClosesItsRecipient(t *testing.T) {
 	})
 
 	eraseErasable(t, env)
-	env.PerformEnqueuedJobs(t, jobs.SendRecipientArgs{})
+	env.DeliverQueuedBroadcasts(t)
 
 	left := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasableSoloID)).ExistX(ctx)
 	assert.False(t, left, "the recipient is closed unsent")

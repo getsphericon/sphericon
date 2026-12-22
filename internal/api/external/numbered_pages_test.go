@@ -40,7 +40,11 @@ func assertPagedByNumber[T any, L numberedList[T]](t *testing.T, fetch func(page
 		require.NoError(t, err)
 		return got
 	}
-	total := int32(len(want))
+	// The count of the named rows, in the type of the contract's totals.
+	var total int32
+	for range want {
+		total++
+	}
 
 	whole := read(1, 100)
 	assert.Equal(t, wantIDs, idsOf(whole.GetItems()), "the whole list is the named rows, in one page")
@@ -192,25 +196,25 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 	})
 }
 
-// A page or a page size the contract bounds is refused with a field error, never answered with
-// another page (ADR 0342).
+// A page or a page size the contract bounds is refused as a parameter the problem's detail names
+// (a parameter is no field of a body), never answered with another page (ADR 0342).
 func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead, apitokens.ScopeAuditRead)
 
 	_, err := c.TagsList(t.Context(), externalapi.TagsListParams{PageSize: externalapi.NewOptInt32(101)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+	assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the refusal names the page size")
 	_, err = c.TagsList(t.Context(), externalapi.TagsListParams{Page: externalapi.NewOptInt32(0)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.NotEmpty(t, refused.Errors, "a field error names the page")
+	assert.Contains(t, refused.Detail.Value, `"page"`, "the refusal names the page")
 
 	_, err = c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{PageSize: externalapi.NewOptInt32(101)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+	assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the refusal names the page size")
 	_, err = c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Page: externalapi.NewOptInt32(0)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.NotEmpty(t, refused.Errors, "a field error names the page")
+	assert.Contains(t, refused.Detail.Value, `"page"`, "the refusal names the page")
 
 	automations := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
 	automationID := entityIDString(fixtures.AutomationWelcomeSeriesID)
@@ -244,9 +248,9 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, tooBig), http.StatusBadRequest)
-			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the refusal names the page size")
 			refused = testhelper.ExternalRefusal(t, list(zero, externalapi.OptInt32{}), http.StatusBadRequest)
-			assert.NotEmpty(t, refused.Errors, "a field error names the page")
+			assert.Contains(t, refused.Detail.Value, `"page"`, "the refusal names the page")
 		})
 	}
 
@@ -282,9 +286,9 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, externalapi.NewOptInt32(101)), http.StatusBadRequest)
-			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the refusal names the page size")
 			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
-			assert.NotEmpty(t, refused.Errors, "a field error names the page")
+			assert.Contains(t, refused.Detail.Value, `"page"`, "the refusal names the page")
 		})
 	}
 
@@ -313,9 +317,9 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, externalapi.NewOptInt32(101)), http.StatusBadRequest)
-			assert.NotEmpty(t, refused.Errors, "a field error names the page size")
+			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the refusal names the page size")
 			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
-			assert.NotEmpty(t, refused.Errors, "a field error names the page")
+			assert.Contains(t, refused.Detail.Value, `"page"`, "the refusal names the page")
 		})
 	}
 }
