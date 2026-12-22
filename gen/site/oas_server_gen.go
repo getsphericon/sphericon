@@ -563,6 +563,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unarchive
 	SiteBroadcastsUnarchive(ctx context.Context, params SiteBroadcastsUnarchiveParams) (*SiteBroadcastSummary, error)
+	// SiteBroadcastsUnschedule implements SiteBroadcasts_unschedule operation.
+	//
+	// Return a scheduled broadcast to draft: its schedule and the segment version it pinned
+	// (`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a scheduled
+	// broadcast is a 409.
+	//
+	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unschedule
+	SiteBroadcastsUnschedule(ctx context.Context, params SiteBroadcastsUnscheduleParams) (*SiteBroadcastSummary, error)
 	// SiteCapturedMessagesDelete implements SiteCapturedMessages_delete operation.
 	//
 	// Delete one Captured message. Every member may delete.

@@ -8526,6 +8526,65 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/broadcasts/{broadcastId}/unschedule": {
+      "post": {
+        "operationId": "SiteBroadcasts_unschedule",
+        "description": "Return a scheduled broadcast to draft: its schedule and the segment version it pinned\n(`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a\nscheduled broadcast is a 409.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteBroadcastSummary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Broadcasts"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/captured-messages": {
       "get": {
         "operationId": "SiteCapturedMessages_list",

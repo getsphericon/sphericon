@@ -497,6 +497,18 @@ interface SiteBroadcasts {
   ): SiteBroadcastSummary | SiteErrorResponse;
 
   /**
+   * Return a scheduled broadcast to draft: its schedule and the segment version it pinned
+   * (`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a
+   * scheduled broadcast is a 409.
+   */
+  @action("unschedule")
+  @autoRoute
+  @requiresPermissions(#[])
+  unschedule(...ResourceParameters<SiteBroadcastSummary>):
+    | SiteBroadcastSummary
+    | SiteErrorResponse;
+
+  /**
    * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without
    * a message gets one afterwards. A message already handed to the provider goes out, since a
    * provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held

@@ -772,6 +772,17 @@ func (UnimplementedHandler) SiteBroadcastsUnarchive(ctx context.Context, params 
 	return r, ht.ErrNotImplemented
 }
 
+// SiteBroadcastsUnschedule implements SiteBroadcasts_unschedule operation.
+//
+// Return a scheduled broadcast to draft: its schedule and the segment version it pinned
+// (`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a scheduled
+// broadcast is a 409.
+//
+// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/unschedule
+func (UnimplementedHandler) SiteBroadcastsUnschedule(ctx context.Context, params SiteBroadcastsUnscheduleParams) (r *SiteBroadcastSummary, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteCapturedMessagesDelete implements SiteCapturedMessages_delete operation.
 //
 // Delete one Captured message. Every member may delete.

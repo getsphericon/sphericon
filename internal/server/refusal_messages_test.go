@@ -146,14 +146,20 @@ func TestBroadcastUnknownIntegrationReadsWithoutAPrefix(t *testing.T) {
 	assert.Equal(t, "integration not found", detail)
 }
 
-// The site has no way to unschedule a Broadcast, so only the external API can refuse it.
-func TestBroadcastNotScheduledReadsWithoutAPrefix(t *testing.T) {
+// An Unschedule of a Broadcast that is not scheduled reads the same on both surfaces.
+func TestBroadcastNotScheduledReadsTheSameOnBothSurfaces(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the unschedule of a draft is refused with "only scheduled broadcasts can be unscheduled"
-	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).EmailBroadcastsUnschedule(t.Context(),
+	// test writes: the site unschedule of a draft is refused with "only scheduled broadcasts can be unscheduled"
+	_, siteErr := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsUnschedule(t.Context(),
+		siteapi.SiteBroadcastsUnscheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)})
+	// test writes: the API unschedule of a draft is refused with "only scheduled broadcasts can be unscheduled"
+	_, apiErr := env.ExternalScoped(t, apitokens.ScopeBroadcastsSend).EmailBroadcastsUnschedule(t.Context(),
 		externalapi.EmailBroadcastsUnscheduleParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
-	detail := problemDetail(t, err)
-	assert.Equal(t, "only scheduled broadcasts can be unscheduled", detail)
+
+	siteDetail := problemDetail(t, siteErr)
+	assert.Equal(t, "only scheduled broadcasts can be unscheduled", siteDetail)
+	apiDetail := problemDetail(t, apiErr)
+	assert.Equal(t, "only scheduled broadcasts can be unscheduled", apiDetail)
 }
 
 // A Cancel of a Broadcast that is not sending reads the same on both surfaces (ADR 0150).

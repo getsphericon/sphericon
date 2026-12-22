@@ -80,6 +80,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteBroadcastsScheduleOperation:                               {workspace: true},
 	siteapi.SiteBroadcastsSendOperation:                                   {workspace: true},
 	siteapi.SiteBroadcastsUnarchiveOperation:                              {workspace: true},
+	siteapi.SiteBroadcastsUnscheduleOperation:                             {workspace: true},
 	siteapi.SiteCapturedMessagesDeleteAllOperation:                        {workspace: true},
 	siteapi.SiteCapturedMessagesDeleteOperation:                           {workspace: true},
 	siteapi.SiteCapturedMessagesGetOperation:                              {workspace: true},

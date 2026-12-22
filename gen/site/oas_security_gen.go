@@ -83,6 +83,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteBroadcastsScheduleOperation:                      []string{},
 	SiteBroadcastsSendOperation:                          []string{},
 	SiteBroadcastsUnarchiveOperation:                     []string{},
+	SiteBroadcastsUnscheduleOperation:                    []string{},
 	SiteCapturedMessagesDeleteOperation:                  []string{},
 	SiteCapturedMessagesDeleteAllOperation:               []string{},
 	SiteCapturedMessagesGetOperation:                     []string{},

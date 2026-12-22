@@ -14453,6 +14453,19 @@ export const SiteBroadcastsUnarchiveResponse = SiteBroadcastSummary
 
 
 /**
+ * Return a scheduled broadcast to draft: its schedule and the segment version it pinned
+ * (`segmentVersion`) are dropped, and nothing is sent at the scheduled time. Anything but a
+ * scheduled broadcast is a 409.
+ */
+export const SiteBroadcastsUnscheduleParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastsUnscheduleResponse = SiteBroadcastSummary
+
+
+/**
  * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
  */
 export const SiteCapturedMessagesListParams = zod.object({

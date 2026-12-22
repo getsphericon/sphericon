@@ -1,6 +1,13 @@
 import { Group, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
-import { IconArchive, IconArchiveOff, IconChartBar, IconPencil, IconX } from '@tabler/icons-react'
+import {
+  IconArchive,
+  IconArchiveOff,
+  IconCalendarOff,
+  IconChartBar,
+  IconPencil,
+  IconX,
+} from '@tabler/icons-react'
 import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -34,6 +41,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { broadcastsListParams } from '../../utils/listParams.ts'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
+import { useUnscheduleBroadcast } from './unscheduleBroadcast.tsx'
 
 export function BroadcastsListPage() {
   const actionFeedback = useMutationFeedback()
@@ -67,6 +75,7 @@ export function BroadcastsListPage() {
     },
   })
   const cancelBroadcast = useCancelBroadcast(workspaceId)
+  const unscheduleBroadcast = useUnscheduleBroadcast(workspaceId)
   const search = broadcastsRoute.useSearch()
   const routeNavigate = broadcastsRoute.useNavigate()
   const empty = {
@@ -198,6 +207,15 @@ export function BroadcastsListPage() {
                 >
                   {t(($) => $.actions.edit)}
                 </MenuItemLink>
+                {record.sendState === 'scheduled' && (
+                  <Menu.Item
+                    leftSection={<IconCalendarOff size={16} />}
+                    disabled={unscheduleBroadcast.isPending}
+                    onClick={() => unscheduleBroadcast.unschedule(record.id)}
+                  >
+                    {t(($) => $.broadcasts.unschedule)}
+                  </Menu.Item>
+                )}
                 {record.sendState === 'sending' && (
                   <Menu.Item
                     leftSection={<IconX size={16} />}
