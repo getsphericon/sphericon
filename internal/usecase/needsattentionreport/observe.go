@@ -101,6 +101,10 @@ func attentionKindOf(k Kind) orchestrationevents.AttentionKind {
 		return orchestrationevents.AttentionSendingDomainEnvelopeBroken
 	case KindConnectionSettingsUnusable:
 		return orchestrationevents.AttentionConnectionSettingsUnusable
+	case KindConnectionImportStreamNotOffered:
+		return orchestrationevents.AttentionConnectionImportStreamNotOffered
+	case KindConnectionTopicNotOffered:
+		return orchestrationevents.AttentionConnectionTopicNotOffered
 	case KindConnectionProviderStopped:
 		return orchestrationevents.AttentionConnectionProviderStopped
 	case KindConnectionProviderRefused:

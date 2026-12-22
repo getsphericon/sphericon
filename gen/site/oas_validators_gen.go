@@ -386,6 +386,10 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "connectionSettingsUnusable":
 		return nil
+	case "connectionImportStreamNotOffered":
+		return nil
+	case "connectionTopicNotOffered":
+		return nil
 	case "broadcastHeld":
 		return nil
 	case "automationCannotSend":
@@ -7272,8 +7276,6 @@ func (s ConnectionSettingsFault) Validate() error {
 	case "unsupportedVersion":
 		return nil
 	case "invalid":
-		return nil
-	case "notOffered":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

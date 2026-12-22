@@ -1416,7 +1416,7 @@ var (
 		{Name: "provider_enforcement", Type: field.TypeEnum, Nullable: true, Enums: []string{"probation", "shutdown"}},
 		{Name: "provider_sandbox", Type: field.TypeBool},
 		{Name: "provider_refused_at", Type: field.TypeTime, Nullable: true},
-		{Name: "settings_fault", Type: field.TypeEnum, Nullable: true, Enums: []string{"unreadable", "unsupportedVersion", "invalid", "notOffered"}},
+		{Name: "settings_fault", Type: field.TypeEnum, Nullable: true, Enums: []string{"unreadable", "unsupportedVersion", "invalid"}},
 		{Name: "settings_stopped_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_quota_checked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "provider_quota_failed_at", Type: field.TypeTime, Nullable: true},

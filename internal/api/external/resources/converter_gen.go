@@ -253,6 +253,8 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	externalapiAttentionItem.StatusCode = external.NewNilStringFromPtr(source.StatusCode)
 	externalapiAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
 	externalapiAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
+	externalapiAttentionItem.StreamID = optNonEmpty(source.StreamID)
+	externalapiAttentionItem.TopicID = optNonEmpty(source.TopicID)
 	externalapiAttentionItem.HoldReason = optHoldReason(c, source.HoldReason)
 	externalapiAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	return externalapiAttentionItem
@@ -276,6 +278,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		externalapiAttentionKind = external.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConnectionImportStreamNotOffered:
+		externalapiAttentionKind = external.AttentionKindConnectionImportStreamNotOffered
 	case needsattentionreport.KindConnectionProviderProbation:
 		externalapiAttentionKind = external.AttentionKindConnectionProviderProbation
 	case needsattentionreport.KindConnectionProviderRefused:
@@ -286,6 +290,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindConnectionProviderStopped
 	case needsattentionreport.KindConnectionSettingsUnusable:
 		externalapiAttentionKind = external.AttentionKindConnectionSettingsUnusable
+	case needsattentionreport.KindConnectionTopicNotOffered:
+		externalapiAttentionKind = external.AttentionKindConnectionTopicNotOffered
 	case needsattentionreport.KindConsentStatementMissing:
 		externalapiAttentionKind = external.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:

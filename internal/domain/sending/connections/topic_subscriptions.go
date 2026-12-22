@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"log/slog"
 	"maps"
 	"slices"
 	"strconv"
@@ -112,6 +113,13 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 	}
 	index := slices.IndexFunc(definitions, func(definition *v1.SubscriptionTopic) bool { return definition.GetId() == topic })
 	if index < 0 {
+		saved, err := topicRow(ctx, s, id, topic)
+		if err != nil {
+			return TopicSubscription{}, err
+		}
+		if saved != nil {
+			return TopicSubscription{}, errTopicNotOffered
+		}
 		return TopicSubscription{}, validation.RefuseField(fieldname.TopicID, "connections: unknown subscription topic", i18n.ErrorsProviderSetupUnsupported)
 	}
 	definition := definitions[index]
@@ -390,7 +398,9 @@ func (m *Module) TopicCallbackAddress(ctx context.Context, s *ent.Scoped, row *e
 	for _, item := range items {
 		callback, err := openTopicCallback(m.cipher, item)
 		if err != nil {
-			return "", err
+			// One subscription that does not open stops its own deliveries only (ADR 0349).
+			slog.ErrorContext(ctx, "cannot open the callback of a topic subscription", "connection", row.ID, "topic", item.TopicID, "err", err)
+			continue
 		}
 		if callback.Key == key {
 			return callback.URL, nil

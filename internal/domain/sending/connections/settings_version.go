@@ -76,7 +76,6 @@ func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) m
 // as they are. It names the senders it rewrote, whose revision the rewrite moved.
 func (m *Module) RewriteSettings(ctx context.Context, s *ent.Scoped, id int64, save SaveSenderSettings) ([]int64, error) {
 	row, err := s.Connection().Query().Where(connection.ID(id), connection.DiscardedAtIsNil()).
-		WithImportStreams().
 		WithIntegrations(func(q *ent.IntegrationQuery) {
 			q.Where(integration.DiscardedAtIsNil()).Select(senderFields...)
 		}).WithProviderState().Only(ctx)

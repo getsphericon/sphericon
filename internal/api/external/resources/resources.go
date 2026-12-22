@@ -579,6 +579,8 @@ type Converter interface {
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *externalapi.AttentionList
 	// goverter:useEmptyOnNil:slice no
 	// goverter:map Subject Object
+	// goverter:map StreamID StreamID | optNonEmpty
+	// goverter:map TopicID TopicID | optNonEmpty
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
 	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts
 	// the console's item carries too.
@@ -1663,8 +1665,6 @@ func nilSettingsFault(v providers.SettingsFault) externalapi.NilConnectionSettin
 		return externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultUnsupportedVersion)
 	case providers.SettingsInvalid:
 		return externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultInvalid)
-	case providers.SettingsNotOffered:
-		return externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultNotOffered)
 	}
 	return externalapi.NilConnectionSettingsFault{Null: true}
 }

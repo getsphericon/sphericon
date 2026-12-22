@@ -10,8 +10,7 @@ import java.util.Objects;
 public enum ConnectionSettingsFault implements ValuedEnum {
     Unreadable("unreadable"),
     UnsupportedVersion("unsupportedVersion"),
-    Invalid("invalid"),
-    NotOffered("notOffered");
+    Invalid("invalid");
     public final String value;
     ConnectionSettingsFault(final String value) {
         this.value = value;
@@ -25,7 +24,6 @@ public enum ConnectionSettingsFault implements ValuedEnum {
             case "unreadable": return Unreadable;
             case "unsupportedVersion": return UnsupportedVersion;
             case "invalid": return Invalid;
-            case "notOffered": return NotOffered;
             default: return null;
         }
     }

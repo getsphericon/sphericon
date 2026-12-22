@@ -19,9 +19,5 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Invalid,
         #pragma warning restore CS1591
-        [EnumMember(Value = "notOffered")]
-        #pragma warning disable CS1591
-        NotOffered,
-        #pragma warning restore CS1591
     }
 }

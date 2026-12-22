@@ -93,6 +93,11 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 	if err != nil || !Reconcilable(row, true) || read.saved.From.IsZero() {
 		return read, false, err
 	}
+	declared, err := m.streamOffered(ctx, s, row, target.StreamID, false)
+	if err != nil || !declared {
+		read.gone = err == nil
+		return read, false, err
+	}
 	read.binding, err = m.GetAccountBinding(ctx, s, target.ConnectionID, true)
 	if err != nil {
 		return read, false, err
