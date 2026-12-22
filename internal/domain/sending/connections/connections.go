@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -571,6 +572,10 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		// Archived senders retain their account reference for delivery history. Remove
 		// the credentials and discard the Connection in the same transaction.
 		if err := scope.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
+			return err
+		}
+		// Nothing runs or reads the streams of a discarded Connection, so their rows go with it.
+		if _, err := scope.ConnectionImportStream().Delete().Where(connectionimportstream.ConnectionID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		return scope.Connection().Discard(ctx, id, m.now())

@@ -249,6 +249,18 @@ func (f ConnectionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionMutation", m)
 }
 
+// The ConnectionImportStreamFunc type is an adapter to allow the use of ordinary
+// function as ConnectionImportStream mutator.
+type ConnectionImportStreamFunc func(context.Context, *ent.ConnectionImportStreamMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectionImportStreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectionImportStreamMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionImportStreamMutation", m)
+}
+
 // The ConnectionLimiterFunc type is an adapter to allow the use of ordinary
 // function as ConnectionLimiter mutator.
 type ConnectionLimiterFunc func(context.Context, *ent.ConnectionLimiterMutation) (ent.Value, error)

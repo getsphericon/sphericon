@@ -30,11 +30,10 @@ type OrderImportProgress struct {
 }
 
 func (m *Module) ReadOrderImportProgress(ctx context.Context, s *ent.Scoped, id int64, streamID string) (OrderImportProgress, error) {
-	row, err := m.readImportConnection(ctx, s, id)
+	_, state, err := m.readImportStream(ctx, s, id, streamID)
 	if err != nil {
 		return OrderImportProgress{}, err
 	}
-	state := streamState(row, streamID)
 	return OrderImportProgress{Progress: state.Progress, SyncMode: state.Settings.SyncMode, Parameters: state.Settings.Parameters}, nil
 }
 
@@ -103,7 +102,11 @@ func (m *OrderSync) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64
 	if err != nil {
 		return err
 	}
-	if !SyncsOrders(row, len(row.OrderReconciliation) != 0) {
+	windows, err := reconciliations(ctx, s, id)
+	if err != nil {
+		return err
+	}
+	if !SyncsOrders(row, len(windows) != 0) {
 		return nil
 	}
 	binding, err := m.accounts.GetAccountBinding(ctx, s, id, true)
@@ -117,23 +120,37 @@ func (m *OrderSync) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64
 	var result error
 	for _, stream := range providerfeatures.ReconciledOrderStreams(binding.definition) {
 		live := subscriptions[stream.GetLiveTopicId()]
-		if !live.Active || row.OrderReconciliation[stream.GetId()].From.IsZero() {
+		saved := windows[stream.GetId()]
+		if !live.Active || saved.From.IsZero() {
 			continue
 		}
-		if err := m.reconcileOrderStream(ctx, s, row, binding, stream, live); err != nil {
+		if err := m.reconcileOrderStream(ctx, s, reconciliationRead{connectionID: id, binding: binding, stream: stream, live: live, saved: saved}); err != nil {
 			result = errors.Join(result, err)
 		}
 	}
 	return result
 }
 
-func (m *OrderSync) reconcileOrderStream(ctx context.Context, s *ent.Scoped, row *ent.Connection, binding AccountBinding, stream *v1.ImportStream, live topicSubscription) error {
-	id, streamID := row.ID, stream.GetId()
-	saved := row.OrderReconciliation[streamID]
+// reconciliationRead is one stream's next page: what it is read with, checked again before it is applied.
+type reconciliationRead struct {
+	connectionID int64
+	binding      AccountBinding
+	stream       *v1.ImportStream
+	live         topicSubscription
+	saved        importstream.Reconciliation
+}
+
+func (m *OrderSync) reconcileOrderStream(ctx context.Context, s *ent.Scoped, read reconciliationRead) error {
+	id, binding, stream, live, saved := read.connectionID, read.binding, read.stream, read.live, read.saved
+	streamID := stream.GetId()
 	next := saved
 	if next.Until.IsZero() {
 		next.Until = m.accounts.now().UTC().Add(-reconciliationDelay).Truncate(time.Second)
-		settings := streamState(row, streamID).Settings
+		state, err := readStreamState(ctx, s, id, streamID)
+		if err != nil {
+			return err
+		}
+		settings := state.Settings
 		next.SyncMode, next.Parameters = settings.SyncMode, settings.Parameters
 		if next.SyncMode == "" && len(stream.GetSyncModes()) != 0 {
 			next.SyncMode = stream.GetSyncModes()[0]
@@ -165,10 +182,15 @@ func (m *OrderSync) reconcileOrderStream(ctx context.Context, s *ent.Scoped, row
 		if err != nil {
 			return err
 		}
+		windows, err := reconciliations(ctx, ts, id)
+		if err != nil {
+			return err
+		}
+		fresh, reconciled := windows[streamID]
 		freshLive := subscriptions[stream.GetLiveTopicId()]
 		if freshLive.Key != live.Key || !SyncsOrders(current, freshLive.Active) ||
 			binding.ProviderID != current.ProviderID || int64(binding.Version) != int64(current.SettingsVersion) ||
-			binding.sealed != current.AuthorizationEncrypted || !sameReconciliation(saved, current.OrderReconciliation[streamID]) {
+			binding.sealed != current.AuthorizationEncrypted || !reconciled || !sameReconciliation(saved, fresh) {
 			return nil
 		}
 		if err := m.recordOrderPage(ctx, ts, binding, page, &live.Since); err != nil {
@@ -179,8 +201,10 @@ func (m *OrderSync) reconcileOrderStream(ctx context.Context, s *ent.Scoped, row
 			// Overlap one visibility window so a recently indexed change cannot fall in the gap.
 			next = importstream.Reconciliation{Topic: saved.Topic, From: next.Until.Add(-reconciliationDelay)}
 		}
-		current.OrderReconciliation[streamID] = next
-		return ts.Connection().UpdateOneID(id).SetOrderReconciliation(current.OrderReconciliation).SetLastStoreSyncAt(m.accounts.now()).Exec(ctx)
+		if err := writeReconciliation(ctx, ts, id, streamID, &next); err != nil {
+			return err
+		}
+		return ts.Connection().UpdateOneID(id).SetLastStoreSyncAt(m.accounts.now()).Exec(ctx)
 	})
 }
 

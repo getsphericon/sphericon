@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
@@ -605,6 +606,29 @@ func init() {
 	connectionDescMaxPerDay := connectionFields[10].Descriptor()
 	// connection.MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
 	connection.MaxPerDayValidator = connectionDescMaxPerDay.Validators[0].(func(int) error)
+	connectionimportstreamMixin := schema.ConnectionImportStream{}.Mixin()
+	connectionimportstreamMixinFields0 := connectionimportstreamMixin[0].Fields()
+	_ = connectionimportstreamMixinFields0
+	connectionimportstreamFields := schema.ConnectionImportStream{}.Fields()
+	_ = connectionimportstreamFields
+	// connectionimportstreamDescCreatedAt is the schema descriptor for created_at field.
+	connectionimportstreamDescCreatedAt := connectionimportstreamMixinFields0[0].Descriptor()
+	// connectionimportstream.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectionimportstream.DefaultCreatedAt = connectionimportstreamDescCreatedAt.Default.(func() time.Time)
+	// connectionimportstreamDescUpdatedAt is the schema descriptor for updated_at field.
+	connectionimportstreamDescUpdatedAt := connectionimportstreamMixinFields0[1].Descriptor()
+	// connectionimportstream.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectionimportstream.DefaultUpdatedAt = connectionimportstreamDescUpdatedAt.Default.(func() time.Time)
+	// connectionimportstream.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectionimportstream.UpdateDefaultUpdatedAt = connectionimportstreamDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// connectionimportstreamDescStreamID is the schema descriptor for stream_id field.
+	connectionimportstreamDescStreamID := connectionimportstreamFields[2].Descriptor()
+	// connectionimportstream.StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
+	connectionimportstream.StreamIDValidator = connectionimportstreamDescStreamID.Validators[0].(func(string) error)
+	// connectionimportstreamDescRevision is the schema descriptor for revision field.
+	connectionimportstreamDescRevision := connectionimportstreamFields[7].Descriptor()
+	// connectionimportstream.DefaultRevision holds the default value on creation for the revision field.
+	connectionimportstream.DefaultRevision = connectionimportstreamDescRevision.Default.(int64)
 	connectionlimiterMixin := schema.ConnectionLimiter{}.Mixin()
 	connectionlimiterMixinFields0 := connectionlimiterMixin[0].Fields()
 	_ = connectionlimiterMixinFields0

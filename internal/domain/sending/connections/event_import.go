@@ -25,11 +25,11 @@ func eventImportSettings(saved importstream.State) EventImportSettings {
 }
 
 func (m *Module) EventImportSettings(ctx context.Context, s *ent.Scoped, id int64, streamID string) (EventImportSettings, error) {
-	row, err := readConnection(ctx, s, id, []string{connection.FieldImportStreams})
-	if err != nil {
+	if _, err := readConnection(ctx, s, id, []string{connection.FieldID}); err != nil {
 		return EventImportSettings{}, err
 	}
-	return eventImportSettings(streamState(row, streamID)), nil
+	state, err := readStreamState(ctx, s, id, streamID)
+	return eventImportSettings(state), err
 }
 
 func (m *Module) SaveEventImportSettings(ctx context.Context, s *ent.Scoped, target ImportTarget, options ImportOptions) (EventImportSettings, error) {

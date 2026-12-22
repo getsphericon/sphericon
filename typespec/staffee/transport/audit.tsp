@@ -181,6 +181,9 @@ enum AuditAction {
   eventSourceKeyCreate: "event_source_key.create",
   eventSourceKeyUpdate: "event_source_key.update",
   eventSourceKeyDelete: "event_source_key.delete",
+  integrationKeyRotationCreate: "integration_key_rotation.create",
+  integrationKeyRotationUpdate: "integration_key_rotation.update",
+  integrationKeyRotationDelete: "integration_key_rotation.delete",
 
   /** Created an automation */
   automationCreate: "automation.create",

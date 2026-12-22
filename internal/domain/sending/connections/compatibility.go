@@ -68,8 +68,9 @@ func (c *Compatibility) check(ctx context.Context, executor providerexec.Executo
 	rows, err := client.Connection.Query().Where(connection.ProviderID(providercatalog.ManifestID(candidate)), connection.DiscardedAtIsNil()).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion,
-			connection.FieldAuthorizationEncrypted, connection.FieldImportStreams,
+			connection.FieldAuthorizationEncrypted,
 			connection.FieldTopicSubscriptionsEncrypted).
+		WithImportStreams().
 		WithIntegrations(func(q *ent.IntegrationQuery) {
 			q.Where(integration.DiscardedAtIsNil()).Select(senderFields...)
 		}).WithProviderState().All(ctx)
@@ -164,8 +165,8 @@ type candidateSettings struct {
 // connection judges one Connection. The Status is not blank when the executor could not be asked,
 // which says nothing of the row.
 func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) (judgment, providerexecutor.Status) {
-	for id := range row.ImportStreams {
-		settings := row.ImportStreams[id].Settings
+	for _, saved := range row.Edges.ImportStreams {
+		id, settings := saved.StreamID, streamState(saved).Settings
 		if settings.Mode == customerimportmode.Disabled {
 			continue
 		}

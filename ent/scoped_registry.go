@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
@@ -1914,12 +1915,6 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetLastStoreSyncAt(*src.LastStoreSyncAt)
 				}
 				b.SetAuthorizationEncrypted(src.AuthorizationEncrypted)
-				if !reflect.ValueOf(src.ImportStreams).IsZero() {
-					b.SetImportStreams(src.ImportStreams)
-				}
-				if !reflect.ValueOf(src.OrderReconciliation).IsZero() {
-					b.SetOrderReconciliation(src.OrderReconciliation)
-				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.Connection().CreateBulk(b).Save(ctx)
@@ -1956,12 +1951,81 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "import_streams", Target: "ConnectionImportStream", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).AddImportStreamIDs(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "provider_state", Target: "ConnectionProviderState", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Connection().UpdateOneID(id).SetProviderStateID(target).Exec(ctx)
 					},
 				},
 			},
+		},
+		{
+			Kind:           Kinds["ConnectionImportStream"],
+			Name:           "ConnectionImportStream",
+			Wrapper:        reflect.TypeFor[*ConnectionImportStreamScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionImportStreamUpdate](), reflect.TypeFor[*ConnectionImportStreamUpdateOne](), reflect.TypeFor[*ConnectionImportStreamScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ConnectionImportStream.Query().Where(connectionimportstream.WorkspaceID(ws)).Order(Asc(connectionimportstream.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ConnectionImportStream().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionImportStream().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionImportStream().Update().Where(connectionimportstream.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionImportStream().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionImportStream().Delete().Where(connectionimportstream.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ConnectionImportStream.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ConnectionImportStream().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				b.SetStreamID(src.StreamID)
+				b.SetSettings(src.Settings)
+				b.SetProgress(src.Progress)
+				if !reflect.ValueOf(src.Checkpoint).IsZero() {
+					b.SetCheckpoint(src.Checkpoint)
+				}
+				if src.OccurredBefore != nil {
+					b.SetOccurredBefore(*src.OccurredBefore)
+				}
+				b.SetRevision(src.Revision)
+				if !reflect.ValueOf(src.Reconciliation).IsZero() {
+					b.SetReconciliation(src.Reconciliation)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ConnectionImportStream().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
 		},
 		{
 			Kind:           Kinds["ConnectionLimiter"],

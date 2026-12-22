@@ -56,10 +56,6 @@ const (
 	FieldLastStoreSyncAt = "last_store_sync_at"
 	// FieldAuthorizationEncrypted holds the string denoting the authorization_encrypted field in the database.
 	FieldAuthorizationEncrypted = "authorization_encrypted"
-	// FieldImportStreams holds the string denoting the import_streams field in the database.
-	FieldImportStreams = "import_streams"
-	// FieldOrderReconciliation holds the string denoting the order_reconciliation field in the database.
-	FieldOrderReconciliation = "order_reconciliation"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeStoreOrderEvents holds the string denoting the store_order_events edge name in mutations.
@@ -68,6 +64,8 @@ const (
 	EdgeIntegrations = "integrations"
 	// EdgeLimiter holds the string denoting the limiter edge name in mutations.
 	EdgeLimiter = "limiter"
+	// EdgeImportStreams holds the string denoting the import_streams edge name in mutations.
+	EdgeImportStreams = "import_streams"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
 	EdgeProviderState = "provider_state"
 	// Table holds the table name of the connection in the database.
@@ -100,6 +98,13 @@ const (
 	LimiterInverseTable = "connection_limiters"
 	// LimiterColumn is the table column denoting the limiter relation/edge.
 	LimiterColumn = "connection_id"
+	// ImportStreamsTable is the table that holds the import_streams relation/edge.
+	ImportStreamsTable = "connection_import_streams"
+	// ImportStreamsInverseTable is the table name for the ConnectionImportStream entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionimportstream" package.
+	ImportStreamsInverseTable = "connection_import_streams"
+	// ImportStreamsColumn is the table column denoting the import_streams relation/edge.
+	ImportStreamsColumn = "connection_id"
 	// ProviderStateTable is the table that holds the provider_state relation/edge.
 	ProviderStateTable = "connection_provider_state"
 	// ProviderStateInverseTable is the table name for the ConnectionProviderState entity.
@@ -133,8 +138,6 @@ var Columns = []string{
 	FieldReceptionVerificationEncrypted,
 	FieldLastStoreSyncAt,
 	FieldAuthorizationEncrypted,
-	FieldImportStreams,
-	FieldOrderReconciliation,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -323,6 +326,20 @@ func ByLimiterField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByImportStreamsCount orders the results by import_streams count.
+func ByImportStreamsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newImportStreamsStep(), opts...)
+	}
+}
+
+// ByImportStreams orders the results by import_streams terms.
+func ByImportStreams(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newImportStreamsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByProviderStateField orders the results by provider_state field.
 func ByProviderStateField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -357,6 +374,13 @@ func newLimiterStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, LimiterTable, LimiterColumn),
 	)
 }
+func newImportStreamsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ImportStreamsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ImportStreamsTable, ImportStreamsColumn),
+	)
+}
 func newProviderStateStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -382,6 +406,10 @@ const (
 	ReadsOf_HasLimiter              = "ConnectionLimiter"
 	ReadsOf_HasLimiterWith          = "ConnectionLimiter"
 	ReadsOf_ByLimiterField          = "ConnectionLimiter"
+	ReadsOf_HasImportStreams        = "ConnectionImportStream"
+	ReadsOf_HasImportStreamsWith    = "ConnectionImportStream"
+	ReadsOf_ByImportStreamsCount    = "ConnectionImportStream"
+	ReadsOf_ByImportStreams         = "ConnectionImportStream"
 	ReadsOf_HasProviderState        = "ConnectionProviderState"
 	ReadsOf_HasProviderStateWith    = "ConnectionProviderState"
 	ReadsOf_ByProviderStateField    = "ConnectionProviderState"

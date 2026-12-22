@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
@@ -2098,6 +2099,21 @@ func (_c *WorkspaceCreate) AddConnectionProviderStates(v ...*ConnectionProviderS
 	return _c.AddConnectionProviderStateIDs(ids...)
 }
 
+// AddConnectionImportStreamIDs adds the "connection_import_streams" edge to the ConnectionImportStream entity by IDs.
+func (_c *WorkspaceCreate) AddConnectionImportStreamIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddConnectionImportStreamIDs(ids...)
+	return _c
+}
+
+// AddConnectionImportStreams adds the "connection_import_streams" edges to the ConnectionImportStream entity.
+func (_c *WorkspaceCreate) AddConnectionImportStreams(v ...*ConnectionImportStream) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddConnectionImportStreamIDs(ids...)
+}
+
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
 func (_c *WorkspaceCreate) AddSendingDomainEnvelopeIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddSendingDomainEnvelopeIDs(ids...)
@@ -4117,6 +4133,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionImportStreamsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionImportStreamsTable,
+			Columns: []string{workspace.ConnectionImportStreamsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
