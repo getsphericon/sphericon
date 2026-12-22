@@ -1,0 +1,271 @@
+<?php
+
+namespace Sphericon\Generated\Models;
+
+use Microsoft\Kiota\Abstractions\Serialization\AdditionalDataHolder;
+use Microsoft\Kiota\Abstractions\Serialization\Parsable;
+use Microsoft\Kiota\Abstractions\Serialization\ParseNode;
+use Microsoft\Kiota\Abstractions\Serialization\SerializationWriter;
+use Microsoft\Kiota\Abstractions\Store\BackedModel;
+use Microsoft\Kiota\Abstractions\Store\BackingStore;
+use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
+
+/**
+ * The data of `audit.entry`: the entry as the Audit log shows it
+*/
+class AuditEntryWebhookData implements AdditionalDataHolder, BackedModel, Parsable 
+{
+    /**
+     * @var BackingStore $backingStore Stores model information.
+    */
+    private BackingStore $backingStore;
+    
+    /**
+     * Instantiates a new AuditEntryWebhookData and sets the default values.
+    */
+    public function __construct() {
+        $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
+        $this->setAdditionalData([]);
+    }
+
+    /**
+     * Creates a new instance of the appropriate class based on discriminator value
+     * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
+     * @return AuditEntryWebhookData
+    */
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): AuditEntryWebhookData {
+        return new AuditEntryWebhookData();
+    }
+
+    /**
+     * Gets the action property value. What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on itsown, or the create, update or delete of an audited object
+     * @return AuditAction|null
+    */
+    public function getAction(): ?AuditAction {
+        $val = $this->getBackingStore()->get('action');
+        if (is_null($val) || $val instanceof AuditAction) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'action'");
+    }
+
+    /**
+     * Gets the actor property value. The actor of an Audit entry
+     * @return AuditActor|null
+    */
+    public function getActor(): ?AuditActor {
+        $val = $this->getBackingStore()->get('actor');
+        if (is_null($val) || $val instanceof AuditActor) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'actor'");
+    }
+
+    /**
+     * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @return array<string, mixed>|null
+    */
+    public function getAdditionalData(): ?array {
+        $val = $this->getBackingStore()->get('additionalData');
+        if (is_null($val) || is_array($val)) {
+            /** @var array<string, mixed>|null $val */
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'additionalData'");
+    }
+
+    /**
+     * Gets the BackingStore property value. Stores model information.
+     * @return BackingStore
+    */
+    public function getBackingStore(): BackingStore {
+        return $this->backingStore;
+    }
+
+    /**
+     * Gets the credential property value. What the actor acted with; null for the system and a staff member
+     * @return AuditCredential|null
+    */
+    public function getCredential(): ?AuditCredential {
+        $val = $this->getBackingStore()->get('credential');
+        if (is_null($val) || $val instanceof AuditCredential) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'credential'");
+    }
+
+    /**
+     * Gets the diff property value. Before/after of the changed fields; secrets appear as changed only
+     * @return JsonObject|null
+    */
+    public function getDiff(): ?JsonObject {
+        $val = $this->getBackingStore()->get('diff');
+        if (is_null($val) || $val instanceof JsonObject) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'diff'");
+    }
+
+    /**
+     * The deserialization information for the current model
+     * @return array<string, callable(ParseNode): void>
+    */
+    public function getFieldDeserializers(): array {
+        $o = $this;
+        return  [
+            'action' => fn(ParseNode $n) => $o->setAction($n->getEnumValue(AuditAction::class)),
+            'actor' => fn(ParseNode $n) => $o->setActor($n->getObjectValue([AuditActor::class, 'createFromDiscriminatorValue'])),
+            'credential' => fn(ParseNode $n) => $o->setCredential($n->getObjectValue([AuditCredential::class, 'createFromDiscriminatorValue'])),
+            'diff' => fn(ParseNode $n) => $o->setDiff($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
+            'ip' => fn(ParseNode $n) => $o->setIp($n->getObjectValue([AuditEntryWebhookData_ip::class, 'createFromDiscriminatorValue'])),
+            'requestId' => fn(ParseNode $n) => $o->setRequestId($n->getObjectValue([AuditEntryWebhookData_requestId::class, 'createFromDiscriminatorValue'])),
+            'target' => fn(ParseNode $n) => $o->setTarget($n->getObjectValue([AuditTarget::class, 'createFromDiscriminatorValue'])),
+            'userAgent' => fn(ParseNode $n) => $o->setUserAgent($n->getObjectValue([AuditEntryWebhookData_userAgent::class, 'createFromDiscriminatorValue'])),
+        ];
+    }
+
+    /**
+     * Gets the ip property value. The ip property
+     * @return AuditEntryWebhookData_ip|null
+    */
+    public function getIp(): ?AuditEntryWebhookData_ip {
+        $val = $this->getBackingStore()->get('ip');
+        if (is_null($val) || $val instanceof AuditEntryWebhookData_ip) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'ip'");
+    }
+
+    /**
+     * Gets the requestId property value. The requestId property
+     * @return AuditEntryWebhookData_requestId|null
+    */
+    public function getRequestId(): ?AuditEntryWebhookData_requestId {
+        $val = $this->getBackingStore()->get('requestId');
+        if (is_null($val) || $val instanceof AuditEntryWebhookData_requestId) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'requestId'");
+    }
+
+    /**
+     * Gets the target property value. What an audited change was done to
+     * @return AuditTarget|null
+    */
+    public function getTarget(): ?AuditTarget {
+        $val = $this->getBackingStore()->get('target');
+        if (is_null($val) || $val instanceof AuditTarget) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'target'");
+    }
+
+    /**
+     * Gets the userAgent property value. The userAgent property
+     * @return AuditEntryWebhookData_userAgent|null
+    */
+    public function getUserAgent(): ?AuditEntryWebhookData_userAgent {
+        $val = $this->getBackingStore()->get('userAgent');
+        if (is_null($val) || $val instanceof AuditEntryWebhookData_userAgent) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'userAgent'");
+    }
+
+    /**
+     * Serializes information the current object
+     * @param SerializationWriter $writer Serialization writer to use to serialize this model
+    */
+    public function serialize(SerializationWriter $writer): void {
+        $writer->writeEnumValue('action', $this->getAction());
+        $writer->writeObjectValue('actor', $this->getActor());
+        $writer->writeObjectValue('credential', $this->getCredential());
+        $writer->writeObjectValue('diff', $this->getDiff());
+        $writer->writeObjectValue('ip', $this->getIp());
+        $writer->writeObjectValue('requestId', $this->getRequestId());
+        $writer->writeObjectValue('target', $this->getTarget());
+        $writer->writeObjectValue('userAgent', $this->getUserAgent());
+        $writer->writeAdditionalData($this->getAdditionalData());
+    }
+
+    /**
+     * Sets the action property value. What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on itsown, or the create, update or delete of an audited object
+     * @param AuditAction|null $value Value to set for the action property.
+    */
+    public function setAction(?AuditAction $value): void {
+        $this->getBackingStore()->set('action', $value);
+    }
+
+    /**
+     * Sets the actor property value. The actor of an Audit entry
+     * @param AuditActor|null $value Value to set for the actor property.
+    */
+    public function setActor(?AuditActor $value): void {
+        $this->getBackingStore()->set('actor', $value);
+    }
+
+    /**
+     * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
+     * @param array<string,mixed> $value Value to set for the AdditionalData property.
+    */
+    public function setAdditionalData(?array $value): void {
+        $this->getBackingStore()->set('additionalData', $value);
+    }
+
+    /**
+     * Sets the BackingStore property value. Stores model information.
+     * @param BackingStore $value Value to set for the BackingStore property.
+    */
+    public function setBackingStore(BackingStore $value): void {
+        $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the credential property value. What the actor acted with; null for the system and a staff member
+     * @param AuditCredential|null $value Value to set for the credential property.
+    */
+    public function setCredential(?AuditCredential $value): void {
+        $this->getBackingStore()->set('credential', $value);
+    }
+
+    /**
+     * Sets the diff property value. Before/after of the changed fields; secrets appear as changed only
+     * @param JsonObject|null $value Value to set for the diff property.
+    */
+    public function setDiff(?JsonObject $value): void {
+        $this->getBackingStore()->set('diff', $value);
+    }
+
+    /**
+     * Sets the ip property value. The ip property
+     * @param AuditEntryWebhookData_ip|null $value Value to set for the ip property.
+    */
+    public function setIp(?AuditEntryWebhookData_ip $value): void {
+        $this->getBackingStore()->set('ip', $value);
+    }
+
+    /**
+     * Sets the requestId property value. The requestId property
+     * @param AuditEntryWebhookData_requestId|null $value Value to set for the requestId property.
+    */
+    public function setRequestId(?AuditEntryWebhookData_requestId $value): void {
+        $this->getBackingStore()->set('requestId', $value);
+    }
+
+    /**
+     * Sets the target property value. What an audited change was done to
+     * @param AuditTarget|null $value Value to set for the target property.
+    */
+    public function setTarget(?AuditTarget $value): void {
+        $this->getBackingStore()->set('target', $value);
+    }
+
+    /**
+     * Sets the userAgent property value. The userAgent property
+     * @param AuditEntryWebhookData_userAgent|null $value Value to set for the userAgent property.
+    */
+    public function setUserAgent(?AuditEntryWebhookData_userAgent $value): void {
+        $this->getBackingStore()->set('userAgent', $value);
+    }
+
+}
