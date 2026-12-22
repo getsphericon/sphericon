@@ -85,6 +85,9 @@ forbid_symbol:
       - internal/domain/sending/privaterelayranges/*.go
       # the Tracking host change log, whose rows outlive their Workspace
       - internal/domain/sending/trackinghostchanges/*.go
+      # the hard-delete hook of the Analytics store (ADR 0347): it runs on the mutation's own client,
+      # which no *ent.Unscoped hands over, and records the removal in the transaction of the delete
+      - internal/domain/insights/analyticsstore/*.go
       # the schema state and the Workspace row, for the schema guard
       - internal/infra/db/*.go
       # the event journal and receipts, which a null Workspace may own, and the Workspace row

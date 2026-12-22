@@ -1,6 +1,7 @@
 package conditioncorpus
 
 import (
+	"context"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -8,12 +9,20 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
+
+// Compiler is the part of the Condition module (condition.Module) that Verdicts reads. It is an
+// interface here because test support imports no domain module (easement.yml, testsupport).
+type Compiler interface {
+	Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error)
+	LeftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error)
+}
 
 // Verdicts compiles the case's Condition with m on the scope s and reads which of the Contacts it
 // matches and which it leaves out for unknown engagement, ascending.
-func Verdicts(tb testing.TB, m *condition.Module, s *ent.Scoped, c Case) (matched, leftOut []int64) {
+func Verdicts(tb testing.TB, m Compiler, s *ent.Scoped, c Case) (matched, leftOut []int64) {
 	tb.Helper()
 	ctx := tb.Context()
 	among := c.Among
