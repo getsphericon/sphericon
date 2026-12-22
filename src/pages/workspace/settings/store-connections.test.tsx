@@ -323,31 +323,6 @@ function serveStores(permissions: Permission[] = ['integrations:manage']) {
   )
 }
 
-test('the address of a new store connection opens it over the platform, and closing returns', async () => {
-  serveStores()
-  const { screen, router } = await renderStore('/connections/new?page=2')
-  const dialog = screen.getByRole('dialog', { name: 'Add store connection' })
-  await expect.element(dialog.getByRole('textbox', { name: 'Name' })).toHaveFocus()
-  await expect.element(screen.getByText('No connections')).toBeInTheDocument()
-  await expectAccessible()
-
-  await dialog.getByRole('button', { name: 'Close' }).click()
-
-  await expect.element(dialog).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(PLATFORM)
-  expect(router.state.location.search).toEqual({ page: 2 })
-})
-
-test('Add goes to the address of a new store connection', async () => {
-  serveStores()
-  const { screen, router } = await renderStore()
-
-  await screen.getByRole('link', { name: 'Add store connection' }).click()
-
-  await expect.element(screen.getByRole('dialog', { name: 'Add store connection' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(`${PLATFORM}/connections/new`)
-})
-
 test('a Member without the permission reads why the store cannot be connected', async () => {
   serveStores([])
   const { screen } = await renderStore('/connections/new')

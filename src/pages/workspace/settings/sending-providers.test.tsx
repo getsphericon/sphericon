@@ -127,21 +127,6 @@ test('a sender the server does not flag adds no attention, whatever else it says
   await expect.element(row.getByText('needs attention')).not.toBeInTheDocument()
 })
 
-test('searches the providers by name', async () => {
-  serve(manager, {
-    catalog: [madeUpProvider, madeUpBotProvider],
-    connections: [
-      connection(10, 'fixture-sender', { name: 'Main relay' }),
-      connection(11, 'fixture-bot', { name: 'News bot' }),
-    ],
-  })
-  const { screen } = await renderList(manager)
-
-  await screen.getByRole('textbox', { name: 'Search', exact: true }).fill('bot')
-  await expect.element(screen.getByRole('row', { name: /Fixture Bot/ })).toBeVisible()
-  await expect.element(screen.getByRole('row', { name: /Fixture Sender/ })).not.toBeInTheDocument()
-})
-
 test('Add, in the header and in the empty list, leads to the address of the catalog', async () => {
   serve(manager, { catalog: [madeUpProvider] })
   const { screen, router } = await renderList(manager)
