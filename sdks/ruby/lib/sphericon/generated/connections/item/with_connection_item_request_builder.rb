@@ -7,11 +7,11 @@ require_relative "./checks/checks_request_builder"
 require_relative "./customer_import/customer_import_request_builder"
 require_relative "./dependencies/dependencies_request_builder"
 require_relative "./event_import/event_import_request_builder"
-require_relative "./order_events/order_events_request_builder"
 require_relative "./order_import/order_import_request_builder"
 require_relative "./pause/pause_request_builder"
 require_relative "./resume/resume_request_builder"
 require_relative "./sender_options/sender_options_request_builder"
+require_relative "./store_order_deliveries/store_order_deliveries_request_builder"
 require_relative "./topic_subscriptions/topic_subscriptions_request_builder"
 
 module Sphericon
@@ -45,11 +45,6 @@ module Sphericon
             Sphericon::Generated::Connections::Item::EventImport::EventImportRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
-          # The orderEvents property
-          def order_events
-            Sphericon::Generated::Connections::Item::OrderEvents::OrderEventsRequestBuilder.new(@path_parameters, @request_adapter)
-          end
-
           # The orderImport property
           def order_import
             Sphericon::Generated::Connections::Item::OrderImport::OrderImportRequestBuilder.new(@path_parameters, @request_adapter)
@@ -68,6 +63,11 @@ module Sphericon
           # The senderOptions property
           def sender_options
             Sphericon::Generated::Connections::Item::SenderOptions::SenderOptionsRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The storeOrderDeliveries property
+          def store_order_deliveries
+            Sphericon::Generated::Connections::Item::StoreOrderDeliveries::StoreOrderDeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The topicSubscriptions property

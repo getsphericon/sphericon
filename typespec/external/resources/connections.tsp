@@ -297,30 +297,6 @@ namespace Connections {
 
     @body body: RunOrderImportInput,
   ): RateLimited<OrderImportProgress> | ApiProblem;
-
-  /** Read a page of verified order deliveries for this Connection, newest first, with the exact totals of this Connection's deliveries (ADR 0342). */
-  @list
-  @get
-  @action("order-events")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  op listStoreOrderEvents(
-    ...ResourceParameters<ConnectionResource>,
-    ...NumberedQuery,
-  ): RateLimited<StoreOrderEventHistory> | ApiProblem;
-
-  /** Requeue a store order delivery that exhausted its processing retries. */
-  @post
-  // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.
-  @route("/order-events/{orderEventId}/retry")
-  @requiresScopes(#[ApiTokenScope.integrationsWrite])
-  @effect(Effect.change)
-  op retryStoreOrderEvent(
-    ...IdempotencyKeyHeader,
-
-    /** The failed order delivery ID. */
-    @path orderEventId: EntityId,
-  ): NoContentRateLimited | ApiProblem;
 }
 
 model FirstSenderGenericConfig is OmitProperties<

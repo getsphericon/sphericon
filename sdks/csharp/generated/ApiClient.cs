@@ -31,7 +31,6 @@ using Sphericon.Generated.InitialTokens;
 using Sphericon.Generated.Integrations;
 using Sphericon.Generated.Me;
 using Sphericon.Generated.Messages;
-using Sphericon.Generated.OrderEvents;
 using Sphericon.Generated.PreferenceLinks;
 using Sphericon.Generated.PrivacyDataExports;
 using Sphericon.Generated.PrivacyErasures;
@@ -40,6 +39,7 @@ using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
 using Sphericon.Generated.SendingDomains;
 using Sphericon.Generated.SmsBroadcasts;
+using Sphericon.Generated.StoreOrderDeliveries;
 using Sphericon.Generated.Suppressions;
 using Sphericon.Generated.Tags;
 using Sphericon.Generated.TelegramBroadcasts;
@@ -184,11 +184,6 @@ namespace Sphericon.Generated
         {
             get => new global::Sphericon.Generated.Messages.MessagesRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The orderEvents property</summary>
-        public global::Sphericon.Generated.OrderEvents.OrderEventsRequestBuilder OrderEvents
-        {
-            get => new global::Sphericon.Generated.OrderEvents.OrderEventsRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>The preferenceLinks property</summary>
         public global::Sphericon.Generated.PreferenceLinks.PreferenceLinksRequestBuilder PreferenceLinks
         {
@@ -228,6 +223,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.SmsBroadcasts.SmsBroadcastsRequestBuilder SmsBroadcasts
         {
             get => new global::Sphericon.Generated.SmsBroadcasts.SmsBroadcastsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The storeOrderDeliveries property</summary>
+        public global::Sphericon.Generated.StoreOrderDeliveries.StoreOrderDeliveriesRequestBuilder StoreOrderDeliveries
+        {
+            get => new global::Sphericon.Generated.StoreOrderDeliveries.StoreOrderDeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The suppressions property</summary>
         public global::Sphericon.Generated.Suppressions.SuppressionsRequestBuilder Suppressions

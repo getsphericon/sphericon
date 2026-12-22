@@ -268,16 +268,6 @@ type ConnectionsListParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
-// ConnectionsListStoreOrderEventsParams is parameters of Connections_listStoreOrderEvents operation.
-type ConnectionsListStoreOrderEventsParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
-	Page OptInt32 `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
-	PageSize OptInt32 `json:",omitempty,omitzero"`
-}
-
 // ConnectionsListTopicSubscriptionsParams is parameters of Connections_listTopicSubscriptions operation.
 type ConnectionsListTopicSubscriptionsParams struct {
 	// The Connection ID.
@@ -298,14 +288,6 @@ type ConnectionsResumeParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
-}
-
-// ConnectionsRetryStoreOrderEventParams is parameters of Connections_retryStoreOrderEvent operation.
-type ConnectionsRetryStoreOrderEventParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// The failed order delivery ID.
-	OrderEventID EntityID
 }
 
 // ConnectionsRunCustomerImportParams is parameters of Connections_runCustomerImport operation.
@@ -1026,6 +1008,30 @@ type SkippedEntriesListParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only the skipped entries of this contact.
 	ContactID OptEntityID `json:",omitempty,omitzero"`
+}
+
+// StoreOrderDeliveriesGetParams is parameters of StoreOrderDeliveries_get operation.
+type StoreOrderDeliveriesGetParams struct {
+	// Unique identifier.
+	StoreOrderDeliveryID EntityID
+}
+
+// StoreOrderDeliveriesListParams is parameters of StoreOrderDeliveries_list operation.
+type StoreOrderDeliveriesListParams struct {
+	// The Connection the deliveries belong to.
+	ConnectionID EntityID
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
+// StoreOrderDeliveriesRetryParams is parameters of StoreOrderDeliveries_retry operation.
+type StoreOrderDeliveriesRetryParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	StoreOrderDeliveryID EntityID
 }
 
 // SuppressionsCreateParams is parameters of Suppressions_create operation.

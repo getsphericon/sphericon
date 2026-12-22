@@ -4426,7 +4426,7 @@ export const useSiteConnectionsDiscardStoreOrderEvent = <TError = globalThis.Err
 }
 
 /**
- * Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.
+ * Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.
  */
 export const siteConnectionsRetryStoreOrderEvent = async (workspaceId: EntityId,
     orderEventId: EntityId, options?: RequestInit): Promise<void> => {
@@ -4495,7 +4495,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConnectionsRetryStoreOrderEventMutationError = globalThis.Error & { info?: SiteError; status?: number }
     export type SiteConnectionsRetryStoreOrderEventMutationVariables = {workspaceId: EntityId;orderEventId: EntityId}
 
-    /** Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
+    /** Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
 export const useSiteConnectionsRetryStoreOrderEvent = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsRetryStoreOrderEvent>>, TError,SiteConnectionsRetryStoreOrderEventMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

@@ -211,13 +211,13 @@ func TestExternalSetupListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) 
 		}, func(it externalapi.ConnectionResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorStoreID, 31000082)
 	})
-	t.Run("Store order events of a Connection, newest first", func(t *testing.T) {
+	t.Run("Store order deliveries of a Connection, newest first", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeIntegrationsWrite)
-		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.StoreOrderEventHistory, error) {
-			return c.ConnectionsListStoreOrderEvents(t.Context(), externalapi.ConnectionsListStoreOrderEventsParams{
+		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.StoreOrderDeliveryPage, error) {
+			return c.StoreOrderDeliveriesList(t.Context(), externalapi.StoreOrderDeliveriesListParams{
 				ConnectionID: entityIDString(fixtures.SxCursorStoreID), Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize),
 			})
-		}, func(it externalapi.StoreOrderEvent) externalapi.EntityID { return it.ID },
+		}, func(it externalapi.StoreOrderDeliveryResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorOrderEventCID, fixtures.SxCursorOrderEventBID, fixtures.SxCursorOrderEventAID)
 	})
 	t.Run("Sending domains", func(t *testing.T) {
@@ -386,8 +386,8 @@ func TestExternalSetupListsRefuseAPageOutOfBounds(t *testing.T) {
 			_, err := as(apitokens.ScopeIntegrationsRead).ConnectionsList(t.Context(), externalapi.ConnectionsListParams{PageSize: size, Page: page})
 			return err
 		},
-		"Store order events": func(size, page externalapi.OptInt32) error {
-			_, err := as(apitokens.ScopeIntegrationsWrite).ConnectionsListStoreOrderEvents(t.Context(), externalapi.ConnectionsListStoreOrderEventsParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeShopifyID), PageSize: size, Page: page})
+		"Store order deliveries": func(size, page externalapi.OptInt32) error {
+			_, err := as(apitokens.ScopeIntegrationsWrite).StoreOrderDeliveriesList(t.Context(), externalapi.StoreOrderDeliveriesListParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeShopifyID), PageSize: size, Page: page})
 			return err
 		},
 		"Integrations": func(size, page externalapi.OptInt32) error {

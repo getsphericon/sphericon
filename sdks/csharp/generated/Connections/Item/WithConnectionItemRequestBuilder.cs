@@ -8,11 +8,11 @@ using Sphericon.Generated.Connections.Item.Checks;
 using Sphericon.Generated.Connections.Item.CustomerImport;
 using Sphericon.Generated.Connections.Item.Dependencies;
 using Sphericon.Generated.Connections.Item.EventImport;
-using Sphericon.Generated.Connections.Item.OrderEvents;
 using Sphericon.Generated.Connections.Item.OrderImport;
 using Sphericon.Generated.Connections.Item.Pause;
 using Sphericon.Generated.Connections.Item.Resume;
 using Sphericon.Generated.Connections.Item.SenderOptions;
+using Sphericon.Generated.Connections.Item.StoreOrderDeliveries;
 using Sphericon.Generated.Connections.Item.TopicSubscriptions;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -53,11 +53,6 @@ namespace Sphericon.Generated.Connections.Item
         {
             get => new global::Sphericon.Generated.Connections.Item.EventImport.EventImportRequestBuilder(PathParameters, RequestAdapter);
         }
-        /// <summary>The orderEvents property</summary>
-        public global::Sphericon.Generated.Connections.Item.OrderEvents.OrderEventsRequestBuilder OrderEvents
-        {
-            get => new global::Sphericon.Generated.Connections.Item.OrderEvents.OrderEventsRequestBuilder(PathParameters, RequestAdapter);
-        }
         /// <summary>The orderImport property</summary>
         public global::Sphericon.Generated.Connections.Item.OrderImport.OrderImportRequestBuilder OrderImport
         {
@@ -77,6 +72,11 @@ namespace Sphericon.Generated.Connections.Item
         public global::Sphericon.Generated.Connections.Item.SenderOptions.SenderOptionsRequestBuilder SenderOptions
         {
             get => new global::Sphericon.Generated.Connections.Item.SenderOptions.SenderOptionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The storeOrderDeliveries property</summary>
+        public global::Sphericon.Generated.Connections.Item.StoreOrderDeliveries.StoreOrderDeliveriesRequestBuilder StoreOrderDeliveries
+        {
+            get => new global::Sphericon.Generated.Connections.Item.StoreOrderDeliveries.StoreOrderDeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The topicSubscriptions property</summary>
         public global::Sphericon.Generated.Connections.Item.TopicSubscriptions.TopicSubscriptionsRequestBuilder TopicSubscriptions

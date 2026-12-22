@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/qmuntal/stateless"
 	"github.com/riverqueue/river"
 	"google.golang.org/protobuf/proto"
 
@@ -34,7 +35,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
-var errOrderEventNotFound = validation.NotFound("store order event not found", i18n.ErrorsNotFound)
+var errDeliveryNotFound = validation.NotFound("store order delivery not found", i18n.ErrorsNotFound)
+
+// ErrDeliveryNotFailed is the refusal the processing_state table names for a retry of a delivery that is not failed.
+var ErrDeliveryNotFailed = validation.Conflict("store order delivery is not failed", i18n.ErrorsStoreOrderDeliveryNotFailed)
 
 var _ = db.Declare(
 	db.Fault("storeorderevent_workspace_id_connection_id_delivery_key", "callback intake inserts ON CONFLICT DO NOTHING for a delivery key"),
@@ -127,7 +131,7 @@ func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, connection
 		return pagination.Page[*ent.StoreOrderEvent]{}, err
 	}
 	rows, err := query().Order(ent.Desc(storeorderevent.FieldID)).Limit(p.PageSize).Offset(p.Offset()).
-		Select(storeorderevent.FieldID, storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState, storeorderevent.FieldOperations, storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy).All(ctx)
+		Select(deliveryMetadata...).All(ctx)
 	if err != nil {
 		return pagination.Page[*ent.StoreOrderEvent]{}, err
 	}
@@ -139,42 +143,73 @@ func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, connection
 	}, nil
 }
 
-func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {
-	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
+// deliveryMetadata is what a delivery is read with: its metadata and operations, never the stored order.
+var deliveryMetadata = []string{
+	storeorderevent.FieldID, storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState, storeorderevent.FieldOperations,
+	storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy,
+}
+
+// ReadDelivery reads one delivery of the scope's Workspace, with its operations, by its own id.
+func (m *OrderHooks) ReadDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.StoreOrderEvent, error) {
+	return readDelivery(ctx, s, deliveryID)
+}
+
+func readDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.StoreOrderEvent, error) {
+	delivery, err := s.StoreOrderEvent().Query().Where(storeorderevent.ID(deliveryID)).Select(deliveryMetadata...).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, errDeliveryNotFound
+	}
+	return delivery, err
+}
+
+// RetryDelivery requeues a failed delivery and returns it as it stands after the retry. The
+// processing_state table refuses a delivery that is not failed with ErrDeliveryNotFailed, on every
+// surface.
+func (m *OrderHooks) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.StoreOrderEvent, error) {
+	var retried *ent.StoreOrderEvent
+	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
-		event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).Only(ctx)
+		delivery, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(deliveryID)).Only(ctx)
 		if ent.IsNotFound(err) {
-			return errOrderEventNotFound
+			return errDeliveryNotFound
 		}
 		if err != nil {
 			return err
 		}
-		id := event.ConnectionID
+		id := delivery.ConnectionID
 		account, err := m.connections.Get(ctx, ts, id)
 		if err != nil {
 			return err
 		}
-		if event.ProcessingState != storeorderprocessing.Failed {
-			return nil
+		// The table decides before the operations are rewritten; the write that follows is conditional on the state read.
+		if _, err := lifecycle.Decide(ctx, func(write lifecycle.Write[storeorderprocessing.State]) *stateless.StateMachine {
+			return orderEventMachine(delivery.ProcessingState, lifecycle.Storage[storeorderprocessing.State]{Write: write})
+		}, storeorderprocessing.Pending); err != nil {
+			return err
 		}
-		if position := storeorderprocessing.Next(event.Operations); position >= 0 {
-			event.Operations[position].Outcome = storeorderprocessing.OperationPending
-			if err := ts.StoreOrderEvent().UpdateOneID(eventID).SetOperations(event.Operations).Exec(ctx); err != nil {
+		if position := storeorderprocessing.Next(delivery.Operations); position >= 0 {
+			delivery.Operations[position].Outcome = storeorderprocessing.OperationPending
+			if err := ts.StoreOrderEvent().UpdateOneID(deliveryID).SetOperations(delivery.Operations).Exec(ctx); err != nil {
 				return err
 			}
 		}
-		if err := m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Pending); err != nil {
+		if err := m.moveOrderEvent(ctx, ts, deliveryID, delivery.ProcessingState, storeorderprocessing.Pending); err != nil {
 			return err
 		}
-		if err := q.Enqueue(ctx, connections.ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: event.ID}, nil); err != nil {
+		if err := q.Enqueue(ctx, connections.ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: delivery.ID}, nil); err != nil {
 			return err
 		}
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
+		if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: events.ActionConnectionOrderEventRetry,
 			TargetType: connection.Label, TargetID: strconv.FormatInt(id, 10), TargetName: account.Name,
-			Diff: map[string]any{"eventId": strconv.FormatInt(eventID, 10)},
-		})
+			Diff: map[string]any{"eventId": strconv.FormatInt(deliveryID, 10)},
+		}); err != nil {
+			return err
+		}
+		retried, err = readDelivery(ctx, ts, deliveryID)
+		return err
 	})
+	return retried, err
 }
 
 // DiscardEvent drops a failed delivery and its order data without applying it. A delivery that is not failed
@@ -239,7 +274,7 @@ func (m *OrderHooks) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eve
 func (m *OrderHooks) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (*ent.Connection, *ent.StoreOrderEvent, error) {
 	event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).Only(ctx)
 	if ent.IsNotFound(err) {
-		return nil, nil, errOrderEventNotFound
+		return nil, nil, errDeliveryNotFound
 	}
 	if err != nil {
 		return nil, nil, err
@@ -390,8 +425,7 @@ func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.C
 }
 
 func (m *OrderHooks) moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next storeorderprocessing.State) error {
-	machine := lifecycle.New(lifecycle.Storage[storeorderprocessing.State]{
-		Read: func(context.Context) (storeorderprocessing.State, error) { return before, nil },
+	return orderEventMachine(before, lifecycle.Storage[storeorderprocessing.State]{
 		Write: func(ctx context.Context, from, to storeorderprocessing.State) (bool, error) {
 			update := s.StoreOrderEvent().Update().Where(storeorderevent.ID(id), storeorderevent.ProcessingStateEQ(from)).
 				SetProcessingState(to)
@@ -405,17 +439,33 @@ func (m *OrderHooks) moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64
 			count, err := update.Save(ctx)
 			return count == 1, err
 		},
-	})
+	}).FireCtx(ctx, next)
+}
+
+// orderEventMachine is the table of legal moves of the processing_state of a delivery that stands in
+// before, over the write of storage (its Read is not called). A move is fired by the state it
+// goes to. Only a failed delivery goes back to pending, a retry: every other state refuses it with
+// ErrDeliveryNotFailed (ADR 0208). Fire it once.
+func orderEventMachine(before storeorderprocessing.State, storage lifecycle.Storage[storeorderprocessing.State]) *stateless.StateMachine {
+	machine, _ := lifecycle.Loaded(before, storage.Write)
+	refuse := lifecycle.Refusing(machine)
 	machine.Configure(storeorderprocessing.Pending).
 		Permit(storeorderprocessing.Applied, storeorderprocessing.Applied).
 		Permit(storeorderprocessing.Conflict, storeorderprocessing.Conflict).
 		Permit(storeorderprocessing.Invalid, storeorderprocessing.Invalid).
 		Permit(storeorderprocessing.Ignored, storeorderprocessing.Ignored).
-		Permit(storeorderprocessing.Failed, storeorderprocessing.Failed)
+		Permit(storeorderprocessing.Failed, storeorderprocessing.Failed).
+		Ignore(storeorderprocessing.Pending, refuse.Refuse(ErrDeliveryNotFailed))
 	machine.Configure(storeorderprocessing.Failed).
 		Permit(storeorderprocessing.Pending, storeorderprocessing.Pending).
 		Permit(storeorderprocessing.Discarded, storeorderprocessing.Discarded)
-	return machine.FireCtx(ctx, next)
+	for _, settled := range []storeorderprocessing.State{
+		storeorderprocessing.Applied, storeorderprocessing.Conflict, storeorderprocessing.Invalid,
+		storeorderprocessing.Ignored, storeorderprocessing.Discarded,
+	} {
+		machine.Configure(settled).Ignore(storeorderprocessing.Pending, refuse.Refuse(ErrDeliveryNotFailed))
+	}
+	return machine
 }
 
 // DeliveryKind is a safe label for an inbox delivery. The key itself remains private.

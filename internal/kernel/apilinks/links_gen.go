@@ -97,11 +97,6 @@ func ConnectionsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections").Link()
 }
 
-// ConnectionsListStoreOrderEvents is the link of GET /api/connections/{connectionId}/order-events (Connections_listStoreOrderEvents).
-func ConnectionsListStoreOrderEvents(connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/order-events").Link(connectionId)
-}
-
 // ConnectionsListTopicSubscriptions is the link of GET /api/connections/{connectionId}/topic-subscriptions (Connections_listTopicSubscriptions).
 func ConnectionsListTopicSubscriptions(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/topic-subscriptions").Link(connectionId)
@@ -300,6 +295,16 @@ func SMSBroadcastsReport(broadcastId string) applink.Link {
 // SMSBroadcastsReview is the link of GET /api/sms-broadcasts/{broadcastId}/review (SmsBroadcasts_review).
 func SMSBroadcastsReview(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}/review").Link(broadcastId)
+}
+
+// StoreOrderDeliveriesGet is the link of GET /api/store-order-deliveries/{storeOrderDeliveryId} (StoreOrderDeliveries_get).
+func StoreOrderDeliveriesGet(storeOrderDeliveryId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/store-order-deliveries/{storeOrderDeliveryId}").Link(storeOrderDeliveryId)
+}
+
+// StoreOrderDeliveriesList is the link of GET /api/connections/{connectionId}/store-order-deliveries (StoreOrderDeliveries_list).
+func StoreOrderDeliveriesList(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/store-order-deliveries").Link(connectionId)
 }
 
 // SuppressionsGet is the link of GET /api/suppressions/{suppressionId} (Suppressions_get).
