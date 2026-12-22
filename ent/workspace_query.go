@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -222,6 +223,7 @@ type WorkspaceQuery struct {
 	withIntegrationProviderStates      *IntegrationProviderStateQuery
 	withConnectionProviderStates       *ConnectionProviderStateQuery
 	withConnectionImportStreams        *ConnectionImportStreamQuery
+	withConnectionTopicSubscriptions   *ConnectionTopicSubscriptionQuery
 	withSendingDomainEnvelopes         *SendingDomainEnvelopeQuery
 	withWebhookAttempts                *WebhookAttemptQuery
 	withWebhookEndpointHealths         *WebhookEndpointHealthQuery
@@ -2398,6 +2400,28 @@ func (_q *WorkspaceQuery) QueryConnectionImportStreams() *ConnectionImportStream
 	return query
 }
 
+// QueryConnectionTopicSubscriptions chains the current query on the "connection_topic_subscriptions" edge.
+func (_q *WorkspaceQuery) QueryConnectionTopicSubscriptions() *ConnectionTopicSubscriptionQuery {
+	query := (&ConnectionTopicSubscriptionClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(connectiontopicsubscription.Table, connectiontopicsubscription.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionTopicSubscriptionsTable, workspace.ConnectionTopicSubscriptionsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QuerySendingDomainEnvelopes chains the current query on the "sending_domain_envelopes" edge.
 func (_q *WorkspaceQuery) QuerySendingDomainEnvelopes() *SendingDomainEnvelopeQuery {
 	query := (&SendingDomainEnvelopeClient{config: _q.config}).Query()
@@ -2797,6 +2821,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withIntegrationProviderStates:      _q.withIntegrationProviderStates.Clone(),
 		withConnectionProviderStates:       _q.withConnectionProviderStates.Clone(),
 		withConnectionImportStreams:        _q.withConnectionImportStreams.Clone(),
+		withConnectionTopicSubscriptions:   _q.withConnectionTopicSubscriptions.Clone(),
 		withSendingDomainEnvelopes:         _q.withSendingDomainEnvelopes.Clone(),
 		withWebhookAttempts:                _q.withWebhookAttempts.Clone(),
 		withWebhookEndpointHealths:         _q.withWebhookEndpointHealths.Clone(),
@@ -3876,6 +3901,17 @@ func (_q *WorkspaceQuery) WithConnectionImportStreams(opts ...func(*ConnectionIm
 	return _q
 }
 
+// WithConnectionTopicSubscriptions tells the query-builder to eager-load the nodes that are connected to
+// the "connection_topic_subscriptions" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithConnectionTopicSubscriptions(opts ...func(*ConnectionTopicSubscriptionQuery)) *WorkspaceQuery {
+	query := (&ConnectionTopicSubscriptionClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConnectionTopicSubscriptions = query
+	return _q
+}
+
 // WithSendingDomainEnvelopes tells the query-builder to eager-load the nodes that are connected to
 // the "sending_domain_envelopes" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithSendingDomainEnvelopes(opts ...func(*SendingDomainEnvelopeQuery)) *WorkspaceQuery {
@@ -4009,7 +4045,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [102]bool{
+		loadedTypes = [103]bool{
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
 			_q.withTags != nil,
@@ -4107,6 +4143,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withIntegrationProviderStates != nil,
 			_q.withConnectionProviderStates != nil,
 			_q.withConnectionImportStreams != nil,
+			_q.withConnectionTopicSubscriptions != nil,
 			_q.withSendingDomainEnvelopes != nil,
 			_q.withWebhookAttempts != nil,
 			_q.withWebhookEndpointHealths != nil,
@@ -4865,6 +4902,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace) { n.Edges.ConnectionImportStreams = []*ConnectionImportStream{} },
 			func(n *Workspace, e *ConnectionImportStream) {
 				n.Edges.ConnectionImportStreams = append(n.Edges.ConnectionImportStreams, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withConnectionTopicSubscriptions; query != nil {
+		if err := _q.loadConnectionTopicSubscriptions(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ConnectionTopicSubscriptions = []*ConnectionTopicSubscription{} },
+			func(n *Workspace, e *ConnectionTopicSubscription) {
+				n.Edges.ConnectionTopicSubscriptions = append(n.Edges.ConnectionTopicSubscriptions, e)
 			}); err != nil {
 			return nil, err
 		}
@@ -7809,6 +7855,36 @@ func (_q *WorkspaceQuery) loadConnectionImportStreams(ctx context.Context, query
 	}
 	query.Where(predicate.ConnectionImportStream(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.ConnectionImportStreamsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadConnectionTopicSubscriptions(ctx context.Context, query *ConnectionTopicSubscriptionQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ConnectionTopicSubscription)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectiontopicsubscription.FieldWorkspaceID)
+	}
+	query.Where(predicate.ConnectionTopicSubscription(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ConnectionTopicSubscriptionsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

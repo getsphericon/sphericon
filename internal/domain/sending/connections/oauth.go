@@ -422,7 +422,11 @@ func (m *Module) RevokeOAuth(ctx context.Context, s *ent.Scoped, id int64) error
 		if !row.CanChangeAuthorization {
 			return errManagedAction
 		}
-		if topicSubscriptionsInUse(row) {
+		subscribed, err := topicSubscriptionsInUse(ctx, ts, id)
+		if err != nil {
+			return err
+		}
+		if subscribed {
 			return errInUse
 		}
 		if row.AuthorizationEncrypted == "" {

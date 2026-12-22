@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -1902,9 +1903,6 @@ func ScopedEntities() []*ScopedEntity {
 				if !reflect.ValueOf(src.ProviderAccountID).IsZero() {
 					b.SetProviderAccountID(src.ProviderAccountID)
 				}
-				if !reflect.ValueOf(src.TopicSubscriptionsEncrypted).IsZero() {
-					b.SetTopicSubscriptionsEncrypted(src.TopicSubscriptionsEncrypted)
-				}
 				if !reflect.ValueOf(src.ReceptionKey).IsZero() {
 					b.SetReceptionKey(src.ReceptionKey)
 				}
@@ -1954,6 +1952,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "import_streams", Target: "ConnectionImportStream", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Connection().UpdateOneID(id).AddImportStreamIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "topic_subscriptions", Target: "ConnectionTopicSubscription", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).AddTopicSubscriptionIDs(target).Exec(ctx)
 					},
 				},
 				{
@@ -2148,6 +2152,71 @@ func ScopedEntities() []*ScopedEntity {
 				switch via {
 				case ReplantBulk:
 					created, err := s.ConnectionProviderState().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["ConnectionTopicSubscription"],
+			Name:           "ConnectionTopicSubscription",
+			Wrapper:        reflect.TypeFor[*ConnectionTopicSubscriptionScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionTopicSubscriptionUpdate](), reflect.TypeFor[*ConnectionTopicSubscriptionUpdateOne](), reflect.TypeFor[*ConnectionTopicSubscriptionScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ConnectionTopicSubscription.Query().Where(connectiontopicsubscription.WorkspaceID(ws)).Order(Asc(connectiontopicsubscription.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ConnectionTopicSubscription().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionTopicSubscription().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionTopicSubscription().Update().Where(connectiontopicsubscription.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionTopicSubscription().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionTopicSubscription().Delete().Where(connectiontopicsubscription.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ConnectionTopicSubscription.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ConnectionTopicSubscription().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				b.SetTopicID(src.TopicID)
+				if !reflect.ValueOf(src.Parameters).IsZero() {
+					b.SetParameters(src.Parameters)
+				}
+				b.SetDesiredActive(src.DesiredActive)
+				b.SetActive(src.Active)
+				b.SetSubscriptionState(src.SubscriptionState)
+				if !reflect.ValueOf(src.Operation).IsZero() {
+					b.SetOperation(src.Operation)
+				}
+				if !reflect.ValueOf(src.Issue).IsZero() {
+					b.SetIssue(src.Issue)
+				}
+				b.SetRegisteredAt(src.RegisteredAt)
+				b.SetCallbackEncrypted(src.CallbackEncrypted)
+				switch via {
+				case ReplantBulk:
+					created, err := s.ConnectionTopicSubscription().CreateBulk(b).Save(ctx)
 					if err != nil {
 						return 0, err
 					}

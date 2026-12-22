@@ -116,7 +116,6 @@ func (m *Module) readImportConnection(ctx context.Context, s *ent.Scoped, id int
 	return readConnection(ctx, s, id, []string{
 		connection.FieldID, connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldPaused,
 		connection.FieldAuthorizationEncrypted,
-		connection.FieldTopicSubscriptionsEncrypted,
 	})
 }
 
@@ -241,7 +240,7 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPage
 		next.Checkpoint = nil
 		next.OccurredBefore = nil
 	}
-	step, err := m.readStep(ctx, row, importStep{target: in.Run.Target, access: access, saved: saved, next: next}, in.Prepare)
+	step, err := m.readStep(ctx, s, row, importStep{target: in.Run.Target, access: access, saved: saved, next: next}, in.Prepare)
 	if err != nil {
 		return saved.Progress, err
 	}
@@ -265,8 +264,8 @@ type importStep struct {
 }
 
 // readStep reads the page at the step's position and prepares its effects.
-func (m *Module) readStep(ctx context.Context, row *ent.Connection, step importStep, prepare PrepareImportEffects) (importStep, error) {
-	window, liveTopic, initialCutoff, err := m.importWindow(row, step.access.stream, &step.next)
+func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connection, step importStep, prepare PrepareImportEffects) (importStep, error) {
+	window, liveTopic, initialCutoff, err := m.importWindow(ctx, s, row.ID, step.access.stream, &step.next)
 	if err != nil {
 		return step, err
 	}
@@ -306,7 +305,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step importStep,
 			return errImportUnavailable
 		}
 		if step.initialCutoff {
-			since, err := m.topicSubscriptionSince(current, step.liveTopic)
+			since, err := topicSubscriptionSince(ctx, ts, id, step.liveTopic)
 			if err != nil {
 				return err
 			}
@@ -363,14 +362,14 @@ func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, co
 	return s.Connection().UpdateOneID(connectionID).SetLastStoreSyncAt(m.now()).Exec(ctx)
 }
 
-func (m *Module) importWindow(row *ent.Connection, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, liveTopic string, initialCutoff bool, err error) {
+func (m *Module) importWindow(ctx context.Context, s *ent.Scoped, id int64, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, liveTopic string, initialCutoff bool, err error) {
 	if stream.GetReader() != v1.ImportReader_IMPORT_READER_ORDERS {
 		return nil, "", false, nil
 	}
 	liveTopic = stream.GetLiveTopicId()
 	initialCutoff = next.OccurredBefore == nil
 	if initialCutoff {
-		since, err := m.topicSubscriptionSince(row, liveTopic)
+		since, err := topicSubscriptionSince(ctx, s, id, liveTopic)
 		if err != nil {
 			return nil, "", false, err
 		}

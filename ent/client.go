@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -200,6 +201,8 @@ type Client struct {
 	ConnectionLimiter *ConnectionLimiterClient
 	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
 	ConnectionProviderState *ConnectionProviderStateClient
+	// ConnectionTopicSubscription is the client for interacting with the ConnectionTopicSubscription builders.
+	ConnectionTopicSubscription *ConnectionTopicSubscriptionClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
 	ConsentRecord *ConsentRecordClient
 	// ConsentStamp is the client for interacting with the ConsentStamp builders.
@@ -448,6 +451,7 @@ func (c *Client) init() {
 	c.ConnectionImportStream = NewConnectionImportStreamClient(c.config)
 	c.ConnectionLimiter = NewConnectionLimiterClient(c.config)
 	c.ConnectionProviderState = NewConnectionProviderStateClient(c.config)
+	c.ConnectionTopicSubscription = NewConnectionTopicSubscriptionClient(c.config)
 	c.ConsentRecord = NewConsentRecordClient(c.config)
 	c.ConsentStamp = NewConsentStampClient(c.config)
 	c.Contact = NewContactClient(c.config)
@@ -670,6 +674,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ConnectionImportStream:        NewConnectionImportStreamClient(cfg),
 		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConnectionProviderState:       NewConnectionProviderStateClient(cfg),
+		ConnectionTopicSubscription:   NewConnectionTopicSubscriptionClient(cfg),
 		ConsentRecord:                 NewConsentRecordClient(cfg),
 		ConsentStamp:                  NewConsentStampClient(cfg),
 		Contact:                       NewContactClient(cfg),
@@ -819,6 +824,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ConnectionImportStream:        NewConnectionImportStreamClient(cfg),
 		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConnectionProviderState:       NewConnectionProviderStateClient(cfg),
+		ConnectionTopicSubscription:   NewConnectionTopicSubscriptionClient(cfg),
 		ConsentRecord:                 NewConsentRecordClient(cfg),
 		ConsentStamp:                  NewConsentStampClient(cfg),
 		Contact:                       NewContactClient(cfg),
@@ -961,10 +967,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
 		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.Connection,
 		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1002,10 +1008,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AutomationVersion, c.Binding, c.BrandKit, c.Broadcast, c.BroadcastAuthor,
 		c.BroadcastRecipient, c.CapturedMessage, c.Confirmation, c.Connection,
 		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1082,6 +1088,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ConnectionLimiter.mutate(ctx, m)
 	case *ConnectionProviderStateMutation:
 		return c.ConnectionProviderState.mutate(ctx, m)
+	case *ConnectionTopicSubscriptionMutation:
+		return c.ConnectionTopicSubscription.mutate(ctx, m)
 	case *ConsentRecordMutation:
 		return c.ConsentRecord.mutate(ctx, m)
 	case *ConsentStampMutation:
@@ -4976,6 +4984,22 @@ func (c *ConnectionClient) QueryImportStreams(_m *Connection) *ConnectionImportS
 	return query
 }
 
+// QueryTopicSubscriptions queries the topic_subscriptions edge of a Connection.
+func (c *ConnectionClient) QueryTopicSubscriptions(_m *Connection) *ConnectionTopicSubscriptionQuery {
+	query := (&ConnectionTopicSubscriptionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(connectiontopicsubscription.Table, connectiontopicsubscription.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.TopicSubscriptionsTable, connection.TopicSubscriptionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryProviderState queries the provider_state edge of a Connection.
 func (c *ConnectionClient) QueryProviderState(_m *Connection) *ConnectionProviderStateQuery {
 	query := (&ConnectionProviderStateClient{config: c.config}).Query()
@@ -5509,6 +5533,171 @@ func (c *ConnectionProviderStateClient) mutate(ctx context.Context, m *Connectio
 		return (&ConnectionProviderStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ConnectionProviderState mutation op: %q", m.Op())
+	}
+}
+
+// ConnectionTopicSubscriptionClient is a client for the ConnectionTopicSubscription schema.
+type ConnectionTopicSubscriptionClient struct {
+	config
+}
+
+// NewConnectionTopicSubscriptionClient returns a client for the ConnectionTopicSubscription from the given config.
+func NewConnectionTopicSubscriptionClient(c config) *ConnectionTopicSubscriptionClient {
+	return &ConnectionTopicSubscriptionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `connectiontopicsubscription.Hooks(f(g(h())))`.
+func (c *ConnectionTopicSubscriptionClient) Use(hooks ...Hook) {
+	c.hooks.ConnectionTopicSubscription = append(c.hooks.ConnectionTopicSubscription, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `connectiontopicsubscription.Intercept(f(g(h())))`.
+func (c *ConnectionTopicSubscriptionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConnectionTopicSubscription = append(c.inters.ConnectionTopicSubscription, interceptors...)
+}
+
+// Create returns a builder for creating a ConnectionTopicSubscription entity.
+func (c *ConnectionTopicSubscriptionClient) Create() *ConnectionTopicSubscriptionCreate {
+	mutation := newConnectionTopicSubscriptionMutation(c.config, OpCreate)
+	return &ConnectionTopicSubscriptionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConnectionTopicSubscription entities.
+func (c *ConnectionTopicSubscriptionClient) CreateBulk(builders ...*ConnectionTopicSubscriptionCreate) *ConnectionTopicSubscriptionCreateBulk {
+	return &ConnectionTopicSubscriptionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConnectionTopicSubscriptionClient) MapCreateBulk(slice any, setFunc func(*ConnectionTopicSubscriptionCreate, int)) *ConnectionTopicSubscriptionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConnectionTopicSubscriptionCreateBulk{err: fmt.Errorf("calling to ConnectionTopicSubscriptionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConnectionTopicSubscriptionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConnectionTopicSubscriptionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConnectionTopicSubscription.
+func (c *ConnectionTopicSubscriptionClient) Update() *ConnectionTopicSubscriptionUpdate {
+	mutation := newConnectionTopicSubscriptionMutation(c.config, OpUpdate)
+	return &ConnectionTopicSubscriptionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConnectionTopicSubscriptionClient) UpdateOne(_m *ConnectionTopicSubscription) *ConnectionTopicSubscriptionUpdateOne {
+	mutation := newConnectionTopicSubscriptionMutation(c.config, OpUpdateOne, withConnectionTopicSubscription(_m))
+	return &ConnectionTopicSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConnectionTopicSubscriptionClient) UpdateOneID(id int64) *ConnectionTopicSubscriptionUpdateOne {
+	mutation := newConnectionTopicSubscriptionMutation(c.config, OpUpdateOne, withConnectionTopicSubscriptionID(id))
+	return &ConnectionTopicSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConnectionTopicSubscription.
+func (c *ConnectionTopicSubscriptionClient) Delete() *ConnectionTopicSubscriptionDelete {
+	mutation := newConnectionTopicSubscriptionMutation(c.config, OpDelete)
+	return &ConnectionTopicSubscriptionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConnectionTopicSubscriptionClient) DeleteOne(_m *ConnectionTopicSubscription) *ConnectionTopicSubscriptionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConnectionTopicSubscriptionClient) DeleteOneID(id int64) *ConnectionTopicSubscriptionDeleteOne {
+	builder := c.Delete().Where(connectiontopicsubscription.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ConnectionTopicSubscriptionDeleteOne{builder}
+}
+
+// Query returns a query builder for ConnectionTopicSubscription.
+func (c *ConnectionTopicSubscriptionClient) Query() *ConnectionTopicSubscriptionQuery {
+	return &ConnectionTopicSubscriptionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConnectionTopicSubscription},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConnectionTopicSubscription entity by its id.
+func (c *ConnectionTopicSubscriptionClient) Get(ctx context.Context, id int64) (*ConnectionTopicSubscription, error) {
+	return c.Query().Where(connectiontopicsubscription.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConnectionTopicSubscriptionClient) GetX(ctx context.Context, id int64) *ConnectionTopicSubscription {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ConnectionTopicSubscription.
+func (c *ConnectionTopicSubscriptionClient) QueryWorkspace(_m *ConnectionTopicSubscription) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectiontopicsubscription.Table, connectiontopicsubscription.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, connectiontopicsubscription.WorkspaceTable, connectiontopicsubscription.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a ConnectionTopicSubscription.
+func (c *ConnectionTopicSubscriptionClient) QueryConnection(_m *ConnectionTopicSubscription) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectiontopicsubscription.Table, connectiontopicsubscription.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, connectiontopicsubscription.ConnectionTable, connectiontopicsubscription.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ConnectionTopicSubscriptionClient) Hooks() []Hook {
+	return c.hooks.ConnectionTopicSubscription
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConnectionTopicSubscriptionClient) Interceptors() []Interceptor {
+	return c.inters.ConnectionTopicSubscription
+}
+
+func (c *ConnectionTopicSubscriptionClient) mutate(ctx context.Context, m *ConnectionTopicSubscriptionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConnectionTopicSubscriptionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConnectionTopicSubscriptionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConnectionTopicSubscriptionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConnectionTopicSubscriptionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConnectionTopicSubscription mutation op: %q", m.Op())
 	}
 }
 
@@ -25079,6 +25268,22 @@ func (c *WorkspaceClient) QueryConnectionImportStreams(_m *Workspace) *Connectio
 	return query
 }
 
+// QueryConnectionTopicSubscriptions queries the connection_topic_subscriptions edge of a Workspace.
+func (c *WorkspaceClient) QueryConnectionTopicSubscriptions(_m *Workspace) *ConnectionTopicSubscriptionQuery {
+	query := (&ConnectionTopicSubscriptionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(connectiontopicsubscription.Table, connectiontopicsubscription.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionTopicSubscriptionsTable, workspace.ConnectionTopicSubscriptionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySendingDomainEnvelopes queries the sending_domain_envelopes edge of a Workspace.
 func (c *WorkspaceClient) QuerySendingDomainEnvelopes(_m *Workspace) *SendingDomainEnvelopeQuery {
 	query := (&SendingDomainEnvelopeClient{config: c.config}).Query()
@@ -25341,12 +25546,12 @@ type (
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
 		Confirmation, Connection, ConnectionImportStream, ConnectionLimiter,
-		ConnectionProviderState, ConsentRecord, ConsentStamp, Contact, ContactDate,
-		ContactImport, ContactImportChunk, ContactImportReportRow, ContactTag,
-		ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
-		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
-		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
-		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
+		ConnectionProviderState, ConnectionTopicSubscription, ConsentRecord,
+		ConsentStamp, Contact, ContactDate, ContactImport, ContactImportChunk,
+		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
+		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
+		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,
@@ -25372,12 +25577,12 @@ type (
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient, CapturedMessage,
 		Confirmation, Connection, ConnectionImportStream, ConnectionLimiter,
-		ConnectionProviderState, ConsentRecord, ConsentStamp, Contact, ContactDate,
-		ContactImport, ContactImportChunk, ContactImportReportRow, ContactTag,
-		ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
-		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
-		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
-		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
+		ConnectionProviderState, ConnectionTopicSubscription, ConsentRecord,
+		ConsentStamp, Contact, ContactDate, ContactImport, ContactImportChunk,
+		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
+		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
+		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,

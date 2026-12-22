@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -22,30 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
-
-type topicSubscriptionState string
-
-const (
-	topicInactive topicSubscriptionState = ""
-	topicPending  topicSubscriptionState = "pending"
-	topicActive   topicSubscriptionState = "active"
-	topicFailed   topicSubscriptionState = "failed"
-)
-
-type topicSubscription struct {
-	Status        topicSubscriptionState
-	Key           string
-	URL           string
-	Operation     string
-	Parameters    map[string]string
-	DesiredActive bool
-	Active        bool
-	Since         time.Time
-	Issue         CheckIssue
-}
-
-type topicSubscriptions map[string]topicSubscription
 
 type TopicSubscription struct {
 	ID               string
@@ -67,29 +46,6 @@ type TopicSubscriptionChange struct {
 	Origin     origin.Origin
 }
 
-func (m *Module) openTopicSubscriptions(row *ent.Connection) (topicSubscriptions, error) {
-	return openTopicSubscriptions(m.cipher, row)
-}
-
-func openTopicSubscriptions(cipher *secrets.Cipher, row *ent.Connection) (topicSubscriptions, error) {
-	if row.TopicSubscriptionsEncrypted == "" {
-		return make(topicSubscriptions), nil
-	}
-	return secrets.OpenJSON[topicSubscriptions](cipher, row.TopicSubscriptionsEncrypted)
-}
-
-func (m *Module) saveTopicSubscriptions(ctx context.Context, s *ent.Scoped, id int64, subscriptions topicSubscriptions) error {
-	update := s.Connection().UpdateOneID(id)
-	if len(subscriptions) == 0 {
-		return update.ClearTopicSubscriptionsEncrypted().Exec(ctx)
-	}
-	sealed, err := secrets.SealJSON(m.cipher, subscriptions)
-	if err != nil {
-		return err
-	}
-	return update.SetTopicSubscriptionsEncrypted(sealed).Exec(ctx)
-}
-
 func (m *Module) TopicSubscriptions(ctx context.Context, s *ent.Scoped, id int64) ([]TopicSubscription, error) {
 	row, err := readConnection(ctx, s, id, nil)
 	if err != nil {
@@ -103,7 +59,7 @@ func (m *Module) TopicSubscriptions(ctx context.Context, s *ent.Scoped, id int64
 	if len(definitions) == 0 {
 		return items, nil
 	}
-	saved, err := m.openTopicSubscriptions(row)
+	saved, err := topicRows(ctx, s, id)
 	if err != nil {
 		return nil, err
 	}
@@ -122,17 +78,21 @@ func (m *Module) TopicSubscriptions(ctx context.Context, s *ent.Scoped, id int64
 	return items, nil
 }
 
-func topicSubscriptionView(definition *v1.SubscriptionTopic, state topicSubscription, canActivate, canRemove bool) TopicSubscription {
-	status := string(state.Status)
-	if state.Status == topicInactive {
-		status = "inactive"
-	}
-	return TopicSubscription{
+// topicSubscriptionView shows the subscription of the topic definition describes, row being nil
+// when there is none.
+func topicSubscriptionView(definition *v1.SubscriptionTopic, row *ent.ConnectionTopicSubscription, canActivate, canRemove bool) TopicSubscription {
+	view := TopicSubscription{
 		ID: definition.GetId(), DisplayName: definition.GetDisplayName(), ParametersSchema: definition.GetParametersSchemaJson(),
-		Parameters: providercatalog.TopicParameters(definition.GetParametersSchemaJson(), state.Parameters),
-		State:      status, Active: state.Active, DesiredActive: state.DesiredActive, Issue: state.Issue,
-		CanActivate: canActivate, CanRemove: canRemove && state.Key != "",
+		State: "inactive", CanActivate: canActivate,
 	}
+	var parameters map[string]string
+	if row != nil {
+		parameters = row.Parameters
+		view.State, view.Active, view.DesiredActive = string(row.SubscriptionState), row.Active, row.DesiredActive
+		view.Issue, view.CanRemove = CheckIssue(row.Issue), canRemove
+	}
+	view.Parameters = providercatalog.TopicParameters(definition.GetParametersSchemaJson(), parameters)
+	return view
 }
 
 func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange) (TopicSubscription, error) {
@@ -171,8 +131,8 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 	if err != nil {
 		return TopicSubscription{}, err
 	}
-	if state.Operation != "" {
-		state, err = m.applyTopicSubscription(ctx, s, id, topic, state.Operation, providerfeatures.ReconciledOrderStreams(account.definition))
+	if state != nil && state.Operation != "" {
+		state, err = m.applyTopicSubscription(ctx, s, id, account, topic, state.Operation)
 		if err != nil {
 			return TopicSubscription{}, err
 		}
@@ -187,9 +147,11 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 	return topicSubscriptionView(definition, state, canActivate, true), nil
 }
 
-func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange) (topicSubscription, error) {
+// prepareTopicSubscription records what the Member asks of a subscription and gives the change an
+// operation of its own. A change that asks for what already holds gets none.
+func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange) (*ent.ConnectionTopicSubscription, error) {
 	topic := change.TopicID
-	var state topicSubscription
+	var state *ent.ConnectionTopicSubscription
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		if err := m.lockOAuthAccount(ctx, ts, id); err != nil {
@@ -207,76 +169,69 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 				return err
 			}
 		}
-		subscriptions, err := m.openTopicSubscriptions(row)
+		state, err = topicRow(ctx, ts, id, topic)
 		if err != nil {
 			return err
 		}
-		state = subscriptions[topic]
-		if (!change.Active && state.Key == "") ||
-			(change.Active && state.Status == topicActive && maps.Equal(state.Parameters, change.Parameters)) {
+		if (!change.Active && state == nil) || (change.Active && state != nil &&
+			state.SubscriptionState == topicstate.Active && maps.Equal(state.Parameters, change.Parameters)) {
 			return nil
 		}
-		if state.Key == "" {
-			state.Key = credentials.GenerateIngestKey()
-			state.URL = paths.BusinessEventHookEndpoint.Link(strconv.FormatInt(id, 10), state.Key).On(change.Origin)
-			state.Since = m.now().UTC().Truncate(time.Second)
+		operation := credentials.GenerateIngestKey()
+		if state == nil {
+			key := credentials.GenerateIngestKey()
+			sealed, sealErr := secrets.SealJSON(m.cipher, topicCallback{
+				Key: key, URL: paths.BusinessEventHookEndpoint.Link(strconv.FormatInt(id, 10), key).On(change.Origin),
+			})
+			if sealErr != nil {
+				return sealErr
+			}
+			state, err = ts.ConnectionTopicSubscription().Create().SetConnectionID(id).SetTopicID(topic).
+				SetParameters(change.Parameters).SetDesiredActive(true).SetSubscriptionState(topicstate.Pending).
+				SetOperation(operation).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).SetCallbackEncrypted(sealed).Save(ctx)
+			return err
 		}
-		state.Status = topicPending
-		state.Operation = credentials.GenerateIngestKey()
-		state.Issue = ""
-		state.DesiredActive = change.Active
+		update := ts.ConnectionTopicSubscription().UpdateOneID(state.ID).SetDesiredActive(change.Active).
+			SetSubscriptionState(topicstate.Pending).SetOperation(operation).ClearIssue()
 		if change.Active {
-			state.Parameters = change.Parameters
+			update.SetParameters(change.Parameters)
 		}
-		subscriptions[topic] = state
-		return m.saveTopicSubscriptions(ctx, ts, id, subscriptions)
+		state, err = update.Save(ctx)
+		return err
 	})
 	return state, err
 }
 
-func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, topic, operation string, orderStreams []*v1.ImportStream) (topicSubscription, error) {
-	var state topicSubscription
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
-		ts := l.Scope()
-		if err := m.lockOAuthAccount(ctx, ts, id); err != nil {
+// applyTopicSubscription asks the Provider for the change operation names and records its answer.
+// The changes of one subscription take turns under a lock of their own, so they reach the Provider
+// in the order they were asked; the Workspace lock is taken only to record the answer, so those of
+// other subscriptions do not wait for the Provider.
+func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding, topic, operation string) (*ent.ConnectionTopicSubscription, error) {
+	var state *ent.ConnectionTopicSubscription
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("connection-topic:"+topic, id)); err != nil {
+			return err
+		}
+		sent, err := topicRow(ctx, ts, id, topic)
+		state = sent
+		// A later change, or its answer, replaced this one while it waited for its turn.
+		if err != nil || sent == nil || sent.Operation != operation {
 			return err
 		}
 		row, err := readConnection(ctx, ts, id, nil)
 		if err != nil {
 			return err
 		}
-		subscriptions, err := m.openTopicSubscriptions(row)
+		issue, err := m.reconcileTopic(ctx, row, account, sent)
 		if err != nil {
 			return err
 		}
-		state = subscriptions[topic]
-		if state.Status != topicPending || state.Operation != operation {
-			return nil
-		}
-		issue, err := m.reconcileTopic(ctx, ts, row, topic, state)
-		if err != nil {
+		// The Workspace lock, after the subscription's own: nothing takes them the other way round.
+		if err := m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("workspace", ts.WorkspaceID())); err != nil {
 			return err
 		}
-		state.Issue = issue
-		state.Operation = ""
-		state.Status = topicFailed
-		if issue == "" {
-			if state.Active != state.DesiredActive {
-				if err := updateTopicReconciliation(ctx, ts, id, topic, state, orderStreams); err != nil {
-					return err
-				}
-			}
-			state.Active = state.DesiredActive
-			if state.Active {
-				state.Status = topicActive
-			}
-		}
-		subscriptions[topic] = state
-		if issue == "" && !state.Active {
-			delete(subscriptions, topic)
-			state = topicSubscription{}
-		}
-		if err := m.saveTopicSubscriptions(ctx, ts, id, subscriptions); err != nil {
+		state, err = recordTopicAnswer(ctx, ts, sent, issue, providerfeatures.ReconciledOrderStreams(account.definition))
+		if err != nil {
 			return err
 		}
 		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
@@ -284,15 +239,45 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, id i
 	return state, err
 }
 
+// recordTopicAnswer records the Provider's answer to the change sent carries, and returns what is
+// then kept of the subscription. What the Provider confirmed holds even when a later change waits
+// for its turn, which alone settles the state.
+func recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, issue CheckIssue, orderStreams []*v1.ImportStream) (*ent.ConnectionTopicSubscription, error) {
+	current, err := topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
+	if err != nil || current == nil {
+		return nil, err
+	}
+	update := s.ConnectionTopicSubscription().UpdateOneID(current.ID)
+	if issue == "" {
+		if current.Active != sent.DesiredActive {
+			if err := updateTopicReconciliation(ctx, s, sent, orderStreams); err != nil {
+				return nil, err
+			}
+		}
+		update.SetActive(sent.DesiredActive)
+	}
+	switch {
+	case current.Operation != sent.Operation:
+	case issue != "":
+		update.SetSubscriptionState(topicstate.Failed).SetIssue(string(issue)).ClearOperation()
+	case sent.DesiredActive:
+		update.SetSubscriptionState(topicstate.Active).ClearIssue().ClearOperation()
+	default:
+		return nil, s.ConnectionTopicSubscription().DeleteOneID(current.ID).Exec(ctx)
+	}
+	return update.Save(ctx)
+}
+
 // updateTopicReconciliation starts the reconciliation of the order streams a topic keeps live once
 // it is subscribed, and ends that of every stream of it once it is not.
-func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, id int64, topic string, state topicSubscription, orderStreams []*v1.ImportStream) error {
-	if state.DesiredActive {
+func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, orderStreams []*v1.ImportStream) error {
+	id, topic := sent.ConnectionID, sent.TopicID
+	if sent.DesiredActive {
 		for _, stream := range orderStreams {
 			if stream.GetLiveTopicId() != topic {
 				continue
 			}
-			window := importstream.Reconciliation{Topic: topic, From: state.Since}
+			window := importstream.Reconciliation{Topic: topic, From: sent.RegisteredAt}
 			if err := writeReconciliation(ctx, s, id, stream.GetId(), &window); err != nil {
 				return err
 			}
@@ -314,11 +299,12 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, id int64, top
 	return nil
 }
 
-func (m *Module) reconcileTopic(ctx context.Context, s *ent.Scoped, row *ent.Connection, topic string, state topicSubscription) (CheckIssue, error) {
-	// Keep provider failures in the subscription state so the Member can retry.
-	account, err := m.GetAccountBinding(ctx, s, row.ID, state.DesiredActive)
+// reconcileTopic asks the Provider for what sent wants. A failure of the Provider is an issue the
+// subscription keeps, so the Member can retry.
+func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, account AccountBinding, sent *ent.ConnectionTopicSubscription) (CheckIssue, error) {
+	callback, err := openTopicCallback(m.cipher, sent)
 	if err != nil {
-		return IssueTemporarilyUnavailable, ctx.Err()
+		return "", err
 	}
 	reception, err := m.savedReception(row)
 	if err != nil {
@@ -326,8 +312,8 @@ func (m *Module) reconcileTopic(ctx context.Context, s *ent.Scoped, row *ent.Con
 	}
 	result, err := m.catalog.SetTopicSubscription(ctx, &v1.TopicSubscriptionRequest{
 		ProviderId: string(account.ProviderID), SettingsVersion: account.Version,
-		AccountId: account.AccountID, TopicId: topic, Url: state.URL, Active: state.DesiredActive,
-		Parameters: state.Parameters, Credentials: account.Credentials, Oauth: account.OAuth,
+		AccountId: account.AccountID, TopicId: sent.TopicID, Url: callback.URL, Active: sent.DesiredActive,
+		Parameters: sent.Parameters, Credentials: account.Credentials, Oauth: account.OAuth,
 		VerificationSettings: reception.Verification,
 	})
 	if err != nil {
@@ -352,30 +338,34 @@ func (m *Module) topicReceptionReady(ctx context.Context, row *ent.Connection) e
 }
 
 // topicSubscriptionSince reads the initial registration cutoff, even if confirmation is pending.
-func (m *Module) topicSubscriptionSince(row *ent.Connection, topic string) (time.Time, error) {
+func topicSubscriptionSince(ctx context.Context, s *ent.Scoped, connectionID int64, topic string) (time.Time, error) {
 	if topic == "" {
 		return time.Time{}, nil
 	}
-	items, err := m.openTopicSubscriptions(row)
-	if err != nil {
+	row, err := topicRow(ctx, s, connectionID, topic)
+	if err != nil || row == nil {
 		return time.Time{}, err
 	}
-	return items[topic].Since, nil
+	return row.RegisteredAt, nil
 }
 
 // TopicCallbackAddress returns the bound address while the topic has a confirmed
 // or potentially accepted registration. Removal revokes it only on confirmation.
-func (m *Module) TopicCallbackAddress(row *ent.Connection, key string) (string, error) {
-	if key == "" || row.TopicSubscriptionsEncrypted == "" || row.AuthorizationEncrypted == "" {
+func (m *Module) TopicCallbackAddress(ctx context.Context, s *ent.Scoped, row *ent.Connection, key string) (string, error) {
+	if key == "" || row.AuthorizationEncrypted == "" {
 		return "", nil
 	}
-	items, err := m.openTopicSubscriptions(row)
+	items, err := topicRows(ctx, s, row.ID)
 	if err != nil {
 		return "", err
 	}
 	for _, item := range items {
-		if item.Key == key {
-			return item.URL, nil
+		callback, err := openTopicCallback(m.cipher, item)
+		if err != nil {
+			return "", err
+		}
+		if callback.Key == key {
+			return callback.URL, nil
 		}
 	}
 	return "", nil

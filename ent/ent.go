@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -225,6 +226,7 @@ func checkColumn(t, c string) error {
 			connectionimportstream.Table:        connectionimportstream.ValidColumn,
 			connectionlimiter.Table:             connectionlimiter.ValidColumn,
 			connectionproviderstate.Table:       connectionproviderstate.ValidColumn,
+			connectiontopicsubscription.Table:   connectiontopicsubscription.ValidColumn,
 			consentrecord.Table:                 consentrecord.ValidColumn,
 			consentstamp.Table:                  consentstamp.ValidColumn,
 			contact.Table:                       contact.ValidColumn,

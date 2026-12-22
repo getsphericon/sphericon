@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -163,26 +164,6 @@ func (_u *ConnectionUpdate) ClearMaxPerDay() *ConnectionUpdate {
 	return _u
 }
 
-// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
-func (_u *ConnectionUpdate) SetTopicSubscriptionsEncrypted(v string) *ConnectionUpdate {
-	_u.mutation.SetTopicSubscriptionsEncrypted(v)
-	return _u
-}
-
-// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
-func (_u *ConnectionUpdate) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionUpdate {
-	if v != nil {
-		_u.SetTopicSubscriptionsEncrypted(*v)
-	}
-	return _u
-}
-
-// ClearTopicSubscriptionsEncrypted clears the value of the "topic_subscriptions_encrypted" field.
-func (_u *ConnectionUpdate) ClearTopicSubscriptionsEncrypted() *ConnectionUpdate {
-	_u.mutation.ClearTopicSubscriptionsEncrypted()
-	return _u
-}
-
 // SetReceptionKey sets the "reception_key" field.
 func (_u *ConnectionUpdate) SetReceptionKey(v string) *ConnectionUpdate {
 	_u.mutation.SetReceptionKey(v)
@@ -321,6 +302,21 @@ func (_u *ConnectionUpdate) AddImportStreams(v ...*ConnectionImportStream) *Conn
 	return _u.AddImportStreamIDs(ids...)
 }
 
+// AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
+func (_u *ConnectionUpdate) AddTopicSubscriptionIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.AddTopicSubscriptionIDs(ids...)
+	return _u
+}
+
+// AddTopicSubscriptions adds the "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (_u *ConnectionUpdate) AddTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTopicSubscriptionIDs(ids...)
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (_u *ConnectionUpdate) SetProviderStateID(id int64) *ConnectionUpdate {
 	_u.mutation.SetProviderStateID(id)
@@ -412,6 +408,27 @@ func (_u *ConnectionUpdate) RemoveImportStreams(v ...*ConnectionImportStream) *C
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImportStreamIDs(ids...)
+}
+
+// ClearTopicSubscriptions clears all "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (_u *ConnectionUpdate) ClearTopicSubscriptions() *ConnectionUpdate {
+	_u.mutation.ClearTopicSubscriptions()
+	return _u
+}
+
+// RemoveTopicSubscriptionIDs removes the "topic_subscriptions" edge to ConnectionTopicSubscription entities by IDs.
+func (_u *ConnectionUpdate) RemoveTopicSubscriptionIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.RemoveTopicSubscriptionIDs(ids...)
+	return _u
+}
+
+// RemoveTopicSubscriptions removes "topic_subscriptions" edges to ConnectionTopicSubscription entities.
+func (_u *ConnectionUpdate) RemoveTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTopicSubscriptionIDs(ids...)
 }
 
 // ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
@@ -546,12 +563,6 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.ProviderAccountIDCleared() {
 		_spec.ClearField(connection.FieldProviderAccountID, field.TypeString)
-	}
-	if value, ok := _u.mutation.TopicSubscriptionsEncrypted(); ok {
-		_spec.SetField(connection.FieldTopicSubscriptionsEncrypted, field.TypeString, value)
-	}
-	if _u.mutation.TopicSubscriptionsEncryptedCleared() {
-		_spec.ClearField(connection.FieldTopicSubscriptionsEncrypted, field.TypeString)
 	}
 	if value, ok := _u.mutation.ReceptionKey(); ok {
 		_spec.SetField(connection.FieldReceptionKey, field.TypeString, value)
@@ -731,6 +742,51 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TopicSubscriptionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.TopicSubscriptionsTable,
+			Columns: []string{connection.TopicSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTopicSubscriptionsIDs(); len(nodes) > 0 && !_u.mutation.TopicSubscriptionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.TopicSubscriptionsTable,
+			Columns: []string{connection.TopicSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicSubscriptionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.TopicSubscriptionsTable,
+			Columns: []string{connection.TopicSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -918,26 +974,6 @@ func (_u *ConnectionUpdateOne) ClearMaxPerDay() *ConnectionUpdateOne {
 	return _u
 }
 
-// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
-func (_u *ConnectionUpdateOne) SetTopicSubscriptionsEncrypted(v string) *ConnectionUpdateOne {
-	_u.mutation.SetTopicSubscriptionsEncrypted(v)
-	return _u
-}
-
-// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
-func (_u *ConnectionUpdateOne) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionUpdateOne {
-	if v != nil {
-		_u.SetTopicSubscriptionsEncrypted(*v)
-	}
-	return _u
-}
-
-// ClearTopicSubscriptionsEncrypted clears the value of the "topic_subscriptions_encrypted" field.
-func (_u *ConnectionUpdateOne) ClearTopicSubscriptionsEncrypted() *ConnectionUpdateOne {
-	_u.mutation.ClearTopicSubscriptionsEncrypted()
-	return _u
-}
-
 // SetReceptionKey sets the "reception_key" field.
 func (_u *ConnectionUpdateOne) SetReceptionKey(v string) *ConnectionUpdateOne {
 	_u.mutation.SetReceptionKey(v)
@@ -1076,6 +1112,21 @@ func (_u *ConnectionUpdateOne) AddImportStreams(v ...*ConnectionImportStream) *C
 	return _u.AddImportStreamIDs(ids...)
 }
 
+// AddTopicSubscriptionIDs adds the "topic_subscriptions" edge to the ConnectionTopicSubscription entity by IDs.
+func (_u *ConnectionUpdateOne) AddTopicSubscriptionIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.AddTopicSubscriptionIDs(ids...)
+	return _u
+}
+
+// AddTopicSubscriptions adds the "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (_u *ConnectionUpdateOne) AddTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTopicSubscriptionIDs(ids...)
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (_u *ConnectionUpdateOne) SetProviderStateID(id int64) *ConnectionUpdateOne {
 	_u.mutation.SetProviderStateID(id)
@@ -1167,6 +1218,27 @@ func (_u *ConnectionUpdateOne) RemoveImportStreams(v ...*ConnectionImportStream)
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveImportStreamIDs(ids...)
+}
+
+// ClearTopicSubscriptions clears all "topic_subscriptions" edges to the ConnectionTopicSubscription entity.
+func (_u *ConnectionUpdateOne) ClearTopicSubscriptions() *ConnectionUpdateOne {
+	_u.mutation.ClearTopicSubscriptions()
+	return _u
+}
+
+// RemoveTopicSubscriptionIDs removes the "topic_subscriptions" edge to ConnectionTopicSubscription entities by IDs.
+func (_u *ConnectionUpdateOne) RemoveTopicSubscriptionIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.RemoveTopicSubscriptionIDs(ids...)
+	return _u
+}
+
+// RemoveTopicSubscriptions removes "topic_subscriptions" edges to ConnectionTopicSubscription entities.
+func (_u *ConnectionUpdateOne) RemoveTopicSubscriptions(v ...*ConnectionTopicSubscription) *ConnectionUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTopicSubscriptionIDs(ids...)
 }
 
 // ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
@@ -1331,12 +1403,6 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	}
 	if _u.mutation.ProviderAccountIDCleared() {
 		_spec.ClearField(connection.FieldProviderAccountID, field.TypeString)
-	}
-	if value, ok := _u.mutation.TopicSubscriptionsEncrypted(); ok {
-		_spec.SetField(connection.FieldTopicSubscriptionsEncrypted, field.TypeString, value)
-	}
-	if _u.mutation.TopicSubscriptionsEncryptedCleared() {
-		_spec.ClearField(connection.FieldTopicSubscriptionsEncrypted, field.TypeString)
 	}
 	if value, ok := _u.mutation.ReceptionKey(); ok {
 		_spec.SetField(connection.FieldReceptionKey, field.TypeString, value)
@@ -1516,6 +1582,51 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionimportstream.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TopicSubscriptionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.TopicSubscriptionsTable,
+			Columns: []string{connection.TopicSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTopicSubscriptionsIDs(); len(nodes) > 0 && !_u.mutation.TopicSubscriptionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.TopicSubscriptionsTable,
+			Columns: []string{connection.TopicSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TopicSubscriptionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.TopicSubscriptionsTable,
+			Columns: []string{connection.TopicSubscriptionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectiontopicsubscription.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

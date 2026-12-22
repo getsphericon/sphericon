@@ -119,6 +119,7 @@ var owners = map[string]string{
 	"ConnectionImportStream":        "internal/domain/sending/connections",
 	"ConnectionLimiter":             "internal/domain/sending/providerlimit",
 	"ConnectionProviderState":       "internal/domain/sending/connections",
+	"ConnectionTopicSubscription":   "internal/domain/sending/connections",
 	"ProviderOAuthAttempt":          "internal/domain/sending/connections",
 	"Contact":                       "internal/domain/contacts/contacts",
 	"ContactDate":                   "internal/domain/contacts/contacts",

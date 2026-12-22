@@ -137,11 +137,6 @@ func ProviderAccountID(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldProviderAccountID, v))
 }
 
-// TopicSubscriptionsEncrypted applies equality check predicate on the "topic_subscriptions_encrypted" field. It's identical to TopicSubscriptionsEncryptedEQ.
-func TopicSubscriptionsEncrypted(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldTopicSubscriptionsEncrypted, v))
-}
-
 // ReceptionKey applies equality check predicate on the "reception_key" field. It's identical to ReceptionKeyEQ.
 func ReceptionKey(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldReceptionKey, v))
@@ -801,81 +796,6 @@ func ProviderAccountIDContainsFold(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldContainsFold(FieldProviderAccountID, v))
 }
 
-// TopicSubscriptionsEncryptedEQ applies the EQ predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedNEQ applies the NEQ predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedNEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedIn applies the In predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldTopicSubscriptionsEncrypted, vs...))
-}
-
-// TopicSubscriptionsEncryptedNotIn applies the NotIn predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedNotIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldTopicSubscriptionsEncrypted, vs...))
-}
-
-// TopicSubscriptionsEncryptedGT applies the GT predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedGT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedGTE applies the GTE predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedGTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedLT applies the LT predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedLT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedLTE applies the LTE predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedLTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedContains applies the Contains predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedContains(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContains(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedHasPrefix applies the HasPrefix predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedHasPrefix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasPrefix(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedHasSuffix applies the HasSuffix predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedHasSuffix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasSuffix(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedIsNil applies the IsNil predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldTopicSubscriptionsEncrypted))
-}
-
-// TopicSubscriptionsEncryptedNotNil applies the NotNil predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldTopicSubscriptionsEncrypted))
-}
-
-// TopicSubscriptionsEncryptedEqualFold applies the EqualFold predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedEqualFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEqualFold(FieldTopicSubscriptionsEncrypted, v))
-}
-
-// TopicSubscriptionsEncryptedContainsFold applies the ContainsFold predicate on the "topic_subscriptions_encrypted" field.
-func TopicSubscriptionsEncryptedContainsFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContainsFold(FieldTopicSubscriptionsEncrypted, v))
-}
-
 // ReceptionKeyEQ applies the EQ predicate on the "reception_key" field.
 func ReceptionKeyEQ(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldReceptionKey, v))
@@ -1248,6 +1168,29 @@ func HasImportStreams() predicate.Connection {
 func HasImportStreamsWith(preds ...predicate.ConnectionImportStream) predicate.Connection {
 	return predicate.Connection(func(s *sql.Selector) {
 		step := newImportStreamsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTopicSubscriptions applies the HasEdge predicate on the "topic_subscriptions" edge.
+func HasTopicSubscriptions() predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TopicSubscriptionsTable, TopicSubscriptionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTopicSubscriptionsWith applies the HasEdge predicate on the "topic_subscriptions" edge with a given conditions (other predicates).
+func HasTopicSubscriptionsWith(preds ...predicate.ConnectionTopicSubscription) predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := newTopicSubscriptionsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

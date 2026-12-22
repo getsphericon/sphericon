@@ -1290,7 +1290,6 @@ var (
 		{Name: "max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "external_account", Type: field.TypeString, Nullable: true},
 		{Name: "provider_account_id", Type: field.TypeString, Nullable: true},
-		{Name: "topic_subscriptions_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "reception_key", Type: field.TypeString, Nullable: true},
 		{Name: "reception_verification_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
@@ -1305,7 +1304,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[21]},
+				Columns:    []*schema.Column{ConnectionsColumns[20]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1314,7 +1313,7 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[21], ConnectionsColumns[4], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[20], ConnectionsColumns[4], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",
@@ -1447,6 +1446,50 @@ var (
 				Name:    "connectionproviderstate_workspace_id_connection_id",
 				Unique:  false,
 				Columns: []*schema.Column{ConnectionProviderStateColumns[13], ConnectionProviderStateColumns[12]},
+			},
+		},
+	}
+	// ConnectionTopicSubscriptionsColumns holds the columns for the "connection_topic_subscriptions" table.
+	ConnectionTopicSubscriptionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "topic_id", Type: field.TypeString},
+		{Name: "parameters", Type: field.TypeJSON, Nullable: true},
+		{Name: "desired_active", Type: field.TypeBool},
+		{Name: "active", Type: field.TypeBool, Default: false},
+		{Name: "subscription_state", Type: field.TypeEnum, Enums: []string{"pending", "active", "failed"}},
+		{Name: "operation", Type: field.TypeString, Nullable: true},
+		{Name: "issue", Type: field.TypeString, Nullable: true},
+		{Name: "registered_at", Type: field.TypeTime},
+		{Name: "callback_encrypted", Type: field.TypeString},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionTopicSubscriptionsTable holds the schema information for the "connection_topic_subscriptions" table.
+	ConnectionTopicSubscriptionsTable = &schema.Table{
+		Name:       "connection_topic_subscriptions",
+		Columns:    ConnectionTopicSubscriptionsColumns,
+		PrimaryKey: []*schema.Column{ConnectionTopicSubscriptionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_topic_subscriptions_connections_topic_subscriptions",
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[12]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_topic_subscriptions_workspaces_connection_topic_subscriptions",
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[13]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectiontopicsubscription_workspace_id_connection_id_topic_id",
+				Unique:  true,
+				Columns: []*schema.Column{ConnectionTopicSubscriptionsColumns[13], ConnectionTopicSubscriptionsColumns[12], ConnectionTopicSubscriptionsColumns[3]},
 			},
 		},
 	}
@@ -6425,6 +6468,7 @@ var (
 		ConnectionImportStreamsTable,
 		ConnectionLimitersTable,
 		ConnectionProviderStateTable,
+		ConnectionTopicSubscriptionsTable,
 		ConsentRecordsTable,
 		ConsentStampsTable,
 		ContactsTable,
@@ -6657,6 +6701,11 @@ func init() {
 	ConnectionProviderStateTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConnectionProviderStateTable.Annotation = &entsql.Annotation{
 		Table: "connection_provider_state",
+	}
+	ConnectionTopicSubscriptionsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionTopicSubscriptionsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ConnectionTopicSubscriptionsTable.Annotation = &entsql.Annotation{
+		Table: "connection_topic_subscriptions",
 	}
 	ConsentRecordsTable.ForeignKeys[0].RefTable = LegalDocumentVersionsTable
 	ConsentRecordsTable.ForeignKeys[1].RefTable = UsersTable

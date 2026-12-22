@@ -118,7 +118,7 @@ func (m *OrderSync) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64
 	if err != nil {
 		return err
 	}
-	subscriptions, err := m.accounts.openTopicSubscriptions(row)
+	subscriptions, err := topicRows(ctx, s, id)
 	if err != nil {
 		return err
 	}
@@ -126,7 +126,7 @@ func (m *OrderSync) ReconcileOrders(ctx context.Context, s *ent.Scoped, id int64
 	for _, stream := range providerfeatures.ReconciledOrderStreams(binding.definition) {
 		live := subscriptions[stream.GetLiveTopicId()]
 		saved := windows[stream.GetId()]
-		if !live.Active || saved.From.IsZero() {
+		if live == nil || !live.Active || saved.From.IsZero() {
 			continue
 		}
 		if err := m.reconcileOrderStream(ctx, s, reconciliationRead{connectionID: id, binding: binding, stream: stream, live: live, saved: saved}); err != nil {
@@ -141,7 +141,7 @@ type reconciliationRead struct {
 	connectionID int64
 	binding      AccountBinding
 	stream       *v1.ImportStream
-	live         topicSubscription
+	live         *ent.ConnectionTopicSubscription
 	saved        importstream.Reconciliation
 }
 
@@ -183,7 +183,7 @@ func (m *OrderSync) reconcileOrderStream(ctx context.Context, s *ent.Scoped, rea
 		if err != nil {
 			return err
 		}
-		subscriptions, err := m.accounts.openTopicSubscriptions(current)
+		subscriptions, err := topicRows(ctx, ts, id)
 		if err != nil {
 			return err
 		}
@@ -193,12 +193,12 @@ func (m *OrderSync) reconcileOrderStream(ctx context.Context, s *ent.Scoped, rea
 		}
 		fresh, reconciled := windows[streamID]
 		freshLive := subscriptions[stream.GetLiveTopicId()]
-		if freshLive.Key != live.Key || !SyncsOrders(current, freshLive.Active) ||
+		if freshLive == nil || freshLive.ID != live.ID || !SyncsOrders(current, freshLive.Active) ||
 			binding.ProviderID != current.ProviderID || int64(binding.Version) != int64(current.SettingsVersion) ||
 			binding.sealed != current.AuthorizationEncrypted || !reconciled || !sameReconciliation(saved, fresh) {
 			return nil
 		}
-		if err := m.recordOrderPage(ctx, ts, binding, page, &live.Since); err != nil {
+		if err := m.recordOrderPage(ctx, ts, binding, page, &live.RegisteredAt); err != nil {
 			return err
 		}
 		next.Checkpoint = page.GetCheckpoint()

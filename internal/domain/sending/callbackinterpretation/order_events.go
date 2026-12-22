@@ -91,7 +91,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, delivery *
 			return err
 		}
 		if receivingKey != row.ReceptionKey {
-			address, err := m.connections.TopicCallbackAddress(current, receivingKey)
+			address, err := m.connections.TopicCallbackAddress(ctx, ts, current, receivingKey)
 			if err != nil {
 				return err
 			}
