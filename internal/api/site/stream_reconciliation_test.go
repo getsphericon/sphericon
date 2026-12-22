@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -20,7 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -55,6 +55,17 @@ type changingStore struct {
 	reads  []storeRead
 	// onRead, when set, runs before a page is read; its error is the read's.
 	onRead func(storeRead) error
+	// down answers every account check as an outage.
+	down   atomic.Bool
+	checks atomic.Int32
+}
+
+func (s *changingStore) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	s.checks.Add(1)
+	if s.down.Load() {
+		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+	}
+	return s.remoteStore.CheckConnection(ctx, req)
 }
 
 func (s *changingStore) change(shop, id string, at time.Time) {
@@ -538,9 +549,8 @@ func TestAStoppedConnectionIsNotReconciled(t *testing.T) {
 		lost, err := secrets.NewCipher(keyset)
 		require.NoError(t, err)
 		judge := func(cipher *secrets.Cipher) {
-			// test writes: the startup check of an Instance, with the key the settings open for or another.
-			check := connections.NewCompatibility(r.env.Unscoped, cipher, time.Now, integrations.SenderSettingsWriter())
-			assert.Empty(t, check(t.Context(), providerexec.NewRegistry(), nil, r.store.Manifest()))
+			// test writes: the background job of an Instance, with the key the settings open for or another.
+			review(t.Context(), t, r.env, cipher, listing{manifests: []*v1.ProviderManifest{r.store.Manifest()}})
 		}
 		r.changed("a", 5*time.Minute)
 		judge(lost)

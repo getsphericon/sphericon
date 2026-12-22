@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
@@ -236,9 +237,13 @@ func (m *Module) startReconciliation(ctx context.Context, s *ent.Scoped, target 
 
 // failReconciliation puts off a window whose page was not read, for longer with every failure in a
 // row, and ends the job: a job waiting to try again would hold up a Member's import of the stream.
+// A page the Provider's breaker held back leaves the window due, for a later sweep (ADR 0351).
 func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, cause error) (bool, jobrun.Outcome) {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return true, jobrun.Outcome{Err: cause}
+	}
+	if _, ok := errors.AsType[*providerexecutor.PausedError](cause); ok {
+		return true, jobrun.Outcome{}
 	}
 	id, streamID := read.target.ConnectionID, read.target.StreamID
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {

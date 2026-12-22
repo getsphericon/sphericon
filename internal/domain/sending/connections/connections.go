@@ -4,7 +4,6 @@ package connections
 import (
 	"context"
 	"errors"
-	"fmt"
 	"maps"
 	"slices"
 	"strconv"
@@ -159,6 +158,20 @@ func (m *Module) sealSettings(setup providercatalog.Setup, authorization map[str
 	}
 	if setup.AccountFree {
 		return "", nil
+	}
+	return secrets.SealJSON(m.cipher, authorization)
+}
+
+// sealEdited seals the authorization an edit saves. The changes the Member submits are validated
+// whole, and the values carried over from the saved one by the fields this release names.
+func (m *Module) sealEdited(setup providercatalog.Setup, authorization, changes map[string]string) (string, error) {
+	if setup.AccountFree {
+		return m.sealSettings(setup, authorization)
+	}
+	checked := setup.Account.Known(authorization)
+	maps.Copy(checked, changes)
+	if err := setup.ValidateAccount(checked); err != nil {
+		return "", err
 	}
 	return secrets.SealJSON(m.cipher, authorization)
 }
@@ -327,18 +340,12 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, err
 	}
-	// A Connection stopped for its settings (ADR 0349) takes a new authorization in place of one
-	// that may not open or be of another version.
-	unusable := state.SettingsStoppedAt != nil
 	from := narrow.Uint32(int64(current.SettingsVersion))
-	outdated := setup.Version != from
-	if outdated && !unusable && !setup.Reads(from) {
-		return nil, errSettingsChanged
-	}
 	previous, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
-	if err != nil && !unusable {
-		return nil, fmt.Errorf("open Connection %d: %w", id, err)
-	}
+	// A Connection whose settings cannot be used (ADR 0349), stopped for them or not yet judged, takes
+	// a new authorization in place of one that may not open or be of another version.
+	unusable := state.SettingsStoppedAt != nil || err != nil || !setup.Reads(from)
+	outdated := setup.Version != from
 	authorization, previous, err := m.mergedAuthorization(ctx, setup, authorizationEdit{from: from, unusable: unusable, previous: previous, changes: changes})
 	if err != nil {
 		return nil, err
@@ -354,7 +361,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 			}
 		}
 	}
-	sealed, err := m.sealSettings(setup, authorization)
+	sealed, err := m.sealEdited(setup, authorization, changes)
 	if err != nil {
 		return nil, err
 	}
@@ -402,13 +409,6 @@ func (m *Module) mergedAuthorization(ctx context.Context, setup providercatalog.
 	merged = map[string]string{}
 	if !outdated || !edit.unusable {
 		maps.Copy(merged, previous)
-	}
-	if edit.unusable {
-		// A field the adapter no longer declares would fail its schema again.
-		maps.DeleteFunc(merged, func(field, _ string) bool {
-			_, declared := setup.Account.Properties[field]
-			return !declared
-		})
 	}
 	maps.Copy(merged, edit.changes)
 	return merged, previous, nil

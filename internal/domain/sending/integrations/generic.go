@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"maps"
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -153,6 +154,32 @@ func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, in GenericC
 		warnings[i] = messaging.StoredSettingWarning{Code: string(w.Code), Property: w.Property}
 	}
 	return warnings
+}
+
+// keepUnknown carries into an edit of the sender the saved values this release's schema does not
+// name: a release of the same settings version saved them (ADR 0349).
+func (m *Module) keepUnknown(ctx context.Context, row *ent.Integration, in GenericConfig, plaintext []byte) ([]byte, error) {
+	use, err := m.providerCatalog.SenderUse(ctx, in.ProviderID, in.Channel)
+	if err != nil {
+		return nil, err
+	}
+	saved, err := storedGeneric(m.cipher, row)
+	if err != nil {
+		return nil, err
+	}
+	kept := use.Schema.Unknown(saved.Values)
+	if len(kept) == 0 {
+		return plaintext, nil
+	}
+	var edited messaging.GenericSenderConfig
+	if err := json.Unmarshal(plaintext, &edited); err != nil {
+		return nil, err
+	}
+	if edited.Values == nil {
+		edited.Values = map[string]string{}
+	}
+	maps.Copy(edited.Values, kept)
+	return json.Marshal(edited)
 }
 
 // storedGeneric opens the stored config of a generic sender.

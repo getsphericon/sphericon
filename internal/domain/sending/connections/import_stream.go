@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -156,6 +157,9 @@ func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id 
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, StreamId: id, SyncMode: options.SyncMode, Parameters: options.Parameters, Checkpoint: checkpoint, Window: window,
 	})
+	if paused, ok := errors.AsType[*providerexecutor.PausedError](err); ok {
+		return nil, errors.Join(errImportUnavailable, paused)
+	}
 	if err != nil || page == nil {
 		return nil, errImportUnavailable
 	}

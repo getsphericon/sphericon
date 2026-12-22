@@ -128,7 +128,7 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 	if err != nil {
 		return TopicSubscription{}, err
 	}
-	state, err := m.prepareTopicSubscription(ctx, s, id, change)
+	state, err := m.prepareTopicSubscription(ctx, s, id, change, definition.GetParametersSchemaJson())
 	if err != nil {
 		return TopicSubscription{}, err
 	}
@@ -150,7 +150,7 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 
 // prepareTopicSubscription records what the Member asks of a subscription and gives the change an
 // operation of its own. A change that asks for what already holds gets none.
-func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange) (*ent.ConnectionTopicSubscription, error) {
+func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange, schema string) (*ent.ConnectionTopicSubscription, error) {
 	topic := change.TopicID
 	var state *ent.ConnectionTopicSubscription
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
@@ -174,8 +174,12 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		if err != nil {
 			return err
 		}
+		parameters := change.Parameters
+		if state != nil {
+			parameters = providercatalog.KeptTopicParameters(schema, state.Parameters, parameters)
+		}
 		if (!change.Active && state == nil) || (change.Active && state != nil &&
-			state.SubscriptionState == topicstate.Active && maps.Equal(state.Parameters, change.Parameters)) {
+			state.SubscriptionState == topicstate.Active && maps.Equal(state.Parameters, parameters)) {
 			return nil
 		}
 		operation := credentials.GenerateIngestKey()
@@ -195,7 +199,7 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		err = moveSubscription(ctx, ts, state, triggerAsk, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
 			update.SetDesiredActive(change.Active).SetOperation(operation).ClearIssue()
 			if change.Active {
-				update.SetParameters(change.Parameters)
+				update.SetParameters(parameters)
 			}
 		})
 		if err != nil {

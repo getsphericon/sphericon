@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -379,10 +380,14 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 }
 
 // failPage counts a failed read of the run at revision: the run waits to be tried again, or fails.
-// A run written meanwhile is read anew.
+// A run written meanwhile is read anew. A read the Provider's breaker held back counts nothing
+// (ADR 0351): the run waits out the pause.
 func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarget, revision int64, cause error) (bool, jobrun.Outcome) {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return true, jobrun.Outcome{Err: cause}
+	}
+	if paused, ok := errors.AsType[*providerexecutor.PausedError](cause); ok {
+		return true, jobrun.Outcome{Wait: paused.Wait}
 	}
 	var wait time.Duration
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
