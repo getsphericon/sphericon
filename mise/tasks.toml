@@ -474,6 +474,14 @@ extends = "test-db"
 usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
 run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
 
+["test:analyticsstore"]
+description = "The Analytics store's tests (ADR 0347): the one module that links DuckDB, so it builds with cgo, in its own directory and its own go.mod, over the test harness's Postgres; pass go test flags after `--`"
+extends = "test-db"
+dir = "{{config_root}}/ee/analyticsstore"
+env = { CGO_ENABLED = "1" }
+usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags for go test"'
+run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
+
 ["test:mutation"]
 description = "Mutation testing (gremlins) of the code changed against origin/main in the packages whose logic decides what is sent; pass other package directories after `--`. A mutant that lives is a change the tests do not notice: CI runs it on a pull request that touches those packages"
 extends = "test-db"

@@ -54,23 +54,23 @@ func (coreSets) Sets(context.Context, int64, []SetTest) (SetAnswer, error) { ret
 
 // SetTest is one resolved test: exactly one of Event and Order is set. Every relative window is
 // already an absolute bound, counted back by the core's clock and the Workspace time zone, so the
-// source and Postgres read one moment.
+// source and Postgres read one moment. The JSON is what the Analytics store's API carries.
 type SetTest struct {
-	Event *EventSetTest
-	Order *OrderSetTest
+	Event *EventSetTest `json:"event,omitempty"`
+	Order *OrderSetTest `json:"order,omitempty"`
 }
 
 // EventSetTest is an event leaf: the Contact has at least (or at most) Times Events of Action, at
 // or after Since (nil for all time), whose properties pass Filter (nil for every one). Channels and
 // InstanceActivity are the leaf's selection.
 type EventSetTest struct {
-	Action           string
-	Channels         []channels.Channel
-	InstanceActivity bool
-	Operator         conditiontree.EventCountOperator
-	Times            int
-	Since            *time.Time
-	Filter           *conditiontree.EventFilter
+	Action           string                           `json:"action"`
+	Channels         []channels.Channel               `json:"channels,omitempty"`
+	InstanceActivity bool                             `json:"instanceActivity,omitempty"`
+	Operator         conditiontree.EventCountOperator `json:"operator"`
+	Times            int                              `json:"times"`
+	Since            *time.Time                       `json:"since,omitempty"`
+	Filter           *conditiontree.EventFilter       `json:"filter,omitempty"`
 
 	// path is Filter compiled, when the leaf already did.
 	path *Path
@@ -81,14 +81,14 @@ type EventSetTest struct {
 // a line Line holds on (nil for any). The last Order has PlacedSince always: it is placed at or
 // after it, or, with Before, no Order is while one exists.
 type OrderSetTest struct {
-	Measure     conditiontree.OrderMeasure
-	Operator    conditiontree.EventCountOperator
-	Times       int
-	Amount      int64
-	Currency    string
-	PlacedSince *time.Time
-	Before      bool
-	Line        *conditiontree.LineFilter
+	Measure     conditiontree.OrderMeasure       `json:"measure"`
+	Operator    conditiontree.EventCountOperator `json:"operator,omitempty"`
+	Times       int                              `json:"times,omitempty"`
+	Amount      int64                            `json:"amount,omitempty"`
+	Currency    string                           `json:"currency,omitempty"`
+	PlacedSince *time.Time                       `json:"placedSince,omitempty"`
+	Before      bool                             `json:"before,omitempty"`
+	Line        *conditiontree.LineFilter        `json:"line,omitempty"`
 
 	// line is Line compiled, when the leaf already did.
 	line *Path

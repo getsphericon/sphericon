@@ -17,12 +17,14 @@ import (
 	staffhandlers "github.com/getsphericon/sphericon/ee/api/staff"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
+	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
 	"github.com/getsphericon/sphericon/ee/domain/insights/auditentries"
 	"github.com/getsphericon/sphericon/ee/domain/insights/usages"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -32,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 )
 
 // Edition is the Enterprise surface of one running instance.
@@ -52,6 +55,8 @@ type Edition struct {
 	// ServiceCredentials issues and checks the Service credentials of the service endpoints
 	// (ADR 0026); every call refuses without the `staff` license.
 	ServiceCredentials *servicecredentials.Module
+
+	eventSets condition.EventSets
 
 	staffSessions *staffmembers.Sessions
 	bus           *events.Bus
@@ -90,6 +95,8 @@ type Deps struct {
 	// ProviderLimits reads a Workspace's 24-hour sends, which the console shows against its Send
 	// cap.
 	ProviderLimits *providerlimit.Module
+	// AnalyticsStore is how the app reaches the Analytics store (ADR 0347); no URL is none.
+	AnalyticsStore analyticsclient.Config
 }
 
 // New builds the Edition over deps. The Enterprise sections of the Staff console take the core
@@ -112,6 +119,10 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 		Usage:      usage,
 
 		ServiceCredentials: servicecredentials.New(deps.Client, lic, now),
+	}
+	e.eventSets = condition.CoreSets
+	if lic.Has(licensekey.FeatureAnalyticsStore) && deps.AnalyticsStore.URL != "" {
+		e.eventSets = analyticsclient.New(deps.AnalyticsStore, now, httptelemetry.New())
 	}
 	// One Holds for the send path and the console's Enterprise sections: Staff holds count under
 	// the `staff` license, which the console checks before every call.
@@ -175,6 +186,12 @@ func (e *Edition) Holds() *holds.Holds { return e.holds }
 // license): the send path and every read of a hold shown to a Workspace
 // agree on it.
 func (e *Edition) HoldsHonoured() bool { return e.lic.Has(licensekey.FeatureStaff) }
+
+// EventSets is the Condition compiler's Event set port (ADR 0347): the Analytics store's client when
+// `analytics_store` is licensed and the store's address is configured, else the core's, which answers
+// none and leaves every read on Postgres. Whether the store answers a given call is the client's to
+// decide, falling back to Postgres with its reason logged.
+func (e *Edition) EventSets() condition.EventSets { return e.eventSets }
 
 // StaffLicensed reports whether the `staff` license is held: what the Sign-up survey needs,
 // since only the Staff console reads its answers.

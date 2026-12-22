@@ -207,6 +207,8 @@ func (c *ConverterImpl) JobToResource(source *rivertype.JobRow) staff.StaffJob {
 func (c *ConverterImpl) LicenseFeatureToResource(source instancestates.LicenseFeature) staff.StaffLicenseFeature {
 	var staffapiStaffLicenseFeature staff.StaffLicenseFeature
 	switch source {
+	case instancestates.LicenseAnalyticsStore:
+		staffapiStaffLicenseFeature = staff.StaffLicenseFeatureAnalyticsStore
 	case instancestates.LicenseAudit:
 		staffapiStaffLicenseFeature = staff.StaffLicenseFeatureAudit
 	case instancestates.LicenseRetention:

@@ -35,11 +35,15 @@ const (
 	// ADR 0063): one feature, meaningful only together. The Staff member, its sign-in and the
 	// console itself are core.
 	FeatureStaff Feature = "staff"
+	// FeatureAnalyticsStore unlocks the Analytics store (ADR 0347): the process that answers the Event
+	// and Order tests of a Condition from its own copy of them. The store refuses to serve without
+	// it, and the app reads from the store only when it is licensed.
+	FeatureAnalyticsStore Feature = "analytics_store"
 )
 
 // declared is every Feature in the order the constants are declared: the one list of them, which
 // Features and All read.
-var declared = []Feature{FeatureAudit, FeatureRetention, FeatureStaff}
+var declared = []Feature{FeatureAudit, FeatureRetention, FeatureStaff, FeatureAnalyticsStore}
 
 // All lists every Feature a key can license, in the order the constants are declared.
 func All() []Feature { return slices.Clone(declared) }
