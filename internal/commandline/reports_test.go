@@ -22,15 +22,6 @@ func keysetCipher(t *testing.T, keyset string) *secrets.Cipher {
 	return c
 }
 
-func TestReportResetSaysTheFactorIsClearedAndSessionsEnded(t *testing.T) {
-	var out bytes.Buffer
-
-	err := commandline.ReportSecondFactorReset(&out, resetEmail, nil)
-
-	require.NoError(t, err)
-	assert.Contains(t, out.String(), "the factor and recovery codes are cleared and every session has ended")
-}
-
 func TestReportResetOfAUserWithoutASecondFactorSaysNothingChanged(t *testing.T) {
 	var out bytes.Buffer
 

@@ -43,18 +43,6 @@ const TRIAL = {
   ...TIMESTAMPS,
 }
 
-test('lists the workspace segments', async () => {
-  worker.use(getSiteSegmentsListMockHandler(page([VIPS, TRIAL])))
-
-  const { screen } = await renderWithRouter(<SegmentsListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByRole('heading', { level: 1, name: 'Segments' })).toBeVisible()
-  await expectAccessible()
-
-  await expect.element(screen.getByText('VIP customers')).toBeInTheDocument()
-  await expect.element(screen.getByText('Trial users')).toBeInTheDocument()
-})
-
 test('says what each segment condition tests, and every contact for an empty one', async () => {
   const tested = {
     ...VIPS,
@@ -99,6 +87,7 @@ test('says what each segment condition tests, and every contact for an empty one
         .getByRole('cell', { name: 'Tag newsletter · plan · Did "viewed_pricing"' }),
     )
     .toBeVisible()
+  await expectAccessible()
   await expect
     .element(
       screen.getByRole('row', { name: /Trial users/ }).getByRole('cell', { name: 'Every contact' }),

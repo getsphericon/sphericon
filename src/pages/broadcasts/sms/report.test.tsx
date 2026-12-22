@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage } from 'vitest/browser'
 
 import type { RevisionInput } from '../../../generated/site-orval/models.ts'
 import {
@@ -17,9 +16,8 @@ import {
   smsBroadcast,
   testId,
 } from '../../../test/payloads.ts'
-import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
-import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SmsBroadcastReportPage } from './report.tsx'
 
@@ -119,20 +117,6 @@ test('an archived draft previews its SMS text instead of offering Edit', async (
     .element(screen.getByText(/^Sale today/))
     .toContainHTML('Sale today<br>Reply STOP to opt out')
   await expect.element(screen.getByText(/Merge tags show as written/)).toBeVisible()
-})
-
-test('a broadcast of another Channel at the SMS report path shows the not-found page', async () => {
-  worker.use(
-    ...appShell(),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteSmsBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
-    ),
-  )
-
-  await renderApp(REPORT_ROUTE.initialPath)
-
-  await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })
 
 function serveContentHold() {

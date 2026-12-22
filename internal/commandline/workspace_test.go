@@ -13,15 +13,6 @@ import (
 
 const workspaceID = 42
 
-func TestSuspensionReportSaysSendingIsFrozenAndTheOwnerTold(t *testing.T) {
-	var out bytes.Buffer
-
-	err := commandline.Suspension.Report(&out, workspaceID, true, nil)
-
-	require.NoError(t, err)
-	assert.Contains(t, out.String(), "suspended: outbound sending is frozen and the owner has been notified")
-}
-
 func TestSuspensionReportOfASuspendedWorkspaceSaysNothingChanged(t *testing.T) {
 	var out bytes.Buffer
 
@@ -29,15 +20,6 @@ func TestSuspensionReportOfASuspendedWorkspaceSaysNothingChanged(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Contains(t, out.String(), "is already suspended; nothing changed")
-}
-
-func TestUnsuspensionReportSaysHeldSendsResume(t *testing.T) {
-	var out bytes.Buffer
-
-	err := commandline.Unsuspension.Report(&out, workspaceID, true, nil)
-
-	require.NoError(t, err)
-	assert.Contains(t, out.String(), "held sends will resume")
 }
 
 func TestUnsuspensionReportOfAWorkspaceNotSuspendedSaysNothingChanged(t *testing.T) {

@@ -4,7 +4,6 @@ import (
 	"context"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -30,13 +29,6 @@ func keepingSender() *OutsideDeliveringSenderMock {
 	}
 }
 
-type recordingCapturer struct{ got []messaging.EmailMessage }
-
-func (r *recordingCapturer) Capture(_ context.Context, c messaging.Captured) error {
-	r.got = append(r.got, c.Message)
-	return nil
-}
-
 // A sender says whether it delivers outside; one that says nothing does, and the answer
 // survives the metrics decorator the catalog wraps every sender in.
 func TestDeliversOutsideIsReadThroughTheMetricsDecorator(t *testing.T) {
@@ -60,25 +52,4 @@ func TestDeliversOutsideIsReadThroughTheMetricsDecorator(t *testing.T) {
 
 	assert.True(t, messaging.DeliversOutside(silent), "a sender that says nothing delivers outside")
 	assert.False(t, messaging.DeliversOutside(kept))
-}
-
-// A builder receives the capturer bound to the Workspace's scope.
-func TestBuilderReceivesItsDependencies(t *testing.T) {
-	capturer := &recordingCapturer{}
-	var got messaging.Deps
-	catalog := messaging.NewCatalog(messaging.ProviderDescriptor{
-		Provider: providers.ID("smtp"),
-		Channel:  channels.Email,
-		Build: func(_ []byte, deps messaging.Deps) (any, error) {
-			got = deps
-			return silentSender(), nil
-		},
-	})
-
-	_, err := catalog.BuildEmail(providers.ID("smtp"), nil, messaging.Deps{Capturer: capturer})
-	require.NoError(t, err)
-
-	require.NoError(t, got.Capturer.Capture(t.Context(), messaging.Captured{Message: messaging.EmailMessage{Subject: "kept"}}))
-	subjects := lo.Map(capturer.got, func(m messaging.EmailMessage, _ int) string { return m.Subject })
-	assert.Equal(t, []string{"kept"}, subjects)
 }

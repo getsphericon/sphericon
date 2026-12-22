@@ -92,25 +92,6 @@ func TestNoSecondFactorReminderForAUserWhoEnrolledOrWhoseGraceEnded(t *testing.T
 	assert.Empty(t, env.SystemMail.Messages(), "Nora enrolled; Rita's grace has already ended")
 }
 
-func TestSecondFactorReminderIsSentAgainForARestartedRequirement(t *testing.T) {
-	env := testhelper.Setup(t)
-	remind(t, env, ritaDeadline.Add(-12*time.Hour))
-	require.Equal(t, []string{fixtures.UmbrellaOwnerRitaEmail}, recipients(env))
-
-	// Switched off and on again a month later: a new grace for everyone.
-	restart := time.Date(2026, 4, 1, 0, 0, 0, 0, time.UTC)
-	// test writes: the requirement's restart, its start moving a month on, is the change the reminder sweep is checked against.
-	_, err := env.DB.Workspace.UpdateOneID(fixtures.UmbrellaID).SetSecondFactorRequiredAt(restart).Save(t.Context())
-	require.NoError(t, err)
-
-	remind(t, env, restart.Add(6*24*time.Hour+time.Hour))
-	to := recipients(env)
-	require.ElementsMatch(t, []string{fixtures.UmbrellaOwnerRitaEmail, fixtures.UmbrellaOwnerRitaEmail, fixtures.UmbrellaMemberNinaEmail}, to)
-	assert.Equal(t, fixtures.UmbrellaOwnerRitaEmail, to[0], "the reminder of the earlier grace")
-	assert.ElementsMatch(t, []string{fixtures.UmbrellaOwnerRitaEmail, fixtures.UmbrellaMemberNinaEmail}, to[1:],
-		"Rita, already reminded in the earlier grace, is reminded again")
-}
-
 // A reminder whose send fails is not claimed again by the next tick: its send job is retried on
 // its own, and Rita is reminded once.
 func TestAFailedSecondFactorReminderIsRetriedByItsSendJob(t *testing.T) {

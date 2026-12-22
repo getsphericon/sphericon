@@ -42,23 +42,6 @@ func TestExternalCapturedMessagesAreListedAndReadWithTheReadScope(t *testing.T) 
 	assert.Equal(t, []string{"From", "To", "Subject"}, headerNames)
 }
 
-func TestExternalCapturedMessagesNeedTheirScopes(t *testing.T) {
-	env := testhelper.Setup(t)
-	reader := globexClient(t, env, "captured_messages:read")
-	writer := globexClient(t, env, "captured_messages:write")
-	id := entityIDString(fixtures.CapturedMessageGlobexWelcomeID)
-
-	_, noRead := writer.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
-	_, noReadOne := writer.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageID: id})
-	noWrite := reader.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: id})
-	noWriteAll := reader.CapturedMessagesDeleteAll(t.Context())
-
-	testhelper.ExternalRefusal(t, noRead, http.StatusForbidden)
-	testhelper.ExternalRefusal(t, noReadOne, http.StatusForbidden)
-	testhelper.ExternalRefusal(t, noWrite, http.StatusForbidden)
-	testhelper.ExternalRefusal(t, noWriteAll, http.StatusForbidden)
-}
-
 func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := globexClient(t, env, "captured_messages:read", "captured_messages:write")

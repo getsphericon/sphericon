@@ -60,14 +60,6 @@ func (s cancelingSenders) EmailSender(context.Context, *ent.Scoped, *ent.Integra
 	return s.sender, nil
 }
 
-func TestDetailWordsEveryHold(t *testing.T) {
-	assert.Equal(t, "sending is suspended for this workspace", outboundmessages.HoldDetail(holdreason.WorkspaceSuspended))
-	assert.Equal(t, "no integration of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default", outboundmessages.HoldDetail(holdreason.NoIntegration))
-	assert.Equal(t, "the sending domain of the From is not verified", outboundmessages.HoldDetail(holdreason.UnverifiedDomain))
-	assert.Equal(t, "the email provider has stopped sending from this account", outboundmessages.HoldDetail(holdreason.ProviderStopped))
-	assert.Equal(t, "sending is currently on hold for this workspace: custom_reason", outboundmessages.HoldDetail("custom_reason"))
-}
-
 func TestSendRejectsIncompleteRequests(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)

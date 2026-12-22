@@ -116,23 +116,15 @@ test('a user with a second factor also sends a code', async () => {
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
-test('a workspace waiting for erasure is named with the no-restore warning', async () => {
-  serve([], {}, [waiting])(noContent)
-  const { screen } = await renderWithRouter(<ProfilePage />)
-
-  await screen.getByRole('button', { name: 'Delete my user' }).click()
-  await expect
-    .element(screen.getByText(/can no longer be restored once you are gone: Bluth/))
-    .toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('a waiting workspace with another owner is not named in the warning', async () => {
+test('the no-restore warning names only a waiting workspace the user solely owns', async () => {
   serve([], {}, [waiting, shared])(noContent)
   const { screen } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
-  await expect.element(screen.getByText(/once you are gone: Bluth$/)).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/can no longer be restored once you are gone: Bluth$/))
+    .toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText(/Dunder/)).not.toBeInTheDocument()
 })
 

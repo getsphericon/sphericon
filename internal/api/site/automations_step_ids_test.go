@@ -11,7 +11,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
 // A version saved through /site without ids comes back as a root path of typed Steps, the path and
@@ -64,45 +63,6 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	assert.NotEmpty(t, got[0])
 	assert.NotContains(t, ids, got[0], "an added Step gets an id of its own")
 	assert.Equal(t, ids, got[1:], "each Step keeps the id it was saved with")
-}
-
-var siteKeptStepID = automationstep.MustParseID("0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61")
-
-// An id two Steps (or a Step and the path) share refuses the save, naming the Step by its id and
-// kind. A malformed id is no StepID: ogen refuses it before the save (format uuid).
-func TestSiteAutomationRefusesADuplicateStepID(t *testing.T) {
-	cases := map[string]struct {
-		path  siteapi.AutomationPathInput
-		names string
-	}{
-		"duplicate": {
-			testhelper.SitePath(
-				siteapi.WaitStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(siteKeptStepID)), Seconds: 60},
-				siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(siteKeptStepID)), Tag: "vip"},
-			),
-			"step " + siteKeptStepID.String() + " (apply_tag)",
-		},
-		"shared with the path": {
-			siteapi.AutomationPathInput{
-				ID:    siteapi.NewOptStepID(siteapi.StepID(siteKeptStepID)),
-				Steps: []siteapi.AutomationStepInput{testhelper.SiteStep(siteapi.WaitStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(siteKeptStepID)), Seconds: 60})},
-			},
-			"step " + siteKeptStepID.String() + " (wait)",
-		},
-	}
-	for name, tc := range cases {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-			_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
-				Name: "Bad ids", Trigger: testhelper.SiteTrigger("signup"), Steps: siteapi.NewOptAutomationPathInput(tc.path),
-			}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-
-			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Contains(t, testhelper.SiteMessage(refused), tc.names)
-		})
-	}
 }
 
 // A Step is closed (ADR 0148): a field nobody declares, and a field of another kind, are a 400

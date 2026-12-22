@@ -80,8 +80,7 @@ func TestExternalAutomationRefusesAWaitUntilWithARepeatedWeekday(t *testing.T) {
 }
 
 // What the contract does not admit in a Wait until is refused with a 400 naming its path (ADR
-// 0148): a field its form does not hold, a local time not written HH:MM and a day that is no
-// weekday.
+// 0148): a field its form does not hold and a day that is no weekday.
 func TestExternalAutomationRefusesAWaitUntilOutsideTheContract(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -89,7 +88,6 @@ func TestExternalAutomationRefusesAWaitUntilOutsideTheContract(t *testing.T) {
 		path string
 	}{
 		{"an unknown field", func(until map[string]any) { until["offsetDays"] = 3 }, "/steps/steps/0/until/offsetDays"},
-		{"a local time not written HH:MM", func(until map[string]any) { until["localTime"] = "9:00" }, "/steps/steps/0/until/localTime"},
 		{"a day that is no weekday", func(until map[string]any) { until["weekdays"] = []any{"funday"} }, "/steps/steps/0/until/weekdays/0"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

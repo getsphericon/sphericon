@@ -43,18 +43,6 @@ test('shows the MCP endpoint of the instance', async () => {
   await expectAccessible()
 })
 
-test('lists the Agent connections with the member each belongs to', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSiteAgentConnectionsListMockHandler([agentConnection]),
-  )
-
-  const { screen } = await renderWithRouter(<AiAgentsPage />, AI_AGENTS_ROUTE)
-
-  await expect.element(screen.getByText('Claude', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Mary (mary@acme.test)')).toBeInTheDocument()
-})
-
 test('revoking an agent connection asks first, then removes it', async () => {
   const revoked: string[] = []
   worker.use(

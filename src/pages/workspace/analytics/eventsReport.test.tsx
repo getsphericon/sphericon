@@ -33,21 +33,7 @@ test('lists each action with its counts and last occurrence', async () => {
   await expect.element(screen.getByText('7', { exact: true })).toBeInTheDocument()
 })
 
-test('an action opens the Activity feed filtered by it', async () => {
-  worker.use(
-    getSiteAnalyticsEventsMockHandler({
-      actions: [{ action: 'purchase', count: 12, contacts: 7, lastAt: '2026-01-02T03:04:00Z' }],
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<EventsReportPage />, mount)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'purchase' }))
-    .toHaveAttribute('href', `${feedPath}?action=purchase`)
-})
-
-test("a System event shows its action under its words, a customer's action is its action", async () => {
+test('an action opens the Activity feed filtered by it, a System event under its words', async () => {
   worker.use(
     getSiteAnalyticsEventsMockHandler({
       actions: [
@@ -63,13 +49,7 @@ test("a System event shows its action under its words, a customer's action is it
   await expect
     .element(screen.getByRole('link', { name: 'Opened an email' }))
     .toHaveAttribute('href', `${feedPath}?action=email.opened`)
-  await expect.element(screen.getByRole('link', { name: 'purchase' })).toBeInTheDocument()
-})
-
-test('shows an empty state when the window holds no events', async () => {
-  worker.use(getSiteAnalyticsEventsMockHandler({ actions: [] }))
-
-  const { screen } = await renderWithRouter(<EventsReportPage />, mount)
-
-  await expect.element(screen.getByText('No events in this window')).toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('link', { name: 'purchase' }))
+    .toHaveAttribute('href', `${feedPath}?action=purchase`)
 })

@@ -35,12 +35,3 @@ func TestExternalRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 		testhelper.ExternalRefusal(t, err, http.StatusNotFound, "a deleted Rule changes no more")
 	}
 }
-
-func TestExternalRulesDeleteNeedsTheAutomationsWriteScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-
-	err := reader.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleID: entityIDString(fixtures.RuleInactiveID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}

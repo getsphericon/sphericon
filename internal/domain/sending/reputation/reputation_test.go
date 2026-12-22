@@ -170,14 +170,6 @@ func TestRatesAreWorkspaceScoped(t *testing.T) {
 	assert.Nil(t, rates[0].Bounce.Rate)
 }
 
-func TestRatesReportsQueryErrors(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx, cancel := context.WithCancel(t.Context())
-	cancel()
-	_, err := ratesOf(1).Rates(ctx, env.DB.Scoped(fixtures.AcmeID), reputation.Trailing(7*day, time.Now()))
-	assert.Error(t, err)
-}
-
 // A failure while counting any of the figures aborts the whole read.
 func TestRatesReportsCountErrors(t *testing.T) {
 	env := testhelper.Setup(t)

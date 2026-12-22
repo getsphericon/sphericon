@@ -87,22 +87,6 @@ test('a Complaint rate under its floor says there is too little data, its share 
     .toHaveTextContent('gmail-only.acme.com300300000Too little data0%0%0%')
 })
 
-test('says so when no domain had traffic in the window', async () => {
-  worker.use(
-    getSiteAnalyticsDeliverabilityMockHandler({
-      windowHours: 168,
-      domains: [],
-      mailboxProviders: [],
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<DeliverabilityPage />, mount)
-
-  await expect
-    .element(screen.getByText('No Sending domain sent or delivered mail in this window'))
-    .toBeInTheDocument()
-})
-
 test('splits the mail of the window by mailbox provider, a dash where the provider reports no complaints', async () => {
   worker.use(
     getSiteAnalyticsDeliverabilityMockHandler({

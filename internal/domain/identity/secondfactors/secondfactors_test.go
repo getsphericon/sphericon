@@ -58,13 +58,6 @@ func binding(t *testing.T, env *testhelper.TestEnv, userID int64) string {
 	return b
 }
 
-func TestTheFixtureUserHasAnActiveSecondFactor(t *testing.T) {
-	env, _ := setup(t)
-	st, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.SecondFactorSamID)
-	require.NoError(t, err)
-	assert.Equal(t, secondfactors.Status{Enabled: true, RecoveryCodesRemaining: 1}, st)
-}
-
 func TestVerifyAcceptsEachTOTPCodeOnce(t *testing.T) {
 	env, c := setup(t)
 

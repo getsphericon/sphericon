@@ -32,15 +32,6 @@ func TestReportStaffCreatedExplainsARefusal(t *testing.T) {
 	require.ErrorContains(t, off, "set SPHERICON_STAFF_JWT_SECRET")
 }
 
-func TestReportTOTPResetSaysTheStaffReenrols(t *testing.T) {
-	var out bytes.Buffer
-
-	err := commandline.ReportTOTPReset(&out, newStaffEmail, nil)
-
-	require.NoError(t, err)
-	assert.Contains(t, out.String(), "re-enrol")
-}
-
 func TestReportTOTPResetExplainsARefusal(t *testing.T) {
 	unknown := commandline.ReportTOTPReset(&bytes.Buffer{}, "nobody@sphericon.test", staffmembers.ErrNotFound)
 

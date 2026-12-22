@@ -112,15 +112,6 @@ func shortestElapsed(attempts int) time.Duration {
 	return elapsed
 }
 
-// Every attempt up to the last one and five past it waits what the doubling schedule gives.
-func TestHookRetryDelayAgreesWithTheDoublingScheduleUpToTheLastAttempt(t *testing.T) {
-	last := webhook.HookMaxAttempts() + 5
-	for attempt := 1; attempt <= last; attempt++ {
-		got, want := webhook.HookRetryDelay(attempt), doublingDelay(attempt)
-		assert.Equal(t, want, got, "attempt %d", attempt)
-	}
-}
-
 func TestHookRetryDelayAgreesWithTheDoublingSchedule(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
 		attempt := rapid.IntRange(1, 1_000_000).Draw(rt, "attempt")

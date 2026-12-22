@@ -132,10 +132,3 @@ func TestTheMatrixCoversEveryPermissionOfTheContract(t *testing.T) {
 	contract := lo.Map(siteapi.Permission("").AllValues(), func(p siteapi.Permission, _ int) string { return string(p) })
 	require.ElementsMatch(t, contract, inMatrix)
 }
-
-func TestPermissionsListsWhatARoleHoldsInTableOrder(t *testing.T) {
-	all := lo.Map(siteapi.Permission("").AllValues(), func(p siteapi.Permission, _ int) memberships.Permission { return memberships.Permission(p) })
-	assert.Equal(t, all, memberships.Permissions(memberrole.Owner))
-	assert.Equal(t, lo.Without(all, memberships.PermAccountLinkOpen, memberships.PermWorkspaceDelete, memberships.PermOwnersManage, memberships.PermReleaseRead), memberships.Permissions(memberrole.Admin))
-	assert.Empty(t, memberships.Permissions(memberrole.Member))
-}

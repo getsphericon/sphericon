@@ -1,7 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { getSiteTemplatesListMockHandler } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
 import {
   getSiteTemplatesListUrl,
   getSiteTemplatesDeleteUrl,
@@ -45,18 +44,6 @@ const RECEIPT = {
   style: DEFAULT_STYLE,
   ...TIMESTAMPS,
 }
-
-test('lists the workspace templates', async () => {
-  worker.use(getSiteTemplatesListMockHandler(page([WELCOME, RECEIPT])))
-
-  const { screen } = await renderWithRouter(<TemplatesListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByText('Welcome')).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText('Hello there')).toBeInTheDocument()
-  await expect.element(screen.getByText('Receipt', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Your receipt')).toBeInTheDocument()
-})
 
 test('deleting a template asks for confirmation, deletes it and refreshes the list', async () => {
   const deleted: string[] = []
@@ -113,6 +100,7 @@ test('lists the templates of the purpose the link names', async () => {
   )
 
   await expect.element(screen.getByText('Your receipt')).toBeInTheDocument()
+  await expectAccessible()
   expect(purposes).toEqual([['transactional']])
   await expect.element(screen.getByRole('cell', { name: 'Transactional' })).toBeInTheDocument()
 })

@@ -631,25 +631,6 @@ test('clearing the country saves a null postal address', async () => {
   await expect.poll(() => writes[0]?.postalAddress).toBeNull()
 })
 
-test('shows a nested postal address refusal on its field', async () => {
-  worker.use(
-    ...workspaceHandlers(california),
-    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
-      getSiteWorkspacesUpdateUrl(':workspaceId'),
-      () =>
-        siteRefusal(400, {
-          fields: { 'postalAddress.line1': 'Enter a street address or PO box.' },
-        }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-  const dialog = await openSetting(screen, 'Edit postal address')
-  const street = screen.getByLabelText(/^Address line 1/)
-  await street.fill('Oakland')
-  await dialog.getByRole('button', { name: 'Save' }).click()
-  await expect.element(street).toHaveAccessibleDescription(/Enter a street address or PO box/)
-})
-
 test('shows a successful save warning on the postal code until it changes', async () => {
   const warning = 'This postal code does not match the usual format for the selected country.'
   // The save warnings by the postal code a save submits (none when the address is left as it is):

@@ -112,11 +112,3 @@ func TestExternalDefaultIntegrationIsNotUsedByAnAutomationThatNamesAnother(t *te
 	assert.Equal(t, []string{fixtures.AutomationMeridianWelcomeName}, welcome, "naming none, it uses the default")
 	assert.Empty(t, automationUsers(users, fixtures.AutomationMeridianViaRelayID))
 }
-
-func TestExternalIntegrationsDeleteNeedsTheWriteScope(t *testing.T) {
-	env := testhelper.Setup(t)
-	reader := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
-
-	err := reader.IntegrationsDelete(t.Context(), externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeSesID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-}

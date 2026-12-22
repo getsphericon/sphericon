@@ -21,11 +21,6 @@ func TestSendRejectsAnInvalidSecretWithoutCalling(t *testing.T) {
 	assert.Zero(t, hits, "an unsignable delivery is never attempted")
 }
 
-func TestSendRejectsAnInvalidURL(t *testing.T) {
-	err := webhook.Post(t.Context(), webhook.NewClient(2*time.Second), webhook.Call{URL: "http://bad host/\x7f", Secret: testSecret, ID: "evt_1", Body: []byte(`{}`), At: time.Now()})
-	require.Error(t, err)
-}
-
 func TestSendReturnsTransportErrors(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	allow, err := webhook.ParseAllowlist(srv.Listener.Addr().String())

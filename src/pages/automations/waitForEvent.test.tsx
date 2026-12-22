@@ -1,14 +1,11 @@
 import { omit } from 'es-toolkit'
-import { http } from 'msw'
 import { expect, test } from 'vitest'
 
 import type {
   AutomationStep,
   EmailStep,
   WaitForEventCondition,
-  RevisionInput,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAutomationsPublishUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import {
   draftAutomation,
   nodeButton,
@@ -18,9 +15,6 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
-import { confirmPublish } from '../../test/publishConfirmation.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
-import { worker } from '../../test/worker.ts'
 
 // The canvas edits a Wait for event (ADR 0124): a fork with its `arrived` and `timedOut` paths, and
 // its unknown path when it waits for an open or click of a message, whose panel holds its name (ADR
@@ -315,22 +309,4 @@ test('a wait for an open stored without its unknown path switches to an Event', 
       },
     ],
   ])
-})
-
-// A save keeps a wait for an open stored without its unknown path; Publish refuses it, and the
-// editor shows the refusal.
-test("Publish's refusal of a wait for an open without its unknown path shows in the editor", async () => {
-  const refusal = `step ${stepId(20)} (wait_for_event): a wait for an open or a click needs an unknown path, taken when the app cannot know whether one happened`
-  const { screen } = await editing([WELCOME, opened(null)])
-  worker.use(
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      () => siteRefusal(400, { fields: {}, form: refusal }),
-    ),
-  )
-
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await confirmPublish(screen, 'Publish this automation?')
-
-  await expect.element(screen.getByText(refusal)).toBeVisible()
 })

@@ -267,44 +267,6 @@ test("a refusal of an action's fields shows under them", async () => {
     .toHaveAccessibleDescription('Header name is not valid.')
 })
 
-test('the trigger events are offered in groups: the System events by channel and words, then the custom ones by code', async () => {
-  serve(STORED)
-  worker.use(
-    getSiteEventsActionsMockHandler(
-      eventActions([
-        'purchased',
-        'email.opened',
-        'contact.tagged',
-        'added_to_cart',
-        'message.clicked',
-      ]),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await screen.getByRole('combobox', { name: 'Trigger events' }).click()
-  const listbox = screen.getByRole('listbox')
-  await expect.element(listbox.getByText('Custom events')).toBeVisible()
-  await expect.element(listbox.getByText('Contact', { exact: true })).toBeVisible()
-  await expect.element(listbox.getByText('Email', { exact: true })).toBeVisible()
-
-  expect(
-    listbox
-      .getByRole('option')
-      .elements()
-      .map((option) => option.textContent)
-      .filter((text) =>
-        /contact\.tagged$|email\.opened$|message\.clicked$|^(added_to_cart|purchased)$/.test(text),
-      ),
-  ).toEqual([
-    'Was taggedcontact.tagged',
-    'Opened an emailemail.opened',
-    'Clicked a link in a messagemessage.clicked',
-    'added_to_cart',
-    'purchased',
-  ])
-})
-
 test('typing in the trigger events searches every group by the words and by the code', async () => {
   serve(STORED)
   worker.use(

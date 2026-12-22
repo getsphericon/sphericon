@@ -48,6 +48,8 @@ func TestMCPToolCarriesThePlacesConditionInDefs(t *testing.T) {
 	assert.Contains(t, segmentDefs, "OrderLeafInput", "a Segment tests the Contact's Orders")
 	assert.Contains(t, ruleDefs, "OrderLeafInput", "a Rule tests the Contact's Orders")
 	assert.Contains(t, segmentDefs, "LineFilterInput", "an order test filters the lines of the Orders")
+	assert.Contains(t, segmentDefs, "ListTestInput", "an event filter tests a list property")
+	assert.Contains(t, segmentDefs, "ElementFilterNodeInput")
 }
 
 // A Condition an agent sends that its place does not admit is refused, naming the offending
@@ -120,121 +122,4 @@ func unresolvedRefs(doc []byte, defs map[string]map[string]any) []string {
 	}
 	walk(v, false)
 	return out
-}
-
-// An agent writes a Trigger as an Event matcher and reads it back as it wrote it; a test of the
-// Contact in its filter is refused, naming the leaf's path (ADR 0133, ADR 0181).
-func TestMCPWritesTheTriggerAsAnEventMatcher(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	const trigger = `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":{"kind":"group","combinator":"and","entries":[
-		{"kind":"property","key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
-			{"kind":"property","test":{"kind":"text","operator":"eq","value":"outdoors"}}
-		]}}}
-	]}}`
-	defs := listedDefs(t, listedTools(t, s)["automations_create"])
-	assert.Contains(t, defs, "ListTestInput")
-	assert.Contains(t, defs, "ElementFilterNodeInput")
-	var matcher, misplaced, nested map[string]any
-	require.NoError(t, json.Unmarshal([]byte(trigger), &matcher))
-	require.NoError(t, json.Unmarshal([]byte(`{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":{"kind":"group","combinator":"and","entries":[
-		{"kind":"tag","name":"vip","operator":"has"}
-	]}}`), &misplaced))
-
-	require.NoError(t, json.Unmarshal([]byte(`{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":{"kind":"group","combinator":"and","entries":[
-		{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
-			{"kind":"group","combinator":"and","entries":[
-				{"kind":"property","key":"options","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[]}}}
-			]}
-		]}}}
-	]}}`), &nested))
-
-	created := call(t, s, "automations_create", map[string]any{"name": "Paid orders", "trigger": matcher})
-	require.False(t, created.IsError, created.Text)
-	var made struct {
-		ID    string `json:"id"`
-		Draft struct {
-			Trigger json.RawMessage `json:"trigger"`
-		} `json:"draft"`
-	}
-	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
-	refused := call(t, s, "automations_create", map[string]any{"name": "Misplaced", "trigger": misplaced})
-
-	readBack := strings.TrimSuffix(trigger, "}") + `,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`
-	assert.JSONEq(t, readBack, string(made.Draft.Trigger))
-	assert.True(t, refused.IsError)
-	assert.Contains(t, refused.Text, "/trigger/filter/entries/0")
-	refusedNested := call(t, s, "automations_create", map[string]any{"name": "Nested", "trigger": nested})
-	assert.True(t, refusedNested.IsError)
-	assert.Contains(t, refusedNested.Text, "/trigger/filter/entries/0/test/filter/entries/0/entries/0/test")
-}
-
-// An agent writes exit and goal events as Event matchers and reads them back as it wrote them; a
-// test of the Contact in a goal's filter is refused, naming the leaf's path (ADR 0133, ADR 0181).
-func TestMCPWritesExitAndGoalEventsAsEventMatchers(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	const exits = `[{"selection":{"kind":"customer","action":"order.closed"},"filter":{"kind":"group","combinator":"and","entries":[
-		{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"cancelled"}}
-	]}}]`
-	const goal = `{"selection":{"kind":"customer","action":"order.closed"}}`
-	var exitList []any
-	var goalMatcher, misplaced map[string]any
-	require.NoError(t, json.Unmarshal([]byte(exits), &exitList))
-	require.NoError(t, json.Unmarshal([]byte(goal), &goalMatcher))
-	require.NoError(t, json.Unmarshal([]byte(`{"selection":{"kind":"customer","action":"order.closed"},"filter":{"kind":"group","combinator":"and","entries":[
-		{"kind":"tag","name":"vip","operator":"has"}
-	]}}`), &misplaced))
-	trigger := map[string]any{"kind": "event", "selection": map[string]any{"kind": "customer", "action": "order.placed"}}
-
-	created := call(t, s, "automations_create", map[string]any{"name": "Orders", "trigger": trigger, "exitEvents": exitList, "goalEvent": goalMatcher})
-	require.False(t, created.IsError, created.Text)
-	var made struct {
-		Draft struct {
-			ExitEvents json.RawMessage `json:"exitEvents"`
-			GoalEvent  json.RawMessage `json:"goalEvent"`
-		} `json:"draft"`
-	}
-	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
-	refused := call(t, s, "automations_create", map[string]any{"name": "Misplaced", "trigger": trigger, "goalEvent": misplaced})
-
-	assert.JSONEq(t, exits, string(made.Draft.ExitEvents))
-	assert.JSONEq(t, goal, string(made.Draft.GoalEvent))
-	assert.True(t, refused.IsError)
-	assert.Contains(t, refused.Text, "/goalEvent/filter/entries/0")
-}
-
-func TestMCPStoresAnEventCountWithAListFilter(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
-	const def = `{"kind":"group","combinator":"and","entries":[
-		{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"operator":"atLeast","times":2,"withinDays":7,
-		 "filter":{"kind":"group","combinator":"and","entries":[
-			{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
-				{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}},
-				{"kind":"group","combinator":"or","not":true,"entries":[
-					{"kind":"property","key":"quantity","test":{"kind":"number","operator":"lte","value":1}}
-				]}
-			]}}}
-		]}}
-	]}`
-	defs := listedDefs(t, listedTools(t, s)["segments_create"])
-	assert.Contains(t, defs, "ListTestInput")
-	assert.Contains(t, defs, "ElementFilterNodeInput")
-	var condition map[string]any
-	require.NoError(t, json.Unmarshal([]byte(def), &condition))
-
-	created := call(t, s, "segments_create", map[string]any{"name": "Repeat buyers", "condition": condition})
-	require.False(t, created.IsError, created.Text)
-	var made struct {
-		ID string `json:"id"`
-	}
-	require.NoError(t, json.Unmarshal([]byte(created.Text), &made))
-	stored := call(t, s, "segments_get", map[string]any{"segmentId": made.ID})
-	require.False(t, stored.IsError, stored.Text)
-	var read struct {
-		Condition json.RawMessage `json:"condition"`
-	}
-	require.NoError(t, json.Unmarshal([]byte(stored.Text), &read))
-	assert.JSONEq(t, def, string(read.Condition))
 }

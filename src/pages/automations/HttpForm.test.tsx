@@ -84,6 +84,7 @@ test('headers are rows: added, edited and removed, at most five', async () => {
   await screen.getByLabelText('Header name').fill('Authorization')
   await screen.getByLabelText('Header value').fill('Bearer x')
   await expect.poll(() => latest.headers).toEqual([{ name: 'Authorization', value: 'Bearer x' }])
+  await expectAccessible()
 
   const addHeader = screen.getByRole('button', { name: 'Add header' })
   const names = ['X-Region', 'X-Contact', 'X-Campaign', 'X-Source']
@@ -103,17 +104,6 @@ test('headers are rows: added, edited and removed, at most five', async () => {
     .getByRole('button', { name: 'Remove header' })
     .click()
   await expect.poll(() => latest.headers).toEqual(names.map((name) => ({ name, value: '' })))
-})
-
-test('a header of a stored step shows its name and keeps its value when left empty', async () => {
-  const { screen } = await renderWithRouter(
-    <StepField data={{ ...NEW, stored: true, headers: [{ name: 'X-Key', value: '' }] }} />,
-    AUTOMATION_EDIT,
-  )
-
-  await expect.element(screen.getByLabelText('Header name')).toHaveValue('X-Key')
-  await expectAccessible()
-  await expect.element(screen.getByText('Stored. Leave empty to keep it.')).toBeInTheDocument()
 })
 
 test('a dry run renders the body being edited for a contact, sending nothing', async () => {

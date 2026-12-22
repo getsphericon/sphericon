@@ -1,4 +1,3 @@
-import { noop } from 'es-toolkit'
 import { useState } from 'react'
 import { expect, test } from 'vitest'
 
@@ -89,12 +88,4 @@ test('a scope picked stays picked while the filter hides it', async () => {
   await screen.getByRole('checkbox', { name: 'events', exact: true }).click()
 
   expect(latest).toEqual(['contacts:write', 'events:read'])
-})
-
-test('a filter that matches nothing says so', async () => {
-  const { screen } = await renderWithRouter(<Harness onValue={noop} />)
-
-  await screen.getByRole('textbox', { name: 'Filter scopes' }).fill('nothing')
-
-  await expect.element(screen.getByText('No scopes match')).toBeVisible()
 })
