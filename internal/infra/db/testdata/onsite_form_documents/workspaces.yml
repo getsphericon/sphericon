@@ -1,6 +1,0 @@
-- id: 1
-  revision: 1
-  name: On-site forms
-  collect_key: omck_test_onsite_forms_collect_key
-  engagement_tracking_default: track
-  attribution_window_days: 5

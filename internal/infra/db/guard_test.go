@@ -200,7 +200,7 @@ func TestGuardRefusesADatabaseOfAMajorBeforeTheTableAndNamesANewDatabase(t *test
 // migrated database can be at an older Major, so the guard's input is built this way.
 func releaseLeft(t *testing.T, major int, floor string) fstest.MapFS {
 	t.Helper()
-	init, err := fs.ReadFile(sphericon.MigrationsFS, "migrations/20261213154035_init.sql")
+	init, err := fs.ReadFile(sphericon.MigrationsFS, "migrations/20261222185033_init.sql")
 	require.NoError(t, err)
 	ddl, found := lo.Find(strings.Split(string(init), "\n"), func(line string) bool {
 		return strings.HasPrefix(line, `CREATE TABLE "schema_state"`)
@@ -213,17 +213,17 @@ func releaseLeft(t *testing.T, major int, floor string) fstest.MapFS {
 }
 
 // The binary refuses the previous baseline even with auto-migrate on. The database is built as that
-// release left it: a state table holding Major 5 and v0.9.0.
+// release left it: a state table holding Major 6 and v0.12.0.
 func TestGuardRefusesADatabaseFromBeforeTheCollapse(t *testing.T) {
 	sqlDB := openEmpty(t)
-	_, err := db.MigrateFS(t.Context(), sqlDB, releaseLeft(t, 5, "v0.9.0"))
+	_, err := db.MigrateFS(t.Context(), sqlDB, releaseLeft(t, 6, "v0.12.0"))
 	require.NoError(t, err)
 
 	err = db.Guard{Build: buildinfo.Info{Version: "dev"}, AutoMigrate: true}.Check(t.Context(), sqlDB)
 
 	var refusal *db.RefusalError
 	require.ErrorAs(t, err, &refusal)
-	assert.Contains(t, err.Error(), "it is at Major 5, and this binary's migrations begin at Major 6")
+	assert.Contains(t, err.Error(), "it is at Major 6, and this binary's migrations begin at Major 7")
 }
 
 // A database from before the state table (the releases before it, v0.1.x) holds the app's tables
