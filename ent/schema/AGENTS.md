@@ -126,7 +126,10 @@
   `db.Majors` (ADR 0033). The project is greenfield, so the next collapse is the same: one
   `History-Collapse:` line, the init diffed again by `mise run db:generate init` from the river
   files alone, the hand-written parts of the old init carried over (the `events` storage
-  parameters, the `schema_state` row, the partial-index predicates ent's diff reads back), every Go
+  parameters, the `schema_state` row, the partial-index predicates ent's diff reads back), the owner
+  keys and their unique indexes moved out of the init into migrations after it (`*_owner_key*.sql`:
+  Postgres checks a row's foreign keys in the order they were made, and the Workspace key has to refuse
+  first), every Go
   data migration and migration test with its fixtures removed, the next Major written to the row
   and made the only entry of `db.Majors`, and a `db:reset` for everyone.
 - Test DB is separate (`SPHERICON_ENV=test`); tests get it from the migrations, see docs/agents/dev-environment.md.
