@@ -33,6 +33,9 @@ type Progress struct {
 	Processed                 int64
 	// Failures counts the run's reads that failed in a row since its last committed page.
 	Failures int `json:",omitempty"`
+	// StartedAt is when the run started from the beginning: a change made since then may have been
+	// missed by a page read before it, so the stream's first reconciliation reads from there.
+	StartedAt *time.Time `json:",omitempty"`
 }
 
 // State is the configuration and most recent committed position of a single stream.
@@ -47,7 +50,11 @@ type State struct {
 // Reconciliation is the saved window and adapter checkpoint of one reconciled stream. The window
 // moves only once it is read whole.
 type Reconciliation struct {
-	Topic      string
+	// Topic is the topic subscription that keeps the stream live, empty of a stream with none.
+	Topic string
+	// Since is when the reconciliation of a stream with no live topic began: what occurred from then
+	// on is live, what occurred before is history (ADR 0044).
+	Since      *time.Time `json:",omitempty"`
 	From       time.Time
 	Until      time.Time
 	Checkpoint []byte

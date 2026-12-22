@@ -4879,6 +4879,21 @@
       "ordersNotice": "Import paid orders available to this connection without triggering Automations.",
       "pause": "Pause import",
       "preview": "Preview fields",
+      "reconciliation": {
+        "afterImport": {
+          "hours_one": "Once an import finishes, changes are read again every hour.",
+          "hours_other": "Once an import finishes, changes are read again every {{count, number}} hours.",
+          "minutes_one": "Once an import finishes, changes are read again every minute.",
+          "minutes_other": "Once an import finishes, changes are read again every {{count, number}} minutes."
+        },
+        "byHand": "Later changes are not read by themselves. Import again to get them.",
+        "whileSubscribed": {
+          "hours_one": "While live events are on, changes are read again every hour.",
+          "hours_other": "While live events are on, changes are read again every {{count, number}} hours.",
+          "minutes_one": "While live events are on, changes are read again every minute.",
+          "minutes_other": "While live events are on, changes are read again every {{count, number}} minutes."
+        }
+      },
       "resume": "Resume import",
       "save": "Save import settings",
       "saved": "Import settings saved",

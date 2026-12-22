@@ -22,6 +22,7 @@ export default defineConfig({
       'capturedMessages.surfaces.*',
       'channelStates.*',
       'settings.providerCatalog.problems.*',
+      'settings.streamImport.reconciliation.*',
       'conditions.attributes.*',
       'conditions.booleanPropertyOperators.*',
       'conditions.channelStateFields.*',

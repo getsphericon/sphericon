@@ -54422,6 +54422,71 @@ func (o OptSiteSegmentErasureJob) Ptr() *SiteSegmentErasureJob {
 	return &v
 }
 
+// NewOptSiteStreamReconciliation returns new OptSiteStreamReconciliation with value set to v.
+func NewOptSiteStreamReconciliation(v SiteStreamReconciliation) OptSiteStreamReconciliation {
+	return OptSiteStreamReconciliation{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteStreamReconciliation is optional SiteStreamReconciliation.
+type OptSiteStreamReconciliation struct {
+	Value SiteStreamReconciliation
+	Set   bool
+}
+
+// IsSet returns true if OptSiteStreamReconciliation was set.
+func (o OptSiteStreamReconciliation) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteStreamReconciliation) Reset() {
+	var v SiteStreamReconciliation
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteStreamReconciliation) SetTo(v SiteStreamReconciliation) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteStreamReconciliation) Get() (v SiteStreamReconciliation, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteStreamReconciliation) Or(d SiteStreamReconciliation) SiteStreamReconciliation {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteStreamReconciliationFromPtr returns new OptSiteStreamReconciliation with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteStreamReconciliationFromPtr(v *SiteStreamReconciliation) OptSiteStreamReconciliation {
+	if v == nil {
+		return OptSiteStreamReconciliation{}
+	}
+	return NewOptSiteStreamReconciliation(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteStreamReconciliation) Ptr() *SiteStreamReconciliation {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptSiteTrackingCall returns new OptSiteTrackingCall with value set to v.
 func NewOptSiteTrackingCall(v SiteTrackingCall) OptSiteTrackingCall {
 	return OptSiteTrackingCall{
@@ -80350,6 +80415,8 @@ type SiteImportStream struct {
 	ParametersSchema string                 `json:"parametersSchema"`
 	SyncModes        []string               `json:"syncModes"`
 	Reader           SiteImportStreamReader `json:"reader"`
+	// How the stream's later changes are read again; absent of a stream a Member imports again by hand.
+	Reconciliation OptSiteStreamReconciliation `json:"reconciliation"`
 }
 
 // GetID returns the value of ID.
@@ -80377,6 +80444,11 @@ func (s *SiteImportStream) GetReader() SiteImportStreamReader {
 	return s.Reader
 }
 
+// GetReconciliation returns the value of Reconciliation.
+func (s *SiteImportStream) GetReconciliation() OptSiteStreamReconciliation {
+	return s.Reconciliation
+}
+
 // SetID sets the value of ID.
 func (s *SiteImportStream) SetID(val string) {
 	s.ID = val
@@ -80400,6 +80472,11 @@ func (s *SiteImportStream) SetSyncModes(val []string) {
 // SetReader sets the value of Reader.
 func (s *SiteImportStream) SetReader(val SiteImportStreamReader) {
 	s.Reader = val
+}
+
+// SetReconciliation sets the value of Reconciliation.
+func (s *SiteImportStream) SetReconciliation(val OptSiteStreamReconciliation) {
+	s.Reconciliation = val
 }
 
 type SiteImportStreamReader string
@@ -92550,6 +92627,35 @@ func (s *SiteStartSegmentErasureInput) GetConfirmedCount() uint32 {
 // SetConfirmedCount sets the value of ConfirmedCount.
 func (s *SiteStartSegmentErasureInput) SetConfirmedCount(val uint32) {
 	s.ConfirmedCount = val
+}
+
+// Ref: #/components/schemas/SiteStreamReconciliation
+type SiteStreamReconciliation struct {
+	// The time between two reads of the changes.
+	EveryMinutes int32 `json:"everyMinutes"`
+	// Whether the reads go on while the live topic of the stream is subscribed, rather than after an
+	// import.
+	WhileSubscribed bool `json:"whileSubscribed"`
+}
+
+// GetEveryMinutes returns the value of EveryMinutes.
+func (s *SiteStreamReconciliation) GetEveryMinutes() int32 {
+	return s.EveryMinutes
+}
+
+// GetWhileSubscribed returns the value of WhileSubscribed.
+func (s *SiteStreamReconciliation) GetWhileSubscribed() bool {
+	return s.WhileSubscribed
+}
+
+// SetEveryMinutes sets the value of EveryMinutes.
+func (s *SiteStreamReconciliation) SetEveryMinutes(val int32) {
+	s.EveryMinutes = val
+}
+
+// SetWhileSubscribed sets the value of WhileSubscribed.
+func (s *SiteStreamReconciliation) SetWhileSubscribed(val bool) {
+	s.WhileSubscribed = val
 }
 
 // Ref: #/components/schemas/SiteSubscriptionTopic

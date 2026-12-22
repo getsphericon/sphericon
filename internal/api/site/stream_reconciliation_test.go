@@ -241,10 +241,10 @@ func (r *reconciledStore) spread(t *testing.T) {
 	r.env.PerformEnqueuedJobs(t, jobs.QueueStreamReconciliationArgs{}, connections.StreamReadArgs{}, jobs.OrderEventArgs{})
 }
 
-// reconcile is a minute passing and all the reconciliations then due.
+// reconcile is the interval of the store's orders passing and all the reconciliations then due.
 func (r *reconciledStore) reconcile(t *testing.T) {
 	t.Helper()
-	r.clock.Advance(time.Minute)
+	r.clock.Advance(5 * time.Minute)
 	r.tick(t)
 	r.spread(t)
 }
@@ -382,7 +382,7 @@ func TestDueReconciliationsAreSpreadAndASlowStoreDelaysNoOther(t *testing.T) {
 			}
 			return nil
 		}
-		r.clock.Advance(time.Minute)
+		r.clock.Advance(5 * time.Minute)
 		r.env.EnqueueJob(t, jobs.SweepStreamReconciliationsArgs{})
 		r.env.PerformEnqueuedJobs(t, jobs.SweepStreamReconciliationsArgs{})
 		r.env.PerformEnqueuedJobs(t, jobs.QueueStreamReconciliationArgs{})

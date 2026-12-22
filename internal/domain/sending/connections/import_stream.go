@@ -85,9 +85,20 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 		}
 		if saved.Settings.Mode != nextSettings.Mode || saved.Settings.SyncMode != nextSettings.SyncMode ||
 			!slices.Equal(saved.Settings.Fields, nextSettings.Fields) || !maps.Equal(saved.Settings.Parameters, nextSettings.Parameters) {
+			stream, err := providercatalog.ImportStream(binding.definition, streamID)
+			if err != nil {
+				return err
+			}
+			reader := stream.GetReader()
 			saved = importstream.State{Settings: nextSettings, Revision: saved.Revision + 1}
 			if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 				return err
+			}
+			if nextSettings.Mode == customerimportmode.Disabled && reader == v1.ImportReader_IMPORT_READER_CUSTOMERS {
+				// A disabled import of customers reads nothing, its changes included.
+				if err := writeReconciliation(ctx, lock.Scope(), id, streamID, nil, time.Time{}); err != nil {
+					return err
+				}
 			}
 		}
 		result = saved
@@ -191,10 +202,10 @@ type importStep struct {
 }
 
 // readStep reads the page at the step's position and prepares its effects.
-func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connection, step importStep, prepare PrepareImportEffects) (importStep, error) {
+func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connection, step *importStep, prepare PrepareImportEffects) error {
 	window, liveTopic, initialCutoff, err := m.importWindow(ctx, s, row.ID, step.access.stream, &step.next)
 	if err != nil {
-		return step, err
+		return err
 	}
 	step.liveTopic, step.initialCutoff = liveTopic, initialCutoff
 	settings := step.next.Settings
@@ -203,12 +214,12 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 	if step.err == nil {
 		step.apply, step.err = prepare(ctx, step.access.account, settings, step.page)
 	}
-	return step, nil
+	return nil
 }
 
 // commitStep commits a step's records, counts and position together. A page read before another write of the stream is dropped; so is, with
 // errImportUnavailable, one read before the Connection was paused or authorized anew.
-func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step importStep) (importstream.Progress, error) {
+func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep) (importstream.Progress, error) {
 	id, streamID := step.target.ConnectionID, step.target.StreamID
 	binding, next := step.access.account, step.next
 	progress := step.saved.Progress
@@ -253,7 +264,13 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step importStep)
 			}
 		}
 		progress = next.Progress
-		return m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: next, synced: next.Progress.Phase != importstream.Failed})
+		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: next, synced: next.Progress.Phase != importstream.Failed}); err != nil {
+			return err
+		}
+		if next.Progress.Phase != importstream.Complete {
+			return nil
+		}
+		return m.startReconciliation(ctx, ts, step.target, step.access.stream, next.Progress.StartedAt)
 	})
 	return progress, err
 }

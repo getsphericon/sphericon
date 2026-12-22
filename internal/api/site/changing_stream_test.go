@@ -1,0 +1,339 @@
+package site_test
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/structpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// changingFeed is the adapter whose streams read changes, meeting a test after a page of an import
+// was read and before it is committed.
+type changingFeed struct {
+	*integrationstest.ChangingFeed
+
+	// afterImportPage, when set, runs once, after the next page of an import is read.
+	afterImportPage func()
+}
+
+func (f *changingFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	page, err := f.ChangingFeed.ReadImportPage(ctx, req)
+	if hook := f.afterImportPage; hook != nil && req.GetWindow().GetUpdatedFrom() == "" {
+		f.afterImportPage = nil
+		hook()
+	}
+	return page, err
+}
+
+type feedImport struct {
+	env        *testhelper.TestEnv
+	feed       *changingFeed
+	clock      *testhelper.Clock
+	owner      *siteapi.Client
+	workspace  siteapi.EntityID
+	connection siteapi.EntityID
+}
+
+const feedCustomer = "feed-customer@example.com"
+
+// setupFeed connects an account of the changing feed, whose streams declare interval.
+func setupFeed(t *testing.T, mode string, interval time.Duration) *feedImport {
+	t.Helper()
+	feed := &changingFeed{ChangingFeed: &integrationstest.ChangingFeed{Interval: interval}}
+	execution := testhelper.WithEmbeddedProvider(feed)
+	if mode == "grpc" {
+		execution = configuredProviderExecution(t, feed)
+	}
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now))
+	f := &feedImport{env: env, feed: feed, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+	// test writes: authorize the account the test imports from.
+	account, err := f.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
+		ProviderID: integrationstest.ChangingFeedID, Name: "Feed",
+		Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: f.workspace})
+	require.NoError(t, err)
+	f.connection = account.ID
+	return f
+}
+
+func (f *feedImport) stream(id string) streamImportAt {
+	return streamImportAt{WorkspaceID: f.workspace, ConnectionID: f.connection, StreamID: id}
+}
+
+// changed stores the customer as it was changed ago before now, which no webhook reports.
+func (f *feedImport) changed(customer *v1.Customer, ago time.Duration) {
+	f.feed.ChangeCustomer(customer, f.clock.Now().Add(-ago).Truncate(time.Second))
+}
+
+// importAll saves and runs the import of the stream to its end.
+func (f *feedImport) importAll(t *testing.T, streamID string) {
+	t.Helper()
+	input := &siteapi.SetStreamImportInput{SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}}
+	if streamID == integrationstest.ChangingFeedPeople {
+		input.Mode = siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll)
+	}
+	saveStreamImport(t, f.owner, f.stream(streamID), input)
+	done := runStreamImport(t, f.env, f.owner, f.stream(streamID))
+	require.Equal(t, siteapi.StreamImportStateComplete, done.State)
+}
+
+// later is wait passing and the reconciliations then due.
+func (f *feedImport) later(t *testing.T, wait time.Duration) {
+	t.Helper()
+	f.clock.Advance(wait)
+	reconcileStreams(t, f.env)
+}
+
+func (f *feedImport) contacts(t *testing.T, email string) []siteapi.SiteContactResource {
+	t.Helper()
+	list, err := f.owner.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceID: f.workspace, Search: siteapi.NewOptString(email)})
+	require.NoError(t, err)
+	return lo.Map(list.Items, func(item siteapi.SiteContactListItem, _ int) siteapi.SiteContactResource {
+		contact, err := f.owner.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceID: f.workspace, ContactID: item.ID})
+		require.NoError(t, err)
+		return *contact
+	})
+}
+
+func (f *feedImport) contact(t *testing.T, email string) siteapi.SiteContactResource {
+	t.Helper()
+	found := f.contacts(t, email)
+	emails := lo.Map(found, func(contact siteapi.SiteContactResource, _ int) string { return contact.Email })
+	require.ElementsMatch(t, []string{email}, emails)
+	return found[0]
+}
+
+// audience is how many Contacts a Segment of the entry holds, and how many of them marketing email
+// would reach.
+func (f *feedImport) audience(t *testing.T, entry string) (count, recipients int64) {
+	t.Helper()
+	// test writes: a preview counts the Segment and stores nothing.
+	preview, err := f.owner.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
+		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
+			`{"kind":"group","combinator":"and","entries":[`+entry+`]}`)),
+		Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelEmail),
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: f.workspace})
+	require.NoError(t, err)
+	return int64(preview.Count), int64(preview.Recipients.Value)
+}
+
+func tierIs(tier string) string {
+	return `{"kind":"customField","key":"fixture-changing-feed.custom.tier","test":{"kind":"text","operator":"eq","value":"` + tier + `"}}`
+}
+
+func emailIs(address string) string {
+	return `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` + address + `"}}`
+}
+
+func (f *feedImport) email(t *testing.T, contact siteapi.SiteContactResource) siteapi.ChannelState {
+	t.Helper()
+	return siteChannelOf(t, f.owner, siteapi.SiteContactConsentsGetParams{WorkspaceID: f.workspace, ContactID: contact.ID}, siteapi.ChannelStateChannelEmail).State
+}
+
+func inBothFeedModes(t *testing.T, test func(t *testing.T, mode string)) {
+	t.Helper()
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) { test(t, mode) })
+	}
+}
+
+func subscribed(customer *v1.Customer) *v1.Customer {
+	customer.EmailSubscription = &v1.EmailSubscription{RecordedAt: timestamppb.New(time.Now().Add(-time.Hour))}
+	return customer
+}
+
+func TestAChangedCustomerArrivesByTheNextReconciliation(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		customer := func(first, last, email string) *v1.Customer {
+			return &v1.Customer{
+				ExternalId: "person-1", Email: email, FirstName: first, LastName: last, Locale: "fr",
+				Properties: map[string]*structpb.Value{"custom.tier": structpb.NewStringValue(first)},
+			}
+		}
+		f.changed(customer("Before", "Kept", feedCustomer), 24*time.Hour)
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+		count, _ := f.audience(t, tierIs("Before"))
+		require.EqualValues(t, 1, count)
+
+		f.changed(customer("After", "", "moved@example.com"), 0)
+		f.later(t, time.Hour)
+
+		read := f.contact(t, feedCustomer)
+		assert.Equal(t, "After", read.FirstName, "a value the source gives replaces the stored one")
+		assert.Equal(t, "Kept", read.LastName, "a field the source leaves out keeps its value")
+		moved := f.contacts(t, "moved@example.com")
+		assert.Empty(t, moved, "an alias key is only filled")
+		count, _ = f.audience(t, tierIs("After"))
+		assert.EqualValues(t, 1, count, "Segments follow")
+		count, _ = f.audience(t, tierIs("Before"))
+		assert.Zero(t, count)
+	})
+}
+
+func TestAReconciliationOptsNobodyInAndLiftsNoSuppression(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+		bounced, unsubscribed := f.contact(t, fixtures.ContactBouncedEmail), f.contact(t, fixtures.ContactUnsubscribedEverythingEmail)
+		before := f.email(t, unsubscribed)
+
+		f.changed(subscribed(&v1.Customer{ExternalId: "new", Email: feedCustomer, FirstName: "Newcomer"}), 0)
+		f.changed(subscribed(&v1.Customer{ExternalId: "bounced", Email: fixtures.ContactBouncedEmail, FirstName: "Bounced"}), 0)
+		f.changed(subscribed(&v1.Customer{ExternalId: "gone", Email: fixtures.ContactUnsubscribedEverythingEmail, FirstName: "Gone"}), 0)
+		f.later(t, time.Hour)
+
+		count, recipients := f.audience(t, emailIs(feedCustomer))
+		assert.EqualValues(t, 1, count)
+		assert.Zero(t, recipients, "the store's subscription opts nobody in by a reconciliation")
+		renamed, suppressed, after := f.contact(t, fixtures.ContactBouncedEmail), f.email(t, bounced), f.email(t, unsubscribed)
+		assert.Equal(t, "Bounced", renamed.FirstName)
+		assert.Equal(t, siteapi.ChannelStateSuppressed, suppressed)
+		assert.Equal(t, before, after)
+	})
+}
+
+func TestNoChangeFallsBetweenAnImportAndItsFirstReconciliation(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: "Before"}, 24*time.Hour)
+		// The source changes the customer once the import has read it, and the import takes long to
+		// commit.
+		f.feed.afterImportPage = func() {
+			f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: "Meanwhile"}, 0)
+			f.clock.Advance(3 * time.Hour)
+		}
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+		imported := f.contact(t, feedCustomer)
+		require.Equal(t, "Before", imported.FirstName)
+
+		f.later(t, time.Hour)
+		reconciled := f.contact(t, feedCustomer)
+		assert.Equal(t, "Meanwhile", reconciled.FirstName)
+	})
+}
+
+func TestTheIntervalOfAStreamIsHeldAboveTheFloor(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		declared, want time.Duration
+	}{
+		{"the manifest's", 2 * time.Hour, 2 * time.Hour},
+		{"below the floor", time.Second, 5 * time.Minute},
+		{"none declared", 0, time.Hour},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := setupFeed(t, "embedded", tc.declared)
+			f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: "Imported"}, 24*time.Hour)
+			f.importAll(t, integrationstest.ChangingFeedPeople)
+			for _, name := range []string{"First", "Second"} {
+				before := f.contact(t, feedCustomer).FirstName
+				f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: name}, 0)
+				f.later(t, tc.want-time.Second)
+				early := f.contact(t, feedCustomer)
+				require.Equal(t, before, early.FirstName, "not due yet")
+				f.later(t, time.Second)
+				due := f.contact(t, feedCustomer)
+				require.Equal(t, name, due.FirstName)
+			}
+		})
+	}
+}
+
+func TestOnlyAnImportedStreamIsReconciled(t *testing.T) {
+	f := setupFeed(t, "embedded", time.Hour)
+	person := func(name string) *v1.Customer {
+		return &v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: name}
+	}
+	saveStreamImport(t, f.owner, f.stream(integrationstest.ChangingFeedPeople), &siteapi.SetStreamImportInput{
+		SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll),
+	})
+	f.changed(person("Configured"), 0)
+	f.later(t, 2*time.Hour)
+	unimported := f.contacts(t, feedCustomer)
+	assert.Empty(t, unimported, "a stream no Member imported is not read")
+
+	f.importAll(t, integrationstest.ChangingFeedPeople)
+	saveStreamImport(t, f.owner, f.stream(integrationstest.ChangingFeedPeople), &siteapi.SetStreamImportInput{
+		SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeDisabled),
+	})
+	f.changed(person("Disabled"), 0)
+	f.later(t, 2*time.Hour)
+	kept := f.contact(t, feedCustomer)
+	assert.Equal(t, "Configured", kept.FirstName, "a disabled import is not read")
+}
+
+func TestAReconciliationTakesTheFieldsTheImportSelects(t *testing.T) {
+	f := setupFeed(t, "embedded", time.Hour)
+	f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: "First", LastName: "Last"}, 24*time.Hour)
+	at := f.stream(integrationstest.ChangingFeedPeople)
+	saveStreamImport(t, f.owner, at, &siteapi.SetStreamImportInput{
+		SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual),
+		Fields: []string{"email", "firstName"},
+	})
+	done := runStreamImport(t, f.env, f.owner, at)
+	require.Equal(t, siteapi.StreamImportStateComplete, done.State)
+	f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: "Changed", LastName: "Changed"}, 0)
+	f.later(t, time.Hour)
+	read := f.contact(t, feedCustomer)
+	assert.Equal(t, "Changed", read.FirstName)
+	assert.Empty(t, read.LastName)
+}
+
+func TestAStreamOfEventsIsReconciledAsHistory(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		f.importAll(t, integrationstest.ChangingFeedHistory)
+		f.feed.RecordEvent("closed-1", fixtures.ContactAliceEmail, "Ticket Closed", f.clock.Now().Truncate(time.Second))
+		recorded := func() int {
+			t.Helper()
+			events, err := f.owner.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceID: f.workspace, Action: siteapi.NewOptString("Ticket Closed")})
+			require.NoError(t, err)
+			return len(events.Items)
+		}
+		f.later(t, time.Hour)
+		require.Equal(t, 1, recorded())
+		// The next window overlaps this one: the event is read again and recorded once.
+		f.later(t, time.Hour)
+		assert.Equal(t, 1, recorded())
+		f.env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
+	})
+}
+
+func TestTheCatalogSaysHowAStreamGetsLaterChanges(t *testing.T) {
+	f := setupFeed(t, "embedded", time.Second)
+	catalog, err := f.owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: f.workspace})
+	require.NoError(t, err)
+	streams := func(provider string) map[string]siteapi.OptSiteStreamReconciliation {
+		entry, found := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool { return entry.ProviderID == provider })
+		require.True(t, found, provider)
+		return lo.SliceToMap(entry.DataSource.Value.ImportStreams, func(stream siteapi.SiteImportStream) (string, siteapi.OptSiteStreamReconciliation) {
+			return stream.ID, stream.Reconciliation
+		})
+	}
+	every := func(minutes int32, whileSubscribed bool) siteapi.OptSiteStreamReconciliation {
+		return siteapi.NewOptSiteStreamReconciliation(siteapi.SiteStreamReconciliation{EveryMinutes: minutes, WhileSubscribed: whileSubscribed})
+	}
+	assert.Equal(t, every(5, false), streams(integrationstest.ChangingFeedID)[integrationstest.ChangingFeedPeople], "the interval in force")
+	shop := streams(shopify.ID)
+	assert.Equal(t, every(60, false), shop["customers"])
+	assert.Equal(t, every(5, true), shop["orders"])
+}
