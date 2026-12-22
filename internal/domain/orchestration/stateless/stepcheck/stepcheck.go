@@ -2,8 +2,9 @@
 // Workspace holds (ADR 0312): the bound of the tree, the shape of each Step (a Branch's paths, a
 // Split's weights, a wait's length, a date), and how the Steps of one tree refer to each other. It
 // decides from its arguments alone: what other modules know of a Step's message or of a Condition
-// comes in as a function the shell (automations) binds, and what the Workspace holds is the shell's
-// to check.
+// comes in as a function the shell (automations) binds, the contract's bounds of a Step come in as
+// Bounds, which the shell, the owner of AutomationVersion, fills (ADR 0264), and what the Workspace
+// holds is the shell's to check.
 //
 // Each check stops at the first Step that breaks it, in the walker's order (automationstep.All), and
 // answers with a StepError: the Step, the field of it the rule is about, and why. The shell words the
@@ -18,7 +19,6 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -70,9 +70,22 @@ func PathField(i int, key string) string {
 }
 
 // MaxSteps bounds a version's tree (ADR 0122, ADR 0124): its Steps over all paths. The
-// paths of one fork are the contract's (automationversionbounds.BranchPaths, automationversionbounds.SplitPaths); nesting has no bound
-// of its own.
+// paths of one fork are the contract's (Bounds); nesting has no bound of its own.
 const MaxSteps = 100
+
+// Bounds are the contract's bounds of a version's Steps (automationversionbounds), which the shell,
+// their owner, hands in: the least length of a Wait and of a tag name, the counts of a Branch's and
+// a Split's paths, a Split's Conversion window and least weight, and a Step name's form.
+type Bounds struct {
+	WaitSecondsMin                           int
+	TagMinLength                             int
+	BranchPathsMin, BranchPathsMax           int
+	SplitPathsMin, SplitPathsMax             int
+	ConversionWindowMin, ConversionWindowMax int
+	WeightMin                                int
+	NameMaxLength                            int
+	NamePattern                              string
+}
 
 // Owned are the checks of what other modules own in a Step. The shell binds each to its module; its
 // error is returned as it is. Each is called only for a Step it is about, when the walk reaches it.
@@ -85,12 +98,12 @@ type Owned struct {
 
 // Each checks each step on its own, at any depth of the tree, and the tree's bounds, and refuses the
 // first that fails in the walker's order; the steps carry their ids.
-func Each(steps automationstep.Path, owned Owned) error {
+func Each(steps automationstep.Path, b Bounds, owned Owned) error {
 	for pos, st := range automationstep.All(steps) {
 		if pos >= MaxSteps {
 			return wrong(st, "", fmt.Sprintf("a version has at most %d steps over all its paths", MaxSteps))
 		}
-		if err := checkStep(st, owned); err != nil {
+		if err := checkStep(st, b, owned); err != nil {
 			return err
 		}
 	}
@@ -98,7 +111,7 @@ func Each(steps automationstep.Path, owned Owned) error {
 }
 
 // checkStep checks the Step st on its own, by its kind.
-func checkStep(st *automationstep.Step, owned Owned) error {
+func checkStep(st *automationstep.Step, b Bounds, owned Owned) error {
 	switch s := st.Payload.(type) {
 	case automationstep.Email, automationstep.Telegram, automationstep.SMS:
 		// That it has something to send is Publish's to check.
@@ -106,19 +119,19 @@ func checkStep(st *automationstep.Step, owned Owned) error {
 			return err
 		}
 	case automationstep.HTTP:
-		if err := Name(st, s.Name); err != nil {
+		if err := Name(st, b, s.Name); err != nil {
 			return err
 		}
 	case automationstep.Wait:
-		if s.Seconds < automationversionbounds.WaitSecondsMin {
-			return wrong(st, fieldname.Seconds, fmt.Sprintf("a wait lasts at least %d seconds", automationversionbounds.WaitSecondsMin))
+		if s.Seconds < b.WaitSecondsMin {
+			return wrong(st, fieldname.Seconds, fmt.Sprintf("a wait lasts at least %d seconds", b.WaitSecondsMin))
 		}
 	case automationstep.WaitUntil:
 		if err := checkUntil(s.Until); err != nil {
 			return broken(st, fieldname.Until, err)
 		}
 	case automationstep.Tagging:
-		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < automationversionbounds.TagStepTagMinLength {
+		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < b.TagMinLength {
 			return wrong(st, fieldname.Tag, "a tag step needs a tag name")
 		}
 	case automationstep.Enroll:
@@ -137,11 +150,11 @@ func checkStep(st *automationstep.Step, owned Owned) error {
 		}
 	case automationstep.End:
 	case automationstep.Branch:
-		if err := checkBranch(st, s); err != nil {
+		if err := checkBranch(st, b, s); err != nil {
 			return err
 		}
 	case automationstep.Split:
-		if err := checkSplit(st, s); err != nil {
+		if err := checkSplit(st, b, s); err != nil {
 			return err
 		}
 	case automationstep.WaitForEvent:
@@ -196,14 +209,14 @@ func Date(d datetrigger.Date) error {
 }
 
 // checkBranch checks the shape of a Branch (ADR 0124): the contract's count of listed paths
-// besides otherwise (automationversionbounds.BranchPaths), and a Condition that tests something on each path.
+// besides otherwise (Bounds), and a Condition that tests something on each path.
 // Whether each Condition names what the Workspace holds is the shell's to check.
-func checkBranch(st *automationstep.Step, b automationstep.Branch) error {
-	if n := len(b.Paths); n < automationversionbounds.BranchPathsMinItems || n > automationversionbounds.BranchPathsMaxItems {
+func checkBranch(st *automationstep.Step, b Bounds, br automationstep.Branch) error {
+	if n := len(br.Paths); n < b.BranchPathsMin || n > b.BranchPathsMax {
 		return wrong(st, "", fmt.Sprintf("a branch has %d to %d paths besides otherwise, this one has %d",
-			automationversionbounds.BranchPathsMinItems, automationversionbounds.BranchPathsMaxItems, n))
+			b.BranchPathsMin, b.BranchPathsMax, n))
 	}
-	for i, p := range b.Paths {
+	for i, p := range br.Paths {
 		if !p.Condition.Tests() {
 			return wrong(st, PathField(i, fieldname.Condition), fmt.Sprintf("path %d has no condition", i+1))
 		}
@@ -212,19 +225,18 @@ func checkBranch(st *automationstep.Step, b automationstep.Branch) error {
 }
 
 // checkSplit checks the shape of a Split (ADR 0124): the contract's count of paths
-// (automationversionbounds.SplitPaths), its Conversion window (automationversionbounds.SplitConversionWindow, ADR 0192) and least
-// weight (automationversionbounds.SplitWeight), and the weights summing to 100.
-func checkSplit(st *automationstep.Step, sp automationstep.Split) error {
-	if n := len(sp.Paths); n < automationversionbounds.SplitPathsMinItems || n > automationversionbounds.SplitPathsMaxItems {
-		return wrong(st, "", fmt.Sprintf("a split has %d to %d paths, this one has %d", automationversionbounds.SplitPathsMinItems, automationversionbounds.SplitPathsMaxItems, n))
+// (Bounds), its Conversion window (ADR 0192) and least weight, and the weights summing to 100.
+func checkSplit(st *automationstep.Step, b Bounds, sp automationstep.Split) error {
+	if n := len(sp.Paths); n < b.SplitPathsMin || n > b.SplitPathsMax {
+		return wrong(st, "", fmt.Sprintf("a split has %d to %d paths, this one has %d", b.SplitPathsMin, b.SplitPathsMax, n))
 	}
-	if d := sp.ConversionWindowDays; d < automationversionbounds.SplitConversionWindowMin || d > automationversionbounds.SplitConversionWindowMax {
-		return wrong(st, fieldname.ConversionWindowDays, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, automationversionbounds.SplitConversionWindowMin, automationversionbounds.SplitConversionWindowMax))
+	if d := sp.ConversionWindowDays; d < b.ConversionWindowMin || d > b.ConversionWindowMax {
+		return wrong(st, fieldname.ConversionWindowDays, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, b.ConversionWindowMin, b.ConversionWindowMax))
 	}
 	sum := 0
 	for i, p := range sp.Paths {
-		if p.Weight < automationversionbounds.SplitWeightMin {
-			return wrong(st, PathField(i, fieldname.Weight), fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, automationversionbounds.SplitWeightMin, p.Weight))
+		if p.Weight < b.WeightMin {
+			return wrong(st, PathField(i, fieldname.Weight), fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, b.WeightMin, p.Weight))
 		}
 		sum += p.Weight
 	}
@@ -247,11 +259,11 @@ func Ends(steps automationstep.Path) error {
 }
 
 // Name checks the name of a Wait for event or an HTTP step on its own: within the
-// contract's bounds (automationversionbounds.StepName), the form later Steps read it by (ADR 0136, ADR 0161).
-func Name(st *automationstep.Step, name string) error {
+// contract's bounds (Bounds), the form later Steps read it by (ADR 0136, ADR 0161).
+func Name(st *automationstep.Step, b Bounds, name string) error {
 	for _, err := range []error{
-		validation.MaxLength(fieldname.Name, name, automationversionbounds.StepNameMaxLength),
-		validation.Pattern(fieldname.Name, name, automationversionbounds.StepNamePattern),
+		validation.MaxLength(fieldname.Name, name, b.NameMaxLength),
+		validation.Pattern(fieldname.Name, name, b.NamePattern),
 	} {
 		if err != nil {
 			return broken(st, "", err)

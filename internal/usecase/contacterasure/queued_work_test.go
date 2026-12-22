@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -89,13 +90,11 @@ func TestTheWebhookConsumerOfAnErasedContactQueuesNoDelivery(t *testing.T) {
 func TestAQueuedBroadcastSendOfAnErasedContactClosesItsRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	// test writes: the job queued before the Erasure is what it leaves to its worker: no fixture holds a job in the queue
-	env.EnqueueJob(t, jobs.SendRecipientArgs{
-		WorkspaceID: fixtures.InitechID, RecipientID: fixtures.BroadcastRecipientErasableSoloID, BroadcastID: fixtures.BroadcastInitechSendingSoloID,
-	})
 
 	eraseErasable(t, env)
-	env.PerformEnqueuedJobs(t, jobs.SendRecipientArgs{})
+	// test writes: the send its job runs after the Erasure is the operation under test, called as the job calls it: it closes the recipient
+	err := testhelper.Module[*broadcasts.Delivery](env).SendRecipient(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.BroadcastRecipientErasableSoloID)
+	require.NoError(t, err)
 
 	left := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasableSoloID)).ExistX(ctx)
 	assert.False(t, left, "the recipient is closed unsent")

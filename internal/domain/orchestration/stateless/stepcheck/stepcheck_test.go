@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
@@ -40,6 +41,21 @@ func foundIn(t *testing.T, err error) found {
 }
 
 // nothingOwned accepts every message and every Wait for event.
+// contract are the contract's bounds of a version's Steps, as automations hands them in.
+var contract = stepcheck.Bounds{
+	WaitSecondsMin:      automationversionbounds.WaitSecondsMin,
+	TagMinLength:        automationversionbounds.TagStepTagMinLength,
+	BranchPathsMin:      automationversionbounds.BranchPathsMinItems,
+	BranchPathsMax:      automationversionbounds.BranchPathsMaxItems,
+	SplitPathsMin:       automationversionbounds.SplitPathsMinItems,
+	SplitPathsMax:       automationversionbounds.SplitPathsMaxItems,
+	ConversionWindowMin: automationversionbounds.SplitConversionWindowMin,
+	ConversionWindowMax: automationversionbounds.SplitConversionWindowMax,
+	WeightMin:           automationversionbounds.SplitWeightMin,
+	NameMaxLength:       automationversionbounds.StepNameMaxLength,
+	NamePattern:         automationversionbounds.StepNamePattern,
+}
+
 func nothingOwned() stepcheck.Owned {
 	return stepcheck.Owned{
 		Message:      func(*automationstep.Step) error { return nil },
@@ -93,7 +109,7 @@ func TestEachTakesAStepInsideItsBounds(t *testing.T) {
 		"an end":                           automationstep.End{},
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := stepcheck.Each(automationstep.Root(step("s", p)), nothingOwned())
+			err := stepcheck.Each(automationstep.Root(step("s", p)), contract, nothingOwned())
 
 			assert.NoError(t, err)
 		})
@@ -128,7 +144,7 @@ func TestEachNamesTheFieldOfTheStepThatIsWrong(t *testing.T) {
 		"a copied property with no key": {copying(conditiontree.SourceTrigger, "", ""), "value.key", "a set field step needs the property's key"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := stepcheck.Each(automationstep.Root(step("s", c.payload)), nothingOwned())
+			err := stepcheck.Each(automationstep.Root(step("s", c.payload)), contract, nothingOwned())
 
 			got := foundIn(t, err)
 			assert.Equal(t, found{step: steptest.ID("s"), at: c.at, why: c.why}, got)
@@ -138,7 +154,7 @@ func TestEachNamesTheFieldOfTheStepThatIsWrong(t *testing.T) {
 
 // What a Record opt-out may name is ruleaction's to say; the Step is refused with its answer.
 func TestEachFindsAnOptOutOfNoChannelWrong(t *testing.T) {
-	err := stepcheck.Each(automationstep.Root(step("s", automationstep.OptOut{})), nothingOwned())
+	err := stepcheck.Each(automationstep.Root(step("s", automationstep.OptOut{})), contract, nothingOwned())
 
 	got := foundIn(t, err)
 	assert.Empty(t, got.at)
@@ -157,7 +173,7 @@ func TestEachRefusesAMomentThatNeverComes(t *testing.T) {
 		"a date field nobody knows": {until("anniversary", "", localcalendar.Yearly, 0, "10:00"), `"anniversary" is not a date field`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := stepcheck.Each(automationstep.Root(step("s", c.until)), nothingOwned())
+			err := stepcheck.Each(automationstep.Root(step("s", c.until)), contract, nothingOwned())
 
 			got := foundIn(t, err)
 			assert.Equal(t, found{step: steptest.ID("s"), at: "until"}, got)
@@ -171,7 +187,7 @@ func TestEachFindsABranchPathWithNoCondition(t *testing.T) {
 	b := branch(2)
 	b.Paths[1].Condition = conditiontree.Branch{}
 
-	err := stepcheck.Each(automationstep.Root(step("fork", b)), nothingOwned())
+	err := stepcheck.Each(automationstep.Root(step("fork", b)), contract, nothingOwned())
 
 	got := foundIn(t, err)
 	assert.Equal(t, found{step: steptest.ID("fork"), at: "paths[1].condition", why: "path 2 has no condition"}, got)
@@ -191,7 +207,7 @@ func TestEachKeepsTheKernelsRefusalOfABound(t *testing.T) {
 		"a name later steps cannot read": {automationstep.HTTP{Name: "My shop"}, validation.ErrPatternMismatch, "", "name"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := stepcheck.Each(automationstep.Root(step("s", c.payload)), nothingOwned())
+			err := stepcheck.Each(automationstep.Root(step("s", c.payload)), contract, nothingOwned())
 
 			require.ErrorIs(t, err, c.refusal)
 			got := foundIn(t, err)
@@ -206,8 +222,8 @@ func TestEachKeepsTheKernelsRefusalOfABound(t *testing.T) {
 func TestANameLongerThanTheContractsIsRefusedOnItsField(t *testing.T) {
 	st := step("s", automationstep.HTTP{})
 
-	longest := stepcheck.Name(&st, strings.Repeat("a", 64))
-	tooLong := stepcheck.Name(&st, strings.Repeat("a", 65))
+	longest := stepcheck.Name(&st, contract, strings.Repeat("a", 64))
+	tooLong := stepcheck.Name(&st, contract, strings.Repeat("a", 65))
 
 	require.NoError(t, longest)
 	bound, ok := errors.AsType[*validation.RefusalError](tooLong)
@@ -229,8 +245,8 @@ func TestEachBoundsTheStepsOverAllPaths(t *testing.T) {
 	}
 	last := step("last", automationstep.End{})
 
-	full := stepcheck.Each(automationstep.Root(fork(49, 49), last), nothingOwned())
-	over := stepcheck.Each(automationstep.Root(fork(50, 49), last), nothingOwned())
+	full := stepcheck.Each(automationstep.Root(fork(49, 49), last), contract, nothingOwned())
+	over := stepcheck.Each(automationstep.Root(fork(50, 49), last), contract, nothingOwned())
 
 	require.NoError(t, full)
 	got := foundIn(t, over)
@@ -242,7 +258,7 @@ func TestEachFindsTheFirstWrongStepInTheWalkersOrder(t *testing.T) {
 	b := branch(1)
 	b.Otherwise = automationstep.Root(step("inner", automationstep.Wait{Seconds: -1}))
 
-	err := stepcheck.Each(automationstep.Root(step("fork", b), step("after", automationstep.ApplyTag{})), nothingOwned())
+	err := stepcheck.Each(automationstep.Root(step("fork", b), step("after", automationstep.ApplyTag{})), contract, nothingOwned())
 
 	got := foundIn(t, err)
 	assert.Equal(t, steptest.ID("inner"), got.step)
@@ -260,9 +276,9 @@ func TestEachTakesTheOwnersAnswerInTheStepsTurn(t *testing.T) {
 	waiting := step("waiting", automationstep.WaitForEvent{})
 	wrong := step("wrong", automationstep.Wait{Seconds: -1})
 
-	emailFirst := stepcheck.Each(automationstep.Root(email, waiting, wrong), owned)
-	waitFirst := stepcheck.Each(automationstep.Root(waiting, email, wrong), owned)
-	wrongFirst := stepcheck.Each(automationstep.Root(wrong, email, waiting), owned)
+	emailFirst := stepcheck.Each(automationstep.Root(email, waiting, wrong), contract, owned)
+	waitFirst := stepcheck.Each(automationstep.Root(waiting, email, wrong), contract, owned)
+	wrongFirst := stepcheck.Each(automationstep.Root(wrong, email, waiting), contract, owned)
 
 	assert.Equal(t, message, emailFirst)
 	assert.Equal(t, wait, waitFirst)
