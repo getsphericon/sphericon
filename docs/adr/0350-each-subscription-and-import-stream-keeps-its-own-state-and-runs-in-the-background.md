@@ -46,7 +46,10 @@ stream, whatever is left of its window. Nothing records when a run started or wh
     wait.
 
 What a record writes is unchanged: a value the source gives replaces the stored one
-([[0072-identify-writes-a-contacts-core-attributes]]), and history arrives as Backfill.
+([[0072-identify-writes-a-contacts-core-attributes]]), and history arrives as Backfill. The store's own
+record of an email subscription is an `imported` Confirmation when a Member started the import
+([[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]]). A reconciliation runs
+on its own and records no consent. Neither changes a Suppression.
 
 ## Consequences
 
