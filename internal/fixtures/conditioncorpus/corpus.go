@@ -272,7 +272,6 @@ func orderLines() []Case {
 		one(lst, "the Order of a line is older than three days", last(3, and(lineText("sku", "eq", "Y")))),
 		one(lst, "the last Order of another line within three days", last(3, and(lineText("sku", "eq", "Z"))), fixtures.ContactSegLinesLastAliceID),
 	}
-	}
 }
 
 // propertyFilters is the cases of an Event test that filters the Events it counts by their properties
