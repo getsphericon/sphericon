@@ -2,6 +2,7 @@ package contacterasure_test
 
 import (
 	"encoding/json"
+	"net/http"
 	"testing"
 
 	"github.com/samber/lo"
@@ -9,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -86,7 +88,8 @@ func TestTheWebhookConsumerOfAnErasedContactQueuesNoDelivery(t *testing.T) {
 }
 
 // The Webhook deliveries kept for the erased Contact, with the body of its event, go with the rest
-// of its data, while one kept for an event about another Contact stays (ADR 0345, ADR 0021).
+// of its data, while one kept for an event about another Contact stays (ADR 0345, ADR 0021): the
+// Redelivery of the first is not found, and that of the second is queued.
 func TestAnErasureDeletesTheContactsWebhookDeliveries(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -94,14 +97,28 @@ func TestAnErasureDeletesTheContactsWebhookDeliveries(t *testing.T) {
 	require.NoError(t, env.Bus.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID}))
 	require.NoError(t, env.Bus.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactInitechLeftID}))
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
-	contactsBefore := lo.Map(env.KeptWebhookDeliveries(t, fixtures.InitechID), func(d testhelper.QueuedDelivery, _ int) string { return contactOf(t, d) })
-	require.ElementsMatch(t, []string{testhelper.ID(fixtures.ContactErasableID), testhelper.ID(fixtures.ContactInitechLeftID)}, contactsBefore)
+	deliveries := env.QueuedDeliveries(t)
+	erased, ok := lo.Find(deliveries, func(d testhelper.QueuedDelivery) bool {
+		return contactOf(t, d) == testhelper.ID(fixtures.ContactErasableID)
+	})
+	require.True(t, ok, "the Contact's event is delivered to an endpoint")
+	kept, ok := lo.Find(deliveries, func(d testhelper.QueuedDelivery) bool {
+		return contactOf(t, d) == testhelper.ID(fixtures.ContactInitechLeftID)
+	})
+	require.True(t, ok, "the other Contact's event is delivered to an endpoint")
 
 	eraseErasable(t, env)
 
-	contactsAfter := lo.Map(env.KeptWebhookDeliveries(t, fixtures.InitechID), func(d testhelper.QueuedDelivery, _ int) string { return contactOf(t, d) })
-	assert.NotContains(t, contactsAfter, testhelper.ID(fixtures.ContactErasableID))
-	assert.Contains(t, contactsAfter, testhelper.ID(fixtures.ContactInitechLeftID))
+	owner := env.SiteActor(t, fixtures.InitechCoOwnerOwenEmail)
+	redeliver := func(d testhelper.QueuedDelivery) error {
+		// test writes: the redelivery is how a kept delivery is reached, and its refusal for the erased Contact is what the test checks
+		_, err := owner.SiteWebhookRedeliveriesCreate(ctx, &siteapi.SiteRedeliverWebhookInput{DeliveryID: d.DeliveryID}, siteapi.SiteWebhookRedeliveriesCreateParams{
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID), WebhookID: testhelper.EID[siteapi.EntityID](d.EndpointID),
+		})
+		return err
+	}
+	testhelper.SiteRefusal(t, redeliver(erased), http.StatusNotFound)
+	require.NoError(t, redeliver(kept))
 }
 
 // contactOf is the Contact a delivery's body names.

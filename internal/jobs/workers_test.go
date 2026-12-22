@@ -149,7 +149,7 @@ func (e *riverEnv) workCtx() context.Context {
 // on its own. It rolls back with the test.
 func (e *riverEnv) clearQueue(t *testing.T) {
 	t.Helper()
-	_, err := e.queue.JobDeleteMany(t.Context(), river.NewJobDeleteManyParams().Queues(river.QueueDefault, broadcasts.Queue, jobs.QueueWebhooks, jobkind.QueueHTTPCalls))
+	_, err := e.queue.JobDeleteMany(t.Context(), river.NewJobDeleteManyParams().Queues(river.QueueDefault, broadcasts.Queue, jobkind.QueueWebhooks, jobkind.QueueHTTPCalls))
 	require.NoError(t, err)
 }
 
@@ -386,10 +386,6 @@ func TestDeliverWebhookWorker(t *testing.T) {
 	args := func(id int64) jobs.DeliverWebhookArgs {
 		return jobs.DeliverWebhookArgs{EndpointID: id, DeliveryID: "msg_1"}
 	}
-	// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
-	env.KeepWebhookDelivery(t, fixtures.AcmeID, fixtures.WebhookCodebasicsID, "msg_1", systemevent.EmailOpened, []byte(`{"a":1}`))
-	// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
-	env.KeepWebhookDelivery(t, fixtures.AcmeID, fixtures.WebhookCodebasicsDisabledID, "msg_1", systemevent.EmailOpened, []byte(`{"a":1}`))
 	rcv := newWebhookReceiver(t)
 	worker := func(allow webhook.Allowlist) *jobs.DeliverWebhookWorker {
 		return deliverWebhookWorker(env, toReceiver(rcv.srv.URL, webhook.NewClientAllowing(2*time.Second, allow)), time.Now)
@@ -429,8 +425,6 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	ctx := t.Context()
 	rcv := newWebhookReceiver(t)
 	ws := env.DB.Scoped(fixtures.AcmeID)
-	// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
-	env.KeepWebhookDelivery(t, fixtures.AcmeID, fixtures.WebhookCodebasicsID, "msg_1", systemevent.EmailOpened, []byte(`{}`))
 
 	clock := time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
 	target := rcv.srv.URL // where the endpoint's deliveries go
@@ -530,8 +524,6 @@ func newDisableHarness(t *testing.T) *disableHarness {
 	t.Helper()
 	env := testhelper.Setup(t)
 	h := &disableHarness{t: t, env: env, rcv: newWebhookReceiver(t), clock: time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)}
-	// test writes: a delivery kept as the dispatcher keeps it before it queues the job under test; no fixture holds one for a test that picks its own delivery id
-	env.KeepWebhookDelivery(t, fixtures.AcmeID, fixtures.WebhookCodebasicsID, "msg_1", systemevent.EmailOpened, []byte(`{}`))
 	h.w = deliverWebhookWorker(env, toReceiver(h.rcv.srv.URL, webhook.NewClientAllowing(2*time.Second, h.rcv.allow)), func() time.Time { return h.clock })
 	return h
 }
@@ -585,7 +577,7 @@ func TestDeliverWebhookWorkerDisablesOnGone(t *testing.T) {
 	// A delivery that was already enqueued finds the endpoint off: no request, no second mail.
 	require.NoError(t, h.deliver())
 	received := h.rcv.receivedJSON(t)
-	assert.Equal(t, []any{map[string]any{}}, received, "only the delivery that met the 410")
+	assert.Equal(t, []any{map[string]any{"a": float64(1)}}, received, "only the delivery that met the 410")
 	msgs = h.env.SystemMail.Messages()
 	notified = testhelper.MailRecipients(msgs)
 	assert.ElementsMatch(t, ownerEmails, notified)

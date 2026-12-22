@@ -258,10 +258,24 @@
   updated_at: '{{daysAgo 30}}'
   api_version: "RAW='2026-12-10'"
 # Acme's endpoint already failing, which no event reaches: TestDeliverWebhookRateLimitLeavesAFailingRunAsItWas (internal/jobs).
+# It is in the overlap of a secret rotation too, so its previous secret is swept with the others (internal/commandline).
 - id: 910003 # fixture: WebhookAcmeFailing
   revision: 1
   url: https://failing.codebasics.dev/hook
   secret_encrypted: '{{ encrypt "whsec_Y29kZWJhc2ljc19mYWlsaW5n" }}'
+  previous_secret_encrypted: '{{ encrypt "whsec_cHJldmlvdXMtZmFpbGluZy1zZWNyZXQ=" }}'
+  secret_rotated_at: '{{hoursAgo 1}}'
+  previous_secret_expires_at: '{{daysAhead 1}}'
+  event_types: '["jobs.retry.never"]'
+  workspace_id: 1
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+  api_version: "RAW='2026-12-10'"
+# Acme's endpoint whose secret cannot sign, which no event reaches: a Redelivery to it stops on an error of ours, before any attempt (TestRedeliverWebhookRetriesAnErrorOfOursButNotTheReceiversFailure, internal/jobs).
+- id: 910005 # fixture: WebhookAcmeUnsignable
+  revision: 1
+  url: https://unsignable.codebasics.dev/hook
+  secret_encrypted: '{{ encrypt "whsec_not-base64!" }}'
   event_types: '["jobs.retry.never"]'
   workspace_id: 1
   created_at: '{{daysAgo 30}}'

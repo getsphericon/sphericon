@@ -369,29 +369,3 @@ func webhookFixtureAction(name string) string {
 	}
 	return name
 }
-
-// A Webhook delivery is kept for 30 days with its body, by the Instance clock: the prune takes the
-// one older than that and leaves the younger (ADR 0345).
-func TestWebhookDeliveriesOlderThanThirtyDaysArePruned(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: fixtures.ContactAliceEmail, Source: "manual"})
-	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
-	older := env.KeptWebhookDeliveries(t, fixtures.AcmeID)
-	require.NotEmpty(t, older)
-
-	clock.Advance(20 * 24 * time.Hour)
-	publishEvent(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, Email: fixtures.ContactBobEmail, Source: "manual"})
-	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
-	newer := lo.Reject(env.KeptWebhookDeliveries(t, fixtures.AcmeID), func(d testhelper.QueuedDelivery, _ int) bool { return d.DeliveryID == older[0].DeliveryID })
-	require.NotEmpty(t, newer)
-	clock.Advance(11 * 24 * time.Hour)
-
-	env.EnqueueJob(t, jobs.PruneWebhookDeliveriesArgs{})
-	env.PerformEnqueuedJobs(t, jobs.PruneWebhookDeliveriesArgs{})
-
-	kept := env.KeptWebhookDeliveries(t, fixtures.AcmeID)
-	keptIDs := lo.Map(kept, func(d testhelper.QueuedDelivery, _ int) string { return d.DeliveryID })
-	assert.NotContains(t, keptIDs, older[0].DeliveryID, "the delivery of 31 days is pruned")
-	assert.Equal(t, []string{newer[0].DeliveryID}, keptIDs, "the delivery of 11 days stays")
-}

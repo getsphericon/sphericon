@@ -243,24 +243,3 @@ func (env *TestEnv) QueuedDeliveries(t *testing.T) []QueuedDelivery {
 		}
 	})
 }
-
-// KeptWebhookDeliveries are the Webhook deliveries kept in the Workspace, oldest first, whether
-// their job is still queued or not.
-func (env *TestEnv) KeptWebhookDeliveries(t *testing.T, workspaceID int64) []QueuedDelivery {
-	t.Helper()
-	rows, err := env.DB.Scoped(workspaceID).WebhookDelivery().Query().Order(ent.Asc(webhookdelivery.FieldID)).All(t.Context())
-	require.NoError(t, err)
-	return lo.Map(rows, func(d *ent.WebhookDelivery, _ int) QueuedDelivery {
-		return QueuedDelivery{WorkspaceID: workspaceID, EndpointID: d.WebhookEndpointID, DeliveryID: d.DeliveryID, EventName: d.EventType, Body: d.Body}
-	})
-}
-
-// KeepWebhookDelivery keeps a Webhook delivery of the endpoint, as the dispatcher does before it
-// queues the job that sends it.
-func (env *TestEnv) KeepWebhookDelivery(t *testing.T, workspaceID, endpointID int64, deliveryID, eventType string, body []byte) {
-	t.Helper()
-	// test writes: this helper is the write, which a test calls for the delivery its job sends
-	_, err := env.DB.Scoped(workspaceID).WebhookDelivery().Create().SetWebhookEndpointID(endpointID).
-		SetDeliveryID(deliveryID).SetEventType(eventType).SetBody(body).Save(t.Context())
-	require.NoError(t, err)
-}
