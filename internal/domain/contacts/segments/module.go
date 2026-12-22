@@ -216,18 +216,6 @@ func (s *Module) Count(ctx context.Context, ws *ent.Scoped, id int64) (Counts, e
 	return s.Preview(ctx, ws, PreviewInput{Condition: &seg.Condition})
 }
 
-// ContactsInput names a page of Contacts to read by cursor: a stored Segment's, or every Contact of
-// the Workspace when SegmentID is nil.
-type ContactsInput struct {
-	Search    string
-	SegmentID *int64
-	// After is the id of the last Contact of the page before, 0 for the first page.
-	After int64
-	// Limit is the most Contacts on the page, the contract's default page size when below 1. It is
-	// not held to the contract's maximum: an export reads larger pages.
-	Limit int
-}
-
 // ContactsListInput names a page of a stored Segment's Contacts by number: those whose name or
 // email contains Search, when it is not empty.
 type ContactsListInput struct {
@@ -238,7 +226,7 @@ type ContactsListInput struct {
 
 // ContactsList is one page of the Contacts a stored Segment matches by number, ascending by id,
 // with the Segment's member count as its total (ADR 0342). Membership is evaluated live, so a
-// Contact that joins or leaves while the pages are read can shift a page; Contacts, whose keyset
+// Contact that joins or leaves while the pages are read can shift a page; Members, whose keyset
 // does not, is the full and stable read. An unknown Segment is ErrNotFound.
 func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsListInput) (pagination.Page[*ent.Contact], error) {
 	pred, err := s.matching(ctx, ws, &in.SegmentID)
@@ -251,22 +239,6 @@ func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsLi
 	q := ws.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).
 		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
 	return pagination.List(ctx, in.Page, q)
-}
-
-// Contacts returns one page of the Contacts a stored Segment matches, evaluated live, or of every
-// Contact without a Segment, ascending by id after the cursor in.After (a keyset cursor, ADR 0138):
-// a Contact that becomes a member while the pages are read neither shifts the next page nor is read
-// twice, and one whose id the cursor has not passed yet is read when it does. The page's Next is
-// the cursor of the page after it, 0 on the last. An unknown Segment is ErrNotFound.
-func (s *Module) Contacts(ctx context.Context, ws *ent.Scoped, in ContactsInput) (pagination.IDPage[*ent.Contact], error) {
-	pred, err := s.matching(ctx, ws, in.SegmentID)
-	if err != nil {
-		return pagination.IDPage[*ent.Contact]{}, err
-	}
-	if in.Search != "" {
-		pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
-	}
-	return page(ctx, ws, pred, in.After, in.Limit, true)
 }
 
 // MembersInput names the Contacts Members reads: a stored Segment's, every Contact without one,
@@ -289,9 +261,12 @@ func (s *Module) CountMembers(ctx context.Context, ws *ent.Scoped, in MembersInp
 	return ws.Contact().Query().Where(pred).Where(in.Where...).Count(ctx)
 }
 
-// Members reads every page of the Contacts that Contacts reads, in ascending id: the Segment is
-// read and its Condition compiled once, before the first page, so every page is judged by one
-// Condition at one moment. An unknown Segment is ErrNotFound and a Condition that does not compile
+// Members reads every page of the Contacts a stored Segment matches, evaluated live, or of every
+// Contact without a Segment, narrowed by in.Where, ascending by id after a keyset cursor (ADR 0138): a
+// Contact that becomes a member while the pages are read neither shifts the next page nor is read
+// twice. The Segment is read and its Condition compiled once, before the first page, so every page
+// is judged by one Condition at one moment. It is the full and stable read, which the export and
+// the sends use. An unknown Segment is ErrNotFound and a Condition that does not compile
 // ErrInvalidCondition, both before any page.
 func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (iter.Seq2[[]*ent.Contact, error], error) {
 	pred, err := s.matching(ctx, ws, in.SegmentID)

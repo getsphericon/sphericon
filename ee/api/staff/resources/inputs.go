@@ -9,6 +9,7 @@ import (
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // StaffInputs maps the Enterprise Staff API's requests onto the module's inputs: the input
@@ -46,8 +47,7 @@ type StaffInputs interface {
 	// goverter:map Review Reasons | staffReasonsIn
 	WorkspacesList(source staffeeapi.StaffWorkspacesListParams) workspaceoversight.ListWorkspacesInput
 
-	// The page is the request's page and page size, which the handler sets.
-	// goverter:ignore Page
+	// goverter:map . Page | staffAuditPageIn
 	AuditEntries(source staffeeapi.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput
 
 	// goverter:ignore By
@@ -101,6 +101,11 @@ func staffReasonsIn(source []staffeeapi.StaffWorkspaceReview) []workspaceoversig
 		}
 	}
 	return out
+}
+
+// staffAuditPageIn is the page the request asks of a Workspace's Audit log.
+func staffAuditPageIn(p staffeeapi.StaffWorkspaceAuditListParams) pagination.Params {
+	return pagination.ParamsOf(p.Page, p.PageSize)
 }
 
 func staffStringIn(o staffeeapi.OptString) string { return o.Or("") }

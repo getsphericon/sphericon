@@ -14,8 +14,8 @@ import (
 )
 
 // The list searches by name, ignoring case, keeps one state (Draft until the first publish, then
-// Active or Inactive) and orders by the last change, the newest first, or by name, A to Z, each way
-// round on request. Alpha stays a draft, Beta is published, Gamma is published and deactivated, in
+// Active or Inactive) and orders ascending by id, or by the last change or by name on request, each way
+// round. Alpha stays a draft, Beta is published, Gamma is published and deactivated, in
 // that order.
 func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -58,8 +58,8 @@ func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
 		return lo.Map(res.Items, func(r siteapi.SiteRuleResource, _ int) siteapi.EntityID { return r.ID })
 	}
 
-	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteRulesListParams{}, 3),
-		"the name filter ignores case, and the last changed comes first")
+	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteRulesListParams{}, 3),
+		"the name filter ignores case, and the catalogue is ascending by id")
 	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteRulesListParams{
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
 	}, 3))

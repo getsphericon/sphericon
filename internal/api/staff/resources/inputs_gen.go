@@ -28,7 +28,7 @@ func (c *InputsImpl) ChangePassword(source *staff.StaffChangePasswordInput) staf
 func (c *InputsImpl) InstanceAuditEntries(source staff.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput {
 	var instanceauditentriesEntriesInput instanceauditentries.EntriesInput
 	instanceauditentriesEntriesInput.Action = stringIn(source.Action)
-	// instanceauditentriesEntriesInput.Page: ignore
+	instanceauditentriesEntriesInput.Page = instanceAuditPageIn(source)
 	return instanceauditentriesEntriesInput
 }
 func (c *InputsImpl) JobList(source staff.StaffJobsListParams) jobqueue.ListInput {

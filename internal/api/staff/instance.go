@@ -54,9 +54,7 @@ func (h *Handlers) StaffInstanceSetSignUp(ctx context.Context, req *staffapi.Sta
 
 // StaffInstanceListAuditEntries is a page of the Instance audit log (ADR 0070), newest first.
 func (h *Handlers) StaffInstanceListAuditEntries(ctx context.Context, params staffapi.StaffInstanceListAuditEntriesParams) (*staffapi.StaffInstanceListAuditEntriesOK, error) {
-	in := inputs.InstanceAuditEntries(params)
-	in.Page = pagination.ParamsOf(params.Page, params.PageSize)
-	page, err := h.instance.AuditEntries(ctx, in)
+	page, err := h.instance.AuditEntries(ctx, inputs.InstanceAuditEntries(params))
 	if err != nil {
 		return nil, err
 	}

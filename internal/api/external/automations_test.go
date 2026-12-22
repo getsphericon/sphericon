@@ -14,9 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The SxCursor Workspace holds three Automations and an archived one: the list serves the three newest
-// first and leaves the archived one out, and a page of one starts with the newest and counts the rest in its totals.
-func TestExternalAutomationsListNewestFirstWithoutTheArchived(t *testing.T) {
+// The SxCursor Workspace holds three Automations and an archived one: the list serves the three
+// ascending by id and leaves the archived one out, and a page of one starts with the first and counts the rest in its totals.
+func TestExternalAutomationsListAscendingByIDWithoutTheArchived(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead))
@@ -24,13 +24,13 @@ func TestExternalAutomationsListNewestFirstWithoutTheArchived(t *testing.T) {
 	list, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{PageSize: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	listedIDs := lo.Map(list.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
-	assert.Equal(t, []int64{fixtures.SxCursorAutomationCID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationAID}, listedIDs,
-		"the Automations, newest first, with the archived one left out")
+	assert.Equal(t, []int64{fixtures.SxCursorAutomationAID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationCID}, listedIDs,
+		"the Automations, ascending by id, with the archived one left out")
 
 	first, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{PageSize: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
 	firstIDs := lo.Map(first.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
-	assert.Equal(t, []int64{fixtures.SxCursorAutomationCID}, firstIDs, "a page of one is the newest")
+	assert.Equal(t, []int64{fixtures.SxCursorAutomationAID}, firstIDs, "a page of one is the first")
 	assert.Equal(t, int32(3), first.TotalItems, "the totals count the three kept Automations")
 	assert.Equal(t, int32(3), first.TotalPages)
 }

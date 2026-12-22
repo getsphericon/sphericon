@@ -25111,7 +25111,7 @@
         "name": "direction",
         "in": "query",
         "required": false,
-        "description": "The direction of the order; the default is desc, the newest first, or asc when sorted by name",
+        "description": "The direction of the order; the default is asc by id or by name, desc, the newest first, by a time",
         "schema": {
           "$ref": "#/components/schemas/SortDirection"
         },
@@ -25141,7 +25141,7 @@
         "name": "sort",
         "in": "query",
         "required": false,
-        "description": "What the list is ordered by; the default is updatedAt, the last change",
+        "description": "What the list is ordered by; the default is the id, ascending (ADR 0342)",
         "schema": {
           "$ref": "#/components/schemas/SiteAutomationsSort"
         },
@@ -25741,7 +25741,7 @@
         "name": "direction",
         "in": "query",
         "required": false,
-        "description": "The direction of the order; the default is desc, the newest first, or asc when sorted by name",
+        "description": "The direction of the order; the default is asc by id or by name, desc, the newest first, by a time",
         "schema": {
           "$ref": "#/components/schemas/SortDirection"
         },
@@ -25761,7 +25761,7 @@
         "name": "sort",
         "in": "query",
         "required": false,
-        "description": "What the list is ordered by; the default is updatedAt, the last change",
+        "description": "What the list is ordered by; the default is the id, ascending (ADR 0342)",
         "schema": {
           "$ref": "#/components/schemas/SiteRulesSort"
         },

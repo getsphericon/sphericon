@@ -479,46 +479,48 @@ func TestMCPListToolsPageByNumber(t *testing.T) {
 		apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead))
 	tools := listedTools(t, s)
 
-	for _, name := range []string{"segment_versions_list", "captured_messages_list"} {
-		// The Acme fixtures hold one Captured message and the versions need a Segment: the schema is checked.
+	// The Acme Workspace is shared with other tests, which add to its lists: its tools are held to
+	// the schema, and the paging is read over the SxCursor Workspace below. The versions need a Segment
+	// and the Acme fixtures hold one Captured message.
+	for _, name := range []string{"segment_versions_list", "captured_messages_list", "tags_list", "segments_list", "templates_list", "topics_list", "automations_list", "rules_list", "broadcasts_list"} {
 		t.Run(name+" schema", func(t *testing.T) {
-			raw, err := json.Marshal(tools[name].InputSchema)
-			require.NoError(t, err)
-			properties := string(raw)
-			assert.Contains(t, properties, `"page"`)
-			assert.Contains(t, properties, `"pageSize"`)
-			assert.NotContains(t, properties, `"cursor"`)
-			assert.NotContains(t, properties, `"limit"`)
+			assertListToolSchemaPagesByNumber(t, tools, name)
 		})
-	}
-	for _, name := range []string{"tags_list", "segments_list", "templates_list", "topics_list", "automations_list", "rules_list", "broadcasts_list"} {
-		assertListToolPagesByNumber(t, s, tools, name, nil)
 	}
 
 	// The SxCursor Workspace holds a few rows of each of the others, which no other test adds to.
 	sx := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead))
 	sxTools := listedTools(t, sx)
-	for _, name := range []string{"contacts_list", "custom_fields_list", "suppressions_list", "unsubscribes_list", "confirmations_list", "engagement_tracking_list"} {
-		assertListToolPagesByNumber(t, sx, sxTools, name, nil)
+	for name, total := range map[string]int{"contacts_list": 3, "custom_fields_list": 2, "suppressions_list": 3, "unsubscribes_list": 3, "confirmations_list": 3, "engagement_tracking_list": 3} {
+		assertListToolPagesByNumber(t, sx, sxTools, name, nil, total)
 	}
-	assertListToolPagesByNumber(t, sx, sxTools, "tags_list_for_contact", map[string]any{"contactId": testhelper.ID(fixtures.SxCursorContactAID)})
+	assertListToolPagesByNumber(t, sx, sxTools, "tags_list_for_contact", map[string]any{"contactId": testhelper.ID(fixtures.SxCursorContactAID)}, 2)
 
 	res := call(t, sx, "contacts_list", map[string]any{"pageSize": 101})
 	assert.True(t, res.IsError, "a page size over the maximum is refused")
 }
 
-// assertListToolPagesByNumber holds that the tool name takes page and pageSize and no cursor or
-// limit, and that two pages of one are two items of a list whose totals count every item.
-func assertListToolPagesByNumber(t *testing.T, s *mcp.ClientSession, tools map[string]*mcp.Tool, name string, args map[string]any) {
+// assertListToolSchemaPagesByNumber holds that the tool name takes page and pageSize and no cursor
+// or limit.
+func assertListToolSchemaPagesByNumber(t *testing.T, tools map[string]*mcp.Tool, name string) {
+	t.Helper()
+	raw, err := json.Marshal(tools[name].InputSchema)
+	require.NoError(t, err)
+	properties := string(raw)
+	assert.Contains(t, properties, `"page"`)
+	assert.Contains(t, properties, `"pageSize"`)
+	assert.NotContains(t, properties, `"cursor"`)
+	assert.NotContains(t, properties, `"limit"`)
+}
+
+// assertListToolPagesByNumber holds the schema of assertListToolSchemaPagesByNumber, and that two
+// pages of one are two items of a list that holds exactly total items, which its totals count:
+// total is what the fixtures of the Workspace the session reads hold, a Workspace no other test
+// adds to.
+func assertListToolPagesByNumber(t *testing.T, s *mcp.ClientSession, tools map[string]*mcp.Tool, name string, args map[string]any, total int) {
 	t.Helper()
 	t.Run(name, func(t *testing.T) {
-		raw, err := json.Marshal(tools[name].InputSchema)
-		require.NoError(t, err)
-		properties := string(raw)
-		assert.Contains(t, properties, `"page"`)
-		assert.Contains(t, properties, `"pageSize"`)
-		assert.NotContains(t, properties, `"cursor"`)
-		assert.NotContains(t, properties, `"limit"`)
+		assertListToolSchemaPagesByNumber(t, tools, name)
 
 		type page struct {
 			Items      []map[string]any `json:"items"`
@@ -538,10 +540,10 @@ func assertListToolPagesByNumber(t *testing.T, s *mcp.ClientSession, tools map[s
 		assert.Empty(t, first.Items[1:], "a page of one")
 		assert.Empty(t, second.Items[1:], "a page of one")
 		assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
-		// weak assert: the fact under test is that the totals count the whole list, whatever the fixtures of each tool hold, so only "more than one" is asked.
-		assert.Greater(t, first.TotalItems, 1, "the fixtures hold more than one")
-		assert.Equal(t, first.TotalItems, first.TotalPages, "a page of one: a page for each item")
-		assert.Equal(t, first.TotalItems, second.TotalItems)
+		assert.Equal(t, total, first.TotalItems, "the totals count the whole list")
+		assert.Equal(t, total, first.TotalPages, "a page of one: a page for each item")
+		assert.Equal(t, total, second.TotalItems)
+		assert.Equal(t, total, second.TotalPages)
 	})
 }
 
@@ -1108,7 +1110,7 @@ func TestMCPSetupListToolsPageByNumber(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			s := env.MCPClient(t, env.ScopedBearer(t, scope))
-			assertListToolPagesByNumber(t, s, listedTools(t, s), name, nil)
+			assertListToolSchemaPagesByNumber(t, listedTools(t, s), name)
 		})
 	}
 }

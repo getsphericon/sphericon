@@ -84,7 +84,7 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.AutomationPage, error) {
 			return c.AutomationsList(t.Context(), externalapi.AutomationsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
 		}, func(it externalapi.AutomationResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorAutomationCID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationAID)
+			fixtures.SxCursorAutomationAID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationCID)
 	})
 	t.Run("Enrollments", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeEnrollmentsRead)
@@ -112,7 +112,7 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.RulePage, error) {
 			return c.RulesList(t.Context(), externalapi.RulesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
 		}, func(it externalapi.RuleResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorRuleBID, fixtures.SxCursorRuleAID)
+			fixtures.SxCursorRuleAID, fixtures.SxCursorRuleBID)
 	})
 	t.Run("Rule firings", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
@@ -205,7 +205,7 @@ func TestExternalSetupListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) 
 	})
 	t.Run("Connections", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeIntegrationsRead)
-		// By name: the store sorts before the SMTP account.
+		// Ascending by id: the store before the SMTP account.
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.ConnectionPage, error) {
 			return c.ConnectionsList(t.Context(), externalapi.ConnectionsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
 		}, func(it externalapi.ConnectionResource) externalapi.EntityID { return it.ID },
@@ -256,17 +256,17 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 
 	_, err := c.TagsList(t.Context(), externalapi.TagsListParams{PageSize: externalapi.NewOptInt32(101)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/pageSize", "the problem names the page size")
 	_, err = c.TagsList(t.Context(), externalapi.TagsListParams{Page: externalapi.NewOptInt32(0)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/page", "the problem names the page")
 
 	_, err = c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{PageSize: externalapi.NewOptInt32(101)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/pageSize", "the problem names the page size")
 	_, err = c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Page: externalapi.NewOptInt32(0)})
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
+	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/page", "the problem names the page")
 
 	automations := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
 	automationID := entityIDString(fixtures.AutomationWelcomeSeriesID)
@@ -300,9 +300,9 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, tooBig), http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/pageSize", "the problem names the page size")
 			refused = testhelper.ExternalRefusal(t, list(zero, externalapi.OptInt32{}), http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/page", "the problem names the page")
 		})
 	}
 
@@ -338,9 +338,9 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, externalapi.NewOptInt32(101)), http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/pageSize", "the problem names the page size")
 			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/page", "the problem names the page")
 		})
 	}
 
@@ -369,9 +369,9 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, externalapi.NewOptInt32(101)), http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/pageSize", "the problem names the page size")
 			refused = testhelper.ExternalRefusal(t, list(externalapi.NewOptInt32(0), externalapi.OptInt32{}), http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/page", "the problem names the page")
 		})
 	}
 }
@@ -410,9 +410,9 @@ func TestExternalSetupListsRefuseAPageOutOfBounds(t *testing.T) {
 	for name, list := range refusals {
 		t.Run(name, func(t *testing.T) {
 			refused := testhelper.ExternalRefusal(t, list(tooMany, externalapi.OptInt32{}), http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, `"pageSize"`, "the problem names the page size")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/pageSize", "the problem names the page size")
 			refused = testhelper.ExternalRefusal(t, list(externalapi.OptInt32{}, zero), http.StatusBadRequest)
-			assert.Contains(t, refused.Detail.Value, `"page"`, "the problem names the page")
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/page", "the problem names the page")
 		})
 	}
 }

@@ -51,14 +51,6 @@ export function auditQuery(filter: AuditFilter, timeZone?: string) {
   }
 }
 
-// The size of a page of the log.
-const AUDIT_PAGE_SIZE = 25
-
-// auditListParams is the query of one page of the log: the filter's, and the page by number.
-export function auditListParams(filter: AuditFilter, page: number, timeZone?: string) {
-  return { ...auditQuery(filter, timeZone), page, pageSize: AUDIT_PAGE_SIZE }
-}
-
 // An actor as the "By" filter offers it: a kind, and an id unless the kind has none.
 type AuditActorRef = Pick<AuditActor, 'kind' | 'id'>
 

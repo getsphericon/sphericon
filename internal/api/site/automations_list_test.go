@@ -38,8 +38,8 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 		return ids
 	}
 
-	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{}, 3),
-		"the name filter ignores case, and the last changed comes first")
+	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{}, 3),
+		"the name filter ignores case, and the catalogue is ascending by id")
 	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
 		Sort:      siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortUpdatedAt),
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),

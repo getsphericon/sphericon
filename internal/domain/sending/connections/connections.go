@@ -170,14 +170,13 @@ func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, err
 	return rows, m.WithStanding(ctx, s, rows...)
 }
 
-// List reads one page of Connection metadata in the order of All (name, then id), with the exact
-// totals (ADR 0342). Like All it selects the metadata only, which pagination.List cannot do.
+// List reads one page of Connection metadata ascending by id, with the exact totals (ADR 0342). Like All it selects the metadata only, which pagination.List cannot do.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Connection], error) {
 	total, err := s.Connection().Query().Count(ctx)
 	if err != nil {
 		return pagination.Page[*ent.Connection]{}, err
 	}
-	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
+	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldID)).
 		Limit(p.PageSize).Offset(p.Offset()).Select(metadataFields...).All(ctx)
 	if err != nil {
 		return pagination.Page[*ent.Connection]{}, err

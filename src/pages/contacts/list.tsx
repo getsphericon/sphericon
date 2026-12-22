@@ -272,6 +272,11 @@ export function ContactsListPage() {
         search={search}
         loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
         collection={t(($) => $.nav.contacts)}
+        tableActions={
+          can(workspace, 'contacts:export') && (
+            <TableToolbarAction label={t(($) => $.contactCsvExport.action)} onClick={openExport} />
+          )
+        }
         pageHeader={{
           add: (
             <AddSplitButton
@@ -288,9 +293,6 @@ export function ContactsListPage() {
                 </Menu.Item>
               )}
             </AddSplitButton>
-          ),
-          tableActions: can(workspace, 'contacts:export') && (
-            <TableToolbarAction label={t(($) => $.contactCsvExport.action)} onClick={openExport} />
           ),
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />,
           toolbar: (

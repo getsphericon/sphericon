@@ -65,7 +65,6 @@ import { labelledActionFilter } from '../../utils/actionFilter.ts'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import {
   actorValue,
-  auditListParams,
   auditQuery,
   filterActorValue,
   filterChips,
@@ -78,6 +77,7 @@ import type { AuditChipField, AuditFilter } from '../../utils/auditFilter.ts'
 import { boundsOf } from '../../utils/bounds.ts'
 import { dayOf, daysBefore } from '../../utils/datetime.ts'
 import { displayValue } from '../../utils/displayValue.ts'
+import { auditListParams } from '../../utils/listParams.ts'
 
 const RETENTION_DAYS = boundsOf(zRetentionDays)
 // The API answers 402 without an Enterprise license and 403 to a plain member; in both
