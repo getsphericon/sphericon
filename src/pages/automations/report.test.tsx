@@ -28,7 +28,7 @@ import {
 import { getSiteIntegrationsGetMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
-import { answerOf } from '../../test/answers.ts'
+import { answerOf, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   openFigure,
@@ -47,6 +47,7 @@ import {
   DEFAULT_STYLE,
 } from '../../test/payloads.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -219,6 +220,10 @@ test('shows the revenue, the opens, the clicks and the clicked links of the auto
 
   await expect.element(screen.getByText('$120.00')).toBeInTheDocument()
   await expect.element(screen.getByText('$3.75')).toBeInTheDocument()
+  await expect.element(screen.getByText('Orders', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByText('Revenue per recipient', { exact: true }))
+    .toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Engagement · all time' }).click()
   await expect.element(screen.getByRole('heading', { name: 'Email', exact: true })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Telegram', exact: true })).toBeVisible()
@@ -442,6 +447,29 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   await expect.poll(() => published).toEqual([testId(1)])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
   await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
+})
+
+// Publish names the revision its review was read on, not the one the page read (ADR 0205); a
+// draft changed again while the review is open is refused, and the refusal is said.
+test('Publish names the revision its review was read on, and a draft changed since is refused and said so', async () => {
+  const bodies: unknown[] = []
+  worker.use(
+    getSiteAutomationsGetMockHandler(PENDING),
+    getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
+    getSiteEnrollmentsListMockHandler(page([])),
+    getSiteAutomationsReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
+    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
+      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
+      recording(bodies, revisionChanged),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, PUBLISH_DIALOG)
+
+  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
+  await expect.element(screen.getByText('Failed to change automation status')).toBeInTheDocument()
 })
 
 test('shows what the live version does, its exit and goal events included, not the draft above it', async () => {

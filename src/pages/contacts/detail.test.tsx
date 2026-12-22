@@ -357,6 +357,7 @@ test('contacts:erase erases a contact only after confirming the irreversible act
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
 
   await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await expect.element(screen.getByRole('menuitem', { name: 'Erase' })).toBeVisible()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Export data' }))
     .not.toBeInTheDocument()

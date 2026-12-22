@@ -280,6 +280,31 @@ test('Publish from the editor confirms with the draft review and names its revis
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
 })
 
+// The editor's Publish names the revision its review was read on, not the one the editor read
+// (ADR 0205); a draft changed again while the review is open is refused, and the refusal is said.
+test('Publish from the editor names the revision its review was read on, and a refusal is said', async () => {
+  const bodies: unknown[] = []
+  serveCatalogue()
+  worker.use(
+    getSiteRulesGetMockHandler(STORED),
+    getSiteRulesReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
+    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
+      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return siteRefusal(409, { fields: {}, form: 'Changed' })
+      },
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await screen.getByRole('button', { name: 'Publish' }).click()
+  await confirmPublish(screen, 'Publish this rule?')
+
+  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
+  await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
+})
+
 const welcomeTarget = { id: testId(5), name: 'Welcome flow' }
 const nurtureTarget = { id: testId(6), name: 'Nurture flow' }
 const birthdayTarget = { id: testId(7), name: 'Birthday flow' }

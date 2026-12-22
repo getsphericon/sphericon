@@ -1074,6 +1074,23 @@ test('a refused Send now shows the error toast and stays on the page', async () 
   expect(router.state.location.search).toEqual({})
 })
 
+test('a rejected test send shows the error toast', async () => {
+  serveDraft()
+  worker.use(
+    http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
+      getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
+      () => siteRefusal(400, { fields: {}, form: 'No integration' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openTestSend(screen)
+  await screen.getByLabelText('Send a test to').fill('qa@example.com')
+  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
+
+  await expect.element(screen.getByText(SEND_FAILED)).toBeInTheDocument()
+})
+
 // The Send is the form's submit (ADR 0228): a refusal of the write itself that names a field lands
 // on it as a refused Save's does, after the review passed and the confirmation was answered.
 test("a Send now refused at a field shows in the closed To row's place, with no toast", async () => {
