@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -54,6 +55,17 @@ type changingStore struct {
 	reads  []storeRead
 	// onRead, when set, runs before a page is read; its error is the read's.
 	onRead func(storeRead) error
+	// down answers every account check as an outage.
+	down   atomic.Bool
+	checks atomic.Int32
+}
+
+func (s *changingStore) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	s.checks.Add(1)
+	if s.down.Load() {
+		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
+	}
+	return s.remoteStore.CheckConnection(ctx, req)
 }
 
 func (s *changingStore) change(shop, id string, at time.Time) {

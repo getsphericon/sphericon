@@ -59,7 +59,7 @@ type providerExecutionConfig struct {
 	Experimental []string                         `json:"experimental"`
 }
 
-func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders) (providerexec.Executor, error) {
+func newProviderExecutor(cfg *config.Config, check providerexecutor.CompatibilityCheck, embeddedProviders EmbeddedProviders, now Clock) (providerexec.Executor, error) {
 	embedded, err := newEmbeddedCatalog(cfg)
 	if err != nil {
 		return nil, err
@@ -87,7 +87,7 @@ func newProviderExecutor(cfg *config.Config, check providerexecutor.Compatibilit
 		remote[name] = executor
 	}
 	router, err := providerexecutor.New(embeddedProviders(embedded), remote, providerexecutor.Policy{
-		Routes: policy.Routes, Allowed: policy.Allowed, Experimental: policy.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check,
+		Routes: policy.Routes, Allowed: policy.Allowed, Experimental: policy.Experimental, CachePath: cfg.ProviderCatalogCache, CheckCompatibility: check, Now: now,
 	})
 	if err != nil {
 		return nil, errors.Join(err, closeExecutors(remote))

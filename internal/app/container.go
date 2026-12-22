@@ -447,7 +447,7 @@ var infraPackage = do.Package(
 		return secrets.NewCipher(do.MustInvoke[*config.Config](i).EncryptionKey)
 	}),
 	do.Lazy(func(i do.Injector) (providerexec.Executor, error) {
-		return newProviderExecutor(do.MustInvoke[*config.Config](i), connections.CheckManifest, do.MustInvoke[EmbeddedProviders](i))
+		return newProviderExecutor(do.MustInvoke[*config.Config](i), connections.CheckManifest, do.MustInvoke[EmbeddedProviders](i), do.MustInvoke[Clock](i))
 	}),
 	// The workspace→sender resolver.
 	do.Lazy(func(i do.Injector) (*messaging.Resolver, error) {

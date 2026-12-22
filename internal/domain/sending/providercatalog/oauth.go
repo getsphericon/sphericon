@@ -8,6 +8,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -85,18 +86,29 @@ func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuth
 	}
 	result, err := executor.OAuth(ctx, request)
 	if err != nil || result == nil {
-		return nil, errCatalogUnavailable
+		return nil, errors.Join(errCatalogUnavailable, pause(err))
 	}
 	return result, nil
 }
 
-func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) *v1.CheckConnectionResponse {
-	checker, ok := m.executor.(providerexec.ConnectionChecker)
-	if ok {
+// InspectConnection checks an account. One that could not be asked is temporarily unavailable, and
+// the error says so only of calls that are paused, which background work waits out.
+func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	var failure error
+	if checker, ok := m.executor.(providerexec.ConnectionChecker); ok {
 		report, err := checker.CheckConnection(ctx, request)
 		if err == nil && report != nil {
-			return report
+			return report, nil
 		}
+		failure = pause(err)
 	}
-	return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}
+	return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, failure
+}
+
+// pause is err when the Provider's calls are paused, and else nil.
+func pause(err error) error {
+	if paused, ok := errors.AsType[*providerexecutor.PausedError](err); ok {
+		return paused
+	}
+	return nil
 }

@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"errors"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -141,9 +142,9 @@ func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int6
 	if err != nil {
 		return importAccess{}, err
 	}
-	report := m.checkBinding(ctx, binding)
+	report, paused := m.inspectBinding(ctx, binding)
 	if err := requireResourceAccess(report, report.GetImportStreams(), streamID, fieldname.SyncMode); err != nil {
-		return importAccess{}, err
+		return importAccess{}, errors.Join(err, paused)
 	}
 	return importAccess{account: binding, stream: stream}, nil
 }
@@ -162,17 +163,23 @@ func (m *Module) requireSubscriptionTopic(ctx context.Context, s *ent.Scoped, id
 }
 
 func (m *Module) checkBinding(ctx context.Context, binding AccountBinding) *v1.CheckConnectionResponse {
+	report, _ := m.inspectBinding(ctx, binding)
+	return report
+}
+
+// inspectBinding is checkBinding with the error of a paused Provider (providercatalog.InspectConnection).
+func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) (*v1.CheckConnectionResponse, error) {
 	if binding.accountFree {
-		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE}
+		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE}, nil
 	}
-	report := m.catalog.InspectConnection(ctx, &v1.CheckConnectionRequest{
+	report, err := m.catalog.InspectConnection(ctx, &v1.CheckConnectionRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version,
 		Credentials: binding.Credentials, Oauth: binding.OAuth,
 	})
 	if binding.OAuth == nil && report.GetAccess() == v1.CheckState_CHECK_STATE_AVAILABLE && report.GetAccountId() != binding.AccountID {
-		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}
+		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}, nil
 	}
-	return report
+	return report, err
 }
 
 func requireResourceAccess(report *v1.CheckConnectionResponse, resources []*v1.ResourceAccess, id, field string) error {
