@@ -58271,13 +58271,15 @@ func (s *SenderWarning) SetProperty(val string) {
 type SenderWarningCode string
 
 const (
-	SenderWarningCodeSettingNotFound SenderWarningCode = "settingNotFound"
+	SenderWarningCodeSettingNotFound  SenderWarningCode = "settingNotFound"
+	SenderWarningCodeSettingsOutdated SenderWarningCode = "settingsOutdated"
 )
 
 // AllValues returns all SenderWarningCode values.
 func (SenderWarningCode) AllValues() []SenderWarningCode {
 	return []SenderWarningCode{
 		SenderWarningCodeSettingNotFound,
+		SenderWarningCodeSettingsOutdated,
 	}
 }
 
@@ -58285,6 +58287,8 @@ func (SenderWarningCode) AllValues() []SenderWarningCode {
 func (s SenderWarningCode) MarshalText() ([]byte, error) {
 	switch s {
 	case SenderWarningCodeSettingNotFound:
+		return []byte(s), nil
+	case SenderWarningCodeSettingsOutdated:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -58296,6 +58300,9 @@ func (s *SenderWarningCode) UnmarshalText(data []byte) error {
 	switch SenderWarningCode(data) {
 	case SenderWarningCodeSettingNotFound:
 		*s = SenderWarningCodeSettingNotFound
+		return nil
+	case SenderWarningCodeSettingsOutdated:
+		*s = SenderWarningCodeSettingsOutdated
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

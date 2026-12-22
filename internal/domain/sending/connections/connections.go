@@ -436,7 +436,8 @@ func (m *Module) translateAccount(ctx context.Context, setup providercatalog.Set
 
 // translateSenders brings the senders of the account id from the version from to the one a new
 // authorization is made in, so that none has to be set up again. One the adapter cannot translate
-// stays as it is, for its Member to edit.
+// stays as it is, labelled with its own version: nothing is sent through it until its Member saves it
+// again.
 func (m *Module) translateSenders(ctx context.Context, s *ent.Scoped, setup providercatalog.Setup, id int64, from uint32) ([]senderRewrite, error) {
 	rows, err := senders(s, id).Order(ent.Asc(integration.FieldID)).Select(senderFields...).All(ctx)
 	if err != nil {
@@ -449,10 +450,10 @@ func (m *Module) translateSenders(ctx context.Context, s *ent.Scoped, setup prov
 	if manifest == nil {
 		return nil, errVerificationUnavailable
 	}
-	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
+	check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup, adopt: true}
 	var rewrites []senderRewrite
 	for _, row := range rows {
-		sealed, _, issue := check.use(ctx, from, row)
+		sealed, _, _, issue := check.use(ctx, from, row)
 		if issue != "" {
 			return nil, errVerificationUnavailable
 		}

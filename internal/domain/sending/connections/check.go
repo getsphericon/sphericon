@@ -45,6 +45,11 @@ type WarningCode string
 // WarningSettingNotFound says the Provider has no resource of the name the property holds.
 const WarningSettingNotFound WarningCode = "settingNotFound"
 
+// WarningSettingsOutdated says a sender's values are of a settings version its account has left and
+// could not be translated, so that nothing is sent through it until it is saved again (ADR 0349). It
+// concerns no one property.
+const WarningSettingsOutdated WarningCode = "settingsOutdated"
+
 // CheckWarning is a code and the use schema property it concerns.
 type CheckWarning struct {
 	Code     WarningCode

@@ -17,6 +17,9 @@ type GenericSenderConfig struct {
 	FromName      string                 `json:"fromName,omitempty"`
 	CallbackSetup CallbackSetup          `json:"callbackSetup,omitempty"`
 	Claimed       bool                   `json:"claimed,omitempty"`
+	// SettingsVersion is the settings version Values are in (ADR 0349): a sender whose account is in
+	// another one is not sent through. 0 names none, as for a sender with no account.
+	SettingsVersion uint32 `json:"settingsVersion,omitempty"`
 }
 
 // StoredSettingWarning is a provider setting warning recorded when a sender is saved.

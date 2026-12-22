@@ -1,6 +1,7 @@
 package connections
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"maps"
@@ -82,39 +83,49 @@ func (j judgment) writes(row *ent.Connection) (bool, error) {
 	return j.stops(state) || j.restores(state) || j.account != "" || len(j.senders) != 0, nil
 }
 
-// record stores the judgment of the row, made at the moment at, on the transaction of s. A Connection
-// whose authorization changed since it was read is left alone: the judgment is of settings it no
-// longer has. A judgment that changes nothing takes no lock and writes nothing: a write of the
+// record stores the judgment of the row, made at the moment at, on the transaction of s, and says
+// whether it did. A Connection whose authorization changed since it was read, or one that gained a
+// sender a rewrite of the account would leave behind, is left alone: the judgment is of settings it
+// no longer has. A judgment that changes nothing takes no lock and writes nothing: a write of the
 // standing would move the state a send's refusal is conditioned on (RecordRefused).
-func (j judgment) record(ctx context.Context, s *ent.Scoped, row *ent.Connection, version uint32, at time.Time, save SaveSenderSettings) error {
+func (j judgment) record(ctx context.Context, s *ent.Scoped, row *ent.Connection, version uint32, at time.Time, save SaveSenderSettings) (bool, error) {
 	writes, err := j.writes(row)
 	if err != nil || !writes {
-		return err
+		return false, err
 	}
 	_, err = s.Connection().Query().
 		Where(connection.ID(row.ID), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
 		ForUpdate().OnlyID(ctx)
 	if ent.IsNotFound(err) {
-		return nil
+		return false, nil
 	}
 	if err != nil {
-		return err
+		return false, err
 	}
 	if j.fault != "" {
-		return stopSettings(ctx, s, row.ID, j.fault, at)
+		return true, stopSettings(ctx, s, row.ID, j.fault, at)
+	}
+	if j.account != "" {
+		// Read under the lock, which a sender's insert waits for: its foreign key takes the row.
+		kept, err := senders(s, row.ID).IDs(ctx)
+		if err != nil || slices.ContainsFunc(kept, func(id int64) bool {
+			return !slices.ContainsFunc(row.Edges.Integrations, func(judged *ent.Integration) bool { return judged.ID == id })
+		}) {
+			return false, err
+		}
 	}
 	if err := restoreSettings(ctx, s, row.ID); err != nil {
-		return err
+		return false, err
 	}
 	for _, sender := range j.senders {
 		if err := save(ctx, s, sender.row, sender.sealed); err != nil {
-			return err
+			return false, err
 		}
 	}
 	if j.account == "" {
-		return nil
+		return true, nil
 	}
-	return s.Connection().UpdateOneID(row.ID).
+	return true, s.Connection().UpdateOneID(row.ID).
 		SetSettingsVersion(narrow.Int32(int64(version))).SetAuthorizationEncrypted(j.account).Exec(ctx)
 }
 
@@ -127,6 +138,9 @@ type candidateSettings struct {
 	// trustNewer takes settings of a newer version the manifest reads as they are: the release that
 	// wrote them judged them, and only the edit of one translates it down.
 	trustNewer bool
+	// adopt takes sender values of a version no longer read as they are, where the written schema
+	// accepts them whole: what a new authorization does, which has nothing to translate them with.
+	adopt bool
 }
 
 // connection judges one Connection's account and senders. A stream or a topic the manifest no
@@ -171,7 +185,12 @@ func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) 
 	}
 	var found judgment
 	for _, use := range row.Edges.Integrations {
-		sealed, fault, issue := c.use(ctx, from, use)
+		sealed, apart, fault, issue := c.use(ctx, from, use)
+		// A sender of another version than its account is not sent through, whatever its account
+		// does, so one that cannot be translated stops nothing else.
+		if apart && fault != "" && issue == "" {
+			continue
+		}
 		if issue != "" || fault != "" {
 			return judgment{fault: fault}, issue
 		}
@@ -208,25 +227,32 @@ func sameSettingsIdentity(target *providercatalog.Schema, before, after map[stri
 }
 
 // use judges the settings of one sender of an account at version from; sealed is their rewrite in
-// the version the manifest writes, blank when they stay as they are.
-func (c candidateSettings) use(ctx context.Context, from uint32, row *ent.Integration) (sealed string, fault providers.SettingsFault, issue providerexecutor.Status) {
+// the version the manifest writes, blank when they stay as they are. apart marks values saved in
+// another version than the account's, which are judged and translated from their own.
+func (c candidateSettings) use(ctx context.Context, from uint32, row *ent.Integration) (sealed string, apart bool, fault providers.SettingsFault, issue providerexecutor.Status) {
 	schema, capability := providercatalog.ManifestSenderSchema(c.manifest, row.Channel)
 	if schema == nil || (row.InboundAdapter != nil && !slices.ContainsFunc(c.manifest.GetInboundAdapters(), func(adapter *v1.InboundAdapter) bool {
 		return adapter.GetName() == string(*row.InboundAdapter)
 	})) {
-		return "", providers.SettingsInvalid, ""
+		return "", false, providers.SettingsInvalid, ""
 	}
 	stored, err := secrets.OpenJSON[messaging.GenericSenderConfig](c.cipher, row.ConfigEncrypted)
 	if err != nil {
-		return "", providers.SettingsUnreadable, ""
+		return "", false, providers.SettingsUnreadable, ""
 	}
-	selected, fault, issue := c.translate(ctx, from, capability, stored.Values)
+	version := cmp.Or(stored.SettingsVersion, from)
+	apart = version != from
+	selected, fault, issue := c.translate(ctx, version, capability, stored.Values)
+	if c.adopt && fault == providers.SettingsUnsupportedVersion && len(schema.Unknown(stored.Values)) == 0 {
+		// The checks below refuse values the schema does not accept.
+		selected, fault = stored.Values, ""
+	}
 	if fault != "" || issue != "" {
-		return "", fault, issue
+		return "", apart, fault, issue
 	}
 	if schema.Validate(schema.Known(selected)) != nil || schema.Address(selected) != stored.Address ||
 		selected[schema.SenderName] != stored.FromName {
-		return "", providers.SettingsInvalid, ""
+		return "", apart, providers.SettingsInvalid, ""
 	}
 	switch row.Channel {
 	case channels.Email, channels.Telegram:
@@ -234,18 +260,18 @@ func (c candidateSettings) use(ctx context.Context, from uint32, row *ent.Integr
 		options := schema.Properties[schema.AddressField(selected)].Options
 		exclusive := options != nil && options.Exclusive
 		if exclusive != stored.Claimed || (exclusive && !maps.Equal(stored.Values, selected)) {
-			return "", providers.SettingsInvalid, ""
+			return "", apart, providers.SettingsInvalid, ""
 		}
 	}
-	if from == c.setup.Version {
-		return "", "", ""
+	if version == c.setup.Version {
+		return "", apart, "", ""
 	}
-	stored.Values = selected
+	stored.Values, stored.SettingsVersion = selected, c.setup.Version
 	sealed, err = secrets.SealJSON(c.cipher, stored)
 	if err != nil {
-		return "", "", providerexecutor.Unavailable
+		return "", apart, "", providerexecutor.Unavailable
 	}
-	return sealed, "", ""
+	return sealed, apart, "", ""
 }
 
 func (c candidateSettings) translate(ctx context.Context, from uint32, capability v1.Capability, settings map[string]string) (map[string]string, providers.SettingsFault, providerexecutor.Status) {

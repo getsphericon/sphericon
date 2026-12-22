@@ -3819,7 +3819,7 @@ export const ConnectionResourceAccess = zod.object({
 export type ConnectionResourceAccess = zod.input<typeof ConnectionResourceAccess>;
 export type ConnectionResourceAccessOutput = zod.output<typeof ConnectionResourceAccess>;
 
-export const SenderWarningCode = zod.enum(['settingNotFound']).describe('What a check or a sender\'s setting found wrong, from a closed set the console words itself from the code and the title of the property.');
+export const SenderWarningCode = zod.enum(['settingNotFound', 'settingsOutdated']).describe('What a check or a sender\'s setting found wrong, from a closed set the console words itself from the code and the title of the property.');
 
 export type SenderWarningCode = zod.input<typeof SenderWarningCode>;
 export type SenderWarningCodeOutput = zod.output<typeof SenderWarningCode>;

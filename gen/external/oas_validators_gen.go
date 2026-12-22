@@ -26916,6 +26916,8 @@ func (s SenderWarningCode) Validate() error {
 	switch s {
 	case "settingNotFound":
 		return nil
+	case "settingsOutdated":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

@@ -72,7 +72,8 @@ func (m *Module) reviewRow(ctx context.Context, s *ent.Scoped, manifest *v1.Prov
 		return err
 	}
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return found.record(ctx, ts, row, setup.Version, m.now(), save)
+		_, err := found.record(ctx, ts, row, setup.Version, m.now(), save)
+		return err
 	})
 	// A sender saved or removed meanwhile rolls the whole row back.
 	if ent.IsNotFound(err) {

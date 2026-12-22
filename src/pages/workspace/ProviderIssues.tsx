@@ -60,13 +60,19 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       entry ? senderUseSchema(entry, record.channel) : '',
       warning.property,
     )
-    const words: Record<SenderWarning['code'], { title: string; body: string }> = {
+    const words: Record<SenderWarning['code'], Omit<Issue, 'hookUrl' | 'link'>> = {
+      settingsOutdated: {
+        title: t(($) => $.settings.integrations.warnings.settingsOutdated.title),
+        body: t(($) => $.settings.integrations.warnings.settingsOutdated.body),
+        color: 'red',
+      },
       settingNotFound: {
+        color: 'yellow',
         title: t(($) => $.settings.integrations.warnings.settingNotFound.title, { field }),
         body: t(($) => $.settings.integrations.warnings.settingNotFound.body, { field }),
       },
     }
-    issues.push({ ...words[warning.code], color: 'yellow' })
+    issues.push(words[warning.code])
   }
   const feedback = deliveryFeedback(record)
   if (feedback?.warning === 'smsCallbacks') {

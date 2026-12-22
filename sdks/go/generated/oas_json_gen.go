@@ -109146,6 +109146,8 @@ func (s *SenderWarningCode) Decode(d *jx.Decoder) error {
 	switch SenderWarningCode(v) {
 	case SenderWarningCodeSettingNotFound:
 		*s = SenderWarningCodeSettingNotFound
+	case SenderWarningCodeSettingsOutdated:
+		*s = SenderWarningCodeSettingsOutdated
 	default:
 		*s = SenderWarningCode(v)
 	}

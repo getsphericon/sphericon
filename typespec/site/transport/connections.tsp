@@ -260,6 +260,9 @@ enum ConnectionCheckIssue {
 enum SenderWarningCode {
   /** The Provider has no resource of the name the property holds. */
   settingNotFound,
+
+  /** The sender's settings are of a version its account has left and could not be translated: nothing is sent through it until it is saved again. It concerns no one property, which is empty. */
+  settingsOutdated,
 }
 
 /** A warning about one setting: a code from a closed set and the property of the Provider's schema it concerns. */

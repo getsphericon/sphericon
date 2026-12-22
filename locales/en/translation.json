@@ -4319,6 +4319,10 @@
         "settingNotFound": {
           "body": "The provider has nothing that matches the “{{field}}” setting. Create it at the provider or correct the setting. Messages already refused are not retried.",
           "title": "{{field}} not found"
+        },
+        "settingsOutdated": {
+          "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this integration. Edit it, fill in the settings and save.",
+          "title": "Set up again"
         }
       }
     },

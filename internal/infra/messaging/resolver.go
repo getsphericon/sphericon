@@ -12,6 +12,7 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -89,6 +90,9 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 			return nil, err
 		}
 		deps.AccountAuthorization = auth
+		if config, err = r.inVersion(ctx, s, row.ID, config, auth.SettingsVersion); err != nil {
+			return nil, err
+		}
 	}
 	if r.capturers != nil {
 		deps.Capturer = r.capturers(s, row.ID)
@@ -105,6 +109,32 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 		return nil, fmt.Errorf("%w: build integration %d sender: %w", ErrUnusableConfig, row.ID, err)
 	}
 	return built, nil
+}
+
+// inVersion is the config of the Integration id in the settings version of its account, which a
+// send carries with both (ADR 0349). The config and the account are read one after the other, so a
+// rewrite may commit between them: a config of another version is read once more, and one still
+// apart from its account is not sent through.
+func (r *Resolver) inVersion(ctx context.Context, s *ent.Scoped, id int64, config []byte, version uint32) ([]byte, error) {
+	for reread := false; ; reread = true {
+		var stored GenericSenderConfig
+		if err := json.Unmarshal(config, &stored); err != nil {
+			return nil, fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, id, err)
+		}
+		if stored.SettingsVersion == 0 || stored.SettingsVersion == version {
+			return config, nil
+		}
+		if reread {
+			return nil, fmt.Errorf("integration %d: %w: its values are of version %d and its account of %d", id, ErrSettingsUnusable, stored.SettingsVersion, version)
+		}
+		row, err := s.Integration().QueryWithDiscarded().Where(integration.ID(id)).Select(integration.FieldConfigEncrypted).Only(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("read integration %d again: %w", id, err)
+		}
+		if config, err = r.cipher.Decrypt(row.ConfigEncrypted); err != nil {
+			return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, id, err)
+		}
+	}
 }
 
 // echoOf is the headers row's messages carry for its Inbound adapter, none when it names no adapter.

@@ -3999,6 +3999,8 @@ func (c *ConverterImpl) SenderWarningCodeToResource(source connections.WarningCo
 	switch source {
 	case connections.WarningSettingNotFound:
 		externalapiSenderWarningCode = external.SenderWarningCodeSettingNotFound
+	case connections.WarningSettingsOutdated:
+		externalapiSenderWarningCode = external.SenderWarningCodeSettingsOutdated
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

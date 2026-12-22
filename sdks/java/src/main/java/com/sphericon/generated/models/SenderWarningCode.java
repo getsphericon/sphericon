@@ -8,7 +8,8 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum SenderWarningCode implements ValuedEnum {
-    SettingNotFound("settingNotFound");
+    SettingNotFound("settingNotFound"),
+    SettingsOutdated("settingsOutdated");
     public final String value;
     SenderWarningCode(final String value) {
         this.value = value;
@@ -20,6 +21,7 @@ public enum SenderWarningCode implements ValuedEnum {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
             case "settingNotFound": return SettingNotFound;
+            case "settingsOutdated": return SettingsOutdated;
             default: return null;
         }
     }

@@ -248,6 +248,9 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 				return err
 			}
 		}
+		if err := m.requireAccountVersion(ctx, ts, senderConnection(&in.Config), plaintext); err != nil {
+			return err
+		}
 		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
 		connected, release, err := m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
 		if err != nil {
@@ -404,6 +407,15 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return err
 		}
 		sealed = edit.sealed
+		if sealed != nil {
+			plaintext, err := m.cipher.Decrypt(*sealed)
+			if err != nil {
+				return err
+			}
+			if err := m.requireAccountVersion(ctx, wl.Scope(), cmp.Or(connectionID, row.ConnectionID), plaintext); err != nil {
+				return err
+			}
+		}
 		updated, err = saveEdit(ctx, wl, row, in.Revision, promote, func(upd *ent.IntegrationScopedUpdateOne) {
 			applyEdit(upd, in, name, sealed, inb)
 			upd.SetNillableConnectionID(connectionID)

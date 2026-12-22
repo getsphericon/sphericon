@@ -7709,6 +7709,7 @@ export type SenderWarningCode = typeof SenderWarningCode[keyof typeof SenderWarn
 
 export const SenderWarningCode = {
   settingNotFound: 'settingNotFound',
+  settingsOutdated: 'settingsOutdated',
 } as const;
 
 /**

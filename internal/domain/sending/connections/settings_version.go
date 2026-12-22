@@ -1,6 +1,7 @@
 package connections
 
 import (
+	"cmp"
 	"context"
 	"slices"
 
@@ -40,11 +41,14 @@ type PresentSettingsInput struct {
 	Account *ent.Connection
 	Channel channels.Channel
 	Values  map[string]string
+	// Version is the settings version of Values, 0 the account's.
+	Version uint32
 }
 
 // PresentSettings is what the form of a sender of the account shows: its values in the version the
 // manifest writes, of the fields it names. A read never fails for it, so values the adapter cannot
-// translate show as saved.
+// translate show as saved, but for those of another version than the account's, which the form is to
+// replace.
 func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) map[string]string {
 	account, values := in.Account, in.Values
 	if m.executor == nil {
@@ -55,14 +59,17 @@ func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) m
 		return values
 	}
 	schema, capability := providercatalog.ManifestSenderSchema(manifest, in.Channel)
-	if from := narrow.Uint32(int64(account.SettingsVersion)); from != manifest.GetSettingsVersion() {
+	accountVersion := narrow.Uint32(int64(account.SettingsVersion))
+	if from := cmp.Or(in.Version, accountVersion); from != manifest.GetSettingsVersion() {
 		setup, _ := providercatalog.ManifestSetup(manifest)
 		check := candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
 		present, fault, issue := check.translate(ctx, from, capability, values)
-		if fault != "" || issue != "" {
+		switch {
+		case fault == "" && issue == "":
+			values = present
+		case from == accountVersion:
 			return values
 		}
-		values = present
 	}
 	if schema == nil {
 		return values
@@ -109,9 +116,38 @@ func (m *Module) RewriteSettings(ctx context.Context, s *ent.Scoped, id int64, s
 	for i, sender := range found.senders {
 		rewritten[i] = sender.row.ID
 	}
-	return rewritten, m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return found.record(ctx, ts, row, setup.Version, m.now(), save)
+	recorded := false
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
+		recorded, err = found.record(ctx, ts, row, setup.Version, m.now(), save)
+		return err
 	})
+	if !recorded {
+		rewritten = nil
+	}
+	return rewritten, err
+}
+
+// RequireSettingsVersion refuses, on the transaction s that saves a sender of the account id, values
+// of a version the account is no longer in: a rewrite committed since they were encoded. The read
+// holds the account as it is until the transaction ends. A stopped account is in the version its
+// settings stopped at, and takes the sender as it is.
+func (m *Module) RequireSettingsVersion(ctx context.Context, s *ent.Scoped, id int64, version uint32) error {
+	row, err := s.Connection().Query().Where(connection.ID(id), connection.DiscardedAtIsNil()).
+		Select(connection.FieldID, connection.FieldSettingsVersion).ForShare().Only(ctx)
+	if ent.IsNotFound(err) {
+		return ErrNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if narrow.Uint32(int64(row.SettingsVersion)) == version {
+		return nil
+	}
+	state, err := readState(ctx, s, id)
+	if err != nil || state.SettingsStoppedAt != nil {
+		return err
+	}
+	return errSettingsChanged
 }
 
 // WrittenSettingsVersion is the settings version the Provider's manifest writes, 0 when the selected
