@@ -70,6 +70,7 @@ var ErrRevisionChanged = validation.Conflict("integrations: integration changed 
 var constraints = db.Declare(
 	db.Refusal("integration_workspace_id_channel", ErrDefaultConflict),
 	db.Fault("integrations_ingest_key_key", "an ingest key is random (credentials.GenerateIngestKey)"),
+	db.Fault("integrations_previous_ingest_key_key", "a previous ingest key was an ingest key, which is random (RotateKey)"),
 	db.Fault("integration_provider_state_integration_id_key", "a provider state is made once, with its Integration (Create)"),
 )
 

@@ -318,13 +318,13 @@ func TestMCPShowsAnSMSContentHoldAndCancelsItButCannotContinueIt(t *testing.T) {
 	agent := env.MCPClient(t, token)
 	params := map[string]any{"broadcastId": testhelper.ID(id)}
 
-	shown := call(t, agent, "email_broadcasts_report", params)
+	shown := call(t, agent, "sms_broadcasts_report", params)
 	require.False(t, shown.IsError, shown.Text)
 	assert.Contains(t, shown.Text, `"holdReason":"content_refused"`)
 	tools := toolNames(listedTools(t, agent))
 	assert.NotContains(t, tools, "broadcasts_continue")
 
-	cancelled := call(t, agent, "email_broadcasts_cancel", params)
+	cancelled := call(t, agent, "sms_broadcasts_cancel", params)
 	require.False(t, cancelled.IsError, cancelled.Text)
 	assert.Contains(t, cancelled.Text, `"sendState":"cancelled"`)
 	assert.Contains(t, cancelled.Text, `"unsent":3`)

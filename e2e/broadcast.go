@@ -73,7 +73,7 @@ func (w *Workspace) activate(id, segment externalapi.EntityID) {
 	// Each write names the revision it was made on (ADR 0119): the draft as read, then as the
 	// segment change left it.
 	read, err := w.api.EmailBroadcastsGet(ctx, externalapi.EmailBroadcastsGetParams{BroadcastID: id})
-	draft := ok[externalapi.BroadcastSummaryHeaders](w.t, "read broadcast", read, err)
+	draft := ok[externalapi.EmailBroadcastsGetOKHeaders](w.t, "read broadcast", read, err)
 	aud, err := w.api.EmailBroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: segment},
 		externalapi.EmailBroadcastsSetSegmentParams{IfMatch: draft.ETag, BroadcastID: id})
 	targeted := ok[externalapi.BroadcastSummaryHeaders](w.t, "set segment", aud, err)

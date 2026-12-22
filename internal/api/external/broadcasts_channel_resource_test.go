@@ -41,7 +41,7 @@ func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *tes
 
 			etag := send(t, env, bearer, http.MethodGet, at+"/segment", "", nil).Header().Get("ETag")
 			set := `{"segmentId":"` + segment + `"}`
-			assertPreconditions(t, env, bearer, http.MethodPut, at+"/segment", set, map[string]string{"Content-Type": jsonType}, `"0"`)
+			assertPreconditions(t, env, bearer, http.MethodPut, at+"/segment", set, map[string]string{"Content-Type": jsonType}, `"999999"`)
 			denied := send(t, env, readOnly, http.MethodPut, at+"/segment", set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
 			assert.Equal(t, http.StatusForbidden, denied.Code, denied.Body.String())
 			wrong := send(t, env, bearer, http.MethodPut, elsewhere+"/segment", set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
