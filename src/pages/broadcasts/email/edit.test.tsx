@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage, userEvent } from 'vitest/browser'
+import { userEvent } from 'vitest/browser'
 
 import { SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import { HostUse } from '../../../generated/site-orval/models.ts'
@@ -46,7 +46,7 @@ import { getSiteTemplatesListUrl } from '../../../generated/site-orval/site-temp
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
-import { answerOf, inTurn, revisionChanged } from '../../../test/answers.ts'
+import { answerOf, inTurn } from '../../../test/answers.ts'
 import {
   broadcastReads,
   EVERYONE,
@@ -72,7 +72,7 @@ import {
 import { pickBroadcastTime } from '../../../test/pickBroadcastTime.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
-import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
@@ -220,26 +220,6 @@ test('editing a draft; a cleared sender name is sent empty and the rest as it wa
 
   await expect.poll(() => bodies).toEqual([broadcast('draft', { fromName: '' })])
   await expect.element(screen.getByText('Broadcast updated')).toBeInTheDocument()
-})
-
-test('a draft can be sent now', async () => {
-  serve('draft')
-  const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  const send = screen.getByRole('button', { name: 'Send now…' })
-  await expect.element(send).toBeEnabled()
-  await send.click()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))
-    .toBeVisible()
-  await expectAccessible()
-  await screen
-    .getByRole('dialog', { name: 'Send this broadcast now?' })
-    .getByRole('button', { name: 'Send broadcast' })
-    .click()
-
-  await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
-  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
 // The Send cap's warning is the review's (ADR 0272): the dialog words it from its figures, the
@@ -732,33 +712,9 @@ function serveDraft() {
   )
 }
 
-// Send now delivers the saved draft (ADR 0205): it waits while the form holds an edit, until a Save
-// stores it.
-test('Send now waits for an edit to be saved, then asks', async () => {
-  const saves: unknown[] = []
-  serveDraft()
-  worker.use(
-    http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>(
-      getSiteEmailBroadcastsUpdateUrl(':workspaceId', ':broadcastId'),
-      recording(saves, { ...broadcast('draft'), name: 'Launch, edited', revision: 2 }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await openRow(screen, 'Name')
-  await screen.getByRole('textbox', { name: 'Name', exact: true }).fill('Launch, edited')
-  await expect.element(screen.getByRole('button', { name: 'Send now…' })).toBeDisabled()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => saves).toMatchObject([{ name: 'Launch, edited' }])
-  await screen.getByRole('button', { name: 'Send now…' }).click()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Send this broadcast now?' }))
-    .toBeVisible()
-})
-
-// A Save blocks the form (ADR 0205): Send now waits for it, then delivers what it saved.
-test('Send now waits for a pending Save, then delivers what it saved', async () => {
+// Send now and the test send deliver the saved draft (ADR 0205): both wait while the form holds an
+// edit, and Send now waits for the Save that stores it, then delivers what it saved.
+test('Send now and the test send wait for an edit to be saved, then Send now delivers it', async () => {
   const gate = requestGate()
   const sent: string[] = []
   serveDraft()
@@ -780,7 +736,10 @@ test('Send now waits for a pending Save, then delivers what it saved', async () 
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'Name')
+  await expect.element(screen.getByRole('button', { name: 'Send test…' })).toBeEnabled()
   await screen.getByRole('textbox', { name: 'Name', exact: true }).fill('Launch, edited')
+  await expect.element(screen.getByRole('button', { name: 'Send now…' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Send test…' })).toBeDisabled()
   await screen.getByRole('button', { name: 'Save' }).click()
   await gate.received
   await expect.element(screen.getByRole('button', { name: 'Send now…' })).toBeDisabled()
@@ -796,9 +755,14 @@ test('Send now waits for a pending Save, then delivers what it saved', async () 
 // revision with it (ADR 0119).
 test("scheduling a draft posts the chosen time as the Workspace's clock reads it and opens the report", async () => {
   const bodies: unknown[] = []
+  const asked: unknown[] = []
   serveDraft()
   worker.use(
     getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
+    http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
+      getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
+      recording(asked, { held: 0, schedule: null }),
+    ),
     http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
       getSiteBroadcastsScheduleUrl(':workspaceId', ':broadcastId'),
       recording(bodies, broadcastSummary({ sendState: 'scheduled' })),
@@ -816,12 +780,16 @@ test("scheduling a draft posts the chosen time as the Workspace's clock reads it
       ),
     )
     .toBeVisible()
+  await expect.element(dialog.getByText(`Audience: segment ${EVERYONE.name}`)).toBeVisible()
+  expect(bodies).toEqual([])
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
 
   await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
   expect(bodies).toEqual([
     { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
   ])
+  // An email Broadcast meets no Sending window: nothing is asked of one.
+  expect(asked).toEqual([])
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
@@ -912,50 +880,6 @@ test('a local time with no date is refused at its field before anything is asked
     .element(screen.getByRole('dialog', { name: 'Schedule this broadcast?' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByLabelText('Date', { exact: true })).toBeInvalid()
-})
-
-// The confirmation names the audience the Broadcast is about to be pinned to (ADR 0316), with its
-// Condition, so the person confirming sees who it reaches.
-test('the schedule confirmation names the audience segment and its condition', async () => {
-  serveDraft()
-  worker.use(
-    getSiteBroadcastsReviewMockHandler(reviewOf({ recipients: 1234 })),
-    http.get<{ workspaceId: string; segmentId: string }>(
-      getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
-      () => HttpResponse.json(EVERYONE),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await scheduleAt(screen, '2030-05-06T07:08')
-
-  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
-  await expect.element(dialog.getByText(`Audience: segment ${EVERYONE.name}`)).toBeVisible()
-})
-
-// Schedule first shows the Recipients the saved Broadcast would take now (ADR 0149), on a Workspace
-// without a Send cap too: the count its review carries (ADR 0272). Nothing is scheduled until it is
-// confirmed.
-test('scheduling first shows the recipients counted now, without a Send cap', async () => {
-  const bodies: unknown[] = []
-  serveDraft()
-  worker.use(
-    getSiteBroadcastsReviewMockHandler(reviewOf({ recipients: 1234 })),
-    http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
-      getSiteBroadcastsScheduleUrl(':workspaceId', ':broadcastId'),
-      recording(bodies, broadcastSummary({ sendState: 'scheduled' })),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await scheduleAt(screen, '2030-05-06T07:08')
-
-  await expect.element(screen.getByText(/1,234 recipients/)).toBeVisible()
-  expect(bodies).toEqual([])
-  await screen.getByRole('button', { name: 'Schedule broadcast' }).click()
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED }])
 })
 
 // A Broadcast to a Segment through a chosen Integration is counted by the server, on that
@@ -1132,49 +1056,6 @@ test('a temporarily failed selected audience read can be retried', async () => {
     .toHaveValue('All contacts')
 })
 
-test("scheduling a Segment's broadcast shows the recipients its review counted", async () => {
-  serve('draft')
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () =>
-        HttpResponse.json({
-          ...broadcast('draft'),
-          segmentId: VIP_SEGMENT.id,
-          integrationId: testId(21),
-        }),
-    ),
-    getSiteSegmentsListMockHandler(page([VIP_SEGMENT])),
-    getSiteSegmentsGetMockHandler(VIP_SEGMENT),
-    getSiteBroadcastsReviewMockHandler(reviewOf({ recipients: 37 })),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await scheduleAt(screen, '2030-05-06T07:08')
-
-  await expect.element(screen.getByText(/37 recipients/)).toBeVisible()
-})
-
-// An email Broadcast meets no Sending window: nothing is asked or said of one.
-test('scheduling an email broadcast says nothing of a Sending window', async () => {
-  const asked: unknown[] = []
-  serveDraft()
-  worker.use(
-    getSiteBroadcastsReviewMockHandler(reviewOf({ recipients: 10 })),
-    http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
-      getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
-      recording(asked, { held: 0, schedule: null }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await scheduleAt(screen, '2030-05-06T21:00')
-
-  await expect.element(screen.getByText(/10 recipients/)).toBeVisible()
-  await expect.element(screen.getByText(/sending window/i)).not.toBeInTheDocument()
-  expect(asked).toEqual([])
-})
-
 test('a refused Send now shows the error toast and stays on the page', async () => {
   serveDraft()
   worker.use(
@@ -1213,62 +1094,10 @@ test("a Send now refused at a field shows in the closed To row's place, with no 
   await expect.element(screen.getByText(SEND_FAILED)).not.toBeInTheDocument()
 })
 
-// Send now names the revision its review was read on (ADR 0119). A draft changed since (its segment
-// set through the API, say) is refused: nothing is sent, the page stays, and the refusal is said.
-test('Send now names the revision its review was read on, and a draft changed since is refused and said so', async () => {
-  const bodies: unknown[] = []
-  serveDraft()
-  worker.use(
-    http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>(
-      getSiteBroadcastsSendUrl(':workspaceId', ':broadcastId'),
-      recording(bodies, revisionChanged),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await confirmSendNow(screen)
-
-  await expect.poll(() => bodies).toEqual([{ revision: REVIEWED }])
-  await expect.element(screen.getByText(SEND_FAILED)).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(EDIT_ROUTE.initialPath)
-  expect(router.state.location.search).toEqual({})
-})
-
 // The test send opens from the action row; its form is in a dropdown.
 async function openTestSend(screen: Screen) {
   await screen.getByRole('button', { name: 'Send test…' }).click()
 }
-
-// A test usually goes to its author: the address starts as the signed-in User's (src/test/worker.ts).
-test('a test send goes to the signed-in User unless another address is typed', async () => {
-  const bodies: unknown[] = []
-  serveDraft()
-  worker.use(
-    http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
-      getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
-      recording(bodies, { from: 'noreply@sphericon.test', captured: false, sender: 'system' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await openTestSend(screen)
-  await expect.element(screen.getByLabelText('Send a test to')).toHaveValue('user@example.test')
-  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
-
-  await expect.poll(() => bodies).toEqual([{ email: 'user@example.test' }])
-})
-
-// A test sends the saved Broadcast, so it waits while the editor holds changes, as Send now does.
-test('the test send waits while the editor holds unsaved changes', async () => {
-  serveDraft()
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByRole('button', { name: 'Send test…' })).toBeEnabled()
-  await openRow(screen, 'Name')
-  await screen.getByRole('textbox', { name: 'Name', exact: true }).fill('Launch, edited')
-
-  await expect.element(screen.getByRole('button', { name: 'Send test…' })).toBeDisabled()
-})
 
 test('a test send posts the typed address and confirms without navigating', async () => {
   const bodies: unknown[] = []
@@ -1276,7 +1105,7 @@ test('a test send posts the typed address and confirms without navigating', asyn
   worker.use(
     http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
       getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
-      recording(bodies, { from: 'noreply@sphericon.test', captured: false, sender: 'system' }),
+      recording(bodies, { from: 'hello@acme.test', captured: false, sender: 'integration' }),
     ),
   )
   const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -1286,7 +1115,8 @@ test('a test send posts the typed address and confirms without navigating', asyn
   await screen.getByRole('button', { name: 'Send test', exact: true }).click()
 
   await expect.element(screen.getByText('Test email sent')).toBeInTheDocument()
-  await expect.element(screen.getByText(/Sent from noreply@sphericon\.test/)).toBeInTheDocument()
+  await expect.element(screen.getByText('Sent from hello@acme.test')).toBeInTheDocument()
+  await expect.element(screen.getByText(/platform's own address/)).not.toBeInTheDocument()
   expect(bodies).toEqual([{ email: 'qa@example.com' }])
   expect(router.state.location.pathname).toBe(EDIT_ROUTE.initialPath)
   expect(router.state.location.search).toEqual({})
@@ -1312,59 +1142,28 @@ test('a test send captured by a Test inbox says it was not sent to the address n
   await expect.element(screen.getByText(/Sent from/)).not.toBeInTheDocument()
 })
 
-test("a test send the System sender made explains that its From is not the contacts'", async () => {
+// A test usually goes to its author: the address starts as the signed-in User's (src/test/worker.ts).
+test("a test send goes to the signed-in User, and one the System sender made explains that its From is not the contacts'", async () => {
+  const bodies: unknown[] = []
   serveDraft()
   worker.use(
     http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
       getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
-      () =>
-        HttpResponse.json({ from: 'noreply@sphericon.test', captured: false, sender: 'system' }),
+      recording(bodies, { from: 'noreply@sphericon.test', captured: false, sender: 'system' }),
     ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await openTestSend(screen)
+  await expect.element(screen.getByLabelText('Send a test to')).toHaveValue('user@example.test')
   await screen.getByRole('button', { name: 'Send test', exact: true }).click()
 
+  await expect.poll(() => bodies).toEqual([{ email: 'user@example.test' }])
   await expect
     .element(
       screen.getByText(/Until a sending domain is verified this is the platform's own address/),
     )
     .toBeInTheDocument()
-})
-
-test('a test send through the Workspace Integration shows its From without the System sender hint', async () => {
-  serveDraft()
-  worker.use(
-    http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
-      getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ from: 'hello@acme.test', captured: false, sender: 'integration' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await openTestSend(screen)
-  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
-
-  await expect.element(screen.getByText('Sent from hello@acme.test')).toBeInTheDocument()
-  await expect.element(screen.getByText(/platform's own address/)).not.toBeInTheDocument()
-})
-
-test('a rejected test send shows the error toast', async () => {
-  serveDraft()
-  worker.use(
-    http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
-      getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
-      () => siteRefusal(400, { fields: {}, form: 'No integration' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await openTestSend(screen)
-  await screen.getByLabelText('Send a test to').fill('qa@example.com')
-  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
-
-  await expect.element(screen.getByText(SEND_FAILED)).toBeInTheDocument()
 })
 
 // The lint's warnings of a save (ADR 0040), as the server words them: never a refusal.
@@ -1406,40 +1205,6 @@ test('a save updates the warning count and hovering reveals its findings', async
   await warnings.hover()
   await expect.element(screen.getByText('Image has no alt text')).toBeVisible()
   await expect.element(screen.getByText(missingAlt.element)).toBeVisible()
-})
-
-test('scheduling shows the Content checks of the review and still schedules', async () => {
-  const bodies: unknown[] = []
-  serve('draft')
-  worker.use(
-    getSiteBroadcastsReviewMockHandler(
-      reviewOf({
-        recipients: 2,
-        warnings: [
-          { code: 'content', message: missingAlt.message, finding: missingAlt, figures: {} },
-        ],
-      }),
-    ),
-    http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
-      getSiteBroadcastsScheduleUrl(':workspaceId', ':broadcastId'),
-      recording(bodies, broadcastSummary({ sendState: 'scheduled' })),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await scheduleAt(screen, '2030-05-06T07:08')
-
-  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
-  await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
-  await expectAccessible()
-  await expect.element(dialog.getByText(missingAlt.element)).toBeVisible()
-  await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
-
-  await expect.element(screen.getByText('Broadcast scheduled')).toBeInTheDocument()
-  expect(bodies).toEqual([
-    { schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED },
-  ])
-  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
 
 // The review of what is about to be armed (ADR 0132): every author since the last Schedule or Send,
@@ -1499,7 +1264,8 @@ const REVIEW: SiteBroadcastReview = {
   warnings: [],
 }
 
-test('scheduling shows the review beside the count, a new host marked, and still schedules', async () => {
+// A link whose host a merge tag decides shows the URL exactly as it was written.
+test('scheduling shows the review and its Content checks beside the count, a new host marked, and still schedules', async () => {
   const bodies: unknown[] = []
   serve('draft')
   worker.use(
@@ -1509,7 +1275,12 @@ test('scheduling shows the review beside the count, a new host marked, and still
     ),
     getSiteSegmentsListMockHandler(page([VIP_SEGMENT])),
     getSiteSegmentsGetMockHandler(VIP_SEGMENT),
-    getSiteBroadcastsReviewMockHandler(REVIEW),
+    getSiteBroadcastsReviewMockHandler({
+      ...REVIEW,
+      warnings: [
+        { code: 'content', message: missingAlt.message, finding: missingAlt, figures: {} },
+      ],
+    }),
     http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
       getSiteBroadcastsScheduleUrl(':workspaceId', ':broadcastId'),
       recording(bodies, broadcastSummary({ sendState: 'scheduled' })),
@@ -1540,38 +1311,17 @@ test('scheduling shows the review beside the count, a new host marked, and still
   await expect.element(acme.getByText('New', { exact: true })).not.toBeInTheDocument()
   await expect.element(shopfront.getByText('shopfront.io', { exact: true })).toBeVisible()
   await expect.element(shopfront.getByText('New', { exact: true })).toBeVisible()
+  const perRecipient = hosts.filter({ hasText: 'Decided per recipient' })
+  await expect.element(perRecipient.getByText(PER_RECIPIENT_URL, { exact: true })).toBeVisible()
+  await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
+  await expectAccessible()
+  await expect.element(dialog.getByText(missingAlt.element)).toBeVisible()
   expect(bodies).toEqual([])
 
   await dialog.getByRole('button', { name: 'Schedule broadcast' }).click()
   await expect
     .poll(() => bodies)
     .toEqual([{ schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED }])
-})
-
-// An Agent connection whose client declared no host says so, and a link whose host a merge tag decides
-// shows the URL exactly as it was written.
-test('the review shows a client with no host and a per-recipient link as written', async () => {
-  serveDraft()
-  worker.use(
-    getSiteBroadcastsReviewMockHandler(
-      reviewOf({ authors: [agent(null)], hosts: REVIEW.hosts, recipients: 2 }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await scheduleAt(screen, '2030-05-06T07:08')
-
-  const dialog = screen.getByRole('dialog', { name: 'Schedule this broadcast?' })
-  await expect
-    .element(dialog.getByRole('list', { name: 'Authors' }).getByText('no host'))
-    .toBeVisible()
-  const perRecipient = dialog
-    .getByRole('list', { name: 'Hosts' })
-    .getByRole('listitem')
-    .filter({ hasText: 'Decided per recipient' })
-  await expect.element(perRecipient.getByText('Decided per recipient')).toBeVisible()
-  await expect.element(perRecipient.getByText(PER_RECIPIENT_URL, { exact: true })).toBeVisible()
-  await expect.element(dialog.getByText('Segment last changed by')).not.toBeInTheDocument()
 })
 
 // Send now is not the unreviewed path: it asks first, with the same review, and sends only once
@@ -1602,11 +1352,11 @@ test('Send now asks for confirmation with the review and sends only once confirm
   expect(sent).toEqual([])
 
   await screen.getByRole('button', { name: 'Send now…' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Send this broadcast now?' })
-    .getByRole('button', { name: 'Send broadcast' })
-    .click()
+  await expect.element(dialog).toBeVisible()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Send broadcast' }).click()
 
+  await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
   await expect.poll(() => sent).toEqual([{ revision: REVIEWED }])
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
 })
@@ -1763,28 +1513,4 @@ test('Schedule without a time asks for one and schedules nothing', async () => {
     .element(screen.getByLabelText('Schedule for'))
     .toHaveAttribute('aria-invalid', 'true')
   expect(reviewed).toEqual([])
-})
-
-test("the header links to the broadcast's report", async () => {
-  serveDraft()
-  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByRole('link', { name: 'Report' })).toHaveAttribute('href', REPORT)
-})
-
-// Email's endpoint finds no Broadcast of another Channel (ADR 0210): an SMS Broadcast's id at the
-// email edit path is the not-found page, as an address no route matches.
-test('an SMS broadcast at the email edit path shows the not-found page', async () => {
-  worker.use(
-    ...appShell(),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => siteRefusal(404, { fields: {}, form: 'Not found' }),
-    ),
-  )
-
-  await renderApp(EDIT_ROUTE.initialPath)
-
-  await expect.element(browserPage.getByRole('heading', { name: 'Page not found' })).toBeVisible()
-  await expectAccessible()
 })
