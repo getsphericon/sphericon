@@ -30,10 +30,11 @@ import * as z from 'zod'
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { headerControl } from '../../components/headerControl.ts'
-import { MissingPermission } from '../../components/MissingPermission.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { EmptyAddLink } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
@@ -70,7 +71,6 @@ import {
   getSiteWebhooksListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
-import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import {
@@ -470,7 +470,18 @@ function WebhooksTable({ workspaceId }: { workspaceId: string }) {
       searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.table.searchUrl)} />}
       loadErrorTitle={t(($) => $.settings.webhooks.loadError)}
       collection={t(($) => $.settings.nav.webhooks)}
-      empty={{ title: t(($) => $.settings.webhooks.empty) }}
+      empty={{
+        title: t(($) => $.settings.webhooks.empty),
+        // Whoever sees the table may add: the page renders it for no one else.
+        action: (
+          <EmptyAddLink
+            label={t(($) => $.settings.webhooks.create)}
+            to={newRoute.to}
+            params={{ workspaceId }}
+            search
+          />
+        ),
+      }}
       rowClick={{ link: webhookDetail }}
       columns={[
         {
@@ -679,15 +690,14 @@ export function NewWebhookModal() {
   const { t } = useTranslation()
   const { workspaceId } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const close = useCloseDialog(listRoute.to)
   return (
-    <Modal opened onClose={close} title={t(($) => $.settings.webhooks.create)}>
-      {can(workspace, 'webhooks:manage') ? (
-        <WebhookForm workspaceId={workspaceId} onDone={() => close({ replace: true })} />
-      ) : (
-        <MissingPermission />
-      )}
-    </Modal>
+    <RoutedDialog
+      list={listRoute.to}
+      title={t(($) => $.settings.webhooks.create)}
+      allowed={can(workspace, 'webhooks:manage')}
+    >
+      {(close) => <WebhookForm workspaceId={workspaceId} onDone={() => close({ replace: true })} />}
+    </RoutedDialog>
   )
 }
 
@@ -732,7 +742,6 @@ function LoadedWebhookForm({
   })
   const mutation = useSiteWebhooksCreate({
     mutation: {
-      onSuccess: onDone,
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -743,7 +752,6 @@ function LoadedWebhookForm({
   })
   const update = useSiteWebhooksUpdate({
     mutation: {
-      onSuccess: onDone,
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -756,10 +764,14 @@ function LoadedWebhookForm({
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(values: WebhookValues) {
     const body = values
+    // Not run once the form is gone (docs/architecture/frontend.md, "A routed dialog").
     if (record) {
-      await update.mutateAsync({ workspaceId, webhookId: record.id, data: body })
+      await update.mutateAsync(
+        { workspaceId, webhookId: record.id, data: body },
+        { onSuccess: onDone },
+      )
     } else {
-      await mutation.mutateAsync({ workspaceId, data: body })
+      await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: onDone })
     }
   }
 

@@ -128,6 +128,7 @@ export function RulesListPage() {
             <AddButtonLink
               label={t(($) => $.rules.addRule)}
               to={rulesCreateRoute.to}
+              resetScroll
               params={{ workspaceId }}
             />
           ),

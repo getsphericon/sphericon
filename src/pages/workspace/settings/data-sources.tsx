@@ -41,6 +41,7 @@ export function DataSourcesPage() {
           label={t(($) => $.settings.dataSources.add)}
           to={newSourceRoute.to}
           params={{ workspaceId }}
+          search
         />
       )}
     >

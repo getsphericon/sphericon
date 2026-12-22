@@ -14,13 +14,18 @@ import {
   getSiteConnectionsGetReceptionMockHandler,
   getSiteConnectionsListMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
-import { getSiteConnectionsGetUrl } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import {
+  getSiteConnectionsCreateOAuthAttemptUrl,
+  getSiteConnectionsCreateUrl,
+  getSiteConnectionsGetUrl,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
 import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/connections/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../../test/leaveBeforeAnswer.ts'
 import {
   FORWARDED_DATA_SOURCE,
   SHOPIFY_DATA_SOURCE,
@@ -31,6 +36,7 @@ import {
   workspace,
 } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { clearStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
@@ -421,4 +427,66 @@ test('a saved connection is selected on the platform page, which Back does not l
   router.history.back()
   await expect.poll(() => router.state.location.search).not.toHaveProperty('connectionId')
   expect(router.state.location.pathname).toBe(PLATFORM)
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  serveStores()
+  const gate = requestGate()
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...provider,
+        setup: 'accountSchema',
+        setupKind: 'accountSchema',
+        canAuthorizeAccount: false,
+        canCreateConnection: true,
+        accountSchema: '',
+      },
+    ]),
+    http.post(getSiteConnectionsCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json({ id: testId(8) }, { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderStore('/connections/new')
+  const dialog = screen.getByRole('dialog', { name: 'Add store connection' })
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('Back office')
+  await dialog.getByRole('button', { name: 'Save changes' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
+})
+
+test('a late authorization answer does not send the person to the store', async () => {
+  serveStores()
+  onTestFinished(() => clearStoreOAuth('101'))
+  const gate = requestGate()
+  // A hash of this page: following it moves the address without leaving the test.
+  const authorizationUrl = new URL('#store', window.location.href).href
+  onTestFinished(() => window.history.replaceState(null, '', window.location.pathname))
+  worker.use(
+    http.post(getSiteConnectionsCreateOAuthAttemptUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json({ authorizationUrl }, { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderStore('/connections/new')
+  const dialog = screen.getByRole('dialog', { name: 'Add store connection' })
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('North store')
+  await dialog.getByRole('button', { name: 'Continue to authorization' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
+  expect(window.location.hash).not.toBe('#store')
+})
+
+test('a platform that takes no store says so in the dialog', async () => {
+  serveStores()
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([
+      { ...provider, canAuthorizeAccount: false, setup: 'guideOnly' },
+    ]),
+  )
+  const { screen } = await renderStore('/connections/new')
+  const dialog = screen.getByRole('dialog', { name: 'Add store connection' })
+  await expect.element(dialog.getByText('Store authorization is unavailable.')).toBeVisible()
+  await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
 })

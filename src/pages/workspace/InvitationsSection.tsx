@@ -1,14 +1,14 @@
 import { Alert, Button, Divider, EmptyState, List, Menu, Modal, Stack, Text } from '@mantine/core'
 import { IconBan, IconSend } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { CopyField } from '../../components/CopyField.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
-import { MissingPermission } from '../../components/MissingPermission.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -26,11 +26,11 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import {
   getSiteInvitationsListSuspenseQueryOptions,
+  getSiteInvitationsCreateMutationKey,
   useSiteInvitationsCreate,
   useSiteInvitationsDelete,
   useSiteInvitationsResend,
 } from '../../generated/site-orval/site-invitations/site-invitations.ts'
-import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -91,22 +91,21 @@ export function NewInvitationModal() {
   const { t } = useTranslation()
   const { workspaceId } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const close = useCloseDialog(listRoute.to)
   const [result, setResult] = useState<SiteCreateInvitationsResponse | null>(null)
+  // The links are shown once, so the dialog stays until the invitations are answered.
+  const pending = useIsMutating({ mutationKey: getSiteInvitationsCreateMutationKey() }) > 0
 
   return (
-    // Once sent, closing replaces the entry: Back does not return to the form.
-    <Modal
-      opened
-      onClose={() => close({ replace: result !== null })}
+    <RoutedDialog
+      list={listRoute.to}
       title={t(($) => $.settings.members.invite)}
+      allowed={can(workspace, 'members:manage')}
+      pending={pending}
+      // Once sent, closing replaces the entry: Back does not return to the form.
+      sent={result !== null}
     >
-      {can(workspace, 'members:manage') ? (
-        <Invite workspaceId={workspaceId} result={result} onInvited={setResult} />
-      ) : (
-        <MissingPermission />
-      )}
-    </Modal>
+      {() => <Invite workspaceId={workspaceId} result={result} onInvited={setResult} />}
+    </RoutedDialog>
   )
 }
 

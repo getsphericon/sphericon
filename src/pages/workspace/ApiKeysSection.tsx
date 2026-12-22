@@ -1,13 +1,13 @@
 import { Box, EmptyState, Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { IconBan, IconPencil } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { MissingPermission } from '../../components/MissingPermission.tsx'
-import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -27,10 +27,10 @@ import type {
 import {
   getSiteTokensListSuspenseQueryOptions,
   useSiteTokensUpdate,
+  getSiteTokensCreateMutationKey,
   useSiteTokensCreate,
   useSiteTokensDelete,
 } from '../../generated/site-orval/site-tokens/site-tokens.ts'
-import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -114,7 +114,20 @@ function ApiKeysTable({
           },
         },
       ]}
-      emptyState={<EmptyState title={t(($) => $.settings.tokens.empty)} />}
+      emptyState={
+        <EmptyState title={t(($) => $.settings.tokens.empty)}>
+          {canManage && (
+            <EmptyState.Actions>
+              <EmptyAddLink
+                label={t(($) => $.settings.tokens.add)}
+                to={newRoute.to}
+                params={{ workspaceId }}
+                search
+              />
+            </EmptyState.Actions>
+          )}
+        </EmptyState>
+      }
     />
   )
 }
@@ -347,20 +360,18 @@ export function NewApiTokenModal() {
   const { t } = useTranslation()
   const { workspaceId } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const close = useCloseDialog(listRoute.to)
   const [secret, setSecret] = useState<string | null>(null)
+  // The secret is shown once, so the dialog stays until the create is answered.
+  const pending = useIsMutating({ mutationKey: getSiteTokensCreateMutationKey() }) > 0
   return (
-    <Modal
-      opened
-      // Past a created token the form is sent, so Back does not return to it.
-      onClose={() => close({ replace: secret !== null })}
+    <RoutedDialog
+      list={listRoute.to}
       title={t(($) => $.settings.tokens.create)}
+      allowed={can(workspace, 'tokens:manage')}
+      pending={pending}
+      sent={secret !== null}
     >
-      {can(workspace, 'tokens:manage') ? (
-        <NewApiToken workspaceId={workspaceId} secret={secret} onCreated={setSecret} />
-      ) : (
-        <MissingPermission />
-      )}
-    </Modal>
+      {() => <NewApiToken workspaceId={workspaceId} secret={secret} onCreated={setSecret} />}
+    </RoutedDialog>
   )
 }

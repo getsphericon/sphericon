@@ -56,11 +56,25 @@ export function TopicModal({
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
         try {
           if (topic) {
-            await rename.mutateAsync({ workspaceId, topicId: topic.id, data: value })
+            await rename.mutateAsync(
+              { workspaceId, topicId: topic.id, data: value },
+              { onSuccess: () => onSaved() },
+            )
           } else {
-            SiteTopicsCreateResponse.parse(await create.mutateAsync({ workspaceId, data: value }))
+            // A callback of the call: it does not run once the dialog is gone. An unreadable
+            // answer keeps the dialog open, and the parse below reports it.
+            const created = await create.mutateAsync(
+              { workspaceId, data: value },
+              {
+                onSuccess: (answer) => {
+                  if (SiteTopicsCreateResponse.safeParse(answer).success) {
+                    onSaved()
+                  }
+                },
+              },
+            )
+            SiteTopicsCreateResponse.parse(created)
           }
-          onSaved()
           return undefined
         } catch (error) {
           feedback.error(

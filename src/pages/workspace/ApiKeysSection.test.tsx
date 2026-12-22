@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import type {
   Permission,
@@ -22,6 +23,7 @@ import { Route as newTokenRoute } from '../../routes/workspaces/$workspaceId/set
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -256,4 +258,47 @@ test('keeps the secret out of the address and the history, and Back does not ret
 
   await expect.poll(() => router.state.location.pathname).toBe(LIST)
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('the empty list offers Add API token at its address, under the header one', async () => {
+  worker.use(listTokens([]))
+  const { screen } = await renderTokens()
+  await expect.element(screen.getByText('No API tokens yet')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add API token' })
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  expect(links.first().element()).not.toBe(links.last().element())
+})
+
+test('the empty list offers no Add to who has none in the header', async () => {
+  worker.use(listTokens([]))
+  const { screen } = await renderTokens([])
+  await expect.element(screen.getByText('No API tokens yet')).toBeVisible()
+
+  await expect.element(screen.getByRole('link', { name: 'Add API token' })).not.toBeInTheDocument()
+})
+
+test('the dialog stays open while the write is pending, so the secret is not lost', async () => {
+  worker.use(listTokens([]))
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteTokensCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json({ token: 'omtk_secret_value', resource: token }, { status: 201 })
+    }),
+  )
+  const { screen, router } = await renderTokens(['tokens:manage'], NEW)
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Token name/).fill('CI')
+  await dialog.getByRole('button', { name: 'Create token' }).click()
+  await gate.received
+
+  await userEvent.keyboard('{Escape}')
+
+  await expect.element(dialog.getByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(NEW)
+  gate.release()
+  await expect
+    .element(dialog.getByRole('textbox', { name: /^Copy this token now/ }))
+    .toHaveValue('omtk_secret_value')
 })

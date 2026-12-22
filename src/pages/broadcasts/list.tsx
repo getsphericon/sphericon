@@ -13,8 +13,8 @@ import {
 } from '../../components/BroadcastSummaryCells.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButtonLink } from '../../components/PageHeader.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import {
@@ -72,9 +72,12 @@ export function BroadcastsListPage() {
   const empty = {
     title: t(($) => $.broadcasts.noRecords),
     action: (
-      <ButtonLink variant="default" to={newBroadcastRoute.to} params={{ workspaceId }} search>
-        {t(($) => $.broadcasts.addBroadcast)}
-      </ButtonLink>
+      <EmptyAddLink
+        label={t(($) => $.broadcasts.addBroadcast)}
+        to={newBroadcastRoute.to}
+        params={{ workspaceId }}
+        search
+      />
     ),
   }
 

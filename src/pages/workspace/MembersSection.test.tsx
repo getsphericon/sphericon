@@ -289,7 +289,8 @@ test('invites several addresses and reveals each invite link and the skipped add
   ])
 
   // Closing the modal drops the links, and the new Invitation is in the list; none is in the address.
-  expect(router.state.location.href).not.toContain('invite')
+  expect(router.state.location.pathname).toBe(`${TEAM}/invitations/new`)
+  expect(router.state.location.searchStr).toBe('')
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect
     .element(screen.getByRole('textbox', { name: 'new@example.com' }))

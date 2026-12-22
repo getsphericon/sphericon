@@ -21,13 +21,13 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
-import { AddButtonLink, PageHeader } from '../../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink, PageHeader } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
-import { AnchorLink, ButtonLink, MenuItemLink } from '../../../components/RouterLink.tsx'
+import { AnchorLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
@@ -53,6 +53,7 @@ import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceI
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
+import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
 import { dataSourceKind } from '../../../utils/dataSourceLink.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
@@ -137,9 +138,7 @@ function PlatformSource({ workspaceId, platform, inputId, connectionId }: Platfo
       }),
     ],
   })
-  const entry = catalog.find(
-    ({ providerId, dataSource }) => providerId === platform && dataSource !== undefined,
-  )
+  const entry = dataSourceEntry(catalog, platform)
   const inputs = sources.filter((candidate) => candidate.platform === platform)
   const props = {
     workspaceId,
@@ -357,15 +356,12 @@ function PlatformInputs({
         <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>
           {canAdd && (
             <EmptyState.Actions>
-              <ButtonLink
-                variant="default"
+              <EmptyAddLink
+                label={t(($) => $.settings.eventSources.addConnection)}
                 to={newInputRoute.to}
                 params={{ workspaceId, platform }}
                 search
-                resetScroll={false}
-              >
-                {t(($) => $.settings.eventSources.addConnection)}
-              </ButtonLink>
+              />
             </EmptyState.Actions>
           )}
         </EmptyState>

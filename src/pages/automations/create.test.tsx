@@ -1,4 +1,4 @@
-import { http } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import type { CreateAutomationInput } from '../../generated/site-orval/models.ts'
@@ -8,9 +8,11 @@ import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/
 import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceId/automations/new.tsx'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { page, testId } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -49,16 +51,17 @@ const created = {
 }
 
 test('Add, in the header and in the empty list, leads to the address of a new automation', async () => {
-  const { screen, router } = await renderAutomations(LIST)
+  const { screen, router } = await renderAutomations(`${LIST}?page=2`)
   await expect.element(screen.getByText('No automations')).toBeVisible()
 
   const links = screen.getByRole('link', { name: 'Add automation' })
-  await expect.element(links.first()).toHaveAttribute('href', NEW)
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
+  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
   await links.last().click()
 
   await expect.element(screen.getByRole('dialog', { name: 'New automation' })).toBeVisible()
   expect(router.state.location.pathname).toBe(NEW)
+  expect(router.state.location.search).toMatchObject({ page: 2 })
 })
 
 test('Cancel returns to the list as it was searched', async () => {
@@ -140,4 +143,19 @@ test('a refused create shows an error toast', async () => {
   await screen.getByRole('button', { name: 'Continue' }).click()
 
   await expect.element(screen.getByText('Failed to save automation')).toBeInTheDocument()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteAutomationsCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json(created, { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderAutomations()
+  await screen.getByRole('dialog').getByLabelText('Name', { exact: false }).fill('Welcome')
+  await screen.getByRole('button', { name: 'Continue' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

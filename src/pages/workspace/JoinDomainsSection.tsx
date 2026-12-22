@@ -4,9 +4,9 @@ import {
   Button,
   Card,
   Checkbox,
+  EmptyState,
   Group,
   Menu,
-  Modal,
   Stack,
   Switch,
   Text,
@@ -18,9 +18,9 @@ import { useTranslation } from 'react-i18next'
 
 import { DnsRecordFields } from '../../components/DnsRecordFields.tsx'
 import { InlineHint } from '../../components/InlineHint.tsx'
-import { MissingPermission } from '../../components/MissingPermission.tsx'
-import { AddButtonLink, PageHeader } from '../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -41,7 +41,6 @@ import {
   useSiteJoinDomainsRemove,
   useSiteJoinDomainsCreate,
 } from '../../generated/site-orval/site-join-domains/site-join-domains.ts'
-import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -150,7 +149,19 @@ function JoinDomainsList({
   const domains = useSuspenseQuery(getSiteJoinDomainsListSuspenseQueryOptions(workspaceId)).data
 
   if (domains.length === 0) {
-    return <Text size="sm">{t(($) => $.joinDomains.empty)}</Text>
+    // Whoever sees the section may add: the page renders it for no one else.
+    return (
+      <EmptyState title={t(($) => $.joinDomains.empty)}>
+        <EmptyState.Actions>
+          <EmptyAddLink
+            label={t(($) => $.joinDomains.add)}
+            to={newRoute.to}
+            params={{ workspaceId }}
+            search
+          />
+        </EmptyState.Actions>
+      </EmptyState>
+    )
   }
   return domains.map((domain) => (
     <JoinDomainRow
@@ -276,15 +287,16 @@ export function NewJoinDomainModal() {
   const { t } = useTranslation()
   const { workspaceId } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const close = useCloseDialog(listRoute.to)
   return (
-    <Modal opened onClose={close} title={t(($) => $.joinDomains.add)}>
-      {can(workspace, 'join_domains:manage') ? (
+    <RoutedDialog
+      list={listRoute.to}
+      title={t(($) => $.joinDomains.add)}
+      allowed={can(workspace, 'join_domains:manage')}
+    >
+      {(close) => (
         <JoinDomainAdd workspaceId={workspaceId} onDone={() => close({ replace: true })} />
-      ) : (
-        <MissingPermission />
       )}
-    </Modal>
+    </RoutedDialog>
   )
 }
 
@@ -303,10 +315,7 @@ function JoinDomainAdd({ workspaceId, onDone }: { workspaceId: string; onDone: (
   })
   const mutation = useSiteJoinDomainsCreate({
     mutation: {
-      onSuccess: () => {
-        actionFeedback.success(t(($) => $.joinDomains.added))
-        return onDone()
-      },
+      onSuccess: () => actionFeedback.success(t(($) => $.joinDomains.added)),
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -317,7 +326,8 @@ function JoinDomainAdd({ workspaceId, onDone }: { workspaceId: string; onDone: (
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SiteAddJoinDomainInput) {
-    await mutation.mutateAsync({ workspaceId, data: body })
+    // Not run once the dialog is gone (docs/architecture/frontend.md, "A routed dialog").
+    await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: onDone })
   }
 
   return (

@@ -1,15 +1,15 @@
-import { Badge, Modal, SimpleGrid, Stack, Title } from '@mantine/core'
+import { Badge, SimpleGrid, Stack, Title } from '@mantine/core'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
-import { useCloseDialog } from '../../../hooks/useCloseDialog.ts'
 import { Route as contactImportRoute } from '../../../routes/workspaces/$workspaceId/contacts_/imports/new.tsx'
 import { Route as formsRoute } from '../../../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
@@ -29,7 +29,6 @@ export function DataSourceCatalogModal() {
   const { t } = useTranslation()
   const { workspaceId } = newSourceRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const close = useCloseDialog(listRoute.to)
   const params = { workspaceId }
   const builtInGroups = [
     {
@@ -82,39 +81,41 @@ export function DataSourceCatalogModal() {
   ] as const
 
   return (
-    <Modal size="xl" opened onClose={close} title={t(($) => $.settings.dataSources.add)}>
-      <Stack>
-        {builtInGroups.map(({ title, choices }) => (
-          <SourceGroup key={title} title={title}>
-            {choices.map(({ source, ...choice }) => {
-              const disabled = 'disabled' in choice && choice.disabled
-              return (
-                <ChoiceLink
-                  key={source}
-                  {...choice}
-                  params={params}
-                  disabled={disabled}
-                  logo={<OwnSourceLogo source={source} />}
-                  badge={
-                    disabled ? (
-                      <Badge color="gray" variant="light">
-                        {t(($) => $.settings.dataSources.csvImportPermission)}
-                      </Badge>
-                    ) : undefined
-                  }
-                />
-              )
-            })}
-          </SourceGroup>
-        ))}
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.settings.providerCatalog.loadError)}
-        >
-          <ProviderSources workspaceId={workspaceId} />
-        </QueryBoundary>
-      </Stack>
-    </Modal>
+    <RoutedDialog list={listRoute.to} size="xl" title={t(($) => $.settings.dataSources.add)}>
+      {() => (
+        <Stack>
+          {builtInGroups.map(({ title, choices }) => (
+            <SourceGroup key={title} title={title}>
+              {choices.map(({ source, ...choice }) => {
+                const disabled = 'disabled' in choice && choice.disabled
+                return (
+                  <ChoiceLink
+                    key={source}
+                    {...choice}
+                    params={params}
+                    disabled={disabled}
+                    logo={<OwnSourceLogo source={source} />}
+                    badge={
+                      disabled ? (
+                        <Badge color="gray" variant="light">
+                          {t(($) => $.settings.dataSources.csvImportPermission)}
+                        </Badge>
+                      ) : undefined
+                    }
+                  />
+                )
+              })}
+            </SourceGroup>
+          ))}
+          <QueryBoundary
+            fallback={<BlockSkeleton />}
+            errorTitle={t(($) => $.settings.providerCatalog.loadError)}
+          >
+            <ProviderSources workspaceId={workspaceId} />
+          </QueryBoundary>
+        </Stack>
+      )}
+    </RoutedDialog>
   )
 }
 

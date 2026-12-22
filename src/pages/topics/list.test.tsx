@@ -17,6 +17,7 @@ import {
 import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics.tsx'
 import { Route as newTopicRoute } from '../../routes/workspaces/$workspaceId/topics/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { idle } from '../../test/queryClients.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -430,4 +431,20 @@ test.each([
   await expect.element(screen.getByText('Failed to restore topic', { exact: true })).toBeVisible()
   await expect.element(screen.getByText('Something went wrong. Please try again.')).toBeVisible()
   await expect.element(screen.getByText('Promotions')).toBeVisible()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(getSiteTopicsListMockHandler(page([])))
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), async () => {
+      await gate.hold()
+      return HttpResponse.json({ id: testId(1) }, { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderTopics(NEW)
+  await screen.getByRole('dialog').getByLabelText(/^Name/).fill('Promotions')
+  await screen.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

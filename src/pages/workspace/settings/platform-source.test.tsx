@@ -40,7 +40,7 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { NewPlatformInputModal } from './AddPlatformConnection.tsx'
+import { NewPlatformInputModal } from './NewPlatformInputModal.tsx'
 import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
 
 function sourceEntry(
@@ -1015,4 +1015,22 @@ test('the dialog of a new input stays open while its write is pending', async ()
   expect(router.state.location.pathname).toBe(`${PLATFORM}/inputs/new`)
   gate.release()
   await expect.element(dialog.getByRole('textbox', { name: /^Copy this Key now/ })).toBeVisible()
+})
+
+test('a platform that takes no input says so in the dialog', async () => {
+  worker.use(
+    getSiteEventSourcesListMockHandler([]),
+    getSiteConnectionsCatalogMockHandler([
+      {
+        ...sourceEntry('segment', 'Segment', 'https://example.com/segment'),
+        canAddEventSourceInput: false,
+        eventSourceSetup: 'guideOnly',
+      },
+    ]),
+  )
+  const { screen } = await renderNewInput()
+
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
+  await expect.element(dialog.getByText('This Event source is unavailable.')).toBeVisible()
+  await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
 })

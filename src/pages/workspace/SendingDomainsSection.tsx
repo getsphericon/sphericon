@@ -4,12 +4,12 @@ import { IconListDetails, IconPencil, IconRefresh, IconTrash } from '@tabler/ico
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 import { uniq } from 'es-toolkit'
-import { createContext, use, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { MissingPermission } from '../../components/MissingPermission.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { EmptyAddLink } from '../../components/PageHeader.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import {
@@ -36,7 +36,7 @@ import {
   useSiteSendingDomainsUpdate,
   getSiteSendingDomainsListQueryOptions,
 } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
-import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
+import { createDialogResult } from '../../hooks/dialogResult.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
@@ -87,9 +87,12 @@ function SendingDomainsTable({
         empty={{
           title: t(($) => $.settings.sendingDomains.empty),
           action: canEdit && (
-            <ButtonLink variant="default" to={newRoute.to} params={{ workspaceId }} search>
-              {t(($) => $.settings.sendingDomains.create)}
-            </ButtonLink>
+            <EmptyAddLink
+              label={t(($) => $.settings.sendingDomains.create)}
+              to={newRoute.to}
+              params={{ workspaceId }}
+              search
+            />
           ),
         }}
         rowClick={{ open: (record) => onShowRecords(record) }}
@@ -195,7 +198,7 @@ function DeleteConsequence({ record }: { record: SendingDomainResource }) {
 }
 
 // The list's dialog of a new domain is its child route: what it adds, the list shows.
-const ShowRecordsContext = createContext<(record: SendingDomainResource) => void>(() => undefined)
+const [ShowRecordsContext, useShowRecords] = createDialogResult<SendingDomainResource>()
 
 export function SendingDomainsSection({
   workspaceId,
@@ -274,11 +277,14 @@ export function NewSendingDomainModal() {
   const { t } = useTranslation()
   const { workspaceId } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const close = useCloseDialog(listRoute.to)
-  const showRecords = use(ShowRecordsContext)
+  const showRecords = useShowRecords()
   return (
-    <Modal opened onClose={close} title={t(($) => $.settings.sendingDomains.create)}>
-      {can(workspace, 'sending_domains:manage') ? (
+    <RoutedDialog
+      list={listRoute.to}
+      title={t(($) => $.settings.sendingDomains.create)}
+      allowed={can(workspace, 'sending_domains:manage')}
+    >
+      {(close) => (
         <SendingDomainAdd
           workspaceId={workspaceId}
           onCreated={(created) => {
@@ -286,10 +292,8 @@ export function NewSendingDomainModal() {
             showRecords(created)
           }}
         />
-      ) : (
-        <MissingPermission />
       )}
-    </Modal>
+    </RoutedDialog>
   )
 }
 
@@ -334,10 +338,7 @@ function SendingDomainAdd({
   })
   const mutation = useSiteSendingDomainsCreate({
     mutation: {
-      onSuccess: (data) => {
-        actionFeedback.success(t(($) => $.settings.sendingDomains.saved))
-        return onCreated(data)
-      },
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.sendingDomains.saved)),
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -348,7 +349,8 @@ function SendingDomainAdd({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: CreateSendingDomainInput) {
-    await mutation.mutateAsync({ workspaceId, data: body })
+    // Not run once the dialog is gone (docs/architecture/frontend.md, "A routed dialog").
+    await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: onCreated })
   }
 
   return (

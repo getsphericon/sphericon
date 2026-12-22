@@ -6,9 +6,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButtonLink } from '../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import type { SiteTopicResource } from '../../generated/site-orval/models.ts'
@@ -28,8 +28,9 @@ import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { TopicModal } from './TopicModal.tsx'
 
-// The Topics of the Workspace (ADR 0276): created and renamed in a modal (the new one at an address of its own, ADR 0348), archived and restored
-// from a row, never deleted. An archived Topic is read-only until it is restored (ADR 0100).
+// The Topics of the Workspace (ADR 0276): created and renamed in a modal (the new one at an address
+// of its own, ADR 0348), archived and restored from a row, never deleted. An archived Topic is
+// read-only until it is restored (ADR 0100).
 export function TopicsListPage() {
   const { t } = useTranslation()
   const { workspaceId } = topicsRoute.useParams()
@@ -81,9 +82,12 @@ export function TopicsListPage() {
           title: t(($) => $.topics.noRecords),
           description: t(($) => $.topics.emptyState),
           action: (
-            <ButtonLink variant="default" to={newTopicRoute.to} params={{ workspaceId }} search>
-              {t(($) => $.topics.addTopic)}
-            </ButtonLink>
+            <EmptyAddLink
+              label={t(($) => $.topics.addTopic)}
+              to={newTopicRoute.to}
+              params={{ workspaceId }}
+              search
+            />
           ),
         }}
         columnVisibility={{ archived: false }}

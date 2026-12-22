@@ -5,8 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
-import { AddButtonLink } from '../../../components/PageHeader.tsx'
-import { ButtonLink } from '../../../components/RouterLink.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../../components/PageHeader.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { senderCapability } from '../../../components/sending-setup/providerSetup.ts'
@@ -74,9 +73,11 @@ export function SendingAccountSenders({
           <EmptyState title={t(($) => $.settings.sendingProviders.account.noSenders)}>
             {canAdd && (
               <EmptyState.Actions>
-                <ButtonLink variant="default" to={newSenderRoute.to} params={params}>
-                  {t(($) => $.settings.sendingProviders.addSender)}
-                </ButtonLink>
+                <EmptyAddLink
+                  label={t(($) => $.settings.sendingProviders.addSender)}
+                  to={newSenderRoute.to}
+                  params={params}
+                />
               </EmptyState.Actions>
             )}
           </EmptyState>

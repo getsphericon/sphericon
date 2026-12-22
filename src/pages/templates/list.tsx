@@ -71,6 +71,7 @@ export function TemplatesListPage() {
             <AddButtonLink
               label={t(($) => $.templates.addTemplate)}
               to={templatesCreateRoute.to}
+              resetScroll
               params={{ workspaceId }}
             />
           ),

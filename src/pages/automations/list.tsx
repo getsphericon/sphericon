@@ -12,9 +12,9 @@ import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButtonLink } from '../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { SiteAutomationState as zSiteAutomationState } from '../../generated/site-orval/forms.ts'
@@ -130,9 +130,12 @@ export function AutomationsListPage() {
   const empty = {
     title: t(($) => $.automations.noRecords),
     action: (
-      <ButtonLink variant="default" to={newAutomationRoute.to} params={{ workspaceId }} search>
-        {t(($) => $.automations.addAutomation)}
-      </ButtonLink>
+      <EmptyAddLink
+        label={t(($) => $.automations.addAutomation)}
+        to={newAutomationRoute.to}
+        params={{ workspaceId }}
+        search
+      />
     ),
   }
 

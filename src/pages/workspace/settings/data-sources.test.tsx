@@ -53,11 +53,11 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
-import { NewPlatformInputModal } from './AddPlatformConnection.tsx'
 import { ApiKeysPage } from './api-keys.tsx'
 import { BackendSourcePage } from './backend-source.tsx'
 import { DataSourcesPage } from './data-sources.tsx'
 import { DataSourceCatalogModal } from './DataSourceCatalog.tsx'
+import { NewPlatformInputModal } from './NewPlatformInputModal.tsx'
 
 const CATALOG = { route: newSourceRoute, ui: <DataSourceCatalogModal /> }
 const DATA_SOURCES = {

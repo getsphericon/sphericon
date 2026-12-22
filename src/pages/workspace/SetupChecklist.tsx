@@ -26,8 +26,8 @@ import type {
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useSiteSetupChecklistDismiss } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
-import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
+import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceId/automations/new.tsx'
+import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as apiAccessRoute } from '../../routes/workspaces/$workspaceId/settings/api-keys.tsx'
 import { Route as newProviderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers/new.tsx'
 import { can } from '../../utils/permissions.ts'
@@ -48,10 +48,10 @@ function FirstMessageMenu({ workspaceId }: { workspaceId: string }) {
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
-        <MenuItemLink to={broadcastsRoute.to} params={params}>
+        <MenuItemLink to={newBroadcastRoute.to} params={params}>
           {t(($) => $.broadcasts.addBroadcast)}
         </MenuItemLink>
-        <MenuItemLink to={automationsRoute.to} params={params}>
+        <MenuItemLink to={newAutomationRoute.to} params={params}>
           {t(($) => $.automations.addAutomation)}
         </MenuItemLink>
         <MenuItemLink to={apiAccessRoute.to} params={params}>

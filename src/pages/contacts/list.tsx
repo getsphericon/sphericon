@@ -11,9 +11,9 @@ import { ContactCell } from '../../components/ContactCell.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddSplitButton } from '../../components/PageHeader.tsx'
+import { AddSplitButton, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
@@ -248,9 +248,12 @@ export function ContactsListPage() {
         empty={{
           title: t(($) => $.contacts.noRecords),
           action: (
-            <ButtonLink variant="default" to={newContactRoute.to} params={{ workspaceId }} search>
-              {t(($) => $.contacts.addContact)}
-            </ButtonLink>
+            <EmptyAddLink
+              label={t(($) => $.contacts.addContact)}
+              to={newContactRoute.to}
+              params={{ workspaceId }}
+              search
+            />
           ),
         }}
         // The Tags and each Channel's state are filtered by, not shown as columns: a row stays one

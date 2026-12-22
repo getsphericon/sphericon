@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Stack } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
+import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -21,7 +22,6 @@ import {
   useSiteContactsCreate,
   useSiteContactsUpdate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
-import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
@@ -39,11 +39,10 @@ import type { ContactValues } from './contactSchema.ts'
 // is edited on its page. Every Member may add a Contact, so it asks for no Permission.
 export function NewContactModal() {
   const { t } = useTranslation()
-  const close = useCloseDialog(contactsRoute.to)
   return (
-    <Modal opened onClose={() => close()} title={t(($) => $.form.createTitle)}>
-      <ContactCreate onClose={close} />
-    </Modal>
+    <RoutedDialog list={contactsRoute.to} title={t(($) => $.form.createTitle)}>
+      {(close) => <ContactCreate onClose={close} />}
+    </RoutedDialog>
   )
 }
 
@@ -64,7 +63,6 @@ function ContactCreate({ onClose }: { onClose: (options?: { replace?: boolean })
     mutation: {
       onSuccess: () => {
         actionFeedback.success(t(($) => $.notifications.contactCreated))
-        return onClose({ replace: true })
       },
       onError: (error) =>
         actionFeedback.error(
@@ -76,7 +74,12 @@ function ContactCreate({ onClose }: { onClose: (options?: { replace?: boolean })
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: ContactValues) {
-    await mutation.mutateAsync({ workspaceId, data: value })
+    // A callback of the call, not of the hook: it does not run once the dialog is gone, so a late
+    // success never pulls the person off the page they went to.
+    await mutation.mutateAsync(
+      { workspaceId, data: value },
+      { onSuccess: () => onClose({ replace: true }) },
+    )
   }
 
   return (

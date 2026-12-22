@@ -16,10 +16,12 @@ import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId
 import { Route as newSuppressionRoute } from '../../routes/workspaces/$workspaceId/suppressions/new.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -139,16 +141,17 @@ test('a number erased with its Contact shows as an erased number, never as its h
 
 test('Add, in the header and in the empty list, leads to the address of a new suppression', async () => {
   worker.use(list([]))
-  const { screen, router } = await renderSuppressions()
+  const { screen, router } = await renderSuppressions(`${LIST}?page=2`)
   await expect.element(screen.getByText('No suppressed addresses')).toBeVisible()
 
   const links = screen.getByRole('link', { name: 'Add suppression' })
-  await expect.element(links.first()).toHaveAttribute('href', NEW)
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
+  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
   await links.last().click()
 
   await expect.element(screen.getByRole('dialog', { name: 'Suppress' })).toBeVisible()
   expect(router.state.location.pathname).toBe(NEW)
+  expect(router.state.location.search).toMatchObject({ page: 2 })
 })
 
 test('closing returns to the list as it was searched', async () => {
@@ -390,4 +393,21 @@ test('an empty workspace has no suppressed addresses', async () => {
   const { screen } = await renderSuppressions()
 
   await expect.element(screen.getByText('No suppressed addresses')).toBeInTheDocument()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(list([]))
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteSuppressionsCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json(suppression(), { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderSuppressions(NEW)
+  const dialog = screen.getByRole('dialog', { name: 'Suppress' })
+  await dialog.getByLabelText(/^Email/).fill('ann@example.com')
+  await dialog.getByRole('button', { name: 'Suppress' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

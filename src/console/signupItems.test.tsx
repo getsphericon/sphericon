@@ -33,10 +33,12 @@ import { Route as newSignupItemRoute } from '../routes/console/_authed/sign-up-i
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.tsx'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items_.$itemId.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../test/leaveBeforeAnswer.ts'
 import { testId } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
 import { recording, requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { requestGate } from '../test/requestGate.ts'
 import { routeMount } from '../test/routeMount.ts'
 import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
@@ -484,4 +486,46 @@ test('an optional consent is marked as the mailings consent', async () => {
   await screen.getByRole('switch', { name: 'Consent to the mailings' }).click()
 
   await expect.poll(() => marks).toEqual([true])
+})
+
+test('the empty list offers Add sign-up item at its address, under the header one', async () => {
+  worker.use(getStaffSignUpItemsListMockHandler({ items: [] }))
+  const { screen } = await renderList()
+  await expect.element(screen.getByText('No sign-up items yet')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add sign-up item' })
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  expect(links.first().element()).not.toBe(links.last().element())
+})
+
+test('the empty list offers no Add to who has none in the header', async () => {
+  worker.use(
+    getStaffSignUpItemsListMockHandler({ items: [] }),
+    signedInStaff([StaffPermission.signup_itemsread]),
+  )
+  const { screen } = await renderList()
+  await expect.element(screen.getByText('No sign-up items yet')).toBeVisible()
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Add sign-up item' }))
+    .not.toBeInTheDocument()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(getStaffSignUpItemsListMockHandler({ items: [] }))
+  const gate = requestGate()
+  worker.use(
+    http.post(getStaffSignUpItemsCreateUrl(), async () => {
+      await gate.hold()
+      return HttpResponse.json(item(), { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderList(NEW)
+  await screen.getByLabelText('Key').fill('terms')
+  await screen.getByLabelText('Title').fill('Terms')
+  await screen.getByRole('combobox', { name: 'Kind' }).click()
+  await screen.getByRole('option', { name: 'Optional consent' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Add sign-up item' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

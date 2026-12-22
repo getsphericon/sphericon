@@ -1,4 +1,4 @@
-import { http } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import type {
@@ -19,9 +19,11 @@ import { Route as emailEditRoute } from '../../routes/workspaces/$workspaceId/em
 import { Route as smsEditRoute } from '../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
 import { Route as telegramEditRoute } from '../../routes/workspaces/$workspaceId/telegram-broadcasts/$broadcastId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { DEFAULT_FOOTER, emailIntegration, page, testId } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -61,16 +63,17 @@ const INTEGRATIONS = [...SENDERS, { ...BOT, enabled: false }]
 // and its editor is on its own route.
 test('Add, in the header and in the empty list, leads to the address of a new broadcast', async () => {
   worker.use(getSiteIntegrationsListMockHandler(INTEGRATIONS))
-  const { screen, router } = await renderBroadcasts(LIST)
+  const { screen, router } = await renderBroadcasts(`${LIST}?page=2`)
   await expect.element(screen.getByText('No broadcasts yet')).toBeVisible()
 
   const links = screen.getByRole('link', { name: 'Add broadcast' })
-  await expect.element(links.first()).toHaveAttribute('href', NEW)
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
+  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
   await links.last().click()
 
   await expect.element(screen.getByRole('dialog', { name: 'New broadcast' })).toBeVisible()
   expect(router.state.location.pathname).toBe(NEW)
+  expect(router.state.location.search).toMatchObject({ page: 2 })
 })
 
 test('Cancel returns to the list as it was searched', async () => {
@@ -235,4 +238,21 @@ test('every Channel is listed, the ones that can send first', async () => {
     .poll(() => options.elements().map((o) => o.querySelector('p')?.textContent ?? null))
     .toEqual(['Email', 'SMS', 'Telegram'])
   await expect.element(screen.getByRole('option', { name: /^Telegram/ })).toBeEnabled()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(getSiteIntegrationsListMockHandler(INTEGRATIONS))
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteEmailBroadcastsCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json({ id: testId(42), name: 'Spring' }, { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderBroadcasts()
+  await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
+  await pickChannel(screen, /^Email/)
+  await screen.getByRole('button', { name: 'Create' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

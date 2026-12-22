@@ -121,15 +121,16 @@ test('asks for a photo only after its click, which leaves the row closed', async
 test('Add contact, in the header and in the empty list, leads to the address of a new Contact', async () => {
   worker.use(getSiteContactsListMockHandler(page([], 0)), getSiteTagsListMockHandler(page([], 0)))
 
-  const { screen, router } = await renderContacts()
+  const { screen, router } = await renderContacts(`${LIST}?page=2`)
   await expect.element(screen.getByText('No contacts yet')).toBeVisible()
   const links = screen.getByRole('link', { name: 'Add contact', exact: true })
-  await expect.element(links.first()).toHaveAttribute('href', NEW)
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  await expect.element(links.first()).toHaveAttribute('href', `${NEW}?page=2`)
+  await expect.element(links.last()).toHaveAttribute('href', `${NEW}?page=2`)
   await links.last().click()
 
   await expect.element(screen.getByRole('dialog', { name: 'New contact' })).toBeVisible()
   expect(router.state.location.pathname).toBe(NEW)
+  expect(router.state.location.search).toMatchObject({ page: 2 })
 })
 
 test('the address of a new Contact opens its form, and Cancel returns to the list as it was filtered', async () => {

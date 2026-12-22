@@ -27,10 +27,12 @@ import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/sett
 import { Route as newDomainRoute } from '../../routes/workspaces/$workspaceId/settings/domains/new.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -814,4 +816,43 @@ test('says nothing of a MAIL FROM that is only recommended', async () => {
   await expect.element(dialog.getByText('om1._domainkey.mail.acme.com')).toBeVisible()
   await expect.element(dialog.getByText(/MAIL FROM/)).not.toBeInTheDocument()
   await expect.element(dialog.getByText(host)).not.toBeInTheDocument()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(list([]), detail())
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteSendingDomainsCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json(domain(), { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderDomains(['sending_domains:manage'], NEW)
+  const dialog = screen.getByRole('dialog', { name: 'Add sending domain' })
+  await dialog.getByLabelText(/^Domain/).fill('mail.acme.com')
+  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
+})
+
+test.each([
+  ['the header', 0],
+  ['the empty list', 1],
+])('Add in %s leaves the page under the dialog where it was scrolled', async (_, position) => {
+  worker.use(list([]))
+  const { screen } = await renderDomains()
+  await expect.element(screen.getByText('No sending domains yet')).toBeVisible()
+  document.body.style.minHeight = '300vh'
+  onTestFinished(() => {
+    document.body.style.minHeight = ''
+    window.scrollTo(0, 0)
+  })
+  window.scrollTo(0, 200)
+
+  // A click of the DOM's own: the browser driver's would scroll the link into view first.
+  const link = screen.getByRole('link', { name: 'Add sending domain' }).nth(position).element()
+  link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+
+  await expect.element(screen.getByRole('dialog', { name: 'Add sending domain' })).toBeVisible()
+  expect(window.scrollY).toBe(200)
 })

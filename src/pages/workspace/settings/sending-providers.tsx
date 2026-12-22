@@ -5,10 +5,10 @@ import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
-import { AddButtonLink } from '../../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../../components/PageHeader.tsx'
 import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { ButtonLink, MenuItemLink } from '../../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { providerGroups } from '../../../components/sending-setup/providerGroups.ts'
@@ -100,9 +100,12 @@ function ProvidersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
         <EmptyState title={t(($) => $.settings.sendingProviders.empty)}>
           {canManage && (
             <EmptyState.Actions>
-              <ButtonLink variant="default" to={newRoute.to} params={{ workspaceId }} search>
-                {t(($) => $.settings.sendingProviders.addProvider)}
-              </ButtonLink>
+              <EmptyAddLink
+                label={t(($) => $.settings.sendingProviders.addProvider)}
+                to={newRoute.to}
+                params={{ workspaceId }}
+                search
+              />
             </EmptyState.Actions>
           )}
         </EmptyState>

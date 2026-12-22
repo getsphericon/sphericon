@@ -229,7 +229,7 @@ test('Continue setup on Overview opens the account page of a pending sender', as
   await screen.getByRole('button', { name: 'Choose a message type' }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
-    .toHaveAttribute('href', '/workspaces/101/broadcasts')
+    .toHaveAttribute('href', '/workspaces/101/broadcasts/new')
   await expect
     .element(screen.getByRole('menuitem', { name: 'Transactional email API access' }))
     .toHaveAttribute('href', '/workspaces/101/settings/api-keys')
@@ -527,10 +527,10 @@ test('a new Workspace sees what to do and no wall of zeros', async () => {
   await screen.getByRole('button', { name: 'Create', exact: true }).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add broadcast' }))
-    .toHaveAttribute('href', '/workspaces/101/broadcasts')
+    .toHaveAttribute('href', '/workspaces/101/broadcasts/new')
   await expect
     .element(screen.getByRole('menuitem', { name: 'Add automation' }))
-    .toHaveAttribute('href', '/workspaces/101/automations')
+    .toHaveAttribute('href', '/workspaces/101/automations/new')
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Channels', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Contacts', { exact: true })).not.toBeInTheDocument()

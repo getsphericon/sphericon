@@ -32,6 +32,7 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as newContactRoute } from '../../routes/workspaces/$workspaceId/contacts/new.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import {
   channelConsent,
   contactConsent,
@@ -555,4 +556,19 @@ test.each([
   await expect
     .poll(() => screen.getByText(/new number does not inherit it/).query() !== null)
     .toBe(false)
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteContactsCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json({}, { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderNewContact()
+  await screen.getByLabelText('Email').fill('ann@example.com')
+  await screen.getByRole('button', { name: 'Save' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

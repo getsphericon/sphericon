@@ -20,10 +20,12 @@ import {
 import { getSiteJoinLinkGetMockHandler } from '../../generated/site-orval/site-join-link/site-join-link.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { worker } from '../../test/worker.ts'
 import { JoinDomainsSection } from './JoinDomainsSection.tsx'
 
@@ -100,7 +102,7 @@ test('Add leads to the address of a new Join domain', async () => {
   serveTeam()
   const { screen, router } = await renderTeam(ACCESS)
 
-  const add = screen.getByRole('link', { name: 'Add domain' })
+  const add = screen.getByRole('link', { name: 'Add domain' }).first()
   await expect.element(add).toHaveAttribute('href', NEW)
   await add.click()
 
@@ -250,4 +252,31 @@ test('asks "Tell me when someone joins" ticked, and sends it unticked when the p
   await screen.getByRole('switch').click()
 
   await expect.poll(() => bodies).toEqual([{ enabled: true, notifyMe: false }])
+})
+
+test('the empty list offers Add domain at its address, under the header one', async () => {
+  serveTeam()
+  const { screen } = await renderTeam(ACCESS)
+  await expect.element(screen.getByText('No domains yet')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add domain' })
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  expect(links.first().element()).not.toBe(links.last().element())
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  serveTeam()
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteJoinDomainsCreateUrl(WORKSPACE_ID), async () => {
+      await gate.hold()
+      return HttpResponse.json(domain(), { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderTeam(NEW)
+  const dialog = screen.getByRole('dialog', { name: 'Add domain' })
+  await dialog.getByLabelText(/^Domain/).fill('acme.com')
+  await dialog.getByRole('button', { name: 'Add domain' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
 })

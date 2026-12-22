@@ -1,15 +1,15 @@
 import { Badge, Button, EmptyState, Group, Menu, Modal, Stack, Text } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
-import { createContext, use, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../components/CopyField.tsx'
 import { DataTable } from '../components/DataTable.tsx'
 import { DetailsBadge } from '../components/DetailsBadge.tsx'
-import { MissingPermission } from '../components/MissingPermission.tsx'
-import { AddButtonLink, PageHeader } from '../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import { RoutedDialog } from '../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { refusedBy } from '../forms/refusals.ts'
@@ -25,12 +25,13 @@ import type {
   StaffInvitationResource,
 } from '../generated/staff-orval/models.ts'
 import {
+  getStaffInvitationsCreateMutationKey,
   getStaffInvitationsListSuspenseQueryOptions,
   useStaffInvitationsCreate,
   useStaffInvitationsCancel,
   useStaffInvitationsReissue,
 } from '../generated/staff-orval/staff-invitations/staff-invitations.ts'
-import { useCloseDialog } from '../hooks/useCloseDialog.ts'
+import { createDialogResult } from '../hooks/dialogResult.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as newRoute } from '../routes/console/_authed/invitations.new.tsx'
@@ -42,7 +43,15 @@ import { useStaffTOTPRetry } from './useStaffTOTPRetry.tsx'
 
 const blankInvitation: StaffInvitationInput = { email: '', permissions: [] }
 
-function InviteStaff({ onIssued }: { onIssued: (issued: StaffInvitationIssued) => void }) {
+// `onIssued` shows the link even to a person who has left the dialog for the list; `onSent`, which
+// closes the dialog, does not run once it is gone.
+function InviteStaff({
+  onIssued,
+  onSent,
+}: {
+  onIssued: (issued: StaffInvitationIssued) => void
+  onSent: () => void
+}) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -73,7 +82,7 @@ function InviteStaff({ onIssued }: { onIssued: (issued: StaffInvitationIssued) =
     },
   })
   async function issue(body: StaffInvitationInput) {
-    await create.mutateAsync({ data: body })
+    await create.mutateAsync({ data: body }, { onSuccess: onSent })
   }
 
   return (
@@ -273,7 +282,19 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
             },
           },
         ]}
-        emptyState={<EmptyState title={t(($) => $.console.invitations.empty)} />}
+        emptyState={
+          <EmptyState title={t(($) => $.console.invitations.empty)}>
+            {can(StaffPermission.staff_invitationscreate) && (
+              <EmptyState.Actions>
+                <EmptyAddLink
+                  label={t(($) => $.console.invitations.invite)}
+                  to={newRoute.to}
+                  search
+                />
+              </EmptyState.Actions>
+            )}
+          </EmptyState>
+        }
       />
       {totp.dialog}
     </>
@@ -281,28 +302,26 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
 }
 
 // The list shows the link of what its dialog of a new invitation, its child route, issues.
-const ShowIssuedContext = createContext<(issued: StaffInvitationIssued) => void>(() => undefined)
+const [ShowIssuedContext, useShowIssued] = createDialogResult<StaffInvitationIssued>()
 
 // NewStaffInvitationModal is the form of a new invitation over the list, at an address of its own
 // (ADR 0348).
 export function NewStaffInvitationModal() {
   const { t } = useTranslation()
   const can = useStaffAccess()
-  const close = useCloseDialog(listRoute.to)
-  const showIssued = use(ShowIssuedContext)
+  const showIssued = useShowIssued()
+  // The link is shown once, so the dialog stays until the invitation is answered.
+  const pending = useIsMutating({ mutationKey: getStaffInvitationsCreateMutationKey() }) > 0
   return (
-    <Modal opened onClose={close} title={t(($) => $.console.invitations.invite)}>
-      {can(StaffPermission.staff_invitationscreate) ? (
-        <InviteStaff
-          onIssued={(issued) => {
-            close({ replace: true })
-            showIssued(issued)
-          }}
-        />
-      ) : (
-        <MissingPermission message={t(($) => $.console.missingPermission)} />
-      )}
-    </Modal>
+    <RoutedDialog
+      list={listRoute.to}
+      title={t(($) => $.console.invitations.invite)}
+      allowed={can(StaffPermission.staff_invitationscreate)}
+      missingMessage={t(($) => $.console.missingPermission)}
+      pending={pending}
+    >
+      {(close) => <InviteStaff onIssued={showIssued} onSent={() => close({ replace: true })} />}
+    </RoutedDialog>
   )
 }
 

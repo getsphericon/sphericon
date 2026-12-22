@@ -6,8 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButtonLink } from '../../components/PageHeader.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
@@ -60,9 +59,12 @@ export function OnsiteFormsListPage() {
         empty={{
           title: t(($) => $.onsiteForms.none),
           action: (
-            <ButtonLink variant="default" to={newRoute.to} params={{ workspaceId }} search>
-              {t(($) => $.onsiteForms.add)}
-            </ButtonLink>
+            <EmptyAddLink
+              label={t(($) => $.onsiteForms.add)}
+              to={newRoute.to}
+              params={{ workspaceId }}
+              search
+            />
           ),
         }}
         columnVisibility={{ archived: false }}

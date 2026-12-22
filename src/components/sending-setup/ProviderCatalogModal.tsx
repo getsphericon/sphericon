@@ -1,4 +1,4 @@
-import { Badge, Modal, SimpleGrid, Stack, Title } from '@mantine/core'
+import { Badge, SimpleGrid, Stack, Title } from '@mantine/core'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -9,7 +9,6 @@ import {
   getSiteConnectionsListSuspenseQueryOptions,
 } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import { useCloseDialog } from '../../hooks/useCloseDialog.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as channelRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers/new_.$channel.tsx'
@@ -18,8 +17,8 @@ import { Route as newAccountRoute } from '../../routes/workspaces/$workspaceId/s
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { ChoiceLink } from '../ChoiceTile.tsx'
-import { MissingPermission } from '../MissingPermission.tsx'
 import { QueryBoundary } from '../QueryBoundary.tsx'
+import { RoutedDialog } from '../RoutedDialog.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { providerGroups, sendingChannels } from './providerGroups.ts'
 import { SendingProviderLogo } from './ProviderHeader.tsx'
@@ -33,15 +32,14 @@ export function ProviderCatalogModal({ channel }: { channel?: IntegrationChannel
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const close = useCloseDialog(listRoute.to)
   return (
-    <Modal
-      opened
+    <RoutedDialog
+      list={listRoute.to}
       size="xl"
-      onClose={close}
       title={t(($) => $.settings.sendingProviders.addProvider)}
+      allowed={can(workspace, 'integrations:manage')}
     >
-      {can(workspace, 'integrations:manage') ? (
+      {() => (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.settings.integrations.loadError)}
@@ -51,10 +49,8 @@ export function ProviderCatalogModal({ channel }: { channel?: IntegrationChannel
             channels={channel ? [channel] : zIntegrationChannel.options}
           />
         </QueryBoundary>
-      ) : (
-        <MissingPermission />
       )}
-    </Modal>
+    </RoutedDialog>
   )
 }
 

@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import type {
   SitePersonalTokenResource,
@@ -23,6 +24,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -96,7 +98,7 @@ test('mints a token with only the scopes the role may grant, reveals its secret 
   const { screen } = await renderTokens()
 
   await expect.element(screen.getByText('No personal tokens')).toBeInTheDocument()
-  await screen.getByRole('link', { name: 'Add personal token' }).click()
+  await screen.getByRole('link', { name: 'Add personal token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
   await dialog.getByRole('checkbox', { name: 'read' }).click()
@@ -124,7 +126,7 @@ test('mints a token that lasts the days chosen', async () => {
 
   const { screen } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add personal token' }).click()
+  await screen.getByRole('link', { name: 'Add personal token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
   await dialog.getByRole('combobox', { name: 'Expires' }).click()
@@ -147,7 +149,7 @@ test('a refused scope shows its message under the scopes', async () => {
 
   const { screen } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add personal token' }).click()
+  await screen.getByRole('link', { name: 'Add personal token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
@@ -193,7 +195,7 @@ test('Add leads to the address of a new Personal token, and closing returns to t
   )
   const { screen, router } = await renderTokens()
 
-  const add = screen.getByRole('link', { name: 'Add personal token' })
+  const add = screen.getByRole('link', { name: 'Add personal token' }).first()
   await expect.element(add).toHaveAttribute('href', NEW)
   await add.click()
   const dialog = screen.getByRole('dialog', { name: 'Create personal token' })
@@ -217,4 +219,42 @@ test('the address opens an empty form of a new Personal token to any member', as
   const dialog = screen.getByRole('dialog', { name: 'Create personal token' })
   await expect.element(dialog.getByLabelText(/^Token name/)).toHaveValue('')
   await expectAccessible()
+})
+
+test('the empty list offers Add personal token at its address, under the header one', async () => {
+  worker.use(getSitePersonalTokensListMockHandler([]))
+  const { screen } = await renderTokens()
+  await expect.element(screen.getByText('No personal tokens')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add personal token' })
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  expect(links.first().element()).not.toBe(links.last().element())
+})
+
+test('the dialog stays open while the write is pending, so the secret is not lost', async () => {
+  worker.use(
+    getSitePersonalTokensListMockHandler([]),
+    getSitePersonalTokensGrantableScopesMockHandler(['contacts:read']),
+  )
+  const gate = requestGate()
+  worker.use(
+    http.post(getSitePersonalTokensCreateUrl('101'), async () => {
+      await gate.hold()
+      return HttpResponse.json({ token: 'omtk_secret_value', resource: token }, { status: 201 })
+    }),
+  )
+  const { screen, router } = await renderTokens(NEW)
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Token name/).fill('CI')
+  await dialog.getByRole('button', { name: 'Create personal token' }).click()
+  await gate.received
+
+  await userEvent.keyboard('{Escape}')
+
+  await expect.element(dialog.getByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(NEW)
+  gate.release()
+  await expect
+    .element(dialog.getByRole('textbox', { name: /^Copy this token now/ }))
+    .toHaveValue('omtk_secret_value')
 })

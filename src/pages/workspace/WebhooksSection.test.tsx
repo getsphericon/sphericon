@@ -23,9 +23,11 @@ import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/set
 import { Route as newWebhookRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { eventActions, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -436,4 +438,34 @@ test('reports a create failure', async () => {
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()
 
   await expect.element(screen.getByText('Failed to create webhook')).toBeInTheDocument()
+})
+
+test('a success that arrives after the person left does not pull them back', async () => {
+  worker.use(list([]))
+  const gate = requestGate()
+  worker.use(
+    http.post(getSiteWebhooksCreateUrl(WORKSPACE_ID), async () => {
+      await gate.hold()
+      return HttpResponse.json(endpoint(), { status: 201 })
+    }),
+  )
+  const { screen, router, queryClient } = await renderWithRouter(<WebhooksPage />, {
+    ...mount,
+    initialPath: NEW,
+  })
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Endpoint URL/).fill('https://example.com/hook')
+  await dialog.getByRole('button', { name: 'Add endpoint' }).click()
+  await leaveBeforeAnswer({ gate, router, queryClient })
+  expect(router.state.location.pathname).toBe('/elsewhere')
+})
+
+test('the empty list offers Add endpoint at its address', async () => {
+  worker.use(list([]))
+  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+  await expect.element(screen.getByText('No webhook endpoints yet')).toBeVisible()
+
+  const links = screen.getByRole('link', { name: 'Add endpoint' })
+  await expect.element(links.last()).toHaveAttribute('href', NEW)
+  expect(links.first().element()).not.toBe(links.last().element())
 })

@@ -111,7 +111,25 @@ export function AddButtonLink({
   ...link
 }: ValidateLinkOptions<RegisteredRouter, unknown, string, AddLinkProps>): ReactElement {
   return (
-    <ButtonLink {...link} {...headerControl} leftSection={addIcon}>
+    // Most Adds open a dialog over this page, which stays where it was scrolled; a link to a
+    // create page passes `resetScroll`.
+    <ButtonLink resetScroll={false} {...link} {...headerControl} leftSection={addIcon}>
+      {label}
+    </ButtonLink>
+  )
+}
+
+// The Add of an empty state: the header's link, as the state's one action (docs/standards/ui.md,
+// "Empty states"). It keeps the scroll as AddButtonLink does. The overload is AddButtonLink's.
+export function EmptyAddLink<TRouter extends RegisteredRouter, TOptions>(
+  props: ValidateLinkOptions<TRouter, TOptions, string, AddLinkProps>,
+): ReactElement
+export function EmptyAddLink({
+  label,
+  ...link
+}: ValidateLinkOptions<RegisteredRouter, unknown, string, AddLinkProps>): ReactElement {
+  return (
+    <ButtonLink resetScroll={false} {...link} variant="default">
       {label}
     </ButtonLink>
   )
@@ -141,7 +159,7 @@ export function AddSplitButton({
   children?: ReactNode
 }): ReactElement {
   const main = (
-    <ButtonLink {...link} {...headerControl} leftSection={addIcon}>
+    <ButtonLink resetScroll={false} {...link} {...headerControl} leftSection={addIcon}>
       {label}
     </ButtonLink>
   )

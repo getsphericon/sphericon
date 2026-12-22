@@ -127,7 +127,7 @@ export async function renderWithRouter(
   })
   const queryClient = makeQueryClient()
   const screen = await renderWithProviders(<RouterProvider router={router} />, queryClient)
-  return { screen, router }
+  return { screen, router, queryClient }
 }
 
 // renderApp mounts the real route tree, guards and pages on a fresh QueryClient. Passing an
