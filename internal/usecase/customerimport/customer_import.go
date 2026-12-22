@@ -79,10 +79,23 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, target connections
 }
 
 // Prepare applies the pages of customers through Contact intake.
-func (u *UseCase) Prepare() connections.PrepareImportEffects { return u.prepare }
+func (u *UseCase) Prepare() connections.PrepareImportEffects {
+	return func(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+		return u.prepare(ctx, binding, settings, page, true)
+	}
+}
 
-// prepare applies a page of customers (connections.PrepareImportEffects).
-func (u *UseCase) prepare(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+// PrepareReconciliation applies the pages of a reconciliation of customers as Prepare does, but
+// records no consent: a run nobody asked for opts nobody in (ADR 0350).
+func (u *UseCase) PrepareReconciliation() connections.PrepareImportEffects {
+	return func(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+		return u.prepare(ctx, binding, settings, page, false)
+	}
+}
+
+// prepare applies a page of customers (connections.PrepareImportEffects); consent records the
+// store's own record of an email subscription.
+func (u *UseCase) prepare(ctx context.Context, binding connections.AccountBinding, settings importstream.Settings, page *v1.ReadImportPageResponse, consent bool) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
 	store := accountIdentity(binding, page)
 	rows := make([]contacts.IntakeInput, 0, len(page.GetOperations()))
 	var skipped int64
@@ -95,7 +108,11 @@ func (u *UseCase) prepare(ctx context.Context, binding connections.AccountBindin
 			skipped++
 			continue
 		}
-		rows = append(rows, store.intake(store.subject(customer.GetExternalId()), customer, settings))
+		row := store.intake(store.subject(customer.GetExternalId()), customer, settings)
+		if !consent {
+			row.EmailConsent = nil
+		}
+		rows = append(rows, row)
 	}
 	apply := u.contacts.PrepareBackfill(ctx, rows)
 	return func(ctx context.Context, s *ent.Scoped, summary *importstream.Progress) error {

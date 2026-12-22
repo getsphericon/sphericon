@@ -177,3 +177,32 @@ test('an account that cannot import still shows where the run stands', async () 
   await expect.element(screen.getByText('This account cannot run this import now.')).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeDisabled()
 })
+
+/** The orders stream with the given reading of later changes, if any. */
+function reconciled(reconciliation: SiteImportStream['reconciliation'] | undefined) {
+  return reconciliation ? { ...orders, reconciliation } : orders
+}
+
+test.each([
+  [undefined, 'Later changes are not read by themselves. Import again to get them.'],
+  [
+    { everyMinutes: 5, whileSubscribed: false },
+    'Once an import finishes, changes are read again every 5 minutes.',
+  ],
+  [
+    { everyMinutes: 60, whileSubscribed: false },
+    'Once an import finishes, changes are read again every hour.',
+  ],
+  [
+    { everyMinutes: 90, whileSubscribed: true },
+    'While live events are on, changes are read again every 90 minutes.',
+  ],
+  [
+    { everyMinutes: 120, whileSubscribed: true },
+    'While live events are on, changes are read again every 2 hours.',
+  ],
+])('says how the stream gets later changes: %o', async (reconciliation, text) => {
+  worker.use(getSiteStreamImportsGetMockHandler(saved))
+  const screen = await open(reconciled(reconciliation))
+  await expect.element(screen.getByText(text)).toBeVisible()
+})

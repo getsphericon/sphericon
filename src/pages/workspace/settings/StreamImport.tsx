@@ -68,10 +68,32 @@ function StreamImportDetails(props: StreamImportProps) {
         {props.stream.reader === 'events' && t(($) => $.settings.streamImport.eventsNotice)}
         {props.stream.reader === 'orders' && t(($) => $.settings.streamImport.ordersNotice)}
       </Text>
+      <LaterChanges reconciliation={props.stream.reconciliation} />
       {props.unavailable && <Alert>{t(($) => $.settings.streamImport.unavailable)}</Alert>}
       <ImportProgress reader={props.stream.reader} run={run} />
       {props.canManage && <ImportControls {...props} run={run} />}
     </Stack>
+  )
+}
+
+/** Whether the app reads the stream's later changes by itself, and how often. */
+function LaterChanges({
+  reconciliation,
+}: {
+  reconciliation: SiteImportStream['reconciliation'] | undefined
+}) {
+  const { t } = useTranslation()
+  if (!reconciliation) {
+    return <Text size="sm">{t(($) => $.settings.streamImport.reconciliation.byHand)}</Text>
+  }
+  const { everyMinutes, whileSubscribed } = reconciliation
+  const unit = everyMinutes % 60 === 0 ? 'hours' : 'minutes'
+  const count = unit === 'hours' ? everyMinutes / 60 : everyMinutes
+  const starts = whileSubscribed ? 'whileSubscribed' : 'afterImport'
+  return (
+    <Text size="sm">
+      {t(($) => $.settings.streamImport.reconciliation[starts][unit], { count })}
+    </Text>
   )
 }
 

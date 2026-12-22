@@ -59,7 +59,16 @@ func (w *StreamReadWorker) Work(ctx context.Context, job *river.Job[connections.
 			}
 			return w.history.Prepare(target)
 		},
-		Reconcile: w.orders.PrepareReconciliation,
+		Reconcile: func(reader v1.ImportReader, liveSince time.Time) connections.PrepareImportEffects {
+			switch reader {
+			case v1.ImportReader_IMPORT_READER_CUSTOMERS:
+				return w.customers.PrepareReconciliation()
+			case v1.ImportReader_IMPORT_READER_ORDERS:
+				return w.orders.PrepareReconciliation(liveSince)
+			case v1.ImportReader_IMPORT_READER_EVENTS, v1.ImportReader_IMPORT_READER_UNSPECIFIED:
+			}
+			return w.history.Prepare(target)
+		},
 	}))
 }
 

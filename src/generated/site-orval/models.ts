@@ -14911,12 +14911,21 @@ export const SiteImportStreamReader = {
   events: 'events',
 } as const;
 
+export interface SiteStreamReconciliation {
+  /** The time between two reads of the changes. */
+  everyMinutes: number;
+  /** Whether the reads go on while the live topic of the stream is subscribed, rather than after an import. */
+  whileSubscribed: boolean;
+}
+
 export interface SiteImportStream {
   id: string;
   displayName: string;
   parametersSchema: string;
   syncModes: string[];
   reader: SiteImportStreamReader;
+  /** How the stream's later changes are read again; absent of a stream a Member imports again by hand. */
+  reconciliation?: SiteStreamReconciliation;
 }
 
 export interface SiteDataSourceDefinition {

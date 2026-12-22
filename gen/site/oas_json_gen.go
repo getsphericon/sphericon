@@ -80663,6 +80663,46 @@ func (s *OptSiteSegmentErasureJob) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SiteStreamReconciliation as json.
+func (o OptSiteStreamReconciliation) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SiteStreamReconciliation from json.
+func (o *OptSiteStreamReconciliation) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSiteStreamReconciliation to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSiteStreamReconciliation) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSiteStreamReconciliation) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSiteStreamReconciliation{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SiteUpdateConfirmationEmailInput as json.
 func (o OptSiteUpdateConfirmationEmailInput) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -130136,14 +130176,21 @@ func (s *SiteImportStream) encodeFields(e *jx.Encoder) {
 		e.FieldStart("reader")
 		s.Reader.Encode(e)
 	}
+	{
+		if s.Reconciliation.Set {
+			e.FieldStart("reconciliation")
+			s.Reconciliation.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteImportStream = [5]string{
+var jsonFieldsNameOfSiteImportStream = [6]string{
 	0: "id",
 	1: "displayName",
 	2: "parametersSchema",
 	3: "syncModes",
 	4: "reader",
+	5: "reconciliation",
 }
 
 // Decode decodes SiteImportStream from json.
@@ -130220,6 +130267,16 @@ func (s *SiteImportStream) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"reader\"")
+			}
+		case "reconciliation":
+			if err := func() error {
+				s.Reconciliation.Reset()
+				if err := s.Reconciliation.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reconciliation\"")
 			}
 		default:
 			return d.Skip()
@@ -158056,6 +158113,119 @@ func (s *SiteStartSegmentErasureInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteStartSegmentErasureInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteStreamReconciliation) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteStreamReconciliation) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("everyMinutes")
+		e.Int32(s.EveryMinutes)
+	}
+	{
+		e.FieldStart("whileSubscribed")
+		e.Bool(s.WhileSubscribed)
+	}
+}
+
+var jsonFieldsNameOfSiteStreamReconciliation = [2]string{
+	0: "everyMinutes",
+	1: "whileSubscribed",
+}
+
+// Decode decodes SiteStreamReconciliation from json.
+func (s *SiteStreamReconciliation) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteStreamReconciliation to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "everyMinutes":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.EveryMinutes = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"everyMinutes\"")
+			}
+		case "whileSubscribed":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.WhileSubscribed = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"whileSubscribed\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteStreamReconciliation")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteStreamReconciliation) {
+					name = jsonFieldsNameOfSiteStreamReconciliation[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteStreamReconciliation) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteStreamReconciliation) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
