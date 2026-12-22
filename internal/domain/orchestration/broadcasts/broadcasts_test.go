@@ -46,6 +46,10 @@ func (q failingQueue) InsertManyTx(context.Context, *sql.Tx, []river.InsertManyP
 	return nil, q.err
 }
 
+func (q failingQueue) JobRetryTx(context.Context, *sql.Tx, int64) (*rivertype.JobRow, error) {
+	return nil, q.err
+}
+
 func TestSendMovesDraftToSendingAndQueuesTheJobImmediately(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)

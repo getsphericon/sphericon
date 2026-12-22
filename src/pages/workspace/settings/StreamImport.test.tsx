@@ -278,3 +278,25 @@ test.each([
   await expect.element(screen.getByText(why)).toBeVisible()
   await expect.element(screen.getByText(what)).toBeVisible()
 })
+
+test('a stopped stream says why its run ended', async () => {
+  const stopped: SyncRun = {
+    id: testId(7),
+    kind: 'import',
+    result: 'failed',
+    startedAt: '2026-12-01T10:00:00Z',
+    finishedAt: '2026-12-01T10:05:00Z',
+    counts: processed('paused', 12).progress,
+    error: { code: 'stream_unsupported', action: 'wait' },
+  }
+  worker.use(
+    getSiteStreamImportsGetMockHandler(processed('paused', 12)),
+    getSiteStreamImportsListSyncRunsMockHandler(runsPage([stopped])),
+  )
+  const screen = await open(orders, { unavailable: true })
+  await expect.element(screen.getByText('Import paused')).toBeVisible()
+  await expect.element(screen.getByText('The service no longer offers this stream.')).toBeVisible()
+  await expect.element(screen.getByText('Wait, then try again later.')).toBeVisible()
+  await expect.element(screen.getByText('12 orders processed').first()).toBeVisible()
+  await expectAccessible()
+})

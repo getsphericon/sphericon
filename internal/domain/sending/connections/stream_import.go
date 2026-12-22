@@ -278,7 +278,8 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 		if err := m.runImport(ctx, ts, target, next.Progress, fromBeginning); err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, StreamReadArgs{WorkspaceID: ts.WorkspaceID(), ConnectionID: id, StreamID: streamID}, nil)
+		// A try of this stream may still wait out the retry of the run it replaces.
+		return q.EnqueueNow(ctx, StreamReadArgs{WorkspaceID: ts.WorkspaceID(), ConnectionID: id, StreamID: streamID}, nil)
 	})
 	if err != nil {
 		return StreamImport{}, err
@@ -379,16 +380,15 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 	if step.err != nil {
 		return m.failPage(ctx, s, in.Target, saved.Revision, step.err)
 	}
-	progress, err := m.commitStep(ctx, s, step)
+	progress, wait, err := m.commitStep(ctx, s, step)
 	switch {
 	case errors.Is(err, errImportUnavailable):
 		// The account changed under the page: the next one is read with what it holds now.
 		return false, jobrun.Outcome{}
 	case err != nil:
 		return true, jobrun.Outcome{Err: err}
-	case progress.Phase == importstream.Failed:
-		// commitStep stopped the run on records it could not apply.
-		return m.failPage(ctx, s, in.Target, saved.Revision+1, errRecordsRejected)
+	case wait > 0:
+		return true, jobrun.Outcome{Wait: wait}
 	}
 	return progress.Phase != importstream.InProgress, jobrun.Outcome{}
 }
@@ -428,17 +428,9 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 		if err != nil || state.Revision != revision {
 			return err
 		}
-		state.Progress.Failures++
 		state.Revision++
-		givenUp := state.Progress.Failures >= importFailureLimit
-		if err := m.recordImportFailure(ctx, ts, target, syncErrorCode(cause), givenUp); err != nil {
+		if wait, err = m.countImportFailure(ctx, ts, target, &state.Progress, cause); err != nil {
 			return err
-		}
-		if !givenUp {
-			state.Progress.Phase = importstream.InProgress
-			wait = min(importRetryDelay<<(state.Progress.Failures-1), importRetryCeiling)
-		} else {
-			state.Progress.Phase = importstream.Failed
 		}
 		return writeStreamState(ctx, ts, target.ConnectionID, target.StreamID, state)
 	})
@@ -446,4 +438,24 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 		return true, jobrun.Outcome{Err: err}
 	}
 	return true, jobrun.Outcome{Wait: wait}
+}
+
+// countImportFailure counts one failed read into progress and records it in the run, which waits to
+// be tried again after wait, or fails for good, wait being zero.
+func (m *Module) countImportFailure(ctx context.Context, s *ent.Scoped, target ImportTarget, progress *importstream.Progress, cause error) (wait time.Duration, err error) {
+	progress.Failures++
+	givenUp := progress.Failures >= importFailureLimit
+	progress.Phase = importstream.InProgress
+	if givenUp {
+		progress.Phase = importstream.Failed
+	} else {
+		wait = retryWait(progress.Failures)
+	}
+	return wait, m.recordImportFailure(ctx, s, target, syncErrorCode(cause), givenUp)
+}
+
+// retryWait is how long a stream's read waits after failures of them in a row.
+func retryWait(failures int) time.Duration {
+	// The shift stops long after the ceiling is reached, before it could overflow.
+	return min(importRetryDelay<<min(failures-1, 16), importRetryCeiling)
 }

@@ -31,21 +31,33 @@ type hookedDesk struct {
 	// betweenPages, when set, runs on each read past the first page; its error is the read's.
 	betweenPages func() error
 	// down answers every account check as an outage.
-	down   atomic.Bool
-	checks atomic.Int32
+	down atomic.Bool
+	// throttled answers every account check as a throttle.
+	throttled atomic.Bool
+	checks    atomic.Int32
 }
+
+// errThrottledPage makes betweenPages answer the read as a throttle of the service.
+var errThrottledPage = errors.New("the desk throttles the read")
 
 func (d *hookedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	d.checks.Add(1)
 	if d.down.Load() {
 		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
 	}
+	if d.throttled.Load() {
+		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_THROTTLED}, nil
+	}
 	return d.LifecycleSupportDesk.CheckConnection(ctx, req)
 }
 
 func (d *hookedDesk) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	if len(req.GetCheckpoint()) != 0 && d.betweenPages != nil {
-		if err := d.betweenPages(); err != nil {
+		err := d.betweenPages()
+		if errors.Is(err, errThrottledPage) {
+			return &v1.ReadImportPageResponse{Issue: v1.CheckIssue_CHECK_ISSUE_THROTTLED}, nil
+		}
+		if err != nil {
 			return nil, err
 		}
 	}
@@ -202,47 +214,51 @@ func TestSiteStreamImportRetriesFromTheCommittedPage(t *testing.T) {
 }
 
 func TestSiteStreamImportFailsAfterRepeatedFailuresAndResumes(t *testing.T) {
-	d := setupDeskImport(t, "embedded")
-	down := true
-	d.desk.betweenPages = func() error {
-		if down {
-			return errors.New("desk outage")
+	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
+		down := true
+		d.desk.betweenPages = func() error {
+			if down {
+				return errors.New("desk outage")
+			}
+			return nil
 		}
-		return nil
-	}
-	_, err := d.start(t.Context(), d.owner)
-	require.NoError(t, err)
-	d.work(t)
-	for range 7 {
-		d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
+		_, err := d.start(t.Context(), d.owner)
+		require.NoError(t, err)
 		d.work(t)
-	}
-	failed := d.read(t, d.owner)
-	require.Equal(t, siteapi.StreamImportStateFailed, failed.State)
-	assert.EqualValues(t, 1, failed.Progress.Created)
+		for range 7 {
+			d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
+			d.work(t)
+		}
+		failed := d.read(t, d.owner)
+		require.Equal(t, siteapi.StreamImportStateFailed, failed.State)
+		assert.EqualValues(t, 1, failed.Progress.Created)
 
-	down = false
-	resumed, err := d.resume(t.Context(), d.owner)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.StreamImportStateRunning, resumed.State)
-	d.work(t)
-	now4 := d.read(t, d.owner)
-	assert.Equal(t, siteapi.StreamImportStateComplete, now4.State)
-	d.assertRecordedOnce(t)
+		down = false
+		resumed, err := d.resume(t.Context(), d.owner)
+		require.NoError(t, err)
+		assert.Equal(t, siteapi.StreamImportStateRunning, resumed.State)
+		d.work(t)
+		now4 := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStateComplete, now4.State)
+		d.assertRecordedOnce(t)
+	})
 }
 
 func TestSiteStreamImportContinuesPastItsTimeLimit(t *testing.T) {
-	d := setupDeskImport(t, "embedded")
-	d.desk.betweenPages = func() error {
-		d.clock.Advance(time.Hour)
-		return nil
-	}
-	_, err := d.start(t.Context(), d.owner)
-	require.NoError(t, err)
-	d.work(t)
-	now5 := d.read(t, d.owner)
-	assert.Equal(t, siteapi.StreamImportStateComplete, now5.State)
-	d.assertRecordedOnce(t)
+	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
+		d.desk.betweenPages = func() error {
+			d.clock.Advance(time.Hour)
+			return nil
+		}
+		_, err := d.start(t.Context(), d.owner)
+		require.NoError(t, err)
+		d.work(t)
+		now5 := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStateComplete, now5.State)
+		d.assertRecordedOnce(t)
+	})
 }
 
 func TestSiteStreamImportPausesAndResumes(t *testing.T) {
@@ -274,80 +290,95 @@ func TestSiteStreamImportPausesAndResumes(t *testing.T) {
 }
 
 func TestSiteStreamImportFollowsItsConnectionsPause(t *testing.T) {
-	d := setupDeskImport(t, "embedded")
-	ctx := context.WithoutCancel(t.Context())
-	d.desk.betweenPages = func() error {
-		d.desk.betweenPages = nil
-		// test writes: a Member pauses the Connection while the second page is being read.
-		_, err := d.owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
-		assert.NoError(t, err)
-		return nil
-	}
-	_, err := d.start(ctx, d.owner)
-	require.NoError(t, err)
-	d.work(t)
-	paused := d.read(t, d.owner)
-	assert.Equal(t, siteapi.StreamImportStatePaused, paused.State)
-	assert.EqualValues(t, 1, paused.Progress.Created)
-	_, err = d.resume(ctx, d.owner)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = d.start(ctx, d.owner)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
+		ctx := context.WithoutCancel(t.Context())
+		d.desk.betweenPages = func() error {
+			d.desk.betweenPages = nil
+			// test writes: a Member pauses the Connection while the second page is being read.
+			_, err := d.owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
+			assert.NoError(t, err)
+			return nil
+		}
+		_, err := d.start(ctx, d.owner)
+		require.NoError(t, err)
+		d.work(t)
+		paused := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStatePaused, paused.State)
+		assert.EqualValues(t, 1, paused.Progress.Created)
+		_, err = d.resume(ctx, d.owner)
+		testhelper.SiteRefusal(t, err, http.StatusConflict)
+		_, err = d.start(ctx, d.owner)
+		testhelper.SiteRefusal(t, err, http.StatusConflict)
 
-	_, err = d.owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
-	require.NoError(t, err)
-	d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
-	now6 := d.read(t, d.owner)
-	assert.Equal(t, siteapi.StreamImportStateComplete, now6.State)
-	d.assertRecordedOnce(t)
+		_, err = d.owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
+		require.NoError(t, err)
+		d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
+		d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
+		now6 := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStateComplete, now6.State)
+		d.assertRecordedOnce(t)
+	})
 }
 
 // A Connection whose settings cannot be read stops alone (ADR 0349): its run waits, as a paused
 // Connection's does, and goes on once the settings read again.
 func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
-	d := setupDeskImport(t, "embedded")
-	ctx := context.WithoutCancel(t.Context())
-	keyset, err := secrets.GenerateKeysetBase64()
-	require.NoError(t, err)
-	lost, err := secrets.NewCipher(keyset)
-	require.NoError(t, err)
-	judge := func(cipher *secrets.Cipher) {
-		// test writes: the background job of an Instance, with the key the settings open for or another.
-		review(ctx, t, d.env, cipher, listing{manifests: []*v1.ProviderManifest{d.desk.Manifest()}})
-	}
-	d.desk.betweenPages = func() error {
-		d.desk.betweenPages = nil
-		judge(lost)
-		return nil
-	}
-	_, err = d.start(ctx, d.owner)
-	require.NoError(t, err)
-	d.work(t)
-	waiting := d.read(t, d.owner)
-	assert.Equal(t, siteapi.StreamImportStatePaused, waiting.State)
-	assert.EqualValues(t, 1, waiting.Progress.Created)
-	_, err = d.start(ctx, d.owner)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = d.resume(ctx, d.owner)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
-	held := d.read(t, d.owner)
-	assert.Equal(t, waiting, held)
+	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
+		ctx := context.WithoutCancel(t.Context())
+		keyset, err := secrets.GenerateKeysetBase64()
+		require.NoError(t, err)
+		lost, err := secrets.NewCipher(keyset)
+		require.NoError(t, err)
+		judge := func(cipher *secrets.Cipher) {
+			// test writes: the background job of an Instance, with the key the settings open for or another.
+			review(ctx, t, d.env, cipher, listing{manifests: []*v1.ProviderManifest{d.desk.Manifest()}})
+		}
+		d.desk.betweenPages = func() error {
+			d.desk.betweenPages = nil
+			judge(lost)
+			return nil
+		}
+		_, err = d.start(ctx, d.owner)
+		require.NoError(t, err)
+		d.work(t)
+		waiting := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStatePaused, waiting.State)
+		assert.EqualValues(t, 1, waiting.Progress.Created)
+		_, err = d.start(ctx, d.owner)
+		testhelper.SiteRefusal(t, err, http.StatusConflict)
+		_, err = d.resume(ctx, d.owner)
+		testhelper.SiteRefusal(t, err, http.StatusConflict)
+		d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
+		d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
+		held := d.read(t, d.owner)
+		assert.Equal(t, waiting, held)
 
-	judge(d.env.Cipher)
-	d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
-	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
-	done := d.read(t, d.owner)
-	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-	d.assertRecordedOnce(t)
+		judge(d.env.Cipher)
+		d.env.EnqueueJob(t, jobs.SweepStreamImportsArgs{})
+		d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
+		done := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+		d.assertRecordedOnce(t)
+	})
 }
 
 // Two starts that meet at the Workspace's lock make one run and one job.
 func TestSiteStreamImportStartsOnce(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) { testStreamImportStartsOnce(t, mode) })
+	}
+}
+
+func testStreamImportStartsOnce(t *testing.T, mode string) {
+	t.Helper()
 	desk := &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk), testhelper.Committed())
+	execution := testhelper.WithEmbeddedProvider(desk)
+	if mode == "grpc" {
+		execution = configuredProviderExecution(t, desk)
+	}
+	env := testhelper.Setup(t, execution, testhelper.Committed())
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
@@ -372,6 +403,74 @@ func TestSiteStreamImportStartsOnce(t *testing.T) {
 	testhelper.SiteRefusal(t, errs["second start"], http.StatusConflict)
 	queued := env.JobsOf(t, connections.StreamReadArgs{}.Kind())
 	assert.Equal(t, []any{"closures"}, lo.Map(queued, func(args map[string]any, _ int) any { return args["stream_id"] }))
+}
+
+// A resume reads at once, though a try of the paused run still waits for its retry.
+func TestSiteStreamImportResumedReadsAtOnce(t *testing.T) {
+	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
+		ctx := t.Context()
+		var down atomic.Bool
+		down.Store(true)
+		d.desk.betweenPages = func() error {
+			if down.Load() {
+				return errors.New("desk outage")
+			}
+			return nil
+		}
+		_, err := d.start(ctx, d.owner)
+		require.NoError(t, err)
+		d.work(t)
+		_, err = d.pause(ctx, d.owner)
+		require.NoError(t, err)
+		down.Store(false)
+
+		_, err = d.resume(ctx, d.owner)
+		require.NoError(t, err)
+		d.work(t)
+
+		done := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+	})
+}
+
+// A service that throttles the account, or a read of it, has the import wait: nothing is counted
+// against the run, however long it lasts (ADR 0351).
+func TestSiteStreamImportWaitsOutAThrottle(t *testing.T) {
+	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
+		var throttled atomic.Bool
+		throttled.Store(true)
+		d.desk.betweenPages = func() error {
+			if throttled.Load() {
+				return errThrottledPage
+			}
+			return nil
+		}
+		_, err := d.start(t.Context(), d.owner)
+		require.NoError(t, err)
+		d.work(t)
+		for i := range 20 {
+			// The reads are throttled first, then the check before them too.
+			d.desk.throttled.Store(i >= 10)
+			d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
+			d.work(t)
+		}
+		waiting := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
+		runs := syncRuns(t, d.owner, streamImportAt{WorkspaceID: d.workspace, ConnectionID: d.connection, StreamID: "closures"})
+		results := lo.Map(runs, func(r siteapi.SyncRun, _ int) siteapi.SyncRunResult { return r.Result })
+		assert.Equal(t, []siteapi.SyncRunResult{siteapi.SyncRunResultRunning}, results)
+
+		throttled.Store(false)
+		d.desk.throttled.Store(false)
+		d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
+		d.work(t)
+
+		done := d.read(t, d.owner)
+		assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+		d.assertRecordedOnce(t)
+	})
 }
 
 // streamImportAt is the address of one stream's import, as the site operations take it.

@@ -266,8 +266,7 @@ func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read *re
 			return err
 		}
 		window.Failures++
-		wait := min(importRetryDelay<<min(window.Failures-1, importFailureLimit), importRetryCeiling)
-		return writeReconciliation(ctx, ts, id, streamID, &window, m.now().Add(wait))
+		return writeReconciliation(ctx, ts, id, streamID, &window, m.now().Add(retryWait(window.Failures)))
 	})
 	if err != nil {
 		return true, jobrun.Outcome{Err: err}
