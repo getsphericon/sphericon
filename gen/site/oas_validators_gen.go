@@ -840,6 +840,12 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "integration.discard":
 		return nil
+	case "integration_key_rotation.create":
+		return nil
+	case "integration_key_rotation.update":
+		return nil
+	case "integration_key_rotation.delete":
+		return nil
 	case "join_domain.create":
 		return nil
 	case "join_domain.update":

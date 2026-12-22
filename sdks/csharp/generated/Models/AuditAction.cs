@@ -387,6 +387,18 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         IntegrationDiscard,
         #pragma warning restore CS1591
+        [EnumMember(Value = "integration_key_rotation.create")]
+        #pragma warning disable CS1591
+        Integration_key_rotationCreate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "integration_key_rotation.update")]
+        #pragma warning disable CS1591
+        Integration_key_rotationUpdate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "integration_key_rotation.delete")]
+        #pragma warning disable CS1591
+        Integration_key_rotationDelete,
+        #pragma warning restore CS1591
         [EnumMember(Value = "join_domain.create")]
         #pragma warning disable CS1591
         Join_domainCreate,

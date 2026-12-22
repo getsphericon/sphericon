@@ -2890,6 +2890,9 @@ const (
 	AuditActionIntegrationUpdate               AuditAction = "integration.update"
 	AuditActionIntegrationDelete               AuditAction = "integration.delete"
 	AuditActionIntegrationDiscard              AuditAction = "integration.discard"
+	AuditActionIntegrationKeyRotationCreate    AuditAction = "integration_key_rotation.create"
+	AuditActionIntegrationKeyRotationUpdate    AuditAction = "integration_key_rotation.update"
+	AuditActionIntegrationKeyRotationDelete    AuditAction = "integration_key_rotation.delete"
 	AuditActionJoinDomainCreate                AuditAction = "join_domain.create"
 	AuditActionJoinDomainUpdate                AuditAction = "join_domain.update"
 	AuditActionJoinDomainDelete                AuditAction = "join_domain.delete"
@@ -3031,6 +3034,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionIntegrationUpdate,
 		AuditActionIntegrationDelete,
 		AuditActionIntegrationDiscard,
+		AuditActionIntegrationKeyRotationCreate,
+		AuditActionIntegrationKeyRotationUpdate,
+		AuditActionIntegrationKeyRotationDelete,
 		AuditActionJoinDomainCreate,
 		AuditActionJoinDomainUpdate,
 		AuditActionJoinDomainDelete,
@@ -3267,6 +3273,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionIntegrationDelete:
 		return []byte(s), nil
 	case AuditActionIntegrationDiscard:
+		return []byte(s), nil
+	case AuditActionIntegrationKeyRotationCreate:
+		return []byte(s), nil
+	case AuditActionIntegrationKeyRotationUpdate:
+		return []byte(s), nil
+	case AuditActionIntegrationKeyRotationDelete:
 		return []byte(s), nil
 	case AuditActionJoinDomainCreate:
 		return []byte(s), nil
@@ -3642,6 +3654,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionIntegrationDiscard:
 		*s = AuditActionIntegrationDiscard
+		return nil
+	case AuditActionIntegrationKeyRotationCreate:
+		*s = AuditActionIntegrationKeyRotationCreate
+		return nil
+	case AuditActionIntegrationKeyRotationUpdate:
+		*s = AuditActionIntegrationKeyRotationUpdate
+		return nil
+	case AuditActionIntegrationKeyRotationDelete:
+		*s = AuditActionIntegrationKeyRotationDelete
 		return nil
 	case AuditActionJoinDomainCreate:
 		*s = AuditActionJoinDomainCreate

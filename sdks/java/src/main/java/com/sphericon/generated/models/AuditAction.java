@@ -103,6 +103,9 @@ public enum AuditAction implements ValuedEnum {
     IntegrationUpdate("integration.update"),
     IntegrationDelete("integration.delete"),
     IntegrationDiscard("integration.discard"),
+    Integration_key_rotationCreate("integration_key_rotation.create"),
+    Integration_key_rotationUpdate("integration_key_rotation.update"),
+    Integration_key_rotationDelete("integration_key_rotation.delete"),
     Join_domainCreate("join_domain.create"),
     Join_domainUpdate("join_domain.update"),
     Join_domainDelete("join_domain.delete"),
@@ -249,6 +252,9 @@ public enum AuditAction implements ValuedEnum {
             case "integration.update": return IntegrationUpdate;
             case "integration.delete": return IntegrationDelete;
             case "integration.discard": return IntegrationDiscard;
+            case "integration_key_rotation.create": return Integration_key_rotationCreate;
+            case "integration_key_rotation.update": return Integration_key_rotationUpdate;
+            case "integration_key_rotation.delete": return Integration_key_rotationDelete;
             case "join_domain.create": return Join_domainCreate;
             case "join_domain.update": return Join_domainUpdate;
             case "join_domain.delete": return Join_domainDelete;
