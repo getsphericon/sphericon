@@ -43,6 +43,8 @@ type ConnectionImportStream struct {
 	Revision int64 `json:"revision,omitempty"`
 	// Reconciliation holds the value of the "reconciliation" field.
 	Reconciliation *importstream.Reconciliation `json:"-"`
+	// ReconcileAt holds the value of the "reconcile_at" field.
+	ReconcileAt *time.Time `json:"reconcile_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConnectionImportStreamQuery when eager-loading is set.
 	Edges        ConnectionImportStreamEdges `json:"edges"`
@@ -93,7 +95,7 @@ func (*ConnectionImportStream) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case connectionimportstream.FieldStreamID:
 			values[i] = new(sql.NullString)
-		case connectionimportstream.FieldCreatedAt, connectionimportstream.FieldUpdatedAt, connectionimportstream.FieldOccurredBefore:
+		case connectionimportstream.FieldCreatedAt, connectionimportstream.FieldUpdatedAt, connectionimportstream.FieldOccurredBefore, connectionimportstream.FieldReconcileAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -189,6 +191,13 @@ func (_m *ConnectionImportStream) assignValues(columns []string, values []any) e
 					return fmt.Errorf("unmarshal field reconciliation: %w", err)
 				}
 			}
+		case connectionimportstream.FieldReconcileAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field reconcile_at", values[i])
+			} else if value.Valid {
+				_m.ReconcileAt = new(time.Time)
+				*_m.ReconcileAt = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -266,6 +275,11 @@ func (_m *ConnectionImportStream) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.Revision))
 	builder.WriteString(", ")
 	builder.WriteString("reconciliation=<sensitive>")
+	builder.WriteString(", ")
+	if v := _m.ReconcileAt; v != nil {
+		builder.WriteString("reconcile_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

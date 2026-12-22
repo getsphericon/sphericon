@@ -248,8 +248,8 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
 	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.OrderHooks))
-	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.StoreOrderSync))
-	river.AddWorker(workers, NewStreamImportWorker(deps))
+	river.AddWorker(workers, &QueueStreamReconciliationWorker{})
+	river.AddWorker(workers, NewStreamReadWorker(deps))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
 	dispatcher := NewWebhookDispatcher()
@@ -426,7 +426,7 @@ func scheduled[A river.JobArgs](when schedule, worker river.Worker[A]) periodic 
 func corePeriodic(deps Deps) []periodic {
 	unscoped := deps.Unscoped
 	return []periodic{
-		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped, deps.Connections)),
+		scheduled[SweepStreamReconciliationsArgs](every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
 		scheduled[SweepStreamImportsArgs](every(time.Minute), NewSweepStreamImportsWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).

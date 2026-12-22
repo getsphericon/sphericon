@@ -121,6 +121,20 @@ func (_c *ConnectionImportStreamCreate) SetReconciliation(v *importstream.Reconc
 	return _c
 }
 
+// SetReconcileAt sets the "reconcile_at" field.
+func (_c *ConnectionImportStreamCreate) SetReconcileAt(v time.Time) *ConnectionImportStreamCreate {
+	_c.mutation.SetReconcileAt(v)
+	return _c
+}
+
+// SetNillableReconcileAt sets the "reconcile_at" field if the given value is not nil.
+func (_c *ConnectionImportStreamCreate) SetNillableReconcileAt(v *time.Time) *ConnectionImportStreamCreate {
+	if v != nil {
+		_c.SetReconcileAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *ConnectionImportStreamCreate) SetID(v int64) *ConnectionImportStreamCreate {
 	_c.mutation.SetID(v)
@@ -290,6 +304,10 @@ func (_c *ConnectionImportStreamCreate) createSpec() (*ConnectionImportStream, *
 	if value, ok := _c.mutation.Reconciliation(); ok {
 		_spec.SetField(connectionimportstream.FieldReconciliation, field.TypeJSON, value)
 		_node.Reconciliation = value
+	}
+	if value, ok := _c.mutation.ReconcileAt(); ok {
+		_spec.SetField(connectionimportstream.FieldReconcileAt, field.TypeTime, value)
+		_node.ReconcileAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

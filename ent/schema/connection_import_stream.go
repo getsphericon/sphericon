@@ -45,6 +45,9 @@ func (ConnectionImportStream) Fields() []ent.Field {
 		field.Int64("revision").Default(0),
 		// The window left to read of a reconciled stream; unset while the stream is not reconciled.
 		field.JSON("reconciliation", &importstream.Reconciliation{}).Optional().Sensitive(),
+		// When the reconciliation is next due; unset with the window.
+		field.Time("reconcile_at").Optional().Nillable().
+			Annotations(Attribute("when the sweep next queues the read; no move is conditioned on it")),
 	}
 }
 

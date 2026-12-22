@@ -27,6 +27,7 @@ type Mutation struct {
 	revision          *int64
 	addrevision       *int64
 	reconciliation    **importstream.Reconciliation
+	reconcile_at      *time.Time
 	clearedFields     map[string]struct{}
 	workspace         *int64
 	clearedworkspace  bool
@@ -317,6 +318,38 @@ func (m *Mutation) ResetReconciliation() {
 	delete(m.clearedFields, FieldReconciliation)
 }
 
+// SetReconcileAt sets the "reconcile_at" field.
+func (m *Mutation) SetReconcileAt(t time.Time) {
+	m.reconcile_at = &t
+}
+
+// ReconcileAt returns the value of the "reconcile_at" field in the mutation.
+func (m *Mutation) ReconcileAt() (r time.Time, exists bool) {
+	v := m.reconcile_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReconcileAt clears the value of the "reconcile_at" field.
+func (m *Mutation) ClearReconcileAt() {
+	m.reconcile_at = nil
+	m.clearedFields[FieldReconcileAt] = struct{}{}
+}
+
+// ReconcileAtCleared returns if the "reconcile_at" field was cleared in this mutation.
+func (m *Mutation) ReconcileAtCleared() bool {
+	_, ok := m.clearedFields[FieldReconcileAt]
+	return ok
+}
+
+// ResetReconcileAt resets all changes to the "reconcile_at" field.
+func (m *Mutation) ResetReconcileAt() {
+	m.reconcile_at = nil
+	delete(m.clearedFields, FieldReconcileAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -405,7 +438,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -439,6 +472,9 @@ func (m *Mutation) Fields() []string {
 	if m.reconciliation != nil {
 		fields = append(fields, FieldReconciliation)
 	}
+	if m.reconcile_at != nil {
+		fields = append(fields, FieldReconcileAt)
+	}
 	return fields
 }
 
@@ -469,6 +505,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Revision()
 	case FieldReconciliation:
 		return m.Reconciliation()
+	case FieldReconcileAt:
+		return m.ReconcileAt()
 	}
 	return nil, false
 }
@@ -562,6 +600,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetReconciliation(v)
 		return nil
+	case FieldReconcileAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReconcileAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown ConnectionImportStream field %s", name)
 }
@@ -616,6 +661,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldReconciliation) {
 		fields = append(fields, FieldReconciliation)
 	}
+	if m.FieldCleared(FieldReconcileAt) {
+		fields = append(fields, FieldReconcileAt)
+	}
 	return fields
 }
 
@@ -638,6 +686,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldReconciliation:
 		m.ClearReconciliation()
+		return nil
+	case FieldReconcileAt:
+		m.ClearReconcileAt()
 		return nil
 	}
 	return fmt.Errorf("unknown ConnectionImportStream nullable field %s", name)
@@ -679,6 +730,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldReconciliation:
 		m.ResetReconciliation()
+		return nil
+	case FieldReconcileAt:
+		m.ResetReconcileAt()
 		return nil
 	}
 	return fmt.Errorf("unknown ConnectionImportStream field %s", name)

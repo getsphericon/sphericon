@@ -20,7 +20,8 @@ import (
 )
 
 // A stream's import is background work of the app (ADR 0350): a Member starts, pauses and resumes
-// it, and a job reads it page by page, committing each page with its position.
+// it, and a job reads it page by page, committing each page with its position. The same job reads
+// the stream's reconciliation when it is due, so one job at a time works a stream.
 
 var (
 	// ErrImportRunning means a start of an import that runs.
@@ -38,18 +39,19 @@ const (
 	importRetryCeiling = 10 * time.Minute
 )
 
-// StreamImportArgs is the job that reads the running import of one stream.
-type StreamImportArgs struct {
+// StreamReadArgs is the job that reads what is due of one stream: its running import, or the window
+// of its reconciliation.
+type StreamReadArgs struct {
 	jobkind.Workspace
 
 	ConnectionID int64  `json:"connection_id"`
 	StreamID     string `json:"stream_id"`
 }
 
-func (StreamImportArgs) Kind() string { return "connection_stream_import" }
+func (StreamReadArgs) Kind() string { return "connection_stream_read" }
 
 // InsertOpts gives a stream one job at a time (jobkind.QueuedOnce).
-func (StreamImportArgs) InsertOpts() river.InsertOpts {
+func (StreamReadArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce(), Queue: jobkind.QueueHTTPCalls}
 }
 
@@ -259,7 +261,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 		if err := m.saveStreamIn(ctx, lock, id, access.account, streamUpdate{id: streamID, state: next}); err != nil {
 			return err
 		}
-		return q.Enqueue(ctx, StreamImportArgs{WorkspaceID: ts.WorkspaceID(), ConnectionID: id, StreamID: streamID}, nil)
+		return q.Enqueue(ctx, StreamReadArgs{WorkspaceID: ts.WorkspaceID(), ConnectionID: id, StreamID: streamID}, nil)
 	})
 	if err != nil {
 		return StreamImport{}, err
@@ -291,22 +293,24 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})
 }
 
-// WorkImportInput is one try of a stream's import job: the stream, how the records of what it reads
-// are applied, and when the try yields.
-type WorkImportInput struct {
-	Target  ImportTarget
-	Prepare func(v1.ImportReader) PrepareImportEffects
-	Until   time.Time
+// WorkStreamInput is one try of a stream's job: the stream, how the records of what it reads are
+// applied, by an import and by a reconciliation, and when the try yields.
+type WorkStreamInput struct {
+	Target    ImportTarget
+	Prepare   func(v1.ImportReader) PrepareImportEffects
+	Reconcile func(liveSince time.Time) PrepareImportEffects
+	Until     time.Time
 }
 
-// WorkStreamImport reads the running import of a stream page by page until it ends, is paused or the
-// try's time is up, when the job yields and its next try goes on. A read that fails is tried again
-// after a growing wait, from the last committed page, and fails the run after importFailureLimit in a
-// row. A try of a Connection that is held or gone ends at once: the sweep queues it again
-// (ImportsDue).
-func (m *Module) WorkStreamImport(ctx context.Context, s *ent.Scoped, in WorkImportInput) jobrun.Outcome {
+// WorkStream reads what is due of a stream page by page until nothing is, or the try's time is up,
+// when the job yields and its next try goes on. A running import comes before the reconciliation,
+// which waits for it, also when the import is started while the job reads a window. A read of an
+// import that fails is tried again after a growing wait, from the last committed page, and fails the
+// run after importFailureLimit in a row. A try of a Connection that is held or gone ends at once: the
+// sweeps queue it again (ImportsDue, ReconciliationsDue).
+func (m *Module) WorkStream(ctx context.Context, s *ent.Scoped, in WorkStreamInput) jobrun.Outcome {
 	for {
-		done, out := m.workPage(ctx, s, in)
+		done, out := m.workStep(ctx, s, in)
 		if out.Err != nil && errors.Is(ctx.Err(), context.Canceled) {
 			return jobrun.Outcome{Err: out.Err, Yield: true}
 		}
@@ -319,8 +323,8 @@ func (m *Module) WorkStreamImport(ctx context.Context, s *ent.Scoped, in WorkImp
 	}
 }
 
-// workPage reads and commits one page of a running import; done ends the try with out.
-func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkImportInput) (done bool, out jobrun.Outcome) {
+// workStep reads and commits one page of the stream; done ends the try with out.
+func (m *Module) workStep(ctx context.Context, s *ent.Scoped, in WorkStreamInput) (done bool, out jobrun.Outcome) {
 	id, streamID := in.Target.ConnectionID, in.Target.StreamID
 	row, saved, err := m.readImportStream(ctx, s, id, streamID)
 	if errors.Is(err, ErrNotFound) {
@@ -330,12 +334,18 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkImportInput
 		return true, jobrun.Outcome{Err: err}
 	}
 	held, err := importHeld(ctx, s, row)
-	if err != nil {
+	if err != nil || held {
 		return true, jobrun.Outcome{Err: err}
 	}
-	if saved.Progress.Phase != importstream.InProgress || held {
-		return true, jobrun.Outcome{}
+	if saved.Progress.Phase != importstream.InProgress {
+		return m.reconcilePage(ctx, s, in)
 	}
+	return m.workPage(ctx, s, in, row, saved)
+}
+
+// workPage reads and commits one page of a running import.
+func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput, row *ent.Connection, saved importstream.State) (done bool, out jobrun.Outcome) {
+	id, streamID := in.Target.ConnectionID, in.Target.StreamID
 	access, err := m.requireImportStream(ctx, s, id, streamID)
 	if err != nil {
 		return m.failPage(ctx, s, in.Target, saved.Revision, err)
