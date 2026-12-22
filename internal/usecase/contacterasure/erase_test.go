@@ -595,5 +595,5 @@ func TestAnErasureLeavesARemovalOfTheContactForTheAnalyticsStore(t *testing.T) {
 	eraseErasable(t, env)
 
 	contacts := lo.Map(removals(), func(r *ent.AnalyticsRemoval, _ int) *int64 { return r.ContactID })
-	assert.Equal(t, []*int64{lo.ToPtr(int64(fixtures.ContactErasableID))}, contacts)
+	assert.Equal(t, []*int64{new(int64(fixtures.ContactErasableID))}, contacts)
 }

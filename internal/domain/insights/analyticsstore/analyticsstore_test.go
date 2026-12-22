@@ -116,7 +116,7 @@ func TestARemovalIsRecordedWithTheTransactionThatCommittedIt(t *testing.T) {
 	}))
 
 	rows := removalsOf(t, env, fixtures.AcmeID)
-	assert.Equal(t, []*int64{lo.ToPtr(int64(42))}, contactsOf(rows))
+	assert.Equal(t, []*int64{new(int64(42))}, contactsOf(rows))
 	assert.NotZero(t, rows[0].WrittenXid)
 }
 

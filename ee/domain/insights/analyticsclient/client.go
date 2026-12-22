@@ -61,11 +61,13 @@ type fallback struct{ reason, detail string }
 // outbound HTTP client.
 func New(cfg Config, now func() time.Time, hc *http.Client) *Client {
 	meter := otel.Meter(otelScope)
-	// A counter that fails to build records nothing: the instruments are a no-op then, never an error.
-	answers, _ := meter.Int64Counter("analytics_store.answers",
+	// A counter that fails to build is a no-op instrument: the error goes to OpenTelemetry's handler.
+	answers, err := meter.Int64Counter("analytics_store.answers",
 		metric.WithDescription("Asks the Analytics store answered."))
-	fallbacks, _ := meter.Int64Counter("analytics_store.fallbacks",
+	otel.Handle(err)
+	fallbacks, err := meter.Int64Counter("analytics_store.fallbacks",
 		metric.WithDescription("Asks the Analytics store did not answer, read from Postgres instead, by reason."))
+	otel.Handle(err)
 	return &Client{cfg: cfg, now: now, http: hc, answers: answers, fallbacks: fallbacks}
 }
 

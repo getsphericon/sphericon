@@ -18,7 +18,7 @@ import (
 // JSONSQL is the DuckDB predicate that the filter holds on object, an SQL expression of a JSON
 // object (an Event's properties as text, or an element of a list), with the arguments its
 // placeholders take in order. An object that is no object holds no property: every test fails there.
-func (p Path) JSONSQL(object string) (string, []any) {
+func (p Path) JSONSQL(object string) (sql string, args []any) {
 	r := &jsonSQL{}
 	return r.group(p.tree, object), r.args
 }
