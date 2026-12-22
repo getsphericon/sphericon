@@ -27,17 +27,32 @@ func makePro(t *testing.T, env *testhelper.TestEnv, id int64) {
 	require.NoError(t, err)
 }
 
-// A Segment's Contacts are read by a keyset cursor on the Contact id: each member comes once
-// across the pages while members are added, one before the cursor (which offset paging would shift
-// into a second read) and one after it (read when the cursor reaches it).
-func TestContactsReadsEachMemberOnceWhileMembersAreAdded(t *testing.T) {
+// readMembers reads the Contacts of in a page of two at a time, calling between runs after each
+// page but the last, and returns what every page held.
+func readMembers(t *testing.T, m *segments.Module, ws *ent.Scoped, in segments.MembersInput, between func()) []int64 {
+	t.Helper()
+	pages, err := m.Members(t.Context(), ws, in)
+	require.NoError(t, err)
+	var read []int64
+	for items, err := range pages {
+		require.NoError(t, err)
+		read = append(read, idsOf(items)...)
+		if between != nil {
+			between()
+		}
+	}
+	return read
+}
+
+// A Segment's members are read by a keyset cursor on the Contact id: each member comes once across
+// the pages while members are added, one before the cursor (which offset paging would shift into a
+// second read) and one after it (read when the cursor reaches it).
+func TestMembersReadsEachMemberOnceWhileMembersAreAdded(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	ws := env.DB.Scoped(fixtures.AcmeID)
 	segmentID := int64(fixtures.SegmentProPlanID)
-	before, err := m.Contacts(t.Context(), ws, segments.ContactsInput{SegmentID: &segmentID, Limit: 1000})
-	require.NoError(t, err)
-	members := idsOf(before.Items)
+	members := readMembers(t, m, ws, segments.MembersInput{SegmentID: &segmentID, PageSize: 1000}, nil)
 	require.Subset(t, members, []int64{fixtures.ContactLiamID, fixtures.ContactOptedOutOfWelcomeID, fixtures.ContactExportSubjectID},
 		"the fixture's pro-plan Contacts are members")
 	// Two named Contacts that are not pro: Alice's id is before the cursor of the first page, Texter's after it.
@@ -47,52 +62,42 @@ func TestContactsReadsEachMemberOnceWhileMembersAreAdded(t *testing.T) {
 	require.Less(t, earlier, members[1])
 	require.Greater(t, later, members[1])
 
-	first, err := m.Contacts(t.Context(), ws, segments.ContactsInput{SegmentID: &segmentID, Limit: 2})
-	require.NoError(t, err)
-	makePro(t, env, earlier)
-	makePro(t, env, later)
-	read := idsOf(first.Items)
-	next := first.Next
-	for next != 0 {
-		page, err := m.Contacts(t.Context(), ws, segments.ContactsInput{SegmentID: &segmentID, After: next, Limit: 2})
-		require.NoError(t, err)
-		read = append(read, idsOf(page.Items)...)
-		next = page.Next
-	}
+	added := false
+	read := readMembers(t, m, ws, segments.MembersInput{SegmentID: &segmentID, PageSize: 2}, func() {
+		if !added {
+			added = true
+			makePro(t, env, earlier)
+			makePro(t, env, later)
+		}
+	})
 
 	assert.ElementsMatch(t, append(members, later), read)
 	assert.IsIncreasing(t, read)
 }
 
-// Without a Segment the cursor reads every Contact of the Workspace: Tyrell's seven matrix Contacts
-// all come, in id order, across a page of three and the rest.
-func TestContactsWithoutASegmentReadsEveryContact(t *testing.T) {
+// Without a Segment the members are every Contact of the Workspace: Tyrell's seven matrix Contacts
+// all come, in id order, across pages of three.
+func TestMembersWithoutASegmentReadsEveryContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
-	ws := env.DB.Scoped(fixtures.TyrellID)
 
-	first, err := m.Contacts(t.Context(), ws, segments.ContactsInput{Limit: 3})
-	require.NoError(t, err)
-	rest, err := m.Contacts(t.Context(), ws, segments.ContactsInput{After: first.Next, Limit: 1000})
-	require.NoError(t, err)
+	read := readMembers(t, m, env.DB.Scoped(fixtures.TyrellID), segments.MembersInput{PageSize: 3}, nil)
 
-	read := append(idsOf(first.Items), idsOf(rest.Items)...)
 	assert.Subset(t, read, []int64{
 		fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixSuppressedID, fixtures.TyrellMatrixUnsubEverythingID,
 		fixtures.TyrellMatrixUnsubBroadcastsID, fixtures.TyrellMatrixUnsubAutomationID, fixtures.TyrellMatrixConfirmedID,
 		fixtures.TyrellMatrixConfirmedSuppressedID,
 	})
 	assert.IsIncreasing(t, read)
-	assert.Zero(t, rest.Next, "the last page has no next")
 }
 
-// An unknown Segment is ErrNotFound.
-func TestContactsOfAnUnknownSegmentIsNotFound(t *testing.T) {
+// An unknown Segment is ErrNotFound, before any page.
+func TestMembersOfAnUnknownSegmentIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	missing := int64(999999)
 
-	_, err := m.Contacts(t.Context(), env.DB.Scoped(fixtures.AcmeID), segments.ContactsInput{SegmentID: &missing, Limit: 10})
+	_, err := m.Members(t.Context(), env.DB.Scoped(fixtures.AcmeID), segments.MembersInput{SegmentID: &missing, PageSize: 10})
 
 	require.ErrorIs(t, err, segments.ErrNotFound)
 }

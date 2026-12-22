@@ -41,14 +41,14 @@ type Module struct{}
 // New builds the tags module.
 func New() *Module { return &Module{} }
 
-// List returns one page of the Workspace's Tag catalogue ordered by name, the one list /site and
+// List returns one page of the Workspace's Tag catalogue ascending by id, the one list /site and
 // /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	q := s.Tag().Query()
 	if search != "" {
 		q.Where(tag.NameContainsFold(search))
 	}
-	return pagination.List(ctx, p, q.Order(ent.Asc(tag.FieldName)))
+	return pagination.List(ctx, p, q.Order(ent.Asc(tag.FieldID)))
 }
 
 // ForContact returns one page of the Tags a Contact has, ordered by name, the one list /site and

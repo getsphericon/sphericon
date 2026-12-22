@@ -13921,8 +13921,8 @@ export const SiteAutomationsListQueryParams = zod.object({
   "search": zod.string().exactOptional().describe('Keeps the automations whose name contains this text, ignoring case'),
   "state": zod.array(SiteAutomationState).exactOptional().describe('Keeps the automations in one of these states; every state when absent'),
   "sendsEmail": zod.boolean().exactOptional().describe('true keeps the automations whose live version has an email step, in any of its paths'),
-  "sort": SiteAutomationsSort.exactOptional().describe('What the list is ordered by; the default is updatedAt, the last change'),
-  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is desc, the newest first, or asc when sorted by name')
+  "sort": SiteAutomationsSort.exactOptional().describe('What the list is ordered by; the default is the id, ascending (ADR 0342)'),
+  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is asc by id or by name, desc, the newest first, by a time')
 })
 
 export const SiteAutomationsListResponse = zod.object({
@@ -16605,8 +16605,8 @@ export const SiteRulesListQueryParams = zod.object({
   "pageSize": zod.int().min(siteRulesListQueryPageSizeMin).max(siteRulesListQueryPageSizeMax).default(siteRulesListQueryPageSizeDefault).describe('Page size'),
   "search": zod.string().exactOptional().describe('Keeps the Rules whose name contains this text, ignoring case'),
   "state": zod.array(SiteRuleState).exactOptional().describe('Keeps the Rules in one of these states; every state when absent'),
-  "sort": SiteRulesSort.exactOptional().describe('What the list is ordered by; the default is updatedAt, the last change'),
-  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is desc, the newest first, or asc when sorted by name')
+  "sort": SiteRulesSort.exactOptional().describe('What the list is ordered by; the default is the id, ascending (ADR 0342)'),
+  "direction": SortDirection.exactOptional().describe('The direction of the order; the default is asc by id or by name, desc, the newest first, by a time')
 })
 
 export const SiteRulesListResponse = zod.object({

@@ -26,12 +26,11 @@ func assertSameAsConsole[A, S any](
 	apiLabel func(A) string, consoleLabel func(S) string,
 ) {
 	t.Helper()
+	firstPage, _, _ := api(1)
+	require.NotEmpty(t, firstPage, "the Workspace has rows to compare")
 	for _, page := range []int32{1, 2, 3} {
 		apiItems, apiTotal, apiPages := api(page)
 		consoleItems, consoleTotal, consolePages := console(page)
-		if page == 1 {
-			require.NotEmpty(t, apiItems, "the Workspace has rows to compare")
-		}
 		assert.Equal(t, lo.Map(consoleItems, func(it S, _ int) string { return consoleLabel(it) }),
 			lo.Map(apiItems, func(it A, _ int) string { return apiLabel(it) }), "page %d", page)
 		assert.Equal(t, consoleTotal, apiTotal, "page %d", page)

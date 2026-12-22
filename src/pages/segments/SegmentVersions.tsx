@@ -10,7 +10,6 @@ import { getSiteSegmentVersionsListQueryOptions } from '../../generated/site-orv
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
-import { withPage } from '../../searchSchemas.ts'
 import { segmentVersionsListParams } from '../../utils/listParams.ts'
 
 // A Segment's versions, newest first, a page at a time (ADR 0316): each state its Condition has
@@ -30,15 +29,17 @@ export function SegmentVersions({
   const labelOf = useEventActionLabel()
   const { formatDay, formatNumber, formatMoney } = useFormat()
   const navigate = useNavigate()
-  const { page } = segmentsDetailRoute.useSearch()
+  const { versionsPage } = segmentsDetailRoute.useSearch()
 
   return (
     <PagedTable
-      onPageChange={(next) => void navigate({ to: '.', search: withPage(next) })}
+      onPageChange={(next) =>
+        void navigate({ to: '.', search: (prev) => ({ ...prev, versionsPage: next }) })
+      }
       options={getSiteSegmentVersionsListQueryOptions(
         workspaceId,
         segmentId,
-        segmentVersionsListParams(page),
+        segmentVersionsListParams(versionsPage),
       )}
       loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
       collection={t(($) => $.segments.versions.title)}

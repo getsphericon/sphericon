@@ -213,10 +213,10 @@ model SiteRulesListFilter {
   /** Keeps the Rules in one of these states; every state when absent */
   @query(#{ explode: true }) state?: SiteRuleState[];
 
-  /** What the list is ordered by; the default is updatedAt, the last change */
+  /** What the list is ordered by; the default is the id, ascending (ADR 0342) */
   @query sort?: SiteRulesSort;
 
-  /** The direction of the order; the default is desc, the newest first, or asc when sorted by name */
+  /** The direction of the order; the default is asc by id or by name, desc, the newest first, by a time */
   @query direction?: SortDirection;
 }
 

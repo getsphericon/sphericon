@@ -99,7 +99,8 @@ func TestExternalBroadcastsListPaginates(t *testing.T) {
 	four := broadcastIDs(firstFour.Items)
 
 	var pages [][]externalapi.BroadcastSummary
-	for page := int32(1); page <= firstFour.TotalPages*2; page++ {
+	// Acme's fixtures hold more than four Broadcasts: a third page of two is not empty.
+	for page := int32(1); page <= 3; page++ {
 		got, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(2)})
 		require.NoError(t, err)
 		assert.Equal(t, firstFour.TotalItems, got.TotalItems, "every page carries the totals of the list")

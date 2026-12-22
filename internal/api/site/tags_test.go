@@ -34,7 +34,7 @@ func TestSiteTagsListApplyRemove(t *testing.T) {
 
 	listed, err := c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Equal(t, []string{"newsletter", "renewal-due", "unused", "vip"}, siteTagNames(listed.Items))
+	assert.Equal(t, []string{"vip", "newsletter", "unused", "renewal-due"}, siteTagNames(listed.Items))
 
 	mine, err := c.SiteTagsListForContact(ctx, siteapi.SiteTagsListForContactParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactAliceID)})
 	require.NoError(t, err)

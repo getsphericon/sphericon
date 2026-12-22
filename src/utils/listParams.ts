@@ -22,6 +22,9 @@ import type {
   SiteLiveEventsListParams,
   SiteOnsiteFormsListParams,
 } from '../generated/site-orval/models.ts'
+import { auditQuery } from './auditFilter.ts'
+import type { AuditFilter } from './auditFilter.ts'
+
 // The search's filters, each absent or undefined when it is not picked.
 type Filters<T> = { [K in keyof T]?: T[K] | undefined }
 
@@ -257,4 +260,20 @@ export const onsiteFormsListParams = (
   ...paging(search),
   ...(search.archived && { archived: true }),
   ...searched(search),
+})
+
+// The size of a page of an Audit log, of a Workspace's (/site) or in the Staff console.
+const AUDIT_PAGE_SIZE = 25
+
+// The query of one page of a Workspace's Audit log: the filter's, and the page by number.
+export const auditListParams = (filter: AuditFilter, page: number, timeZone?: string) => ({
+  ...auditQuery(filter, timeZone),
+  ...paging({ page }, AUDIT_PAGE_SIZE),
+})
+
+// The query of one page of the Instance audit log or of a Workspace's in the Staff console: the page
+// by number, and the action the log is narrowed to, left out while there is none.
+export const staffAuditParams = (search: Paged & { action?: string | undefined }) => ({
+  ...paging(search, AUDIT_PAGE_SIZE),
+  ...(search.action && { action: search.action }),
 })
