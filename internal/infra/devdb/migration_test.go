@@ -3,6 +3,7 @@ package devdb_test
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -71,8 +72,11 @@ func TestGenerateMigrationFindsNothingToGenerateFromTheCommittedMigrations(t *te
 	}
 }
 
+var createdTable = regexp.MustCompile(`CREATE TABLE ("\w+")`)
+
 // migrationsWithout copies the committed migrations into a directory, but those whose SQL contains
-// a marker: the migrations are found by what they write, not by what they are called.
+// a marker, and the later ones that build on a table such a migration creates: the migrations are
+// found by what they write, not by what they are called.
 func migrationsWithout(t *testing.T, markers ...string) (dir string, removed int) {
 	t.Helper()
 	dir = t.TempDir()
@@ -85,6 +89,9 @@ func migrationsWithout(t *testing.T, markers ...string) (dir string, removed int
 		if slices.ContainsFunc(markers, func(m string) bool { return strings.Contains(string(body), m) }) {
 			require.NoError(t, os.Remove(f))
 			removed++
+			for _, table := range createdTable.FindAllStringSubmatch(string(body), -1) {
+				markers = append(markers, table[1])
+			}
 		}
 	}
 	return dir, removed

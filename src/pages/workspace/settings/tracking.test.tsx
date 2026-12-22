@@ -268,7 +268,14 @@ test('submits a form from the installed snippet while the Tracking origin is blo
       }),
     ),
     http.get(`${formOrigin}/forms/challenge`, () =>
-      HttpResponse.json({ algorithm: 'SHA-256', salt, challenge, signature: 'test', maxNumber: 0 }),
+      HttpResponse.json({
+        algorithm: 'SHA-256',
+        salt,
+        challenge,
+        signature: 'test',
+        maxNumber: 0,
+        expiresIn: 3600,
+      }),
     ),
     http.post(`${formOrigin}/forms/submissions`, async ({ request }) => {
       submissions.push(await request.json())
@@ -290,7 +297,8 @@ test('submits a form from the installed snippet while the Tracking origin is blo
   try {
     await expect.poll(() => trackingAttempts).toEqual([`${trackerUrl}/collect/events`])
     await expect.poll(() => customerForm(customer)?.open).toBe(true)
-    expect(loadedSolvers).toEqual([])
+    // The proof is prepared as soon as the form shows.
+    await expect.poll(() => loadedSolvers).toEqual([`${formOrigin}/forms/solver.js`])
     const popup = customerForm(customer)
     const email = popup?.querySelector<HTMLInputElement>('input[type=email]')
     const submit = popup?.querySelector<HTMLButtonElement>('button[type=submit]')
