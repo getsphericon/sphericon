@@ -4,7 +4,6 @@ package connections
 import (
 	"context"
 	"errors"
-	"fmt"
 	"maps"
 	"slices"
 	"strconv"
@@ -326,18 +325,12 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err != nil {
 		return nil, err
 	}
-	// A Connection stopped for its settings (ADR 0349) takes a new authorization in place of one
-	// that may not open or be of another version.
-	unusable := state.SettingsStoppedAt != nil
 	from := narrow.Uint32(int64(current.SettingsVersion))
-	outdated := setup.Version != from
-	if outdated && !unusable && !setup.Reads(from) {
-		return nil, errSettingsChanged
-	}
 	previous, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
-	if err != nil && !unusable {
-		return nil, fmt.Errorf("open Connection %d: %w", id, err)
-	}
+	// A Connection whose settings cannot be used (ADR 0349), stopped for them or not yet judged, takes
+	// a new authorization in place of one that may not open or be of another version.
+	unusable := state.SettingsStoppedAt != nil || err != nil || !setup.Reads(from)
+	outdated := setup.Version != from
 	authorization, previous, err := m.mergedAuthorization(ctx, setup, authorizationEdit{from: from, unusable: unusable, previous: previous, changes: changes})
 	if err != nil {
 		return nil, err

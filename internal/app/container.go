@@ -455,6 +455,9 @@ var infraPackage = do.Package(
 		accounts := do.MustInvoke[*connections.Module](i)
 		authorize := func(ctx context.Context, s *ent.Scoped, id int64) (messaging.AccountAuthorization, error) {
 			auth, err := accounts.Authorize(ctx, s, id, true)
+			if errors.Is(err, connections.ErrSettingsUnopened) {
+				return messaging.AccountAuthorization{}, fmt.Errorf("%w: %w", messaging.ErrSettingsUnusable, err)
+			}
 			// A Provider the executor does not know has no sender to be built: the same answer as an account
 			// that is gone, not a failure of whatever lists the senders.
 			if errors.Is(err, connections.ErrNotFound) || errors.Is(err, providercatalog.ErrSetupUnsupported) {

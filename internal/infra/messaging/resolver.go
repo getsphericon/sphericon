@@ -35,6 +35,11 @@ var ErrUnusableConfig = errors.New("integration configuration builds no sender")
 // reader that only asks what the Integration would send takes it for none.
 var ErrNoConnection = fmt.Errorf("%w: its provider is not a Built-in provider and it has no connection", ErrUnusableConfig)
 
+// ErrSettingsUnusable means the settings of an Integration's account give it no authorization, so
+// what goes through it waits for a new one (holdreason.SettingsUnusable). It is an ErrUnusableConfig
+// too.
+var ErrSettingsUnusable = fmt.Errorf("%w: the settings of its account cannot be used", ErrUnusableConfig)
+
 // Resolver turns a workspace's stored integration into a live sender. It is the
 // only in-scope consumer of the catalog's Build path; the marketing send engine
 // that actually dispatches campaigns is a separate, future component.

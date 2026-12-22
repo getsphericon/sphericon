@@ -2,6 +2,8 @@ package connections
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -27,6 +29,11 @@ func (m *Module) AuthorizeSMS(ctx context.Context, s *ent.Scoped, id int64, forS
 }
 
 // Authorize opens the authorization of an account of any kind a generic sender sends through.
+// ErrSettingsUnopened means an account's stored settings give no authorization: they do not open, or
+// are of a version the adapter does not read. What goes through the account waits for a new one
+// (ADR 0349), before any review has judged it too.
+var ErrSettingsUnopened = errors.New("connections: stored settings cannot be opened")
+
 func (m *Module) Authorize(ctx context.Context, s *ent.Scoped, id int64, forSend bool) (SMSAccount, error) {
 	return m.authorize(ctx, s, id, forSend, m.catalog.AccountSetup)
 }
@@ -43,14 +50,14 @@ func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, forSend
 	}
 	version := narrow.Uint32(int64(row.SettingsVersion))
 	if row.SettingsVersion <= 0 || !setup.Reads(version) {
-		return SMSAccount{}, ErrNotFound
+		return SMSAccount{}, fmt.Errorf("%w: %w %d of connection %d is not read", ErrNotFound, ErrSettingsUnopened, version, id)
 	}
 	if setup.AccountFree {
 		return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, sealed: row.AuthorizationEncrypted}, nil
 	}
 	authorization, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
 	if err != nil {
-		return SMSAccount{}, err
+		return SMSAccount{}, fmt.Errorf("%w: connection %d: %w", ErrSettingsUnopened, id, err)
 	}
 	return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, Authorization: authorization, sealed: row.AuthorizationEncrypted}, nil
 }

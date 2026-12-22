@@ -114,6 +114,10 @@ func (m *Routing) resolve(ctx context.Context, s *ent.Scoped, ch channels.Channe
 		// ErrUnusableConfig too, so it is told apart first.
 		return Route{Integration: integ, Hold: holdreason.NoConnection}, nil
 	}
+	if errors.Is(err, messaging.ErrSettingsUnusable) {
+		r.Hold = holdreason.SettingsUnusable
+		return r, nil
+	}
 	if errors.Is(err, messaging.ErrNoProvider) || errors.Is(err, messaging.ErrUnusableConfig) {
 		return Route{Hold: holdreason.NoIntegration}, nil
 	}
