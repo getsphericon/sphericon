@@ -32,7 +32,7 @@ func hangingRouter(t *testing.T, share int) *hanging {
 	require.NoError(t, err)
 	_, err = router.Refresh(t.Context())
 	require.NoError(t, err)
-	h := &hanging{paused: paused{Router: router, executor: executor}, arrived: make(chan struct{}), release: make(chan struct{})}
+	h := &hanging{Router: router, executor: executor, arrived: make(chan struct{}), release: make(chan struct{})}
 	wait := func() {
 		h.arrived <- struct{}{}
 		<-h.release
@@ -58,16 +58,14 @@ func (h *hanging) request(account string) *integrationv1.SendSMSRequest {
 
 // held is whether a send of the account under ctx reaches the service and hangs there, rather than
 // being turned away for want of a free worker's share.
-func (h *hanging) held(t *testing.T, ctx context.Context, account string) bool {
+func (h *hanging) held(ctx context.Context, t *testing.T, account string) bool {
 	t.Helper()
 	answered := make(chan *integrationv1.SendSMSResponse, 1)
-	h.calls.Add(1)
-	go func() {
-		defer h.calls.Done()
+	h.calls.Go(func() {
 		response, err := h.SendSMS(ctx, h.request(account))
 		assert.NoError(t, err)
 		answered <- response
-	}()
+	})
 	select {
 	case <-h.arrived:
 		return true
@@ -79,11 +77,11 @@ func (h *hanging) held(t *testing.T, ctx context.Context, account string) bool {
 }
 
 // taken is how many sends of different accounts a queue of workers holds at the service at once.
-func (h *hanging) taken(t *testing.T, ctx context.Context) int {
+func (h *hanging) taken(ctx context.Context, t *testing.T) int {
 	t.Helper()
 	n := 0
 	for ; n < 40; n++ {
-		if !h.held(t, ctx, ctxAccount(ctx, n)) {
+		if !h.held(ctx, t, ctxAccount(ctx, n)) {
 			break
 		}
 	}
@@ -117,7 +115,7 @@ func TestAProviderTakesItsShareOfEachQueueOfWorkers(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			h := hangingRouter(t, tc.share)
-			taken := h.taken(t, workers(t, "sends", tc.workers))
+			taken := h.taken(workers(t, "sends", tc.workers), t)
 			assert.Equal(t, tc.taken, taken)
 		})
 	}
@@ -125,17 +123,17 @@ func TestAProviderTakesItsShareOfEachQueueOfWorkers(t *testing.T) {
 
 func TestEachQueueHasAShareOfItsOwn(t *testing.T) {
 	h := hangingRouter(t, 0)
-	broadcasts := h.taken(t, workers(t, "broadcasts", 10))
-	imports := h.taken(t, workers(t, "imports", 5))
+	broadcasts := h.taken(workers(t, "broadcasts", 10), t)
+	imports := h.taken(workers(t, "imports", 5), t)
 	assert.Equal(t, 5, broadcasts)
 	assert.Equal(t, 2, imports)
 }
 
 func TestARequestIsNotStarvedByTheWorkersOfItsProvider(t *testing.T) {
 	h := hangingRouter(t, 100)
-	h.taken(t, workers(t, "broadcasts", 10))
-	h.taken(t, workers(t, "default", 5))
-	h.taken(t, workers(t, "imports", 5))
+	h.taken(workers(t, "broadcasts", 10), t)
+	h.taken(workers(t, "default", 5), t)
+	h.taken(workers(t, "imports", 5), t)
 
 	reached := h.checked(t)
 	assert.True(t, reached, "the check reaches the service")
@@ -145,16 +143,15 @@ func TestARequestIsNotStarvedByTheWorkersOfItsProvider(t *testing.T) {
 func (h *hanging) checked(t *testing.T) bool {
 	t.Helper()
 	answered := make(chan error, 1)
-	h.calls.Add(1)
-	go func() {
-		defer h.calls.Done()
+	h.calls.Go(func() {
 		_, err := h.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "member"}})
 		answered <- err
-	}()
+	})
 	select {
 	case <-h.arrived:
 		return true
-	case <-answered:
+	case err := <-answered:
+		assert.NoError(t, err)
 		return false
 	}
 }
@@ -162,10 +159,10 @@ func (h *hanging) checked(t *testing.T) bool {
 func TestOneAccountStillTakesTwoCalls(t *testing.T) {
 	h := hangingRouter(t, 100)
 	ctx := workers(t, "broadcasts", 10)
-	first := h.held(t, ctx, "one")
-	second := h.held(t, ctx, "one")
-	third := h.held(t, ctx, "one")
-	request := h.held(t, t.Context(), "one")
+	first := h.held(ctx, t, "one")
+	second := h.held(ctx, t, "one")
+	third := h.held(ctx, t, "one")
+	request := h.held(t.Context(), t, "one")
 	assert.Equal(t, []bool{true, true, false}, []bool{first, second, third})
 	assert.False(t, request, "a request shares the account's limit")
 }
@@ -173,7 +170,7 @@ func TestOneAccountStillTakesTwoCalls(t *testing.T) {
 func TestWorkTurnedAwayByTheShareIsPostponed(t *testing.T) {
 	h := hangingRouter(t, 0)
 	ctx := workers(t, "imports", 2)
-	first := h.held(t, ctx, "first")
+	first := h.held(ctx, t, "first")
 	require.True(t, first)
 
 	_, err := h.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1})
