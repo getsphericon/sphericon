@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -142,9 +143,14 @@ func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int6
 	if err != nil {
 		return importAccess{}, err
 	}
-	report, paused := m.inspectBinding(ctx, binding)
+	inspection := m.inspectBinding(ctx, binding)
+	report := inspection.Report
 	if err := requireResourceAccess(report, report.GetImportStreams(), streamID, fieldname.SyncMode); err != nil {
-		return importAccess{}, errors.Join(err, paused)
+		if inspection.PausedFor > 0 {
+			// A stream's job waits the pause out instead of counting a failed read.
+			err = errors.Join(err, &providerexecutor.PausedError{Wait: inspection.PausedFor})
+		}
+		return importAccess{}, err
 	}
 	return importAccess{account: binding, stream: stream}, nil
 }
@@ -163,23 +169,23 @@ func (m *Module) requireSubscriptionTopic(ctx context.Context, s *ent.Scoped, id
 }
 
 func (m *Module) checkBinding(ctx context.Context, binding AccountBinding) *v1.CheckConnectionResponse {
-	report, _ := m.inspectBinding(ctx, binding)
-	return report
+	return m.inspectBinding(ctx, binding).Report
 }
 
-// inspectBinding is checkBinding with the error of a paused Provider (providercatalog.InspectConnection).
-func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) (*v1.CheckConnectionResponse, error) {
+// inspectBinding is checkBinding with how long the Provider's calls stay paused.
+func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) providercatalog.Inspection {
 	if binding.accountFree {
-		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE}, nil
+		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE}}
 	}
-	report, err := m.catalog.InspectConnection(ctx, &v1.CheckConnectionRequest{
+	inspection := m.catalog.InspectConnection(ctx, &v1.CheckConnectionRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version,
 		Credentials: binding.Credentials, Oauth: binding.OAuth,
 	})
+	report := inspection.Report
 	if binding.OAuth == nil && report.GetAccess() == v1.CheckState_CHECK_STATE_AVAILABLE && report.GetAccountId() != binding.AccountID {
-		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}, nil
+		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS}}
 	}
-	return report, err
+	return inspection
 }
 
 func requireResourceAccess(report *v1.CheckConnectionResponse, resources []*v1.ResourceAccess, id, field string) error {

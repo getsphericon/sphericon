@@ -118,7 +118,7 @@ func overGRPC(t *testing.T, executor providerexec.Executor) providerexec.Executo
 	go func() { done <- server.Serve(listener) }()
 	t.Cleanup(func() {
 		server.Stop()
-		<-done
+		require.NoError(t, <-done)
 	})
 	conn, err := grpc.NewClient("passthrough:///fixture", grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return listener.DialContext(ctx) }))
@@ -265,12 +265,12 @@ func TestOneTestCallAtATimeWhileManyWait(t *testing.T) {
 
 func TestAnswersOfTheServiceLeaveItCalled(t *testing.T) {
 	cases := map[string]func(context.Context, string) (*integrationv1.SendSMSResponse, error){
-		"a refused recipient":  replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_RECIPIENT_REJECTED, integrationv1.FailureKind_FAILURE_KIND_DESTINATION),
-		"a refused message":    replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_MESSAGE_REJECTED, integrationv1.FailureKind_FAILURE_KIND_CONTENT),
-		"refused credentials":  replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_UNAUTHORIZED, integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION),
-		"a throttle":           replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, integrationv1.FailureKind_FAILURE_KIND_THROTTLED),
-		"a spent quota":        replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED, integrationv1.FailureKind_FAILURE_KIND_QUOTA),
-		"invalid settings":     replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS, integrationv1.FailureKind_FAILURE_KIND_VALIDATION),
+		"a refused recipient": replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_RECIPIENT_REJECTED, integrationv1.FailureKind_FAILURE_KIND_DESTINATION),
+		"a refused message":   replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_MESSAGE_REJECTED, integrationv1.FailureKind_FAILURE_KIND_CONTENT),
+		"refused credentials": replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_UNAUTHORIZED, integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION),
+		"a throttle":          replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_THROTTLED, integrationv1.FailureKind_FAILURE_KIND_THROTTLED),
+		"a spent quota":       replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_QUOTA_EXCEEDED, integrationv1.FailureKind_FAILURE_KIND_QUOTA),
+		"invalid settings":    replies(refusedSend, integrationv1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS, integrationv1.FailureKind_FAILURE_KIND_VALIDATION),
 		"an accepted message": nil,
 	}
 	for name, answer := range cases {

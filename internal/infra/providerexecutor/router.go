@@ -96,7 +96,7 @@ func New(embedded providerexec.Executor, remote map[string]providerexec.Executor
 	}
 	now := policy.Now
 	if now == nil {
-		now = time.Now
+		now = time.Now //nolint:forbidigo // a router built without a clock, as a test builds one, runs on the wall clock
 	}
 	return &Router{
 		sources: sources, policy: policy, history: readCache(policy.CachePath), blocked: make(map[string]Status),

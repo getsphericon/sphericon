@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"maps"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -86,29 +87,32 @@ func (m *Module) OAuth(ctx context.Context, request *v1.OAuthRequest) (*v1.OAuth
 	}
 	result, err := executor.OAuth(ctx, request)
 	if err != nil || result == nil {
-		return nil, errors.Join(errCatalogUnavailable, pause(err))
+		if paused, ok := errors.AsType[*providerexecutor.PausedError](err); ok {
+			return nil, errors.Join(errCatalogUnavailable, paused)
+		}
+		return nil, errCatalogUnavailable
 	}
 	return result, nil
 }
 
-// InspectConnection checks an account. One that could not be asked is temporarily unavailable, and
-// the error says so only of calls that are paused, which background work waits out.
-func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
-	var failure error
+// Inspection is one check of an account. PausedFor is how long the Provider's calls stay paused,
+// which background work waits out; it is zero of a check that was not held back.
+type Inspection struct {
+	Report    *v1.CheckConnectionResponse
+	PausedFor time.Duration
+}
+
+// InspectConnection checks an account. One that could not be asked is temporarily unavailable.
+func (m *Module) InspectConnection(ctx context.Context, request *v1.CheckConnectionRequest) Inspection {
+	var pausedFor time.Duration
 	if checker, ok := m.executor.(providerexec.ConnectionChecker); ok {
 		report, err := checker.CheckConnection(ctx, request)
 		if err == nil && report != nil {
-			return report, nil
+			return Inspection{Report: report}
 		}
-		failure = pause(err)
+		if paused, ok := errors.AsType[*providerexecutor.PausedError](err); ok {
+			pausedFor = paused.Wait
+		}
 	}
-	return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, failure
-}
-
-// pause is err when the Provider's calls are paused, and else nil.
-func pause(err error) error {
-	if paused, ok := errors.AsType[*providerexecutor.PausedError](err); ok {
-		return paused
-	}
-	return nil
+	return Inspection{Report: &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, PausedFor: pausedFor}
 }

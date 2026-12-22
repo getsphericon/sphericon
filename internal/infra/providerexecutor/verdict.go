@@ -58,7 +58,9 @@ func replied(response any, err error) verdict {
 		}
 		return unknown
 	}
-	if reply, ok := response.(interface{ GetIssue() integrationv1.CheckIssue }); ok {
+	if reply, ok := response.(interface {
+		GetIssue() integrationv1.CheckIssue
+	}); ok {
 		switch reply.GetIssue() {
 		case integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE:
 			return failed

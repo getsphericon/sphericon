@@ -265,10 +265,10 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 
 func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connection, auth oauthAuthorization, config providercatalog.OAuthSettings) CheckReport {
 	manifest := config.Manifest
-	report, _ := m.catalog.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
+	report := m.catalog.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
 		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
-	})
+	}).Report
 	result := checkReport(report, manifest.GetCapabilities(), false)
 	addResourceChecks(&result, report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {

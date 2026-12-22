@@ -100,6 +100,7 @@ func TestABroadcastSentDuringAnOutageIsDeliveredAfterIt(t *testing.T) {
 		return err
 	}
 	// Far more turns than a send has attempts, within one pause.
+	// test writes: the send of a Broadcast during the outage is under test.
 	err = deliver(env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID))
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 	reached := adapter.sends()
