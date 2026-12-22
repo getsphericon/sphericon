@@ -104,9 +104,8 @@ func (m *Module) RewriteSettings(ctx context.Context, s *ent.Scoped, id int64, s
 	for i, sender := range found.senders {
 		rewritten[i] = sender.row.ID
 	}
-	store := &Compatibility{saveSender: save, now: m.now}
 	return rewritten, m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return store.record(ctx, ts, row, setup.Version, found)
+		return found.record(ctx, ts, row, setup.Version, m.now(), save)
 	})
 }
 

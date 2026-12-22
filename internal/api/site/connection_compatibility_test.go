@@ -24,9 +24,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/inbox"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -90,19 +92,19 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 		}
 	}
 
-	// test writes: run the startup migration against the saved senders to verify rollback safety.
-	check := connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	adapter := vonage.New(nil, "")
 	activate := func(candidate providerexec.Provider) providerexecutor.Status {
 		t.Helper()
 		remote := providerexec.NewRegistry()
 		require.NoError(t, remote.Register(candidate))
 		router, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"new": remote}, providerexecutor.Policy{
-			Routes: map[string]string{"vonage": "new"}, CheckCompatibility: check,
+			Routes: map[string]string{"vonage": "new"}, CheckCompatibility: connections.CheckManifest,
 		})
 		require.NoError(t, err)
 		_, err = router.ListProviders(ctx)
 		require.NoError(t, err)
+		// test writes: the job over the saved senders, to verify rollback safety.
+		review(ctx, t, env, env.Cipher, router)
 		return router.Availability("vonage")
 	}
 
@@ -157,15 +159,36 @@ func TestProviderExecutorStopsAConnectionItsSettingsDoNotOpenFor(t *testing.T) {
 	require.NoError(t, err)
 	other, err := secrets.NewCipher(keyset)
 	require.NoError(t, err)
-	// test writes: the startup check of an Instance whose encryption key is not the one the settings were sealed with.
-	check := connections.NewCompatibility(env.Unscoped, other, time.Now, integrations.SenderSettingsWriter())
-	registry := providerexec.NewRegistry()
-
-	assert.Empty(t, check(ctx, registry, nil, vonage.New(nil, "").Manifest()))
+	// test writes: the job of an Instance whose encryption key is not the one the settings were sealed with.
+	review(t.Context(), t, env, other, listing{manifests: []*v1.ProviderManifest{vonage.New(nil, "").Manifest()}})
 
 	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	require.NoError(t, err)
 	assertSettingsFault(t, siteapi.ConnectionSettingsFaultUnreadable, read.Standing)
+}
+
+// settingsJudge is the connections module of env over cipher and executor, as an Instance started
+// with them judges and rewrites its stored settings.
+func settingsJudge(env *testhelper.TestEnv, cipher *secrets.Cipher, executor providerexec.Executor) *connections.Module {
+	return connections.New(cipher, testhelper.Module[*providercatalog.Module](env), env.Bus, time.Now, "", executor)
+}
+
+// listing is an executor that declares manifests and answers nothing else.
+type listing struct {
+	providerexec.Executor
+
+	manifests []*v1.ProviderManifest
+}
+
+func (l listing) ListProviders(context.Context) ([]*v1.ProviderManifest, error) {
+	return l.manifests, nil
+}
+
+// review judges the stored settings of env over cipher and executor.
+func review(ctx context.Context, t *testing.T, env *testhelper.TestEnv, cipher *secrets.Cipher, executor providerexec.Executor) {
+	t.Helper()
+	// test writes: the background job over the stored settings is the operation under test.
+	require.NoError(t, settingsJudge(env, cipher, executor).ReviewSettings(ctx, env.Unscoped, integrations.SenderSettingsWriter()))
 }
 
 // assertSettingsFault holds the standing of a Connection to the fault of its stored settings, ""
@@ -185,15 +208,16 @@ func assertSettingsFault(t *testing.T, want siteapi.ConnectionSettingsFault, sta
 
 func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	// test writes: exercise activation with the migration writer used for stored Connections.
-	check := connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	manifest := integrationstest.SupportDesk{}.Manifest()
 	manifest.ProviderId = "fixture-reception-rewrap"
-	registry := providerexec.NewRegistry()
-	assert.Empty(t, check(t.Context(), registry, nil, manifest))
+	executor := listing{manifests: []*v1.ProviderManifest{manifest}}
+	// test writes: the job over a saved account-free Connection.
+	review(t.Context(), t, env, env.Cipher, executor)
 
 	manifest.AccountSchemaJson = `{"type":"object","additionalProperties":false,"properties":{"key":{"type":"string","writeOnly":true}},"required":["key"]}`
-	assert.Empty(t, check(t.Context(), registry, nil, manifest), "a saved account the manifest cannot use stops alone")
+	require.Empty(t, connections.CheckManifest(manifest))
+	// test writes: the job after the manifest asks for account settings.
+	review(t.Context(), t, env, env.Cipher, executor)
 
 	read, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: testhelper.EID[siteapi.EntityID](985010),
@@ -205,12 +229,9 @@ func TestProviderExecutorActivatesASavedAccountFreeSource(t *testing.T) {
 // A Built-in provider has no account, so a manifest that sends email with no account schema holds
 // nothing back: the Test inbox activates.
 func TestProviderExecutorActivatesABuiltInProviderWithNoAccountSchema(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	// test writes: the startup check runs against the stored Connections, of which a Built-in provider has none.
-	check := connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(inbox.Adapter()))
-	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: check})
+	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: connections.CheckManifest})
 	require.NoError(t, err)
 
 	_, err = router.ListProviders(t.Context())
@@ -258,17 +279,17 @@ func TestProviderExecutorSwitchChecksStoredEmailSettings(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, consent.Channels)
 
-	// test writes: judge the saved settings at each executor switch.
-	check := connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	switchTo := func(route string, provider providerexec.Provider) {
 		t.Helper()
 		remote := providerexec.NewRegistry()
 		require.NoError(t, remote.Register(provider))
 		active.Router, err = providerexecutor.New(local, map[string]providerexec.Executor{"remote": integrationstest.Remote(t, remote)},
-			providerexecutor.Policy{Routes: map[string]string{providerID: route}, CachePath: cache, CheckCompatibility: check})
+			providerexecutor.Policy{Routes: map[string]string{providerID: route}, CachePath: cache, CheckCompatibility: connections.CheckManifest})
 		require.NoError(t, err)
 		_, err = active.ListProviders(ctx)
 		require.NoError(t, err)
+		// test writes: judge the saved settings at each executor switch.
+		review(ctx, t, env, env.Cipher, active)
 	}
 
 	api := env.ExternalScoped(t, apitokens.ScopeEmailsSend, apitokens.ScopeMessagesRead)
@@ -370,12 +391,11 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	ctx := t.Context()
 	adapter := keyedEmail{Email: integrationstest.NewEmail(providerID, senderSchema, false), mu: &sync.Mutex{}, to: &[]string{}}
 	cache := filepath.Join(t.TempDir(), "catalog.json")
-	var check providerexecutor.CompatibilityCheck
 	start := func(adapter keyedEmail) *providerexecutor.Router {
 		t.Helper()
 		registry := providerexec.NewRegistry()
 		require.NoError(t, registry.Register(adapter))
-		policy := providerexecutor.Policy{CachePath: cache, CheckCompatibility: check}
+		policy := providerexecutor.Policy{CachePath: cache, CheckCompatibility: connections.CheckManifest}
 		var router *providerexecutor.Router
 		var err error
 		if execution == providerexecutor.Embedded {
@@ -392,8 +412,6 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	}
 	active := &switchingRouter{start(adapter)}
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(active), testhelper.WorkspaceMailThroughExecutor())
-	// test writes: the startup check judges the stored Connections at each release of the adapter.
-	check = connections.NewCompatibility(env.Unscoped, env.Cipher, time.Now, integrations.SenderSettingsWriter())
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	neighbour := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
 	other := testhelper.EID[siteapi.EntityID](fixtures.UnstatedID)
@@ -433,6 +451,9 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	// The new release of the adapter refuses the old key.
 	adapter.key = `,"pattern":"^good-"`
 	active.Router = start(adapter)
+	// test writes: the background job is what judges the stored Connections under the new release.
+	env.EnqueueJob(t, jobs.SweepConnectionSettingsArgs{})
+	env.PerformEnqueuedJobs(t, jobs.SweepConnectionSettingsArgs{})
 
 	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
 	require.NoError(t, err)

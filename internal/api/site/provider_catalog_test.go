@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	bundledcatalog "github.com/getsphericon/integrations/catalog"
@@ -27,7 +26,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -53,11 +51,10 @@ func TestSiteCatalogOffersTheSameBundledProvidersInBothExecutionModes(t *testing
 	router, err := providerexecutor.New(providerexec.NewRegistry(),
 		map[string]providerexec.Executor{"service": integrationstest.Remote(t, bundled)},
 		providerexecutor.Policy{
-			Allowed:   []string{"plivo", "segment"},
-			Routes:    map[string]string{"plivo": "service", "segment": "service"},
-			CachePath: filepath.Join(t.TempDir(), "catalog.json"),
-			// test writes: apply the same stored sender compatibility checks before comparing both catalogs.
-			CheckCompatibility: connections.NewCompatibility(embedded.Unscoped, embedded.Cipher, time.Now, integrations.SenderSettingsWriter()),
+			Allowed:            []string{"plivo", "segment"},
+			Routes:             map[string]string{"plivo": "service", "segment": "service"},
+			CachePath:          filepath.Join(t.TempDir(), "catalog.json"),
+			CheckCompatibility: connections.CheckManifest,
 		})
 	require.NoError(t, err)
 	remote := testhelper.Setup(t, testhelper.WithProviderExecutor(router))

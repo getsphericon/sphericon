@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"testing"
-	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -16,7 +15,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -240,13 +238,12 @@ func TestSiteUndeclaredSettingsVersionStopsItsConnectionOnly(t *testing.T) {
 
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(readsOnlyNewest{integrationstest.NewVersionedMail(2)}))
-	// test writes: the activation of the new manifest is what stops the Connection.
-	check := connections.NewCompatibility(apps.env.Unscoped, apps.env.Cipher, time.Now, integrations.SenderSettingsWriter())
-	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: check})
+	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{CheckCompatibility: connections.CheckManifest})
 	require.NoError(t, err)
 	_, err = router.ListProviders(t.Context())
 	require.NoError(t, err)
 	apps.active.Router = router
+	apps.sweep()
 
 	require.Empty(t, router.Availability(integrationstest.VersionedMailProviderID), "the Provider stays available")
 	read, err := apps.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: account})

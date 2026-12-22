@@ -427,6 +427,9 @@ func corePeriodic(deps Deps) []periodic {
 	unscoped := deps.Unscoped
 	return []periodic{
 		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped, deps.Connections)),
+		// Rewrite the stored settings of an older version row by row and stop the Connections whose
+		// settings cannot be used (ADR 0349): a release starts as fast with many accounts as with few.
+		scheduled[SweepConnectionSettingsArgs](every(time.Minute), NewSweepConnectionSettingsWorker(unscoped, deps.Connections)),
 		scheduled[SweepStreamImportsArgs](every(time.Minute), NewSweepStreamImportsWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).

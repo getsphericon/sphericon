@@ -261,8 +261,9 @@ a Workspace is known (`eventsources`, `invitations`, `apitokens`, `joindomains`,
 `holds`, `providerlimit`, `mailboxproviders`, `sendingdomains`,
 `trackingdomains`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
 over an `*ent.Unscoped` through its constructor. `connections.Withdrawal` reads affected
-Connections across Workspaces for the operator’s withdrawal preview. `connections.Compatibility` reads the
-Provider's affected uses across Workspaces before an executor switch and persists translations within their scopes.
+Connections across Workspaces for the operator’s withdrawal preview.
+`connections.Module.ReviewSettings` judges and rewrites the stored settings of every Connection,
+one row at a time within its Workspace's scope.
 `connections.Module.OrderSyncDue` lists the store Connections that take their orders across
 Workspaces, which the periodic order sweep queues a reconciliation of, and
 `connections.Module.ImportsDue` the running imports of Import streams, which their sweep queues a job

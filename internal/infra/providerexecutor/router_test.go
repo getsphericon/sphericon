@@ -173,7 +173,7 @@ func TestRouterRefusesAnIncompatibleExecutorBeforeSending(t *testing.T) {
 	remote := &fixtureExecutor{manifest: manifest("Remote", 2, integrationv1.Maturity_MATURITY_STABLE)}
 	router, err := providerexecutor.New(embedded, map[string]providerexec.Executor{"fixture": remote}, providerexecutor.Policy{
 		Routes: map[string]string{"vonage": "fixture"},
-		CheckCompatibility: func(_ context.Context, _ providerexec.Executor, _ *integrationv1.ProviderManifest, _ *integrationv1.ProviderManifest) providerexecutor.Status {
+		CheckCompatibility: func(*integrationv1.ProviderManifest) providerexecutor.Status {
 			return providerexecutor.UpgradeRequired
 		},
 	})

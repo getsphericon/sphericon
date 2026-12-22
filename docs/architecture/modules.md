@@ -181,7 +181,7 @@ placed by the same rule: `inbound`, the seam of the Inbound adapters that read a
 (an adapter's settings, the request, and the `handler` that passes a callback to its Provider's
 adapter and reads the facts back, with the `emailcallback` and `smscallback` readers; ADR 0254, ADR 0319), and `callbackinterpretation` (the Callback
 interpretation, which has no table: what the facts an adapter parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending
-domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `connections` (its compatibility check, secrets, order sync and withdrawal), `frequencycap`, `holds`,
+domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `connections` (its settings review, secrets, order sync and withdrawal), `frequencycap`, `holds`,
 `integrations`, `mailboxproviders`, `outboundmessages/engagement`, `privaterelayranges`, `providerlimit`, `reputation`, `sendingdomains`, `trackingdomains` and `trackinghostchanges`,
 and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,

@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -17,7 +16,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -296,9 +294,8 @@ func TestSiteStreamImportWaitsForAStoppedConnection(t *testing.T) {
 	lost, err := secrets.NewCipher(keyset)
 	require.NoError(t, err)
 	judge := func(cipher *secrets.Cipher) {
-		// test writes: the startup check of an Instance, with the key the settings open for or another.
-		check := connections.NewCompatibility(d.env.Unscoped, cipher, time.Now, integrations.SenderSettingsWriter())
-		assert.Empty(t, check(ctx, providerexec.NewRegistry(), nil, d.desk.Manifest()))
+		// test writes: the background job of an Instance, with the key the settings open for or another.
+		review(ctx, t, d.env, cipher, listing{manifests: []*v1.ProviderManifest{d.desk.Manifest()}})
 	}
 	d.desk.betweenPages = func() error {
 		d.desk.betweenPages = nil
