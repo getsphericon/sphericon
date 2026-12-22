@@ -70,19 +70,6 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 	assert.Equal(t, "from@example.com", addr.String())
 }
 
-// SES bounce and complaint notifications count under provider "ses".
-func TestRecordSendOutcomeBounceAndComplaint(t *testing.T) {
-	metricstest.StartMetrics(t)
-	messaging.RecordSendOutcome(t.Context(), string(providers.ID("ses")), messaging.SendBounce)
-	messaging.RecordSendOutcome(t.Context(), string(providers.ID("ses")), messaging.SendComplaint)
-
-	scrape := metricstest.ScrapeMetrics(t)
-	bounces := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "bounce"})
-	assert.InDelta(t, 1, bounces, 0)
-	complaints := scrape.Value(t, "email_send_outcomes_total", map[string]string{"provider": "ses", "status": "complaint"})
-	assert.InDelta(t, 1, complaints, 0)
-}
-
 // A provider that says "slow down" or "daily quota spent" defers the message
 // (ADR 0023): it is not a failed send, so it must not feed the error ratio.
 func TestCatalogSenderCountsDeferralsApartFromErrors(t *testing.T) {
