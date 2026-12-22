@@ -72,7 +72,7 @@ var everyScope = []apitokens.Scope{
 	apitokens.ScopeTrackingDomainsRead,
 	apitokens.ScopeTrackingDomainsWrite,
 	apitokens.ScopeWebhooksRead,
-	apitokens.ScopeWebhooksRegenerate,
+	apitokens.ScopeWebhooksRotate,
 	apitokens.ScopeWebhooksTest,
 	apitokens.ScopeWebhooksWrite,
 }
