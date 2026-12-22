@@ -147,20 +147,6 @@ func answeredBy(calls []call) int {
 	return len(lo.Filter(calls, func(c call, _ int) bool { return c.answered }))
 }
 
-// plain is a test the store answers: an Order test, or an Event count with no filter, no window and
-// no Instance activity. It is written here, from the tickets, not read from the store.
-func plain(tests []condition.SetTest) bool {
-	for _, t := range tests {
-		if t.Order != nil {
-			continue
-		}
-		if t.Event == nil || t.Event.Since != nil || t.Event.Filter != nil || t.Event.InstanceActivity {
-			return false
-		}
-	}
-	return true
-}
-
 func orNil(ids []int64) []int64 {
 	if len(ids) == 0 {
 		return nil
@@ -168,7 +154,7 @@ func orNil(ids []int64) []int64 {
 	return ids
 }
 
-// The corpus gives the Postgres Contacts through the port, plain Event counts from the store.
+// The corpus gives the Postgres Contacts through the port, every Event test from the store.
 func TestTheCorpusGivesTheSameContactsThroughTheStore(t *testing.T) {
 	env := testhelper.Setup(t)
 	bus := testhelper.Module[*events.Bus](env)
@@ -204,10 +190,10 @@ func TestTheCorpusGivesTheSameContactsThroughTheStore(t *testing.T) {
 
 			assert.Equal(t, orNil(c.Matched), orNil(matched))
 			assert.Equal(t, orNil(c.LeftOut), orNil(leftOut))
-			assert.Equal(t, plain(got.tests), got.answered, "the store answers exactly the plain Event counts and every Order test")
+			assert.True(t, got.answered, "the store answers every Event test and every Order test")
 		})
 	}
-	assert.GreaterOrEqual(t, answeredBy(asked), 10, "the corpus's plain Event counts were read from the store")
+	assert.GreaterOrEqual(t, answeredBy(asked), 50, "the corpus's Event tests were read from the store")
 }
 
 func TestAStoreWithoutTheLicenseRefusesToServe(t *testing.T) {

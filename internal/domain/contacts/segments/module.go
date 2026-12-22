@@ -75,8 +75,9 @@ func New(bus *events.Bus, now func() time.Time) *Module {
 	return &Module{bus: bus, now: now, conditions: condition.New(now)}
 }
 
-// UseEventSets makes the module read the Event and Order tests of a Preview or Count from src
-// (ADR 0347); without it every test is read from Postgres. It returns the module.
+// UseEventSets makes the module read the Event and Order tests of a Preview, a Count and the pages of
+// a Segment's Contacts (Contacts, ContactsList) from src (ADR 0347); without it every test is read
+// from Postgres. It returns the module.
 func (s *Module) UseEventSets(src condition.EventSets) *Module {
 	s.conditions = s.conditions.UseSets(src)
 	return s
@@ -265,16 +266,21 @@ type ContactsListInput struct {
 // Contact that joins or leaves while the pages are read can shift a page; Contacts, whose keyset
 // does not, is the full and stable read. An unknown Segment is ErrNotFound.
 func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsListInput) (pagination.Page[*ent.Contact], error) {
-	pred, err := s.matching(ctx, ws, &in.SegmentID)
-	if err != nil {
-		return pagination.Page[*ent.Contact]{}, err
-	}
-	if in.Search != "" {
-		pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
-	}
-	q := ws.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).
-		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
-	return pagination.List(ctx, in.Page, q)
+	var res pagination.Page[*ent.Contact]
+	err := s.readingSets(ctx, ws, func(ts *ent.Scoped) error {
+		pred, err := s.matchingSets(ctx, ts, &in.SegmentID)
+		if err != nil {
+			return err
+		}
+		if in.Search != "" {
+			pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
+		}
+		q := ts.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).
+			WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
+		res, err = pagination.List(ctx, in.Page, q)
+		return err
+	})
+	return res, err
 }
 
 // Contacts returns one page of the Contacts a stored Segment matches, evaluated live, or of every
@@ -283,14 +289,19 @@ func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsLi
 // twice, and one whose id the cursor has not passed yet is read when it does. The page's Next is
 // the cursor of the page after it, 0 on the last. An unknown Segment is ErrNotFound.
 func (s *Module) Contacts(ctx context.Context, ws *ent.Scoped, in ContactsInput) (pagination.IDPage[*ent.Contact], error) {
-	pred, err := s.matching(ctx, ws, in.SegmentID)
-	if err != nil {
-		return pagination.IDPage[*ent.Contact]{}, err
-	}
-	if in.Search != "" {
-		pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
-	}
-	return page(ctx, ws, pred, in.After, in.Limit, true)
+	var res pagination.IDPage[*ent.Contact]
+	err := s.readingSets(ctx, ws, func(ts *ent.Scoped) error {
+		pred, err := s.matchingSets(ctx, ts, in.SegmentID)
+		if err != nil {
+			return err
+		}
+		if in.Search != "" {
+			pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
+		}
+		res, err = page(ctx, ts, pred, in.After, in.Limit, true)
+		return err
+	})
+	return res, err
 }
 
 // MembersInput names the Contacts Members reads: a stored Segment's, every Contact without one,
@@ -341,15 +352,48 @@ func (s *Module) Members(ctx context.Context, ws *ent.Scoped, in MembersInput) (
 
 // matching is the Condition of the stored Segment segmentID, compiled, every Contact for nil.
 func (s *Module) matching(ctx context.Context, ws *ent.Scoped, segmentID *int64) (predicate.Contact, error) {
-	cond := conditiontree.Segment{Group: conditiontree.Empty()}
-	if segmentID != nil {
-		seg, err := ws.Segment().Get(ctx, *segmentID)
-		if err != nil {
-			return nil, db.NotFoundAs(err, ErrNotFound)
-		}
-		cond = seg.Condition
+	cond, err := s.conditionOf(ctx, ws, segmentID)
+	if err != nil {
+		return nil, err
 	}
 	return s.MatchingCondition(ctx, ws, cond)
+}
+
+// matchingSets is matching with the Event and Order tests read from the sets the port answers
+// (ADR 0347): ws must be the scope readingSets gives, and the predicate is read through it.
+func (s *Module) matchingSets(ctx context.Context, ws *ent.Scoped, segmentID *int64) (predicate.Contact, error) {
+	cond, err := s.conditionOf(ctx, ws, segmentID)
+	if err != nil {
+		return nil, err
+	}
+	conditions, err := s.conditions.WithSetsOf(ctx, ws, cond)
+	if err != nil {
+		return nil, refused(err)
+	}
+	pred, err := conditions.Compile(ctx, ws, cond)
+	return pred, refused(err)
+}
+
+// readingSets runs fn, which reads Contacts through matchingSets, in one transaction: the temporary
+// tables holding the sets live in it, and a count and its page read one snapshot, the store or
+// Postgres throughout. ws already in a transaction is read in it.
+func (s *Module) readingSets(ctx context.Context, ws *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+	if _, ok := ws.Underlying(); ok {
+		return fn(ws)
+	}
+	return s.bus.WithinSnapshotTx(ctx, ws, fn)
+}
+
+// conditionOf is the Condition of the stored Segment segmentID, the empty one for nil.
+func (s *Module) conditionOf(ctx context.Context, ws *ent.Scoped, segmentID *int64) (conditiontree.Segment, error) {
+	if segmentID == nil {
+		return conditiontree.Segment{Group: conditiontree.Empty()}, nil
+	}
+	seg, err := ws.Segment().Get(ctx, *segmentID)
+	if err != nil {
+		return conditiontree.Segment{}, db.NotFoundAs(err, ErrNotFound)
+	}
+	return seg.Condition, nil
 }
 
 // MatchingCondition compiles a confirmed Condition using the same semantics and clock as Contacts.

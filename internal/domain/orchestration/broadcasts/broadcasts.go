@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -131,7 +132,14 @@ type Module struct {
 // send job in one transaction, and out supplies the Send route and pacing.
 func New(bus *events.Bus, out *outboundmessages.Module, limits *providerlimit.Module, hosts *knownhosts.Module, rates *reputation.Module, now func() time.Time) *Module {
 	segs := segments.New(bus, now)
-	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), limits: limits, audiences: newAudiences(now), windows: sendingwindow.New(), hosts: hosts, rates: rates, segments: segs, topics: topics.New(now)}
+	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), limits: limits, audiences: newAudiences(bus, now), windows: sendingwindow.New(), hosts: hosts, rates: rates, segments: segs, topics: topics.New(now)}
+}
+
+// UseEventSets makes the Module read the Event and Order tests of an audience's Condition from src
+// (ADR 0347); without it every test is read from Postgres. It returns the Module.
+func (m *Module) UseEventSets(src condition.EventSets) *Module {
+	m.audiences = m.audiences.useEventSets(src)
+	return m
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues

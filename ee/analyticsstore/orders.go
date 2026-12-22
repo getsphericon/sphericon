@@ -41,7 +41,7 @@ func qualifying(a string, placed *time.Time, line *conditiontree.LineFilter, cur
 		args = append(args, placed.UTC().Truncate(time.Microsecond).Format(time.RFC3339Nano))
 	}
 	if line != nil {
-		holds, lineArgs, err := lineSQL(*line)
+		holds, lineArgs, err := lineHolds(*line)
 		if err != nil {
 			return "", nil, err
 		}
@@ -129,4 +129,16 @@ func (s *Store) allWithout(ctx context.Context, ws int64, drop []int64) ([]int64
 		return nil, err
 	}
 	return without(all, drop), nil
+}
+
+// lineHolds is the predicate that the line filter holds on the JSON line l.line, with its arguments:
+// the core's own rendering of the filter for DuckDB, the one an Event's property filter uses. A filter
+// the core cannot compile is one the store does not answer.
+func lineHolds(f conditiontree.LineFilter) (string, []any, error) {
+	path, err := condition.CompileLineFilter(f)
+	if err != nil {
+		return "", nil, errUnsupported
+	}
+	holds, args := path.JSONSQL("l.line")
+	return holds, args, nil
 }
