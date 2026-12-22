@@ -246,7 +246,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewReconcileStoreOrdersWorker(unscoped, deps.StoreOrderSync))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
 	river.AddWorker(workers, NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal))
-	dispatcher := NewWebhookDispatcher()
+	dispatcher := NewWebhookDispatcher(now)
 	if deps.Webhooks != nil {
 		dispatcher = deps.Webhooks(dispatcher)
 	}
@@ -452,6 +452,8 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
 		// Delete the Webhook attempts past their 30 days (ADR 0345).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookAttemptsArgs](deps)),
+		// Delete the Webhook deliveries past their 30 days (ADR 0345).
+		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookDeliveriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).

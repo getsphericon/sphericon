@@ -744,7 +744,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewNoticeEventWorker(unscoped, do.MustInvoke[*noticedelivery.Module](injector), systemSender, do.MustInvoke[*events.Registry](injector)))
 		add[recordedArgs](tb, p, txDB, cfg, recordedWorker{})
 		add(tb, p, txDB, cfg, jobs.NewDeliverWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector), mathrand.Float64))
-		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(unscoped, edition.Webhooks(jobs.NewWebhookDispatcher()), do.MustInvoke[*events.Registry](injector)))
+		add(tb, p, txDB, cfg, jobs.NewWebhookEventWorker(unscoped, edition.Webhooks(jobs.NewWebhookDispatcher(do.MustInvoke[app.Clock](injector))), do.MustInvoke[*events.Registry](injector)))
 		add(tb, p, txDB, cfg, jobs.NewEvaluateTriggerWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*automations.StepExecution](injector)))
 		// The Steps of the Enrollments the trigger makes, so a test follows a chain of Automations
 		// through the jobs that carry it.
@@ -1065,6 +1065,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneEventSourceIdentifiesArgs](jobs.Deps{EventSources: do.MustInvoke[*eventsources.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneWebhookAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneWebhookDeliveriesArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneIdempotencyKeysArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Idempotency: do.MustInvoke[*idempotencykeys.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneFrequencyCountsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), FrequencyCaps: do.MustInvoke[*frequencycap.Module](injector)}))

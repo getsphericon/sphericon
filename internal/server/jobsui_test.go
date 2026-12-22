@@ -43,8 +43,8 @@ func TestTheEmbeddedJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	workspace := jobkind.Workspace{WorkspaceID: fixtures.AcmeID}
 	job := jobs.DeliverWebhookArgs{
-		Workspace: workspace,
-		Body:      []byte(`{"email":"private-contact@example.test"}`),
+		Workspace:  workspace,
+		DeliveryID: "private-delivery-id",
 	}
 	env.EnqueueJob(t, job)
 	rows := env.JobRowsOf(t, job.Kind())
@@ -63,7 +63,7 @@ func TestTheEmbeddedJobQueueDoesNotExposeWorkspacePayloads(t *testing.T) {
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 		assert.Contains(t, response.Body.String(), job.Kind())
 		assert.Contains(t, response.Body.String(), `"args":"{}"`)
-		assert.NotContains(t, response.Body.String(), "private-contact@example.test")
+		assert.NotContains(t, response.Body.String(), "private-delivery-id")
 	}
 }
 
@@ -73,8 +73,8 @@ func TestTheJobQueueProxyKeepsTheAllowlistedFieldsAndNothingElse(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	workspace := jobkind.Workspace{WorkspaceID: fixtures.AcmeID}
 	job := jobs.DeliverWebhookArgs{
-		Workspace: workspace,
-		Body:      []byte(`{"email":"private-contact@example.test"}`),
+		Workspace:  workspace,
+		DeliveryID: "private-delivery-id",
 	}
 	env.EnqueueJob(t, job)
 	rows := env.JobRowsOf(t, job.Kind())
@@ -93,7 +93,7 @@ func TestTheJobQueueProxyKeepsTheAllowlistedFieldsAndNothingElse(t *testing.T) {
 	for name, response := range map[string]*httptest.ResponseRecorder{"list": list, "detail": detail} {
 		require.Equal(t, http.StatusOK, response.Code, name+": "+response.Body.String())
 		for _, leaked := range []string{
-			"private-contact@example.test", "leaked-marker",
+			"private-delivery-id", "leaked-marker",
 		} {
 			assert.NotContains(t, response.Body.String(), leaked, name)
 		}

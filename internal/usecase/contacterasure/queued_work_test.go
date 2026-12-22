@@ -73,7 +73,7 @@ func TestTheWebhookConsumerOfAnErasedContactQueuesNoDelivery(t *testing.T) {
 	eraseErasable(t, env)
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 
-	types := lo.Map(env.QueuedDeliveries(t), func(d jobs.DeliverWebhookArgs, _ int) string {
+	types := lo.Map(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery, _ int) string {
 		var body struct {
 			Type string `json:"type"`
 		}
@@ -83,6 +83,35 @@ func TestTheWebhookConsumerOfAnErasedContactQueuesNoDelivery(t *testing.T) {
 	assert.NotContains(t, types, systemevent.ContactCreated, "the event of the erased Contact")
 	assert.Contains(t, types, systemevent.EmailBounced, "the event that names only a Destination")
 	assert.Contains(t, types, systemevent.ContactErased)
+}
+
+// The Webhook deliveries kept for the erased Contact, with the body of its event, go with the rest
+// of its data, while one kept for an event about another Contact stays (ADR 0345, ADR 0021).
+func TestAnErasureDeletesTheContactsWebhookDeliveries(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	// test writes: the events published before the Erasure queue the consumer jobs whose deliveries it deletes
+	require.NoError(t, env.Bus.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID}))
+	require.NoError(t, env.Bus.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactInitechLeftID}))
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
+	contactsBefore := lo.Map(env.KeptWebhookDeliveries(t, fixtures.InitechID), func(d testhelper.QueuedDelivery, _ int) string { return contactOf(t, d) })
+	require.ElementsMatch(t, []string{testhelper.ID(fixtures.ContactErasableID), testhelper.ID(fixtures.ContactInitechLeftID)}, contactsBefore)
+
+	eraseErasable(t, env)
+
+	contactsAfter := lo.Map(env.KeptWebhookDeliveries(t, fixtures.InitechID), func(d testhelper.QueuedDelivery, _ int) string { return contactOf(t, d) })
+	assert.NotContains(t, contactsAfter, testhelper.ID(fixtures.ContactErasableID))
+	assert.Contains(t, contactsAfter, testhelper.ID(fixtures.ContactInitechLeftID))
+}
+
+// contactOf is the Contact a delivery's body names.
+func contactOf(t *testing.T, d testhelper.QueuedDelivery) string {
+	t.Helper()
+	var body struct {
+		ContactID *string `json:"contactId"`
+	}
+	require.NoError(t, json.Unmarshal(d.Body, &body))
+	return lo.FromPtr(body.ContactID)
 }
 
 // A Broadcast recipient's send queued before the Erasure closes the recipient unsent, and a

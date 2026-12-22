@@ -1,0 +1,9 @@
+# InRazedAll: its webhook deliveries rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  delivery_id: 'evt_acme'
+  event_type: 'email.opened'
+  body: '{"id":"evt_acme"}'
+  webhook_endpoint_id: 985001
+  workspace_id: 985000

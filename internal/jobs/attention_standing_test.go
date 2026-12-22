@@ -56,7 +56,7 @@ func attentionObserver(t *testing.T, env *testhelper.TestEnv, endpointID int64) 
 		env.PerformEnqueuedJobs(t, jobs.AttentionTickArgs{}, jobs.ObserveAttentionArgs{}, jobs.WebhookEventArgs{})
 		for _, d := range env.QueuedDeliveries(t)[prior:] {
 			if d.EndpointID == endpointID {
-				require.NoError(t, worker.Work(t.Context(), job(d)))
+				require.NoError(t, worker.Work(t.Context(), job(jobs.DeliverWebhookArgs{WorkspaceID: d.WorkspaceID, EndpointID: d.EndpointID, DeliveryID: d.DeliveryID})))
 			}
 		}
 		bodies := rcv.received()[start:]

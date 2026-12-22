@@ -6132,6 +6132,61 @@ var (
 			},
 		},
 	}
+	// WebhookDeliveriesColumns holds the columns for the "webhook_deliveries" table.
+	WebhookDeliveriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "delivery_id", Type: field.TypeString},
+		{Name: "event_type", Type: field.TypeString},
+		{Name: "body", Type: field.TypeBytes},
+		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WebhookDeliveriesTable holds the schema information for the "webhook_deliveries" table.
+	WebhookDeliveriesTable = &schema.Table{
+		Name:       "webhook_deliveries",
+		Columns:    WebhookDeliveriesColumns,
+		PrimaryKey: []*schema.Column{WebhookDeliveriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "webhook_deliveries_contacts_contact",
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[6]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_deliveries_webhook_endpoints_deliveries",
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[7]},
+				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_deliveries_workspaces_webhook_deliveries",
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "webhookdelivery_workspace_id_webhook_endpoint_id_delivery_id",
+				Unique:  true,
+				Columns: []*schema.Column{WebhookDeliveriesColumns[8], WebhookDeliveriesColumns[7], WebhookDeliveriesColumns[3]},
+			},
+			{
+				Name:    "webhookdelivery_workspace_id_contact_id",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookDeliveriesColumns[8], WebhookDeliveriesColumns[6]},
+			},
+			{
+				Name:    "webhookdelivery_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookDeliveriesColumns[1]},
+			},
+		},
+	}
 	// WebhookEndpointsColumns holds the columns for the "webhook_endpoints" table.
 	WebhookEndpointsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6450,6 +6505,7 @@ var (
 		UserTombstonesTable,
 		VisitorsTable,
 		WebhookAttemptTable,
+		WebhookDeliveriesTable,
 		WebhookEndpointsTable,
 		WebhookEndpointHealthTable,
 		WorkspacesTable,
@@ -7051,6 +7107,12 @@ func init() {
 	WebhookAttemptTable.ForeignKeys[1].RefTable = WorkspacesTable
 	WebhookAttemptTable.Annotation = &entsql.Annotation{
 		Table: "webhook_attempt",
+	}
+	WebhookDeliveriesTable.ForeignKeys[0].RefTable = ContactsTable
+	WebhookDeliveriesTable.ForeignKeys[1].RefTable = WebhookEndpointsTable
+	WebhookDeliveriesTable.ForeignKeys[2].RefTable = WorkspacesTable
+	WebhookDeliveriesTable.Annotation = &entsql.Annotation{
+		Table: "webhook_deliveries",
 	}
 	WebhookEndpointsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WebhookEndpointsTable.Annotation = &entsql.Annotation{

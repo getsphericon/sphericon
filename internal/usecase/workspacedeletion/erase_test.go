@@ -294,7 +294,7 @@ func TestEraseDueRemovesTheWorkspacesJobs(t *testing.T) {
 	later := at.Add(7 * 24 * time.Hour)
 	for _, ws := range []int64{fixtures.RazedID, fixtures.AcmeID} {
 		bounceIn(t, env, ws, "bounced@example.com")
-		env.EnqueueDiscardedJob(t, jobs.DeliverWebhookArgs{WorkspaceID: ws, EndpointID: 1, EventName: systemevent.EmailBounced, DeliveryID: "d", Body: []byte(`{"data":{"email":"bounced@example.com"}}`)})
+		env.EnqueueDiscardedJob(t, jobs.DeliverWebhookArgs{WorkspaceID: ws, EndpointID: 1, DeliveryID: "d"})
 		env.EnqueueScheduledJob(t, broadcasts.SendArgs{WorkspaceID: ws, BroadcastID: 1}, later)
 	}
 	env.EnqueueRunningJob(t, automations.RunStepArgs{WorkspaceID: fixtures.RazedID, RunID: 1})

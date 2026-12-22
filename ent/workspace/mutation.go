@@ -355,6 +355,9 @@ type Mutation struct {
 	webhook_attempts                         map[int64]struct{}
 	removedwebhook_attempts                  map[int64]struct{}
 	clearedwebhook_attempts                  bool
+	webhook_deliveries                       map[int64]struct{}
+	removedwebhook_deliveries                map[int64]struct{}
+	clearedwebhook_deliveries                bool
 	webhook_endpoint_healths                 map[int64]struct{}
 	removedwebhook_endpoint_healths          map[int64]struct{}
 	clearedwebhook_endpoint_healths          bool
@@ -6843,6 +6846,60 @@ func (m *Mutation) ResetWebhookAttempts() {
 	m.removedwebhook_attempts = nil
 }
 
+// AddWebhookDeliveryIDs adds the "webhook_deliveries" edge to the WebhookDelivery entity by ids.
+func (m *Mutation) AddWebhookDeliveryIDs(ids ...int64) {
+	if m.webhook_deliveries == nil {
+		m.webhook_deliveries = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.webhook_deliveries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWebhookDeliveries clears the "webhook_deliveries" edge to the WebhookDelivery entity.
+func (m *Mutation) ClearWebhookDeliveries() {
+	m.clearedwebhook_deliveries = true
+}
+
+// WebhookDeliveriesCleared reports if the "webhook_deliveries" edge to the WebhookDelivery entity was cleared.
+func (m *Mutation) WebhookDeliveriesCleared() bool {
+	return m.clearedwebhook_deliveries
+}
+
+// RemoveWebhookDeliveryIDs removes the "webhook_deliveries" edge to the WebhookDelivery entity by IDs.
+func (m *Mutation) RemoveWebhookDeliveryIDs(ids ...int64) {
+	if m.removedwebhook_deliveries == nil {
+		m.removedwebhook_deliveries = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.webhook_deliveries, ids[i])
+		m.removedwebhook_deliveries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWebhookDeliveries returns the removed IDs of the "webhook_deliveries" edge to the WebhookDelivery entity.
+func (m *Mutation) RemovedWebhookDeliveriesIDs() (ids []int64) {
+	for id := range m.removedwebhook_deliveries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WebhookDeliveriesIDs returns the "webhook_deliveries" edge IDs in the mutation.
+func (m *Mutation) WebhookDeliveriesIDs() (ids []int64) {
+	for id := range m.webhook_deliveries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWebhookDeliveries resets all changes to the "webhook_deliveries" edge.
+func (m *Mutation) ResetWebhookDeliveries() {
+	m.webhook_deliveries = nil
+	m.clearedwebhook_deliveries = false
+	m.removedwebhook_deliveries = nil
+}
+
 // AddWebhookEndpointHealthIDs adds the "webhook_endpoint_healths" edge to the WebhookEndpointHealth entity by ids.
 func (m *Mutation) AddWebhookEndpointHealthIDs(ids ...int64) {
 	if m.webhook_endpoint_healths == nil {
@@ -7963,7 +8020,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 100)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8251,6 +8308,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.webhook_attempts != nil {
 		edges = append(edges, EdgeWebhookAttempts)
+	}
+	if m.webhook_deliveries != nil {
+		edges = append(edges, EdgeWebhookDeliveries)
 	}
 	if m.webhook_endpoint_healths != nil {
 		edges = append(edges, EdgeWebhookEndpointHealths)
@@ -8842,6 +8902,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWebhookDeliveries:
+		ids := make([]ent.Value, 0, len(m.webhook_deliveries))
+		for id := range m.webhook_deliveries {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeWebhookEndpointHealths:
 		ids := make([]ent.Value, 0, len(m.webhook_endpoint_healths))
 		for id := range m.webhook_endpoint_healths {
@@ -8862,7 +8928,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 100)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9147,6 +9213,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedwebhook_attempts != nil {
 		edges = append(edges, EdgeWebhookAttempts)
+	}
+	if m.removedwebhook_deliveries != nil {
+		edges = append(edges, EdgeWebhookDeliveries)
 	}
 	if m.removedwebhook_endpoint_healths != nil {
 		edges = append(edges, EdgeWebhookEndpointHealths)
@@ -9728,6 +9797,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeWebhookDeliveries:
+		ids := make([]ent.Value, 0, len(m.removedwebhook_deliveries))
+		for id := range m.removedwebhook_deliveries {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeWebhookEndpointHealths:
 		ids := make([]ent.Value, 0, len(m.removedwebhook_endpoint_healths))
 		for id := range m.removedwebhook_endpoint_healths {
@@ -9740,7 +9815,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 99)
+	edges := make([]string, 0, 100)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10029,6 +10104,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedwebhook_attempts {
 		edges = append(edges, EdgeWebhookAttempts)
 	}
+	if m.clearedwebhook_deliveries {
+		edges = append(edges, EdgeWebhookDeliveries)
+	}
 	if m.clearedwebhook_endpoint_healths {
 		edges = append(edges, EdgeWebhookEndpointHealths)
 	}
@@ -10237,6 +10315,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedsending_domain_envelopes
 	case EdgeWebhookAttempts:
 		return m.clearedwebhook_attempts
+	case EdgeWebhookDeliveries:
+		return m.clearedwebhook_deliveries
 	case EdgeWebhookEndpointHealths:
 		return m.clearedwebhook_endpoint_healths
 	case EdgeStanding:
@@ -10555,6 +10635,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeWebhookAttempts:
 		m.ResetWebhookAttempts()
+		return nil
+	case EdgeWebhookDeliveries:
+		m.ResetWebhookDeliveries()
 		return nil
 	case EdgeWebhookEndpointHealths:
 		m.ResetWebhookEndpointHealths()
