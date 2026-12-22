@@ -41,6 +41,7 @@ class PreviewRequestBuilder extends BaseRequestBuilder
     public function post(PreviewSegmentInput $body, ?PreviewRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [PreviewSegmentResult::class, 'createFromDiscriminatorValue'], $errorMappings);

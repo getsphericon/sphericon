@@ -2,7 +2,7 @@
 
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
-require_relative "./regenerate_key/regenerate_key_request_builder"
+require_relative "./key_rotations/key_rotations_request_builder"
 
 module Sphericon
   module Generated
@@ -10,9 +10,9 @@ module Sphericon
       module Item
         # Builds and executes requests for operations under #integrations#{integrationId}
         class WithIntegrationItemRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
-          # The regenerateKey property
-          def regenerate_key
-            Sphericon::Generated::Integrations::Item::RegenerateKey::RegenerateKeyRequestBuilder.new(@path_parameters, @request_adapter)
+          # The keyRotations property
+          def key_rotations
+            Sphericon::Generated::Integrations::Item::KeyRotations::KeyRotationsRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # Instantiates a new WithIntegrationItemRequestBuilder and sets the default values.
@@ -29,6 +29,7 @@ module Sphericon
           def delete(request_configuration = nil)
             request_info = to_delete_request_information(request_configuration)
             error_mapping = {}
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_no_response_content_async(request_info, error_mapping)
           end
@@ -39,6 +40,7 @@ module Sphericon
           def get(request_configuration = nil)
             request_info = to_get_request_information(request_configuration)
             error_mapping = {}
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::IntegrationResource.create_from_discriminator_value(pn) }, error_mapping)
           end
@@ -52,6 +54,9 @@ module Sphericon
 
             request_info = to_patch_request_information(body, request_configuration)
             error_mapping = {}
+            error_mapping["412"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            error_mapping["428"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::IntegrationResource.create_from_discriminator_value(pn) }, error_mapping)
           end

@@ -26,7 +26,7 @@ import {
   getSiteIntegrationsConfigureHookUrl,
   getSiteIntegrationsInspectHookUrl,
   getSiteIntegrationsUpdateUrl,
-  getSiteIntegrationsRegenerateKeyUrl,
+  getSiteIntegrationsCreateKeyRotationUrl,
 } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { getSiteSendingDomainsListMockHandler } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
 import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
@@ -418,10 +418,17 @@ test('regenerates the hook URL after a confirmation', async () => {
   worker.use(
     ...list([smtp]),
     http.post<{ workspaceId: string; integrationId: string }>(
-      getSiteIntegrationsRegenerateKeyUrl(':workspaceId', ':integrationId'),
+      getSiteIntegrationsCreateKeyRotationUrl(':workspaceId', ':integrationId'),
       ({ params }) => {
         calls.push(params.integrationId)
-        return HttpResponse.json({ ...smtp, hookUrl: 'https://app.test/hooks/omik_two' })
+        return HttpResponse.json(
+          {
+            startedAt: '2026-12-10T09:00:00Z',
+            previousKeyExpiresAt: '2026-12-11T09:00:00Z',
+            integration: { ...smtp, hookUrl: 'https://app.test/hooks/omik_two' },
+          },
+          { status: 201 },
+        )
       },
     ),
   )

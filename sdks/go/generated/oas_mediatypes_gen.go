@@ -3,5 +3,6 @@
 package generated
 
 const (
-	MediaTypeApplicationJSON string = "application/json"
+	MediaTypeApplicationJSON        string = "application/json"
+	MediaTypeApplicationProblemJSON string = "application/problem+json"
 )

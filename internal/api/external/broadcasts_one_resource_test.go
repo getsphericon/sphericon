@@ -18,8 +18,7 @@ import (
 
 // A Broadcast of each Channel is its own resource, /api/<channel>-broadcasts/{broadcastId} (ADR 0222,
 // ADR 0330): its create, read and update take and answer that Channel's body, the update is a merge
-// patch conditional on If-Match, and so are Schedule and the Segment, which stay on
-// /api/broadcasts/{broadcastId}.
+// patch conditional on If-Match, and so are Schedule and the Segment, which are on the same address.
 
 // pointers are the JSON Pointers of a problem's field errors.
 func pointers(t *testing.T, rec *httptest.ResponseRecorder) []string {
@@ -38,7 +37,7 @@ var broadcastWrite = []apitokens.Scope{apitokens.ScopeBroadcastsRead, apitokens.
 const jsonType = "application/json"
 
 // An email, an SMS and a Telegram Broadcast are each created, read and updated at their Channel's own
-// address and scheduled through /broadcasts, each answering its own `channel` and its Revision as the
+// address and scheduled at its Channel's own address, each answering its own `channel` and its Revision as the
 // ETag.
 func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAtItsOwnAddressAndScheduled(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -80,7 +79,7 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAtItsOwnAddressAndSc
 			assert.Equal(t, tc.want, after["content"].(map[string]any)[tc.field])
 			assert.NotEqual(t, read.Header().Get("ETag"), patched.Header().Get("ETag"), "a write moves the Revision")
 
-			scheduled := send(t, env, bearer, http.MethodPost, "/api/broadcasts/"+id+"/schedule",
+			scheduled := send(t, env, bearer, http.MethodPost, own+"/"+id+"/schedule",
 				`{"schedule":{"kind":"moment","at":"`+time.Now().Add(time.Hour).UTC().Format(time.RFC3339)+`"}}`,
 				map[string]string{"Content-Type": jsonType, "If-Match": patched.Header().Get("ETag")})
 			require.Equal(t, http.StatusOK, scheduled.Code, scheduled.Body.String())
@@ -145,8 +144,8 @@ func TestExternalBroadcastWritesAreConditionalOnIfMatch(t *testing.T) {
 		name, method, path, body, contentType string
 	}{
 		{"update", http.MethodPatch, "/api/email-broadcasts/" + id, `{"name":"Nope"}`, mergePatch},
-		{"schedule", http.MethodPost, "/api/broadcasts/" + id + "/schedule", at, jsonType},
-		{"segment", http.MethodPut, "/api/broadcasts/" + id + "/segment", `{"segmentId":"` + segment + `"}`, jsonType},
+		{"schedule", http.MethodPost, "/api/email-broadcasts/" + id + "/schedule", at, jsonType},
+		{"segment", http.MethodPut, "/api/email-broadcasts/" + id + "/segment", `{"segmentId":"` + segment + `"}`, jsonType},
 	}
 
 	for _, w := range writes {
@@ -161,7 +160,7 @@ func TestExternalBroadcastScheduleRefusesWhatIsNotAMoment(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	id := strconv.FormatInt(fixtures.BroadcastDraftID, 10)
-	etag := send(t, env, bearer, http.MethodGet, "/api/broadcasts/"+id, "", nil).Header().Get("ETag")
+	etag := send(t, env, bearer, http.MethodGet, "/api/email-broadcasts/"+id, "", nil).Header().Get("ETag")
 	soon := time.Now().Add(time.Hour).UTC().Format(time.RFC3339)
 
 	for name, body := range map[string]string{
@@ -169,7 +168,7 @@ func TestExternalBroadcastScheduleRefusesWhatIsNotAMoment(t *testing.T) {
 		"an unknown kind":     `{"schedule":{"kind":"daily","at":"` + soon + `"}}`,
 		"a moment without at": `{"schedule":{"kind":"moment"}}`,
 	} {
-		res := send(t, env, bearer, http.MethodPost, "/api/broadcasts/"+id+"/schedule", body,
+		res := send(t, env, bearer, http.MethodPost, "/api/email-broadcasts/"+id+"/schedule", body,
 			map[string]string{"Content-Type": jsonType, "If-Match": etag})
 
 		assert.Equal(t, http.StatusBadRequest, res.Code, name+": "+res.Body.String())

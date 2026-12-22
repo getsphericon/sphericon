@@ -53,6 +53,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     public function get(?TemplatesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TemplatePage::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -68,6 +69,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     public function post(CreateTemplateInput $body, ?TemplatesRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TemplateResource::class, 'createFromDiscriminatorValue'], $errorMappings);

@@ -265,25 +265,49 @@ func TestRotatingASecretKeepsTheOldOneValidUntilItIsRetired(t *testing.T) {
 	assert.Empty(t, failures)
 }
 
-// Regenerating the key invalidates the old URL; the new one works, with the same secret.
-func TestRegeneratingTheKeyInvalidatesTheOldURL(t *testing.T) {
-	env := setupHooks(t)
+// A Key rotation moves the Integration to a new hook URL at once and keeps the previous one for 24
+// hours (ADR 0344): both read callbacks during the overlap, only the new one after it, and a second
+// rotation during it is refused with the first one's start and the previous key's end.
+func TestRotatingTheKeyKeepsThePreviousURLForItsOverlap(t *testing.T) {
+	clock := testhelper.NewClock(hookClock)
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	old := fixtures.IntegrationAcmeGenericAIngestKey
+	params := externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID)}
 
-	// test writes: regenerating the key is the operation under test: the old URL stops working
-	got, err := c.IntegrationsRegenerateKey(t.Context(), externalapi.IntegrationsRegenerateKeyParams{IntegrationID: testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeGenericAID)})
+	// test writes: rotating the key is the operation under test
+	got, err := c.IntegrationKeyRotationsCreate(t.Context(), params)
 	require.NoError(t, err)
-	hookURL := got.Response.HookURL
+	hookURL := got.Integration.HookURL
 	require.Contains(t, hookURL, "/hooks/omik_", hookURL)
 	require.NotContains(t, hookURL, old)
 	newKey := hookURL[strings.LastIndex(hookURL, "/")+1:]
+	assert.True(t, hookClock.Equal(time.Time(got.StartedAt)))
+	assert.True(t, hookClock.Add(24*time.Hour).Equal(time.Time(got.PreviousKeyExpiresAt)))
 
+	clock.Set(hookClock.Add(time.Hour))
+	// test writes: a rotation inside the overlap is refused, which is what is under test
+	_, err = c.IntegrationKeyRotationsCreate(t.Context(), params)
+	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	require.True(t, refused.KeyRotation.Set)
+	assert.True(t, hookClock.Equal(time.Time(refused.KeyRotation.Value.StartedAt)))
+	assert.True(t, hookClock.Add(24*time.Hour).Equal(time.Time(refused.KeyRotation.Value.PreviousKeyExpiresAt)))
+
+	clock.Set(hookClock.Add(24*time.Hour - time.Millisecond))
 	body := failureBody("evt_1", "a@example.com", true)
-	oldURL := postFeedback(t, env, old, secretA, body)
-	assert.Equal(t, http.StatusNotFound, oldURL.Code)
-	newURL := postFeedback(t, env, newKey, secretA, body)
-	assert.Equal(t, http.StatusOK, newURL.Code)
+	status1 := postFeedback(t, env, old, secretA, body).Code
+	assert.Equal(t, http.StatusOK, status1)
+	status2 := postFeedback(t, env, newKey, secretA, body).Code
+	assert.Equal(t, http.StatusOK, status2)
+
+	clock.Set(hookClock.Add(24 * time.Hour))
+	status3 := postFeedback(t, env, old, secretA, body).Code
+	assert.Equal(t, http.StatusNotFound, status3)
+	status4 := postFeedback(t, env, newKey, secretA, body).Code
+	assert.Equal(t, http.StatusOK, status4)
+	// test writes: a rotation after the overlap is allowed again, which is what is under test
+	_, err = c.IntegrationKeyRotationsCreate(t.Context(), params)
+	require.NoError(t, err, "a rotation is allowed again once the overlap has ended")
 }
 
 // Settings the adapter does not accept are refused, and so is an adapter the provider does not take.

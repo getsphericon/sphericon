@@ -4218,7 +4218,7 @@ export default interface Resources {
           "noAdapter": "No inbound adapter",
           "noDeliveryNotice": "No delivery notice has arrived yet",
           "regenerate": "Regenerate URL",
-          "regenerateConfirm": "The current hook URL stops working at once. Paste the new URL into the provider.",
+          "regenerateConfirm": "The new hook URL takes over at once, and the current one keeps working for 24 hours. Paste the new URL into the provider meanwhile.",
           "regenerateConfirmTitle": "Regenerate the hook URL?",
           "regenerateError": "Failed to regenerate the hook URL",
           "regenerated": "Hook URL regenerated",
@@ -4231,7 +4231,7 @@ export default interface Resources {
           "saved": "Inbound settings saved",
           "secretRotates": "A new value starts a rotation: the old one stays accepted until you retire it",
           "telegramDescription": "Telegram posts the bot's updates here. sphericon set the bot's webhook to this URL and checks its secret itself.",
-          "telegramRegenerateConfirm": "The current hook URL stops working at once, and the bot's webhook moves to the new one"
+          "telegramRegenerateConfirm": "The bot's webhook moves to the new hook URL at once, and the current URL keeps working for 24 hours"
         },
         "issuesTitle": "Provider issues: {{name}}",
         "loadError": "Failed to load providers",

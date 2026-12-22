@@ -36,6 +36,7 @@ public class WithTagItemRequestBuilder extends BaseRequestBuilder {
     }
     /**
      * Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void delete() {
@@ -44,11 +45,13 @@ public class WithTagItemRequestBuilder extends BaseRequestBuilder {
     /**
      * Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void delete(@jakarta.annotation.Nullable final java.util.function.Consumer<DeleteRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toDeleteRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }

@@ -36,8 +36,8 @@ func TestExternalEntityIDOutsideItsPatternIsABadRequest(t *testing.T) {
 		})
 		t.Run("body/"+bad, func(t *testing.T) {
 			c := env.ExternalVia(t, bearer, externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) { body["segmentId"] = bad })))
-			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(1)},
-				externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: entityIDString(1)})
+			_, err := c.EmailBroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(1)},
+				externalapi.EmailBroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: entityIDString(1)})
 			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 		})
 	}

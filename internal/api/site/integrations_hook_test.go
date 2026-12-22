@@ -89,7 +89,7 @@ func TestSiteSenderHookFollowsTheSender(t *testing.T) {
 	assert.Equal(t, siteapi.HookOwnershipOwned, status.Ownership)
 
 	// test writes: regenerating the key moves the hook and keeps the secret.
-	regenerated, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: workspace, IntegrationID: row.ID})
+	regenerated, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: row.ID})
 	require.NoError(t, err)
 	expected = append(expected, call(register, regenerated.HookURL, false))
 	assert.Equal(t, expected, hooks.Received())
@@ -159,7 +159,7 @@ func TestSiteSMSSenderCallbackGoesThroughTheHookOperation(t *testing.T) {
 	}
 
 	// test writes: a new key moves the callback through the same operation.
-	moved, err := c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: workspace, IntegrationID: row.ID})
+	moved, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: row.ID})
 	require.NoError(t, err)
 	last := hooks.Received()[len(hooks.Received())-1]
 	assert.Equal(t, integrationv1.HookAction_HOOK_ACTION_REGISTER, last.Action)
@@ -226,4 +226,15 @@ func testSiteHookOwnership(t *testing.T, executor providerexec.Executor, hooks *
 	change(siteapi.HookActionInputActionRegister, siteapi.HookOwnershipOwned)
 	change(siteapi.HookActionInputActionRelease, siteapi.HookOwnershipFree)
 	check(siteapi.HookOwnershipFree)
+}
+
+// rotateIntegrationKey rotates an Integration's hook key and answers the Integration under its new key.
+func rotateIntegrationKey(ctx context.Context, t *testing.T, c *siteapi.Client, params siteapi.SiteIntegrationsCreateKeyRotationParams) (*siteapi.SiteIntegrationResource, error) {
+	t.Helper()
+	// test writes: the rotation is what every caller of this helper checks
+	rotation, err := c.SiteIntegrationsCreateKeyRotation(ctx, params)
+	if err != nil {
+		return nil, err
+	}
+	return &rotation.Integration, nil
 }

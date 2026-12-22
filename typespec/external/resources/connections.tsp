@@ -8,9 +8,6 @@ namespace Sphericon;
 @example(#{ items: #[exampleConnection], nextCursor: null })
 model ConnectionList is CursorPage<ConnectionResource>;
 
-@example(#{ items: #[] })
-model ProviderCatalogList is BoundedList<ProviderCatalogEntry>;
-
 @tag("Connections")
 namespace Connections {
   /** List the Workspace's Connections, newest first. Credentials are write-only. */
@@ -22,13 +19,6 @@ namespace Connections {
   op list(...ResourceCollectionParameters<ConnectionResource>, ...CursorQuery):
     | RateLimited<ConnectionList>
     | ApiProblem;
-
-  /** Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console. */
-  @get
-  // A catalogue computed from what the Instance supports: no id to `@key`.
-  @route("/provider-catalog")
-  @requiresScopes(#[ApiTokenScope.integrationsRead])
-  op catalog(): RateLimited<ProviderCatalogList> | ApiProblem;
 
   /** Save an account's authorization and its first sender in one write. The credentials are checked with the Provider first: a rejection answers 400 with a field error at `/authorization`, and a check that cannot answer about the credentials does not stop the save. An account of a Provider that sends needs its first `sender`: without one the answer is 400 with a field error at `/sender`, as for a sender the Provider or its use schema refuses, and nothing is saved. An account of a Provider that sends nothing (a store, an event source) takes no sender. */
   @post
@@ -109,11 +99,11 @@ namespace Connections {
 
   /** Test saved account access without sending a message or changing settings. */
   @post
-  @action("check")
+  @action("checks")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.integrationsWrite])
   @effect(Effect.read)
-  op check(...ResourceParameters<ConnectionResource>):
+  op createCheck(...ResourceParameters<ConnectionResource>):
     | RateLimited<ConnectionCheck>
     | ApiProblem;
 
@@ -366,4 +356,17 @@ model FirstSenderInput {
 model CreateConnectionInput {
   ...AuthorizeConnectionInput;
   sender?: FirstSenderInput;
+}
+
+@example(#{ items: #[] })
+model ProviderCatalogList is BoundedList<ProviderCatalogEntry>;
+
+// A catalogue computed from what the Instance supports: no id to `@key`, no read by id.
+@route("/providers")
+@tag("Providers")
+namespace Providers {
+  /** Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console. */
+  @get
+  @requiresScopes(#[ApiTokenScope.integrationsRead])
+  op list(): RateLimited<ProviderCatalogList> | ApiProblem;
 }

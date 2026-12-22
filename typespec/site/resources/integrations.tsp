@@ -118,6 +118,28 @@ union SenderAttachmentSettings {
 
 // --- Resource + request bodies ---
 
+/** A replacement of an integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours. */
+@resource("key-rotations")
+@segment("key-rotations")
+@parentResource(SiteIntegrationResource)
+model SiteIntegrationKeyRotation {
+  /** Unique identifier */
+  @key("keyRotationId")
+  id: EntityId;
+}
+
+/** A started Key rotation, with the integration as it stands under the new key. */
+model SiteIntegrationKeyRotationResponse {
+  /** When the rotation started */
+  startedAt: Timestamp;
+
+  /** Until when the previous hook URL keeps accepting callbacks */
+  previousKeyExpiresAt: Timestamp;
+
+  /** The integration under its new key */
+  integration: SiteIntegrationResource;
+}
+
 /** A workspace sending-provider integration */
 @resource("integrations")
 @segment("integrations")
@@ -276,13 +298,18 @@ namespace SiteIntegrations {
     @body body: HookActionInput,
   ): HookStatus | SiteErrorResponse;
 
-  /** Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
-  @action("regenerate-key")
+  /** Replace the integration's hook key: the new key takes over at once and the previous hook URL keeps accepting callbacks for 24 hours; a hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). Refuses a rotation during an overlap with 409; a deleted integration answers 404. Owners and admins only. */
+  @createsResource(SiteIntegrationKeyRotation)
   @post
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op regenerateKey(...ResourceParameters<SiteIntegrationResource>):
-    | SiteIntegrationResource
+  op createKeyRotation(
+    ...ResourceCollectionParameters<SiteIntegrationKeyRotation>,
+  ):
+    | {
+        @statusCode statusCode: 201;
+        @body body: SiteIntegrationKeyRotationResponse;
+      }
     | SiteErrorResponse;
 
   /** Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A hook URL registered at the Provider is released, best effort. Owners and admins only. */

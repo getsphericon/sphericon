@@ -19,7 +19,7 @@ func TestTheReviewsHostsAndPerRecipientURLsReachAnAgentWrapped(t *testing.T) {
 	id := int64(fixtures.BroadcastReviewAgentID)
 	s := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead))
 
-	res := call(t, s, "broadcasts_review", map[string]any{"broadcastId": testhelper.ID(id)})
+	res := call(t, s, "email_broadcasts_review", map[string]any{"broadcastId": testhelper.ID(id)})
 
 	require.False(t, res.IsError, res.Text)
 	review := decode(t, res.Text)

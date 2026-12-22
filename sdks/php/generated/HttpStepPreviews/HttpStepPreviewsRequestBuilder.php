@@ -41,6 +41,7 @@ class HttpStepPreviewsRequestBuilder extends BaseRequestBuilder
     public function post(DryRunHttpStepInput $body, ?HttpStepPreviewsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [DryRunHttpStepResult::class, 'createFromDiscriminatorValue'], $errorMappings);

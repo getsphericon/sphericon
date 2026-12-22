@@ -15,7 +15,7 @@ namespace Sphericon;
 @@mcp(InitialTokens.create, #{ hidden: true });
 
 // Regenerating an Integration's hook key breaks a working URL and needs a person (ADR 0037).
-@@mcp(Integrations.regenerateKey, #{ hidden: true });
+@@mcp(IntegrationKeyRotations.create, #{ hidden: true });
 
 // An agent only narrows consent: it has no tool that lifts an opt-out (ADR 0270).
 @@mcp(UnsubscribeLifts.create, #{ hidden: true });

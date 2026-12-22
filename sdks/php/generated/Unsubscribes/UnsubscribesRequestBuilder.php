@@ -53,6 +53,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
     public function get(?UnsubscribesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [UnsubscribePage::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -68,6 +69,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
     public function post(CreateUnsubscribeInput $body, ?UnsubscribesRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [UnsubscribeResource::class, 'createFromDiscriminatorValue'], $errorMappings);

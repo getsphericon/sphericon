@@ -722,8 +722,80 @@ function writeClosed(program: Program, model: Model) {
   setExtension(program, model, additionalProperties, false)
 }
 
+const derivedErrorsKey = Symbol('sphericon.derivedErrors')
+
+/**
+ * `@derivedErrors`: the surface declares the errors a client handles apart from what each operation
+ * already declares (ADR 0344): `429` (`Sphericon.TooManyRequests`) on every operation that declares
+ * the rate-limit headers, `412` (`PreconditionFailed`) and `428` (`PreconditionRequired`) on every
+ * operation that takes `If-Match`. `$onValidate` adds them to the operation's return type, so none
+ * is written by hand.
+ */
+function $derivedErrors(context: DecoratorContext, target: Namespace) {
+  context.program.stateSet(derivedErrorsKey).add(target)
+}
+
+/** Whether a success response declares the `RateLimit` header, which is what makes an operation limited. */
+function declaresRateLimit(httpOperation: HttpOperation): boolean {
+  return httpOperation.responses.some(
+    (response) =>
+      isSuccess(response.statusCodes) &&
+      response.responses.some((content) => 'RateLimit' in (content.headers ?? {})),
+  )
+}
+
+/** Whether the operation takes an `If-Match` header. */
+function takesIfMatch(httpOperation: HttpOperation): boolean {
+  return httpOperation.parameters.properties.some(
+    (p) => p.kind === 'header' && p.options.name.toLowerCase() === 'if-match',
+  )
+}
+
+/**
+ * Adds the derived errors to the return type of each operation of a `@derivedErrors` surface. The
+ * return type, not the resolved responses, is changed: the copy versioning makes of the operation
+ * when /api is emitted carries it. An operation of a template is changed once per instance.
+ */
+function deriveErrors(program: Program, services: HttpService[]) {
+  const surfaces = program.stateSet(derivedErrorsKey)
+  const model = (name: string) => {
+    const [type] = program.resolveTypeReference(`Sphericon.${name}`)
+    return type?.kind === 'Model' ? type : undefined
+  }
+  const errors = {
+    rateLimited: model('TooManyRequests'),
+    revisionChanged: model('PreconditionFailed'),
+    preconditionRequired: model('PreconditionRequired'),
+  }
+  for (const service of services) {
+    if (!surfaces.has(service.namespace)) {
+      continue
+    }
+    for (const httpOperation of service.operations) {
+      const added = [
+        ...(declaresRateLimit(httpOperation) ? [errors.rateLimited] : []),
+        ...(takesIfMatch(httpOperation)
+          ? [errors.revisionChanged, errors.preconditionRequired]
+          : []),
+      ].filter((type) => type !== undefined)
+      if (added.length === 0) {
+        continue
+      }
+      const { operation } = httpOperation
+      const returned = operation.returnType
+      operation.returnType = $(program).union.create([
+        ...(returned.kind === 'Union' && returned.name === undefined
+          ? [...returned.variants.values()].map((variant) => variant.type)
+          : [returned]),
+        ...added,
+      ])
+    }
+  }
+}
+
 export const $decorators = {
   Sphericon: {
+    derivedErrors: $derivedErrors,
     effect: (context: DecoratorContext, target: Operation, value: Value) =>
       declare(context, target, { decorator: 'effect', value: toJson(context.program, value) }),
     mcp: $mcp,
@@ -1462,10 +1534,15 @@ export function $onValidate(program: Program) {
   checkOpenFigures(program)
   checkNullableBounds(program)
   // The rest reads the HTTP operations, which only a surface that declares a rule needs resolved.
-  if (program.stateMap(rulesKey).size === 0 && program.stateSet(closedSurfacesKey).size === 0) {
+  if (
+    program.stateMap(rulesKey).size === 0 &&
+    program.stateSet(closedSurfacesKey).size === 0 &&
+    program.stateSet(derivedErrorsKey).size === 0
+  ) {
     return
   }
   const [services] = getAllHttpServices(program)
+  deriveErrors(program, services)
   checkSurfaces(program, services)
   closeRequestBodies(program, services)
   refuseOptionalNullInResponses(program, services)

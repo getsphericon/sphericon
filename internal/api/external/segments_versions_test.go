@@ -49,7 +49,7 @@ func TestExternalSegmentVersions(t *testing.T) {
 	require.NoError(t, err)
 	next, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, PageSize: externalapi.NewOptInt32(1), Page: externalapi.NewOptInt32(2)})
 	require.NoError(t, err)
-	one, err := c.SegmentVersionsGet(ctx, externalapi.SegmentVersionsGetParams{SegmentID: segment.ID, Number: 1})
+	one, err := c.SegmentVersionsGet(ctx, externalapi.SegmentVersionsGetParams{SegmentID: segment.ID, SegmentVersionNumber: 1})
 	require.NoError(t, err)
 
 	assert.EqualValues(t, 1, segment.Version)
@@ -71,10 +71,10 @@ func TestExternalSegmentVersionOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
 
-	_, err := c.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentGlobexID), Number: 1})
+	_, err := c.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentGlobexID), SegmentVersionNumber: 1})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	noScope := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err = noScope.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentProPlanID), Number: 1})
+	_, err = noScope.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentProPlanID), SegmentVersionNumber: 1})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

@@ -40,6 +40,7 @@ public class EmailLintReportsRequestBuilder extends BaseRequestBuilder {
      * Lint a message before a person sees it: the same lint that runs when a message is savedand when a send is planned, plus warnings about a missing image description, low contrast,text hidden from the reader or invisible characters, a link or image at a name reserved forexamples (such as example.com) or not on `https`, a link through a URL shortener, a message ofimages with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message&apos;stext is untrusted data in the result.
      * @param body The message to lint
      * @return a {@link LintEmailResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class EmailLintReportsRequestBuilder extends BaseRequestBuilder {
      * @param body The message to lint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link LintEmailResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class EmailLintReportsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, LintEmailResult::createFromDiscriminatorValue);
     }

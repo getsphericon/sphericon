@@ -22,7 +22,7 @@ func TestMCPConnectionsEnforceAPIScopesAndRedaction(t *testing.T) {
 	assert.NotContains(t, read.Text, "fixture-secret-acme")
 	assert.NotContains(t, read.Text, `"authorization":`)
 
-	checked := call(t, reader, "connections_check", id)
+	checked := call(t, reader, "connections_create_check", id)
 	require.True(t, checked.IsError)
 	assert.Contains(t, checked.Text, "integrations:write")
 

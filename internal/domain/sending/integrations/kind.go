@@ -9,7 +9,7 @@ import (
 
 // providerKind is what a Provider's manifest makes of the life of its senders (genericKind): the
 // Inbound adapter the app sets up itself, the Provider's own send rate, and how a Provider that
-// posts to the sender's hook is pointed at it and let go of. Create, Update, RegenerateKey, the
+// posts to the sender's hook is pointed at it and let go of. Create, Update, RotateKey, the
 // deletion and the reads take it from genericKind, never from a branch of their own on the Provider.
 type providerKind struct {
 	// adapters is the Inbound adapter the app sets up itself for the provider, if any (ADR 0254).

@@ -24,4 +24,4 @@ Goal: prepare a Broadcast draft aimed at Contacts who used to engage and stopped
 
 ## Hand-off
 
-Give the human the Segment, its `recipients` from step 7 (who it would reach now; Schedule counts them again when it is armed), the subject, the body and the draft's id. Tell them to review it and schedule it themselves. After it goes out, `broadcasts_report()` shows the delivery and engagement counts.
+Give the human the Segment, its `recipients` from step 7 (who it would reach now; Schedule counts them again when it is armed), the subject, the body and the draft's id. Tell them to review it and schedule it themselves. After it goes out, `email_broadcasts_report()` shows the delivery and engagement counts.

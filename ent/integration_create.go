@@ -158,6 +158,48 @@ func (_c *IntegrationCreate) SetIngestKey(v string) *IntegrationCreate {
 	return _c
 }
 
+// SetPreviousIngestKey sets the "previous_ingest_key" field.
+func (_c *IntegrationCreate) SetPreviousIngestKey(v string) *IntegrationCreate {
+	_c.mutation.SetPreviousIngestKey(v)
+	return _c
+}
+
+// SetNillablePreviousIngestKey sets the "previous_ingest_key" field if the given value is not nil.
+func (_c *IntegrationCreate) SetNillablePreviousIngestKey(v *string) *IntegrationCreate {
+	if v != nil {
+		_c.SetPreviousIngestKey(*v)
+	}
+	return _c
+}
+
+// SetKeyRotatedAt sets the "key_rotated_at" field.
+func (_c *IntegrationCreate) SetKeyRotatedAt(v time.Time) *IntegrationCreate {
+	_c.mutation.SetKeyRotatedAt(v)
+	return _c
+}
+
+// SetNillableKeyRotatedAt sets the "key_rotated_at" field if the given value is not nil.
+func (_c *IntegrationCreate) SetNillableKeyRotatedAt(v *time.Time) *IntegrationCreate {
+	if v != nil {
+		_c.SetKeyRotatedAt(*v)
+	}
+	return _c
+}
+
+// SetPreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field.
+func (_c *IntegrationCreate) SetPreviousIngestKeyExpiresAt(v time.Time) *IntegrationCreate {
+	_c.mutation.SetPreviousIngestKeyExpiresAt(v)
+	return _c
+}
+
+// SetNillablePreviousIngestKeyExpiresAt sets the "previous_ingest_key_expires_at" field if the given value is not nil.
+func (_c *IntegrationCreate) SetNillablePreviousIngestKeyExpiresAt(v *time.Time) *IntegrationCreate {
+	if v != nil {
+		_c.SetPreviousIngestKeyExpiresAt(*v)
+	}
+	return _c
+}
+
 // SetEnabled sets the "enabled" field.
 func (_c *IntegrationCreate) SetEnabled(v bool) *IntegrationCreate {
 	_c.mutation.SetEnabled(v)
@@ -467,6 +509,18 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.IngestKey(); ok {
 		_spec.SetField(integration.FieldIngestKey, field.TypeString, value)
 		_node.IngestKey = value
+	}
+	if value, ok := _c.mutation.PreviousIngestKey(); ok {
+		_spec.SetField(integration.FieldPreviousIngestKey, field.TypeString, value)
+		_node.PreviousIngestKey = &value
+	}
+	if value, ok := _c.mutation.KeyRotatedAt(); ok {
+		_spec.SetField(integration.FieldKeyRotatedAt, field.TypeTime, value)
+		_node.KeyRotatedAt = &value
+	}
+	if value, ok := _c.mutation.PreviousIngestKeyExpiresAt(); ok {
+		_spec.SetField(integration.FieldPreviousIngestKeyExpiresAt, field.TypeTime, value)
+		_node.PreviousIngestKeyExpiresAt = &value
 	}
 	if value, ok := _c.mutation.Enabled(); ok {
 		_spec.SetField(integration.FieldEnabled, field.TypeBool, value)

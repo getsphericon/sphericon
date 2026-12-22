@@ -75,11 +75,11 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
-		"brand_get", "broadcasts_get", "broadcasts_get_segment", "broadcasts_list", "broadcasts_report", "broadcasts_review", "email_broadcasts_get", "sms_broadcasts_get", "telegram_broadcasts_get",
-		"connections_catalog", "connections_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "connections_list_store_order_events", "connections_list_topic_subscriptions", "connections_sender_options",
+		"brand_get", "broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review",
+		"connections_create_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "connections_list_store_order_events", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
-		"integrations_get", "integrations_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
+		"integrations_get", "integrations_list", "providers_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
@@ -88,11 +88,11 @@ var (
 	createTools = []string{
 		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "confirmations_create", "contacts_create",
 		"connections_create", "events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
-		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_test",
+		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "webhooks_create_test_delivery",
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
+		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_event_import", "connections_run_order_import",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
@@ -103,13 +103,13 @@ var (
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update",
 	}
 	// A PUT replaces and repeats: idempotent as HTTP defines it.
-	changeViaPut = []string{"broadcasts_set_segment"}
+	changeViaPut = []string{"email_broadcasts_set_segment", "sms_broadcasts_set_segment", "telegram_broadcasts_set_segment"}
 	removeTools  = []string{
-		"broadcasts_delete_segment", "captured_messages_delete", "connections_delete", "connections_delete_authorization", "contacts_delete", "integrations_delete", "rules_delete",
+		"email_broadcasts_delete_segment", "sms_broadcasts_delete_segment", "telegram_broadcasts_delete_segment", "captured_messages_delete", "connections_delete", "connections_delete_authorization", "contacts_delete", "integrations_delete", "rules_delete",
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
-	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
+	sendTools      = []string{"emails_send", "contacts_confirmation_request", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
 func listedTools(t *testing.T, s *mcp.ClientSession) map[string]*mcp.Tool {
@@ -150,7 +150,7 @@ func TestMCPScheduleWithoutAPostalAddressIsRefusedWithItsCode(t *testing.T) {
 	args := map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastPostlessDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastPostlessDraftID))}
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.PostlessID, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
 
-	res := call(t, s, "broadcasts_schedule", args)
+	res := call(t, s, "email_broadcasts_schedule", args)
 
 	require.True(t, res.IsError)
 	answer := res.Text
@@ -168,7 +168,7 @@ func TestMCPScheduleByALocalTimeRoundTrips(t *testing.T) {
 	id := testhelper.ID(fixtures.BroadcastDraftID)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
 
-	res := call(t, s, "broadcasts_schedule", map[string]any{"broadcastId": id, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)),
+	res := call(t, s, "email_broadcasts_schedule", map[string]any{"broadcastId": id, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)),
 		"schedule": map[string]any{"kind": "localTime", "date": "2026-11-21", "time": "10:00"}})
 	require.False(t, res.IsError, res.Text)
 
@@ -186,7 +186,7 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 
 	// Direct call, though the token has the /api scope: refused by the MCP lock.
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))
-	res := call(t, s, "broadcasts_schedule", args)
+	res := call(t, s, "email_broadcasts_schedule", args)
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "mcp:send")
 	b, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
@@ -195,22 +195,42 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 
 	// mcp:send without the /api scope: passes the MCP lock, refused by /api.
 	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend))
-	res = call(t, s, "broadcasts_schedule", args)
+	res = call(t, s, "email_broadcasts_schedule", args)
 	require.True(t, res.IsError)
 	assert.Contains(t, res.Text, "HTTP 403 Forbidden")
 	assert.Contains(t, res.Text, "broadcasts:send")
 
 	// Both: the broadcast is scheduled.
 	s = env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend))
-	res = call(t, s, "broadcasts_schedule", args)
+	res = call(t, s, "email_broadcasts_schedule", args)
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, sendstate.Scheduled, b.SendState)
 
-	res = call(t, s, "broadcasts_unschedule", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID)})
+	res = call(t, s, "email_broadcasts_unschedule", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
+	require.NoError(t, err)
+	assert.Equal(t, sendstate.Draft, b.SendState)
+}
+
+// Schedule and Unschedule at every Channel's address are send-class over MCP too (ADR 0344): the send
+// scope alone is refused by the MCP lock, and nothing changes.
+func TestMCPChannelScheduleToolsAreRefusedWithoutMCPSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))
+	args := map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
+
+	for _, channelValue := range externalapi.BroadcastChannel("").AllValues() {
+		channel := string(channelValue)
+		for _, tool := range []string{"schedule", "unschedule"} {
+			res := call(t, s, channel+"_broadcasts_"+tool, args)
+			require.True(t, res.IsError, channel+tool)
+			assert.Contains(t, res.Text, "mcp:send")
+		}
+	}
+	b, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, sendstate.Draft, b.SendState)
 }
@@ -259,9 +279,9 @@ func TestMCPCancelNeedsNoMCPSend(t *testing.T) {
 	author := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsWrite))
 	listed := listedTools(t, author)
 
-	res := call(t, author, "broadcasts_cancel", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSendingID)})
+	res := call(t, author, "email_broadcasts_cancel", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSendingID)})
 
-	assert.Contains(t, toolNames(listed), "broadcasts_cancel")
+	assert.Contains(t, toolNames(listed), "email_broadcasts_cancel")
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, `"sendState":"cancelled"`)
 	assert.Contains(t, res.Text, `"unsent":0`)
@@ -277,8 +297,8 @@ func TestMCPShowsAHoldForBouncesAndCancelsItButCannotContinueIt(t *testing.T) {
 	env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastSendingID).SetHoldReason(holdreason.HighBounces).ExecX(t.Context())
 	agent := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsRead))
 
-	shown := call(t, agent, "broadcasts_report", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSendingID)})
-	cancelled := call(t, agent, "broadcasts_cancel", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSendingID)})
+	shown := call(t, agent, "email_broadcasts_report", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSendingID)})
+	cancelled := call(t, agent, "email_broadcasts_cancel", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSendingID)})
 
 	require.False(t, shown.IsError, shown.Text)
 	assert.Contains(t, shown.Text, `"holdReason":"high_bounces"`)
@@ -298,26 +318,26 @@ func TestMCPShowsAnSMSContentHoldAndCancelsItButCannotContinueIt(t *testing.T) {
 	agent := env.MCPClient(t, token)
 	params := map[string]any{"broadcastId": testhelper.ID(id)}
 
-	shown := call(t, agent, "broadcasts_report", params)
+	shown := call(t, agent, "sms_broadcasts_report", params)
 	require.False(t, shown.IsError, shown.Text)
 	assert.Contains(t, shown.Text, `"holdReason":"content_refused"`)
 	tools := toolNames(listedTools(t, agent))
 	assert.NotContains(t, tools, "broadcasts_continue")
 
-	cancelled := call(t, agent, "broadcasts_cancel", params)
+	cancelled := call(t, agent, "sms_broadcasts_cancel", params)
 	require.False(t, cancelled.IsError, cancelled.Text)
 	assert.Contains(t, cancelled.Text, `"sendState":"cancelled"`)
 	assert.Contains(t, cancelled.Text, `"unsent":3`)
 }
 
-// Regenerating an Integration's hook key is hidden from agents: the new URL is a secret an
-// agent should not be handed, and the old one stops working at once.
-func TestMCPRegenerateKeyIsHidden(t *testing.T) {
+// Rotating an Integration's hook key is hidden from agents: the new URL is a secret an
+// agent should not be handed.
+func TestMCPKeyRotationIsHidden(t *testing.T) {
 	env := testhelper.Setup(t)
 	got := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead)))
 
 	for _, name := range toolNames(got) {
-		assert.NotContains(t, name, "integrations_regenerate")
+		assert.NotContains(t, name, "integration_key_rotations")
 	}
 }
 
@@ -1015,7 +1035,7 @@ func TestMCPReadsTheWorkspacesStructuredPostalAddress(t *testing.T) {
 func TestMCPBroadcastReportLabelsTheOpenFigures(t *testing.T) {
 	env := testhelper.Setup(t)
 	client := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsRead))
-	res := call(t, client, "broadcasts_report", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSentID)})
+	res := call(t, client, "email_broadcasts_report", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastSentID)})
 	body := res.Text
 	require.False(t, res.IsError, body)
 	var report externalapi.BroadcastReport
@@ -1038,7 +1058,7 @@ func TestMCPBroadcastReportSplitsByMailboxProvider(t *testing.T) {
 	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeBroadcastsRead))
 	env.LookUpMailboxProviders(t)
 
-	res := call(t, client, "broadcasts_report", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastGothamProviderMixID)})
+	res := call(t, client, "email_broadcasts_report", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastGothamProviderMixID)})
 	body := res.Text
 	require.False(t, res.IsError, body)
 	var report externalapi.BroadcastReport

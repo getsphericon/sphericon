@@ -152,6 +152,7 @@ func (c *ConverterImpl) Problem(source response.Failure) external.ProblemDetails
 			externalapiProblemDetails.Workspaces[k] = c.pEntWorkspaceToExternalapiSoleOwnedWorkspace(source.Workspaces[k])
 		}
 	}
+	externalapiProblemDetails.KeyRotation = optKeyRotation(source.KeyRotation)
 	externalapiProblemDetails.ServedVersions = servedVersions(source.Code)
 	return externalapiProblemDetails
 }

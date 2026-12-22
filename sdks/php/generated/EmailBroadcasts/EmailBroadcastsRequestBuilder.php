@@ -53,6 +53,7 @@ class EmailBroadcastsRequestBuilder extends BaseRequestBuilder
     public function post(CreateEmailBroadcastInput $body, ?EmailBroadcastsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [EmailBroadcastResource::class, 'createFromDiscriminatorValue'], $errorMappings);

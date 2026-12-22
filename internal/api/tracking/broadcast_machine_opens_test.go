@@ -24,7 +24,7 @@ func TestBroadcastCountsMachineOpenedMessagesBesideHumanOpens(t *testing.T) {
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	check := func(machine, human int32, rate float64) {
 		t.Helper()
-		report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentUntrackedID)})
+		report, err := api.EmailBroadcastsReport(ctx, externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentUntrackedID)})
 		require.NoError(t, err)
 		require.False(t, report.MachineOpenedCount.Null)
 		assert.Equal(t, machine, report.MachineOpenedCount.Value.Value)
@@ -58,7 +58,7 @@ func TestAnEmailBroadcast500DaysOldKeepsItsMachineOpenCount(t *testing.T) {
 
 	clock.Advance(500 * 24 * time.Hour)
 	report, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).
-		BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentUntrackedID)})
+		EmailBroadcastsReport(ctx, externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastSentUntrackedID)})
 	require.NoError(t, err)
 	detail, err := env.SiteActor(t, fixtures.OwnerJohnEmail).
 		SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentUntrackedID)})

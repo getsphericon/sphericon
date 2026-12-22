@@ -61,6 +61,7 @@ class SegmentsRequestBuilder extends BaseRequestBuilder
     public function get(?SegmentsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SegmentPage::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -76,6 +77,7 @@ class SegmentsRequestBuilder extends BaseRequestBuilder
     public function post(CreateSegmentInput $body, ?SegmentsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SegmentResource::class, 'createFromDiscriminatorValue'], $errorMappings);

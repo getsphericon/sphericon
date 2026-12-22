@@ -42,14 +42,7 @@ import type {
   BroadcastReport,
   BroadcastReview,
   BroadcastSummary,
-  BroadcastsArchiveHeaders,
-  BroadcastsCancelHeaders,
-  BroadcastsDeleteSegmentHeaders,
   BroadcastsListParams,
-  BroadcastsScheduleHeaders,
-  BroadcastsSetSegmentHeaders,
-  BroadcastsUnarchiveHeaders,
-  BroadcastsUnscheduleHeaders,
   CapturedMessagePage,
   CapturedMessageResource,
   CapturedMessagesListParams,
@@ -127,8 +120,15 @@ import type {
   DryRunHttpStepResult,
   DryRunRuleInput,
   EmailBroadcastResource,
+  EmailBroadcastsArchiveHeaders,
+  EmailBroadcastsCancelHeaders,
   EmailBroadcastsCreateHeaders,
+  EmailBroadcastsDeleteSegmentHeaders,
+  EmailBroadcastsScheduleHeaders,
+  EmailBroadcastsSetSegmentHeaders,
   EmailBroadcastsTestSendHeaders,
+  EmailBroadcastsUnarchiveHeaders,
+  EmailBroadcastsUnscheduleHeaders,
   EmailBroadcastsUpdateHeaders,
   EmailSchemaResult,
   EmailsSendHeaders,
@@ -146,11 +146,12 @@ import type {
   EventImportProgress,
   EventImportSettings,
   EventsCreateHeaders,
+  IntegrationKeyRotation,
+  IntegrationKeyRotationsCreateHeaders,
   IntegrationList,
   IntegrationResource,
   IntegrationsCreateHeaders,
   IntegrationsListParams,
-  IntegrationsRegenerateKeyHeaders,
   IntegrationsUpdateHeaders,
   IssueTelegramStartLinkInput,
   LiftUnsubscribeResult,
@@ -216,8 +217,15 @@ import type {
   SkippedEntriesListParams,
   SkippedEntryPage,
   SmsBroadcastResource,
+  SmsBroadcastsArchiveHeaders,
+  SmsBroadcastsCancelHeaders,
   SmsBroadcastsCreateHeaders,
+  SmsBroadcastsDeleteSegmentHeaders,
+  SmsBroadcastsScheduleHeaders,
+  SmsBroadcastsSetSegmentHeaders,
   SmsBroadcastsTestSendHeaders,
+  SmsBroadcastsUnarchiveHeaders,
+  SmsBroadcastsUnscheduleHeaders,
   SmsBroadcastsUpdateHeaders,
   StoreOrderEventHistory,
   SuppressionPage,
@@ -230,7 +238,14 @@ import type {
   TagsListForContactParams,
   TagsListParams,
   TelegramBroadcastResource,
+  TelegramBroadcastsArchiveHeaders,
+  TelegramBroadcastsCancelHeaders,
   TelegramBroadcastsCreateHeaders,
+  TelegramBroadcastsDeleteSegmentHeaders,
+  TelegramBroadcastsScheduleHeaders,
+  TelegramBroadcastsSetSegmentHeaders,
+  TelegramBroadcastsUnarchiveHeaders,
+  TelegramBroadcastsUnscheduleHeaders,
   TelegramBroadcastsUpdateHeaders,
   TelegramStartLinkResource,
   TelegramStartLinksIssueHeaders,
@@ -286,9 +301,9 @@ import type {
   WebhookResource,
   WebhookTestResult,
   WebhooksCreateHeaders,
+  WebhooksCreateTestDeliveryHeaders,
   WebhooksListParams,
   WebhooksRegenerateSecretHeaders,
-  WebhooksTestHeaders,
   WebhooksUpdateHeaders,
   WorkspaceResource
 } from './models.ts';
@@ -325,15 +340,20 @@ export type attentionGetResponse200 = {
   status: 200
 }
 
+export type attentionGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type attentionGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type attentionGetResponseSuccess = (attentionGetResponse200) & {
   headers: Headers;
 };
-export type attentionGetResponseError = (attentionGetResponseDefault) & {
+export type attentionGetResponseError = (attentionGetResponse429 | attentionGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -375,15 +395,20 @@ export type auditEntriesListResponse200 = {
   status: 200
 }
 
+export type auditEntriesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type auditEntriesListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type auditEntriesListResponseSuccess = (auditEntriesListResponse200) & {
   headers: Headers;
 };
-export type auditEntriesListResponseError = (auditEntriesListResponseDefault) & {
+export type auditEntriesListResponseError = (auditEntriesListResponse429 | auditEntriesListResponseDefault) & {
   headers: Headers;
 };
 
@@ -432,15 +457,20 @@ export type automationsListResponse200 = {
   status: 200
 }
 
+export type automationsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type automationsListResponseSuccess = (automationsListResponse200) & {
   headers: Headers;
 };
-export type automationsListResponseError = (automationsListResponseDefault) & {
+export type automationsListResponseError = (automationsListResponse429 | automationsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -489,15 +519,20 @@ export type automationsCreateResponse201 = {
   status: 201
 }
 
+export type automationsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type automationsCreateResponseSuccess = (automationsCreateResponse201) & {
   headers: Headers;
 };
-export type automationsCreateResponseError = (automationsCreateResponseDefault) & {
+export type automationsCreateResponseError = (automationsCreateResponse429 | automationsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -540,15 +575,20 @@ export type automationsGetResponse200 = {
   status: 200
 }
 
+export type automationsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type automationsGetResponseSuccess = (automationsGetResponse200) & {
   headers: Headers;
 };
-export type automationsGetResponseError = (automationsGetResponseDefault) & {
+export type automationsGetResponseError = (automationsGetResponse429 | automationsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -590,15 +630,30 @@ export type automationsUpdateResponse200 = {
   status: 200
 }
 
+export type automationsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type automationsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type automationsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type automationsUpdateResponseSuccess = (automationsUpdateResponse200) & {
   headers: Headers;
 };
-export type automationsUpdateResponseError = (automationsUpdateResponseDefault) & {
+export type automationsUpdateResponseError = (automationsUpdateResponse412 | automationsUpdateResponse428 | automationsUpdateResponse429 | automationsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -642,15 +697,20 @@ export type automationsArchiveResponse200 = {
   status: 200
 }
 
+export type automationsArchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsArchiveResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type automationsArchiveResponseSuccess = (automationsArchiveResponse200) & {
   headers: Headers;
 };
-export type automationsArchiveResponseError = (automationsArchiveResponseDefault) & {
+export type automationsArchiveResponseError = (automationsArchiveResponse429 | automationsArchiveResponseDefault) & {
   headers: Headers;
 };
 
@@ -693,15 +753,20 @@ export type automationsDeactivateResponse200 = {
   status: 200
 }
 
+export type automationsDeactivateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsDeactivateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type automationsDeactivateResponseSuccess = (automationsDeactivateResponse200) & {
   headers: Headers;
 };
-export type automationsDeactivateResponseError = (automationsDeactivateResponseDefault) & {
+export type automationsDeactivateResponseError = (automationsDeactivateResponse429 | automationsDeactivateResponseDefault) & {
   headers: Headers;
 };
 
@@ -744,15 +809,20 @@ export type enrollmentsListResponse200 = {
   status: 200
 }
 
+export type enrollmentsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type enrollmentsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type enrollmentsListResponseSuccess = (enrollmentsListResponse200) & {
   headers: Headers;
 };
-export type enrollmentsListResponseError = (enrollmentsListResponseDefault) & {
+export type enrollmentsListResponseError = (enrollmentsListResponse429 | enrollmentsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -803,15 +873,20 @@ export type automationPathPreviewsPreviewResponse200 = {
   status: 200
 }
 
+export type automationPathPreviewsPreviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationPathPreviewsPreviewResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type automationPathPreviewsPreviewResponseSuccess = (automationPathPreviewsPreviewResponse200) & {
   headers: Headers;
 };
-export type automationPathPreviewsPreviewResponseError = (automationPathPreviewsPreviewResponseDefault) & {
+export type automationPathPreviewsPreviewResponseError = (automationPathPreviewsPreviewResponse429 | automationPathPreviewsPreviewResponseDefault) & {
   headers: Headers;
 };
 
@@ -854,15 +929,30 @@ export type automationsPublishResponse200 = {
   status: 200
 }
 
+export type automationsPublishResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type automationsPublishResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type automationsPublishResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsPublishResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type automationsPublishResponseSuccess = (automationsPublishResponse200) & {
   headers: Headers;
 };
-export type automationsPublishResponseError = (automationsPublishResponseDefault) & {
+export type automationsPublishResponseError = (automationsPublishResponse412 | automationsPublishResponse428 | automationsPublishResponse429 | automationsPublishResponseDefault) & {
   headers: Headers;
 };
 
@@ -905,15 +995,20 @@ export type automationsReportResponse200 = {
   status: 200
 }
 
+export type automationsReportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsReportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type automationsReportResponseSuccess = (automationsReportResponse200) & {
   headers: Headers;
 };
-export type automationsReportResponseError = (automationsReportResponseDefault) & {
+export type automationsReportResponseError = (automationsReportResponse429 | automationsReportResponseDefault) & {
   headers: Headers;
 };
 
@@ -968,15 +1063,30 @@ export type automationsRevertResponse200 = {
   status: 200
 }
 
+export type automationsRevertResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type automationsRevertResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type automationsRevertResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsRevertResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type automationsRevertResponseSuccess = (automationsRevertResponse200) & {
   headers: Headers;
 };
-export type automationsRevertResponseError = (automationsRevertResponseDefault) & {
+export type automationsRevertResponseError = (automationsRevertResponse412 | automationsRevertResponse428 | automationsRevertResponse429 | automationsRevertResponseDefault) & {
   headers: Headers;
 };
 
@@ -1019,15 +1129,20 @@ export type automationsReviewResponse200 = {
   status: 200
 }
 
+export type automationsReviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsReviewResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type automationsReviewResponseSuccess = (automationsReviewResponse200) & {
   headers: Headers;
 };
-export type automationsReviewResponseError = (automationsReviewResponseDefault) & {
+export type automationsReviewResponseError = (automationsReviewResponse429 | automationsReviewResponseDefault) & {
   headers: Headers;
 };
 
@@ -1069,15 +1184,20 @@ export type skippedEntriesListResponse200 = {
   status: 200
 }
 
+export type skippedEntriesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type skippedEntriesListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type skippedEntriesListResponseSuccess = (skippedEntriesListResponse200) & {
   headers: Headers;
 };
-export type skippedEntriesListResponseError = (skippedEntriesListResponseDefault) & {
+export type skippedEntriesListResponseError = (skippedEntriesListResponse429 | skippedEntriesListResponseDefault) & {
   headers: Headers;
 };
 
@@ -1129,15 +1249,20 @@ export type automationsUnarchiveResponse200 = {
   status: 200
 }
 
+export type automationsUnarchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type automationsUnarchiveResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type automationsUnarchiveResponseSuccess = (automationsUnarchiveResponse200) & {
   headers: Headers;
 };
-export type automationsUnarchiveResponseError = (automationsUnarchiveResponseDefault) & {
+export type automationsUnarchiveResponseError = (automationsUnarchiveResponse429 | automationsUnarchiveResponseDefault) & {
   headers: Headers;
 };
 
@@ -1180,15 +1305,20 @@ export type brandKitGetResponse200 = {
   status: 200
 }
 
+export type brandKitGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type brandKitGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type brandKitGetResponseSuccess = (brandKitGetResponse200) & {
   headers: Headers;
 };
-export type brandKitGetResponseError = (brandKitGetResponseDefault) & {
+export type brandKitGetResponseError = (brandKitGetResponse429 | brandKitGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -1233,15 +1363,20 @@ export type broadcastsListResponse200 = {
   status: 200
 }
 
+export type broadcastsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type broadcastsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type broadcastsListResponseSuccess = (broadcastsListResponse200) & {
   headers: Headers;
 };
-export type broadcastsListResponseError = (broadcastsListResponseDefault) & {
+export type broadcastsListResponseError = (broadcastsListResponse429 | broadcastsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -1285,579 +1420,25 @@ export const broadcastsList = async (params?: BroadcastsListParams, options?: Re
 
 
 
-export type broadcastsGetResponse200 = {
-  data: BroadcastSummary
-  status: 200
-}
-
-export type broadcastsGetResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsGetResponseSuccess = (broadcastsGetResponse200) & {
-  headers: Headers;
-};
-export type broadcastsGetResponseError = (broadcastsGetResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsGetResponse = (broadcastsGetResponseSuccess | broadcastsGetResponseError)
-
-export const getBroadcastsGetUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}`
-}
-
-/**
- * Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision
- */
-export const broadcastsGet = async (broadcastId: string, options?: RequestInit): Promise<broadcastsGetResponse> => {
-
-  const res = await fetch(getBroadcastsGetUrl(broadcastId),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsGetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsGetResponse
-}
-
-
-
-export type broadcastsArchiveResponse200 = {
-  data: BroadcastSummary
-  status: 200
-}
-
-export type broadcastsArchiveResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsArchiveResponseSuccess = (broadcastsArchiveResponse200) & {
-  headers: Headers;
-};
-export type broadcastsArchiveResponseError = (broadcastsArchiveResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsArchiveResponse = (broadcastsArchiveResponseSuccess | broadcastsArchiveResponseError)
-
-export const getBroadcastsArchiveUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/archive`
-}
-
-/**
- * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.
- */
-export const broadcastsArchive = async (broadcastId: string,
-    headers?: BroadcastsArchiveHeaders, options?: RequestInit): Promise<broadcastsArchiveResponse> => {
-
-  const res = await fetch(getBroadcastsArchiveUrl(broadcastId),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsArchiveResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsArchiveResponse
-}
-
-
-
-export type broadcastsCancelResponse200 = {
-  data: BroadcastSummary
-  status: 200
-}
-
-export type broadcastsCancelResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsCancelResponseSuccess = (broadcastsCancelResponse200) & {
-  headers: Headers;
-};
-export type broadcastsCancelResponseError = (broadcastsCancelResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsCancelResponse = (broadcastsCancelResponseSuccess | broadcastsCancelResponseError)
-
-export const getBroadcastsCancelUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/cancel`
-}
-
-/**
- * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
- */
-export const broadcastsCancel = async (broadcastId: string,
-    headers?: BroadcastsCancelHeaders, options?: RequestInit): Promise<broadcastsCancelResponse> => {
-
-  const res = await fetch(getBroadcastsCancelUrl(broadcastId),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsCancelResponse
-}
-
-
-
-export type broadcastsReportResponse200 = {
-  data: BroadcastReport
-  status: 200
-}
-
-export type broadcastsReportResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsReportResponseSuccess = (broadcastsReportResponse200) & {
-  headers: Headers;
-};
-export type broadcastsReportResponseError = (broadcastsReportResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsReportResponse = (broadcastsReportResponseSuccess | broadcastsReportResponseError)
-
-export const getBroadcastsReportUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/report`
-}
-
-/**
- * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
- */
-export const broadcastsReport = async (broadcastId: string, options?: RequestInit): Promise<broadcastsReportResponse> => {
-
-  const res = await fetch(getBroadcastsReportUrl(broadcastId),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsReportResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsReportResponse
-}
-
-
-
-export type broadcastsReviewResponse200 = {
-  data: BroadcastReview
-  status: 200
-}
-
-export type broadcastsReviewResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsReviewResponseSuccess = (broadcastsReviewResponse200) & {
-  headers: Headers;
-};
-export type broadcastsReviewResponseError = (broadcastsReviewResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsReviewResponse = (broadcastsReviewResponseSuccess | broadcastsReviewResponseError)
-
-export const getBroadcastsReviewUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/review`
-}
-
-/**
- * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all their own checks. Not send-class: over MCP no mcp:send.
- */
-export const broadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<broadcastsReviewResponse> => {
-
-  const res = await fetch(getBroadcastsReviewUrl(broadcastId),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsReviewResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsReviewResponse
-}
-
-
-
-export type broadcastsScheduleResponse200 = {
-  data: BroadcastSummary
-  status: 200
-}
-
-export type broadcastsScheduleResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsScheduleResponseSuccess = (broadcastsScheduleResponse200) & {
-  headers: Headers;
-};
-export type broadcastsScheduleResponseError = (broadcastsScheduleResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsScheduleResponse = (broadcastsScheduleResponseSuccess | broadcastsScheduleResponseError)
-
-export const getBroadcastsScheduleUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/schedule`
-}
-
-/**
- * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
- */
-export const broadcastsSchedule = async (broadcastId: string,
-    scheduleBroadcastInput: ScheduleBroadcastInput,
-    headers: BroadcastsScheduleHeaders, options?: RequestInit): Promise<broadcastsScheduleResponse> => {
-
-  const res = await fetch(getBroadcastsScheduleUrl(broadcastId),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
-    body: JSON.stringify(scheduleBroadcastInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsScheduleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsScheduleResponse
-}
-
-
-
-export type broadcastsGetSegmentResponse200 = {
-  data: BroadcastSummary
-  status: 200
-}
-
-export type broadcastsGetSegmentResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsGetSegmentResponseSuccess = (broadcastsGetSegmentResponse200) & {
-  headers: Headers;
-};
-export type broadcastsGetSegmentResponseError = (broadcastsGetSegmentResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsGetSegmentResponse = (broadcastsGetSegmentResponseSuccess | broadcastsGetSegmentResponseError)
-
-export const getBroadcastsGetSegmentUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
-}
-
-/**
- * Read the Segment a broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
- */
-export const broadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<broadcastsGetSegmentResponse> => {
-
-  const res = await fetch(getBroadcastsGetSegmentUrl(broadcastId),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsGetSegmentResponse
-}
-
-
-
-export type broadcastsSetSegmentResponse200 = {
-  data: BroadcastSummary
-  status: 200
-}
-
-export type broadcastsSetSegmentResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsSetSegmentResponseSuccess = (broadcastsSetSegmentResponse200) & {
-  headers: Headers;
-};
-export type broadcastsSetSegmentResponseError = (broadcastsSetSegmentResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsSetSegmentResponse = (broadcastsSetSegmentResponseSuccess | broadcastsSetSegmentResponseError)
-
-export const getBroadcastsSetSegmentUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
-}
-
-/**
- * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
- */
-export const broadcastsSetSegment = async (broadcastId: string,
-    setBroadcastSegmentInput: SetBroadcastSegmentInput,
-    headers: BroadcastsSetSegmentHeaders, options?: RequestInit): Promise<broadcastsSetSegmentResponse> => {
-
-  const res = await fetch(getBroadcastsSetSegmentUrl(broadcastId),
-  {
-    ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
-    body: JSON.stringify(setBroadcastSegmentInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsSetSegmentResponse
-}
-
-
-
-export type broadcastsDeleteSegmentResponse204 = {
-  data: void
-  status: 204
-}
-
-export type broadcastsDeleteSegmentResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
-}
-
-export type broadcastsDeleteSegmentResponseSuccess = (broadcastsDeleteSegmentResponse204) & {
-  headers: Headers;
-};
-export type broadcastsDeleteSegmentResponseError = (broadcastsDeleteSegmentResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsDeleteSegmentResponse = (broadcastsDeleteSegmentResponseSuccess | broadcastsDeleteSegmentResponseError)
-
-export const getBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
-}
-
-/**
- * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
- */
-export const broadcastsDeleteSegment = async (broadcastId: string,
-    headers: BroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<broadcastsDeleteSegmentResponse> => {
-
-  const res = await fetch(getBroadcastsDeleteSegmentUrl(broadcastId),
-  {
-    ...options,
-    method: 'DELETE',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as broadcastsDeleteSegmentResponse
-}
-
-
-
-export type broadcastsUnarchiveResponse200 = {
-  data: BroadcastSummary
-  status: 200
-}
-
-export type broadcastsUnarchiveResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsUnarchiveResponseSuccess = (broadcastsUnarchiveResponse200) & {
-  headers: Headers;
-};
-export type broadcastsUnarchiveResponseError = (broadcastsUnarchiveResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsUnarchiveResponse = (broadcastsUnarchiveResponseSuccess | broadcastsUnarchiveResponseError)
-
-export const getBroadcastsUnarchiveUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/unarchive`
-}
-
-/**
- * Bring an archived broadcast back to the list, in the send state it had
- */
-export const broadcastsUnarchive = async (broadcastId: string,
-    headers?: BroadcastsUnarchiveHeaders, options?: RequestInit): Promise<broadcastsUnarchiveResponse> => {
-
-  const res = await fetch(getBroadcastsUnarchiveUrl(broadcastId),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsUnarchiveResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsUnarchiveResponse
-}
-
-
-
-export type broadcastsUnscheduleResponse200 = {
-  data: BroadcastSummary
-  status: 200
-}
-
-export type broadcastsUnscheduleResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type broadcastsUnscheduleResponseSuccess = (broadcastsUnscheduleResponse200) & {
-  headers: Headers;
-};
-export type broadcastsUnscheduleResponseError = (broadcastsUnscheduleResponseDefault) & {
-  headers: Headers;
-};
-
-export type broadcastsUnscheduleResponse = (broadcastsUnscheduleResponseSuccess | broadcastsUnscheduleResponseError)
-
-export const getBroadcastsUnscheduleUrl = (broadcastId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/broadcasts/${encodeURIComponent(String(broadcastId))}/unschedule`
-}
-
-/**
- * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
- */
-export const broadcastsUnschedule = async (broadcastId: string,
-    headers?: BroadcastsUnscheduleHeaders, options?: RequestInit): Promise<broadcastsUnscheduleResponse> => {
-
-  const res = await fetch(getBroadcastsUnscheduleUrl(broadcastId),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: broadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as broadcastsUnscheduleResponse
-}
-
-
-
 export type capturedMessagesListResponse200 = {
   data: CapturedMessagePage
   status: 200
 }
 
+export type capturedMessagesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type capturedMessagesListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type capturedMessagesListResponseSuccess = (capturedMessagesListResponse200) & {
   headers: Headers;
 };
-export type capturedMessagesListResponseError = (capturedMessagesListResponseDefault) & {
+export type capturedMessagesListResponseError = (capturedMessagesListResponse429 | capturedMessagesListResponseDefault) & {
   headers: Headers;
 };
 
@@ -1906,15 +1487,20 @@ export type capturedMessagesDeleteAllResponse204 = {
   status: 204
 }
 
+export type capturedMessagesDeleteAllResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type capturedMessagesDeleteAllResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type capturedMessagesDeleteAllResponseSuccess = (capturedMessagesDeleteAllResponse204) & {
   headers: Headers;
 };
-export type capturedMessagesDeleteAllResponseError = (capturedMessagesDeleteAllResponseDefault) & {
+export type capturedMessagesDeleteAllResponseError = (capturedMessagesDeleteAllResponse429 | capturedMessagesDeleteAllResponseDefault) & {
   headers: Headers;
 };
 
@@ -1956,15 +1542,20 @@ export type capturedMessagesGetResponse200 = {
   status: 200
 }
 
+export type capturedMessagesGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type capturedMessagesGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type capturedMessagesGetResponseSuccess = (capturedMessagesGetResponse200) & {
   headers: Headers;
 };
-export type capturedMessagesGetResponseError = (capturedMessagesGetResponseDefault) & {
+export type capturedMessagesGetResponseError = (capturedMessagesGetResponse429 | capturedMessagesGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -2006,15 +1597,20 @@ export type capturedMessagesDeleteResponse204 = {
   status: 204
 }
 
+export type capturedMessagesDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type capturedMessagesDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type capturedMessagesDeleteResponseSuccess = (capturedMessagesDeleteResponse204) & {
   headers: Headers;
 };
-export type capturedMessagesDeleteResponseError = (capturedMessagesDeleteResponseDefault) & {
+export type capturedMessagesDeleteResponseError = (capturedMessagesDeleteResponse429 | capturedMessagesDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -2056,15 +1652,20 @@ export type confirmationsCreateResponse201 = {
   status: 201
 }
 
+export type confirmationsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type confirmationsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type confirmationsCreateResponseSuccess = (confirmationsCreateResponse201) & {
   headers: Headers;
 };
-export type confirmationsCreateResponseError = (confirmationsCreateResponseDefault) & {
+export type confirmationsCreateResponseError = (confirmationsCreateResponse429 | confirmationsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -2114,15 +1715,20 @@ export type confirmationsListResponse200 = {
   status: 200
 }
 
+export type confirmationsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type confirmationsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type confirmationsListResponseSuccess = (confirmationsListResponse200) & {
   headers: Headers;
 };
-export type confirmationsListResponseError = (confirmationsListResponseDefault) & {
+export type confirmationsListResponseError = (confirmationsListResponse429 | confirmationsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -2171,15 +1777,20 @@ export type confirmationsGetResponse200 = {
   status: 200
 }
 
+export type confirmationsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type confirmationsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type confirmationsGetResponseSuccess = (confirmationsGetResponse200) & {
   headers: Headers;
 };
-export type confirmationsGetResponseError = (confirmationsGetResponseDefault) & {
+export type confirmationsGetResponseError = (confirmationsGetResponse429 | confirmationsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -2221,15 +1832,20 @@ export type connectionsListResponse200 = {
   status: 200
 }
 
+export type connectionsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsListResponseSuccess = (connectionsListResponse200) & {
   headers: Headers;
 };
-export type connectionsListResponseError = (connectionsListResponseDefault) & {
+export type connectionsListResponseError = (connectionsListResponse429 | connectionsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -2278,15 +1894,20 @@ export type connectionsCreateResponse201 = {
   status: 201
 }
 
+export type connectionsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type connectionsCreateResponseSuccess = (connectionsCreateResponse201) & {
   headers: Headers;
 };
-export type connectionsCreateResponseError = (connectionsCreateResponseDefault) & {
+export type connectionsCreateResponseError = (connectionsCreateResponse429 | connectionsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -2329,15 +1950,20 @@ export type connectionsGetResponse200 = {
   status: 200
 }
 
+export type connectionsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsGetResponseSuccess = (connectionsGetResponse200) & {
   headers: Headers;
 };
-export type connectionsGetResponseError = (connectionsGetResponseDefault) & {
+export type connectionsGetResponseError = (connectionsGetResponse429 | connectionsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -2379,15 +2005,20 @@ export type connectionsUpdateResponse200 = {
   status: 200
 }
 
+export type connectionsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsUpdateResponseSuccess = (connectionsUpdateResponse200) & {
   headers: Headers;
 };
-export type connectionsUpdateResponseError = (connectionsUpdateResponseDefault) & {
+export type connectionsUpdateResponseError = (connectionsUpdateResponse429 | connectionsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -2430,15 +2061,20 @@ export type connectionsDeleteResponse204 = {
   status: 204
 }
 
+export type connectionsDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type connectionsDeleteResponseSuccess = (connectionsDeleteResponse204) & {
   headers: Headers;
 };
-export type connectionsDeleteResponseError = (connectionsDeleteResponseDefault) & {
+export type connectionsDeleteResponseError = (connectionsDeleteResponse429 | connectionsDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -2480,15 +2116,20 @@ export type connectionsDeleteAuthorizationResponse204 = {
   status: 204
 }
 
+export type connectionsDeleteAuthorizationResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsDeleteAuthorizationResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type connectionsDeleteAuthorizationResponseSuccess = (connectionsDeleteAuthorizationResponse204) & {
   headers: Headers;
 };
-export type connectionsDeleteAuthorizationResponseError = (connectionsDeleteAuthorizationResponseDefault) & {
+export type connectionsDeleteAuthorizationResponseError = (connectionsDeleteAuthorizationResponse429 | connectionsDeleteAuthorizationResponseDefault) & {
   headers: Headers;
 };
 
@@ -2525,39 +2166,44 @@ export const connectionsDeleteAuthorization = async (connectionId: string, optio
 
 
 
-export type connectionsCheckResponse200 = {
+export type connectionsCreateCheckResponse200 = {
   data: ConnectionCheck
   status: 200
 }
 
-export type connectionsCheckResponseDefault = {
+export type connectionsCreateCheckResponse429 = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 429
 }
 
-export type connectionsCheckResponseSuccess = (connectionsCheckResponse200) & {
+export type connectionsCreateCheckResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type connectionsCreateCheckResponseSuccess = (connectionsCreateCheckResponse200) & {
   headers: Headers;
 };
-export type connectionsCheckResponseError = (connectionsCheckResponseDefault) & {
+export type connectionsCreateCheckResponseError = (connectionsCreateCheckResponse429 | connectionsCreateCheckResponseDefault) & {
   headers: Headers;
 };
 
-export type connectionsCheckResponse = (connectionsCheckResponseSuccess | connectionsCheckResponseError)
+export type connectionsCreateCheckResponse = (connectionsCreateCheckResponseSuccess | connectionsCreateCheckResponseError)
 
-export const getConnectionsCheckUrl = (connectionId: string,) => {
-
-
+export const getConnectionsCreateCheckUrl = (connectionId: string,) => {
 
 
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/check`
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/checks`
 }
 
 /**
  * Test saved account access without sending a message or changing settings.
  */
-export const connectionsCheck = async (connectionId: string, options?: RequestInit): Promise<connectionsCheckResponse> => {
+export const connectionsCreateCheck = async (connectionId: string, options?: RequestInit): Promise<connectionsCreateCheckResponse> => {
 
-  const res = await fetch(getConnectionsCheckUrl(connectionId),
+  const res = await fetch(getConnectionsCreateCheckUrl(connectionId),
   {
     ...options,
     method: 'POST',
@@ -2569,8 +2215,8 @@ export const connectionsCheck = async (connectionId: string, options?: RequestIn
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: connectionsCheckResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsCheckResponse
+  const data: connectionsCreateCheckResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as connectionsCreateCheckResponse
 }
 
 
@@ -2580,15 +2226,20 @@ export type connectionsGetCustomerImportResponse200 = {
   status: 200
 }
 
+export type connectionsGetCustomerImportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsGetCustomerImportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsGetCustomerImportResponseSuccess = (connectionsGetCustomerImportResponse200) & {
   headers: Headers;
 };
-export type connectionsGetCustomerImportResponseError = (connectionsGetCustomerImportResponseDefault) & {
+export type connectionsGetCustomerImportResponseError = (connectionsGetCustomerImportResponse429 | connectionsGetCustomerImportResponseDefault) & {
   headers: Headers;
 };
 
@@ -2639,15 +2290,20 @@ export type connectionsUpdateCustomerImportResponse200 = {
   status: 200
 }
 
+export type connectionsUpdateCustomerImportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsUpdateCustomerImportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsUpdateCustomerImportResponseSuccess = (connectionsUpdateCustomerImportResponse200) & {
   headers: Headers;
 };
-export type connectionsUpdateCustomerImportResponseError = (connectionsUpdateCustomerImportResponseDefault) & {
+export type connectionsUpdateCustomerImportResponseError = (connectionsUpdateCustomerImportResponse429 | connectionsUpdateCustomerImportResponseDefault) & {
   headers: Headers;
 };
 
@@ -2699,15 +2355,20 @@ export type connectionsCreateCustomerImportPreviewResponse200 = {
   status: 200
 }
 
+export type connectionsCreateCustomerImportPreviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsCreateCustomerImportPreviewResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsCreateCustomerImportPreviewResponseSuccess = (connectionsCreateCustomerImportPreviewResponse200) & {
   headers: Headers;
 };
-export type connectionsCreateCustomerImportPreviewResponseError = (connectionsCreateCustomerImportPreviewResponseDefault) & {
+export type connectionsCreateCustomerImportPreviewResponseError = (connectionsCreateCustomerImportPreviewResponse429 | connectionsCreateCustomerImportPreviewResponseDefault) & {
   headers: Headers;
 };
 
@@ -2759,15 +2420,20 @@ export type connectionsRunCustomerImportResponse200 = {
   status: 200
 }
 
+export type connectionsRunCustomerImportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsRunCustomerImportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsRunCustomerImportResponseSuccess = (connectionsRunCustomerImportResponse200) & {
   headers: Headers;
 };
-export type connectionsRunCustomerImportResponseError = (connectionsRunCustomerImportResponseDefault) & {
+export type connectionsRunCustomerImportResponseError = (connectionsRunCustomerImportResponse429 | connectionsRunCustomerImportResponseDefault) & {
   headers: Headers;
 };
 
@@ -2820,15 +2486,20 @@ export type connectionsDependenciesResponse200 = {
   status: 200
 }
 
+export type connectionsDependenciesResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsDependenciesResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsDependenciesResponseSuccess = (connectionsDependenciesResponse200) & {
   headers: Headers;
 };
-export type connectionsDependenciesResponseError = (connectionsDependenciesResponseDefault) & {
+export type connectionsDependenciesResponseError = (connectionsDependenciesResponse429 | connectionsDependenciesResponseDefault) & {
   headers: Headers;
 };
 
@@ -2870,15 +2541,20 @@ export type connectionsGetEventImportResponse200 = {
   status: 200
 }
 
+export type connectionsGetEventImportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsGetEventImportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsGetEventImportResponseSuccess = (connectionsGetEventImportResponse200) & {
   headers: Headers;
 };
-export type connectionsGetEventImportResponseError = (connectionsGetEventImportResponseDefault) & {
+export type connectionsGetEventImportResponseError = (connectionsGetEventImportResponse429 | connectionsGetEventImportResponseDefault) & {
   headers: Headers;
 };
 
@@ -2929,15 +2605,20 @@ export type connectionsUpdateEventImportResponse200 = {
   status: 200
 }
 
+export type connectionsUpdateEventImportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsUpdateEventImportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsUpdateEventImportResponseSuccess = (connectionsUpdateEventImportResponse200) & {
   headers: Headers;
 };
-export type connectionsUpdateEventImportResponseError = (connectionsUpdateEventImportResponseDefault) & {
+export type connectionsUpdateEventImportResponseError = (connectionsUpdateEventImportResponse429 | connectionsUpdateEventImportResponseDefault) & {
   headers: Headers;
 };
 
@@ -2989,15 +2670,20 @@ export type connectionsRunEventImportResponse200 = {
   status: 200
 }
 
+export type connectionsRunEventImportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsRunEventImportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsRunEventImportResponseSuccess = (connectionsRunEventImportResponse200) & {
   headers: Headers;
 };
-export type connectionsRunEventImportResponseError = (connectionsRunEventImportResponseDefault) & {
+export type connectionsRunEventImportResponseError = (connectionsRunEventImportResponse429 | connectionsRunEventImportResponseDefault) & {
   headers: Headers;
 };
 
@@ -3050,15 +2736,20 @@ export type connectionsListStoreOrderEventsResponse200 = {
   status: 200
 }
 
+export type connectionsListStoreOrderEventsResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsListStoreOrderEventsResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsListStoreOrderEventsResponseSuccess = (connectionsListStoreOrderEventsResponse200) & {
   headers: Headers;
 };
-export type connectionsListStoreOrderEventsResponseError = (connectionsListStoreOrderEventsResponseDefault) & {
+export type connectionsListStoreOrderEventsResponseError = (connectionsListStoreOrderEventsResponse429 | connectionsListStoreOrderEventsResponseDefault) & {
   headers: Headers;
 };
 
@@ -3109,15 +2800,20 @@ export type connectionsGetOrderImportResponse200 = {
   status: 200
 }
 
+export type connectionsGetOrderImportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsGetOrderImportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsGetOrderImportResponseSuccess = (connectionsGetOrderImportResponse200) & {
   headers: Headers;
 };
-export type connectionsGetOrderImportResponseError = (connectionsGetOrderImportResponseDefault) & {
+export type connectionsGetOrderImportResponseError = (connectionsGetOrderImportResponse429 | connectionsGetOrderImportResponseDefault) & {
   headers: Headers;
 };
 
@@ -3168,15 +2864,20 @@ export type connectionsRunOrderImportResponse200 = {
   status: 200
 }
 
+export type connectionsRunOrderImportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsRunOrderImportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsRunOrderImportResponseSuccess = (connectionsRunOrderImportResponse200) & {
   headers: Headers;
 };
-export type connectionsRunOrderImportResponseError = (connectionsRunOrderImportResponseDefault) & {
+export type connectionsRunOrderImportResponseError = (connectionsRunOrderImportResponse429 | connectionsRunOrderImportResponseDefault) & {
   headers: Headers;
 };
 
@@ -3229,15 +2930,20 @@ export type connectionsPauseResponse200 = {
   status: 200
 }
 
+export type connectionsPauseResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsPauseResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsPauseResponseSuccess = (connectionsPauseResponse200) & {
   headers: Headers;
 };
-export type connectionsPauseResponseError = (connectionsPauseResponseDefault) & {
+export type connectionsPauseResponseError = (connectionsPauseResponse429 | connectionsPauseResponseDefault) & {
   headers: Headers;
 };
 
@@ -3280,15 +2986,20 @@ export type connectionsResumeResponse200 = {
   status: 200
 }
 
+export type connectionsResumeResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsResumeResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsResumeResponseSuccess = (connectionsResumeResponse200) & {
   headers: Headers;
 };
-export type connectionsResumeResponseError = (connectionsResumeResponseDefault) & {
+export type connectionsResumeResponseError = (connectionsResumeResponse429 | connectionsResumeResponseDefault) & {
   headers: Headers;
 };
 
@@ -3331,15 +3042,20 @@ export type connectionsSenderOptionsResponse200 = {
   status: 200
 }
 
+export type connectionsSenderOptionsResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsSenderOptionsResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsSenderOptionsResponseSuccess = (connectionsSenderOptionsResponse200) & {
   headers: Headers;
 };
-export type connectionsSenderOptionsResponseError = (connectionsSenderOptionsResponseDefault) & {
+export type connectionsSenderOptionsResponseError = (connectionsSenderOptionsResponse429 | connectionsSenderOptionsResponseDefault) & {
   headers: Headers;
 };
 
@@ -3382,15 +3098,20 @@ export type connectionsListTopicSubscriptionsResponse200 = {
   status: 200
 }
 
+export type connectionsListTopicSubscriptionsResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsListTopicSubscriptionsResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsListTopicSubscriptionsResponseSuccess = (connectionsListTopicSubscriptionsResponse200) & {
   headers: Headers;
 };
-export type connectionsListTopicSubscriptionsResponseError = (connectionsListTopicSubscriptionsResponseDefault) & {
+export type connectionsListTopicSubscriptionsResponseError = (connectionsListTopicSubscriptionsResponse429 | connectionsListTopicSubscriptionsResponseDefault) & {
   headers: Headers;
 };
 
@@ -3432,15 +3153,20 @@ export type connectionsUpdateTopicSubscriptionResponse200 = {
   status: 200
 }
 
+export type connectionsUpdateTopicSubscriptionResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsUpdateTopicSubscriptionResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type connectionsUpdateTopicSubscriptionResponseSuccess = (connectionsUpdateTopicSubscriptionResponse200) & {
   headers: Headers;
 };
-export type connectionsUpdateTopicSubscriptionResponseError = (connectionsUpdateTopicSubscriptionResponseDefault) & {
+export type connectionsUpdateTopicSubscriptionResponseError = (connectionsUpdateTopicSubscriptionResponse429 | connectionsUpdateTopicSubscriptionResponseDefault) & {
   headers: Headers;
 };
 
@@ -3485,15 +3211,20 @@ export type contactsListResponse200 = {
   status: 200
 }
 
+export type contactsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type contactsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type contactsListResponseSuccess = (contactsListResponse200) & {
   headers: Headers;
 };
-export type contactsListResponseError = (contactsListResponseDefault) & {
+export type contactsListResponseError = (contactsListResponse429 | contactsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -3542,15 +3273,20 @@ export type contactsCreateResponse201 = {
   status: 201
 }
 
+export type contactsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type contactsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type contactsCreateResponseSuccess = (contactsCreateResponse201) & {
   headers: Headers;
 };
-export type contactsCreateResponseError = (contactsCreateResponseDefault) & {
+export type contactsCreateResponseError = (contactsCreateResponse429 | contactsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -3593,15 +3329,20 @@ export type contactsBatchUpsertResponse200 = {
   status: 200
 }
 
+export type contactsBatchUpsertResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type contactsBatchUpsertResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type contactsBatchUpsertResponseSuccess = (contactsBatchUpsertResponse200) & {
   headers: Headers;
 };
-export type contactsBatchUpsertResponseError = (contactsBatchUpsertResponseDefault) & {
+export type contactsBatchUpsertResponseError = (contactsBatchUpsertResponse429 | contactsBatchUpsertResponseDefault) & {
   headers: Headers;
 };
 
@@ -3620,6 +3361,10 @@ export const getContactsBatchUpsertUrl = () => {
  * that brings an email address new to the workspace fails when the address's domain cannot
  * receive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS
  * does not answer for is accepted.
+ *
+ * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
+ * without consent: it is not a confirmation of a subscription. The consent a customer collected
+ * is recorded only through `POST /confirmations`.
  */
 export const contactsBatchUpsert = async (upsertContactsInput: UpsertContactsInput,
     headers?: ContactsBatchUpsertHeaders, options?: RequestInit): Promise<contactsBatchUpsertResponse> => {
@@ -3647,15 +3392,20 @@ export type contactsGetResponse200 = {
   status: 200
 }
 
+export type contactsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type contactsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type contactsGetResponseSuccess = (contactsGetResponse200) & {
   headers: Headers;
 };
-export type contactsGetResponseError = (contactsGetResponseDefault) & {
+export type contactsGetResponseError = (contactsGetResponse429 | contactsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -3697,15 +3447,30 @@ export type contactsUpdateResponse200 = {
   status: 200
 }
 
+export type contactsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type contactsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type contactsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type contactsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type contactsUpdateResponseSuccess = (contactsUpdateResponse200) & {
   headers: Headers;
 };
-export type contactsUpdateResponseError = (contactsUpdateResponseDefault) & {
+export type contactsUpdateResponseError = (contactsUpdateResponse412 | contactsUpdateResponse428 | contactsUpdateResponse429 | contactsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -3750,15 +3515,20 @@ export type contactsDeleteResponse204 = {
   status: 204
 }
 
+export type contactsDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type contactsDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type contactsDeleteResponseSuccess = (contactsDeleteResponse204) & {
   headers: Headers;
 };
-export type contactsDeleteResponseError = (contactsDeleteResponseDefault) & {
+export type contactsDeleteResponseError = (contactsDeleteResponse429 | contactsDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -3800,15 +3570,20 @@ export type confirmationRequestsCreateResponse200 = {
   status: 200
 }
 
+export type confirmationRequestsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type confirmationRequestsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type confirmationRequestsCreateResponseSuccess = (confirmationRequestsCreateResponse200) & {
   headers: Headers;
 };
-export type confirmationRequestsCreateResponseError = (confirmationRequestsCreateResponseDefault) & {
+export type confirmationRequestsCreateResponseError = (confirmationRequestsCreateResponse429 | confirmationRequestsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -3860,15 +3635,20 @@ export type contactConsentsGetResponse200 = {
   status: 200
 }
 
+export type contactConsentsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type contactConsentsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type contactConsentsGetResponseSuccess = (contactConsentsGetResponse200) & {
   headers: Headers;
 };
-export type contactConsentsGetResponseError = (contactConsentsGetResponseDefault) & {
+export type contactConsentsGetResponseError = (contactConsentsGetResponse429 | contactConsentsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -3920,15 +3700,20 @@ export type contactDataExportsCreateResponse200 = {
   status: 200
 }
 
+export type contactDataExportsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type contactDataExportsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type contactDataExportsCreateResponseSuccess = (contactDataExportsCreateResponse200) & {
   headers: Headers;
 };
-export type contactDataExportsCreateResponseError = (contactDataExportsCreateResponseDefault) & {
+export type contactDataExportsCreateResponseError = (contactDataExportsCreateResponse429 | contactDataExportsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -3974,15 +3759,20 @@ export type tagsListForContactResponse200 = {
   status: 200
 }
 
+export type tagsListForContactResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tagsListForContactResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type tagsListForContactResponseSuccess = (tagsListForContactResponse200) & {
   headers: Headers;
 };
-export type tagsListForContactResponseError = (tagsListForContactResponseDefault) & {
+export type tagsListForContactResponseError = (tagsListForContactResponse429 | tagsListForContactResponseDefault) & {
   headers: Headers;
 };
 
@@ -4033,15 +3823,20 @@ export type tagsApplyResponse200 = {
   status: 200
 }
 
+export type tagsApplyResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tagsApplyResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type tagsApplyResponseSuccess = (tagsApplyResponse200) & {
   headers: Headers;
 };
-export type tagsApplyResponseError = (tagsApplyResponseDefault) & {
+export type tagsApplyResponseError = (tagsApplyResponse429 | tagsApplyResponseDefault) & {
   headers: Headers;
 };
 
@@ -4085,15 +3880,20 @@ export type tagsRemoveResponse204 = {
   status: 204
 }
 
+export type tagsRemoveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tagsRemoveResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type tagsRemoveResponseSuccess = (tagsRemoveResponse204) & {
   headers: Headers;
 };
-export type tagsRemoveResponseError = (tagsRemoveResponseDefault) & {
+export type tagsRemoveResponseError = (tagsRemoveResponse429 | tagsRemoveResponseDefault) & {
   headers: Headers;
 };
 
@@ -4137,15 +3937,20 @@ export type telegramStartLinksIssueResponse200 = {
   status: 200
 }
 
+export type telegramStartLinksIssueResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type telegramStartLinksIssueResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type telegramStartLinksIssueResponseSuccess = (telegramStartLinksIssueResponse200) & {
   headers: Headers;
 };
-export type telegramStartLinksIssueResponseError = (telegramStartLinksIssueResponseDefault) & {
+export type telegramStartLinksIssueResponseError = (telegramStartLinksIssueResponse429 | telegramStartLinksIssueResponseDefault) & {
   headers: Headers;
 };
 
@@ -4189,15 +3994,20 @@ export type customFieldsListResponse200 = {
   status: 200
 }
 
+export type customFieldsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type customFieldsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type customFieldsListResponseSuccess = (customFieldsListResponse200) & {
   headers: Headers;
 };
-export type customFieldsListResponseError = (customFieldsListResponseDefault) & {
+export type customFieldsListResponseError = (customFieldsListResponse429 | customFieldsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -4246,15 +4056,20 @@ export type customFieldsGetResponse200 = {
   status: 200
 }
 
+export type customFieldsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type customFieldsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type customFieldsGetResponseSuccess = (customFieldsGetResponse200) & {
   headers: Headers;
 };
-export type customFieldsGetResponseError = (customFieldsGetResponseDefault) & {
+export type customFieldsGetResponseError = (customFieldsGetResponse429 | customFieldsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -4296,15 +4111,30 @@ export type customFieldsUpdateResponse200 = {
   status: 200
 }
 
+export type customFieldsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type customFieldsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type customFieldsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type customFieldsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type customFieldsUpdateResponseSuccess = (customFieldsUpdateResponse200) & {
   headers: Headers;
 };
-export type customFieldsUpdateResponseError = (customFieldsUpdateResponseDefault) & {
+export type customFieldsUpdateResponseError = (customFieldsUpdateResponse412 | customFieldsUpdateResponse428 | customFieldsUpdateResponse429 | customFieldsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -4348,15 +4178,20 @@ export type customFieldsUnreadCountResponse200 = {
   status: 200
 }
 
+export type customFieldsUnreadCountResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type customFieldsUnreadCountResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type customFieldsUnreadCountResponseSuccess = (customFieldsUnreadCountResponse200) & {
   headers: Headers;
 };
-export type customFieldsUnreadCountResponseError = (customFieldsUnreadCountResponseDefault) & {
+export type customFieldsUnreadCountResponseError = (customFieldsUnreadCountResponse429 | customFieldsUnreadCountResponseDefault) & {
   headers: Headers;
 };
 
@@ -4407,15 +4242,20 @@ export type destinationLookupsCreateResponse200 = {
   status: 200
 }
 
+export type destinationLookupsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type destinationLookupsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type destinationLookupsCreateResponseSuccess = (destinationLookupsCreateResponse200) & {
   headers: Headers;
 };
-export type destinationLookupsCreateResponseError = (destinationLookupsCreateResponseDefault) & {
+export type destinationLookupsCreateResponseError = (destinationLookupsCreateResponse429 | destinationLookupsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -4461,15 +4301,20 @@ export type emailBroadcastsCreateResponse201 = {
   status: 201
 }
 
+export type emailBroadcastsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type emailBroadcastsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type emailBroadcastsCreateResponseSuccess = (emailBroadcastsCreateResponse201) & {
   headers: Headers;
 };
-export type emailBroadcastsCreateResponseError = (emailBroadcastsCreateResponseDefault) & {
+export type emailBroadcastsCreateResponseError = (emailBroadcastsCreateResponse429 | emailBroadcastsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -4512,15 +4357,20 @@ export type emailBroadcastsGetResponse200 = {
   status: 200
 }
 
+export type emailBroadcastsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type emailBroadcastsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type emailBroadcastsGetResponseSuccess = (emailBroadcastsGetResponse200) & {
   headers: Headers;
 };
-export type emailBroadcastsGetResponseError = (emailBroadcastsGetResponseDefault) & {
+export type emailBroadcastsGetResponseError = (emailBroadcastsGetResponse429 | emailBroadcastsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -4562,15 +4412,30 @@ export type emailBroadcastsUpdateResponse200 = {
   status: 200
 }
 
+export type emailBroadcastsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type emailBroadcastsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type emailBroadcastsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type emailBroadcastsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type emailBroadcastsUpdateResponseSuccess = (emailBroadcastsUpdateResponse200) & {
   headers: Headers;
 };
-export type emailBroadcastsUpdateResponseError = (emailBroadcastsUpdateResponseDefault) & {
+export type emailBroadcastsUpdateResponseError = (emailBroadcastsUpdateResponse412 | emailBroadcastsUpdateResponse428 | emailBroadcastsUpdateResponse429 | emailBroadcastsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -4609,20 +4474,502 @@ export const emailBroadcastsUpdate = async (broadcastId: string,
 
 
 
+export type emailBroadcastsArchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsArchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsArchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type emailBroadcastsArchiveResponseSuccess = (emailBroadcastsArchiveResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsArchiveResponseError = (emailBroadcastsArchiveResponse429 | emailBroadcastsArchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsArchiveResponse = (emailBroadcastsArchiveResponseSuccess | emailBroadcastsArchiveResponseError)
+
+export const getEmailBroadcastsArchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/archive`
+}
+
+/**
+ * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.
+ */
+export const emailBroadcastsArchive = async (broadcastId: string,
+    headers?: EmailBroadcastsArchiveHeaders, options?: RequestInit): Promise<emailBroadcastsArchiveResponse> => {
+
+  const res = await fetch(getEmailBroadcastsArchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsArchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsArchiveResponse
+}
+
+
+
+export type emailBroadcastsCancelResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsCancelResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsCancelResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type emailBroadcastsCancelResponseSuccess = (emailBroadcastsCancelResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsCancelResponseError = (emailBroadcastsCancelResponse429 | emailBroadcastsCancelResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsCancelResponse = (emailBroadcastsCancelResponseSuccess | emailBroadcastsCancelResponseError)
+
+export const getEmailBroadcastsCancelUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/cancel`
+}
+
+/**
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ */
+export const emailBroadcastsCancel = async (broadcastId: string,
+    headers?: EmailBroadcastsCancelHeaders, options?: RequestInit): Promise<emailBroadcastsCancelResponse> => {
+
+  const res = await fetch(getEmailBroadcastsCancelUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsCancelResponse
+}
+
+
+
+export type emailBroadcastsReportResponse200 = {
+  data: BroadcastReport
+  status: 200
+}
+
+export type emailBroadcastsReportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsReportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type emailBroadcastsReportResponseSuccess = (emailBroadcastsReportResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsReportResponseError = (emailBroadcastsReportResponse429 | emailBroadcastsReportResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsReportResponse = (emailBroadcastsReportResponseSuccess | emailBroadcastsReportResponseError)
+
+export const getEmailBroadcastsReportUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/report`
+}
+
+/**
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
+ */
+export const emailBroadcastsReport = async (broadcastId: string, options?: RequestInit): Promise<emailBroadcastsReportResponse> => {
+
+  const res = await fetch(getEmailBroadcastsReportUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsReportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsReportResponse
+}
+
+
+
+export type emailBroadcastsReviewResponse200 = {
+  data: BroadcastReview
+  status: 200
+}
+
+export type emailBroadcastsReviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsReviewResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type emailBroadcastsReviewResponseSuccess = (emailBroadcastsReviewResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsReviewResponseError = (emailBroadcastsReviewResponse429 | emailBroadcastsReviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsReviewResponse = (emailBroadcastsReviewResponseSuccess | emailBroadcastsReviewResponseError)
+
+export const getEmailBroadcastsReviewUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+}
+
+/**
+ * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
+ */
+export const emailBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<emailBroadcastsReviewResponse> => {
+
+  const res = await fetch(getEmailBroadcastsReviewUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsReviewResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsReviewResponse
+}
+
+
+
+export type emailBroadcastsScheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsScheduleResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type emailBroadcastsScheduleResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type emailBroadcastsScheduleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsScheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type emailBroadcastsScheduleResponseSuccess = (emailBroadcastsScheduleResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsScheduleResponseError = (emailBroadcastsScheduleResponse412 | emailBroadcastsScheduleResponse428 | emailBroadcastsScheduleResponse429 | emailBroadcastsScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsScheduleResponse = (emailBroadcastsScheduleResponseSuccess | emailBroadcastsScheduleResponseError)
+
+export const getEmailBroadcastsScheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/schedule`
+}
+
+/**
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const emailBroadcastsSchedule = async (broadcastId: string,
+    scheduleBroadcastInput: ScheduleBroadcastInput,
+    headers: EmailBroadcastsScheduleHeaders, options?: RequestInit): Promise<emailBroadcastsScheduleResponse> => {
+
+  const res = await fetch(getEmailBroadcastsScheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(scheduleBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsScheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsScheduleResponse
+}
+
+
+
+export type emailBroadcastsGetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsGetSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsGetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type emailBroadcastsGetSegmentResponseSuccess = (emailBroadcastsGetSegmentResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsGetSegmentResponseError = (emailBroadcastsGetSegmentResponse429 | emailBroadcastsGetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsGetSegmentResponse = (emailBroadcastsGetSegmentResponseSuccess | emailBroadcastsGetSegmentResponseError)
+
+export const getEmailBroadcastsGetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
+ */
+export const emailBroadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<emailBroadcastsGetSegmentResponse> => {
+
+  const res = await fetch(getEmailBroadcastsGetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsGetSegmentResponse
+}
+
+
+
+export type emailBroadcastsSetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsSetSegmentResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type emailBroadcastsSetSegmentResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type emailBroadcastsSetSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsSetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type emailBroadcastsSetSegmentResponseSuccess = (emailBroadcastsSetSegmentResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsSetSegmentResponseError = (emailBroadcastsSetSegmentResponse412 | emailBroadcastsSetSegmentResponse428 | emailBroadcastsSetSegmentResponse429 | emailBroadcastsSetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsSetSegmentResponse = (emailBroadcastsSetSegmentResponseSuccess | emailBroadcastsSetSegmentResponseError)
+
+export const getEmailBroadcastsSetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+ */
+export const emailBroadcastsSetSegment = async (broadcastId: string,
+    setBroadcastSegmentInput: SetBroadcastSegmentInput,
+    headers: EmailBroadcastsSetSegmentHeaders, options?: RequestInit): Promise<emailBroadcastsSetSegmentResponse> => {
+
+  const res = await fetch(getEmailBroadcastsSetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(setBroadcastSegmentInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsSetSegmentResponse
+}
+
+
+
+export type emailBroadcastsDeleteSegmentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type emailBroadcastsDeleteSegmentResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type emailBroadcastsDeleteSegmentResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type emailBroadcastsDeleteSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsDeleteSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 412 | 428 | 429>
+}
+
+export type emailBroadcastsDeleteSegmentResponseSuccess = (emailBroadcastsDeleteSegmentResponse204) & {
+  headers: Headers;
+};
+export type emailBroadcastsDeleteSegmentResponseError = (emailBroadcastsDeleteSegmentResponse412 | emailBroadcastsDeleteSegmentResponse428 | emailBroadcastsDeleteSegmentResponse429 | emailBroadcastsDeleteSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsDeleteSegmentResponse = (emailBroadcastsDeleteSegmentResponseSuccess | emailBroadcastsDeleteSegmentResponseError)
+
+export const getEmailBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
+ */
+export const emailBroadcastsDeleteSegment = async (broadcastId: string,
+    headers: EmailBroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<emailBroadcastsDeleteSegmentResponse> => {
+
+  const res = await fetch(getEmailBroadcastsDeleteSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsDeleteSegmentResponse
+}
+
+
+
 export type emailBroadcastsTestSendResponse200 = {
   data: TestSendEmailBroadcastResult
   status: 200
 }
 
+export type emailBroadcastsTestSendResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type emailBroadcastsTestSendResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type emailBroadcastsTestSendResponseSuccess = (emailBroadcastsTestSendResponse200) & {
   headers: Headers;
 };
-export type emailBroadcastsTestSendResponseError = (emailBroadcastsTestSendResponseDefault) & {
+export type emailBroadcastsTestSendResponseError = (emailBroadcastsTestSendResponse429 | emailBroadcastsTestSendResponseDefault) & {
   headers: Headers;
 };
 
@@ -4661,20 +5008,137 @@ export const emailBroadcastsTestSend = async (broadcastId: string,
 
 
 
+export type emailBroadcastsUnarchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsUnarchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsUnarchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type emailBroadcastsUnarchiveResponseSuccess = (emailBroadcastsUnarchiveResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsUnarchiveResponseError = (emailBroadcastsUnarchiveResponse429 | emailBroadcastsUnarchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsUnarchiveResponse = (emailBroadcastsUnarchiveResponseSuccess | emailBroadcastsUnarchiveResponseError)
+
+export const getEmailBroadcastsUnarchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/unarchive`
+}
+
+/**
+ * Bring an archived broadcast back to the list, in the send state it had
+ */
+export const emailBroadcastsUnarchive = async (broadcastId: string,
+    headers?: EmailBroadcastsUnarchiveHeaders, options?: RequestInit): Promise<emailBroadcastsUnarchiveResponse> => {
+
+  const res = await fetch(getEmailBroadcastsUnarchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsUnarchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsUnarchiveResponse
+}
+
+
+
+export type emailBroadcastsUnscheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type emailBroadcastsUnscheduleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type emailBroadcastsUnscheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type emailBroadcastsUnscheduleResponseSuccess = (emailBroadcastsUnscheduleResponse200) & {
+  headers: Headers;
+};
+export type emailBroadcastsUnscheduleResponseError = (emailBroadcastsUnscheduleResponse429 | emailBroadcastsUnscheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type emailBroadcastsUnscheduleResponse = (emailBroadcastsUnscheduleResponseSuccess | emailBroadcastsUnscheduleResponseError)
+
+export const getEmailBroadcastsUnscheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/email-broadcasts/${encodeURIComponent(String(broadcastId))}/unschedule`
+}
+
+/**
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const emailBroadcastsUnschedule = async (broadcastId: string,
+    headers?: EmailBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<emailBroadcastsUnscheduleResponse> => {
+
+  const res = await fetch(getEmailBroadcastsUnscheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: emailBroadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailBroadcastsUnscheduleResponse
+}
+
+
+
 export type emailLintReportsCreateResponse200 = {
   data: LintEmailResult
   status: 200
 }
 
+export type emailLintReportsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type emailLintReportsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type emailLintReportsCreateResponseSuccess = (emailLintReportsCreateResponse200) & {
   headers: Headers;
 };
-export type emailLintReportsCreateResponseError = (emailLintReportsCreateResponseDefault) & {
+export type emailLintReportsCreateResponseError = (emailLintReportsCreateResponse429 | emailLintReportsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -4721,15 +5185,20 @@ export type emailsSendResponse202 = {
   status: 202
 }
 
+export type emailsSendResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type emailsSendResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 202>
+  status: Exclude<HTTPStatusCodes, 202 | 429>
 }
 
 export type emailsSendResponseSuccess = (emailsSendResponse202) & {
   headers: Headers;
 };
-export type emailsSendResponseError = (emailsSendResponseDefault) & {
+export type emailsSendResponseError = (emailsSendResponse429 | emailsSendResponseDefault) & {
   headers: Headers;
 };
 
@@ -4787,15 +5256,20 @@ export type emailSchemaGetResponse200 = {
   status: 200
 }
 
+export type emailSchemaGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type emailSchemaGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type emailSchemaGetResponseSuccess = (emailSchemaGetResponse200) & {
   headers: Headers;
 };
-export type emailSchemaGetResponseError = (emailSchemaGetResponseDefault) & {
+export type emailSchemaGetResponseError = (emailSchemaGetResponse429 | emailSchemaGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -4840,15 +5314,20 @@ export type engagementTrackingListResponse200 = {
   status: 200
 }
 
+export type engagementTrackingListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type engagementTrackingListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type engagementTrackingListResponseSuccess = (engagementTrackingListResponse200) & {
   headers: Headers;
 };
-export type engagementTrackingListResponseError = (engagementTrackingListResponseDefault) & {
+export type engagementTrackingListResponseError = (engagementTrackingListResponse429 | engagementTrackingListResponseDefault) & {
   headers: Headers;
 };
 
@@ -4897,15 +5376,20 @@ export type engagementTrackingGetResponse200 = {
   status: 200
 }
 
+export type engagementTrackingGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type engagementTrackingGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type engagementTrackingGetResponseSuccess = (engagementTrackingGetResponse200) & {
   headers: Headers;
 };
-export type engagementTrackingGetResponseError = (engagementTrackingGetResponseDefault) & {
+export type engagementTrackingGetResponseError = (engagementTrackingGetResponse429 | engagementTrackingGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -4947,15 +5431,20 @@ export type engagementTrackingGrantsCreateResponse201 = {
   status: 201
 }
 
+export type engagementTrackingGrantsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type engagementTrackingGrantsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type engagementTrackingGrantsCreateResponseSuccess = (engagementTrackingGrantsCreateResponse201) & {
   headers: Headers;
 };
-export type engagementTrackingGrantsCreateResponseError = (engagementTrackingGrantsCreateResponseDefault) & {
+export type engagementTrackingGrantsCreateResponseError = (engagementTrackingGrantsCreateResponse429 | engagementTrackingGrantsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5002,15 +5491,20 @@ export type engagementTrackingRefusalsCreateResponse201 = {
   status: 201
 }
 
+export type engagementTrackingRefusalsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type engagementTrackingRefusalsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type engagementTrackingRefusalsCreateResponseSuccess = (engagementTrackingRefusalsCreateResponse201) & {
   headers: Headers;
 };
-export type engagementTrackingRefusalsCreateResponseError = (engagementTrackingRefusalsCreateResponseDefault) & {
+export type engagementTrackingRefusalsCreateResponseError = (engagementTrackingRefusalsCreateResponse429 | engagementTrackingRefusalsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5057,15 +5551,20 @@ export type enrollmentsGetResponse200 = {
   status: 200
 }
 
+export type enrollmentsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type enrollmentsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type enrollmentsGetResponseSuccess = (enrollmentsGetResponse200) & {
   headers: Headers;
 };
-export type enrollmentsGetResponseError = (enrollmentsGetResponseDefault) & {
+export type enrollmentsGetResponseError = (enrollmentsGetResponse429 | enrollmentsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -5107,15 +5606,20 @@ export type enrollmentsTimelineResponse200 = {
   status: 200
 }
 
+export type enrollmentsTimelineResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type enrollmentsTimelineResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type enrollmentsTimelineResponseSuccess = (enrollmentsTimelineResponse200) & {
   headers: Headers;
 };
-export type enrollmentsTimelineResponseError = (enrollmentsTimelineResponseDefault) & {
+export type enrollmentsTimelineResponseError = (enrollmentsTimelineResponse429 | enrollmentsTimelineResponseDefault) & {
   headers: Headers;
 };
 
@@ -5157,15 +5661,20 @@ export type eventsCreateResponse200 = {
   status: 200
 }
 
+export type eventsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type eventsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type eventsCreateResponseSuccess = (eventsCreateResponse200) & {
   headers: Headers;
 };
-export type eventsCreateResponseError = (eventsCreateResponseDefault) & {
+export type eventsCreateResponseError = (eventsCreateResponse429 | eventsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5184,6 +5693,10 @@ export const getEventsCreateUrl = () => {
  * request order: a failing Event does not affect the others, and each failed one carries its
  * error shaped like a problem. A request that is refused as a whole (a body that is not valid,
  * more than 1000 Events) is a `400` problem. With `backfill: true` the Events are history.
+ *
+ * The Events are written as the HTTP API Data source. A Contact an Event creates is a claim
+ * without consent: it is not a confirmation of a subscription. The consent a customer collected
+ * is recorded only through `POST /confirmations`.
  */
 export const eventsCreate = async (recordEventsInput: RecordEventsInput,
     headers?: EventsCreateHeaders, options?: RequestInit): Promise<eventsCreateResponse> => {
@@ -5211,15 +5724,20 @@ export type eventActionsListResponse200 = {
   status: 200
 }
 
+export type eventActionsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type eventActionsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type eventActionsListResponseSuccess = (eventActionsListResponse200) & {
   headers: Headers;
 };
-export type eventActionsListResponseError = (eventActionsListResponseDefault) & {
+export type eventActionsListResponseError = (eventActionsListResponse429 | eventActionsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -5261,15 +5779,20 @@ export type httpStepPreviewsCreateResponse200 = {
   status: 200
 }
 
+export type httpStepPreviewsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type httpStepPreviewsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type httpStepPreviewsCreateResponseSuccess = (httpStepPreviewsCreateResponse200) & {
   headers: Headers;
 };
-export type httpStepPreviewsCreateResponseError = (httpStepPreviewsCreateResponseDefault) & {
+export type httpStepPreviewsCreateResponseError = (httpStepPreviewsCreateResponse429 | httpStepPreviewsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5311,15 +5834,20 @@ export type initialTokensCreateResponse201 = {
   status: 201
 }
 
+export type initialTokensCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type initialTokensCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type initialTokensCreateResponseSuccess = (initialTokensCreateResponse201) & {
   headers: Headers;
 };
-export type initialTokensCreateResponseError = (initialTokensCreateResponseDefault) & {
+export type initialTokensCreateResponseError = (initialTokensCreateResponse429 | initialTokensCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5361,15 +5889,20 @@ export type integrationsListResponse200 = {
   status: 200
 }
 
+export type integrationsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type integrationsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type integrationsListResponseSuccess = (integrationsListResponse200) & {
   headers: Headers;
 };
-export type integrationsListResponseError = (integrationsListResponseDefault) & {
+export type integrationsListResponseError = (integrationsListResponse429 | integrationsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -5418,15 +5951,20 @@ export type integrationsCreateResponse201 = {
   status: 201
 }
 
+export type integrationsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type integrationsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type integrationsCreateResponseSuccess = (integrationsCreateResponse201) & {
   headers: Headers;
 };
-export type integrationsCreateResponseError = (integrationsCreateResponseDefault) & {
+export type integrationsCreateResponseError = (integrationsCreateResponse429 | integrationsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5469,15 +6007,20 @@ export type integrationsGetResponse200 = {
   status: 200
 }
 
+export type integrationsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type integrationsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type integrationsGetResponseSuccess = (integrationsGetResponse200) & {
   headers: Headers;
 };
-export type integrationsGetResponseError = (integrationsGetResponseDefault) & {
+export type integrationsGetResponseError = (integrationsGetResponse429 | integrationsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -5519,15 +6062,30 @@ export type integrationsUpdateResponse200 = {
   status: 200
 }
 
+export type integrationsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type integrationsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type integrationsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type integrationsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type integrationsUpdateResponseSuccess = (integrationsUpdateResponse200) & {
   headers: Headers;
 };
-export type integrationsUpdateResponseError = (integrationsUpdateResponseDefault) & {
+export type integrationsUpdateResponseError = (integrationsUpdateResponse412 | integrationsUpdateResponse428 | integrationsUpdateResponse429 | integrationsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5571,15 +6129,20 @@ export type integrationsDeleteResponse204 = {
   status: 204
 }
 
+export type integrationsDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type integrationsDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type integrationsDeleteResponseSuccess = (integrationsDeleteResponse204) & {
   headers: Headers;
 };
-export type integrationsDeleteResponseError = (integrationsDeleteResponseDefault) & {
+export type integrationsDeleteResponseError = (integrationsDeleteResponse429 | integrationsDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -5616,40 +6179,45 @@ export const integrationsDelete = async (integrationId: string, options?: Reques
 
 
 
-export type integrationsRegenerateKeyResponse200 = {
-  data: IntegrationResource
-  status: 200
+export type integrationKeyRotationsCreateResponse201 = {
+  data: IntegrationKeyRotation
+  status: 201
 }
 
-export type integrationsRegenerateKeyResponseDefault = {
+export type integrationKeyRotationsCreateResponse429 = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 429
 }
 
-export type integrationsRegenerateKeyResponseSuccess = (integrationsRegenerateKeyResponse200) & {
+export type integrationKeyRotationsCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 201 | 429>
+}
+
+export type integrationKeyRotationsCreateResponseSuccess = (integrationKeyRotationsCreateResponse201) & {
   headers: Headers;
 };
-export type integrationsRegenerateKeyResponseError = (integrationsRegenerateKeyResponseDefault) & {
+export type integrationKeyRotationsCreateResponseError = (integrationKeyRotationsCreateResponse429 | integrationKeyRotationsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type integrationsRegenerateKeyResponse = (integrationsRegenerateKeyResponseSuccess | integrationsRegenerateKeyResponseError)
+export type integrationKeyRotationsCreateResponse = (integrationKeyRotationsCreateResponseSuccess | integrationKeyRotationsCreateResponseError)
 
-export const getIntegrationsRegenerateKeyUrl = (integrationId: string,) => {
-
-
+export const getIntegrationKeyRotationsCreateUrl = (integrationId: string,) => {
 
 
-  return `${externalConfig.baseUrl}/integrations/${encodeURIComponent(String(integrationId))}/regenerate-key`
+
+
+  return `${externalConfig.baseUrl}/integrations/${encodeURIComponent(String(integrationId))}/key-rotations`
 }
 
 /**
- * Replace the Integration's hook key: the old hook URL stops working at once and the new one must be pasted into the provider; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Needs a person: hidden from MCP.
+ * Replace the Integration's hook key. The new key takes over at once; the previous hook URL keeps accepting callbacks for 24 hours, so the new one can be pasted into the provider meanwhile. A hook URL registered at the Provider follows the new key at once (the Provider's refusal is a 400). A rotation during an overlap is refused with 409, whose body names when that rotation started and until when its previous key works; a deleted integration answers 404. Needs a person: hidden from MCP.
  */
-export const integrationsRegenerateKey = async (integrationId: string,
-    headers?: IntegrationsRegenerateKeyHeaders, options?: RequestInit): Promise<integrationsRegenerateKeyResponse> => {
+export const integrationKeyRotationsCreate = async (integrationId: string,
+    headers?: IntegrationKeyRotationsCreateHeaders, options?: RequestInit): Promise<integrationKeyRotationsCreateResponse> => {
 
-  const res = await fetch(getIntegrationsRegenerateKeyUrl(integrationId),
+  const res = await fetch(getIntegrationKeyRotationsCreateUrl(integrationId),
   {
     ...options,
     method: 'POST',
@@ -5661,8 +6229,8 @@ export const integrationsRegenerateKey = async (integrationId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: integrationsRegenerateKeyResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as integrationsRegenerateKeyResponse
+  const data: integrationKeyRotationsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as integrationKeyRotationsCreateResponse
 }
 
 
@@ -5672,15 +6240,20 @@ export type meGetResponse200 = {
   status: 200
 }
 
+export type meGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type meGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type meGetResponseSuccess = (meGetResponse200) & {
   headers: Headers;
 };
-export type meGetResponseError = (meGetResponseDefault) & {
+export type meGetResponseError = (meGetResponse429 | meGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -5722,15 +6295,20 @@ export type messagesGetResponse200 = {
   status: 200
 }
 
+export type messagesGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type messagesGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type messagesGetResponseSuccess = (messagesGetResponse200) & {
   headers: Headers;
 };
-export type messagesGetResponseError = (messagesGetResponseDefault) & {
+export type messagesGetResponseError = (messagesGetResponse429 | messagesGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -5772,15 +6350,20 @@ export type connectionsRetryStoreOrderEventResponse204 = {
   status: 204
 }
 
+export type connectionsRetryStoreOrderEventResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type connectionsRetryStoreOrderEventResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type connectionsRetryStoreOrderEventResponseSuccess = (connectionsRetryStoreOrderEventResponse204) & {
   headers: Headers;
 };
-export type connectionsRetryStoreOrderEventResponseError = (connectionsRetryStoreOrderEventResponseDefault) & {
+export type connectionsRetryStoreOrderEventResponseError = (connectionsRetryStoreOrderEventResponse429 | connectionsRetryStoreOrderEventResponseDefault) & {
   headers: Headers;
 };
 
@@ -5823,15 +6406,20 @@ export type preferenceLinksCreateResponse200 = {
   status: 200
 }
 
+export type preferenceLinksCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type preferenceLinksCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type preferenceLinksCreateResponseSuccess = (preferenceLinksCreateResponse200) & {
   headers: Headers;
 };
-export type preferenceLinksCreateResponseError = (preferenceLinksCreateResponseDefault) & {
+export type preferenceLinksCreateResponseError = (preferenceLinksCreateResponse429 | preferenceLinksCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5882,15 +6470,20 @@ export type privacyDataExportsCreateResponse200 = {
   status: 200
 }
 
+export type privacyDataExportsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type privacyDataExportsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type privacyDataExportsCreateResponseSuccess = (privacyDataExportsCreateResponse200) & {
   headers: Headers;
 };
-export type privacyDataExportsCreateResponseError = (privacyDataExportsCreateResponseDefault) & {
+export type privacyDataExportsCreateResponseError = (privacyDataExportsCreateResponse429 | privacyDataExportsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5934,15 +6527,20 @@ export type privacyErasuresCreateResponse204 = {
   status: 204
 }
 
+export type privacyErasuresCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type privacyErasuresCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type privacyErasuresCreateResponseSuccess = (privacyErasuresCreateResponse204) & {
   headers: Headers;
 };
-export type privacyErasuresCreateResponseError = (privacyErasuresCreateResponseDefault) & {
+export type privacyErasuresCreateResponseError = (privacyErasuresCreateResponse429 | privacyErasuresCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -5982,39 +6580,44 @@ export const privacyErasuresCreate = async (privacyRequestInput: PrivacyRequestI
 
 
 
-export type connectionsCatalogResponse200 = {
+export type providersListResponse200 = {
   data: ProviderCatalogList
   status: 200
 }
 
-export type connectionsCatalogResponseDefault = {
+export type providersListResponse429 = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 429
 }
 
-export type connectionsCatalogResponseSuccess = (connectionsCatalogResponse200) & {
+export type providersListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type providersListResponseSuccess = (providersListResponse200) & {
   headers: Headers;
 };
-export type connectionsCatalogResponseError = (connectionsCatalogResponseDefault) & {
+export type providersListResponseError = (providersListResponse429 | providersListResponseDefault) & {
   headers: Headers;
 };
 
-export type connectionsCatalogResponse = (connectionsCatalogResponseSuccess | connectionsCatalogResponseError)
+export type providersListResponse = (providersListResponseSuccess | providersListResponseError)
 
-export const getConnectionsCatalogUrl = () => {
-
-
+export const getProvidersListUrl = () => {
 
 
-  return `${externalConfig.baseUrl}/provider-catalog`
+
+
+  return `${externalConfig.baseUrl}/providers`
 }
 
 /**
- * Discover the effective Provider implementations on this Instance. Connections that require browser authorization are set up in the console.
+ * Discover the effective Provider implementations on this Instance, every one in one response: a bounded set, with no cursor and no total. Connections that require browser authorization are set up in the console.
  */
-export const connectionsCatalog = async ( options?: RequestInit): Promise<connectionsCatalogResponse> => {
+export const providersList = async ( options?: RequestInit): Promise<providersListResponse> => {
 
-  const res = await fetch(getConnectionsCatalogUrl(),
+  const res = await fetch(getProvidersListUrl(),
   {
     ...options,
     method: 'GET',
@@ -6026,8 +6629,8 @@ export const connectionsCatalog = async ( options?: RequestInit): Promise<connec
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: connectionsCatalogResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsCatalogResponse
+  const data: providersListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as providersListResponse
 }
 
 
@@ -6037,15 +6640,20 @@ export type rulesListResponse200 = {
   status: 200
 }
 
+export type rulesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type rulesListResponseSuccess = (rulesListResponse200) & {
   headers: Headers;
 };
-export type rulesListResponseError = (rulesListResponseDefault) & {
+export type rulesListResponseError = (rulesListResponse429 | rulesListResponseDefault) & {
   headers: Headers;
 };
 
@@ -6094,15 +6702,20 @@ export type rulesCreateResponse201 = {
   status: 201
 }
 
+export type rulesCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type rulesCreateResponseSuccess = (rulesCreateResponse201) & {
   headers: Headers;
 };
-export type rulesCreateResponseError = (rulesCreateResponseDefault) & {
+export type rulesCreateResponseError = (rulesCreateResponse429 | rulesCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -6145,15 +6758,20 @@ export type rulesGetResponse200 = {
   status: 200
 }
 
+export type rulesGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type rulesGetResponseSuccess = (rulesGetResponse200) & {
   headers: Headers;
 };
-export type rulesGetResponseError = (rulesGetResponseDefault) & {
+export type rulesGetResponseError = (rulesGetResponse429 | rulesGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -6195,15 +6813,30 @@ export type rulesUpdateResponse200 = {
   status: 200
 }
 
+export type rulesUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type rulesUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type rulesUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type rulesUpdateResponseSuccess = (rulesUpdateResponse200) & {
   headers: Headers;
 };
-export type rulesUpdateResponseError = (rulesUpdateResponseDefault) & {
+export type rulesUpdateResponseError = (rulesUpdateResponse412 | rulesUpdateResponse428 | rulesUpdateResponse429 | rulesUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -6248,15 +6881,20 @@ export type rulesDeleteResponse204 = {
   status: 204
 }
 
+export type rulesDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type rulesDeleteResponseSuccess = (rulesDeleteResponse204) & {
   headers: Headers;
 };
-export type rulesDeleteResponseError = (rulesDeleteResponseDefault) & {
+export type rulesDeleteResponseError = (rulesDeleteResponse429 | rulesDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -6298,15 +6936,20 @@ export type rulesDeactivateResponse200 = {
   status: 200
 }
 
+export type rulesDeactivateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesDeactivateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type rulesDeactivateResponseSuccess = (rulesDeactivateResponse200) & {
   headers: Headers;
 };
-export type rulesDeactivateResponseError = (rulesDeactivateResponseDefault) & {
+export type rulesDeactivateResponseError = (rulesDeactivateResponse429 | rulesDeactivateResponseDefault) & {
   headers: Headers;
 };
 
@@ -6349,15 +6992,20 @@ export type firingPreviewsCreateResponse200 = {
   status: 200
 }
 
+export type firingPreviewsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type firingPreviewsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type firingPreviewsCreateResponseSuccess = (firingPreviewsCreateResponse200) & {
   headers: Headers;
 };
-export type firingPreviewsCreateResponseError = (firingPreviewsCreateResponseDefault) & {
+export type firingPreviewsCreateResponseError = (firingPreviewsCreateResponse429 | firingPreviewsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -6400,15 +7048,20 @@ export type ruleFiringsListResponse200 = {
   status: 200
 }
 
+export type ruleFiringsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type ruleFiringsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type ruleFiringsListResponseSuccess = (ruleFiringsListResponse200) & {
   headers: Headers;
 };
-export type ruleFiringsListResponseError = (ruleFiringsListResponseDefault) & {
+export type ruleFiringsListResponseError = (ruleFiringsListResponse429 | ruleFiringsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -6459,15 +7112,30 @@ export type rulesPublishResponse200 = {
   status: 200
 }
 
+export type rulesPublishResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type rulesPublishResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type rulesPublishResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesPublishResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type rulesPublishResponseSuccess = (rulesPublishResponse200) & {
   headers: Headers;
 };
-export type rulesPublishResponseError = (rulesPublishResponseDefault) & {
+export type rulesPublishResponseError = (rulesPublishResponse412 | rulesPublishResponse428 | rulesPublishResponse429 | rulesPublishResponseDefault) & {
   headers: Headers;
 };
 
@@ -6510,15 +7178,30 @@ export type rulesRevertResponse200 = {
   status: 200
 }
 
+export type rulesRevertResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type rulesRevertResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type rulesRevertResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesRevertResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type rulesRevertResponseSuccess = (rulesRevertResponse200) & {
   headers: Headers;
 };
-export type rulesRevertResponseError = (rulesRevertResponseDefault) & {
+export type rulesRevertResponseError = (rulesRevertResponse412 | rulesRevertResponse428 | rulesRevertResponse429 | rulesRevertResponseDefault) & {
   headers: Headers;
 };
 
@@ -6561,15 +7244,20 @@ export type rulesReviewResponse200 = {
   status: 200
 }
 
+export type rulesReviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type rulesReviewResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type rulesReviewResponseSuccess = (rulesReviewResponse200) & {
   headers: Headers;
 };
-export type rulesReviewResponseError = (rulesReviewResponseDefault) & {
+export type rulesReviewResponseError = (rulesReviewResponse429 | rulesReviewResponseDefault) & {
   headers: Headers;
 };
 
@@ -6611,15 +7299,20 @@ export type segmentsListResponse200 = {
   status: 200
 }
 
+export type segmentsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type segmentsListResponseSuccess = (segmentsListResponse200) & {
   headers: Headers;
 };
-export type segmentsListResponseError = (segmentsListResponseDefault) & {
+export type segmentsListResponseError = (segmentsListResponse429 | segmentsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -6668,15 +7361,20 @@ export type segmentsCreateResponse201 = {
   status: 201
 }
 
+export type segmentsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type segmentsCreateResponseSuccess = (segmentsCreateResponse201) & {
   headers: Headers;
 };
-export type segmentsCreateResponseError = (segmentsCreateResponseDefault) & {
+export type segmentsCreateResponseError = (segmentsCreateResponse429 | segmentsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -6719,15 +7417,20 @@ export type segmentsPreviewResponse200 = {
   status: 200
 }
 
+export type segmentsPreviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentsPreviewResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type segmentsPreviewResponseSuccess = (segmentsPreviewResponse200) & {
   headers: Headers;
 };
-export type segmentsPreviewResponseError = (segmentsPreviewResponseDefault) & {
+export type segmentsPreviewResponseError = (segmentsPreviewResponse429 | segmentsPreviewResponseDefault) & {
   headers: Headers;
 };
 
@@ -6769,15 +7472,20 @@ export type segmentsGetResponse200 = {
   status: 200
 }
 
+export type segmentsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type segmentsGetResponseSuccess = (segmentsGetResponse200) & {
   headers: Headers;
 };
-export type segmentsGetResponseError = (segmentsGetResponseDefault) & {
+export type segmentsGetResponseError = (segmentsGetResponse429 | segmentsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -6819,15 +7527,30 @@ export type segmentsUpdateResponse200 = {
   status: 200
 }
 
+export type segmentsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type segmentsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type segmentsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type segmentsUpdateResponseSuccess = (segmentsUpdateResponse200) & {
   headers: Headers;
 };
-export type segmentsUpdateResponseError = (segmentsUpdateResponseDefault) & {
+export type segmentsUpdateResponseError = (segmentsUpdateResponse412 | segmentsUpdateResponse428 | segmentsUpdateResponse429 | segmentsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -6872,15 +7595,20 @@ export type segmentsArchiveResponse200 = {
   status: 200
 }
 
+export type segmentsArchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentsArchiveResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type segmentsArchiveResponseSuccess = (segmentsArchiveResponse200) & {
   headers: Headers;
 };
-export type segmentsArchiveResponseError = (segmentsArchiveResponseDefault) & {
+export type segmentsArchiveResponseError = (segmentsArchiveResponse429 | segmentsArchiveResponseDefault) & {
   headers: Headers;
 };
 
@@ -6923,15 +7651,20 @@ export type segmentsUnarchiveResponse200 = {
   status: 200
 }
 
+export type segmentsUnarchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentsUnarchiveResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type segmentsUnarchiveResponseSuccess = (segmentsUnarchiveResponse200) & {
   headers: Headers;
 };
-export type segmentsUnarchiveResponseError = (segmentsUnarchiveResponseDefault) & {
+export type segmentsUnarchiveResponseError = (segmentsUnarchiveResponse429 | segmentsUnarchiveResponseDefault) & {
   headers: Headers;
 };
 
@@ -6974,15 +7707,20 @@ export type segmentUsesListResponse200 = {
   status: 200
 }
 
+export type segmentUsesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentUsesListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type segmentUsesListResponseSuccess = (segmentUsesListResponse200) & {
   headers: Headers;
 };
-export type segmentUsesListResponseError = (segmentUsesListResponseDefault) & {
+export type segmentUsesListResponseError = (segmentUsesListResponse429 | segmentUsesListResponseDefault) & {
   headers: Headers;
 };
 
@@ -7024,15 +7762,20 @@ export type segmentVersionsListResponse200 = {
   status: 200
 }
 
+export type segmentVersionsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentVersionsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type segmentVersionsListResponseSuccess = (segmentVersionsListResponse200) & {
   headers: Headers;
 };
-export type segmentVersionsListResponseError = (segmentVersionsListResponseDefault) & {
+export type segmentVersionsListResponseError = (segmentVersionsListResponse429 | segmentVersionsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -7083,36 +7826,41 @@ export type segmentVersionsGetResponse200 = {
   status: 200
 }
 
+export type segmentVersionsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type segmentVersionsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type segmentVersionsGetResponseSuccess = (segmentVersionsGetResponse200) & {
   headers: Headers;
 };
-export type segmentVersionsGetResponseError = (segmentVersionsGetResponseDefault) & {
+export type segmentVersionsGetResponseError = (segmentVersionsGetResponse429 | segmentVersionsGetResponseDefault) & {
   headers: Headers;
 };
 
 export type segmentVersionsGetResponse = (segmentVersionsGetResponseSuccess | segmentVersionsGetResponseError)
 
 export const getSegmentVersionsGetUrl = (segmentId: EntityId,
-    number: VersionNumber,) => {
+    segmentVersionNumber: VersionNumber,) => {
 
 
 
 
-  return `${externalConfig.baseUrl}/segments/${encodeURIComponent(String(segmentId))}/versions/${encodeURIComponent(String(number))}`
+  return `${externalConfig.baseUrl}/segments/${encodeURIComponent(String(segmentId))}/versions/${encodeURIComponent(String(segmentVersionNumber))}`
 }
 
 /**
  * Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope.
  */
 export const segmentVersionsGet = async (segmentId: EntityId,
-    number: VersionNumber, options?: RequestInit): Promise<segmentVersionsGetResponse> => {
+    segmentVersionNumber: VersionNumber, options?: RequestInit): Promise<segmentVersionsGetResponse> => {
 
-  const res = await fetch(getSegmentVersionsGetUrl(segmentId,number),
+  const res = await fetch(getSegmentVersionsGetUrl(segmentId,segmentVersionNumber),
   {
     ...options,
     method: 'GET',
@@ -7135,15 +7883,20 @@ export type sendingDomainsListResponse200 = {
   status: 200
 }
 
+export type sendingDomainsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type sendingDomainsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type sendingDomainsListResponseSuccess = (sendingDomainsListResponse200) & {
   headers: Headers;
 };
-export type sendingDomainsListResponseError = (sendingDomainsListResponseDefault) & {
+export type sendingDomainsListResponseError = (sendingDomainsListResponse429 | sendingDomainsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -7192,15 +7945,20 @@ export type sendingDomainsCreateResponse201 = {
   status: 201
 }
 
+export type sendingDomainsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type sendingDomainsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type sendingDomainsCreateResponseSuccess = (sendingDomainsCreateResponse201) & {
   headers: Headers;
 };
-export type sendingDomainsCreateResponseError = (sendingDomainsCreateResponseDefault) & {
+export type sendingDomainsCreateResponseError = (sendingDomainsCreateResponse429 | sendingDomainsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -7243,15 +8001,20 @@ export type sendingDomainRatesListResponse200 = {
   status: 200
 }
 
+export type sendingDomainRatesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type sendingDomainRatesListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type sendingDomainRatesListResponseSuccess = (sendingDomainRatesListResponse200) & {
   headers: Headers;
 };
-export type sendingDomainRatesListResponseError = (sendingDomainRatesListResponseDefault) & {
+export type sendingDomainRatesListResponseError = (sendingDomainRatesListResponse429 | sendingDomainRatesListResponseDefault) & {
   headers: Headers;
 };
 
@@ -7300,15 +8063,20 @@ export type sendingDomainsGetResponse200 = {
   status: 200
 }
 
+export type sendingDomainsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type sendingDomainsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type sendingDomainsGetResponseSuccess = (sendingDomainsGetResponse200) & {
   headers: Headers;
 };
-export type sendingDomainsGetResponseError = (sendingDomainsGetResponseDefault) & {
+export type sendingDomainsGetResponseError = (sendingDomainsGetResponse429 | sendingDomainsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -7350,15 +8118,20 @@ export type sendingDomainsUpdateResponse200 = {
   status: 200
 }
 
+export type sendingDomainsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type sendingDomainsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type sendingDomainsUpdateResponseSuccess = (sendingDomainsUpdateResponse200) & {
   headers: Headers;
 };
-export type sendingDomainsUpdateResponseError = (sendingDomainsUpdateResponseDefault) & {
+export type sendingDomainsUpdateResponseError = (sendingDomainsUpdateResponse429 | sendingDomainsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -7401,15 +8174,20 @@ export type sendingDomainsDeleteResponse204 = {
   status: 204
 }
 
+export type sendingDomainsDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type sendingDomainsDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type sendingDomainsDeleteResponseSuccess = (sendingDomainsDeleteResponse204) & {
   headers: Headers;
 };
-export type sendingDomainsDeleteResponseError = (sendingDomainsDeleteResponseDefault) & {
+export type sendingDomainsDeleteResponseError = (sendingDomainsDeleteResponse429 | sendingDomainsDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -7451,15 +8229,20 @@ export type sendingDomainsVerifyResponse200 = {
   status: 200
 }
 
+export type sendingDomainsVerifyResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type sendingDomainsVerifyResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type sendingDomainsVerifyResponseSuccess = (sendingDomainsVerifyResponse200) & {
   headers: Headers;
 };
-export type sendingDomainsVerifyResponseError = (sendingDomainsVerifyResponseDefault) & {
+export type sendingDomainsVerifyResponseError = (sendingDomainsVerifyResponse429 | sendingDomainsVerifyResponseDefault) & {
   headers: Headers;
 };
 
@@ -7502,15 +8285,20 @@ export type smsBroadcastsCreateResponse201 = {
   status: 201
 }
 
+export type smsBroadcastsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type smsBroadcastsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type smsBroadcastsCreateResponseSuccess = (smsBroadcastsCreateResponse201) & {
   headers: Headers;
 };
-export type smsBroadcastsCreateResponseError = (smsBroadcastsCreateResponseDefault) & {
+export type smsBroadcastsCreateResponseError = (smsBroadcastsCreateResponse429 | smsBroadcastsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -7553,15 +8341,20 @@ export type smsBroadcastsGetResponse200 = {
   status: 200
 }
 
+export type smsBroadcastsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type smsBroadcastsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type smsBroadcastsGetResponseSuccess = (smsBroadcastsGetResponse200) & {
   headers: Headers;
 };
-export type smsBroadcastsGetResponseError = (smsBroadcastsGetResponseDefault) & {
+export type smsBroadcastsGetResponseError = (smsBroadcastsGetResponse429 | smsBroadcastsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -7603,15 +8396,30 @@ export type smsBroadcastsUpdateResponse200 = {
   status: 200
 }
 
+export type smsBroadcastsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type smsBroadcastsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type smsBroadcastsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type smsBroadcastsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type smsBroadcastsUpdateResponseSuccess = (smsBroadcastsUpdateResponse200) & {
   headers: Headers;
 };
-export type smsBroadcastsUpdateResponseError = (smsBroadcastsUpdateResponseDefault) & {
+export type smsBroadcastsUpdateResponseError = (smsBroadcastsUpdateResponse412 | smsBroadcastsUpdateResponse428 | smsBroadcastsUpdateResponse429 | smsBroadcastsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -7650,20 +8458,502 @@ export const smsBroadcastsUpdate = async (broadcastId: string,
 
 
 
+export type smsBroadcastsArchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsArchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsArchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type smsBroadcastsArchiveResponseSuccess = (smsBroadcastsArchiveResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsArchiveResponseError = (smsBroadcastsArchiveResponse429 | smsBroadcastsArchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsArchiveResponse = (smsBroadcastsArchiveResponseSuccess | smsBroadcastsArchiveResponseError)
+
+export const getSmsBroadcastsArchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/archive`
+}
+
+/**
+ * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.
+ */
+export const smsBroadcastsArchive = async (broadcastId: string,
+    headers?: SmsBroadcastsArchiveHeaders, options?: RequestInit): Promise<smsBroadcastsArchiveResponse> => {
+
+  const res = await fetch(getSmsBroadcastsArchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsArchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsArchiveResponse
+}
+
+
+
+export type smsBroadcastsCancelResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsCancelResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsCancelResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type smsBroadcastsCancelResponseSuccess = (smsBroadcastsCancelResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsCancelResponseError = (smsBroadcastsCancelResponse429 | smsBroadcastsCancelResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsCancelResponse = (smsBroadcastsCancelResponseSuccess | smsBroadcastsCancelResponseError)
+
+export const getSmsBroadcastsCancelUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/cancel`
+}
+
+/**
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ */
+export const smsBroadcastsCancel = async (broadcastId: string,
+    headers?: SmsBroadcastsCancelHeaders, options?: RequestInit): Promise<smsBroadcastsCancelResponse> => {
+
+  const res = await fetch(getSmsBroadcastsCancelUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsCancelResponse
+}
+
+
+
+export type smsBroadcastsReportResponse200 = {
+  data: BroadcastReport
+  status: 200
+}
+
+export type smsBroadcastsReportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsReportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type smsBroadcastsReportResponseSuccess = (smsBroadcastsReportResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsReportResponseError = (smsBroadcastsReportResponse429 | smsBroadcastsReportResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsReportResponse = (smsBroadcastsReportResponseSuccess | smsBroadcastsReportResponseError)
+
+export const getSmsBroadcastsReportUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/report`
+}
+
+/**
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
+ */
+export const smsBroadcastsReport = async (broadcastId: string, options?: RequestInit): Promise<smsBroadcastsReportResponse> => {
+
+  const res = await fetch(getSmsBroadcastsReportUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsReportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsReportResponse
+}
+
+
+
+export type smsBroadcastsReviewResponse200 = {
+  data: BroadcastReview
+  status: 200
+}
+
+export type smsBroadcastsReviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsReviewResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type smsBroadcastsReviewResponseSuccess = (smsBroadcastsReviewResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsReviewResponseError = (smsBroadcastsReviewResponse429 | smsBroadcastsReviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsReviewResponse = (smsBroadcastsReviewResponseSuccess | smsBroadcastsReviewResponseError)
+
+export const getSmsBroadcastsReviewUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+}
+
+/**
+ * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
+ */
+export const smsBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<smsBroadcastsReviewResponse> => {
+
+  const res = await fetch(getSmsBroadcastsReviewUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsReviewResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsReviewResponse
+}
+
+
+
+export type smsBroadcastsScheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsScheduleResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type smsBroadcastsScheduleResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type smsBroadcastsScheduleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsScheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type smsBroadcastsScheduleResponseSuccess = (smsBroadcastsScheduleResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsScheduleResponseError = (smsBroadcastsScheduleResponse412 | smsBroadcastsScheduleResponse428 | smsBroadcastsScheduleResponse429 | smsBroadcastsScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsScheduleResponse = (smsBroadcastsScheduleResponseSuccess | smsBroadcastsScheduleResponseError)
+
+export const getSmsBroadcastsScheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/schedule`
+}
+
+/**
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const smsBroadcastsSchedule = async (broadcastId: string,
+    scheduleBroadcastInput: ScheduleBroadcastInput,
+    headers: SmsBroadcastsScheduleHeaders, options?: RequestInit): Promise<smsBroadcastsScheduleResponse> => {
+
+  const res = await fetch(getSmsBroadcastsScheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(scheduleBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsScheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsScheduleResponse
+}
+
+
+
+export type smsBroadcastsGetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsGetSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsGetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type smsBroadcastsGetSegmentResponseSuccess = (smsBroadcastsGetSegmentResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsGetSegmentResponseError = (smsBroadcastsGetSegmentResponse429 | smsBroadcastsGetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsGetSegmentResponse = (smsBroadcastsGetSegmentResponseSuccess | smsBroadcastsGetSegmentResponseError)
+
+export const getSmsBroadcastsGetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
+ */
+export const smsBroadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<smsBroadcastsGetSegmentResponse> => {
+
+  const res = await fetch(getSmsBroadcastsGetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsGetSegmentResponse
+}
+
+
+
+export type smsBroadcastsSetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsSetSegmentResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type smsBroadcastsSetSegmentResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type smsBroadcastsSetSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsSetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type smsBroadcastsSetSegmentResponseSuccess = (smsBroadcastsSetSegmentResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsSetSegmentResponseError = (smsBroadcastsSetSegmentResponse412 | smsBroadcastsSetSegmentResponse428 | smsBroadcastsSetSegmentResponse429 | smsBroadcastsSetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsSetSegmentResponse = (smsBroadcastsSetSegmentResponseSuccess | smsBroadcastsSetSegmentResponseError)
+
+export const getSmsBroadcastsSetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+ */
+export const smsBroadcastsSetSegment = async (broadcastId: string,
+    setBroadcastSegmentInput: SetBroadcastSegmentInput,
+    headers: SmsBroadcastsSetSegmentHeaders, options?: RequestInit): Promise<smsBroadcastsSetSegmentResponse> => {
+
+  const res = await fetch(getSmsBroadcastsSetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(setBroadcastSegmentInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsSetSegmentResponse
+}
+
+
+
+export type smsBroadcastsDeleteSegmentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type smsBroadcastsDeleteSegmentResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type smsBroadcastsDeleteSegmentResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type smsBroadcastsDeleteSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsDeleteSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 412 | 428 | 429>
+}
+
+export type smsBroadcastsDeleteSegmentResponseSuccess = (smsBroadcastsDeleteSegmentResponse204) & {
+  headers: Headers;
+};
+export type smsBroadcastsDeleteSegmentResponseError = (smsBroadcastsDeleteSegmentResponse412 | smsBroadcastsDeleteSegmentResponse428 | smsBroadcastsDeleteSegmentResponse429 | smsBroadcastsDeleteSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsDeleteSegmentResponse = (smsBroadcastsDeleteSegmentResponseSuccess | smsBroadcastsDeleteSegmentResponseError)
+
+export const getSmsBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
+ */
+export const smsBroadcastsDeleteSegment = async (broadcastId: string,
+    headers: SmsBroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<smsBroadcastsDeleteSegmentResponse> => {
+
+  const res = await fetch(getSmsBroadcastsDeleteSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsDeleteSegmentResponse
+}
+
+
+
 export type smsBroadcastsTestSendResponse204 = {
   data: void
   status: 204
 }
 
+export type smsBroadcastsTestSendResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type smsBroadcastsTestSendResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type smsBroadcastsTestSendResponseSuccess = (smsBroadcastsTestSendResponse204) & {
   headers: Headers;
 };
-export type smsBroadcastsTestSendResponseError = (smsBroadcastsTestSendResponseDefault) & {
+export type smsBroadcastsTestSendResponseError = (smsBroadcastsTestSendResponse429 | smsBroadcastsTestSendResponseDefault) & {
   headers: Headers;
 };
 
@@ -7702,20 +8992,137 @@ export const smsBroadcastsTestSend = async (broadcastId: string,
 
 
 
+export type smsBroadcastsUnarchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsUnarchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsUnarchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type smsBroadcastsUnarchiveResponseSuccess = (smsBroadcastsUnarchiveResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsUnarchiveResponseError = (smsBroadcastsUnarchiveResponse429 | smsBroadcastsUnarchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsUnarchiveResponse = (smsBroadcastsUnarchiveResponseSuccess | smsBroadcastsUnarchiveResponseError)
+
+export const getSmsBroadcastsUnarchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/unarchive`
+}
+
+/**
+ * Bring an archived broadcast back to the list, in the send state it had
+ */
+export const smsBroadcastsUnarchive = async (broadcastId: string,
+    headers?: SmsBroadcastsUnarchiveHeaders, options?: RequestInit): Promise<smsBroadcastsUnarchiveResponse> => {
+
+  const res = await fetch(getSmsBroadcastsUnarchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsUnarchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsUnarchiveResponse
+}
+
+
+
+export type smsBroadcastsUnscheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type smsBroadcastsUnscheduleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type smsBroadcastsUnscheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type smsBroadcastsUnscheduleResponseSuccess = (smsBroadcastsUnscheduleResponse200) & {
+  headers: Headers;
+};
+export type smsBroadcastsUnscheduleResponseError = (smsBroadcastsUnscheduleResponse429 | smsBroadcastsUnscheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type smsBroadcastsUnscheduleResponse = (smsBroadcastsUnscheduleResponseSuccess | smsBroadcastsUnscheduleResponseError)
+
+export const getSmsBroadcastsUnscheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/sms-broadcasts/${encodeURIComponent(String(broadcastId))}/unschedule`
+}
+
+/**
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const smsBroadcastsUnschedule = async (broadcastId: string,
+    headers?: SmsBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<smsBroadcastsUnscheduleResponse> => {
+
+  const res = await fetch(getSmsBroadcastsUnscheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: smsBroadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as smsBroadcastsUnscheduleResponse
+}
+
+
+
 export type suppressionsCreateResponse201 = {
   data: SuppressionResource
   status: 201
 }
 
+export type suppressionsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type suppressionsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type suppressionsCreateResponseSuccess = (suppressionsCreateResponse201) & {
   headers: Headers;
 };
-export type suppressionsCreateResponseError = (suppressionsCreateResponseDefault) & {
+export type suppressionsCreateResponseError = (suppressionsCreateResponse429 | suppressionsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -7760,15 +9167,20 @@ export type suppressionsListResponse200 = {
   status: 200
 }
 
+export type suppressionsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type suppressionsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type suppressionsListResponseSuccess = (suppressionsListResponse200) & {
   headers: Headers;
 };
-export type suppressionsListResponseError = (suppressionsListResponseDefault) & {
+export type suppressionsListResponseError = (suppressionsListResponse429 | suppressionsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -7817,15 +9229,20 @@ export type suppressionsGetResponse200 = {
   status: 200
 }
 
+export type suppressionsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type suppressionsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type suppressionsGetResponseSuccess = (suppressionsGetResponse200) & {
   headers: Headers;
 };
-export type suppressionsGetResponseError = (suppressionsGetResponseDefault) & {
+export type suppressionsGetResponseError = (suppressionsGetResponse429 | suppressionsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -7867,15 +9284,20 @@ export type tagsListResponse200 = {
   status: 200
 }
 
+export type tagsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tagsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type tagsListResponseSuccess = (tagsListResponse200) & {
   headers: Headers;
 };
-export type tagsListResponseError = (tagsListResponseDefault) & {
+export type tagsListResponseError = (tagsListResponse429 | tagsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -7924,15 +9346,20 @@ export type tagsDeleteResponse204 = {
   status: 204
 }
 
+export type tagsDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tagsDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type tagsDeleteResponseSuccess = (tagsDeleteResponse204) & {
   headers: Headers;
 };
-export type tagsDeleteResponseError = (tagsDeleteResponseDefault) & {
+export type tagsDeleteResponseError = (tagsDeleteResponse429 | tagsDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -7974,15 +9401,20 @@ export type telegramBroadcastsCreateResponse201 = {
   status: 201
 }
 
+export type telegramBroadcastsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type telegramBroadcastsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type telegramBroadcastsCreateResponseSuccess = (telegramBroadcastsCreateResponse201) & {
   headers: Headers;
 };
-export type telegramBroadcastsCreateResponseError = (telegramBroadcastsCreateResponseDefault) & {
+export type telegramBroadcastsCreateResponseError = (telegramBroadcastsCreateResponse429 | telegramBroadcastsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -8025,15 +9457,20 @@ export type telegramBroadcastsGetResponse200 = {
   status: 200
 }
 
+export type telegramBroadcastsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type telegramBroadcastsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type telegramBroadcastsGetResponseSuccess = (telegramBroadcastsGetResponse200) & {
   headers: Headers;
 };
-export type telegramBroadcastsGetResponseError = (telegramBroadcastsGetResponseDefault) & {
+export type telegramBroadcastsGetResponseError = (telegramBroadcastsGetResponse429 | telegramBroadcastsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -8075,15 +9512,30 @@ export type telegramBroadcastsUpdateResponse200 = {
   status: 200
 }
 
+export type telegramBroadcastsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type telegramBroadcastsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type telegramBroadcastsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type telegramBroadcastsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type telegramBroadcastsUpdateResponseSuccess = (telegramBroadcastsUpdateResponse200) & {
   headers: Headers;
 };
-export type telegramBroadcastsUpdateResponseError = (telegramBroadcastsUpdateResponseDefault) & {
+export type telegramBroadcastsUpdateResponseError = (telegramBroadcastsUpdateResponse412 | telegramBroadcastsUpdateResponse428 | telegramBroadcastsUpdateResponse429 | telegramBroadcastsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -8122,20 +9574,614 @@ export const telegramBroadcastsUpdate = async (broadcastId: string,
 
 
 
+export type telegramBroadcastsArchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsArchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsArchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type telegramBroadcastsArchiveResponseSuccess = (telegramBroadcastsArchiveResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsArchiveResponseError = (telegramBroadcastsArchiveResponse429 | telegramBroadcastsArchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsArchiveResponse = (telegramBroadcastsArchiveResponseSuccess | telegramBroadcastsArchiveResponseError)
+
+export const getTelegramBroadcastsArchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/archive`
+}
+
+/**
+ * Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing.
+ */
+export const telegramBroadcastsArchive = async (broadcastId: string,
+    headers?: TelegramBroadcastsArchiveHeaders, options?: RequestInit): Promise<telegramBroadcastsArchiveResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsArchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsArchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsArchiveResponse
+}
+
+
+
+export type telegramBroadcastsCancelResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsCancelResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsCancelResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type telegramBroadcastsCancelResponseSuccess = (telegramBroadcastsCancelResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsCancelResponseError = (telegramBroadcastsCancelResponse429 | telegramBroadcastsCancelResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsCancelResponse = (telegramBroadcastsCancelResponseSuccess | telegramBroadcastsCancelResponseError)
+
+export const getTelegramBroadcastsCancelUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/cancel`
+}
+
+/**
+ * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
+ */
+export const telegramBroadcastsCancel = async (broadcastId: string,
+    headers?: TelegramBroadcastsCancelHeaders, options?: RequestInit): Promise<telegramBroadcastsCancelResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsCancelUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsCancelResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsCancelResponse
+}
+
+
+
+export type telegramBroadcastsReportResponse200 = {
+  data: BroadcastReport
+  status: 200
+}
+
+export type telegramBroadcastsReportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsReportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type telegramBroadcastsReportResponseSuccess = (telegramBroadcastsReportResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsReportResponseError = (telegramBroadcastsReportResponse429 | telegramBroadcastsReportResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsReportResponse = (telegramBroadcastsReportResponseSuccess | telegramBroadcastsReportResponseError)
+
+export const getTelegramBroadcastsReportUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/report`
+}
+
+/**
+ * Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient
+ */
+export const telegramBroadcastsReport = async (broadcastId: string, options?: RequestInit): Promise<telegramBroadcastsReportResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsReportUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsReportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsReportResponse
+}
+
+
+
+export type telegramBroadcastsReviewResponse200 = {
+  data: BroadcastReview
+  status: 200
+}
+
+export type telegramBroadcastsReviewResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsReviewResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type telegramBroadcastsReviewResponseSuccess = (telegramBroadcastsReviewResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsReviewResponseError = (telegramBroadcastsReviewResponse429 | telegramBroadcastsReviewResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsReviewResponse = (telegramBroadcastsReviewResponseSuccess | telegramBroadcastsReviewResponseError)
+
+export const getTelegramBroadcastsReviewUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/review`
+}
+
+/**
+ * Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Not send-class: over MCP no mcp:send.
+ */
+export const telegramBroadcastsReview = async (broadcastId: string, options?: RequestInit): Promise<telegramBroadcastsReviewResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsReviewUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsReviewResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsReviewResponse
+}
+
+
+
+export type telegramBroadcastsScheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsScheduleResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type telegramBroadcastsScheduleResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type telegramBroadcastsScheduleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsScheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type telegramBroadcastsScheduleResponseSuccess = (telegramBroadcastsScheduleResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsScheduleResponseError = (telegramBroadcastsScheduleResponse412 | telegramBroadcastsScheduleResponse428 | telegramBroadcastsScheduleResponse429 | telegramBroadcastsScheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsScheduleResponse = (telegramBroadcastsScheduleResponseSuccess | telegramBroadcastsScheduleResponseError)
+
+export const getTelegramBroadcastsScheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/schedule`
+}
+
+/**
+ * Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const telegramBroadcastsSchedule = async (broadcastId: string,
+    scheduleBroadcastInput: ScheduleBroadcastInput,
+    headers: TelegramBroadcastsScheduleHeaders, options?: RequestInit): Promise<telegramBroadcastsScheduleResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsScheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(scheduleBroadcastInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsScheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsScheduleResponse
+}
+
+
+
+export type telegramBroadcastsGetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsGetSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsGetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type telegramBroadcastsGetSegmentResponseSuccess = (telegramBroadcastsGetSegmentResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsGetSegmentResponseError = (telegramBroadcastsGetSegmentResponse429 | telegramBroadcastsGetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsGetSegmentResponse = (telegramBroadcastsGetSegmentResponseSuccess | telegramBroadcastsGetSegmentResponseError)
+
+export const getTelegramBroadcastsGetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Read the Segment the broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision
+ */
+export const telegramBroadcastsGetSegment = async (broadcastId: string, options?: RequestInit): Promise<telegramBroadcastsGetSegmentResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsGetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsGetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsGetSegmentResponse
+}
+
+
+
+export type telegramBroadcastsSetSegmentResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsSetSegmentResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type telegramBroadcastsSetSegmentResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type telegramBroadcastsSetSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsSetSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
+}
+
+export type telegramBroadcastsSetSegmentResponseSuccess = (telegramBroadcastsSetSegmentResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsSetSegmentResponseError = (telegramBroadcastsSetSegmentResponse412 | telegramBroadcastsSetSegmentResponse428 | telegramBroadcastsSetSegmentResponse429 | telegramBroadcastsSetSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsSetSegmentResponse = (telegramBroadcastsSetSegmentResponseSuccess | telegramBroadcastsSetSegmentResponseError)
+
+export const getTelegramBroadcastsSetSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409.
+ */
+export const telegramBroadcastsSetSegment = async (broadcastId: string,
+    setBroadcastSegmentInput: SetBroadcastSegmentInput,
+    headers: TelegramBroadcastsSetSegmentHeaders, options?: RequestInit): Promise<telegramBroadcastsSetSegmentResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsSetSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(setBroadcastSegmentInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsSetSegmentResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsSetSegmentResponse
+}
+
+
+
+export type telegramBroadcastsDeleteSegmentResponse204 = {
+  data: void
+  status: 204
+}
+
+export type telegramBroadcastsDeleteSegmentResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type telegramBroadcastsDeleteSegmentResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type telegramBroadcastsDeleteSegmentResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsDeleteSegmentResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 204 | 412 | 428 | 429>
+}
+
+export type telegramBroadcastsDeleteSegmentResponseSuccess = (telegramBroadcastsDeleteSegmentResponse204) & {
+  headers: Headers;
+};
+export type telegramBroadcastsDeleteSegmentResponseError = (telegramBroadcastsDeleteSegmentResponse412 | telegramBroadcastsDeleteSegmentResponse428 | telegramBroadcastsDeleteSegmentResponse429 | telegramBroadcastsDeleteSegmentResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsDeleteSegmentResponse = (telegramBroadcastsDeleteSegmentResponseSuccess | telegramBroadcastsDeleteSegmentResponseError)
+
+export const getTelegramBroadcastsDeleteSegmentUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/segment`
+}
+
+/**
+ * Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409.
+ */
+export const telegramBroadcastsDeleteSegment = async (broadcastId: string,
+    headers: TelegramBroadcastsDeleteSegmentHeaders, options?: RequestInit): Promise<telegramBroadcastsDeleteSegmentResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsDeleteSegmentUrl(broadcastId),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsDeleteSegmentResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsDeleteSegmentResponse
+}
+
+
+
+export type telegramBroadcastsUnarchiveResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsUnarchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsUnarchiveResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type telegramBroadcastsUnarchiveResponseSuccess = (telegramBroadcastsUnarchiveResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsUnarchiveResponseError = (telegramBroadcastsUnarchiveResponse429 | telegramBroadcastsUnarchiveResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsUnarchiveResponse = (telegramBroadcastsUnarchiveResponseSuccess | telegramBroadcastsUnarchiveResponseError)
+
+export const getTelegramBroadcastsUnarchiveUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/unarchive`
+}
+
+/**
+ * Bring an archived broadcast back to the list, in the send state it had
+ */
+export const telegramBroadcastsUnarchive = async (broadcastId: string,
+    headers?: TelegramBroadcastsUnarchiveHeaders, options?: RequestInit): Promise<telegramBroadcastsUnarchiveResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsUnarchiveUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsUnarchiveResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsUnarchiveResponse
+}
+
+
+
+export type telegramBroadcastsUnscheduleResponse200 = {
+  data: BroadcastSummary
+  status: 200
+}
+
+export type telegramBroadcastsUnscheduleResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type telegramBroadcastsUnscheduleResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type telegramBroadcastsUnscheduleResponseSuccess = (telegramBroadcastsUnscheduleResponse200) & {
+  headers: Headers;
+};
+export type telegramBroadcastsUnscheduleResponseError = (telegramBroadcastsUnscheduleResponse429 | telegramBroadcastsUnscheduleResponseDefault) & {
+  headers: Headers;
+};
+
+export type telegramBroadcastsUnscheduleResponse = (telegramBroadcastsUnscheduleResponseSuccess | telegramBroadcastsUnscheduleResponseError)
+
+export const getTelegramBroadcastsUnscheduleUrl = (broadcastId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/telegram-broadcasts/${encodeURIComponent(String(broadcastId))}/unschedule`
+}
+
+/**
+ * Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
+ */
+export const telegramBroadcastsUnschedule = async (broadcastId: string,
+    headers?: TelegramBroadcastsUnscheduleHeaders, options?: RequestInit): Promise<telegramBroadcastsUnscheduleResponse> => {
+
+  const res = await fetch(getTelegramBroadcastsUnscheduleUrl(broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: telegramBroadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as telegramBroadcastsUnscheduleResponse
+}
+
+
+
 export type templatesListResponse200 = {
   data: TemplatePage
   status: 200
 }
 
+export type templatesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type templatesListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type templatesListResponseSuccess = (templatesListResponse200) & {
   headers: Headers;
 };
-export type templatesListResponseError = (templatesListResponseDefault) & {
+export type templatesListResponseError = (templatesListResponse429 | templatesListResponseDefault) & {
   headers: Headers;
 };
 
@@ -8192,15 +10238,20 @@ export type templatesCreateResponse201 = {
   status: 201
 }
 
+export type templatesCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type templatesCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type templatesCreateResponseSuccess = (templatesCreateResponse201) & {
   headers: Headers;
 };
-export type templatesCreateResponseError = (templatesCreateResponseDefault) & {
+export type templatesCreateResponseError = (templatesCreateResponse429 | templatesCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -8243,15 +10294,20 @@ export type templatesGetResponse200 = {
   status: 200
 }
 
+export type templatesGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type templatesGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type templatesGetResponseSuccess = (templatesGetResponse200) & {
   headers: Headers;
 };
-export type templatesGetResponseError = (templatesGetResponseDefault) & {
+export type templatesGetResponseError = (templatesGetResponse429 | templatesGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -8293,15 +10349,30 @@ export type templatesUpdateResponse200 = {
   status: 200
 }
 
+export type templatesUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type templatesUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type templatesUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type templatesUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type templatesUpdateResponseSuccess = (templatesUpdateResponse200) & {
   headers: Headers;
 };
-export type templatesUpdateResponseError = (templatesUpdateResponseDefault) & {
+export type templatesUpdateResponseError = (templatesUpdateResponse412 | templatesUpdateResponse428 | templatesUpdateResponse429 | templatesUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -8346,15 +10417,20 @@ export type templatesDeleteResponse204 = {
   status: 204
 }
 
+export type templatesDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type templatesDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type templatesDeleteResponseSuccess = (templatesDeleteResponse204) & {
   headers: Headers;
 };
-export type templatesDeleteResponseError = (templatesDeleteResponseDefault) & {
+export type templatesDeleteResponseError = (templatesDeleteResponse429 | templatesDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -8396,15 +10472,20 @@ export type tokensCreateResponse201 = {
   status: 201
 }
 
+export type tokensCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tokensCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type tokensCreateResponseSuccess = (tokensCreateResponse201) & {
   headers: Headers;
 };
-export type tokensCreateResponseError = (tokensCreateResponseDefault) & {
+export type tokensCreateResponseError = (tokensCreateResponse429 | tokensCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -8447,15 +10528,20 @@ export type tokensListResponse200 = {
   status: 200
 }
 
+export type tokensListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tokensListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type tokensListResponseSuccess = (tokensListResponse200) & {
   headers: Headers;
 };
-export type tokensListResponseError = (tokensListResponseDefault) & {
+export type tokensListResponseError = (tokensListResponse429 | tokensListResponseDefault) & {
   headers: Headers;
 };
 
@@ -8504,15 +10590,20 @@ export type tokensGetResponse200 = {
   status: 200
 }
 
+export type tokensGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tokensGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type tokensGetResponseSuccess = (tokensGetResponse200) & {
   headers: Headers;
 };
-export type tokensGetResponseError = (tokensGetResponseDefault) & {
+export type tokensGetResponseError = (tokensGetResponse429 | tokensGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -8554,15 +10645,20 @@ export type tokensDeleteResponse204 = {
   status: 204
 }
 
+export type tokensDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type tokensDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type tokensDeleteResponseSuccess = (tokensDeleteResponse204) & {
   headers: Headers;
 };
-export type tokensDeleteResponseError = (tokensDeleteResponseDefault) & {
+export type tokensDeleteResponseError = (tokensDeleteResponse429 | tokensDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -8604,15 +10700,20 @@ export type topicsListResponse200 = {
   status: 200
 }
 
+export type topicsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type topicsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type topicsListResponseSuccess = (topicsListResponse200) & {
   headers: Headers;
 };
-export type topicsListResponseError = (topicsListResponseDefault) & {
+export type topicsListResponseError = (topicsListResponse429 | topicsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -8661,15 +10762,20 @@ export type topicsCreateResponse201 = {
   status: 201
 }
 
+export type topicsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type topicsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type topicsCreateResponseSuccess = (topicsCreateResponse201) & {
   headers: Headers;
 };
-export type topicsCreateResponseError = (topicsCreateResponseDefault) & {
+export type topicsCreateResponseError = (topicsCreateResponse429 | topicsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -8712,15 +10818,20 @@ export type topicsGetResponse200 = {
   status: 200
 }
 
+export type topicsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type topicsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type topicsGetResponseSuccess = (topicsGetResponse200) & {
   headers: Headers;
 };
-export type topicsGetResponseError = (topicsGetResponseDefault) & {
+export type topicsGetResponseError = (topicsGetResponse429 | topicsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -8762,15 +10873,30 @@ export type topicsUpdateResponse200 = {
   status: 200
 }
 
+export type topicsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type topicsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type topicsUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type topicsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type topicsUpdateResponseSuccess = (topicsUpdateResponse200) & {
   headers: Headers;
 };
-export type topicsUpdateResponseError = (topicsUpdateResponseDefault) & {
+export type topicsUpdateResponseError = (topicsUpdateResponse412 | topicsUpdateResponse428 | topicsUpdateResponse429 | topicsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -8815,15 +10941,20 @@ export type topicsArchiveResponse200 = {
   status: 200
 }
 
+export type topicsArchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type topicsArchiveResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type topicsArchiveResponseSuccess = (topicsArchiveResponse200) & {
   headers: Headers;
 };
-export type topicsArchiveResponseError = (topicsArchiveResponseDefault) & {
+export type topicsArchiveResponseError = (topicsArchiveResponse429 | topicsArchiveResponseDefault) & {
   headers: Headers;
 };
 
@@ -8866,15 +10997,20 @@ export type topicsUnarchiveResponse200 = {
   status: 200
 }
 
+export type topicsUnarchiveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type topicsUnarchiveResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type topicsUnarchiveResponseSuccess = (topicsUnarchiveResponse200) & {
   headers: Headers;
 };
-export type topicsUnarchiveResponseError = (topicsUnarchiveResponseDefault) & {
+export type topicsUnarchiveResponseError = (topicsUnarchiveResponse429 | topicsUnarchiveResponseDefault) & {
   headers: Headers;
 };
 
@@ -8917,15 +11053,20 @@ export type trackingDomainsListResponse200 = {
   status: 200
 }
 
+export type trackingDomainsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type trackingDomainsListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type trackingDomainsListResponseSuccess = (trackingDomainsListResponse200) & {
   headers: Headers;
 };
-export type trackingDomainsListResponseError = (trackingDomainsListResponseDefault) & {
+export type trackingDomainsListResponseError = (trackingDomainsListResponse429 | trackingDomainsListResponseDefault) & {
   headers: Headers;
 };
 
@@ -8967,15 +11108,20 @@ export type trackingDomainsCreateResponse201 = {
   status: 201
 }
 
+export type trackingDomainsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type trackingDomainsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type trackingDomainsCreateResponseSuccess = (trackingDomainsCreateResponse201) & {
   headers: Headers;
 };
-export type trackingDomainsCreateResponseError = (trackingDomainsCreateResponseDefault) & {
+export type trackingDomainsCreateResponseError = (trackingDomainsCreateResponse429 | trackingDomainsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -9018,15 +11164,20 @@ export type trackingDomainsGetResponse200 = {
   status: 200
 }
 
+export type trackingDomainsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type trackingDomainsGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type trackingDomainsGetResponseSuccess = (trackingDomainsGetResponse200) & {
   headers: Headers;
 };
-export type trackingDomainsGetResponseError = (trackingDomainsGetResponseDefault) & {
+export type trackingDomainsGetResponseError = (trackingDomainsGetResponse429 | trackingDomainsGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -9068,15 +11219,20 @@ export type trackingDomainsRemoveResponse204 = {
   status: 204
 }
 
+export type trackingDomainsRemoveResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type trackingDomainsRemoveResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type trackingDomainsRemoveResponseSuccess = (trackingDomainsRemoveResponse204) & {
   headers: Headers;
 };
-export type trackingDomainsRemoveResponseError = (trackingDomainsRemoveResponseDefault) & {
+export type trackingDomainsRemoveResponseError = (trackingDomainsRemoveResponse429 | trackingDomainsRemoveResponseDefault) & {
   headers: Headers;
 };
 
@@ -9118,15 +11274,20 @@ export type trackingDomainsVerifyResponse200 = {
   status: 200
 }
 
+export type trackingDomainsVerifyResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type trackingDomainsVerifyResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type trackingDomainsVerifyResponseSuccess = (trackingDomainsVerifyResponse200) & {
   headers: Headers;
 };
-export type trackingDomainsVerifyResponseError = (trackingDomainsVerifyResponseDefault) & {
+export type trackingDomainsVerifyResponseError = (trackingDomainsVerifyResponse429 | trackingDomainsVerifyResponseDefault) & {
   headers: Headers;
 };
 
@@ -9169,15 +11330,20 @@ export type unsubscribeLiftsCreateResponse200 = {
   status: 200
 }
 
+export type unsubscribeLiftsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type unsubscribeLiftsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type unsubscribeLiftsCreateResponseSuccess = (unsubscribeLiftsCreateResponse200) & {
   headers: Headers;
 };
-export type unsubscribeLiftsCreateResponseError = (unsubscribeLiftsCreateResponseDefault) & {
+export type unsubscribeLiftsCreateResponseError = (unsubscribeLiftsCreateResponse429 | unsubscribeLiftsCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -9229,15 +11395,20 @@ export type unsubscribesCreateResponse201 = {
   status: 201
 }
 
+export type unsubscribesCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type unsubscribesCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type unsubscribesCreateResponseSuccess = (unsubscribesCreateResponse201) & {
   headers: Headers;
 };
-export type unsubscribesCreateResponseError = (unsubscribesCreateResponseDefault) & {
+export type unsubscribesCreateResponseError = (unsubscribesCreateResponse429 | unsubscribesCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -9286,15 +11457,20 @@ export type unsubscribesListResponse200 = {
   status: 200
 }
 
+export type unsubscribesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type unsubscribesListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type unsubscribesListResponseSuccess = (unsubscribesListResponse200) & {
   headers: Headers;
 };
-export type unsubscribesListResponseError = (unsubscribesListResponseDefault) & {
+export type unsubscribesListResponseError = (unsubscribesListResponse429 | unsubscribesListResponseDefault) & {
   headers: Headers;
 };
 
@@ -9343,15 +11519,20 @@ export type unsubscribesGetResponse200 = {
   status: 200
 }
 
+export type unsubscribesGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type unsubscribesGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type unsubscribesGetResponseSuccess = (unsubscribesGetResponse200) & {
   headers: Headers;
 };
-export type unsubscribesGetResponseError = (unsubscribesGetResponseDefault) & {
+export type unsubscribesGetResponseError = (unsubscribesGetResponse429 | unsubscribesGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -9393,15 +11574,20 @@ export type visitorsDeleteResponse204 = {
   status: 204
 }
 
+export type visitorsDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type visitorsDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type visitorsDeleteResponseSuccess = (visitorsDeleteResponse204) & {
   headers: Headers;
 };
-export type visitorsDeleteResponseError = (visitorsDeleteResponseDefault) & {
+export type visitorsDeleteResponseError = (visitorsDeleteResponse429 | visitorsDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -9453,15 +11639,20 @@ export type webhooksListResponse200 = {
   status: 200
 }
 
+export type webhooksListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type webhooksListResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type webhooksListResponseSuccess = (webhooksListResponse200) & {
   headers: Headers;
 };
-export type webhooksListResponseError = (webhooksListResponseDefault) & {
+export type webhooksListResponseError = (webhooksListResponse429 | webhooksListResponseDefault) & {
   headers: Headers;
 };
 
@@ -9510,15 +11701,20 @@ export type webhooksCreateResponse201 = {
   status: 201
 }
 
+export type webhooksCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type webhooksCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 201>
+  status: Exclude<HTTPStatusCodes, 201 | 429>
 }
 
 export type webhooksCreateResponseSuccess = (webhooksCreateResponse201) & {
   headers: Headers;
 };
-export type webhooksCreateResponseError = (webhooksCreateResponseDefault) & {
+export type webhooksCreateResponseError = (webhooksCreateResponse429 | webhooksCreateResponseDefault) & {
   headers: Headers;
 };
 
@@ -9561,15 +11757,20 @@ export type webhooksGetResponse200 = {
   status: 200
 }
 
+export type webhooksGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type webhooksGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type webhooksGetResponseSuccess = (webhooksGetResponse200) & {
   headers: Headers;
 };
-export type webhooksGetResponseError = (webhooksGetResponseDefault) & {
+export type webhooksGetResponseError = (webhooksGetResponse429 | webhooksGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -9611,15 +11812,30 @@ export type webhooksUpdateResponse200 = {
   status: 200
 }
 
+export type webhooksUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type webhooksUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
+export type webhooksUpdateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type webhooksUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type webhooksUpdateResponseSuccess = (webhooksUpdateResponse200) & {
   headers: Headers;
 };
-export type webhooksUpdateResponseError = (webhooksUpdateResponseDefault) & {
+export type webhooksUpdateResponseError = (webhooksUpdateResponse412 | webhooksUpdateResponse428 | webhooksUpdateResponse429 | webhooksUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -9663,15 +11879,20 @@ export type webhooksDeleteResponse204 = {
   status: 204
 }
 
+export type webhooksDeleteResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type webhooksDeleteResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 204 | 429>
 }
 
 export type webhooksDeleteResponseSuccess = (webhooksDeleteResponse204) & {
   headers: Headers;
 };
-export type webhooksDeleteResponseError = (webhooksDeleteResponseDefault) & {
+export type webhooksDeleteResponseError = (webhooksDeleteResponse429 | webhooksDeleteResponseDefault) & {
   headers: Headers;
 };
 
@@ -9713,15 +11934,20 @@ export type webhooksRegenerateSecretResponse200 = {
   status: 200
 }
 
+export type webhooksRegenerateSecretResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type webhooksRegenerateSecretResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type webhooksRegenerateSecretResponseSuccess = (webhooksRegenerateSecretResponse200) & {
   headers: Headers;
 };
-export type webhooksRegenerateSecretResponseError = (webhooksRegenerateSecretResponseDefault) & {
+export type webhooksRegenerateSecretResponseError = (webhooksRegenerateSecretResponse429 | webhooksRegenerateSecretResponseDefault) & {
   headers: Headers;
 };
 
@@ -9759,41 +11985,46 @@ export const webhooksRegenerateSecret = async (webhookId: string,
 
 
 
-export type webhooksTestResponse200 = {
+export type webhooksCreateTestDeliveryResponse200 = {
   data: WebhookTestResult
   status: 200
 }
 
-export type webhooksTestResponseDefault = {
+export type webhooksCreateTestDeliveryResponse429 = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: 429
 }
 
-export type webhooksTestResponseSuccess = (webhooksTestResponse200) & {
+export type webhooksCreateTestDeliveryResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type webhooksCreateTestDeliveryResponseSuccess = (webhooksCreateTestDeliveryResponse200) & {
   headers: Headers;
 };
-export type webhooksTestResponseError = (webhooksTestResponseDefault) & {
+export type webhooksCreateTestDeliveryResponseError = (webhooksCreateTestDeliveryResponse429 | webhooksCreateTestDeliveryResponseDefault) & {
   headers: Headers;
 };
 
-export type webhooksTestResponse = (webhooksTestResponseSuccess | webhooksTestResponseError)
+export type webhooksCreateTestDeliveryResponse = (webhooksCreateTestDeliveryResponseSuccess | webhooksCreateTestDeliveryResponseError)
 
-export const getWebhooksTestUrl = (webhookId: string,) => {
-
-
+export const getWebhooksCreateTestDeliveryUrl = (webhookId: string,) => {
 
 
-  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/test`
+
+
+  return `${externalConfig.baseUrl}/webhooks/${encodeURIComponent(String(webhookId))}/test-deliveries`
 }
 
 /**
  * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
  */
-export const webhooksTest = async (webhookId: string,
+export const webhooksCreateTestDelivery = async (webhookId: string,
     testWebhookInput: TestWebhookInput,
-    headers?: WebhooksTestHeaders, options?: RequestInit): Promise<webhooksTestResponse> => {
+    headers?: WebhooksCreateTestDeliveryHeaders, options?: RequestInit): Promise<webhooksCreateTestDeliveryResponse> => {
 
-  const res = await fetch(getWebhooksTestUrl(webhookId),
+  const res = await fetch(getWebhooksCreateTestDeliveryUrl(webhookId),
   {
     ...options,
     method: 'POST',
@@ -9805,8 +12036,8 @@ export const webhooksTest = async (webhookId: string,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: webhooksTestResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as webhooksTestResponse
+  const data: webhooksCreateTestDeliveryResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as webhooksCreateTestDeliveryResponse
 }
 
 
@@ -9816,15 +12047,20 @@ export type workspaceGetResponse200 = {
   status: 200
 }
 
+export type workspaceGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type workspaceGetResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type workspaceGetResponseSuccess = (workspaceGetResponse200) & {
   headers: Headers;
 };
-export type workspaceGetResponseError = (workspaceGetResponseDefault) & {
+export type workspaceGetResponseError = (workspaceGetResponse429 | workspaceGetResponseDefault) & {
   headers: Headers;
 };
 
@@ -9874,15 +12110,20 @@ export type workspaceControlGroupReportResponse200 = {
   status: 200
 }
 
+export type workspaceControlGroupReportResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type workspaceControlGroupReportResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type workspaceControlGroupReportResponseSuccess = (workspaceControlGroupReportResponse200) & {
   headers: Headers;
 };
-export type workspaceControlGroupReportResponseError = (workspaceControlGroupReportResponseDefault) & {
+export type workspaceControlGroupReportResponseError = (workspaceControlGroupReportResponse429 | workspaceControlGroupReportResponseDefault) & {
   headers: Headers;
 };
 
@@ -9929,15 +12170,20 @@ export type workspaceSendingRulesResponse200 = {
   status: 200
 }
 
+export type workspaceSendingRulesResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
 export type workspaceSendingRulesResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 200 | 429>
 }
 
 export type workspaceSendingRulesResponseSuccess = (workspaceSendingRulesResponse200) & {
   headers: Headers;
 };
-export type workspaceSendingRulesResponseError = (workspaceSendingRulesResponseDefault) & {
+export type workspaceSendingRulesResponseError = (workspaceSendingRulesResponse429 | workspaceSendingRulesResponseDefault) & {
   headers: Headers;
 };
 

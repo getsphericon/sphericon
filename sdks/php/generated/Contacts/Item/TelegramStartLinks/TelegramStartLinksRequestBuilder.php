@@ -41,6 +41,7 @@ class TelegramStartLinksRequestBuilder extends BaseRequestBuilder
     public function post(IssueTelegramStartLinkInput $body, ?TelegramStartLinksRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TelegramStartLinkResource::class, 'createFromDiscriminatorValue'], $errorMappings);

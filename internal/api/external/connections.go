@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 )
 
-func (h *Handlers) ConnectionsCatalog(ctx context.Context) (*externalapi.ProviderCatalogList, error) {
+func (h *Handlers) ProvidersList(ctx context.Context) (*externalapi.ProviderCatalogList, error) {
 	entries, err := h.ProviderCatalog.Entries(ctx)
 	if err != nil {
 		return nil, err
@@ -103,7 +103,7 @@ func (h *Handlers) ConnectionsSenderOptions(ctx context.Context, req *externalap
 	return &resource, nil
 }
 
-func (h *Handlers) ConnectionsCheck(ctx context.Context, params externalapi.ConnectionsCheckParams) (*externalapi.ConnectionCheck, error) {
+func (h *Handlers) ConnectionsCreateCheck(ctx context.Context, params externalapi.ConnectionsCreateCheckParams) (*externalapi.ConnectionCheck, error) {
 	report, err := h.Connections.Check(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err

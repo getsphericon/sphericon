@@ -1249,12 +1249,13 @@ var sendingPackage = do.Package(
 			return nil, err
 		}
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i), hooks, cfg.AppURL), nil
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i),
+			integrations.Config{Hooks: hooks, AppURL: cfg.AppURL, Now: do.MustInvoke[Clock](i)}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Ingest, error) {
 		return integrations.NewIngest(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*inboundhandler.Handler](i),
 			do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*messaging.Catalog](i),
-			do.MustInvoke[*config.Config](i).AppURL), nil
+			integrations.IngestConfig{AppURL: do.MustInvoke[*config.Config](i).AppURL, Now: do.MustInvoke[Clock](i)}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.EmailProvider, error) {
 		return integrations.NewEmailProvider(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
