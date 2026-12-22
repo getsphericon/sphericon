@@ -14,11 +14,15 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -134,6 +138,85 @@ func TestAnExitDuringTheLastAttemptStillSettlesTheMessage(t *testing.T) {
 	assert.Equal(t, runstate.ProgressStateExited, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	message := messageOf(t, env, runID)
 	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
+}
+
+// The Enrollment ended while its message waited for a retry: the retry sends nothing and gives the
+// message up, which would stay pending for good.
+func TestARetryAfterAnExitSettlesTheMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	mailbox := newMailbox()
+	runID := int64(fixtures.AutomationRunJobsEmailsThenTagExitedID)
+
+	err := workStep(t, env, stepperWith(env, newMod(env, resolvingTo(mailbox.sender))), runID, 2)
+
+	require.NoError(t, err)
+	assert.Empty(t, mailbox.sent())
+	message := messageOf(t, env, runID)
+	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
+	assert.Equal(t, "the enrollment ended before the message was sent", lo.FromPtr(message.Failure))
+	assert.Equal(t, runstate.ProgressStateExited, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+}
+
+// exitingFence is a Fencer that ends the Enrollment run just before the effect, which it then refuses, or
+// right after it.
+func exitingFence(t *testing.T, env *testhelper.TestEnv, run *ent.AutomationRun, before bool) automations.Fencer {
+	t.Helper()
+	exit := func(ctx context.Context, s *ent.Scoped) {
+		// test writes: the exit that overtakes the retry is the operation under test: the caller asserts the Enrollment and the message it leaves
+		exited, err := env.ExitEnrollment(ctx, s, run.AutomationID, run.ContactID)
+		require.NoError(t, err)
+		require.True(t, exited)
+	}
+	return func(ctx context.Context, s *ent.Scoped, _ int64, effect func(context.Context) error) error {
+		if before {
+			exit(ctx, s)
+			return lifecycle.ErrInvalidTransition
+		}
+		err := effect(ctx)
+		exit(ctx, s)
+		return err
+	}
+}
+
+// stepperFenced is the Step execution over mod behind fence, on the clock now.
+func stepperFenced(env *testhelper.TestEnv, mod *outboundmessages.Module, fence automations.Fencer, now func() time.Time) *automations.StepExecution {
+	effects := automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil)
+	return automations.NewStepExecution(env.Bus, mod, effects, fence, now)
+}
+
+// The exit may also come after the retry read the Enrollment as active: its fence then refuses the send.
+func TestARetryAnExitOvertakesSettlesTheMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	mailbox := newMailbox()
+	runID := int64(fixtures.AutomationRunJobsEmailsThenTagRetryingID)
+	fence := exitingFence(t, env, env.Unscoped.AutomationRun.GetX(t.Context(), runID), true)
+
+	err := workStep(t, env, stepperFenced(env, newMod(env, resolvingTo(mailbox.sender)), fence, time.Now), runID, 2)
+
+	require.NoError(t, err)
+	assert.Empty(t, mailbox.sent())
+	message := messageOf(t, env, runID)
+	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
+	assert.Equal(t, runstate.ProgressStateExited, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+}
+
+// A retry the Sending window defers waits with its message still pending. An exit before the wait is
+// recorded leaves nothing queued, so the message is settled then.
+func TestADeferredRetryAnExitOvertakesSettlesTheMessage(t *testing.T) {
+	night := testhelper.NewClock(tomorrowAt(lo.Must(time.LoadLocation("America/Los_Angeles")), 22))
+	env := testhelper.Setup(t, testhelper.WithClock(night.Now))
+	env.JcWindowAutoTwilio(t)
+	runID := int64(fixtures.AutomationRunJcWindowAutoHiThenTagWrenID)
+	fence := exitingFence(t, env, env.Unscoped.AutomationRun.GetX(t.Context(), runID), false)
+
+	err := workStep(t, env, stepperFenced(env, testhelper.Module[*outboundmessages.Module](env), fence, night.Now), runID, 2)
+
+	require.NoError(t, err)
+	assert.Empty(t, env.Twilio.Messages())
+	message := messageOf(t, env, runID)
+	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
+	queued := queuedSteps(t, env)
+	assert.Empty(t, queued)
 }
 
 // aliceStep is the job of the Step Alice's Enrollment stands on.

@@ -130,6 +130,61 @@
   workspace_id: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# A claim the provider's failure released for a retry: the first email of
+# AutomationRunJobsEmailsThenTagExited.
+- id: 7805 # fixture: OutboundMessageLeftForRetry
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:7805:11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  channel: email
+  destination: emma.sql@codebasics.dev
+  contact_id: 101
+  automation_id: 5568
+  automation_run_id: 7805
+  automation_version_id: 5568
+  automation_version_number: 1
+  automation_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# The same of AutomationRunJobsEmailsThenTagRetrying, still active.
+- id: 7806 # fixture: OutboundMessageWaitingForRetry
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:7806:11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  channel: email
+  destination: noah.js@codebasics.dev
+  contact_id: 102
+  automation_id: 5568
+  automation_run_id: 7806
+  automation_version_id: 5568
+  automation_version_number: 1
+  automation_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# The same of a text: AutomationRunJcWindowAutoHiThenTagWren's.
+- id: 928041 # fixture: OutboundMessageJcWindowAutoWren
+  kind: automation
+  sending_source: automation
+  idempotency_key: 'automation:928041:6f73f046-74b3-47f9-bb72-6a48931541e3'
+  channel: sms
+  destination: '+14155550841'
+  contact_id: 928041
+  automation_id: 928040
+  automation_run_id: 928041
+  automation_version_id: 928040
+  automation_version_number: 1
+  automation_step_id: '6f73f046-74b3-47f9-bb72-6a48931541e3'
+  delivery_state: pending
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 928040
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 
 # Usage of the Integrations over the trailing 24 hours (ADR 0023): two sends inside the
 # window and one outside it through the default Integration (1), one inside through the

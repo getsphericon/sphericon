@@ -2257,6 +2257,8 @@ const (
 	AutomationRunJcSmsHiThenTagTessID = 928020
 	// AutomationRunJcWindowAutoHiThenTagTessID is from fixtures/automation_runs.
 	AutomationRunJcWindowAutoHiThenTagTessID = 928040
+	// AutomationRunJcWindowAutoHiThenTagWrenID is from fixtures/automation_runs.
+	AutomationRunJcWindowAutoHiThenTagWrenID = 928041
 	// AutomationRunJeNewYorkWaitUntilReportNoFieldID is from fixtures/automation_runs.
 	AutomationRunJeNewYorkWaitUntilReportNoFieldID = 1080003
 	// AutomationRunJeNewYorkWaitUntilReportTrialBeyondID is from fixtures/automation_runs.
@@ -2289,10 +2291,14 @@ const (
 	AutomationRunJobsEmailsThenTagAliceID = 7800
 	// AutomationRunJobsEmailsThenTagComplainedID is from fixtures/automation_runs.
 	AutomationRunJobsEmailsThenTagComplainedID = 7802
+	// AutomationRunJobsEmailsThenTagExitedID is from fixtures/automation_runs.
+	AutomationRunJobsEmailsThenTagExitedID = 7805
 	// AutomationRunJobsEmailsThenTagHandedOverID is from fixtures/automation_runs.
 	AutomationRunJobsEmailsThenTagHandedOverID = 7804
 	// AutomationRunJobsEmailsThenTagNoEmailID is from fixtures/automation_runs.
 	AutomationRunJobsEmailsThenTagNoEmailID = 7801
+	// AutomationRunJobsEmailsThenTagRetryingID is from fixtures/automation_runs.
+	AutomationRunJobsEmailsThenTagRetryingID = 7806
 	// AutomationRunJobsEmailsThenTagUnsubscribedEverythingID is from fixtures/automation_runs.
 	AutomationRunJobsEmailsThenTagUnsubscribedEverythingID = 7803
 	// AutomationRunJobsEmptyStepsID is from fixtures/automation_runs.
@@ -6451,6 +6457,12 @@ const (
 	ContactJcWindowAutoTessID = 928040
 	// ContactJcWindowAutoTessPhone is from fixtures/contacts.
 	ContactJcWindowAutoTessPhone = "+14155550840"
+	// ContactJcWindowAutoWrenEmail is from fixtures/contacts.
+	ContactJcWindowAutoWrenEmail = "wren@jcwindowauto.example.com"
+	// ContactJcWindowAutoWrenID is from fixtures/contacts.
+	ContactJcWindowAutoWrenID = 928041
+	// ContactJcWindowAutoWrenPhone is from fixtures/contacts.
+	ContactJcWindowAutoWrenPhone = "+14155550841"
 	// ContactJcWindowBeaEmail is from fixtures/contacts.
 	ContactJcWindowBeaEmail = "bea@jcwindow.example.com"
 	// ContactJcWindowBeaID is from fixtures/contacts.
@@ -13653,6 +13665,10 @@ const (
 	OutboundMessageJcTrackWithdrawnDestination = "withdrawn@jctrack.example"
 	// OutboundMessageJcTrackWithdrawnID is from fixtures/outbound_messages.
 	OutboundMessageJcTrackWithdrawnID = 1100050
+	// OutboundMessageJcWindowAutoWrenDestination is from fixtures/outbound_messages.
+	OutboundMessageJcWindowAutoWrenDestination = "+14155550841"
+	// OutboundMessageJcWindowAutoWrenID is from fixtures/outbound_messages.
+	OutboundMessageJcWindowAutoWrenID = 928041
 	// OutboundMessageJcWindowBea1Destination is from fixtures/outbound_messages.
 	OutboundMessageJcWindowBea1Destination = "+16175559831"
 	// OutboundMessageJcWindowBea1ID is from fixtures/outbound_messages.
@@ -13691,6 +13707,10 @@ const (
 	OutboundMessageLedgerAutomationTelegramAgainID = 15564
 	// OutboundMessageLedgerAutomationTelegramID is from fixtures/outbound_messages.
 	OutboundMessageLedgerAutomationTelegramID = 15563
+	// OutboundMessageLeftForRetryDestination is from fixtures/outbound_messages.
+	OutboundMessageLeftForRetryDestination = "emma.sql@codebasics.dev"
+	// OutboundMessageLeftForRetryID is from fixtures/outbound_messages.
+	OutboundMessageLeftForRetryID = 7805
 	// OutboundMessageLumonBouncedConfirmationDestination is from fixtures/outbound_messages.
 	OutboundMessageLumonBouncedConfirmationDestination = "confirmed@lumon.test"
 	// OutboundMessageLumonBouncedConfirmationID is from fixtures/outbound_messages.
@@ -13855,6 +13875,10 @@ const (
 	OutboundMessageUnengagedSecondDestination = "mason.sql@codebasics.dev"
 	// OutboundMessageUnengagedSecondID is from fixtures/outbound_messages.
 	OutboundMessageUnengagedSecondID = 11006
+	// OutboundMessageWaitingForRetryDestination is from fixtures/outbound_messages.
+	OutboundMessageWaitingForRetryDestination = "noah.js@codebasics.dev"
+	// OutboundMessageWaitingForRetryID is from fixtures/outbound_messages.
+	OutboundMessageWaitingForRetryID = 7806
 	// OutboundMessageWelcomeDestination is from fixtures/outbound_messages.
 	OutboundMessageWelcomeDestination = "liam.python@codebasics.dev"
 	// OutboundMessageWelcomeID is from fixtures/outbound_messages.

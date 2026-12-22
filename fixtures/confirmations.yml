@@ -833,6 +833,17 @@
   workspace_id: 928040
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+- id: 928041
+  channel: sms
+  destination: '+14155550841'
+  provenance: imported
+  wording: Yes, text me offers from Jc window auto. Reply STOP to opt out.
+  source: checkout form
+  brand: Jc window auto
+  contact_id: 928041
+  workspace_id: 928040
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
 # OrWindowNY: the SMS Confirmations of its confirmed phones, Sal's suppressed one too.
 - id: 938051
   channel: sms

@@ -1503,6 +1503,31 @@
   began_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Emma's: she left it while its first email waited for a retry (OutboundMessageLeftForRetry).
+- id: 7805 # fixture: AutomationRunJobsEmailsThenTagExited
+  automation_id: 5568
+  version_id: 5568
+  contact_id: 101
+  ordinal: 1
+  workspace_id: 1
+  progress_state: exited
+  current_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  began_at: '{{daysAgo 1}}'
+  ended_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# Noah's: its first email waits for a retry (OutboundMessageWaitingForRetry).
+- id: 7806 # fixture: AutomationRunJobsEmailsThenTagRetrying
+  automation_id: 5568
+  version_id: 5568
+  contact_id: 102
+  ordinal: 1
+  workspace_id: 1
+  progress_state: active
+  current_step_id: '11bbd2a8-1c74-5ea8-8d63-b2bb27f4f0c6'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 
 # Quahog (workspace 92): Quinn's Enrollments in its HTTP Automations, on the HTTP step. The one in
 # AutomationQuahogHookEvent began on the http_demo Event and carries it.
@@ -1976,6 +2001,18 @@
   automation_id: 928040
   version_id: 928040
   contact_id: 928040
+  ordinal: 1
+  workspace_id: 928040
+  progress_state: active
+  current_step_id: '6f73f046-74b3-47f9-bb72-6a48931541e3'
+  began_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# JcWindowAuto: Wren on the same text, which waits for a retry (OutboundMessageJcWindowAutoWren).
+- id: 928041 # fixture: AutomationRunJcWindowAutoHiThenTagWren
+  automation_id: 928040
+  version_id: 928040
+  contact_id: 928041
   ordinal: 1
   workspace_id: 928040
   progress_state: active
