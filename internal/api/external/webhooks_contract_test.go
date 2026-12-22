@@ -52,12 +52,13 @@ func TestExternalContractHasAWebhookPerEventType(t *testing.T) {
 	require.NotEmpty(t, members)
 
 	posted := map[string]string{}
-	var postedRefs, memberRefs []string
+	postedRefs := make([]string, 0, len(spec.Webhooks))
 	for name, hook := range spec.Webhooks {
 		schema := hook.Post.RequestBody.Content["application/json"].Schema
 		posted[schema.Ref] = name
 		postedRefs = append(postedRefs, schema.Ref)
 	}
+	memberRefs := make([]string, 0, len(members))
 	for _, m := range members {
 		memberRefs = append(memberRefs, m.Ref)
 	}

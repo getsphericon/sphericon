@@ -77,6 +77,7 @@ import (
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -1646,8 +1647,8 @@ func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.Persona
 		tokenscopePersonalScope = tokenscope.PersonalScopeTrackingDomainsWrite
 	case site.PersonalScopeWebhooksRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeWebhooksRead
-	case site.PersonalScopeWebhooksRegenerate:
-		tokenscopePersonalScope = tokenscope.PersonalScopeWebhooksRegenerate
+	case site.PersonalScopeWebhooksRotate:
+		tokenscopePersonalScope = tokenscope.PersonalScopeWebhooksRotate
 	case site.PersonalScopeWebhooksTest:
 		tokenscopePersonalScope = tokenscope.PersonalScopeWebhooksTest
 	case site.PersonalScopeWebhooksWrite:
@@ -2581,6 +2582,24 @@ func (c *InputsImpl) WaitUntilTimeOfDayIn(source site.WaitUntilTimeOfDayInput) a
 		}
 	}
 	return automationstepTimeOfDay
+}
+func (c *InputsImpl) WebhookAttemptOutcomeIn(source site.WebhookAttemptOutcome) webhookattemptoutcome.Outcome {
+	var webhookattemptoutcomeOutcome webhookattemptoutcome.Outcome
+	switch source {
+	case site.WebhookAttemptOutcomeDelivered:
+		webhookattemptoutcomeOutcome = webhookattemptoutcome.Delivered
+	case site.WebhookAttemptOutcomeFailed:
+		webhookattemptoutcomeOutcome = webhookattemptoutcome.Failed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return webhookattemptoutcomeOutcome
+}
+func (c *InputsImpl) WebhookAttemptsInput(source site.SiteWebhookAttemptsListParams) webhookendpoints.AttemptsInput {
+	var webhookendpointsAttemptsInput webhookendpoints.AttemptsInput
+	webhookendpointsAttemptsInput.Outcome = webhookAttemptOutcomePtrIn(c, source.Outcome)
+	// webhookendpointsAttemptsInput.Page: ignore
+	return webhookendpointsAttemptsInput
 }
 func (c *InputsImpl) WebhookCreate(source *site.CreateWebhookInput) webhookendpoints.CreateInput {
 	var webhookendpointsCreateInput webhookendpoints.CreateInput

@@ -124,6 +124,7 @@ import (
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	unsubscribevia "github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	webhookattemptorigin "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
+	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -5500,8 +5501,8 @@ func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope)
 		siteapiPersonalScope = site.PersonalScopeTrackingDomainsWrite
 	case tokenscope.PersonalScopeWebhooksRead:
 		siteapiPersonalScope = site.PersonalScopeWebhooksRead
-	case tokenscope.PersonalScopeWebhooksRegenerate:
-		siteapiPersonalScope = site.PersonalScopeWebhooksRegenerate
+	case tokenscope.PersonalScopeWebhooksRotate:
+		siteapiPersonalScope = site.PersonalScopeWebhooksRotate
 	case tokenscope.PersonalScopeWebhooksTest:
 		siteapiPersonalScope = site.PersonalScopeWebhooksTest
 	case tokenscope.PersonalScopeWebhooksWrite:
@@ -8600,13 +8601,25 @@ func (c *ConverterImpl) WebhookAttemptOriginToResource(source webhookattemptorig
 	}
 	return siteapiWebhookAttemptOrigin
 }
+func (c *ConverterImpl) WebhookAttemptOutcomeToResource(source webhookattemptoutcome.Outcome) site.WebhookAttemptOutcome {
+	var siteapiWebhookAttemptOutcome site.WebhookAttemptOutcome
+	switch source {
+	case webhookattemptoutcome.Delivered:
+		siteapiWebhookAttemptOutcome = site.WebhookAttemptOutcomeDelivered
+	case webhookattemptoutcome.Failed:
+		siteapiWebhookAttemptOutcome = site.WebhookAttemptOutcomeFailed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiWebhookAttemptOutcome
+}
 func (c *ConverterImpl) WebhookAttemptToResource(source *ent.WebhookAttempt) site.SiteWebhookAttempt {
 	var siteapiSiteWebhookAttempt site.SiteWebhookAttempt
 	if source != nil {
 		siteapiSiteWebhookAttempt.ID = EntityID((*source).ID)
 		siteapiSiteWebhookAttempt.DeliveryID = (*source).DeliveryID
 		siteapiSiteWebhookAttempt.EventType = (*source).EventType
-		siteapiSiteWebhookAttempt.Outcome = webhookAttemptOutcome(source)
+		siteapiSiteWebhookAttempt.Outcome = webhookAttemptOutcome(c, (*source).ErrorKind)
 		siteapiSiteWebhookAttempt.Origin = c.WebhookAttemptOriginToResource((*source).Origin)
 		siteapiSiteWebhookAttempt.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteWebhookAttempt.HTTPStatus = optInt32((*source).HTTPStatus)
@@ -8708,6 +8721,17 @@ func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) sit
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiWebhookErrorKind
+}
+func (c *ConverterImpl) WebhookSecretRotationToResource(source webhookendpoints.SecretRotation) (site.SiteWebhookSecretRotationResponse, error) {
+	var siteapiSiteWebhookSecretRotationResponse site.SiteWebhookSecretRotationResponse
+	siteapiSiteWebhookSecretRotationResponse.StartedAt = timestamp(source.StartedAt)
+	siteapiSiteWebhookSecretRotationResponse.PreviousSecretExpiresAt = timestamp(source.PreviousSecretExpiresAt)
+	siteapiSiteWebhookEndpointResource, err := c.WebhookEndpointToResource(source.Endpoint)
+	if err != nil {
+		return siteapiSiteWebhookSecretRotationResponse, err
+	}
+	siteapiSiteWebhookSecretRotationResponse.Webhook = siteapiSiteWebhookEndpointResource
+	return siteapiSiteWebhookSecretRotationResponse, nil
 }
 func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.TestResult) site.WebhookTestResult {
 	var siteapiWebhookTestResult site.WebhookTestResult

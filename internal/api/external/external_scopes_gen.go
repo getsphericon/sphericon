@@ -206,7 +206,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.WebhookAttemptsGetOperation:                     {apitokens.ScopeWebhooksRead},
 	externalapi.WebhookAttemptsListOperation:                    {apitokens.ScopeWebhooksRead},
 	externalapi.WebhookRedeliveriesCreateOperation:              {apitokens.ScopeWebhooksWrite},
-	externalapi.WebhookSecretRotationsCreateOperation:           {apitokens.ScopeWebhooksRegenerate},
+	externalapi.WebhookSecretRotationsCreateOperation:           {apitokens.ScopeWebhooksRotate},
 	externalapi.WebhooksCreateOperation:                         {apitokens.ScopeWebhooksWrite},
 	externalapi.WebhooksCreateTestDeliveryOperation:             {apitokens.ScopeWebhooksTest},
 	externalapi.WebhooksDeleteOperation:                         {apitokens.ScopeWebhooksWrite},

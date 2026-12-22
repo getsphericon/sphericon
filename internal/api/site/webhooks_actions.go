@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -17,15 +16,11 @@ func (h *Handlers) SiteWebhookSecretRotationsCreate(ctx context.Context, params 
 	if err != nil {
 		return nil, err
 	}
-	resource, err := webhookResource(rotation.Endpoint)
+	res, err := mapper.WebhookSecretRotationToResource(rotation)
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.SiteWebhookSecretRotationResponse{
-		StartedAt:               siteapi.Timestamp(rotation.StartedAt),
-		PreviousSecretExpiresAt: siteapi.Timestamp(rotation.PreviousSecretExpiresAt),
-		Webhook:                 resource,
-	}, nil
+	return &res, nil
 }
 
 // SiteWebhooksTest sends a sample event to the endpoint and returns what the receiver
@@ -44,11 +39,9 @@ func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhoo
 // SiteWebhookAttemptsList pages an endpoint's attempts, newest first, of the outcome when one is
 // given (ADR 0345).
 func (h *Handlers) SiteWebhookAttemptsList(ctx context.Context, params siteapi.SiteWebhookAttemptsListParams) (*siteapi.SiteWebhookAttemptsListOK, error) {
-	var outcome *webhookendpoints.AttemptOutcome
-	if filter, ok := params.Outcome.Get(); ok {
-		outcome = new(webhookendpoints.AttemptOutcome(filter))
-	}
-	page, err := h.Webhooks.Attempts(ctx, workspaceScope(ctx), resources.EntityKey(params.WebhookID), outcome, pagination.ParamsOf(params.Page, params.PageSize))
+	in := inputs.WebhookAttemptsInput(params)
+	in.Page = pagination.ParamsOf(params.Page, params.PageSize)
+	page, err := h.Webhooks.Attempts(ctx, workspaceScope(ctx), resources.EntityKey(params.WebhookID), in)
 	if err != nil {
 		return nil, err
 	}

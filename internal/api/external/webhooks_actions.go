@@ -17,11 +17,7 @@ func (h *Handlers) WebhookSecretRotationsCreate(ctx context.Context, params exte
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.WebhookSecretRotation{
-		StartedAt:               externalapi.Timestamp(rotation.StartedAt),
-		PreviousSecretExpiresAt: externalapi.Timestamp(rotation.PreviousSecretExpiresAt),
-		Secret:                  rotation.Endpoint.Secret,
-	}, nil
+	return new(mapper.WebhookSecretRotationToResource(rotation)), nil
 }
 
 // WebhooksCreateTestDelivery sends a sample event to the endpoint and returns what the receiver

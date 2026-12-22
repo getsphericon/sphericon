@@ -141,6 +141,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -1517,15 +1518,21 @@ type Converter interface {
 	// endpoint with no event filter shows an empty list, never null.
 	// An attempt says whether it was delivered by its failure kind, which a delivered one has none of.
 	// goverter:map ErrorKind ErrorKind | optWebhookErrorKind
-	// goverter:map . Outcome | webhookAttemptOutcome
+	// goverter:map ErrorKind Outcome | webhookAttemptOutcome
 	WebhookAttemptToResource(source *ent.WebhookAttempt) siteapi.SiteWebhookAttempt
+	// goverter:enum:transform value
+	WebhookAttemptOutcomeToResource(source webhookattemptoutcome.Outcome) siteapi.WebhookAttemptOutcome
 	// goverter:enum:transform value
 	WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) siteapi.WebhookAttemptOrigin
 	// A page of a Webhook endpoint's attempts.
 	WebhookAttemptsListPage(source pagination.Page[*ent.WebhookAttempt]) *siteapi.SiteWebhookAttemptsListOK
 
+	// A started rotation with the endpoint under its new secret, which the console shows.
+	// goverter:map Endpoint Webhook
+	WebhookSecretRotationToResource(source webhookendpoints.SecretRotation) (siteapi.SiteWebhookSecretRotationResponse, error)
+
 	// The endpoint with its decrypted signing secret, which the UI displays for signature
-	// verification,
+	// verification.
 	// goverter:autoMap WebhookEndpoint
 	// goverter:map WebhookEndpoint Failure | webhookFailure
 	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
@@ -3472,12 +3479,10 @@ func savedTemplateAuthors(c Converter, t *ent.EmailTemplate) []siteapi.Author {
 	return templateAuthors(c, t.Edges.Authors)
 }
 
-// webhookAttemptOutcome is delivered when the attempt has no failure kind.
-func webhookAttemptOutcome(a *ent.WebhookAttempt) siteapi.WebhookAttemptOutcome {
-	if a.ErrorKind != nil {
-		return siteapi.WebhookAttemptOutcomeFailed
-	}
-	return siteapi.WebhookAttemptOutcomeDelivered
+// webhookAttemptOutcome is whether the attempt with the failure kind was delivered
+// (webhookattemptoutcome.Of).
+func webhookAttemptOutcome(c Converter, kind *webhookerror.Kind) siteapi.WebhookAttemptOutcome {
+	return c.WebhookAttemptOutcomeToResource(webhookattemptoutcome.Of(kind))
 }
 
 // Instance holds the values of the Instance a Workspace resource names beside its own data (ADR

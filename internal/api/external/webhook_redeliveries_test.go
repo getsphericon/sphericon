@@ -180,10 +180,23 @@ func TestExternalWebhookRedeliveryIsRefusedOrNotFound(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
-func TestExternalWebhookRedeliveryOfADeliveryOlderThanThirtyDaysIsNotFound(t *testing.T) {
+func TestExternalWebhookDeliveriesOlderThanThirtyDaysArePruned(t *testing.T) {
 	h := newWebhookRedeliveriesHarness(t)
-	_, deliveryID := h.deliverOne("redeliver.old@example.com")
+	start := h.clock.Now()
+	_, old := h.deliverOne("redeliver.old@example.com")
+
 	h.clock.Advance(30*24*time.Hour + time.Hour)
-	_, err := h.redeliver(deliveryID)
+	_, young := h.deliverOne("redeliver.young@example.com")
+	_, err := h.redeliver(old)
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+
+	h.env.EnqueueJob(t, jobs.PruneWebhookDeliveriesArgs{})
+	h.env.PerformEnqueuedJobs(t, jobs.PruneWebhookDeliveriesArgs{})
+
+	// Back at the time the old delivery was kept, it would be sent again if the job had not deleted it.
+	h.clock.Set(start)
+	_, err = h.redeliver(old)
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	_, err = h.redeliver(young)
+	require.NoError(t, err, "pruning keeps the deliveries within 30 days")
 }

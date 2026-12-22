@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -69,7 +68,7 @@ func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndSignsWithBothDurin
 
 	started := clock.Now()
 	// test writes: the rotation under test
-	rotation, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhookSecretRotationsCreate(ctx, params)
+	rotation, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRotate).WebhookSecretRotationsCreate(ctx, params)
 	require.NoError(t, err)
 	assert.NotEqual(t, endpoint.Secret, rotation.Secret)
 	assert.Equal(t, started, time.Time(rotation.StartedAt))
@@ -86,7 +85,7 @@ func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndSignsWithBothDurin
 
 	clock.Advance(time.Hour)
 	// test writes: a second rotation during the overlap is refused, which is what is under test
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhookSecretRotationsCreate(ctx, params)
+	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRotate).WebhookSecretRotationsCreate(ctx, params)
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	require.True(t, refused.KeyRotation.Set)
 	assert.True(t, started.Equal(time.Time(refused.KeyRotation.Value.StartedAt)))
@@ -103,7 +102,7 @@ func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndSignsWithBothDurin
 	wantNew := []string{signatureOf(t, rotation.Secret, afterBody, afterHeader)}
 	assert.Equal(t, wantNew, afterSignatures, "only the new secret signs after the overlap")
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhookSecretRotationsCreate(ctx, externalapi.WebhookSecretRotationsCreateParams{WebhookID: entityIDString(fixtures.WebhookGlobexID)})
+	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRotate).WebhookSecretRotationsCreate(ctx, externalapi.WebhookSecretRotationsCreateParams{WebhookID: entityIDString(fixtures.WebhookGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -113,8 +112,11 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	rcv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
 	t.Cleanup(rcv.Close)
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL))
-	before, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
+	reader := env.ExternalScoped(t, apitokens.ScopeWebhooksRead)
+	read := externalapi.WebhooksGetParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
+	before, err := reader.WebhooksGet(ctx, read)
 	require.NoError(t, err)
+	require.True(t, before.Response.Failure.Set, "the fixture endpoint is failing")
 	params := externalapi.WebhooksCreateTestDeliveryParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
 	input := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
 
@@ -136,9 +138,9 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	assert.Equal(t, externalapi.WebhookErrorKindHTTPStatus, failed.Kind.Value)
 	assert.Equal(t, int32(http.StatusServiceUnavailable), failed.Status.Value)
 
-	after, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
+	after, err := reader.WebhooksGet(ctx, read)
 	require.NoError(t, err)
-	assert.Equal(t, before.Edges.Health.ConsecutiveFailures, after.Edges.Health.ConsecutiveFailures, "a test never touches the failure state")
+	assert.Equal(t, before.Response.Failure, after.Response.Failure, "a test never touches the failure state")
 
 	_, err = c.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, params)
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
@@ -147,7 +149,7 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate, apitokens.ScopeWebhooksTest)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRotate, apitokens.ScopeWebhooksTest)
 	id := entityIDString(fixtures.WebhookCodebasicsID)
 
 	_, err := c.WebhookSecretRotationsCreate(ctx, externalapi.WebhookSecretRotationsCreateParams{WebhookID: id})

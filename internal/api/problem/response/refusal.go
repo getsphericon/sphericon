@@ -55,7 +55,7 @@ func Refusal(err error) (Failure, bool) {
 		}
 		// A refused Key rotation names the one whose overlap still runs (ADR 0344).
 		if overlap, ok := errors.AsType[*validation.OverlapError](err); ok {
-			p.KeyRotation = &KeyRotation{StartedAt: overlap.StartedAt, PreviousKeyExpiresAt: overlap.PreviousKeyExpiresAt}
+			p.KeyRotation = &KeyRotation{StartedAt: overlap.StartedAt, PreviousKeyExpiresAt: overlap.PreviousExpiresAt}
 		}
 		return p, true
 	}

@@ -448,7 +448,7 @@ func TestDefaultGrantCoversTheAuthoringScopes(t *testing.T) {
 		tokenscope.GrantableScopeAutomationsRead, tokenscope.GrantableScopeAutomationsWrite,
 		tokenscope.GrantableScopeEnrollmentsRead, tokenscope.GrantableScopeTemplatesRead,
 		tokenscope.GrantableScopeTemplatesWrite, tokenscope.GrantableScopeWebhooksRead,
-		tokenscope.GrantableScopeWebhooksRegenerate,
+		tokenscope.GrantableScopeWebhooksRotate,
 		tokenscope.GrantableScopeWebhooksTest, tokenscope.GrantableScopeCustomFieldsRead,
 		tokenscope.GrantableScopeSendingDomainsRead, tokenscope.GrantableScopeIntegrationsRead,
 	}

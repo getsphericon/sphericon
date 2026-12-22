@@ -41,6 +41,7 @@ func newWebhookAttemptsHarness(t *testing.T) *webhookAttemptsHarness {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithWebhookReceiver(receiver.URL))
 	manager := env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
+	// test writes: the endpoint is subscribed to the Contact's creation alone, which is the event every caller delivers and reads the attempts of
 	created, err := manager.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{
 		URL:        "https://example.com/hooks/attempts",
 		EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalSystemWebhook(systemevent.ContactCreated)},
@@ -53,6 +54,7 @@ func newWebhookAttemptsHarness(t *testing.T) *webhookAttemptsHarness {
 // deliver creates a Contact, which the endpoint is subscribed to, and works its delivery once.
 func (h *webhookAttemptsHarness) deliver(email string) {
 	h.t.Helper()
+	// test writes: the Contact's creation is the event whose delivery every caller reads back as an attempt
 	_, err := h.contacts.ContactsCreate(h.t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email))}, externalapi.ContactsCreateParams{})
 	require.NoError(h.t, err)
 	h.env.TryPerformEnqueuedJobs(h.t, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})

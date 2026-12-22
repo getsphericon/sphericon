@@ -6,16 +6,13 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 func (h *Handlers) WebhookAttemptsList(ctx context.Context, params externalapi.WebhookAttemptsListParams) (*externalapi.WebhookAttemptPage, error) {
-	var outcome *webhookendpoints.AttemptOutcome
-	if filter, ok := params.Outcome.Get(); ok {
-		outcome = new(webhookendpoints.AttemptOutcome(filter))
-	}
-	page, err := h.Webhooks.Attempts(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.WebhookID), outcome, pagination.ParamsOf(params.Page, params.PageSize))
+	in := inputs.WebhookAttemptsInput(params)
+	in.Page = pagination.ParamsOf(params.Page, params.PageSize)
+	page, err := h.Webhooks.Attempts(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.WebhookID), in)
 	if err != nil {
 		return nil, err
 	}
