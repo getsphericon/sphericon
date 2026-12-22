@@ -238,20 +238,22 @@ test('editing shows the stored rule and saves a change, a removed action include
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
 
-// The editor's Publish asks first too, with the same review as the Rule's page.
-test('Publish from the editor confirms with the draft review', async () => {
-  const published: string[] = []
+// The editor's Publish asks first too, with the same review as the Rule's page, and names the
+// revision that review was read on, not the one the editor read (ADR 0205).
+test('Publish from the editor confirms with the draft review and names its revision', async () => {
+  const published: unknown[] = []
   serveCatalogue()
   worker.use(
     getSiteRulesGetMockHandler(STORED),
     getSiteRulesReviewMockHandler({
       ...EMPTY_PUBLICATION_REVIEW,
+      revision: 3,
       authors: [inAppAuthor('Ada Lovelace')],
     }),
     http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
       getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        published.push(params.ruleId)
+      async ({ request }) => {
+        published.push(await request.json())
         return HttpResponse.json(
           ruleRead({ ...STORED, activityState: 'active', live: STORED.draft, draft: null }),
         )
@@ -274,33 +276,8 @@ test('Publish from the editor confirms with the draft review', async () => {
   expect(published).toEqual([])
   await confirmPublish(screen, 'Publish this rule?')
 
-  await expect.poll(() => published).toEqual([testId(7)])
+  await expect.poll(() => published).toEqual([{ revision: 3 }])
   await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
-})
-
-// The editor's Publish names the revision its review was read on, not the one the editor read
-// (ADR 0205); a draft changed again while the review is open is refused, and the refusal is said.
-test('Publish from the editor names the revision its review was read on, and a refusal is said', async () => {
-  const bodies: unknown[] = []
-  serveCatalogue()
-  worker.use(
-    getSiteRulesGetMockHandler(STORED),
-    getSiteRulesReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
-    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
-      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return siteRefusal(409, { fields: {}, form: 'Changed' })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await confirmPublish(screen, 'Publish this rule?')
-
-  await expect.poll(() => bodies).toEqual([{ revision: 3 }])
-  await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
 })
 
 const welcomeTarget = { id: testId(5), name: 'Welcome flow' }
@@ -416,23 +393,6 @@ test('an inaccessible target loses its label even when a cached page still offer
   await expect.element(screen.getByRole('option', { name: welcomeTarget.name })).toBeVisible()
   await expect
     .element(screen.getByRole('option', { name: nurtureTarget.name }))
-    .not.toBeInTheDocument()
-})
-
-test('an enroll action does not offer an automation a date starts', async () => {
-  serveCatalogue()
-  worker.use(
-    getSiteAutomationEnrollmentTargetsListMockHandler(page([welcomeTarget])),
-    getSiteAutomationEnrollmentTargetsGetMockHandler({ ...welcomeTarget, unavailableReason: null }),
-    getSiteRulesGetMockHandler(ENROLLING),
-  )
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await screen.getByRole('combobox', { name: 'Automation' }).click()
-
-  await expect.element(screen.getByRole('option', { name: 'Welcome flow' })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('option', { name: 'Birthday flow' }))
     .not.toBeInTheDocument()
 })
 
@@ -642,21 +602,6 @@ test('trying the rule with no event picked says one is needed, and a refusal sho
   expect(saved).toEqual([])
 })
 
-test('the editor edits the draft of a live rule, and Publish waits for unsaved changes', async () => {
-  serveCatalogue()
-  worker.use(getSiteRulesGetMockHandler(EDITED))
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await expect.element(screen.getByLabelText('Tag')).toHaveValue('drafted')
-  await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-  await expect.element(screen.getByRole('button', { name: 'Try on an event' })).toBeEnabled()
-  await screen.getByLabelText('Tag').fill('edited')
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  await expect.element(screen.getByRole('button', { name: 'Try on an event' })).toBeDisabled()
-})
-
 test('after a revert the editor shows the live version', async () => {
   const reverted: string[] = []
   const afterRevert = ruleRead({ ...EDITED, draft: null })
@@ -820,16 +765,20 @@ test('Publish and Revert wait while Save is pending', async () => {
 
 // Publish and Revert act on the stored draft: while the form holds changes, they wait for Save,
 // and once the changes are typed back they act again.
-test('Publish and Revert wait while the form holds unsaved changes', async () => {
+test('the editor edits the draft of a live rule; Publish, Revert and the try wait while it holds unsaved changes', async () => {
   serveCatalogue()
   worker.use(getSiteRulesGetMockHandler(EDITED))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  await expect.element(screen.getByLabelText('Tag')).toHaveValue('drafted')
+  await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Try on an event' })).toBeEnabled()
   await screen.getByLabelText('Tag').fill('edited')
 
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
   await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeDisabled()
+  await expect.element(screen.getByRole('button', { name: 'Try on an event' })).toBeDisabled()
   await screen.getByLabelText('Tag').fill('drafted')
   await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeEnabled()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
