@@ -2413,6 +2413,21 @@ type Handler interface {
 	//
 	// PUT /me
 	SiteUserUpdateMe(ctx context.Context, req *SiteUpdateMeInput) (*SiteUserResourceHeaders, error)
+	// SiteWebhookAttemptsList implements SiteWebhookAttempts_list operation.
+	//
+	// A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins
+	// only.
+	//
+	// GET /workspaces/{workspaceId}/webhooks/{webhookId}/attempts
+	SiteWebhookAttemptsList(ctx context.Context, params SiteWebhookAttemptsListParams) (*SiteWebhookAttemptsListOK, error)
+	// SiteWebhookRedeliveriesCreate implements SiteWebhookRedeliveries_create operation.
+	//
+	// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt,
+	// with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409
+	// (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+	//
+	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/redeliveries
+	SiteWebhookRedeliveriesCreate(ctx context.Context, req *SiteRedeliverWebhookInput, params SiteWebhookRedeliveriesCreateParams) (*SiteWebhookRedeliveryResponse, error)
 	// SiteWebhookSecretRotationsCreate implements SiteWebhookSecretRotations_create operation.
 	//
 	// Replace the signing secret: the new one signs at once and the previous one signs beside it for 24

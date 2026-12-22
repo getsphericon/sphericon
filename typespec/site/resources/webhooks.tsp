@@ -16,6 +16,13 @@ model SiteWebhookAttempt {
   id: EntityId;
   deliveryId: string;
   eventType: string;
+
+  /** `delivered` when the receiver answered 2xx, `failed` otherwise */
+  outcome: WebhookAttemptOutcome;
+
+  /** How the attempt was made */
+  origin: WebhookAttemptOrigin;
+
   createdAt: Timestamp;
   httpStatus?: int32;
   errorKind?: WebhookErrorKind;
@@ -54,14 +61,33 @@ model SiteWebhookEndpointResource {
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
-  /** The latest 100 requests, newest first. Only included by the detail operation. */
-  recentAttempts?: SiteWebhookAttempt[];
-
   /** Creation timestamp */
   createdAt: Timestamp;
 
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/** A kept Webhook delivery sent again. */
+@resource("redeliveries")
+@segment("redeliveries")
+@parentResource(SiteWebhookEndpointResource)
+model SiteWebhookRedelivery {
+  /** Unique identifier */
+  @key("redeliveryId")
+  id: EntityId;
+}
+
+/** Request body for redelivering a kept delivery from the console */
+model SiteRedeliverWebhookInput {
+  /** The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days. */
+  deliveryId: string;
+}
+
+/** What a Redelivery answers: the delivery that was queued to be sent again. */
+model SiteWebhookRedeliveryResponse {
+  /** The delivery's `webhook-id`, the one the receiver gets again */
+  deliveryId: string;
 }
 
 /** A replacement of a Webhook endpoint's signing secret: the new secret signs at once and the previous one signs beside it for 24 hours. */
@@ -112,6 +138,40 @@ interface SiteWebhooks
     ...ResourceParameters<SiteWebhookEndpointResource>,
     @body body: TestWebhookInput,
   ): WebhookTestResult | SiteErrorResponse;
+}
+
+@tag("Site Webhooks")
+namespace SiteWebhookAttempts {
+  /** A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only. */
+  @get
+  @requiresPermissions(#[Permission.webhooksManage])
+  @action("attempts")
+  @autoRoute
+  op list(
+    ...ResourceParameters<SiteWebhookEndpointResource>,
+    ...PageQuery,
+
+    /** Only the attempts with this outcome */
+    @query outcome?: WebhookAttemptOutcome,
+  ): Page<SiteWebhookAttempt> | SiteErrorResponse;
+}
+
+@tag("Site Webhooks")
+namespace SiteWebhookRedeliveries {
+  /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only. */
+  @createsResource(SiteWebhookRedelivery)
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.webhooksManage])
+  op create(
+    ...ResourceCollectionParameters<SiteWebhookRedelivery>,
+    @body body: SiteRedeliverWebhookInput,
+  ):
+    | {
+        @statusCode statusCode: 202;
+        @body body: SiteWebhookRedeliveryResponse;
+      }
+    | SiteErrorResponse;
 }
 
 @tag("Site Webhooks")

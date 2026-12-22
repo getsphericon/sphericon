@@ -32,7 +32,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -529,16 +528,4 @@ func generateSecret() string {
 	b := make([]byte, 24)
 	_, _ = rand.Read(b)
 	return "whsec_" + base64.StdEncoding.EncodeToString(b)
-}
-
-// GetWithRecentAttempts opens one endpoint with its latest requests in reverse insertion order.
-func (m *Module) GetWithRecentAttempts(ctx context.Context, s *ent.Scoped, id int64) (Endpoint, error) {
-	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).WithHealth().
-		WithAttempts(func(q *ent.WebhookAttemptQuery) {
-			q.Order(ent.Desc(webhookattempt.FieldID)).Limit(100)
-		}).Only(ctx)
-	if err != nil {
-		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
-	}
-	return m.open(ctx, s, e)
 }

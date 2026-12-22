@@ -50,7 +50,7 @@ func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebho
 	scoped := workspaceScope(ctx)
 
 	id := resources.EntityKey(params.WebhookID)
-	e, err := h.Webhooks.GetWithRecentAttempts(ctx, scoped, id)
+	e, err := h.Webhooks.Get(ctx, scoped, id)
 	if err != nil {
 		return nil, err
 	}

@@ -1,15 +1,26 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 
-import type { TestWebhookInput } from '../../../generated/site-orval/models.ts'
+import type {
+  SiteWebhookAttempt,
+  SiteWebhookEndpointResource,
+  TestWebhookInput,
+} from '../../../generated/site-orval/models.ts'
 import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
 import { getSiteEventsActionsMockHandler } from '../../../generated/site-orval/site-events/site-events.msw.ts'
-import { getSiteWebhooksGetMockHandler } from '../../../generated/site-orval/site-webhooks/site-webhooks.msw.ts'
 import {
+  getSiteWebhookAttemptsListMockHandler,
+  getSiteWebhooksGetMockHandler,
+} from '../../../generated/site-orval/site-webhooks/site-webhooks.msw.ts'
+import {
+  getSiteWebhookAttemptsListUrl,
+  getSiteWebhookRedeliveriesCreateUrl,
+  getSiteWebhookSecretRotationsCreateUrl,
   getSiteWebhooksTestUrl,
   getSiteWebhooksDeleteUrl,
 } from '../../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
+import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { eventActions, testId, TIMESTAMPS } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -18,42 +29,36 @@ import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { WebhookDetailPage } from './webhook-detail.tsx'
 
-test('shows the latest delivery outcome and expands its earlier failed request', async () => {
-  const id = testId(1)
-  const request = {
+const WORKSPACE = '101'
+
+function attempt(over: Partial<SiteWebhookAttempt> = {}): SiteWebhookAttempt {
+  return {
+    id: testId(2),
     deliveryId: 'evt_example',
     eventType: 'contact.created',
+    outcome: 'delivered',
+    origin: 'schedule',
     createdAt: TIMESTAMPS.createdAt,
+    httpStatus: 204,
+    ...over,
   }
-  worker.use(
-    // Without a license the History item probes the Audit log and hides itself.
-    http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
-    getSiteWebhooksGetMockHandler({
-      id,
-      url: 'https://example.com/hook',
-      secret: 'test',
-      eventTypes: [],
-      enabled: true,
-      revision: 1,
-      ...TIMESTAMPS,
-      recentAttempts: [
-        { ...request, id: testId(3), httpStatus: 204 },
-        { ...request, id: testId(2), errorKind: 'timeout' },
-      ],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <WebhookDetailPage />,
-    routeMount(Route, { workspaceId: '101', webhookId: id }),
-  )
-  await expect.element(screen.getByText('HTTP 204')).toBeVisible()
-  await expectAccessible()
-  await screen.getByRole('button', { name: 'Expand row' }).click()
-  await expect.element(screen.getByText('Timed out')).toBeVisible()
-})
+}
 
-async function openEndpoint(id: string) {
-  worker.use(
+function attempts(items: SiteWebhookAttempt[], over: { page?: number; totalPages?: number } = {}) {
+  return getSiteWebhookAttemptsListMockHandler({
+    ...pageOf(items),
+    pageSize: 25,
+    totalPages: 1,
+    ...over,
+  })
+}
+
+function pageOf(items: SiteWebhookAttempt[]) {
+  return { items, page: 1, totalItems: items.length }
+}
+
+function endpointHandlers(id: string, over: Partial<SiteWebhookEndpointResource> = {}) {
+  return [
     http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), () => siteRefusal(402)),
     getSiteWebhooksGetMockHandler({
       id,
@@ -63,12 +68,146 @@ async function openEndpoint(id: string) {
       enabled: true,
       revision: 1,
       ...TIMESTAMPS,
-      recentAttempts: [],
+      ...over,
     }),
+  ]
+}
+
+test('pages the endpoint’s attempts and filters them by outcome', async () => {
+  const id = testId(1)
+  const failed: SiteWebhookAttempt = {
+    id: testId(3),
+    deliveryId: 'evt_failed',
+    eventType: 'contact.created',
+    outcome: 'failed',
+    origin: 'schedule',
+    createdAt: TIMESTAMPS.createdAt,
+    errorKind: 'timeout',
+  }
+  const asked: string[] = []
+  const rows = new Map([
+    [null, [attempt(), failed]],
+    ['failed', [failed]],
+  ])
+  worker.use(
+    ...endpointHandlers(id),
+    http.get<{ workspaceId: string; webhookId: string }>(
+      getSiteWebhookAttemptsListUrl(':workspaceId', ':webhookId'),
+      ({ request }) => {
+        const query = new URL(request.url).searchParams
+        asked.push(`${query.get('page')} ${query.get('outcome')}`)
+        const items = answerOf(rows, query.get('outcome'))
+        return HttpResponse.json({
+          items,
+          page: Number(query.get('page')),
+          pageSize: 25,
+          totalItems: 60,
+          totalPages: 3,
+        })
+      },
+    ),
   )
+  const { screen, router } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+  await expect.element(screen.getByText('HTTP 204')).toBeVisible()
+  await expect.element(screen.getByText('Timed out')).toBeVisible()
+  await expectAccessible()
+
+  await screen.getByRole('button', { name: 'Next page' }).click()
+  await expect.poll(() => router.state.location.search).toEqual({ page: 2 })
+  expect(asked.at(-1)).toBe('2 null')
+
+  await router.navigate({ to: '.', search: { outcome: 'failed' } })
+  await expect.element(screen.getByText('HTTP 204')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Timed out')).toBeVisible()
+  expect(asked.at(-1)).toBe('1 failed')
+})
+
+test('redelivers a delivery from its attempt and shows the refusal of a disabled endpoint', async () => {
+  const id = testId(1)
+  const bodies: unknown[] = []
+  // The first Redelivery is accepted; the endpoint is disabled by the second.
+  const answers = inTurn(
+    () => HttpResponse.json({ deliveryId: 'evt_example' }, { status: 202 }),
+    () => siteRefusal(409, { fields: {}, form: 'The webhook endpoint is disabled' }),
+  )
+  worker.use(
+    ...endpointHandlers(id),
+    attempts([
+      attempt({ origin: 'redelivery' }),
+      attempt({ id: testId(3), deliveryId: 'evt_other' }),
+    ]),
+    http.post<{ workspaceId: string; webhookId: string }>(
+      getSiteWebhookRedeliveriesCreateUrl(':workspaceId', ':webhookId'),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        return answers()
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+  await expect.element(screen.getByText('Redelivery')).toBeVisible()
+
+  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('menuitem', { name: 'Redeliver' }).click()
+  await expect.poll(() => bodies).toEqual([{ deliveryId: 'evt_example' }])
+  await expect.element(screen.getByText(/Redelivery queued: its attempt/)).toBeInTheDocument()
+
+  await screen.getByRole('button', { name: 'More actions' }).first().click()
+  await screen.getByRole('menuitem', { name: 'Redeliver' }).click()
+  await expect.element(screen.getByText('The webhook endpoint is disabled')).toBeInTheDocument()
+})
+
+test('shows the new secret and when the previous one stops signing after a rotation', async () => {
+  const id = testId(1)
+  worker.use(
+    ...endpointHandlers(id),
+    attempts([]),
+    http.post<{ workspaceId: string; webhookId: string }>(
+      getSiteWebhookSecretRotationsCreateUrl(':workspaceId', ':webhookId'),
+      () =>
+        HttpResponse.json(
+          {
+            startedAt: '2026-12-10T09:00:00Z',
+            previousSecretExpiresAt: '2026-12-11T09:00:00Z',
+            webhook: {
+              id,
+              url: 'https://example.com/hook',
+              secret: 'whsec_brand_new',
+              eventTypes: [],
+              enabled: true,
+              revision: 2,
+              ...TIMESTAMPS,
+            },
+          },
+          { status: 201 },
+        ),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+  await screen.getByRole('button', { name: 'Webhook actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Rotate secret' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Rotate secret' }).click()
+
+  const shown = screen.getByRole('dialog', { name: 'New signing secret' })
+  await expect.element(shown.getByText('whsec_brand_new')).toBeVisible()
+  await expect.element(shown.getByText(/signs beside the new one until/)).toBeVisible()
+  await expectAccessible()
+})
+
+async function openEndpoint(id: string) {
+  worker.use(...endpointHandlers(id), attempts([]))
   return renderWithRouter(
     <WebhookDetailPage />,
-    routeMount(Route, { workspaceId: '101', webhookId: id }),
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
   )
 }
 

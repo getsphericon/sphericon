@@ -333,7 +333,6 @@ const (
 	Range                                         = "range"
 	Reason                                        = "reason"
 	ReasonCode                                    = "reasonCode"
-	RecentAttempts                                = "recentAttempts"
 	Recurrence                                    = "recurrence"
 	RedirectURI                                   = "redirectUri"
 	Reference                                     = "reference"

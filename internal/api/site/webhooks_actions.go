@@ -6,6 +6,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // SiteWebhookSecretRotationsCreate gives the endpoint a new signing secret; the previous one signs
@@ -37,4 +39,27 @@ func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhoo
 		return nil, err
 	}
 	return new(mapper.WebhookTestResultToResource(res)), nil
+}
+
+// SiteWebhookAttemptsList pages an endpoint's attempts, newest first, of the outcome when one is
+// given (ADR 0345).
+func (h *Handlers) SiteWebhookAttemptsList(ctx context.Context, params siteapi.SiteWebhookAttemptsListParams) (*siteapi.SiteWebhookAttemptsListOK, error) {
+	var outcome *webhookendpoints.AttemptOutcome
+	if filter, ok := params.Outcome.Get(); ok {
+		outcome = new(webhookendpoints.AttemptOutcome(filter))
+	}
+	page, err := h.Webhooks.Attempts(ctx, workspaceScope(ctx), resources.EntityKey(params.WebhookID), outcome, pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.WebhookAttemptsListPage(page), nil
+}
+
+// SiteWebhookRedeliveriesCreate queues a kept delivery to be sent again (ADR 0345): `202`, and the
+// attempt shows in the endpoint's attempt list once it is made.
+func (h *Handlers) SiteWebhookRedeliveriesCreate(ctx context.Context, req *siteapi.SiteRedeliverWebhookInput, params siteapi.SiteWebhookRedeliveriesCreateParams) (*siteapi.SiteWebhookRedeliveryResponse, error) {
+	if err := h.Webhooks.RequestRedelivery(ctx, workspaceScope(ctx), resources.EntityKey(params.WebhookID), req.DeliveryID); err != nil {
+		return nil, err
+	}
+	return &siteapi.SiteWebhookRedeliveryResponse{DeliveryID: req.DeliveryID}, nil
 }

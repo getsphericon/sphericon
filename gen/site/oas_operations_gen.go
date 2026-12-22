@@ -341,6 +341,8 @@ const (
 	SiteUserPasswordProofsCreateOperation                         OperationName = "SiteUserPasswordProofsCreate"
 	SiteUserSessionsDeleteOperation                               OperationName = "SiteUserSessionsDelete"
 	SiteUserUpdateMeOperation                                     OperationName = "SiteUserUpdateMe"
+	SiteWebhookAttemptsListOperation                              OperationName = "SiteWebhookAttemptsList"
+	SiteWebhookRedeliveriesCreateOperation                        OperationName = "SiteWebhookRedeliveriesCreate"
 	SiteWebhookSecretRotationsCreateOperation                     OperationName = "SiteWebhookSecretRotationsCreate"
 	SiteWebhooksCreateOperation                                   OperationName = "SiteWebhooksCreate"
 	SiteWebhooksDeleteOperation                                   OperationName = "SiteWebhooksDelete"

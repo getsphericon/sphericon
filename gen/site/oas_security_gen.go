@@ -335,6 +335,8 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteUserPasswordProofsCreateOperation:                []string{},
 	SiteUserSessionsDeleteOperation:                      []string{},
 	SiteUserUpdateMeOperation:                            []string{},
+	SiteWebhookAttemptsListOperation:                     []string{},
+	SiteWebhookRedeliveriesCreateOperation:               []string{},
 	SiteWebhookSecretRotationsCreateOperation:            []string{},
 	SiteWebhooksCreateOperation:                          []string{},
 	SiteWebhooksDeleteOperation:                          []string{},

@@ -123,6 +123,7 @@ import (
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	unsubscribevia "github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	webhookattemptorigin "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -8585,25 +8586,45 @@ func (c *ConverterImpl) WaitUntilWentOnToResource(source automationstep.WentOn) 
 	}
 	return siteapiWaitUntilWentOn
 }
+func (c *ConverterImpl) WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) site.WebhookAttemptOrigin {
+	var siteapiWebhookAttemptOrigin site.WebhookAttemptOrigin
+	switch source {
+	case webhookattemptorigin.Redelivery:
+		siteapiWebhookAttemptOrigin = site.WebhookAttemptOriginRedelivery
+	case webhookattemptorigin.Schedule:
+		siteapiWebhookAttemptOrigin = site.WebhookAttemptOriginSchedule
+	case webhookattemptorigin.Test:
+		siteapiWebhookAttemptOrigin = site.WebhookAttemptOriginTest
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiWebhookAttemptOrigin
+}
 func (c *ConverterImpl) WebhookAttemptToResource(source *ent.WebhookAttempt) site.SiteWebhookAttempt {
 	var siteapiSiteWebhookAttempt site.SiteWebhookAttempt
 	if source != nil {
 		siteapiSiteWebhookAttempt.ID = EntityID((*source).ID)
 		siteapiSiteWebhookAttempt.DeliveryID = (*source).DeliveryID
 		siteapiSiteWebhookAttempt.EventType = (*source).EventType
+		siteapiSiteWebhookAttempt.Outcome = webhookAttemptOutcome(source)
+		siteapiSiteWebhookAttempt.Origin = c.WebhookAttemptOriginToResource((*source).Origin)
 		siteapiSiteWebhookAttempt.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteWebhookAttempt.HTTPStatus = optInt32((*source).HTTPStatus)
 		siteapiSiteWebhookAttempt.ErrorKind = optWebhookErrorKind(c, (*source).ErrorKind)
 	}
 	return siteapiSiteWebhookAttempt
 }
-func (c *ConverterImpl) WebhookAttemptsToResources(source []*ent.WebhookAttempt) []site.SiteWebhookAttempt {
-	var siteapiSiteWebhookAttemptList []site.SiteWebhookAttempt
-	siteapiSiteWebhookAttemptList = make([]site.SiteWebhookAttempt, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiSiteWebhookAttemptList[i] = c.WebhookAttemptToResource(source[i])
+func (c *ConverterImpl) WebhookAttemptsListPage(source pagination.Page[*ent.WebhookAttempt]) *site.SiteWebhookAttemptsListOK {
+	var siteapiSiteWebhookAttemptsListOK site.SiteWebhookAttemptsListOK
+	siteapiSiteWebhookAttemptsListOK.Items = make([]site.SiteWebhookAttempt, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteWebhookAttemptsListOK.Items[i] = c.WebhookAttemptToResource(source.Items[i])
 	}
-	return siteapiSiteWebhookAttemptList
+	siteapiSiteWebhookAttemptsListOK.Page = count(source.Page)
+	siteapiSiteWebhookAttemptsListOK.PageSize = count(source.PageSize)
+	siteapiSiteWebhookAttemptsListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteWebhookAttemptsListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteWebhookAttemptsListOK
 }
 func (c *ConverterImpl) WebhookDisabledReasonToResource(source webhookdisabled.Reason) site.WebhookDisabledReason {
 	var siteapiWebhookDisabledReason site.WebhookDisabledReason
@@ -8660,7 +8681,6 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 	if pInt642 != nil {
 		siteapiSiteWebhookEndpointResource.Revision = revision(*pInt642)
 	}
-	siteapiSiteWebhookEndpointResource.RecentAttempts = recentAttempts(c, source.WebhookEndpoint)
 	var pTimeTime2 *time.Time
 	if source.WebhookEndpoint != nil {
 		pTimeTime2 = &source.WebhookEndpoint.CreatedAt

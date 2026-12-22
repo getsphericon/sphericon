@@ -347,6 +347,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteUserPasswordProofsCreateOperation:                         {},
 	siteapi.SiteUserSessionsDeleteOperation:                               {},
 	siteapi.SiteUserUpdateMeOperation:                                     {},
+	siteapi.SiteWebhookAttemptsListOperation:                              {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
+	siteapi.SiteWebhookRedeliveriesCreateOperation:                        {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
 	siteapi.SiteWebhookSecretRotationsCreateOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
 	siteapi.SiteWebhooksCreateOperation:                                   {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
 	siteapi.SiteWebhooksDeleteOperation:                                   {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},

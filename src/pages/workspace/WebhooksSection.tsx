@@ -3,6 +3,8 @@ import {
   Autocomplete,
   Badge,
   Button,
+  Code,
+  Group,
   HoverCard,
   Menu,
   Modal,
@@ -28,6 +30,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
+import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -53,6 +56,7 @@ import {
 } from '../../generated/site-orval/models.ts'
 import type {
   SiteWebhookEndpointResource,
+  SiteWebhookSecretRotationResponse,
   WebhookErrorKind,
   WebhookFailure,
   WebhookEventSelection,
@@ -517,6 +521,7 @@ export function WebhookActions({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const { formatDateTime } = useFormat()
   const [testing, setTesting] = useState(false)
   const [editing, { open: openEdit, close: closeEdit }] = useDisclosure(false)
   const sendTest = t(($) => $.settings.webhooks.sendTest)
@@ -550,9 +555,11 @@ export function WebhookActions({
     consequence: t(($) => $.settings.webhooks.deleteConfirmDescription),
     remove: (id) => deleteEndpointMutation.mutate({ workspaceId, webhookId: id }),
   })
+  // The new secret is shown once, in a dialog that names when the previous one stops signing.
+  const [rotation, setRotation] = useState<SiteWebhookSecretRotationResponse | null>(null)
   const rotateMutation = useSiteWebhookSecretRotationsCreate({
     mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.settings.webhooks.rotated)),
+      onSuccess: setRotation,
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -641,6 +648,30 @@ export function WebhookActions({
       <Modal opened={editing} onClose={closeEdit} title={t(($) => $.settings.webhooks.edit)}>
         {editing ? (
           <WebhookForm workspaceId={workspaceId} record={record} onDone={closeEdit} />
+        ) : null}
+      </Modal>
+      <Modal
+        opened={rotation !== null}
+        onClose={() => setRotation(null)}
+        title={t(($) => $.settings.webhooks.rotatedTitle)}
+      >
+        {rotation ? (
+          <Stack>
+            <Text>{t(($) => $.settings.webhooks.rotatedBody)}</Text>
+            <Group gap="xs">
+              <Code>{rotation.webhook.secret}</Code>
+              <CopyTextButton
+                value={rotation.webhook.secret}
+                size="compact-sm"
+                label={t(($) => $.settings.webhooks.copySecret)}
+              />
+            </Group>
+            <Text size="sm" c="dimmed">
+              {t(($) => $.settings.webhooks.rotatedUntil, {
+                time: formatDateTime(rotation.previousSecretExpiresAt),
+              })}
+            </Text>
+          </Stack>
         ) : null}
       </Modal>
       {testing ? (

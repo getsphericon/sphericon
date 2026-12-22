@@ -55630,6 +55630,71 @@ func (o OptWaitUntilWentOn) Ptr() *WaitUntilWentOn {
 	return &v
 }
 
+// NewOptWebhookAttemptOutcome returns new OptWebhookAttemptOutcome with value set to v.
+func NewOptWebhookAttemptOutcome(v WebhookAttemptOutcome) OptWebhookAttemptOutcome {
+	return OptWebhookAttemptOutcome{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptWebhookAttemptOutcome is optional WebhookAttemptOutcome.
+type OptWebhookAttemptOutcome struct {
+	Value WebhookAttemptOutcome
+	Set   bool
+}
+
+// IsSet returns true if OptWebhookAttemptOutcome was set.
+func (o OptWebhookAttemptOutcome) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptWebhookAttemptOutcome) Reset() {
+	var v WebhookAttemptOutcome
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptWebhookAttemptOutcome) SetTo(v WebhookAttemptOutcome) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptWebhookAttemptOutcome) Get() (v WebhookAttemptOutcome, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptWebhookAttemptOutcome) Or(d WebhookAttemptOutcome) WebhookAttemptOutcome {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptWebhookAttemptOutcomeFromPtr returns new OptWebhookAttemptOutcome with value set to *v.
+//
+// A nil v is not set.
+func NewOptWebhookAttemptOutcomeFromPtr(v *WebhookAttemptOutcome) OptWebhookAttemptOutcome {
+	if v == nil {
+		return OptWebhookAttemptOutcome{}
+	}
+	return NewOptWebhookAttemptOutcome(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptWebhookAttemptOutcome) Ptr() *WebhookAttemptOutcome {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptWebhookDisabledReason returns new OptWebhookDisabledReason with value set to v.
 func NewOptWebhookDisabledReason(v WebhookDisabledReason) OptWebhookDisabledReason {
 	return OptWebhookDisabledReason{
@@ -87572,6 +87637,23 @@ func (s *SiteRecoveryCodesInput) SetCurrentPassword(val OptString) {
 	s.CurrentPassword = val
 }
 
+// Request body for redelivering a kept delivery from the console.
+// Ref: #/components/schemas/SiteRedeliverWebhookInput
+type SiteRedeliverWebhookInput struct {
+	// The delivery's `deliveryId`, as an attempt lists it. A delivery is kept for 30 days.
+	DeliveryID string `json:"deliveryId"`
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *SiteRedeliverWebhookInput) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *SiteRedeliverWebhookInput) SetDeliveryID(val string) {
+	s.DeliveryID = val
+}
+
 // Replace the Workspace's sending rules as a whole: a cap or a window left out is removed.
 // Ref: #/components/schemas/SiteReplaceSendingRulesInput
 type SiteReplaceSendingRulesInput struct {
@@ -97700,8 +97782,6 @@ type SiteUpdateWebhookInput struct {
 	Failure jx.Raw `json:"failure"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
-	// The resource's `recentAttempts` as read: taken and ignored.
-	RecentAttempts jx.Raw `json:"recentAttempts"`
 	// The resource's `createdAt` as read: taken and ignored.
 	CreatedAt jx.Raw `json:"createdAt"`
 	// The resource's `updatedAt` as read: taken and ignored.
@@ -97751,11 +97831,6 @@ func (s *SiteUpdateWebhookInput) GetFailure() jx.Raw {
 // GetRevision returns the value of Revision.
 func (s *SiteUpdateWebhookInput) GetRevision() jx.Raw {
 	return s.Revision
-}
-
-// GetRecentAttempts returns the value of RecentAttempts.
-func (s *SiteUpdateWebhookInput) GetRecentAttempts() jx.Raw {
-	return s.RecentAttempts
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -97811,11 +97886,6 @@ func (s *SiteUpdateWebhookInput) SetFailure(val jx.Raw) {
 // SetRevision sets the value of Revision.
 func (s *SiteUpdateWebhookInput) SetRevision(val jx.Raw) {
 	s.Revision = val
-}
-
-// SetRecentAttempts sets the value of RecentAttempts.
-func (s *SiteUpdateWebhookInput) SetRecentAttempts(val jx.Raw) {
-	s.RecentAttempts = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -98576,12 +98646,16 @@ func (s *SiteVerifyEmailResultHeaders) SetResponse(val SiteVerifyEmailResult) {
 // The outcome of one request, including a repeated or test delivery.
 // Ref: #/components/schemas/SiteWebhookAttempt
 type SiteWebhookAttempt struct {
-	ID         EntityID            `json:"id"`
-	DeliveryID string              `json:"deliveryId"`
-	EventType  string              `json:"eventType"`
-	CreatedAt  Timestamp           `json:"createdAt"`
-	HTTPStatus OptInt32            `json:"httpStatus"`
-	ErrorKind  OptWebhookErrorKind `json:"errorKind"`
+	ID         EntityID `json:"id"`
+	DeliveryID string   `json:"deliveryId"`
+	EventType  string   `json:"eventType"`
+	// `delivered` when the receiver answered 2xx, `failed` otherwise.
+	Outcome WebhookAttemptOutcome `json:"outcome"`
+	// How the attempt was made.
+	Origin     WebhookAttemptOrigin `json:"origin"`
+	CreatedAt  Timestamp            `json:"createdAt"`
+	HTTPStatus OptInt32             `json:"httpStatus"`
+	ErrorKind  OptWebhookErrorKind  `json:"errorKind"`
 }
 
 // GetID returns the value of ID.
@@ -98597,6 +98671,16 @@ func (s *SiteWebhookAttempt) GetDeliveryID() string {
 // GetEventType returns the value of EventType.
 func (s *SiteWebhookAttempt) GetEventType() string {
 	return s.EventType
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *SiteWebhookAttempt) GetOutcome() WebhookAttemptOutcome {
+	return s.Outcome
+}
+
+// GetOrigin returns the value of Origin.
+func (s *SiteWebhookAttempt) GetOrigin() WebhookAttemptOrigin {
+	return s.Origin
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -98629,6 +98713,16 @@ func (s *SiteWebhookAttempt) SetEventType(val string) {
 	s.EventType = val
 }
 
+// SetOutcome sets the value of Outcome.
+func (s *SiteWebhookAttempt) SetOutcome(val WebhookAttemptOutcome) {
+	s.Outcome = val
+}
+
+// SetOrigin sets the value of Origin.
+func (s *SiteWebhookAttempt) SetOrigin(val WebhookAttemptOrigin) {
+	s.Origin = val
+}
+
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteWebhookAttempt) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
@@ -98642,6 +98736,70 @@ func (s *SiteWebhookAttempt) SetHTTPStatus(val OptInt32) {
 // SetErrorKind sets the value of ErrorKind.
 func (s *SiteWebhookAttempt) SetErrorKind(val OptWebhookErrorKind) {
 	s.ErrorKind = val
+}
+
+// Paginated response.
+type SiteWebhookAttemptsListOK struct {
+	// List of items.
+	Items []SiteWebhookAttempt `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteWebhookAttemptsListOK) GetItems() []SiteWebhookAttempt {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteWebhookAttemptsListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteWebhookAttemptsListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteWebhookAttemptsListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteWebhookAttemptsListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteWebhookAttemptsListOK) SetItems(val []SiteWebhookAttempt) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteWebhookAttemptsListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteWebhookAttemptsListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteWebhookAttemptsListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteWebhookAttemptsListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // Webhook endpoint resource used by the site UI.
@@ -98668,8 +98826,6 @@ type SiteWebhookEndpointResource struct {
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205).
 	Revision Revision `json:"revision"`
-	// The latest 100 requests, newest first. Only included by the detail operation.
-	RecentAttempts []SiteWebhookAttempt `json:"recentAttempts"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -98719,11 +98875,6 @@ func (s *SiteWebhookEndpointResource) GetFailure() OptWebhookFailure {
 // GetRevision returns the value of Revision.
 func (s *SiteWebhookEndpointResource) GetRevision() Revision {
 	return s.Revision
-}
-
-// GetRecentAttempts returns the value of RecentAttempts.
-func (s *SiteWebhookEndpointResource) GetRecentAttempts() []SiteWebhookAttempt {
-	return s.RecentAttempts
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -98781,11 +98932,6 @@ func (s *SiteWebhookEndpointResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// SetRecentAttempts sets the value of RecentAttempts.
-func (s *SiteWebhookEndpointResource) SetRecentAttempts(val []SiteWebhookAttempt) {
-	s.RecentAttempts = val
-}
-
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteWebhookEndpointResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
@@ -98794,6 +98940,23 @@ func (s *SiteWebhookEndpointResource) SetCreatedAt(val Timestamp) {
 // SetUpdatedAt sets the value of UpdatedAt.
 func (s *SiteWebhookEndpointResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
+}
+
+// What a Redelivery answers: the delivery that was queued to be sent again.
+// Ref: #/components/schemas/SiteWebhookRedeliveryResponse
+type SiteWebhookRedeliveryResponse struct {
+	// The delivery's `webhook-id`, the one the receiver gets again.
+	DeliveryID string `json:"deliveryId"`
+}
+
+// GetDeliveryID returns the value of DeliveryID.
+func (s *SiteWebhookRedeliveryResponse) GetDeliveryID() string {
+	return s.DeliveryID
+}
+
+// SetDeliveryID sets the value of DeliveryID.
+func (s *SiteWebhookRedeliveryResponse) SetDeliveryID(val string) {
+	s.DeliveryID = val
 }
 
 // A started secret rotation, with the endpoint as it stands under the new secret.
@@ -109090,6 +109253,100 @@ func (s *WaitUntilWentOn) UnmarshalText(data []byte) error {
 		return nil
 	case WaitUntilWentOnBeyondBound:
 		*s = WaitUntilWentOnBeyondBound
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How an attempt was made: `schedule` (the delivery's own attempt or a retry of it), `redelivery` (a
+// kept delivery sent again on request) or `test` (a sample event sent on request).
+// Ref: #/components/schemas/WebhookAttemptOrigin
+type WebhookAttemptOrigin string
+
+const (
+	WebhookAttemptOriginSchedule   WebhookAttemptOrigin = "schedule"
+	WebhookAttemptOriginRedelivery WebhookAttemptOrigin = "redelivery"
+	WebhookAttemptOriginTest       WebhookAttemptOrigin = "test"
+)
+
+// AllValues returns all WebhookAttemptOrigin values.
+func (WebhookAttemptOrigin) AllValues() []WebhookAttemptOrigin {
+	return []WebhookAttemptOrigin{
+		WebhookAttemptOriginSchedule,
+		WebhookAttemptOriginRedelivery,
+		WebhookAttemptOriginTest,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WebhookAttemptOrigin) MarshalText() ([]byte, error) {
+	switch s {
+	case WebhookAttemptOriginSchedule:
+		return []byte(s), nil
+	case WebhookAttemptOriginRedelivery:
+		return []byte(s), nil
+	case WebhookAttemptOriginTest:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WebhookAttemptOrigin) UnmarshalText(data []byte) error {
+	switch WebhookAttemptOrigin(data) {
+	case WebhookAttemptOriginSchedule:
+		*s = WebhookAttemptOriginSchedule
+		return nil
+	case WebhookAttemptOriginRedelivery:
+		*s = WebhookAttemptOriginRedelivery
+		return nil
+	case WebhookAttemptOriginTest:
+		*s = WebhookAttemptOriginTest
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether an attempt reached the receiver's 2xx answer.
+// Ref: #/components/schemas/WebhookAttemptOutcome
+type WebhookAttemptOutcome string
+
+const (
+	WebhookAttemptOutcomeDelivered WebhookAttemptOutcome = "delivered"
+	WebhookAttemptOutcomeFailed    WebhookAttemptOutcome = "failed"
+)
+
+// AllValues returns all WebhookAttemptOutcome values.
+func (WebhookAttemptOutcome) AllValues() []WebhookAttemptOutcome {
+	return []WebhookAttemptOutcome{
+		WebhookAttemptOutcomeDelivered,
+		WebhookAttemptOutcomeFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WebhookAttemptOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case WebhookAttemptOutcomeDelivered:
+		return []byte(s), nil
+	case WebhookAttemptOutcomeFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WebhookAttemptOutcome) UnmarshalText(data []byte) error {
+	switch WebhookAttemptOutcome(data) {
+	case WebhookAttemptOutcomeDelivered:
+		*s = WebhookAttemptOutcomeDelivered
+		return nil
+	case WebhookAttemptOutcomeFailed:
+		*s = WebhookAttemptOutcomeFailed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

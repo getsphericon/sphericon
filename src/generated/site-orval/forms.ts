@@ -10863,6 +10863,13 @@ export const SiteRecoveryCodesInput = zod.object({
 export type SiteRecoveryCodesInput = zod.input<typeof SiteRecoveryCodesInput>;
 export type SiteRecoveryCodesInputOutput = zod.output<typeof SiteRecoveryCodesInput>;
 
+export const SiteRedeliverWebhookInput = zod.object({
+  "deliveryId": zod.string().describe('The delivery\'s `deliveryId`, as an attempt lists it. A delivery is kept for 30 days.')
+}).describe('Request body for redelivering a kept delivery from the console');
+
+export type SiteRedeliverWebhookInput = zod.input<typeof SiteRedeliverWebhookInput>;
+export type SiteRedeliverWebhookInputOutput = zod.output<typeof SiteRedeliverWebhookInput>;
+
 export const siteReplaceSendingRulesInputFrequencyCapsMax = 300;
 
 export const siteReplaceSendingRulesInputSendingWindowsMax = 300;
@@ -12228,7 +12235,6 @@ export const SiteUpdateWebhookInput = zod.object({
   "disabledReason": zod.unknown().exactOptional().describe('The resource\'s `disabledReason` as read: taken and ignored'),
   "failure": zod.unknown().exactOptional().describe('The resource\'s `failure` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
-  "recentAttempts": zod.unknown().exactOptional().describe('The resource\'s `recentAttempts` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
 }).describe('Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)');
@@ -12313,6 +12319,16 @@ export const SiteVerifyEmailResult = zod.object({
 export type SiteVerifyEmailResult = zod.input<typeof SiteVerifyEmailResult>;
 export type SiteVerifyEmailResultOutput = zod.output<typeof SiteVerifyEmailResult>;
 
+export const WebhookAttemptOutcome = zod.enum(['delivered', 'failed']).describe('Whether an attempt reached the receiver\'s 2xx answer.');
+
+export type WebhookAttemptOutcome = zod.input<typeof WebhookAttemptOutcome>;
+export type WebhookAttemptOutcomeOutput = zod.output<typeof WebhookAttemptOutcome>;
+
+export const WebhookAttemptOrigin = zod.enum(['schedule', 'redelivery', 'test']).describe('How an attempt was made: `schedule` (the delivery\'s own attempt or a retry of it), `redelivery` (a kept delivery sent again on request) or `test` (a sample event sent on request).');
+
+export type WebhookAttemptOrigin = zod.input<typeof WebhookAttemptOrigin>;
+export type WebhookAttemptOriginOutput = zod.output<typeof WebhookAttemptOrigin>;
+
 export const WebhookErrorKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'network']).describe('Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`) and `network` (any other transport\nfailure).');
 
 export type WebhookErrorKind = zod.input<typeof WebhookErrorKind>;
@@ -12322,6 +12338,8 @@ export const SiteWebhookAttempt = zod.object({
   "id": EntityId,
   "deliveryId": zod.string(),
   "eventType": zod.string(),
+  "outcome": WebhookAttemptOutcome.describe('`delivered` when the receiver answered 2xx, `failed` otherwise'),
+  "origin": WebhookAttemptOrigin.describe('How the attempt was made'),
   "createdAt": Timestamp,
   "httpStatus": zod.int().exactOptional(),
   "errorKind": WebhookErrorKind.exactOptional()
@@ -12361,13 +12379,26 @@ export const SiteWebhookEndpointResource = zod.object({
   "disabledReason": WebhookDisabledReason.exactOptional().describe('Why the endpoint is off; present exactly when `disabledAt` is'),
   "failure": WebhookFailure.exactOptional().describe('Present while deliveries are failing; cleared by the next 2xx'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)'),
-  "recentAttempts": zod.array(SiteWebhookAttempt).exactOptional().describe('The latest 100 requests, newest first. Only included by the detail operation.'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp')
 }).describe('Webhook endpoint resource used by the site UI');
 
 export type SiteWebhookEndpointResource = zod.input<typeof SiteWebhookEndpointResource>;
 export type SiteWebhookEndpointResourceOutput = zod.output<typeof SiteWebhookEndpointResource>;
+
+export const SiteWebhookRedelivery = zod.object({
+  "id": EntityId.describe('Unique identifier')
+}).describe('A kept Webhook delivery sent again.');
+
+export type SiteWebhookRedelivery = zod.input<typeof SiteWebhookRedelivery>;
+export type SiteWebhookRedeliveryOutput = zod.output<typeof SiteWebhookRedelivery>;
+
+export const SiteWebhookRedeliveryResponse = zod.object({
+  "deliveryId": zod.string().describe('The delivery\'s `webhook-id`, the one the receiver gets again')
+}).describe('What a Redelivery answers: the delivery that was queued to be sent again.');
+
+export type SiteWebhookRedeliveryResponse = zod.input<typeof SiteWebhookRedeliveryResponse>;
+export type SiteWebhookRedeliveryResponseOutput = zod.output<typeof SiteWebhookRedeliveryResponse>;
 
 export const SiteWebhookSecretRotation = zod.object({
   "id": EntityId.describe('Unique identifier')
@@ -17863,6 +17894,51 @@ export const SiteWebhooksDeleteParams = zod.object({
 })
 
 export const SiteWebhooksDeleteResponse = zod.void()
+
+
+/**
+ * A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only.
+ */
+export const SiteWebhookAttemptsListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "webhookId": EntityId.describe('Unique identifier')
+})
+
+export const siteWebhookAttemptsListQueryPageDefault = 1;
+export const siteWebhookAttemptsListQueryPageMin = 1;
+
+export const siteWebhookAttemptsListQueryPageSizeDefault = 25;
+export const siteWebhookAttemptsListQueryPageSizeMin = 1;
+export const siteWebhookAttemptsListQueryPageSizeMax = 100;
+
+
+
+export const SiteWebhookAttemptsListQueryParams = zod.object({
+  "page": zod.int().min(siteWebhookAttemptsListQueryPageMin).default(siteWebhookAttemptsListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteWebhookAttemptsListQueryPageSizeMin).max(siteWebhookAttemptsListQueryPageSizeMax).default(siteWebhookAttemptsListQueryPageSizeDefault).describe('Page size'),
+  "outcome": WebhookAttemptOutcome.exactOptional().describe('Only the attempts with this outcome')
+})
+
+export const SiteWebhookAttemptsListResponse = zod.object({
+  "items": zod.array(SiteWebhookAttempt).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+ */
+export const SiteWebhookRedeliveriesCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "webhookId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWebhookRedeliveriesCreateBody = SiteRedeliverWebhookInput
+
+export const SiteWebhookRedeliveriesCreateResponse = SiteWebhookRedeliveryResponse
 
 
 /**

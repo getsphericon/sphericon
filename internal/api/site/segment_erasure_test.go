@@ -183,11 +183,11 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	endpoints := lo.Map(erasedDeliveries, func(delivery testhelper.QueuedDelivery, _ int) int64 { return delivery.EndpointID })
 	require.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints)
 	env.PerformEnqueuedJobs(t, jobs.DeliverWebhookArgs{})
-	endpoint, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{
+	attempts, err := owner.SiteWebhookAttemptsList(ctx, siteapi.SiteWebhookAttemptsListParams{
 		WorkspaceID: erasureParams.WorkspaceID, WebhookID: idStr(fixtures.WebhookInitechID),
 	})
 	require.NoError(t, err)
-	attempt, found := lo.Find(endpoint.RecentAttempts, func(attempt siteapi.SiteWebhookAttempt) bool {
+	attempt, found := lo.Find(attempts.Items, func(attempt siteapi.SiteWebhookAttempt) bool {
 		return attempt.DeliveryID == erasedDeliveries[0].DeliveryID
 	})
 	require.True(t, found)

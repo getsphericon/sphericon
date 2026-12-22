@@ -1724,6 +1724,20 @@ func encodeSiteUserUpdateMeRequest(
 	return nil
 }
 
+func encodeSiteWebhookRedeliveriesCreateRequest(
+	req *SiteRedeliverWebhookInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteWebhooksCreateRequest(
 	req *CreateWebhookInput,
 	r *http.Request,
