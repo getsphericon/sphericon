@@ -399,7 +399,7 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 	if err != nil {
 		return nil, err
 	}
-	audience, err := a.audience(ctx, s, conditions, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), cond)
+	audience, err := audiences{bus: a.bus, conditions: conditions}.matching(ctx, s, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), cond)
 	if err != nil {
 		return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 	}
@@ -413,12 +413,6 @@ func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*en
 // plan and the share outside the Sending window both read the audience through it, so the two
 // cannot drift.
 func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, topicID int64, cond conditiontree.Segment) (*ent.ContactQuery, error) {
-	return a.audience(ctx, s, a.conditions, ch, integrationID, topicID, cond)
-}
-
-// audience is matching with the Condition compiled by conditions: a module that reads the sets of
-// the Condition's tests (of), or the one that reads every test from Postgres.
-func (a audiences) audience(ctx context.Context, s *ent.Scoped, conditions *condition.Module, ch channels.Channel, integrationID *int64, topicID int64, cond conditiontree.Segment) (*ent.ContactQuery, error) {
 	resolvedID, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, ch, integrationID)
 	if err != nil {
 		return nil, err
@@ -428,7 +422,7 @@ func (a audiences) audience(ctx context.Context, s *ent.Scoped, conditions *cond
 		return nil, err
 	}
 	audience := s.Contact().Query().Where(reached)
-	pred, err := conditions.Compile(ctx, s, cond)
+	pred, err := a.conditions.Compile(ctx, s, cond)
 	if errors.Is(err, condition.ErrInvalid) {
 		return nil, fmt.Errorf("%w: condition: %w", ErrNoAudience, err)
 	}
