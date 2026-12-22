@@ -139,6 +139,6 @@ func lineHolds(f conditiontree.LineFilter) (string, []any, error) {
 	if err != nil {
 		return "", nil, errUnsupported
 	}
-	holds, args := path.JSONSQL("l.line")
+	holds, args := path.JSONSQL("CAST(l.line AS JSON)")
 	return holds, args, nil
 }
