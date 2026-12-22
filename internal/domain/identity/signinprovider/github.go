@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	gh "github.com/google/go-github/v88/github"
+	gh "github.com/google/go-github/v89/github"
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/config"
