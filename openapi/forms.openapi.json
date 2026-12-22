@@ -142,7 +142,7 @@
     "/challenge": {
       "get": {
         "operationId": "formChallengeCreate",
-        "description": "Issue a signed ALTCHA challenge for a filling of one version of a form.",
+        "description": "Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form\nis shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for\na bot's, answered as accepted and only counted as spam.",
         "parameters": [
           {
             "name": "key",

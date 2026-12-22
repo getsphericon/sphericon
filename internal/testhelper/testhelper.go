@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -188,6 +189,8 @@ type TestEnv struct {
 	// AppURL is SPHERICON_APP_URL of the env: the origin and relying party id of a Passkey
 	// ceremony (ADR 0051).
 	AppURL string
+
+	back *atomic.Int64 // how far Earlier holds the Instance's clock back
 
 	buildWorkers func(testing.TB) performers // builds the workers of PerformEnqueuedJobs (workers)
 	workers      performers                  // built once per env, at the first job worked, as the job client registers each once
@@ -557,6 +560,13 @@ func WithConfig(edit func(*config.Config)) Option { return func(s *setup) { edit
 // time instead of sleeping.
 func WithClock(now func() time.Time) Option { return func(s *setup) { s.now = now } }
 
+// holdableClock lets Earlier hold the env's clock back by the duration it returns.
+func (s *setup) holdableClock() *atomic.Int64 {
+	back, clock := new(atomic.Int64), s.now
+	s.now = func() time.Time { return clock().Add(-time.Duration(back.Load())) }
+	return back
+}
+
 // WithRateLimits turns the rate limits on with the given (small) budgets. Without
 // it every limit is 0 (disabled), so tests never throttle each other; limiters
 // are per Setup, so budgets never leak between tests either.
@@ -631,6 +641,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		opt(st)
 	}
 	lic := st.license(t)
+	back := st.holdableClock()
 
 	// All queries ride the SAME transaction (the cleaner limits the pool to one
 	// connection); it is rolled back when the test ends. The bus opens a nested (savepoint)
@@ -769,6 +780,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 
 	env := &TestEnv{
 		AppURL:        cfg.AppURL.String(),
+		back:          back,
 		DB:            do.MustInvoke[*ent.Client](injector),
 		Unscoped:      do.MustInvoke[*ent.Unscoped](injector),
 		SQLDB:         txDB,
@@ -1171,4 +1183,12 @@ func offlineProviderOptions(t *testing.T, botURL, smsURL string) string {
 	})
 	require.NoError(t, err)
 	return string(options)
+}
+
+// Earlier runs ask with the Instance's clock standing by earlier than it does, whatever clock the env
+// has: what ask gets from the server is then by old once it returns. Not for concurrent use.
+func (env *TestEnv) Earlier(by time.Duration, ask func()) {
+	env.back.Add(int64(by))
+	defer env.back.Add(-int64(by))
+	ask()
 }

@@ -172,7 +172,11 @@ op formAudienceRefusalCreate(@body body: FormAudienceRefusalInput):
   | EntityId[]
   | Problem;
 
-/** Issue a signed ALTCHA challenge for a filling of one version of a form. */
+/**
+ * Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form
+ * is shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for
+ * a bot's, answered as accepted and only counted as spam.
+ */
 // A path the embedded form script calls on the public forms host, with no resource id.
 @route("/challenge")
 @get

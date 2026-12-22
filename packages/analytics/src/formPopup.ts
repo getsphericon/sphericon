@@ -1,6 +1,7 @@
 import { h, render } from 'preact'
 
 import type { FormDocument } from './formBlocks.tsx'
+import { createFilling } from './formSubmit.ts'
 import type { FormSubmission } from './formSubmit.ts'
 import { FormView } from './formView.tsx'
 import type { SiteOnsiteFormFormat } from './generated/forms/models.ts'
@@ -64,7 +65,8 @@ export function renderForm(
   dialog.style.setProperty('--sph-accent-text', theme.accentText)
   dialog.dataset.format = format
   shadow.append(dialog)
-  render(h(FormView, { content, submission, close: () => dialog.close() }), dialog)
+  const filling = submission.preview ? undefined : createFilling(submission)
+  render(h(FormView, { content, submission, filling, close: () => dialog.close() }), dialog)
   dialog.addEventListener(
     'close',
     () => {
@@ -81,6 +83,8 @@ export function renderForm(
       dialog.show()
     }
     dialog.dataset.presented = 'true'
+    // The proof is ready by the time the Visitor submits, and the server times the filling from it.
+    void filling?.show()
     onOpen?.()
   }
   if (teaser) {

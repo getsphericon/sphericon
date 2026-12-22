@@ -131,6 +131,72 @@ func TestFormHostAnswersASubmitWithTheHoneypotFilledAsAcceptedAndCountsItAsSpam(
 	assert.EqualValues(t, 2, totals().Spam)
 }
 
+func TestFormHostCatchesASubmitSentSoonerThanAPersonCanFillTheForm(t *testing.T) {
+	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
+	key := fixtures.SqConfirmerCollectKey
+	version := displayedFormVersion(t, env, key, id)
+	require.NotEmpty(t, version)
+	// The form is shown, its challenge fetched and solved, and submitted after the Visitor took `after`.
+	submitAfter := func(after time.Duration, filling, email string, alter func(proof map[string]any)) *httptest.ResponseRecorder {
+		t.Helper()
+		proof := formProof(t, env, id, version, key, filling)
+		if alter != nil {
+			alter(proof)
+		}
+		clock.Advance(after)
+		answers := map[string]any{"email": email, "visitorId": "quick-" + filling, "permission": true}
+		return postFormSubmit(t, env, formSubmitBody(t, id, version, key, filling, answers, proof), "")
+	}
+	figures := func() siteapi.OnsiteFormFigures {
+		t.Helper()
+		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceID: workspace, OnsiteFormID: id})
+		require.NoError(t, err)
+		return report.Totals
+	}
+
+	const quick = "too-quick@example.com"
+	caught := submitAfter(1999*time.Millisecond, "filled-too-quickly", quick, nil)
+	require.Equal(t, http.StatusOK, caught.Code, caught.Body.String())
+	assert.JSONEq(t, `{"outcome":"accepted"}`, caught.Body.String())
+	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	created, err := s.Contact().Query().Where(contact.Email(quick)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, created)
+	seen, err := s.Visitor().Query().Where(entvisitor.VisitorID("quick-filled-too-quickly")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, seen)
+	submitted := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
+	assert.Empty(t, submitted)
+	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
+	assert.Empty(t, env.CustomerMail.Messages())
+	assert.EqualValues(t, 1, figures().Spam)
+	assert.Zero(t, figures().Submits)
+
+	for i, after := range []time.Duration{2 * time.Second, time.Hour - time.Second} {
+		accepted := submitAfter(after, fmt.Sprintf("filled-by-a-person-%d", i), fmt.Sprintf("person-%d@example.com", i), nil)
+		require.Equal(t, http.StatusOK, accepted.Code, accepted.Body.String())
+	}
+	assert.EqualValues(t, 2, figures().Submits)
+
+	expired := submitAfter(time.Hour, "filled-after-the-hour", "late@example.com", nil)
+	require.Equal(t, http.StatusBadRequest, expired.Code, expired.Body.String())
+	// A bot cannot make its challenge look older than it is: the issue time is signed.
+	altered := submitAfter(0, "issue-time-altered-1", "altered@example.com", func(proof map[string]any) {
+		salt, ok := proof["salt"].(string)
+		require.True(t, ok)
+		moved := regexp.MustCompile(`issued=\d+`).ReplaceAllString(salt, fmt.Sprintf("issued=%d", clock.Now().Add(-time.Minute).UnixMilli()))
+		require.NotEqual(t, salt, moved)
+		proof["salt"] = moved
+	})
+	require.Equal(t, http.StatusBadRequest, altered.Code, altered.Body.String())
+	assert.EqualValues(t, 1, figures().Spam)
+	assert.EqualValues(t, 2, figures().Submits)
+}
+
 func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
@@ -600,13 +666,28 @@ func submitFormAnswers(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityI
 // of the submit that carries the answers with its proof.
 func formSubmission(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityID, version, key, filling string, answers map[string]any, corruptProof bool) []byte {
 	t.Helper()
-	query := formFillingQuery(id, version, key, filling)
-	challengeResponse := getFormHost(t, env, "/forms/challenge", query)
-	require.Equal(t, http.StatusOK, challengeResponse.Code, challengeResponse.Body.String())
-	proof := solveFormChallenge(t, challengeResponse.Body.Bytes())
+	var proof map[string]any
+	// The Visitor was shown the form long enough ago to have filled it.
+	env.Earlier(formFillTime, func() { proof = formProof(t, env, id, version, key, filling) })
 	if corruptProof {
 		proof["signature"] = "invalid"
 	}
+	return formSubmitBody(t, id, version, key, filling, answers, proof)
+}
+
+// formFillTime is how long the shared helpers' Visitor takes over a form.
+const formFillTime = 10 * time.Second
+
+// formProof asks the Form host for the challenge of a filling, as a shown form does, and solves it.
+func formProof(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityID, version, key, filling string) map[string]any {
+	t.Helper()
+	response := getFormHost(t, env, "/forms/challenge", formFillingQuery(id, version, key, filling))
+	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+	return solveFormChallenge(t, response.Body.Bytes())
+}
+
+func formSubmitBody(t *testing.T, id siteapi.EntityID, version, key, filling string, answers, proof map[string]any) []byte {
+	t.Helper()
 	answers["key"], answers["id"], answers["version"], answers["submissionId"], answers["proof"] = key, id, version, filling, proof
 	body, err := json.Marshal(answers)
 	require.NoError(t, err)

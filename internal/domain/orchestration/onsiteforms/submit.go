@@ -81,11 +81,12 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	if in.Device == "" {
 		in.Device = onsiteformdef.FigureDeviceUnknown
 	}
-	if !m.verifyProof(s, in.Filling, in.Proof) {
+	issued, proven := m.verifyProof(s, in.Filling, in.Proof)
+	if !proven {
 		return ErrProof
 	}
 	// The proof comes first: it is refused, while a caught submit is answered as accepted (ADR 0315).
-	if caughtAsBot(in) {
+	if caughtAsBot(in, m.now().Sub(issued)) {
 		return m.recordSpam(ctx, s, in)
 	}
 	filling := submittedFilling{module: m, input: in, admission: m.contacts.EmailAdmission(ctx, in.Email)}
@@ -125,9 +126,9 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	})
 }
 
-// caughtAsBot is the bot checks of a Form submit whose proof holds.
-func caughtAsBot(in Submission) bool {
-	return in.Honeypot != ""
+// caughtAsBot is the bot checks of a Form submit whose proof holds, sent `after` its form was shown.
+func caughtAsBot(in Submission, after time.Duration) bool {
+	return in.Honeypot != "" || after < minFillTime
 }
 
 // recordSpam counts a caught filling once in the daily figures and writes nothing else. A closed

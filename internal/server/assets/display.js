@@ -580,10 +580,93 @@ y = { __e: function(e, t, n, r) {
 }, L.prototype.render = I, x = [], C = 0, w = function(e, t) {
 	return e.__v.__b - t.__v.__b;
 }, T = Symbol(), E = /(PointerCapture)$|Capture$/i, D = 0, O = {};
+// src/formSubmit.ts
+var it = class extends Error {}, at = class extends Error {};
+function ot(e, t) {
+	let n = e.get("email"), r = e.get("firstName"), i = e.get("honeypot");
+	return {
+		...e.has("permission") && { permission: !0 },
+		...typeof n == "string" && { email: n },
+		...t === n && { reviewedEmail: t },
+		...typeof r == "string" && { firstName: r },
+		...typeof i == "string" && i && { honeypot: i }
+	};
+}
+var st = 2e3;
+async function ct({ origin: e, key: t, id: n, version: r }, i, a) {
+	let o = await l(e).formChallengeCreate({
+		key: t,
+		id: n,
+		version: r,
+		submissionId: i
+	});
+	if (o.status !== 200) throw Error("Form challenge refused");
+	let s = Date.now(), { solveChallenge: c } = await import("./solver.js"), { algorithm: u, salt: d, challenge: f, signature: p, maxNumber: m } = o.data, h = await c(f, d, u, m).promise;
+	if (!h) throw Error("Form challenge could not be solved");
+	let g = new URLSearchParams(d.split("?")[1]), _ = Number(g.get("expires")) * 1e3 - Number(g.get("issued"));
+	return {
+		submissionId: i,
+		proof: {
+			algorithm: u,
+			salt: d,
+			challenge: f,
+			signature: p,
+			number: h.number
+		},
+		readyAt: s + a,
+		staleAt: s + _ - 6e4
+	};
+}
+function lt(e) {
+	let t, n, r = !1;
+	async function i() {
+		t ??= crypto.randomUUID();
+		let i = r ? st : 0;
+		return r = !0, n = ct(e, t, i);
+	}
+	return {
+		async show() {
+			await i().catch(() => void 0);
+		},
+		async prove() {
+			let e = await n?.catch(() => void 0);
+			(!e || Date.now() >= e.staleAt) && (e = await i());
+			let t = e.readyAt - Date.now();
+			return t > 0 && await new Promise((e) => {
+				setTimeout(e, t);
+			}), e;
+		},
+		discard() {
+			n = void 0;
+		}
+	};
+}
+async function ut({ origin: e, key: t, id: n, version: r, device: i, getVisitorId: a, getResponseContext: o }, s, { answers: c, reviewedEmail: u }) {
+	let d = l(e), { submissionId: f, proof: p } = await s.prove(), m = a?.(), h = m ? o?.() : void 0, g = {
+		key: t,
+		id: n,
+		version: r,
+		submissionId: f,
+		proof: p,
+		...m && { visitorId: m },
+		...i && { device: i },
+		...h && { context: h },
+		...ot(c, u)
+	}, _ = await d.formSubmissionCreate(g);
+	if (_.status === 410) throw new it("This form is no longer accepting submissions.");
+	if (_.status === 400) {
+		let e = _.data.errors?.find((e) => e.pointer === "/email");
+		if (e) throw new at(e.detail);
+		s.discard();
+	}
+	if (_.status !== 200) throw Error("Form submission refused");
+	let { outcome: v, suggestedEmail: y } = _.data;
+	return v === "emailSuggestion" && y ? { suggestedEmail: y } : void 0;
+}
 // ../../node_modules/.pnpm/preact@11.3.0/node_modules/preact/hooks/dist/hooks.mjs
-var it, W, at, G = Object.is, K = 0, ot = [], q = [], J = y, st = J.__r, ct = J.diffed, lt = J.__c, ut = J.unmount;
+var dt, W, en, G = Object.is, K = 0, tn = [], q = [], J = y, nn = J.__r, rn = J.diffed, an = J.__c, on = J.unmount;
 function Y(e) {
-	var t = it++;
+	var t = dt++;
 	J.__h && J.__h(W, t, K || e), K = 0;
 	var n = W.__H || (W.__H = {
 		__: [],
@@ -591,12 +674,12 @@ function Y(e) {
 	});
 	return n.__[t] || (n.__[t] = {});
 }
-function dt(e) {
-	return K = 1, en(un, e);
+function X(e) {
+	return K = 1, sn(rr, e);
 }
-function en(e, t, n) {
+function sn(e, t, n) {
 	var r, i = Y(2);
-	return i.t = e, i.__c || (i.__ = [n ? n(t) : un(void 0, t), function(e) {
+	return i.t = e, i.__c || (i.__ = [n ? n(t) : rr(void 0, t), function(e) {
 		var t = (i.__N || i.__)[0], n = i.t(t, e);
 		G(t, n) || (i.__N = [n, i.__[1]], i.__c.setState({}));
 	}], i.__c = W, W.__f || (W.__f = !0, W.shouldComponentUpdate = (r = W.shouldComponentUpdate, function(e, t, n) {
@@ -612,7 +695,7 @@ function en(e, t, n) {
 		return !a || o;
 	}))), i.__;
 }
-function tn(e) {
+function cn(e) {
 	return K = 5, function(e, t) {
 		var n = Y(7);
 		return function(e, t) {
@@ -624,17 +707,17 @@ function tn(e) {
 		return { current: e };
 	}, []);
 }
-function nn() {
+function ln() {
 	for (var e = Y(11), t = W.__v; !e.__;) {
 		var n = t.__c || t, r = n.__m || !t.__ && (n.__m = ["P0", 0]);
 		r && (e.__ = r[0] + "-" + r[1]++), t = t.__;
 	}
 	return e.__;
 }
-function rn(e) {
+function un(e) {
 	for (var t, n = [], r = function() {
 		try {
-			X(t);
+			Z(t);
 		} catch (r) {
 			e ? J.__e(r, { __: (t = t.__P) && t.__v }) : (t.__c = function() {
 				throw r;
@@ -643,45 +726,45 @@ function rn(e) {
 	}; t = q.shift();) r();
 	q = n;
 }
-function an() {
+function dn() {
 	var e;
 	do
-		for (rn(1); e = ot.shift();) {
+		for (un(1); e = tn.shift();) {
 			var t = e.__H;
 			if (e.__P && t) try {
-				t.__h.some(X), t.__h.some(ln), t.__h = [];
+				t.__h.some(Z), t.__h.some(Q), t.__h = [];
 			} catch (n) {
 				t.__h = [], J.__e(n, e.__v);
 			}
 		}
 	while (q.length);
 }
-J.__k = rn, J.__r = function(e) {
-	st && st(e);
+J.__k = un, J.__r = function(e) {
+	nn && nn(e);
 	var t = e.__c, n = t.__H;
-	n && (W == t ? t.__h = [] : (n.__h.some(X), n.__h.some(ln)), n.__h = [], n.__.some(function(e) {
+	n && (W == t ? t.__h = [] : (n.__h.some(Z), n.__h.some(Q)), n.__h = [], n.__.some(function(e) {
 		e.__N && (e.__ = e.__N), e.u = e.__N = void 0;
-	})), W = t, it = 0;
+	})), W = t, dt = 0;
 }, J.diffed = function(e) {
-	ct && ct(e);
+	rn && rn(e);
 	var t = e.__c;
-	t && t.__H && (t.__H.__h.length && cn(ot.push(t)), t.__H.__.some(function(e) {
+	t && t.__H && (t.__H.__h.length && nr(tn.push(t)), t.__H.__.some(function(e) {
 		e.u && (e.__H = e.u);
 	})), W = null;
 }, J.__c = function(e, t) {
 	t.some(function(e) {
 		try {
-			e.__h.some(X), e.__h = e.__h.filter(function(e) {
-				return !e.__ || ln(e);
+			e.__h.some(Z), e.__h = e.__h.filter(function(e) {
+				return !e.__ || Q(e);
 			});
 		} catch (t) {
 			e.__h = [function() {
 				throw t;
 			}];
 		}
-	}), lt && lt(e, t);
+	}), an && an(e, t);
 }, J.unmount = function(e) {
-	ut && ut(e);
+	on && on(e);
 	var t, n, r = e.__c;
 	r && r.__H && (r.__H.__.some(function(r) {
 		try {
@@ -690,35 +773,35 @@ J.__k = rn, J.__r = function(e) {
 					for (n = e.__; n && (!n.__c || !n.__c.__P);) n = n.__;
 					n &&= n.__c;
 				}
-				r.__P = n, cn(q.push(r));
-			} else X(r);
+				r.__P = n, nr(q.push(r));
+			} else Z(r);
 		} catch (e) {
 			t = e;
 		}
 	}), r.__H = void 0, t && J.__e(t, r.__v));
 };
-var on = typeof requestAnimationFrame == "function";
-function sn(e) {
+var er = typeof requestAnimationFrame == "function";
+function tr(e) {
 	var t = function() {
-		clearTimeout(n), on && cancelAnimationFrame(r), setTimeout(e);
-	}, n = setTimeout(t, 35), r = on && requestAnimationFrame(t);
+		clearTimeout(n), er && cancelAnimationFrame(r), setTimeout(e);
+	}, n = setTimeout(t, 35), r = er && requestAnimationFrame(t);
 }
-function cn(e) {
-	e != 1 && at == J.requestAnimationFrame || ((at = J.requestAnimationFrame) || sn)(an);
+function nr(e) {
+	e != 1 && en == J.requestAnimationFrame || ((en = J.requestAnimationFrame) || tr)(dn);
 }
-function X(e) {
+function Z(e) {
 	var t = e.__c;
 	typeof t == "function" && (e.__c = void 0, t());
 }
-function ln(e) {
+function Q(e) {
 	e.__c = e.__();
 }
-function un(e, t) {
+function rr(e, t) {
 	return typeof t == "function" ? t(e) : t;
 }
 // ../../node_modules/.pnpm/preact@11.3.0/node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs
-var dn = Symbol.for("pv"), er = 0;
-function Z(e, t, n, r, i, a) {
+var ir = Symbol.for("pv"), ar = 0;
+function $(e, t, n, r, i, a) {
 	t ||= {};
 	var o, s, c = t;
 	if ("ref" in c && typeof e != "function") for (s in c = {}, t) s == "ref" ? o = t[s] : c[s] = t[s];
@@ -732,44 +815,44 @@ function Z(e, t, n, r, i, a) {
 		__b: 0,
 		__e: null,
 		__c: null,
-		constructor: dn,
-		__v: --er,
+		constructor: ir,
+		__v: --ar,
 		__i: -1,
 		__u: 0
 	};
 	return (i || a) && (l.__source = i, l.__self = a), y.vnode && y.vnode(l), l;
 }
 // src/formBlocks.tsx
-function tr({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i, onClick: a }) {
-	let o = nn();
+function or({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i, onClick: a }) {
+	let o = ln();
 	switch (e.type) {
-		case "Heading": return /* @__PURE__ */ Z("h2", { children: e.props.text });
-		case "Text": return /* @__PURE__ */ Z("p", { children: e.props.text });
+		case "Heading": return /* @__PURE__ */ $("h2", { children: e.props.text });
+		case "Text": return /* @__PURE__ */ $("p", { children: e.props.text });
 		case "Image": {
 			let t = m(e.props.url);
-			return t ? /* @__PURE__ */ Z("img", {
+			return t ? /* @__PURE__ */ $("img", {
 				src: t.href,
 				alt: e.props.alt,
 				referrerPolicy: "no-referrer"
-			}) : /* @__PURE__ */ Z("span", { children: e.props.alt });
+			}) : /* @__PURE__ */ $("span", { children: e.props.alt });
 		}
 		case "UrlButton": {
 			let t = m(e.props.url);
-			return t ? /* @__PURE__ */ Z("a", {
+			return t ? /* @__PURE__ */ $("a", {
 				class: "form-url-button",
 				href: t.href,
 				rel: "noreferrer",
 				onClick: a,
 				children: e.props.label
-			}) : /* @__PURE__ */ Z("span", { children: e.props.label });
+			}) : /* @__PURE__ */ $("span", { children: e.props.label });
 		}
-		case "CloseButton": return /* @__PURE__ */ Z("button", {
+		case "CloseButton": return /* @__PURE__ */ $("button", {
 			type: "button",
 			onClick: i,
 			children: e.props.label
 		});
-		case "Email": return /* @__PURE__ */ Z(I, { children: [
-			/* @__PURE__ */ Z("label", { children: [e.props.label, /* @__PURE__ */ Z("input", {
+		case "Email": return /* @__PURE__ */ $(I, { children: [
+			/* @__PURE__ */ $("label", { children: [e.props.label, /* @__PURE__ */ $("input", {
 				name: "email",
 				type: "email",
 				autocomplete: "email",
@@ -777,21 +860,21 @@ function tr({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i,
 				"aria-invalid": n ? !0 : void 0,
 				"aria-describedby": n ? o : void 0
 			})] }),
-			n && /* @__PURE__ */ Z("p", {
+			n && /* @__PURE__ */ $("p", {
 				id: o,
 				children: n
 			}),
 			r
 		] });
-		case "FirstName": return /* @__PURE__ */ Z("label", { children: [e.props.label, /* @__PURE__ */ Z("input", {
+		case "FirstName": return /* @__PURE__ */ $("label", { children: [e.props.label, /* @__PURE__ */ $("input", {
 			name: "firstName",
 			type: "text"
 		})] });
-		case "Permission": return /* @__PURE__ */ Z("label", { children: [/* @__PURE__ */ Z("input", {
+		case "Permission": return /* @__PURE__ */ $("label", { children: [/* @__PURE__ */ $("input", {
 			name: "permission",
 			type: "checkbox"
 		}), e.props.label] });
-		case "Button": return /* @__PURE__ */ Z("button", {
+		case "Button": return /* @__PURE__ */ $("button", {
 			type: "submit",
 			disabled: t,
 			children: e.props.label
@@ -799,77 +882,28 @@ function tr({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i,
 		default: return null;
 	}
 }
-// src/formSubmit.ts
-var nr = class extends Error {}, rr = class extends Error {};
-function ir(e, t) {
-	let n = e.get("email"), r = e.get("firstName"), i = e.get("honeypot");
-	return {
-		...e.has("permission") && { permission: !0 },
-		...typeof n == "string" && { email: n },
-		...t === n && { reviewedEmail: t },
-		...typeof r == "string" && { firstName: r },
-		...typeof i == "string" && i && { honeypot: i }
-	};
-}
-async function ar({ origin: e, key: t, id: n, version: r, device: i, getVisitorId: a, getResponseContext: o }, s, { answers: c, reviewedEmail: u }) {
-	let d = l(e), f = await d.formChallengeCreate({
-		key: t,
-		id: n,
-		version: r,
-		submissionId: s
-	});
-	if (f.status !== 200) throw Error("Form challenge refused");
-	let { solveChallenge: p } = await import("./solver.js"), { algorithm: m, salt: h, challenge: g, signature: _, maxNumber: v } = f.data, y = await p(g, h, m, v).promise;
-	if (!y) throw Error("Form challenge could not be solved");
-	let b = {
-		algorithm: m,
-		salt: h,
-		challenge: g,
-		signature: _,
-		number: y.number
-	}, x = a?.(), S = x ? o?.() : void 0, C = {
-		key: t,
-		id: n,
-		version: r,
-		submissionId: s,
-		proof: b,
-		...x && { visitorId: x },
-		...i && { device: i },
-		...S && { context: S },
-		...ir(c, u)
-	}, w = await d.formSubmissionCreate(C);
-	if (w.status === 410) throw new nr("This form is no longer accepting submissions.");
-	if (w.status === 400) {
-		let e = w.data.errors?.find((e) => e.pointer === "/email");
-		if (e) throw new rr(e.detail);
-	}
-	if (w.status !== 200) throw Error("Form submission refused");
-	let { outcome: T, suggestedEmail: E } = w.data;
-	return T === "emailSuggestion" && E ? { suggestedEmail: E } : void 0;
-}
 // src/formView.tsx
-function or({ content: e, submission: t, close: n }) {
-	let r = tn(void 0), i = tn(void 0), [a, o] = dt(), [s, c] = dt(), [l, u] = dt("ready");
+function sr({ content: e, submission: t, filling: n, close: r }) {
+	let i = cn(void 0), [a, o] = X(), [s, c] = X(), [l, u] = X("ready");
 	function d(e, t) {
 		let n = e.form, r = n?.querySelector("input[name=\"email\"]");
 		n && r && r.value === a?.email && (r.value = t, i.current = t, o(void 0), n.requestSubmit());
 	}
 	async function f(e) {
-		if (e.preventDefault(), t.preview) {
+		if (e.preventDefault(), t.preview || !n) {
 			u("complete");
 			return;
 		}
-		let n = e.currentTarget, s = new FormData(n), d = s.get("email");
+		let r = e.currentTarget, s = new FormData(r), d = s.get("email");
 		if (!(l === "sending" || l === "closed" || a?.email === d && i.current !== d)) {
 			u("sending");
 			try {
-				r.current ??= crypto.randomUUID();
-				let e = await ar(t, r.current, {
+				let e = await ut(t, n, {
 					answers: s,
 					reviewedEmail: i.current
 				});
 				if (e && typeof d == "string") {
-					n.querySelector("input[name=\"email\"]")?.value === d && o({
+					r.querySelector("input[name=\"email\"]")?.value === d && o({
 						email: d,
 						suggestion: e.suggestedEmail
 					}), u("ready");
@@ -877,67 +911,67 @@ function or({ content: e, submission: t, close: n }) {
 				}
 				u("complete"), t.onComplete?.();
 			} catch (e) {
-				if (e instanceof rr && typeof d == "string") {
+				if (e instanceof at && typeof d == "string") {
 					c({
 						email: d,
 						detail: e.message
 					}), u("ready");
 					return;
 				}
-				u(e instanceof nr ? "closed" : "failed");
+				u(e instanceof it ? "closed" : "failed");
 			}
 		}
 	}
-	let p = t.preview ? void 0 : t.onClick, m = a && /* @__PURE__ */ Z("div", { children: [
-		/* @__PURE__ */ Z("output", { children: [
+	let p = t.preview ? void 0 : t.onClick, m = a && /* @__PURE__ */ $("div", { children: [
+		/* @__PURE__ */ $("output", { children: [
 			"Did you mean ",
 			a.suggestion,
 			"?"
 		] }),
-		/* @__PURE__ */ Z("button", {
+		/* @__PURE__ */ $("button", {
 			type: "button",
 			onClick: (e) => d(e.currentTarget, a.suggestion),
 			children: "Use suggested email"
 		}),
-		/* @__PURE__ */ Z("button", {
+		/* @__PURE__ */ $("button", {
 			type: "button",
 			onClick: (e) => d(e.currentTarget, a.email),
 			children: "Keep email as typed"
 		})
 	] });
-	return /* @__PURE__ */ Z(I, { children: [
-		/* @__PURE__ */ Z("div", {
+	return /* @__PURE__ */ $(I, { children: [
+		/* @__PURE__ */ $("div", {
 			"aria-live": "polite",
-			children: l === "complete" && e.root.props.success.map((e) => /* @__PURE__ */ Z(tr, {
+			children: l === "complete" && e.root.props.success.map((e) => /* @__PURE__ */ $(or, {
 				block: e,
-				onClose: n,
+				onClose: r,
 				onClick: () => p?.("success")
 			}, e.props.id))
 		}),
-		l !== "complete" && /* @__PURE__ */ Z("form", {
+		l !== "complete" && /* @__PURE__ */ $("form", {
 			onSubmit: (e) => void f(e),
 			onInput: (e) => function(e) {
 				let t = e.querySelector("input[name=\"email\"]")?.value;
 				a && t !== a.email && o(void 0), s && t !== s.email && c(void 0), t !== i.current && (i.current = void 0);
 			}(e.currentTarget),
 			children: [
-				e.root.props.capture.map((e) => /* @__PURE__ */ Z(tr, {
+				e.root.props.capture.map((e) => /* @__PURE__ */ $(or, {
 					block: e,
 					disabled: l === "sending" || l === "closed" || a !== void 0,
 					emailError: s?.detail,
 					emailWarning: m,
-					onClose: n,
+					onClose: r,
 					onClick: () => p?.("capture")
 				}, e.props.id)),
-				l === "closed" && /* @__PURE__ */ Z("p", {
+				l === "closed" && /* @__PURE__ */ $("p", {
 					role: "alert",
 					children: "This form is no longer accepting submissions."
 				}),
-				l === "failed" && /* @__PURE__ */ Z("p", {
+				l === "failed" && /* @__PURE__ */ $("p", {
 					role: "alert",
 					children: "The form could not be submitted. Try again."
 				}),
-				/* @__PURE__ */ Z("input", {
+				/* @__PURE__ */ $("input", {
 					class: "form-honeypot",
 					name: "honeypot",
 					type: "text",
@@ -947,58 +981,61 @@ function or({ content: e, submission: t, close: n }) {
 				})
 			]
 		}),
-		/* @__PURE__ */ Z("button", {
+		/* @__PURE__ */ $("button", {
 			type: "button",
-			onClick: n,
+			onClick: r,
 			children: "Close"
 		})
 	] });
 }
 // src/formPopup.ts
-var sr = /* @__PURE__ */ new WeakMap();
-function cr(e) {
-	let t = sr.get(e);
+var cr = /* @__PURE__ */ new WeakMap();
+function lr(e) {
+	let t = cr.get(e);
 	if (t) return t;
 	let n = new ((e.defaultView?.CSSStyleSheet) ?? CSSStyleSheet)();
-	return n.replaceSync("\n    :host { all: initial; color-scheme: light dark; }\n    dialog { font: 16px/1.5 system-ui, sans-serif; background: var(--sph-background); color: var(--sph-text); }\n    form > label { display: block; margin-block: 8px; }\n    label > input:not([type=\"checkbox\"]) { display: block; font: inherit; }\n    img { max-width: 100%; height: auto; }\n    .form-honeypot { position: absolute; left: -10000px; }\n    .form-url-button { display: inline-block; padding: 2px 8px; }\n    .form-url-button, button[type=\"submit\"] { background: var(--sph-accent); color: var(--sph-accent-text); }\n    dialog[data-format=\"slide-in\"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }\n    dialog[data-format=\"bar\"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; }\n    dialog[data-format=\"embedded\"] { position: static; margin: 0; }\n    [data-teaser] { position: fixed; inset: auto 16px 16px auto; }\n  "), sr.set(e, n), n;
+	return n.replaceSync("\n    :host { all: initial; color-scheme: light dark; }\n    dialog { font: 16px/1.5 system-ui, sans-serif; background: var(--sph-background); color: var(--sph-text); }\n    form > label { display: block; margin-block: 8px; }\n    label > input:not([type=\"checkbox\"]) { display: block; font: inherit; }\n    img { max-width: 100%; height: auto; }\n    .form-honeypot { position: absolute; left: -10000px; }\n    .form-url-button { display: inline-block; padding: 2px 8px; }\n    .form-url-button, button[type=\"submit\"] { background: var(--sph-accent); color: var(--sph-accent-text); }\n    dialog[data-format=\"slide-in\"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }\n    dialog[data-format=\"bar\"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; }\n    dialog[data-format=\"embedded\"] { position: static; margin: 0; }\n    [data-teaser] { position: fixed; inset: auto 16px 16px auto; }\n  "), cr.set(e, n), n;
 }
-function lr(e, { format: t, mount: n, teaser: r, canOpen: i, onOpen: a }, o) {
+function ur(e, { format: t, mount: n, teaser: r, canOpen: i, onOpen: a }, o) {
 	let s = n.ownerDocument, c = s.createElement("div"), l = c.attachShadow({ mode: "open" });
-	l.adoptedStyleSheets = [cr(s)];
+	l.adoptedStyleSheets = [lr(s)];
 	let u = s.createElement("dialog"), { capture: d, theme: f } = e.root.props, p = d.find((e) => e.type === "Heading")?.props.text ?? "Form";
-	u.setAttribute("aria-label", p), u.style.setProperty("--sph-background", f.background), u.style.setProperty("--sph-text", f.text), u.style.setProperty("--sph-accent", f.accent), u.style.setProperty("--sph-accent-text", f.accentText), u.dataset.format = t, l.append(u), rt(ne(or, {
+	u.setAttribute("aria-label", p), u.style.setProperty("--sph-background", f.background), u.style.setProperty("--sph-text", f.text), u.style.setProperty("--sph-accent", f.accent), u.style.setProperty("--sph-accent-text", f.accentText), u.dataset.format = t, l.append(u);
+	let m = o.preview ? void 0 : lt(o);
+	rt(ne(sr, {
 		content: e,
 		submission: o,
+		filling: m,
 		close: () => u.close()
 	}), u), u.addEventListener("close", () => {
 		rt(null, u), c.remove();
 	}, { once: !0 }), n.append(c);
-	let m = () => {
-		t === "popup" ? u.showModal() : u.show(), u.dataset.presented = "true", a?.();
+	let h = () => {
+		t === "popup" ? u.showModal() : u.show(), u.dataset.presented = "true", m?.show(), a?.();
 	};
 	if (r) {
 		let e = s.createElement("button");
 		e.type = "button", e.dataset.teaser = "", e.textContent = p, e.addEventListener("click", () => {
-			e.remove(), i?.() ? m() : u.dispatchEvent(new Event("close"));
+			e.remove(), i?.() ? h() : u.dispatchEvent(new Event("close"));
 		}, { once: !0 }), l.append(e);
-	} else m();
+	} else h();
 	return u;
 }
 // src/formPreviewLink.ts
-function ur() {
+function dr() {
 	return new URLSearchParams(location.search).get("sph_form");
 }
 // src/formPreview.ts
-var dr = { cache: "no-store" };
-async function ei(e, t, n) {
+var ei = { cache: "no-store" };
+async function ti(e, t, n) {
 	let r = await l(e).formPreviewRead({
 		key: t,
 		token: n
-	}, dr);
+	}, ei);
 	return r.status === 200 ? r.data : void 0;
 }
-async function ti(e, t, n) {
-	let r = l(e), i = await r.formConfigRead({ key: t }, dr);
+async function ni(e, t, n) {
+	let r = l(e), i = await r.formConfigRead({ key: t }, ei);
 	if (i.status !== 200) return;
 	let a = i.data.forms.find((e) => e.id === n);
 	if (!a) return;
@@ -1006,7 +1043,7 @@ async function ti(e, t, n) {
 		key: t,
 		id: n,
 		version: a.version
-	}, dr);
+	}, ei);
 	if (o.status !== 200) return;
 	let s = o.data;
 	return s.id === n && s.version === a.version ? {
@@ -1014,26 +1051,26 @@ async function ti(e, t, n) {
 		format: a.format
 	} : void 0;
 }
-async function ni(e, t, n) {
-	let r = "token" in n ? await ei(e, t, n.token) : await ti(e, t, n.liveID);
+async function ri(e, t, n) {
+	let r = "token" in n ? await ti(e, t, n.token) : await ni(e, t, n.liveID);
 	r && d(r.content) && (document.readyState === "loading" && await new Promise((e) => {
 		document.addEventListener("DOMContentLoaded", () => e(), { once: !0 });
-	}), lr(r.content, {
+	}), ur(r.content, {
 		format: r.format === "embedded" ? "popup" : r.format,
 		mount: document.body
 	}, { preview: !0 }));
 }
 // src/formDisplay.ts
-function Q(e, t = location.href) {
+function ii(e, t = location.href) {
 	switch (e.operator) {
 		case "equals": return t === e.value;
 		case "startsWith": return t.startsWith(e.value);
 		case "contains": return t.includes(e.value);
-		case "wildcard": return ri(t, e.value);
+		case "wildcard": return ai(t, e.value);
 		default: return !1;
 	}
 }
-function ri(e, t) {
+function ai(e, t) {
 	let n = t.split("*"), r = n.shift() ?? "", i = n.pop();
 	if (i === void 0) return e === r;
 	if (!e.startsWith(r) || !e.endsWith(i)) return !1;
@@ -1045,40 +1082,40 @@ function ri(e, t) {
 	}
 	return a <= o;
 }
-function ii(e, t) {
+function oi(e, t) {
 	try {
 		return e.closest(t) !== null;
 	} catch {
 		return !1;
 	}
 }
-function $() {
+function si() {
 	let e = document.scrollingElement, t = e ? e.scrollHeight - e.clientHeight : 0;
 	return e && t > 0 ? e.scrollTop / t * 100 : 0;
 }
-function ai(e, t) {
+function ci(e, t) {
 	let { visitor: n, entryReferrer: r, entryCampaign: i } = e;
 	if (!n && !r && !i) return !0;
-	if (!t || n && n !== (t[3] ? "returning" : "new") || r && (!t[5] || !Q(r, t[5]))) return !1;
+	if (!t || n && n !== (t[3] ? "returning" : "new") || r && (!t[5] || !ii(r, t[5]))) return !1;
 	let a = new URLSearchParams(t[4]);
 	return Object.entries(i ?? {}).every(([e, t]) => a.get(`utm_${e}`) === t);
 }
-function oi(e, t) {
+function li(e, t) {
 	let n = e.format === "embedded" || e.rules.manual || e.rules.clickSelector ? 0 : e.rules.delaySeconds ?? 0;
 	return Math.max(t + n * 1e3, e.startsAt ? Date.parse(e.startsAt) : 0);
 }
-function si(e, t) {
+function ui(e, t) {
 	return e.endsAt !== void 0 && t >= Date.parse(e.endsAt);
 }
-var ci = {
+var di = {
 	high: 2,
 	normal: 1,
 	low: 0
 };
-function li(e, t) {
-	return ci[t.rules.priority ?? "normal"] - ci[e.rules.priority ?? "normal"] || Date.parse(t.publishedAt) - Date.parse(e.publishedAt);
+function ea(e, t) {
+	return di[t.rules.priority ?? "normal"] - di[e.rules.priority ?? "normal"] || Date.parse(t.publishedAt) - Date.parse(e.publishedAt);
 }
-function ui(e) {
+function ta(e) {
 	switch (e.format) {
 		case "popup":
 		case "slide-in": return "overlay";
@@ -1087,8 +1124,8 @@ function ui(e) {
 		default: return null;
 	}
 }
-function di(e, t, n) {
-	let i = l(e), o = v(t, n.granted), s = [], c, f = 0, p = /* @__PURE__ */ new Set(), m = /* @__PURE__ */ new Map(), h = 0, g, _ = /* @__PURE__ */ new Set(), y = !1, b = $(), x = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Set(), C = matchMedia("(hover: hover) and (pointer: fine)"), w = () => n.tracker()?.visitorId, T = u({
+function na(e, t, n) {
+	let i = l(e), o = v(t, n.granted), s = [], c, f = 0, p = /* @__PURE__ */ new Set(), m = /* @__PURE__ */ new Map(), h = 0, g, _ = /* @__PURE__ */ new Set(), y = !1, b = si(), x = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Set(), C = matchMedia("(hover: hover) and (pointer: fine)"), w = () => n.tracker()?.visitorId, T = u({
 		origin: e,
 		key: t
 	}, {
@@ -1098,8 +1135,8 @@ function di(e, t, n) {
 	function E(e) {
 		let { rules: t } = e;
 		return !T.allows(e) || o.suppressed(e, c.visit?.[0] ?? 0) || !function(e, t) {
-			return (!e.urlInclude || Q(e.urlInclude)) && (!e.urlExclude || !Q(e.urlExclude)) && (!e.device || e.device === (t ? "desktop" : "mobile"));
-		}(t, C.matches) || n.granted() && !ai(t, c.visit) ? !1 : e.format === "embedded" || D(e);
+			return (!e.urlInclude || ii(e.urlInclude)) && (!e.urlExclude || !ii(e.urlExclude)) && (!e.device || e.device === (t ? "desktop" : "mobile"));
+		}(t, C.matches) || n.granted() && !ci(t, c.visit) ? !1 : e.format === "embedded" || D(e);
 	}
 	function D({ rules: e, version: t, id: r }) {
 		if (e.manual || e.clickSelector) return S.has(r) || x.has(t);
@@ -1108,18 +1145,18 @@ function di(e, t, n) {
 	}
 	function O() {
 		if (window.clearTimeout(g), Date.now() >= f || document.hidden) return;
-		let e = f, t = Date.now(), n = /* @__PURE__ */ new Map(), r = ur();
+		let e = f, t = Date.now(), n = /* @__PURE__ */ new Map(), r = dr();
 		for (let i of s) {
 			if (r && i.id !== r) continue;
-			let a = i.id === r, o = a ? "overlay" : ui(i);
-			if (o === null || p.has(o) || _.has(o) || !a && (si(i, t) || !E(i))) continue;
-			let s = a ? t : oi(i, c.startedAt);
+			let a = i.id === r, o = a ? "overlay" : ta(i);
+			if (o === null || p.has(o) || _.has(o) || !a && (ui(i, t) || !E(i))) continue;
+			let s = a ? t : li(i, c.startedAt);
 			if (s > t) {
 				e = Math.min(e, s);
 				continue;
 			}
 			let l = n.get(o);
-			(!l || li(i, l) < 0) && n.set(o, i);
+			(!l || ea(i, l) < 0) && n.set(o, i);
 		}
 		for (let [e, t] of n) k(t, e, t.id === r);
 		e < f && (g = window.setTimeout(O, e - Date.now()));
@@ -1166,7 +1203,7 @@ function di(e, t, n) {
 					visitorId: i.visitorId,
 					context: x()
 				}, { signal: i.requests.signal }).catch(() => void 0);
-			}, D = lr(y.content, {
+			}, D = ur(y.content, {
 				format: g && l.format === "embedded" ? "popup" : l.format,
 				mount: u instanceof HTMLElement ? u : document.body,
 				teaser: !g && l.format === "popup" && !C.matches && !l.rules.showPopupDirectly,
@@ -1193,19 +1230,19 @@ function di(e, t, n) {
 		}
 	}
 	function A(e, t, n) {
-		return n ? ur() === e.id : !si(e, Date.now()) && ui(e) === t && E(e);
+		return n ? dr() === e.id : !ui(e, Date.now()) && ta(e) === t && E(e);
 	}
 	window.addEventListener("sphericon:show-form", (e) => {
 		e instanceof CustomEvent && typeof e.detail == "string" && (S.add(e.detail), O());
 	}), document.addEventListener("visibilitychange", O), C.addEventListener("change", O), window.addEventListener("scroll", () => {
-		b = Math.max(b, $()), O();
+		b = Math.max(b, si()), O();
 	}, { passive: !0 }), document.addEventListener("mouseout", (e) => {
 		C.matches && e.relatedTarget === null && e.clientY <= 0 && (y = !0, O());
 	}), document.addEventListener("click", ({ target: e }) => {
 		if (e instanceof Element) {
 			for (let t of s) {
 				let n = t.rules.clickSelector;
-				n && ii(e, n) && x.add(t.version);
+				n && oi(e, n) && x.add(t.version);
 			}
 			O();
 		}
@@ -1215,14 +1252,14 @@ function di(e, t, n) {
 		if (r && T.invalidate(), n !== c) {
 			c = n, p.clear();
 			for (let [e, t] of m) t.isConnected ? p.add(e) : m.delete(e);
-			y = !1, b = $(), x.clear(), S.clear();
+			y = !1, b = si(), x.clear(), S.clear();
 		}
 		h++, _.clear(), s = e, j.disconnect(), s.some((e) => e.format === "embedded") && j.observe(document.body, {
 			childList: !0,
 			subtree: !0,
 			attributes: !0,
 			attributeFilter: ["data-sphericon-placement"]
-		}), f = t, Date.now() < f && !ur() && T.update(s), O();
+		}), f = t, Date.now() < f && !dr() && T.update(s), O();
 	};
 }
-export { di as createFormDisplay, ni as showFormPreview };
+export { na as createFormDisplay, ri as showFormPreview };

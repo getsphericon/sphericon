@@ -101,7 +101,9 @@ type Invoker interface {
 	FormAudienceRefusalCreate(ctx context.Context, request *FormAudienceRefusalInput, options ...RequestOption) ([]EntityID, error)
 	// FormChallengeCreate invokes formChallengeCreate operation.
 	//
-	// Issue a signed ALTCHA challenge for a filling of one version of a form.
+	// Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form is
+	// shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for a
+	// bot's, answered as accepted and only counted as spam.
 	//
 	// GET /challenge
 	FormChallengeCreate(ctx context.Context, params FormChallengeCreateParams, options ...RequestOption) (*FormChallenge, error)
@@ -394,7 +396,9 @@ func (c *Client) sendFormAudienceRefusalCreate(ctx context.Context, request *For
 
 // FormChallengeCreate invokes formChallengeCreate operation.
 //
-// Issue a signed ALTCHA challenge for a filling of one version of a form.
+// Issue a signed ALTCHA challenge for a filling of one version of a form. Ask for it when the form is
+// shown: it lives for an hour, and a submit sent within a few seconds of its issue is taken for a
+// bot's, answered as accepted and only counted as spam.
 //
 // GET /challenge
 func (c *Client) FormChallengeCreate(ctx context.Context, params FormChallengeCreateParams, options ...RequestOption) (*FormChallenge, error) {

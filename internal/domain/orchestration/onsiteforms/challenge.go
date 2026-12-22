@@ -15,7 +15,12 @@ import (
 
 const (
 	formProofMax = 20_000
-	formProofTTL = 5 * time.Minute
+	// minFillTime is the shortest a person takes from being shown a form to submitting it (ADR 0315).
+	// An autofilled one-field form takes about as long, so it stays at the low end.
+	minFillTime = 2 * time.Second
+	// issuedParam is the salt parameter with the challenge's issue time in Unix milliseconds. The
+	// salt is signed, so the server keeps no state for the minimum fill time.
+	issuedParam = "issued"
 )
 
 var ErrProof = errors.New("onsiteforms: invalid proof for this filling")
@@ -41,27 +46,35 @@ func (m *Submissions) Challenge(_ context.Context, s *ent.Scoped, f Filling) (al
 	if !f.valid() {
 		return altcha.Challenge{}, ErrProof
 	}
-	expires := m.now().Add(formProofTTL)
+	now := m.now()
+	// The challenge is asked for when the form is shown, so it lives as long as a filling may take.
+	expires := now.Add(completionWindow)
 	return altcha.CreateChallenge(altcha.ChallengeOptions{
 		Algorithm: altcha.SHA256, MaxNumber: formProofMax, Expires: &expires,
 		HMACKey: f.proofBinding(m.proofSecret, s.WorkspaceID()),
+		Params:  url.Values{issuedParam: {strconv.FormatInt(now.UnixMilli(), 10)}},
 	})
 }
 
-func (m *Submissions) verifyProof(s *ent.Scoped, f Filling, proof altcha.Payload) bool {
+// verifyProof reports whether the proof holds for the filling, and when its challenge was issued.
+func (m *Submissions) verifyProof(s *ent.Scoped, f Filling, proof altcha.Payload) (time.Time, bool) {
 	if !f.valid() || proof.Algorithm != string(altcha.SHA256) || proof.Number < 0 || proof.Number > formProofMax {
-		return false
+		return time.Time{}, false
 	}
 	_, query, hasQuery := strings.Cut(proof.Salt, "?")
 	params, err := url.ParseQuery(query)
 	if !hasQuery || err != nil {
-		return false
+		return time.Time{}, false
 	}
 	expires, err := strconv.ParseInt(params.Get("expires"), 10, 64)
 	if err != nil || !m.now().Before(time.Unix(expires, 0)) {
-		return false
+		return time.Time{}, false
+	}
+	issued, err := strconv.ParseInt(params.Get(issuedParam), 10, 64)
+	if err != nil {
+		return time.Time{}, false
 	}
 	// Use the Instance clock for expiry. ALTCHA checks the signed challenge in constant time.
 	valid, err := altcha.VerifySolutionSafe(proof, f.proofBinding(m.proofSecret, s.WorkspaceID()), false)
-	return err == nil && valid
+	return time.UnixMilli(issued), err == nil && valid
 }

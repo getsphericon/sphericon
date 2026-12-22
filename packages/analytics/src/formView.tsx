@@ -5,18 +5,20 @@ import { useRef, useState } from 'preact/hooks'
 import { FormBlockView } from './formBlocks.tsx'
 import type { FormDocument } from './formBlocks.tsx'
 import { FormClosedError, FormEmailRefusedError, submitForm } from './formSubmit.ts'
-import type { FormSubmission } from './formSubmit.ts'
+import type { Filling, FormSubmission } from './formSubmit.ts'
 
 export function FormView({
   content,
   submission,
+  filling,
   close,
 }: {
   content: FormDocument
   submission: FormSubmission
+  // Absent in a preview, which sends nothing.
+  filling: Filling | undefined
   close: () => void
 }) {
-  const fillingRef = useRef<string>(undefined)
   const reviewedEmailRef = useRef<string>(undefined)
   const [warning, setWarning] = useState<{ email: string; suggestion: string }>()
   const [refusal, setRefusal] = useState<{ email: string; detail: string }>()
@@ -51,7 +53,7 @@ export function FormView({
 
   async function send(event: TargetedSubmitEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault()
-    if (submission.preview) {
+    if (submission.preview || !filling) {
       setStatus('complete')
       return
     }
@@ -67,8 +69,7 @@ export function FormView({
     }
     setStatus('sending')
     try {
-      fillingRef.current ??= crypto.randomUUID()
-      const result = await submitForm(submission, fillingRef.current, {
+      const result = await submitForm(submission, filling, {
         answers,
         reviewedEmail: reviewedEmailRef.current,
       })

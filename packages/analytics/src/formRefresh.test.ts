@@ -99,6 +99,11 @@ test('discovers new versions on a visible tab and keeps open content while a sto
 type FormFetch = (url: string, cache: RequestCache | undefined) => Promise<Response>
 
 function mockFormFetch(getConfig: FormFetch, getContent: FormFetch) {
-  return async (url: URL, options: RequestInit): Promise<Response> =>
-    (url.pathname === '/forms/config' ? getConfig : getContent)(url.href, options.cache)
+  return async (url: URL, options: RequestInit): Promise<Response> => {
+    // A shown form asks for its challenge; nothing here submits one.
+    if (url.pathname === '/forms/challenge') {
+      return new Response(null, { status: 503 })
+    }
+    return (url.pathname === '/forms/config' ? getConfig : getContent)(url.href, options.cache)
+  }
 }

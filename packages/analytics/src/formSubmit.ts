@@ -1,12 +1,13 @@
 import { formClient } from './formClient.ts'
 import type { FormStep } from './formDocument.ts'
 import type {
+  FormProof,
   FormResponseContext,
   FormSubmitInput,
   SiteOnsiteFormDevice,
 } from './generated/forms/models.ts'
 
-interface LiveFormSubmission {
+export interface LiveFormSubmission {
   origin: string
   key: string
   id: string
@@ -40,23 +41,95 @@ function answerFields(answers: FormData, reviewedEmail: string | undefined) {
   }
 }
 
-export async function submitForm(
-  { origin, key, id, version, device, getVisitorId, getResponseContext }: LiveFormSubmission,
+// The server takes a submit sent sooner than this after its challenge was issued for a bot's
+// (ADR 0315), so a challenge taken after the form was shown ages this long before it is sent.
+const replacementAgeMs = 2000
+
+interface SolvedChallenge {
+  submissionId: string
+  proof: FormProof
+  // By this browser's clock: when the proof may be sent, and until when.
+  readyAt: number
+  staleAt: number
+}
+
+async function solveFormChallenge(
+  { origin, key, id, version }: LiveFormSubmission,
   submissionId: string,
-  { answers, reviewedEmail }: { answers: FormData; reviewedEmail: string | undefined },
-): Promise<{ suggestedEmail: string } | undefined> {
-  const client = formClient(origin)
-  const challenge = await client.formChallengeCreate({ key, id, version, submissionId })
-  if (challenge.status !== 200) {
+  age: number,
+): Promise<SolvedChallenge> {
+  const response = await formClient(origin).formChallengeCreate({ key, id, version, submissionId })
+  if (response.status !== 200) {
     throw new Error('Form challenge refused')
   }
+  const receivedAt = Date.now()
   const { solveChallenge } = await import('altcha-lib/v1')
-  const { algorithm, salt, challenge: hash, signature, maxNumber } = challenge.data
-  const solution = await solveChallenge(hash, salt, algorithm, maxNumber).promise
+  const { algorithm, salt, challenge, signature, maxNumber } = response.data
+  const solution = await solveChallenge(challenge, salt, algorithm, maxNumber).promise
   if (!solution) {
     throw new Error('Form challenge could not be solved')
   }
-  const proof = { algorithm, salt, challenge: hash, signature, number: solution.number }
+  // The two times are the server's, so their difference holds whatever this browser's clock says.
+  const signed = new URLSearchParams(salt.split('?')[1])
+  const lifetime = Number(signed.get('expires')) * 1000 - Number(signed.get('issued'))
+  return {
+    submissionId,
+    proof: { algorithm, salt, challenge, signature, number: solution.number },
+    readyAt: receivedAt + age,
+    // A minute early, for the submit to arrive in time.
+    staleAt: receivedAt + lifetime - 60_000,
+  }
+}
+
+// One filling of a displayed form: its ID and the solved challenge, asked for when the form is
+// shown and kept for every try at submitting it.
+export function createFilling(submission: LiveFormSubmission) {
+  let submissionId: string | undefined
+  let solved: Promise<SolvedChallenge> | undefined
+  let asked = false
+
+  async function solve(): Promise<SolvedChallenge> {
+    submissionId ??= crypto.randomUUID()
+    const age = asked ? replacementAgeMs : 0
+    asked = true
+    solved = solveFormChallenge(submission, submissionId, age)
+    return solved
+  }
+
+  return {
+    // A failure is left for the submit, which asks again.
+    async show(): Promise<void> {
+      await solve().catch(() => undefined)
+    },
+    async prove(): Promise<SolvedChallenge> {
+      let held = await solved?.catch(() => undefined)
+      if (!held || Date.now() >= held.staleAt) {
+        held = await solve()
+      }
+      const wait = held.readyAt - Date.now()
+      if (wait > 0) {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, wait)
+        })
+      }
+      return held
+    },
+    // The server refused the proof or what it was sent with: the next try takes a new challenge.
+    discard(): void {
+      solved = undefined
+    },
+  }
+}
+
+export type Filling = ReturnType<typeof createFilling>
+
+export async function submitForm(
+  { origin, key, id, version, device, getVisitorId, getResponseContext }: LiveFormSubmission,
+  filling: Filling,
+  { answers, reviewedEmail }: { answers: FormData; reviewedEmail: string | undefined },
+): Promise<{ suggestedEmail: string } | undefined> {
+  const client = formClient(origin)
+  const { submissionId, proof } = await filling.prove()
   const visitorId = getVisitorId?.()
   const context = visitorId ? getResponseContext?.() : undefined
   const body: FormSubmitInput = {
@@ -79,6 +152,7 @@ export async function submitForm(
     if (refusal) {
       throw new FormEmailRefusedError(refusal.detail)
     }
+    filling.discard()
   }
   if (response.status !== 200) {
     throw new Error('Form submission refused')
