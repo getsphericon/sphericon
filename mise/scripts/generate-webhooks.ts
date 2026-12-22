@@ -28,7 +28,8 @@ const webhooks: Record<string, unknown> = {}
 for (const member of members) {
   const ref = member.$ref ?? ''
   const types = schemas[ref.split('/').at(-1) ?? '']?.properties?.type?.enum
-  const name = types?.length === 1 ? types[0] : 'customer'
+  const [only] = types ?? []
+  const name = types?.length === 1 && only ? only : 'customer'
   if (name in webhooks) {
     throw new Error(`two WebhookEvent members are named ${name}`)
   }
@@ -48,6 +49,6 @@ for (const member of members) {
 
 const { webhooks: _previous, ...rest } = contract
 const at = Object.keys(rest).indexOf('paths') + 1
-const keys = Object.entries(rest)
+const keys: [string, unknown][] = Object.entries(rest)
 keys.splice(at, 0, ['webhooks', webhooks])
 writeFileSync(path, `${JSON.stringify(Object.fromEntries(keys), null, 2)}\n`)
