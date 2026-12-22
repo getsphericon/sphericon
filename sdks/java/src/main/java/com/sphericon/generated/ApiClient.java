@@ -38,7 +38,6 @@ import com.sphericon.generated.initialtokens.InitialTokensRequestBuilder;
 import com.sphericon.generated.integrations.IntegrationsRequestBuilder;
 import com.sphericon.generated.me.MeRequestBuilder;
 import com.sphericon.generated.messages.MessagesRequestBuilder;
-import com.sphericon.generated.orderevents.OrderEventsRequestBuilder;
 import com.sphericon.generated.preferencelinks.PreferenceLinksRequestBuilder;
 import com.sphericon.generated.privacydataexports.PrivacyDataExportsRequestBuilder;
 import com.sphericon.generated.privacyerasures.PrivacyErasuresRequestBuilder;
@@ -47,6 +46,7 @@ import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
 import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
 import com.sphericon.generated.smsbroadcasts.SmsBroadcastsRequestBuilder;
+import com.sphericon.generated.storeorderdeliveries.StoreOrderDeliveriesRequestBuilder;
 import com.sphericon.generated.suppressions.SuppressionsRequestBuilder;
 import com.sphericon.generated.tags.TagsRequestBuilder;
 import com.sphericon.generated.telegrambroadcasts.TelegramBroadcastsRequestBuilder;
@@ -259,14 +259,6 @@ public class ApiClient extends BaseRequestBuilder {
         return new MessagesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The orderEvents property
-     * @return a {@link OrderEventsRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public OrderEventsRequestBuilder orderEvents() {
-        return new OrderEventsRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
      * The preferenceLinks property
      * @return a {@link PreferenceLinksRequestBuilder}
      */
@@ -329,6 +321,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public SmsBroadcastsRequestBuilder smsBroadcasts() {
         return new SmsBroadcastsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The storeOrderDeliveries property
+     * @return a {@link StoreOrderDeliveriesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public StoreOrderDeliveriesRequestBuilder storeOrderDeliveries() {
+        return new StoreOrderDeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The suppressions property

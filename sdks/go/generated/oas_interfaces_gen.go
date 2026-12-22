@@ -141,10 +141,6 @@ type ConnectionsListRes interface {
 	connectionsListRes()
 }
 
-type ConnectionsListStoreOrderEventsRes interface {
-	connectionsListStoreOrderEventsRes()
-}
-
 type ConnectionsListTopicSubscriptionsRes interface {
 	connectionsListTopicSubscriptionsRes()
 }
@@ -155,10 +151,6 @@ type ConnectionsPauseRes interface {
 
 type ConnectionsResumeRes interface {
 	connectionsResumeRes()
-}
-
-type ConnectionsRetryStoreOrderEventRes interface {
-	connectionsRetryStoreOrderEventRes()
 }
 
 type ConnectionsRunCustomerImportRes interface {
@@ -575,6 +567,18 @@ type SendingDomainsVerifyRes interface {
 
 type SkippedEntriesListRes interface {
 	skippedEntriesListRes()
+}
+
+type StoreOrderDeliveriesGetRes interface {
+	storeOrderDeliveriesGetRes()
+}
+
+type StoreOrderDeliveriesListRes interface {
+	storeOrderDeliveriesListRes()
+}
+
+type StoreOrderDeliveriesRetryRes interface {
+	storeOrderDeliveriesRetryRes()
 }
 
 type SuppressionsCreateRes interface {

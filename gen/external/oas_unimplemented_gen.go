@@ -382,16 +382,6 @@ func (UnimplementedHandler) ConnectionsList(ctx context.Context, params Connecti
 	return r, ht.ErrNotImplemented
 }
 
-// ConnectionsListStoreOrderEvents implements Connections_listStoreOrderEvents operation.
-//
-// Read a page of verified order deliveries for this Connection, newest first, with the exact totals of
-// this Connection's deliveries (ADR 0342).
-//
-// GET /connections/{connectionId}/order-events
-func (UnimplementedHandler) ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (r *StoreOrderEventHistory, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // ConnectionsListTopicSubscriptions implements Connections_listTopicSubscriptions operation.
 //
 // List the account's declared topics and their delivery status.
@@ -418,15 +408,6 @@ func (UnimplementedHandler) ConnectionsPause(ctx context.Context, params Connect
 // POST /connections/{connectionId}/resume
 func (UnimplementedHandler) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (r *ConnectionResource, _ error) {
 	return r, ht.ErrNotImplemented
-}
-
-// ConnectionsRetryStoreOrderEvent implements Connections_retryStoreOrderEvent operation.
-//
-// Requeue a store order delivery that exhausted its processing retries.
-//
-// POST /order-events/{orderEventId}/retry
-func (UnimplementedHandler) ConnectionsRetryStoreOrderEvent(ctx context.Context, params ConnectionsRetryStoreOrderEventParams) error {
-	return ht.ErrNotImplemented
 }
 
 // ConnectionsRunCustomerImport implements Connections_runCustomerImport operation.
@@ -1558,6 +1539,35 @@ func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params Sen
 //
 // GET /automations/{automationId}/skipped-entries
 func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StoreOrderDeliveriesGet implements StoreOrderDeliveries_get operation.
+//
+// Read one Store order delivery with its operations in the order received.
+//
+// GET /store-order-deliveries/{storeOrderDeliveryId}
+func (UnimplementedHandler) StoreOrderDeliveriesGet(ctx context.Context, params StoreOrderDeliveriesGetParams) (r *StoreOrderDeliveryResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StoreOrderDeliveriesList implements StoreOrderDeliveries_list operation.
+//
+// List a Connection's Store order deliveries, newest first, a page at a time, with the exact totals of
+// this Connection's deliveries (ADR 0342).
+//
+// GET /connections/{connectionId}/store-order-deliveries
+func (UnimplementedHandler) StoreOrderDeliveriesList(ctx context.Context, params StoreOrderDeliveriesListParams) (r *StoreOrderDeliveryPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StoreOrderDeliveriesRetry implements StoreOrderDeliveries_retry operation.
+//
+// Requeue a Store order delivery that exhausted its processing retries, and answer it as it stands. A
+// delivery that is not failed is refused with 409.
+//
+// POST /store-order-deliveries/{storeOrderDeliveryId}/retry
+func (UnimplementedHandler) StoreOrderDeliveriesRetry(ctx context.Context, params StoreOrderDeliveriesRetryParams) (r *StoreOrderDeliveryResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

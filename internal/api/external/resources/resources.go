@@ -538,7 +538,7 @@ type Converter interface {
 	// goverter:map CreatedAt ReceivedAt
 	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
 	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
-	StoreOrderEventToResource(source *ent.StoreOrderEvent) externalapi.StoreOrderEvent
+	StoreOrderDeliveryToResource(source *ent.StoreOrderEvent) externalapi.StoreOrderDeliveryResource
 	// goverter:map PropertiesAsOf PropertiesAsOf | optTimestamp
 	BusinessOperationToResource(source storeorderprocessing.Operation) externalapi.BusinessOperation
 	// goverter:enum:transform value
@@ -546,8 +546,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) externalapi.BusinessOperationOutcome
 	// goverter:enum:transform value
-	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) externalapi.StoreOrderEventOutcome
-	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderEvent
+	StoreOrderDeliveryOutcomeToResource(source storeorderprocessing.State) externalapi.StoreOrderDeliveryOutcome
+	StoreOrderDeliveriesToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderDeliveryResource
 	// goverter:context usage
 	ConnectionsToResources(source []*ent.Connection, usage map[int64]int) []externalapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
@@ -563,7 +563,7 @@ type Converter interface {
 	// goverter:context usage
 	ConnectionPage(source pagination.Page[*ent.Connection], usage map[int64]int) externalapi.ConnectionPage
 	// A page of a Connection's order deliveries read by number (ADR 0342).
-	StoreOrderEventHistory(source pagination.Page[*ent.StoreOrderEvent]) *externalapi.StoreOrderEventHistory
+	StoreOrderDeliveryPage(source pagination.Page[*ent.StoreOrderEvent]) *externalapi.StoreOrderDeliveryPage
 	// A Confirmation request's status as the contract words its outcome.
 	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
 	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed

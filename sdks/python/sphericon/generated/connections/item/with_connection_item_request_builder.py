@@ -22,11 +22,11 @@ if TYPE_CHECKING:
     from .customer_import.customer_import_request_builder import CustomerImportRequestBuilder
     from .dependencies.dependencies_request_builder import DependenciesRequestBuilder
     from .event_import.event_import_request_builder import EventImportRequestBuilder
-    from .order_events.order_events_request_builder import OrderEventsRequestBuilder
     from .order_import.order_import_request_builder import OrderImportRequestBuilder
     from .pause.pause_request_builder import PauseRequestBuilder
     from .resume.resume_request_builder import ResumeRequestBuilder
     from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
+    from .store_order_deliveries.store_order_deliveries_request_builder import StoreOrderDeliveriesRequestBuilder
     from .topic_subscriptions.topic_subscriptions_request_builder import TopicSubscriptionsRequestBuilder
 
 class WithConnectionItemRequestBuilder(BaseRequestBuilder):
@@ -199,15 +199,6 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         return EventImportRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def order_events(self) -> OrderEventsRequestBuilder:
-        """
-        The orderEvents property
-        """
-        from .order_events.order_events_request_builder import OrderEventsRequestBuilder
-
-        return OrderEventsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
     def order_import(self) -> OrderImportRequestBuilder:
         """
         The orderImport property
@@ -242,6 +233,15 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
 
         return SenderOptionsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def store_order_deliveries(self) -> StoreOrderDeliveriesRequestBuilder:
+        """
+        The storeOrderDeliveries property
+        """
+        from .store_order_deliveries.store_order_deliveries_request_builder import StoreOrderDeliveriesRequestBuilder
+
+        return StoreOrderDeliveriesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def topic_subscriptions(self) -> TopicSubscriptionsRequestBuilder:

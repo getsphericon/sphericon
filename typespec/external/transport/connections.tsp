@@ -594,7 +594,7 @@ model OrderImportProgress {
 }
 
 /** Outcome of one verified store order delivery. */
-enum StoreOrderEventOutcome {
+enum StoreOrderDeliveryOutcome {
   ignored,
   pending,
   applied,
@@ -635,11 +635,24 @@ model BusinessOperation {
   propertiesAsOf?: Timestamp;
 }
 
+const ExampleStoreOrderDelivery: StoreOrderDeliveryResource = #{
+  id: "soe_01HZXC1D2E3F4G5H6J7K8M9N0P",
+  kind: "order.paid",
+  outcome: StoreOrderDeliveryOutcome.applied,
+  receivedAt: "2026-03-14T09:30:00Z",
+};
+
 /** Safe processing details for a verified Business event delivery. */
-model StoreOrderEvent {
+@example(ExampleStoreOrderDelivery)
+@resource("store-order-deliveries")
+@segment("store-order-deliveries")
+model StoreOrderDeliveryResource {
+  /** Unique identifier */
+  @key("storeOrderDeliveryId")
   id: EntityId;
+
   kind: string;
-  outcome: StoreOrderEventOutcome;
+  outcome: StoreOrderDeliveryOutcome;
   operations?: BusinessOperation[];
   receivedAt: Timestamp;
 
@@ -650,19 +663,9 @@ model StoreOrderEvent {
   acknowledgedBy?: EntityId;
 }
 
-@example(#{
-  items: #[
-    #{
-      id: "soe_01HZXC1D2E3F4G5H6J7K8M9N0P",
-      kind: "order.paid",
-      outcome: StoreOrderEventOutcome.applied,
-      receivedAt: "2026-03-14T09:30:00Z",
-    }
-  ],
-  totalItems: 1,
-  totalPages: 1,
-})
-model StoreOrderEventHistory is NumberedPage<StoreOrderEvent>;
+/** A page of a Connection's Store order deliveries, newest first, with the exact totals (ADR 0342) */
+@example(#{ items: #[ExampleStoreOrderDelivery], totalItems: 1, totalPages: 1 })
+model StoreOrderDeliveryPage is NumberedPage<StoreOrderDeliveryResource>;
 
 const exampleConnection: ConnectionResource = #{
   id: "con_01HZXC1D2E3F4G5H6J7K8M9N0P",

@@ -78,6 +78,7 @@ import "./resources/events.tsp";
 import "./resources/reference.tsp";
 import "./resources/integrations.tsp";
 import "./resources/connections.tsp";
+import "./resources/store-order-deliveries.tsp";
 import "./resources/captured-messages.tsp";
 import "./resources/sending-domains.tsp";
 import "./resources/tracking-domains.tsp";

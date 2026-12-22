@@ -580,7 +580,7 @@ const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never
 var pageNumberReads = slices.Concat(
 	pageNumberRead("Tags_list", "Tags"),
 	pageNumberRead("Connections_list", "Connections"),
-	pageNumberRead("Connections_listStoreOrderEvents", "order deliveries of a Connection"),
+	pageNumberRead("StoreOrderDeliveries_list", "order deliveries of a Connection"),
 	pageNumberRead("Integrations_list", "Integrations"),
 	pageNumberRead("SendingDomains_list", "Sending domains"),
 	pageNumberRead("Webhooks_list", "Webhook endpoints"),

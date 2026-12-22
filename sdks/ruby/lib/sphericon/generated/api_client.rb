@@ -29,7 +29,6 @@ require_relative "./initial_tokens/initial_tokens_request_builder"
 require_relative "./integrations/integrations_request_builder"
 require_relative "./me/me_request_builder"
 require_relative "./messages/messages_request_builder"
-require_relative "./order_events/order_events_request_builder"
 require_relative "./preference_links/preference_links_request_builder"
 require_relative "./privacy_data_exports/privacy_data_exports_request_builder"
 require_relative "./privacy_erasures/privacy_erasures_request_builder"
@@ -39,6 +38,7 @@ require_relative "./segments/segments_request_builder"
 require_relative "./sending_domains/sending_domains_request_builder"
 require_relative "./sms_broadcasts/sms_broadcasts_request_builder"
 require_relative "./sphericon::_generated"
+require_relative "./store_order_deliveries/store_order_deliveries_request_builder"
 require_relative "./suppressions/suppressions_request_builder"
 require_relative "./tags/tags_request_builder"
 require_relative "./telegram_broadcasts/telegram_broadcasts_request_builder"
@@ -176,11 +176,6 @@ module Sphericon
         Sphericon::Generated::Messages::MessagesRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
-      # The orderEvents property
-      def order_events
-        Sphericon::Generated::OrderEvents::OrderEventsRequestBuilder.new(@path_parameters, @request_adapter)
-      end
-
       # The preferenceLinks property
       def preference_links
         Sphericon::Generated::PreferenceLinks::PreferenceLinksRequestBuilder.new(@path_parameters, @request_adapter)
@@ -219,6 +214,11 @@ module Sphericon
       # The smsBroadcasts property
       def sms_broadcasts
         Sphericon::Generated::SmsBroadcasts::SmsBroadcastsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The storeOrderDeliveries property
+      def store_order_deliveries
+        Sphericon::Generated::StoreOrderDeliveries::StoreOrderDeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The suppressions property

@@ -186,15 +186,3 @@ func (h *Handlers) ConnectionsRunOrderImport(ctx context.Context, req *externala
 	}
 	return new(mapper.OrderImportProgressToResource(progress)), nil
 }
-
-func (h *Handlers) ConnectionsListStoreOrderEvents(ctx context.Context, params externalapi.ConnectionsListStoreOrderEventsParams) (*externalapi.StoreOrderEventHistory, error) {
-	page, err := h.OrderHooks.EventHistory(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), pagination.ParamsOf(params.Page, params.PageSize))
-	if err != nil {
-		return nil, err
-	}
-	return mapper.StoreOrderEventHistory(page), nil
-}
-
-func (h *Handlers) ConnectionsRetryStoreOrderEvent(ctx context.Context, params externalapi.ConnectionsRetryStoreOrderEventParams) error {
-	return h.OrderHooks.RetryEvent(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.OrderEventID))
-}

@@ -36,6 +36,9 @@ import (
 
 var errOrderEventNotFound = validation.NotFound("store order event not found", i18n.ErrorsNotFound)
 
+// ErrDeliveryNotFailed refuses the retry of a delivery that is not failed: only a failed delivery is requeued.
+var ErrDeliveryNotFailed = validation.Conflict("store order delivery is not failed", i18n.ErrorsStoreOrderDeliveryNotFailed)
+
 var _ = db.Declare(
 	db.Fault("storeorderevent_workspace_id_connection_id_delivery_key", "callback intake inserts ON CONFLICT DO NOTHING for a delivery key"),
 	db.Fault("store_order_events_connections_store_order_events", "callback intake holds the Workspace lock and verifies the Connection before writing an event"),
@@ -139,7 +142,29 @@ func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, connection
 	}, nil
 }
 
+// ReadEvent reads one delivery of the scope's Workspace, with its operations, by its own id.
+func (m *OrderHooks) ReadEvent(ctx context.Context, s *ent.Scoped, eventID int64) (*ent.StoreOrderEvent, error) {
+	event, err := s.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).
+		Select(storeorderevent.FieldID, storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState, storeorderevent.FieldOperations, storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, errOrderEventNotFound
+	}
+	return event, err
+}
+
+// RetryEvent requeues a failed delivery; a delivery that is not failed is left as it is, so a
+// repeated request changes nothing.
 func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {
+	return m.retry(ctx, s, eventID, false)
+}
+
+// RetryFailedEvent requeues a failed delivery and refuses one that is not failed with
+// ErrDeliveryNotFailed.
+func (m *OrderHooks) RetryFailedEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {
+	return m.retry(ctx, s, eventID, true)
+}
+
+func (m *OrderHooks) retry(ctx context.Context, s *ent.Scoped, eventID int64, refuseSettled bool) error {
 	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
 		event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).Only(ctx)
@@ -155,6 +180,9 @@ func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int6
 			return err
 		}
 		if event.ProcessingState != storeorderprocessing.Failed {
+			if refuseSettled {
+				return ErrDeliveryNotFailed
+			}
 			return nil
 		}
 		if position := storeorderprocessing.Next(event.Operations); position >= 0 {

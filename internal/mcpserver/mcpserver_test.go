@@ -76,7 +76,7 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review",
-		"connections_create_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "connections_list_store_order_events", "connections_list_topic_subscriptions", "connections_sender_options",
+		"connections_create_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "store_order_deliveries_list", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
 		"integrations_get", "integrations_list", "providers_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
@@ -1077,13 +1077,13 @@ func TestMCPBoundedListToolsAnswerOnlyItems(t *testing.T) {
 	}
 }
 
-// The store order events of a Connection page by number over MCP too (ADR 0342), with the total
+// The store order deliveries of a Connection page by number over MCP too (ADR 0342), with the total
 // counted for the Connection.
-func TestMCPConnectionStoreOrderEventsPageByNumber(t *testing.T) {
+func TestMCPStoreOrderDeliveriesPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeIntegrationsWrite))
 
-	res := call(t, s, "connections_list_store_order_events", map[string]any{
+	res := call(t, s, "store_order_deliveries_list", map[string]any{
 		"connectionId": testhelper.EID[externalapi.EntityID](fixtures.SxCursorStoreID), "page": 2, "pageSize": 1,
 	})
 	require.False(t, res.IsError, res.Text)

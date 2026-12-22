@@ -13,11 +13,11 @@ import com.sphericon.generated.connections.item.checks.ChecksRequestBuilder;
 import com.sphericon.generated.connections.item.customerimport.CustomerImportRequestBuilder;
 import com.sphericon.generated.connections.item.dependencies.DependenciesRequestBuilder;
 import com.sphericon.generated.connections.item.eventimport.EventImportRequestBuilder;
-import com.sphericon.generated.connections.item.orderevents.OrderEventsRequestBuilder;
 import com.sphericon.generated.connections.item.orderimport.OrderImportRequestBuilder;
 import com.sphericon.generated.connections.item.pause.PauseRequestBuilder;
 import com.sphericon.generated.connections.item.resume.ResumeRequestBuilder;
 import com.sphericon.generated.connections.item.senderoptions.SenderOptionsRequestBuilder;
+import com.sphericon.generated.connections.item.storeorderdeliveries.StoreOrderDeliveriesRequestBuilder;
 import com.sphericon.generated.connections.item.topicsubscriptions.TopicSubscriptionsRequestBuilder;
 import com.sphericon.generated.models.ConnectionResource;
 import com.sphericon.generated.models.ProblemDetails;
@@ -72,14 +72,6 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
         return new EventImportRequestBuilder(pathParameters, requestAdapter);
     }
     /**
-     * The orderEvents property
-     * @return a {@link OrderEventsRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public OrderEventsRequestBuilder orderEvents() {
-        return new OrderEventsRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
      * The orderImport property
      * @return a {@link OrderImportRequestBuilder}
      */
@@ -110,6 +102,14 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public SenderOptionsRequestBuilder senderOptions() {
         return new SenderOptionsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The storeOrderDeliveries property
+     * @return a {@link StoreOrderDeliveriesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public StoreOrderDeliveriesRequestBuilder storeOrderDeliveries() {
+        return new StoreOrderDeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The topicSubscriptions property

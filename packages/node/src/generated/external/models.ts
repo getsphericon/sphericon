@@ -14859,10 +14859,10 @@ export interface SmsUnsubscribedWebhookEvent {
 /**
  * Outcome of one verified store order delivery.
  */
-export type StoreOrderEventOutcome = typeof StoreOrderEventOutcome[keyof typeof StoreOrderEventOutcome];
+export type StoreOrderDeliveryOutcome = typeof StoreOrderDeliveryOutcome[keyof typeof StoreOrderDeliveryOutcome];
 
 
-export const StoreOrderEventOutcome = {
+export const StoreOrderDeliveryOutcome = {
   ignored: 'ignored',
   pending: 'pending',
   applied: 'applied',
@@ -14875,10 +14875,11 @@ export const StoreOrderEventOutcome = {
 /**
  * Safe processing details for a verified Business event delivery.
  */
-export interface StoreOrderEvent {
+export interface StoreOrderDeliveryResource {
+  /** Unique identifier */
   id: EntityId;
   kind: string;
-  outcome: StoreOrderEventOutcome;
+  outcome: StoreOrderDeliveryOutcome;
   operations?: BusinessOperation[];
   receivedAt: Timestamp;
   /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
@@ -14888,14 +14889,11 @@ export interface StoreOrderEvent {
 }
 
 /**
- * A page of a list read by number, with the exact totals of the list. A page past the last one
- * has no `items` and the same totals. Its query carries TypeSpec's page-number paging decorators,
- * so an operation marked `@list` that answers it and spreads `NumberedQuery` is one an SDK generator
- * can page through.
+ * A page of a Connection's Store order deliveries, newest first, with the exact totals (ADR 0342)
  */
-export interface StoreOrderEventHistory {
+export interface StoreOrderDeliveryPage {
   /** The items of the page, in the order of the list */
-  items: StoreOrderEvent[];
+  items: StoreOrderDeliveryResource[];
   /** How many items the whole list holds, whatever the page */
   totalItems: number;
   /** How many pages the list holds at this `pageSize`; 0 for an empty list */
@@ -16730,20 +16728,6 @@ export type ConnectionsRunEventImportHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
-export type ConnectionsListStoreOrderEventsParams = {
-  /**
-   * The number of the page, from 1: 1 when absent. A page past the last one is empty
-   * @minimum 1
-   */
-  page?: number;
-  /**
-   * Most items on the page: 25 when absent, at most 100; a larger size is refused
-   * @minimum 1
-   * @maximum 100
-   */
-  pageSize?: number;
-};
-
 export type ConnectionsGetOrderImportParams = {
   /** Stable Import stream identifier declared by the Data source. */
   streamId: string;
@@ -16779,6 +16763,20 @@ export type ConnectionsResumeHeaders = {
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type StoreOrderDeliveriesListParams = {
+  /**
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
 };
 
 export type ContactsListParams = {
@@ -17070,15 +17068,6 @@ export type IntegrationsUpdateHeaders = {
 };
 
 export type IntegrationKeyRotationsCreateHeaders = {
-  /**
-   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-   * @minLength 1
-   * @maxLength 255
-   */
-  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
-export type ConnectionsRetryStoreOrderEventHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -17385,6 +17374,15 @@ export type SmsBroadcastsUnarchiveHeaders = {
 };
 
 export type SmsBroadcastsUnscheduleHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type StoreOrderDeliveriesRetryHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
