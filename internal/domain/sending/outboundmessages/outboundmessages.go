@@ -973,12 +973,12 @@ func (m *Module) PreflightWith(ctx context.Context, s *ent.Scoped, ws *ent.Works
 	return g.hold, err
 }
 
-// MarkFailed gives up on a pending claim for good (a queue worker calls it when the
-// final retry is spent), recording cause, and returns what the message came to, as a Send of the key
-// would replay it: Failed, or Unconfirmed for one handed to the provider. A message that already
-// reached a final status keeps it, and a key no attempt claimed has no message and the zero Result.
-// A live claim is another attempt that may still reach the provider, so nothing is failed and the
-// error is ErrInProgress: the caller waits out the lease and asks again.
+// MarkFailed gives up on a pending claim for good (a queue worker calls it when the final retry is
+// spent, or when its source no longer takes the send), recording cause, and returns what the message
+// came to, as a Send of the key would replay it: Failed, or Unconfirmed for one handed to the
+// provider. A message that already reached a final status keeps it, and a key no attempt claimed has
+// no message and the zero Result. A live claim is another attempt that may still reach the provider,
+// so nothing is failed and the error is ErrInProgress: the caller waits out the lease and asks again.
 func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, cause error) (Result, error) {
 	msg, err := m.find(ctx, s, key)
 	if err != nil || msg == nil {

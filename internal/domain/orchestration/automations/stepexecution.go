@@ -286,10 +286,10 @@ type executingStep struct {
 }
 
 // Step executes the Step of the id step of the Enrollment runID and queues what follows it, in one
-// transaction with the move. It does nothing, and returns nil, when the Enrollment can no longer
-// take that step: it is erased with its Contact (ADR 0021), has left `active`, or stands elsewhere
-// than step because this job was delivered twice or a competing writer moved it. A wait holds the
-// Enrollment on itself until the due moment it recorded when the Enrollment reached it (ADR
+// transaction with the move. When the Enrollment can no longer take that step (it is erased with its
+// Contact, ADR 0021, has left `active`, or stands elsewhere than step because this job was delivered
+// twice or a competing writer moved it), it moves nothing and only settles the message an earlier
+// attempt left (settleLeft). A wait holds the Enrollment on itself until the due moment it recorded when the Enrollment reached it (ADR
 // 0124): its job run before that moment queues itself for then and does nothing else, and at that
 // moment it moves the Enrollment on. An End completes it at once. A Step id its version does not
 // hold fails it. A send step is one Outbound send under the Automation's Sending source
@@ -298,8 +298,11 @@ type executingStep struct {
 // the Enrollment's chain (ADR 0127).
 func (m *StepExecution) Step(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) error {
 	ctx, run, version, err := m.standing(ctx, s, runID, step)
-	if err != nil || run == nil {
+	if err != nil {
 		return err
+	}
+	if run == nil {
+		return m.settleLeft(ctx, s, runID, step)
 	}
 	st, ok := version.index.Step(step)
 	if !ok {
@@ -676,7 +679,7 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 		return sendErr
 	})
 	if stale(err) {
-		return nil
+		return m.settleLeft(ctx, s, run.ID, at.step)
 	}
 	if errors.Is(err, outboundmessages.ErrSourceMoved) {
 		// The Automation's Topic changed after this send read the Automation: nothing was claimed, and
@@ -699,6 +702,19 @@ func (call executingStep) send(ctx context.Context, s *ent.Scoped) error {
 		return m.advance(ctx, s, run.ID, at, mv)
 	}
 	return m.fail(ctx, s, runPosition{runID: run.ID, step: at.step}, fmt.Errorf("%s step %s: %s", st.Step.Kind(), at.step, res.Failure))
+}
+
+// errNoLongerTaken is the failure of a message whose Enrollment left the Step before a retry sent it.
+var errNoLongerTaken = errors.New("the enrollment ended before the message was sent")
+
+// settleLeft gives up the message an earlier attempt at the Step of the id step left pending for its
+// retry, once the Enrollment can no longer take the Step: this job was that retry, and no other
+// settles it. A message already decided stays as it is, and a Step that sent nothing has none. The
+// message of a Contact erased before the job runs is not settled: the worker finds no Enrollment and
+// ends.
+func (m *StepExecution) settleLeft(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) error {
+	_, err := m.out.MarkFailed(ctx, s, messageKey(runID, step), errNoLongerTaken)
+	return err
 }
 
 // movePast is how the Enrollment moves past a send Step whose message came to res, and whether it
@@ -737,7 +753,7 @@ func waitedOf(run *ent.AutomationRun) outboundmessages.Waited {
 // wait records that the send of the Step of the id step is deferred, as d says, and queues the
 // step again for d.until, in one transaction: the first Deferral at the Step (d.since zero) waits
 // since now, a later one keeps its moment. An Enrollment that moved on or ended meanwhile records
-// nothing and queues nothing.
+// nothing and queues nothing, so the message an earlier attempt left is settled here (settleLeft).
 func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, step automationstep.ID, d deferral, now time.Time) error {
 	if d.since.IsZero() {
 		d.since = now
@@ -748,7 +764,10 @@ func (m *StepExecution) wait(ctx context.Context, s *ent.Scoped, run *ent.Automa
 		}
 		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: run.ID, StepID: step}, scheduled(&d.until))
 	})
-	return quiet(err)
+	if stale(err) {
+		return m.settleLeft(ctx, s, run.ID, step)
+	}
+	return err
 }
 
 // stepMove is what an advance does besides moving the Enrollment: leaving is how the Enrollment

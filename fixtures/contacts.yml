@@ -3906,6 +3906,16 @@
   workspace_id: 928040
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# JcWindowAuto: Wren, confirmed as Tess is, whose text waits for a retry.
+- id: 928041 # fixture: ContactJcWindowAutoWren
+  source: manual
+  revision: 1
+  email: wren@jcwindowauto.example.com
+  first_name: Wren
+  phone: '+14155550841'
+  workspace_id: 928040
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 928100 # fixture: ContactJcRingWaitUma
   source: manual
   revision: 1
