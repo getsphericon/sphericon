@@ -18,12 +18,12 @@ export default interface Resources {
       "title": "Accept invitation"
     },
     "accessibility": {
+      "closeNavigation": "Close navigation",
       "opensInNewTab": "(opens in a new tab)",
       "resizeNavigation": "Resize navigation",
       "skipToMain": "Skip to main content",
       "toggleNavigation": "Toggle navigation",
-      "toggleNavigationAttention": "Toggle navigation, {{count, number}} thing needs your attention" | "Toggle navigation, {{count, number}} things need your attention",
-      "workspace": "Workspace"
+      "toggleNavigationAttention": "Toggle navigation, {{count, number}} thing needs your attention" | "Toggle navigation, {{count, number}} things need your attention"
     },
     "account": {
       "backToDashboard": "Dashboard",
@@ -2460,6 +2460,13 @@ export default interface Resources {
       },
       "unreadCount": "{{count, number}} contact has a stored value this type does not read" | "{{count, number}} contacts have a stored value this type does not read",
       "updateError": "Could not update the custom field"
+    },
+    "deletedWorkspaces": {
+      "erasedOn": "erased {{date}}",
+      "restore": "Restore {{name}}",
+      "restoreErrorTitle": "Could not restore the workspace",
+      "restored": "Workspace restored",
+      "title": "Deleted workspaces"
     },
     "dnsRecord": {
       "host": "Host",
@@ -5365,18 +5372,9 @@ export default interface Resources {
       "segmentErasure": "Segment erasure"
     },
     "userMenu": {
-      "account": "Account",
-      "accountErrorTitle": "Could not open the account page",
-      "deletedWorkspaces": "Deleted workspaces",
-      "erasedOn": "erased {{date}}",
+      "label": "Account menu",
       "logout": "Sign out",
-      "logoutErrorTitle": "Sign out failed",
-      "menuLabel": "Account menu",
-      "profile": "Profile",
-      "restore": "Restore {{name}}",
-      "restoreErrorTitle": "Could not restore the workspace",
-      "restored": "Workspace restored",
-      "workspaceSettings": "Workspace settings"
+      "logoutErrorTitle": "Sign out failed"
     },
     "validation": {
       "required": "This field is required"
@@ -5402,15 +5400,19 @@ export default interface Resources {
       "actionLink": "Resolve",
       "title": "Sending is on hold"
     },
+    "workspaceMenu": {
+      "account": "Account",
+      "accountErrorTitle": "Could not open the account page",
+      "id": "ID: {{id}}",
+      "label": "Workspace",
+      "workspaces": "Workspaces"
+    },
     "workspaceSuspension": {
       "appealAdmin": "To appeal, contact your Sphericon administrator.",
       "appealSupport": "To appeal, email {{email}}.",
       "description": "Outbound email sending is suspended for this workspace. Scheduled broadcasts and automations are paused and resume when the suspension is lifted. You can still sign in and view your data.",
       "reason": "Reason: {{reason}}",
       "title": "Sending is suspended"
-    },
-    "workspaceSwitcher": {
-      "id": "ID: {{id}}"
     }
   }
 }

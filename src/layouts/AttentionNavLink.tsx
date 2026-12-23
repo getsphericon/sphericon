@@ -18,8 +18,8 @@ function AttentionBadge({ workspaceId }: { workspaceId: string }) {
   )
 }
 
-// AttentionNavLink is the sidebar's entry of Needs attention, at its foot above the settings
-// (ADR 0219): a state of the whole Workspace stands apart from the sections where work is done.
+// AttentionNavLink is the navigation's entry of Needs attention, after the sections where work is done
+// and right before the settings (ADR 0352).
 export function AttentionNavLink({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (

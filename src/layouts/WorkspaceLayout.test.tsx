@@ -10,7 +10,10 @@ import {
   getSiteTagsListQueryOptions,
   getSiteTagsListUrl,
 } from '../generated/site-orval/site-tags/site-tags.ts'
-import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspaceDeletionsListMockHandler,
+  getSiteWorkspacesListMockHandler,
+} from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
   getSiteWorkspacesListUrl,
   getSiteWorkspacesLiftSecondFactorRequirementUrl,
@@ -27,16 +30,19 @@ import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount } from '../test/routeMount.ts'
 import { siteRefusal } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
-import { docsLink } from '../utils/docs.ts'
 import { WorkspaceLayout } from './WorkspaceLayout.tsx'
 
 const MOUNT = routeMount(workspaceRoute, { workspaceId: '1' })
 const WIDE_WIDTH = 1280
 const WIDE_HEIGHT = 800
 
-// Most users own no Workspace: the release banner is refused to them.
+// Most users own no Workspace: the release banner is refused to them, and the Workspace menu finds no
+// deleted one.
 beforeEach(() => {
-  worker.use(http.get(getSiteInstanceGetReleaseUrl(), () => siteRefusal(403)))
+  worker.use(
+    http.get(getSiteInstanceGetReleaseUrl(), () => siteRefusal(403)),
+    getSiteWorkspaceDeletionsListMockHandler([]),
+  )
 })
 
 const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource =>
@@ -50,11 +56,14 @@ const workspace = (over: Partial<SiteWorkspaceResource>): SiteWorkspaceResource 
 
 const list = (items: SiteWorkspaceResource[]) => getSiteWorkspacesListMockHandler(items)
 
-// A narrow viewport (the tests') has no room for the switcher in the header: it sits on top of the
-// sidebar, behind the burger, and a person on a phone opens the navigation first.
+// The tests' viewport is narrow: the sidebar is behind the burger, and a person on a phone opens the
+// navigation first.
 async function openSwitcher(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
   await screen.getByRole('button', { name: 'Toggle navigation' }).click()
-  await screen.getByRole('navigation').getByRole('combobox', { name: 'Workspace' }).click()
+  await screen
+    .getByRole('navigation')
+    .getByRole('button', { name: /^Workspace / })
+    .click()
 }
 
 test('an active workspace renders its sidebar and neither a suspension nor a hold banner', async () => {
@@ -67,33 +76,33 @@ test('an active workspace renders its sidebar and neither a suspension nor a hol
   await expect.element(screen.getByText('Sending is on hold')).not.toBeInTheDocument()
 })
 
-test('opening navigation on a narrow screen gives access to workspace switching and documentation', async () => {
+test('opening navigation on a narrow screen gives access to the workspace menu and the account menu', async () => {
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
   await screen.getByRole('button', { name: 'Toggle navigation' }).click()
   const navigation = screen.getByRole('navigation')
 
-  await expect.element(navigation.getByRole('combobox', { name: 'Workspace' })).toBeInViewport()
-  await expect
-    .element(navigation.getByRole('link', { name: 'Docs', exact: true }))
-    .toHaveAttribute('href', docsLink('docs'))
+  await expect.element(navigation.getByRole('button', { name: /^Workspace / })).toBeInViewport()
+  await expect.element(navigation.getByRole('button', { name: /^Account menu/ })).toBeInViewport()
 })
 
-test('workspace switching is available on a wide screen', async () => {
+test('the workspace menu, its settings and the account menu are in sight on a wide screen', async () => {
   await browserPage.viewport(WIDE_WIDTH, WIDE_HEIGHT)
   worker.use(list([workspace({})]))
   const { screen } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
-  await expect.element(screen.getByRole('combobox', { name: 'Workspace' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: /^Workspace / })).toBeInViewport()
+  await expect.element(screen.getByRole('link', { name: 'Settings', exact: true })).toBeInViewport()
+  await expect.element(screen.getByRole('button', { name: /^Account menu/ })).toBeInViewport()
   await expectAccessible()
 })
 
-test('the last switcher option opens the create screen', async () => {
+test('the workspace menu opens the create screen', async () => {
   worker.use(list([workspace({})]))
   const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await openSwitcher(screen)
-  await screen.getByRole('option', { name: 'Create workspace' }).click()
+  await screen.getByRole('menuitem', { name: 'Create workspace' }).click()
 
   await expect
     .poll(() => router.state.location.pathname)
@@ -251,7 +260,7 @@ test('the switcher navigates to the chosen workspace overview', async () => {
   const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
 
   await openSwitcher(screen)
-  await screen.getByRole('option', { name: 'Beta ID: 102' }).click()
+  await screen.getByRole('menuitemradio', { name: 'Beta ID: 102' }).click()
 
   await expect
     .poll(() => router.state.location.pathname)

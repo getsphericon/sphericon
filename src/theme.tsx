@@ -8,6 +8,7 @@ import {
   InputDescription,
   InputWrapper,
   List,
+  Menu,
   Modal,
   NavLink,
   Notification,
@@ -82,6 +83,13 @@ export const theme = createTheme({
     Modal: Modal.extend({ defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } } }),
     // An item breaks anywhere when it has to: a finding quotes a URL or a tag without spaces.
     List: List.extend({ styles: { itemLabel: { overflowWrap: 'anywhere' } } }),
+    // The check mark of a menu's option takes the room of an item's icon, so the options and the items
+    // under them (the Workspaces and Create workspace) start on one line.
+    Menu: Menu.extend({
+      styles: {
+        itemIndicator: { width: 16, height: 16, marginInlineEnd: 'var(--mantine-spacing-xs)' },
+      },
+    }),
     // Every NavLink is an entry of a sidebar: the current one is marked by Mantine's rail, and the
     // pages of a group hang on its guideline, so a long navigation reads as its tree.
     NavLink: NavLink.extend({ defaultProps: { variant: 'rail', withGuideline: true } }),

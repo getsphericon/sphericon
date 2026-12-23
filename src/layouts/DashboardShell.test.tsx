@@ -20,7 +20,7 @@ const DESKTOP_WIDTH = 1280
 const DESKTOP_HEIGHT = 800
 const FIRST_PATH = '/'
 const SECOND_PATH = loginRoute.to
-const HEADER_SLOT = 'Header slot'
+const PERSON_SLOT = 'Person slot'
 const BANNER_SLOT = 'Banner slot'
 const FIRST_PAGE = 'First page'
 const SECOND_PAGE = 'Second page'
@@ -35,7 +35,7 @@ async function mountShell() {
     component: () => (
       <DashboardShell
         sidebar={<Link to={SECOND_PATH}>{'Go second'}</Link>}
-        headerRight={<span>{HEADER_SLOT}</span>}
+        person={<span>{PERSON_SLOT}</span>}
         banner={<span>{BANNER_SLOT}</span>}
       />
     ),
@@ -71,7 +71,18 @@ test('on a narrow viewport navigating closes the opened sidebar', async () => {
   await expect.element(screen.getByText('Go second')).not.toBeInViewport()
 })
 
-test('on a wide viewport the burger hides the sidebar and shows it again, as the next visit finds it', async () => {
+test('on a narrow viewport the opened sidebar covers the page and closes from its own button', async () => {
+  await page.viewport(MOBILE_WIDTH, MOBILE_HEIGHT)
+  const screen = await mountShell()
+  await screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' }).click()
+  await expect.element(screen.getByText(PERSON_SLOT)).toBeInViewport()
+
+  await screen.getByRole('button', { name: 'Close navigation' }).click()
+
+  await expect.element(screen.getByText(PERSON_SLOT)).not.toBeInViewport()
+})
+
+test('on a wide viewport the button hides the sidebar and shows it again, as the next visit finds it', async () => {
   await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
   const screen = await mountShell()
   const burger = screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' })

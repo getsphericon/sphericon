@@ -9,6 +9,9 @@ build: done
 > [[0209-needs-attention-is-a-page-and-the-overview-only-points-to-it]] (the overview's pointer, the
 > neutral badge) and [[0219-needs-attention-sits-at-the-foot-of-the-navigation]] (the same badge).
 
+> **Amended by [[0352-the-sidebar-reads-from-the-workspace-to-the-person]]:** on a wide screen the dot is
+> on the button that hides the sidebar.
+
 ## Context
 
 A held Workspace showed two yellow outlined boxes in a row on the overview: the Staff hold's banner

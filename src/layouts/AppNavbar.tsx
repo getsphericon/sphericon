@@ -1,7 +1,12 @@
 import { NavLink, Stack } from '@mantine/core'
+import { IconSettings } from '@tabler/icons-react'
 import { useMatchRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
+import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
+import { AttentionNavLink } from './AttentionNavLink.tsx'
 import { useWorkspaceNavigation } from './workspaceNavigation.tsx'
 import type { WorkspaceNavGroup } from './workspaceNavigation.tsx'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
@@ -52,8 +57,10 @@ function NavGroup({
 }
 
 // AppNavbar renders the workspace-scoped sidebar: one link per section, active on the
-// section's route or anything under it (the overview only on itself).
+// section's route or anything under it (the overview only on itself). What needs attention and the
+// settings are the Workspace's too, so they end its navigation (ADR 0352).
 export function AppNavbar({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
   const entries = useWorkspaceNavigation()
   return (
     <Stack gap={0}>
@@ -64,6 +71,15 @@ export function AppNavbar({ workspaceId }: { workspaceId: string }) {
           <NavGroup key={entry.group.label} workspaceId={workspaceId} group={entry.group} />
         ),
       )}
+      <AttentionNavLink workspaceId={workspaceId} />
+      <WorkspaceNavLink
+        workspaceId={workspaceId}
+        page={{
+          route: settingsRoute,
+          label: t(($) => $.nav.settings),
+          icon: <Icon icon={IconSettings} />,
+        }}
+      />
     </Stack>
   )
 }

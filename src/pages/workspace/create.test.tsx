@@ -6,7 +6,10 @@ import type {
   SiteWorkspaceResource,
   SiteCreateWorkspaceInput,
 } from '../../generated/site-orval/models.ts'
-import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspaceDeletionsListMockHandler,
+  getSiteWorkspacesListMockHandler,
+} from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { getSiteWorkspacesCreateUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
 import { Route as newWorkspaceRoute } from '../../routes/workspaces/new.tsx'
@@ -77,4 +80,24 @@ test('an unverified User is told to verify the email first', async () => {
   await expect
     .element(screen.getByText('verify your email first: follow the link we sent to your address'))
     .toBeInTheDocument()
+})
+
+test('a User whose workspaces are all deleted finds them in the account menu', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([]),
+    getSiteWorkspaceDeletionsListMockHandler([
+      {
+        id: '3',
+        name: 'Initech',
+        discardedAt: '2026-02-01T00:00:00Z',
+        eraseAt: '2026-03-03T00:00:00Z',
+        onlyOwner: false,
+      },
+    ]),
+  )
+  const { screen } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
+
+  await screen.getByRole('button', { name: /^Account menu/ }).click()
+
+  await expect.element(screen.getByRole('menuitem', { name: 'Restore Initech' })).toBeVisible()
 })

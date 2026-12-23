@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
+import { DeletedWorkspacesMenuSection } from '../../components/DeletedWorkspacesMenuSection.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { UserMenu } from '../../components/UserMenu.tsx'
@@ -58,9 +59,9 @@ export function CreateWorkspacePage() {
 
   return (
     <CenteredLayout maw={420}>
-      <Group justify="flex-end">
-        <UserMenu />
-      </Group>
+      <UserMenu>
+        <DeletedWorkspacesMenuSection />
+      </UserMenu>
       <PageHeader title={t(($) => $.createWorkspace.title)} />
       <SaveForm form={form} pending={createMutation.isPending}>
         <Stack>

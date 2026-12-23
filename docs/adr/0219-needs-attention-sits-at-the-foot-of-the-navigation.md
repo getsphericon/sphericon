@@ -11,6 +11,9 @@ build: done
 > **Amended by [[0275-one-alert-above-the-page-and-attention-in-the-navigation]]:** the badge is yellow,
 > and ADR 0214's alert on the overview is gone.
 
+> **Amended by [[0352-the-sidebar-reads-from-the-workspace-to-the-person]]:** the entry and the settings
+> end the navigation, inside its scroll, and the person's menu is at the foot.
+
 ## Context
 
 ADR 0209 put the entry of Needs attention right below the overview in the Workspace navigation,
