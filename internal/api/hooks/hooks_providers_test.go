@@ -48,10 +48,11 @@ func postmarkPost(t *testing.T, env *testhelper.TestEnv, key, user, password, bo
 	return env.Serve(req)
 }
 
-// mailgunPost wraps eventData in Mailgun's envelope, signed with signingKey.
+// mailgunPost wraps eventData in Mailgun's envelope, signed with signingKey at the real time: the
+// adapter bounds the signature's age by its own clock, not by the Instance's.
 func mailgunPost(t *testing.T, env *testhelper.TestEnv, key, signingKey, eventData string) *httptest.ResponseRecorder {
 	t.Helper()
-	timestamp := strconv.FormatInt(hookClock.Unix(), 10)
+	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
 	mac := hmac.New(sha256.New, []byte(signingKey))
 	mac.Write([]byte(timestamp + mailgunToken))
 	body := `{"signature":{"token":"` + mailgunToken + `","timestamp":"` + timestamp + `","signature":"` + hex.EncodeToString(mac.Sum(nil)) + `"},"event-data":` + eventData + `}`
