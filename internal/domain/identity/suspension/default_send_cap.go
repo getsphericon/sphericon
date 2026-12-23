@@ -36,29 +36,8 @@ func NewDefaultSendCap(client *ent.Client, sendCaps bool) *DefaultSendCap {
 	return &DefaultSendCap{ent: client, sendCaps: sendCaps}
 }
 
-// Setting is the default Send cap as it stands.
-type Setting struct {
-	// SendCaps is whether the Instance has Send caps at all: without them there is no default, and
-	// PerDay is nil whatever is stored.
-	SendCaps bool
-	// PerDay is the default in messages per rolling 24 hours, nil when none is set.
-	PerDay *int
-}
-
 // Available reports whether this deployment has Send caps.
 func (d *DefaultSendCap) Available() bool { return d != nil && d.sendCaps }
-
-// Get is the default as it stands.
-func (d *DefaultSendCap) Get(ctx context.Context) (Setting, error) {
-	if !d.sendCaps {
-		return Setting{}, nil
-	}
-	perDay, err := storedIn(ctx, d.ent)
-	if err != nil {
-		return Setting{}, err
-	}
-	return Setting{SendCaps: true, PerDay: perDay}, nil
-}
 
 // Current is the default as it stands, nil when none is set: ErrNoSendCaps on an Instance that has
 // no Send caps, where there is no default to read.

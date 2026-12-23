@@ -223,7 +223,7 @@ func (a *Module) CreateUnverifiedIn(ctx context.Context, tx *ent.Client, n NewUs
 		var err error
 		created, err = tx.User.Create().SetName(n.Name).SetEmail(n.Email).SetPasswordHash(n.PasswordHash).
 			SetNillablePendingJoinLinkID(n.JoinLinkID).
-			SetNillableSignupSurveyDueAt(surveyDueAt(n.SurveyDue, a.now())).Save(ctx)
+			SetNillableSignupSurveyDueAt(surveyDueAt(n.SurveyDue && n.JoinLinkID == nil, a.now())).Save(ctx)
 		return err
 	})
 	if err != nil {
@@ -420,7 +420,7 @@ func (a *Module) CreateVerifiedIn(ctx context.Context, tx *ent.Client, n NewUser
 			SetPasswordHash(n.PasswordHash).
 			SetEmailVerifiedAt(at).
 			SetNillablePendingJoinLinkID(n.JoinLinkID).
-			SetNillableSignupSurveyDueAt(surveyDueAt(n.SurveyDue, at)).
+			SetNillableSignupSurveyDueAt(surveyDueAt(n.SurveyDue && n.JoinLinkID == nil, at)).
 			Save(ctx)
 		return err
 	})

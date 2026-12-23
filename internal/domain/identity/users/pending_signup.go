@@ -103,7 +103,7 @@ type CompletedSignup struct {
 // identity, the Consent records of the answers and the Membership of the Invitation the flow began
 // from, publishing in the bus transaction tx is bound to. The caller creates the first Workspace on
 // the same transaction (internal/domain/identity/signup). in.SurveyDue marks the User as owing the
-// Sign-up survey, unless the sign-up accepts an Invitation. ErrPendingSignupGone when the pending
+// Sign-up survey, unless an Invitation or a Join link admits them. ErrPendingSignupGone when the pending
 // sign-up is no longer open, its Invitation no longer pending, or its address or provider
 // account was taken meanwhile.
 func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in CompletePendingSignupInput) (CompletedSignup, error) {
@@ -148,7 +148,7 @@ func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.C
 	}
 	u, err := a.users.completeProviderSignup(ctx, tx, ProviderLogin{
 		Provider: p.Provider, Subject: p.Subject, Email: p.Email, Name: p.Name,
-		SurveyDue:  surveyDue && inv == nil && link == nil,
+		SurveyDue:  surveyDue,
 		Invitation: inv,
 		JoinLink:   link,
 	}, now)

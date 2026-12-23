@@ -29,6 +29,7 @@ import (
 	secondfactors "github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	signinprovider "github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	consentanswers "github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
@@ -3029,7 +3030,7 @@ func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.Custo
 	var siteapiCustomerImportPreview site.CustomerImportPreview
 	siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
-		siteapiCustomerImportPreview.Fields[i] = c.customerimportFieldToSiteapiCustomerImportField(source.Fields[i])
+		siteapiCustomerImportPreview.Fields[i] = c.connectionsCustomerPreviewFieldToSiteapiCustomerImportField(source.Fields[i])
 	}
 	siteapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return siteapiCustomerImportPreview
@@ -7133,12 +7134,12 @@ func (c *ConverterImpl) SignupItemKindToResource(source signupitemkind.Kind) sit
 	}
 	return siteapiSignupItemKind
 }
-func (c *ConverterImpl) SignupItemListPage(source pagination.Page[signupitems.Document]) *site.SiteSignupItemList {
+func (c *ConverterImpl) SignupItemListPage(source pagination.Page[consentanswers.Document]) *site.SiteSignupItemList {
 	var siteapiSiteSignupItemList site.SiteSignupItemList
 	siteapiSiteSignupItemList.Items = c.SignupItemsToSite(source.Items)
 	return &siteapiSiteSignupItemList
 }
-func (c *ConverterImpl) SignupItemToSite(source signupitems.Document) site.SiteSignupItem {
+func (c *ConverterImpl) SignupItemToSite(source consentanswers.Document) site.SiteSignupItem {
 	var siteapiSiteSignupItem site.SiteSignupItem
 	siteapiSiteSignupItem.Key = site.SignupItemKey(source.Key)
 	siteapiSiteSignupItem.Title = source.Title
@@ -7146,7 +7147,7 @@ func (c *ConverterImpl) SignupItemToSite(source signupitems.Document) site.SiteS
 	siteapiSiteSignupItem.Version = site.LegalDocumentLabel(source.Label)
 	return siteapiSiteSignupItem
 }
-func (c *ConverterImpl) SignupItemsToSite(source []signupitems.Document) []site.SiteSignupItem {
+func (c *ConverterImpl) SignupItemsToSite(source []consentanswers.Document) []site.SiteSignupItem {
 	var siteapiSiteSignupItemList []site.SiteSignupItem
 	siteapiSiteSignupItemList = make([]site.SiteSignupItem, len(source))
 	for i := 0; i < len(source); i++ {
@@ -9317,17 +9318,17 @@ func (c *ConverterImpl) capturedheaderHeaderToSiteapiSiteCapturedMessageHeader(s
 	siteapiSiteCapturedMessageHeader.Value = source.Value
 	return siteapiSiteCapturedMessageHeader
 }
+func (c *ConverterImpl) connectionsCustomerPreviewFieldToSiteapiCustomerImportField(source connections.CustomerPreviewField) site.CustomerImportField {
+	var siteapiCustomerImportField site.CustomerImportField
+	siteapiCustomerImportField.Key = source.Key
+	siteapiCustomerImportField.Example = source.Example
+	return siteapiCustomerImportField
+}
 func (c *ConverterImpl) connectionsPermissionCheckToSiteapiConnectionPermissionCheck(source connections.PermissionCheck) site.ConnectionPermissionCheck {
 	var siteapiConnectionPermissionCheck site.ConnectionPermissionCheck
 	siteapiConnectionPermissionCheck.Permission = source.Permission
 	siteapiConnectionPermissionCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	return siteapiConnectionPermissionCheck
-}
-func (c *ConverterImpl) customerimportFieldToSiteapiCustomerImportField(source connections.CustomerPreviewField) site.CustomerImportField {
-	var siteapiCustomerImportField site.CustomerImportField
-	siteapiCustomerImportField.Key = source.Key
-	siteapiCustomerImportField.Example = source.Example
-	return siteapiCustomerImportField
 }
 func (c *ConverterImpl) importstreamProgressToSiteapiStreamImportProgress(source importstream.Progress) site.StreamImportProgress {
 	var siteapiStreamImportProgress site.StreamImportProgress

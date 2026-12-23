@@ -9,17 +9,10 @@ import (
 	"context"
 	"fmt"
 	"strconv"
-	"strings"
-	"unicode/utf8"
-
-	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/suspensionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -80,58 +73,6 @@ func (a Actor) auditActor() events.Actor {
 type SuspendInput struct {
 	By     Actor
 	Reason string
-}
-
-// suspend is Suspender.Suspend; an unknown Workspace is an ent NotFound error.
-func (s *Suspender) suspend(ctx context.Context, workspaceID int64, in SuspendInput) (bool, error) {
-	by := in.By
-	reason := strings.TrimSpace(in.Reason)
-	if err := by.validate(); err != nil {
-		return false, err
-	}
-	if utf8.RuneCountInString(reason) < suspensionbounds.ReasonMinLength {
-		return false, ErrReasonRequired
-	}
-	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
-		if err != nil {
-			return err
-		}
-		moved, err := s.workspaces.SuspendIn(ctx, tx, workspaceID, workspaces.SuspendInput{Kind: by.Kind, ByID: lo.EmptyableToPtr(by.ID), Reason: reason})
-		if err != nil || !moved {
-			return err
-		}
-		changed = true
-		if err := recordWorkspaceAudit(ctx, pub, ws, by, events.ActionWorkspaceSuspend,
-			map[string]any{diffSuspended: events.Change(false, true), workspace.FieldSuspensionReason: events.Became(reason)}); err != nil {
-			return err
-		}
-		return pub.Publish(ctx, &identityevents.WorkspaceSuspended{WorkspaceID: workspaceID})
-	})
-	return changed, err
-}
-
-// unsuspend is Suspender.Unsuspend; an unknown Workspace is an ent NotFound error.
-func (s *Suspender) unsuspend(ctx context.Context, workspaceID int64, by Actor) (bool, error) {
-	if err := by.validate(); err != nil {
-		return false, err
-	}
-	changed := false
-	err := s.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		ws, err := s.workspaces.ByIDIn(ctx, tx, workspaceID)
-		if err != nil {
-			return err
-		}
-		moved, err := s.workspaces.UnsuspendIn(ctx, tx, workspaceID)
-		if err != nil || !moved {
-			return err
-		}
-		changed = true
-		return recordWorkspaceAudit(ctx, pub, ws, by, events.ActionWorkspaceUnsuspend,
-			map[string]any{diffSuspended: events.Change(true, false)})
-	})
-	return changed, err
 }
 
 // SetAbuseExemptInput is who changes a Workspace's abuse exemption, and whether it is exempt.

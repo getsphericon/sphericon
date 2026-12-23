@@ -293,7 +293,6 @@ func (m *ProviderSignIn) signInWithIdentity(ctx context.Context, in users.Provid
 	if in.TrustFailure == "" && in.Email != lo.FromPtr(in.Invitation.Email) {
 		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
 	}
-	in.SurveyDue = false
 	signedIn, err := m.signIn(ctx, in)
 	if err != nil {
 		return nil, err
@@ -325,7 +324,6 @@ func (m *ProviderEntry) acceptInvitation(ctx context.Context, invite *ent.Invita
 // User's follow needs. A Deactivated member is not admitted (users.ErrAccessRemoved), and a link
 // that admits nobody by now refuses the sign-in.
 func (m *ProviderSignIn) signInByJoinLink(ctx context.Context, in users.ProviderLogin) (*users.ProviderSignin, error) {
-	in.SurveyDue = false
 	signedIn, err := m.signIn(ctx, in)
 	if err != nil {
 		return nil, err

@@ -97,7 +97,7 @@ func (m *Module) Check(ctx context.Context, answers []consentanswers.Answer, sou
 	if err != nil {
 		return Consents{}, err
 	}
-	entries, err := consentanswers.Decide(documentsOf(inEffect), answers)
+	entries, err := consentanswers.Decide(inEffect, answers)
 	if err != nil {
 		return Consents{}, err
 	}
@@ -172,12 +172,4 @@ func sortedByForm(rows []*ent.ConsentRecord) []*ent.ConsentRecord {
 		return cmp.Or(cmp.Compare(ia.Position, ib.Position), cmp.Compare(ia.ID, ib.ID))
 	})
 	return rows
-}
-
-// documentsOf is the facts consentanswers.Decide rests on: the Sign-up items in effect, as the
-// stateless rule reads them.
-func documentsOf(inEffect []signupitems.Document) []consentanswers.Document {
-	return lo.Map(inEffect, func(d signupitems.Document, _ int) consentanswers.Document {
-		return consentanswers.Document{VersionID: d.VersionID, Key: d.Key, Title: d.Title, Kind: d.Kind, Label: d.Label}
-	})
 }

@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	entstaffmember "github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -143,10 +145,10 @@ func (m *Module) recordMemberChange(ctx context.Context, tx *ent.Client, actorID
 func hasAccessManagerGrants(permissions []staffpermission.Permission) bool {
 	// Reading Staff members is required to manage grants in the console. Issuing invitations
 	// can be done from the invitation page even without permission to list invitations.
-	return slices.Contains(permissions, staffpermission.StaffMembersRead) &&
-		slices.Contains(permissions, staffpermission.StaffInvitationsCreate) &&
-		slices.Contains(permissions, staffpermission.StaffGrantsGrant) &&
-		slices.Contains(permissions, staffpermission.StaffGrantsRevoke)
+	return lo.Every(permissions, []staffpermission.Permission{
+		staffpermission.StaffMembersRead, staffpermission.StaffInvitationsCreate,
+		staffpermission.StaffGrantsGrant, staffpermission.StaffGrantsRevoke,
+	})
 }
 
 // keepAccessManager runs under AccessLockKey before a change that could remove a manager.

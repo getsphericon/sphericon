@@ -3,8 +3,6 @@ package staffmembers
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
-	"encoding/hex"
 	"slices"
 	"time"
 
@@ -13,6 +11,7 @@ import (
 	entstaffmember "github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -104,7 +103,7 @@ func (m *Module) IssueInvitation(ctx context.Context, session *AuthenticatedSess
 			row, err = tx.StaffInvitation.Create().
 				SetEmail(email).
 				SetPermissions(permissions).
-				SetTokenHash(invitationTokenHash(token)).
+				SetTokenHash(credentials.HashSecret(token)).
 				SetDeliveryState(staffinvitationdelivery.Copy).
 				SetExpiresAt(now.Add(invitationTTL)).
 				Save(ctx)
@@ -126,7 +125,7 @@ func (m *Module) ReissueInvitation(ctx context.Context, session *AuthenticatedSe
 			return nil, "", err
 		}
 		row, err = moveInvitationDelivery(ctx, tx, row, rotateInvitation, func(update *ent.StaffInvitationUpdateOne) {
-			update.SetTokenHash(invitationTokenHash(token)).
+			update.SetTokenHash(credentials.HashSecret(token)).
 				SetExpiresAt(m.now().Add(invitationTTL)).
 				ClearActivationURLEncrypted().
 				ClearChallengeHash().
@@ -228,9 +227,4 @@ func (m *Module) recordInvitation(ctx context.Context, tx *ent.Client, actorID i
 		staffinvitation.FieldEmail:       events.Became(row.Email),
 		staffinvitation.FieldPermissions: access,
 	}})
-}
-
-func invitationTokenHash(token string) string {
-	sum := sha256.Sum256([]byte(token))
-	return hex.EncodeToString(sum[:])
 }
