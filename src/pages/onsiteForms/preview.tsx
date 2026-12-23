@@ -64,8 +64,7 @@ function PreviewLinkForm({ path, revision }: PreviewProps) {
       return
     }
     const { token } = await request.mutateAsync({
-      workspaceId: path.workspaceId,
-      onsiteFormId: path.onsiteFormId,
+      ...path,
       data: { revision },
     })
     url.hash += (url.hash ? '&' : '#') + 'sph_form_preview=' + token

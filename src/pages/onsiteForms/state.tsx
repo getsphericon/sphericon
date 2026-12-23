@@ -1,10 +1,22 @@
 import { useTranslation } from 'react-i18next'
 
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import type {
   SiteOnsiteFormFormat,
   SiteOnsiteFormStatus,
 } from '../../generated/site-orval/models.ts'
+import { Route as formsRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
+
+// The breadcrumb of a form's pages back to the list.
+export function FormsTrail({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation()
+  return (
+    <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
+      {t(($) => $.nav.onsiteForms)}
+    </AnchorLink>
+  )
+}
 
 export function FormFormat({ format }: { format: SiteOnsiteFormFormat }) {
   const { t } = useTranslation()

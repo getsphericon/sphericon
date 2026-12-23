@@ -1,6 +1,6 @@
 import type { FormBlock, FormDocument } from '@sphericon/analytics/form-blocks'
 import { FormStep, formBlockURL } from '@sphericon/analytics/form-document'
-import type { TFunction } from 'i18next'
+import type { SelectorParam, TFunction } from 'i18next'
 import { createContext } from 'react'
 
 import type { Refusal } from '../../forms/refusals.ts'
@@ -117,16 +117,18 @@ function blockFieldErrors(
   return issues
 }
 
+const blockLabels = {
+  Heading: ($) => $.onsiteForms.heading,
+  Text: ($) => $.onsiteForms.blockText,
+  Email: ($) => $.onsiteForms.emailBlock,
+  FirstName: ($) => $.onsiteForms.firstNameBlock,
+  Permission: ($) => $.onsiteForms.permissionBlock,
+  Button: ($) => $.onsiteForms.buttonBlock,
+  Image: ($) => $.onsiteForms.imageBlock,
+  UrlButton: ($) => $.onsiteForms.urlButtonBlock,
+  CloseButton: ($) => $.onsiteForms.closeButtonBlock,
+} satisfies Record<FormBlock['type'], SelectorParam>
+
 export function blockLabel(t: TFunction, block: FormBlock['type']) {
-  return {
-    Heading: t(($) => $.onsiteForms.heading),
-    Text: t(($) => $.onsiteForms.blockText),
-    Email: t(($) => $.onsiteForms.emailBlock),
-    FirstName: t(($) => $.onsiteForms.firstNameBlock),
-    Permission: t(($) => $.onsiteForms.permissionBlock),
-    Button: t(($) => $.onsiteForms.buttonBlock),
-    Image: t(($) => $.onsiteForms.imageBlock),
-    UrlButton: t(($) => $.onsiteForms.urlButtonBlock),
-    CloseButton: t(($) => $.onsiteForms.closeButtonBlock),
-  }[block]
+  return t(blockLabels[block])
 }

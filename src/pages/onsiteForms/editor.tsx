@@ -17,7 +17,6 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { refusalsAt, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -38,16 +37,16 @@ import {
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
-import { Route as formsRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
+import { isOneOf } from '../../utils/oneOf.ts'
 import { canvasConfig, canvasOverrides, canvasPlugins } from './canvas.tsx'
 import { DisplayRules } from './DisplayRules.tsx'
 import { CanvasFieldError, CanvasStep, documentErrors, stepLabel } from './document.ts'
 import { formDraftSaveKey } from './mutations.ts'
 import { PreviewSavedDraft } from './preview.tsx'
 import { FormPublication } from './publication.tsx'
-import { FormStatus } from './state.tsx'
+import { FormStatus, FormsTrail } from './state.tsx'
 
 const legacyDocument = z.looseObject({ root: z.looseObject({}), content: z.tuple([]) })
 
@@ -69,6 +68,7 @@ function EditorContent() {
   )
   const config = useMemo(() => canvasConfig(t), [t])
   const definition = form.definition
+  // A document of an older format is brought to the current one when it opens (ADR 0094).
   const document = useMemo(() => {
     const content = definition?.content
     if (isFormDocument(content)) {
@@ -99,11 +99,7 @@ function EditorContent() {
         <>
           <PageHeader
             description="onsiteForms"
-            trail={
-              <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
-                {t(($) => $.nav.onsiteForms)}
-              </AnchorLink>
-            }
+            trail={<FormsTrail workspaceId={workspaceId} />}
             title={t(($) => $.actions.editNamed, { name: form.name })}
           />
           <Alert color="red">{t(($) => $.onsiteForms.uneditable)}</Alert>
@@ -212,11 +208,7 @@ function DraftEditor({
                 title={t(($) => $.actions.editNamed, { name: form.name })}
                 rightSection={<FormStatus form={form} />}
                 description="onsiteForms"
-                trail={
-                  <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
-                    {t(($) => $.nav.onsiteForms)}
-                  </AnchorLink>
-                }
+                trail={<FormsTrail workspaceId={workspaceId} />}
               >
                 <FormPublication
                   form={form}
@@ -240,9 +232,11 @@ function DraftEditor({
                     <SegmentedControl
                       aria-label={t(($) => $.onsiteForms.step)}
                       value={step}
-                      onChange={(value) =>
-                        setStep(value === FormStep.success ? FormStep.success : FormStep.capture)
-                      }
+                      onChange={(value) => {
+                        if (isOneOf(Object.values(FormStep), value)) {
+                          setStep(value)
+                        }
+                      }}
                       data={Object.values(FormStep).map((value) => ({
                         value,
                         label: stepLabel(t, value),

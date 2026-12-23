@@ -1,3 +1,4 @@
+import { omit } from 'es-toolkit'
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
@@ -5,8 +6,8 @@ import type {
   SitePreferencePage,
   SitePreferenceOptOutInput,
   SitePreferenceSource,
-  SitePreferenceReturnInput,
 } from '../generated/site-orval/models.ts'
+import { getSitePublicPreferencesReadMockHandler } from '../generated/site-orval/site-consent/site-consent.msw.ts'
 import {
   getSitePublicPreferencesReadUrl,
   getSitePublicPreferencesCreateEngagementTrackingRefusalUrl,
@@ -19,6 +20,7 @@ import {
 import { Route } from '../routes/preferences.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { hex } from '../test/payloads.ts'
+import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
 import { siteRefusal } from '../test/siteRefusal.ts'
@@ -63,9 +65,7 @@ test('tracking choices update the recipient’s consent inline', async () => {
   }
   const requests: string[] = []
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({ ...page, sources: [], tracking }),
-    ),
+    getSitePublicPreferencesReadMockHandler(() => ({ ...page, sources: [], tracking })),
     http.post<{ token: string }>(
       getSitePublicPreferencesCreateEngagementTrackingRefusalUrl(':token'),
       ({ params }) => {
@@ -97,14 +97,12 @@ test('tracking choices update the recipient’s consent inline', async () => {
 
 test('an older SMS link offers no tracking grant action', async () => {
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({
-        ...page,
-        channel: 'sms',
-        sources: [],
-        tracking: { state: 'denied', effective: 'dont_track', grant: 'unavailable' },
-      }),
-    ),
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      channel: 'sms',
+      sources: [],
+      tracking: { state: 'denied', effective: 'dont_track', grant: 'unavailable' },
+    }),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect.element(screen.getByText('Open and click tracking')).toBeVisible()
@@ -118,13 +116,11 @@ test('an older SMS link offers no tracking grant action', async () => {
 
 test('an older email link offers a fresh link to grant tracking', async () => {
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({
-        ...page,
-        sources: [],
-        tracking: { state: 'denied', effective: 'dont_track', grant: 'fresh_link' },
-      }),
-    ),
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      sources: [],
+      tracking: { state: 'denied', effective: 'dont_track', grant: 'fresh_link' },
+    }),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect.element(screen.getByRole('button', { name: 'Send me a new link' })).toBeVisible()
@@ -134,23 +130,20 @@ test('an older email link offers a fresh link to grant tracking', async () => {
 })
 
 test('the message source comes first and each press saves that selection inline', async () => {
-  const selections: SitePreferenceOptOutInput[] = []
+  const selections: unknown[] = []
   let sources = page.sources
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({ ...page, sources }),
-    ),
+    getSitePublicPreferencesReadMockHandler(() => ({ ...page, sources })),
     http.post<{ token: string }, SitePreferenceOptOutInput>(
       getSitePublicPreferencesCreateOptOutUrl(':token'),
-      async ({ request }) => {
-        selections.push(await request.json())
+      recording(selections, () => {
         sources = [
           { source: broadcasts, state: 'receiving', covered: false },
           { source: automation, publicName: 'Weekly tips', state: 'opted_out', covered: false },
           { source: everything, state: 'receiving', covered: false },
         ]
         return HttpResponse.json({ test: false })
-      },
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
@@ -175,22 +168,19 @@ test('a recent link returns to one stopped source and restores its unsubscribe a
     state: 'opted_out',
     covered: false,
   }
-  const selections: SitePreferenceOptOutInput[] = []
+  const selections: unknown[] = []
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({
-        ...page,
-        widening: 'direct',
-        sources: [choice],
-      }),
-    ),
-    http.post<{ token: string }, SitePreferenceReturnInput>(
+    getSitePublicPreferencesReadMockHandler(() => ({
+      ...page,
+      widening: 'direct',
+      sources: [choice],
+    })),
+    http.post<{ token: string }>(
       getSitePublicPreferencesCreateReturnUrl(':token'),
-      async ({ request }) => {
-        selections.push(await request.json())
+      recording(selections, () => {
         choice = { ...choice, state: 'receiving' }
         return HttpResponse.json({ test: false })
-      },
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
@@ -205,15 +195,13 @@ test('a recent link returns to one stopped source and restores its unsubscribe a
 test('an older link asks for a new link and acknowledges the request', async () => {
   const requested: string[] = []
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({
-        ...page,
-        widening: 'fresh_link',
-        sources: [
-          { source: automation, publicName: 'Weekly tips', state: 'opted_out', covered: false },
-        ],
-      }),
-    ),
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      widening: 'fresh_link',
+      sources: [
+        { source: automation, publicName: 'Weekly tips', state: 'opted_out', covered: false },
+      ],
+    }),
     http.post<{ token: string }>(
       getSitePublicPreferencesCreateFreshLinkUrl(':token'),
       ({ params }) => {
@@ -229,11 +217,7 @@ test('an older link asks for a new link and acknowledges the request', async () 
 })
 
 test('an older email link with no sender still offers opt-out', async () => {
-  worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({ ...page, wideningReason: 'no_sender' }),
-    ),
-  )
+  worker.use(getSitePublicPreferencesReadMockHandler({ ...page, wideningReason: 'no_sender' }))
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect
     .element(screen.getByText('The sender cannot send a new link at the moment.'))
@@ -251,9 +235,12 @@ test.each([
   ['telegram', 'bot_start', 'Send /start to the bot to receive messages again.'],
 ] as const)('%s shows how to undo a Channel stop', async (channel, channelStop, text) => {
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({ ...page, channel, channelStop, firstAction: everything }),
-    ),
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      channel,
+      channelStop,
+      firstAction: everything,
+    }),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect.element(screen.getByText(text)).toBeVisible()
@@ -261,9 +248,11 @@ test.each([
 
 test('a suppressed Destination shows only a neutral delivery message', async () => {
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({ ...page, hasContact: false, wideningReason: 'cannot_deliver' }),
-    ),
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      hasContact: false,
+      wideningReason: 'cannot_deliver',
+    }),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect
@@ -276,17 +265,15 @@ test('a suppressed Destination shows only a neutral delivery message', async () 
 
 test('a test link shows the test result without recipient details', async () => {
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({
-        test: true,
-        workspaceName: page.workspaceName,
-        brand: page.brand,
-        sources: [],
-        topics: [],
-        hasContact: false,
-        widening: 'unavailable',
-      }),
-    ),
+    getSitePublicPreferencesReadMockHandler({
+      test: true,
+      workspaceName: page.workspaceName,
+      brand: page.brand,
+      sources: [],
+      topics: [],
+      hasContact: false,
+      widening: 'unavailable',
+    }),
     http.post<{ token: string }, SitePreferenceOptOutInput>(
       getSitePublicPreferencesCreateOptOutUrl(':token'),
       () => HttpResponse.json({ test: true }),
@@ -318,18 +305,15 @@ test('the email everything choice can return directly using fresh proof', async 
     widening: 'direct',
   } as const
   let choice: SitePreferencePage['sources'][number] = stoppedChoice
-  const selections: SitePreferenceOptOutInput[] = []
+  const selections: unknown[] = []
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({ ...page, sources: [choice] }),
-    ),
-    http.post<{ token: string }, SitePreferenceReturnInput>(
+    getSitePublicPreferencesReadMockHandler(() => ({ ...page, sources: [choice] })),
+    http.post<{ token: string }>(
       getSitePublicPreferencesCreateReturnUrl(':token'),
-      async ({ request }) => {
-        selections.push(await request.json())
+      recording(selections, () => {
         choice = { source: everything, state: 'receiving', covered: false }
         return HttpResponse.json({ test: false })
-      },
+      }),
     ),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
@@ -343,21 +327,19 @@ test('the email everything choice can return directly using fresh proof', async 
 test('an older email link offers confirmation to return from everything', async () => {
   const requested: string[] = []
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({
-        ...page,
-        widening: 'fresh_link',
-        sources: [
-          { source: broadcasts, state: 'opted_out', covered: false },
-          {
-            source: everything,
-            state: 'opted_out',
-            covered: false,
-            widening: 'confirmation_request',
-          },
-        ],
-      }),
-    ),
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      widening: 'fresh_link',
+      sources: [
+        { source: broadcasts, state: 'opted_out', covered: false },
+        {
+          source: everything,
+          state: 'opted_out',
+          covered: false,
+          widening: 'confirmation_request',
+        },
+      ],
+    }),
     http.post<{ token: string }>(
       getSitePublicPreferencesCreateConfirmationRequestUrl(':token'),
       ({ params }) => {
@@ -408,17 +390,12 @@ const topicPage = (state: SitePreferenceSource['state']): SitePreferencePage => 
 })
 
 test('a Topic comes first with its Automations beneath it, and another Topic never received from is listed', async () => {
-  const selections: SitePreferenceOptOutInput[] = []
+  const selections: unknown[] = []
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json(topicPage('receiving')),
-    ),
+    getSitePublicPreferencesReadMockHandler(topicPage('receiving')),
     http.post<{ token: string }, SitePreferenceOptOutInput>(
       getSitePublicPreferencesCreateOptOutUrl(':token'),
-      async ({ request }) => {
-        selections.push(await request.json())
-        return HttpResponse.json({ test: false })
-      },
+      recording(selections, { test: false }),
     ),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
@@ -441,9 +418,7 @@ test('a Topic comes first with its Automations beneath it, and another Topic nev
 
 test('what is under an opted-out Topic shows as covered and offers no return of its own', async () => {
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({ ...topicPage('opted_out'), widening: 'direct' }),
-    ),
+    getSitePublicPreferencesReadMockHandler({ ...topicPage('opted_out'), widening: 'direct' }),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect.element(screen.getByText('Promotions · Opted out')).toBeVisible()
@@ -461,22 +436,19 @@ test('what is under an opted-out Topic shows as covered and offers no return of 
 
 test('an Automation in no Topic keeps a line of its own beside the Topics', async () => {
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({
-        ...topicPage('receiving'),
-        firstAction: undefined,
-        sources: [
-          { source: broadcasts, state: 'receiving', covered: false },
-          {
-            source: { kind: 'automation', automationId: '2' },
-            publicName: 'Receipts',
-            state: 'receiving',
-            covered: false,
-          },
-          { source: everything, state: 'receiving', covered: false },
-        ],
-      }),
-    ),
+    getSitePublicPreferencesReadMockHandler({
+      ...omit(topicPage('receiving'), ['firstAction']),
+      sources: [
+        { source: broadcasts, state: 'receiving', covered: false },
+        {
+          source: { kind: 'automation', automationId: '2' },
+          publicName: 'Receipts',
+          state: 'receiving',
+          covered: false,
+        },
+        { source: everything, state: 'receiving', covered: false },
+      ],
+    }),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect
@@ -489,9 +461,7 @@ test('an Automation in no Topic keeps a line of its own beside the Topics', asyn
 
 test('a link naming an Automation that joined a Topic since still puts it first', async () => {
   worker.use(
-    http.get<{ token: string }>(getSitePublicPreferencesReadUrl(':token'), () =>
-      HttpResponse.json({ ...topicPage('receiving'), firstAction: automation }),
-    ),
+    getSitePublicPreferencesReadMockHandler({ ...topicPage('receiving'), firstAction: automation }),
   )
   const { screen } = await renderWithRouter(<PreferencesPage />, mount)
   await expect
