@@ -25,6 +25,15 @@ export function capabilityUnavailable(
   )
 }
 
+export function importStreamUnavailable(report: ConnectionCheck | undefined, streamId: string) {
+  return (
+    report?.access === 'unavailable' ||
+    report?.importStreams?.some(
+      ({ id, availability }) => id === streamId && availability === 'unavailable',
+    ) === true
+  )
+}
+
 export function useConnectionCheck(workspaceId: string, connectionId: string) {
   return useQuery(
     getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {

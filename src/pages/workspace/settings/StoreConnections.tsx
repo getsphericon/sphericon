@@ -152,9 +152,8 @@ function StoreConnectionTable({
   onSelect,
 }: StoreConnectionsProps) {
   const { t } = useTranslation()
-  const path = { workspaceId: workspace.id }
-  const options = getSiteConnectionsListSuspenseQueryOptions(path.workspaceId)
-  const activityOptions = getSiteDataSourcesListSuspenseQueryOptions(path.workspaceId)
+  const options = getSiteConnectionsListSuspenseQueryOptions(workspace.id)
+  const activityOptions = getSiteDataSourcesListSuspenseQueryOptions(workspace.id)
   const [{ data }, { data: summaries }] = useSuspenseQueries({
     queries: [options, activityOptions],
   })

@@ -194,33 +194,31 @@ export function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }
 
   return (
     <Stack gap="xl">
-      <Stack gap="xl">
-        <TrackingSection
-          collectKey={workspace.collectKey}
-          formUrl={workspace.formUrl}
-          trackerUrl={trackerUrl}
-        />
-        <Stack gap="xs">
-          <Title order={3}>{t(($) => $.settings.installStatusTitle)}</Title>
-          <Text size="sm">
-            <Trans
-              t={t}
-              i18nKey={($) => $.settings.dataSources.webVerify}
-              components={{ code: <Code /> }}
-            />
-          </Text>
-          <WebsiteActivity workspaceId={workspace.id} />
-          <AnchorLink
-            to={liveEventsRoute.to}
-            params={{ workspaceId: workspace.id }}
-            search={{ source: 'browser', page: 1 }}
-            size="sm"
-          >
-            {t(($) => $.settings.viewActivity)}
-          </AnchorLink>
-        </Stack>
-        <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
+      <TrackingSection
+        collectKey={workspace.collectKey}
+        formUrl={workspace.formUrl}
+        trackerUrl={trackerUrl}
+      />
+      <Stack gap="xs">
+        <Title order={3}>{t(($) => $.settings.installStatusTitle)}</Title>
+        <Text size="sm">
+          <Trans
+            t={t}
+            i18nKey={($) => $.settings.dataSources.webVerify}
+            components={{ code: <Code /> }}
+          />
+        </Text>
+        <WebsiteActivity workspaceId={workspace.id} />
+        <AnchorLink
+          to={liveEventsRoute.to}
+          params={{ workspaceId: workspace.id }}
+          search={{ source: 'browser', page: 1 }}
+          size="sm"
+        >
+          {t(($) => $.settings.viewActivity)}
+        </AnchorLink>
       </Stack>
+      <TestEvent collectKey={workspace.collectKey} trackerUrl={trackerUrl} />
       {workspace.trackingTarget ? (
         <Text size="sm" c="dimmed">
           <Trans

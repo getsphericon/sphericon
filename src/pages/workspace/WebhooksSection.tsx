@@ -58,7 +58,6 @@ import {
 } from '../../generated/site-orval/models.ts'
 import type {
   SiteWebhookEndpointResource,
-  WebhookErrorKind,
   WebhookFailure,
   WebhookEventSelection,
   WebhookEventSelectionInput,
@@ -95,6 +94,7 @@ import { can } from '../../utils/permissions.ts'
 import { isSystemEvent, permitsSystemEvent } from '../../utils/systemEvents.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { HistoryMenuItem } from './AuditLogSection.tsx'
+import { useDeliveryErrorText } from './useDeliveryErrorText.ts'
 
 function useWebhookOptions(workspaceId: string) {
   const auditOffered = useAuditLogOffered(workspaceId)
@@ -187,19 +187,6 @@ function eventSelection(value: string): WebhookEventSelectionInput {
   return operational
     ? { kind: 'operational', action: operational }
     : { kind: 'customer', action: value }
-}
-
-// useDeliveryErrorText says why a delivery failed, from its kind and the status the receiver
-// answered.
-function useDeliveryErrorText() {
-  const { t } = useTranslation()
-  return (kind: WebhookErrorKind, status: number | undefined) =>
-    ({
-      timeout: t(($) => $.settings.webhooks.errorTimeout),
-      blocked_address: t(($) => $.settings.webhooks.errorBlockedAddress),
-      http_status: t(($) => $.settings.webhooks.errorHttpStatus, { status: status ?? 0 }),
-      network: t(($) => $.settings.webhooks.errorNetwork),
-    })[kind]
 }
 
 // useFailureSummary says why an endpoint's deliveries fail, how many in a row and since when.
