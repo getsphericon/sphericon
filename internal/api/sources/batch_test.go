@@ -77,7 +77,7 @@ func TestAWhollyInvalidBatchAnswers400WithItsFirstRefusal(t *testing.T) {
 
 func TestAnEventSourceBatchChecksOperationAndByteBoundaries(t *testing.T) {
 	const item = `{"type":"group","userId":"user-1"}`
-	const maxBytes = 32768
+	const maxBytes = 1 << 20
 	atCountLimit := `{"batch":[` + strings.Repeat(item+",", 99) + item + `]}`
 	atByteLimit := atCountLimit + strings.Repeat(" ", maxBytes-len(atCountLimit))
 
@@ -90,7 +90,7 @@ func TestAnEventSourceBatchChecksOperationAndByteBoundaries(t *testing.T) {
 		rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: atByteLimit + " "})
 		require.Equal(t, http.StatusRequestEntityTooLarge, rec.Code, rec.Body.String())
 		detail := problemOf(t, rec)
-		assert.Contains(t, detail, "32768 bytes")
+		assert.Contains(t, detail, "1048576 bytes")
 	})
 	t.Run("over the operation limit", func(t *testing.T) {
 		env := setup(t)

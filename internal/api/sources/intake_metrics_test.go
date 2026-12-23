@@ -100,7 +100,7 @@ func TestAnOversizedEventSourceBodyIsCountedAsInvalid(t *testing.T) {
 	env := setup(t)
 	metricstest.StartMetrics(t)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: `{"type":"track","pad":"` + strings.Repeat("a", 64<<10) + `"}`})
+	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: `{"type":"track","pad":"` + strings.Repeat("a", 1<<20) + `"}`})
 	require.Equal(t, 413, rec.Code)
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)

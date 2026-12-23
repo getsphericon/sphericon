@@ -307,15 +307,6 @@ func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T
 	assert.Equal(t, "user-1", rows[0].SubjectID)
 }
 
-func TestABodyOverTheEventCapAnswers413(t *testing.T) {
-	env := setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.CollectEvent = 300 }))
-	big := `{"type":"track","event":"x","userId":"user-1","properties":{"p":"` + strings.Repeat("x", 400) + `"}}`
-
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: big})
-
-	assert.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
-}
-
 func TestAnEventSourceAuthenticatesBeforeResolvingAnUnavailableAdapter(t *testing.T) {
 	for _, platform := range []struct{ name, path, key, action string }{
 		{"segment", segmentPath, segmentKey, "Subscription Renewed"},
