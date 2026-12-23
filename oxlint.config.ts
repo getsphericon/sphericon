@@ -181,6 +181,7 @@ export default defineConfig({
     '@tanstack/router/route-param-names': 'error',
     'regexp/no-super-linear-backtracking': 'error',
     'regexp/no-super-linear-move': 'error',
+    'vitest/no-duplicate-hooks': 'error',
     'react/no-array-index-key': 'error',
     'eslint/no-restricted-imports': [
       'error',

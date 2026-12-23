@@ -7,8 +7,9 @@
   query cache, lists, the per-Channel Broadcast pages) is
   [docs/architecture/frontend.md](../docs/architecture/frontend.md): read it before you add a
   route, a page, a form or a query.
-- Tests mount a page with `renderWithRouter(ui, routeMount(Route, params))`, which mirrors the
-  route's ancestry.
+- [Frontend tests](../docs/agents/frontend-tests.md): read it before you write, change or review a
+  `*.test.ts` or `*.test.tsx` file. It covers a logic test or a UI one, the helpers of `src/test/`,
+  how to wait, and how to check that something is absent.
 - How a screen behaves (delete confirmations, form validation, tables, empty states, loading,
   error messages, wording) is `docs/standards/ui.md`, after Cloudscape (ADR 0091); read it before
   you add or change a screen, and look a component up through the Mantine MCP before you write one.
