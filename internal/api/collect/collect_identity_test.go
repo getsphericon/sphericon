@@ -28,6 +28,7 @@ import (
 func TestCollectedEventPropertiesKeepTheirJSONValues(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: collecting the Event is the operation under test: its properties' values are asserted
 	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
 			VisitorID: "dev-props",
@@ -116,6 +117,7 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 	ctx := t.Context()
 	at := time.Date(2026, 4, 2, 10, 30, 0, 0, time.UTC)
 
+	// test writes: collecting the Event is the operation under test: its time, properties and Workspace are asserted
 	err := testhelper.CollectEvents(ctx, env.CollectWithKey(t, fixtures.GlobexCollectKey), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
 			VisitorID:  "dev-ev",

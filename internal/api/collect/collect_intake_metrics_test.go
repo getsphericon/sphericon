@@ -21,6 +21,7 @@ func TestTrackerEventsAreCountedReceivedAndWritten(t *testing.T) {
 	metricstest.StartMetrics(t)
 
 	repeated := collectapi.CollectEventInput{VisitorID: "v-1", Action: "page_view", ClientEventID: "evt-1"}
+	// test writes: collecting the batch is the operation under test: what it counts is asserted
 	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: "page_view"}, repeated, repeated},
 	})
@@ -38,6 +39,7 @@ func TestARefusedTrackerEventIsCountedWithItsReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 
+	// test writes: collecting the batch is the operation under test: the refusal it counts is asserted
 	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: "page_view"}, {VisitorID: "v-1", Action: systemevent.EmailOpened}},
 	})

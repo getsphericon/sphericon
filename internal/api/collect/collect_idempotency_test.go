@@ -36,10 +36,12 @@ func TestARetriedEventIsCountedOnce(t *testing.T) {
 	ctx := t.Context()
 	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("evt-1", "idem_after_delivery")}}
 
+	// test writes: collecting the Event is the operation under test: its repeat is asserted to count once
 	err := testhelper.CollectEvents(ctx, c, batch)
 	require.NoError(t, err)
 
 	// The client never saw the answer and sends the batch again.
+	// test writes: the repeat of the batch is the operation under test: it is asserted to publish nothing
 	err = testhelper.CollectEvents(ctx, c, batch)
 	require.NoError(t, err, "a repeat is accepted")
 
@@ -56,6 +58,7 @@ func TestARepeatSentBeforeDeliveryIsStillCountedOnce(t *testing.T) {
 	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("evt-2", "idem_before_delivery")}}
 
 	for range 2 {
+		// test writes: collecting the Event twice is the operation under test: it is asserted to be stored once
 		err := testhelper.CollectEvents(t.Context(), c, batch)
 		require.NoError(t, err)
 	}
@@ -69,6 +72,7 @@ func TestClientEventIdsAreUniquePerWorkspace(t *testing.T) {
 	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("shared-id", "idem_two_workspaces")}}
 
 	for _, key := range []string{fixtures.AcmeCollectKey, fixtures.GlobexCollectKey} {
+		// test writes: collecting one client event id in two Workspaces is the operation under test
 		err := testhelper.CollectEvents(t.Context(), env.CollectWithKey(t, key), batch)
 		require.NoError(t, err)
 	}

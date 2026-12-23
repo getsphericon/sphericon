@@ -33,8 +33,8 @@ func TestAnErasureByAnAddressNoContactHoldsLeavesItNowhere(t *testing.T) {
 	env := testhelper.Setup(t)
 	held := testhelper.TablesHolding(t, env.SQLDB, unheldAddress)
 	require.Equal(t, []string{
-		"automation_runs", "automation_step_records", "captured_messages", "consent_stamps", "engagement_tracking_consents",
-		"events", "frequency_counts", "outbound_messages", "rule_firings", "business_event_deliveries", "tracking_attempts", "webhook_deliveries",
+		"automation_runs", "automation_step_records", "business_event_deliveries", "captured_messages", "consent_stamps", "engagement_tracking_consents",
+		"events", "frequency_counts", "outbound_messages", "rule_firings", "tracking_attempts", "webhook_deliveries",
 	}, held)
 
 	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})

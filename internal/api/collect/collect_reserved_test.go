@@ -45,6 +45,7 @@ func TestCollectRefusesOnlyTheEventsOfReservedActions(t *testing.T) {
 func TestCollectRefusesSMSActions(t *testing.T) {
 	env := testhelper.Setup(t)
 
+	// test writes: collecting a reserved action is the operation under test: its refusal is asserted
 	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: systemevent.SmsReceived}},
 	})

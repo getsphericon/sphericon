@@ -25,10 +25,12 @@ func TestCollectEventsBatchIsCappedAt100(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
+	// test writes: collecting a batch at the limit is the operation under test: it is asserted to be accepted
 	err := testhelper.CollectEvents(ctx, env.CollectAcme(t), eventBatch(100))
 	require.NoError(t, err)
 
 	// ogen validates the decoded body and answers the contract's 400 before a handler runs.
+	// test writes: collecting a batch over the limit is the operation under test: its refusal is asserted
 	err = testhelper.CollectEvents(ctx, env.CollectAcme(t), eventBatch(101))
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 }
@@ -39,6 +41,7 @@ func TestCollectEventFieldsAreBoundedInLength(t *testing.T) {
 	c := env.CollectAcme(t)
 
 	send := func(visitorID, action string) error {
+		// test writes: collecting the Event is the operation under test: the bounds of its fields are asserted
 		return testhelper.CollectEvents(ctx, c, &collectapi.CollectEventsInput{
 			Events: []collectapi.CollectEventInput{{VisitorID: visitorID, Action: action}},
 		})
