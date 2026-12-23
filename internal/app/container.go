@@ -1817,7 +1817,7 @@ func mcpSurface(i do.Injector) (http.Handler, error) {
 		return nil, err
 	}
 	return mcpserver.New(tools, do.MustInvoke[*externalAPI](i).Handler, do.MustInvoke[*apiauth.ExternalSecurityHandler](i),
-		mcpserver.WithResourceMetadataURL(oauth.ResourceMetadataURL(cfg.MCPOrigin())))
+		oauth.ResourceMetadataURL(cfg.MCPOrigin()))
 }
 
 // staffSurface is the /staff surface (ADR 0026, ADR 0063); nil while the Staff sign-in is off,
@@ -1857,13 +1857,10 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		AppURL:               do.MustInvoke[*config.Config](i).AppURL,
 		Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 		Clock:                do.MustInvoke[Clock](i),
-		Bus:                  do.MustInvoke[*events.Bus](i),
 		Audit:                do.MustInvoke[*auditlog.Log](i),
-		Workspaces:           do.MustInvoke[*workspaces.Module](i),
 		WorkspaceView:        do.MustInvoke[*workspaceview.UseCase](i),
 		Revenues:             do.MustInvoke[*orders.Revenues](i),
 		SendingRules:         do.MustInvoke[*sendingrules.Module](i),
-		ControlGroups:        do.MustInvoke[*eligibility.ControlGroups](i),
 		Contacts:             do.MustInvoke[*contacts.Module](i),
 		Erasure:              do.MustInvoke[*contacterasure.UseCase](i),
 		Segments:             do.MustInvoke[*segments.Module](i),
@@ -1874,7 +1871,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),
-		TeamMembers:          do.MustInvoke[*teammembers.UseCase](i),
 		CustomFieldRetyping:  do.MustInvoke[*customfieldretyping.UseCase](i),
 		Unsubscribe:          do.MustInvoke[*unsubscriberecording.Hand](i),
 		Suppressions:         do.MustInvoke[*suppressions.Module](i),
@@ -1883,8 +1879,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Tracking:             do.MustInvoke[*engagementtracking.Module](i),
 		Consent:              do.MustInvoke[*consentview.UseCase](i),
 		Templates:            do.MustInvoke[*emailtemplates.Module](i),
-		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
-		TemplateEditing:      do.MustInvoke[*templateediting.UseCase](i),
 		Webhooks:             do.MustInvoke[*webhookendpoints.Module](i),
 		WebhookEditing:       do.MustInvoke[*webhookendpointediting.UseCase](i),
 		Outbound:             do.MustInvoke[*outboundmessages.Module](i),
@@ -1892,7 +1886,6 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Integrations:          do.MustInvoke[*integrations.Module](i),
 		StartLinks:            do.MustInvoke[*integrations.StartLinks](i),
 		IntegrationDeletion:   do.MustInvoke[*integrationdeletion.UseCase](i),
-		SenderAttention:       do.MustInvoke[*senderattention.UseCase](i),
 		SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
 		SendingDomainDeletion: do.MustInvoke[*sendingdomaindeletion.UseCase](i),
 		TrackingDomains:       do.MustInvoke[*trackingdomains.Module](i),
@@ -1908,15 +1901,17 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 // externalDeps is what the /api handlers are built from.
 func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 	return apiexternal.Deps{
-		ContactIntake:  do.MustInvoke[*contacts.Intake](i),
-		Shared:         do.MustInvoke[apisurface.Shared](i),
-		EventRecording: do.MustInvoke[*eventrecording.Module](i),
-		Idempotency:    do.MustInvoke[*idempotencykeys.Module](i),
-		Reputation:     do.MustInvoke[*reputation.Module](i),
-		Tokens:         do.MustInvoke[*apitokens.Module](i),
-		Unsubscribes:   do.MustInvoke[*unsubscribes.Module](i),
-		Destinations:   do.MustInvoke[*contactconsent.Module](i),
-		Exports:        dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
+		ContactIntake:   do.MustInvoke[*contacts.Intake](i),
+		Shared:          do.MustInvoke[apisurface.Shared](i),
+		EventRecording:  do.MustInvoke[*eventrecording.Module](i),
+		Idempotency:     do.MustInvoke[*idempotencykeys.Module](i),
+		Reputation:      do.MustInvoke[*reputation.Module](i),
+		Tokens:          do.MustInvoke[*apitokens.Module](i),
+		Unsubscribes:    do.MustInvoke[*unsubscribes.Module](i),
+		Destinations:    do.MustInvoke[*contactconsent.Module](i),
+		TemplateEditing: do.MustInvoke[*templateediting.UseCase](i),
+		Bus:             do.MustInvoke[*events.Bus](i),
+		Exports:         dataexport.New(externalresources.ExportMapper{Converter: &externalresources.ConverterImpl{}}, do.MustInvoke[*events.Bus](i)),
 	}, nil
 }
 
@@ -1983,6 +1978,11 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		Analytics:            do.MustInvoke[*analyticsreport.UseCase](i),
 		EventLog:             do.MustInvoke[*eventlog.UseCase](i),
 		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
+		Workspaces:           do.MustInvoke[*workspaces.Module](i),
+		ControlGroups:        do.MustInvoke[*eligibility.ControlGroups](i),
+		TeamMembers:          do.MustInvoke[*teammembers.UseCase](i),
+		BrandKitSaving:       do.MustInvoke[*brandkitsaving.UseCase](i),
+		SenderAttention:      do.MustInvoke[*senderattention.UseCase](i),
 		Signin:               do.MustInvoke[*signinprovider.Providers](i),
 		BotCheck:             do.MustInvoke[*botcheck.Guard](i),
 		Migrations:           do.MustInvoke[apisite.Migrations](i),

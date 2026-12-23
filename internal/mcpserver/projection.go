@@ -42,9 +42,8 @@ type operation struct {
 	bodyFields map[string]bool     // top-level body properties exposed as arguments
 	bodyWhole  bool                // the body is not an object: it is passed as the `body` argument
 	response   *openapi3.SchemaRef // success schema, to mark untrusted fields in results
-	hasBody    bool
 	// bodyType is the media type of the request body: JSON, or a JSON Merge Patch for an update
-	// (ADR 0222).
+	// (ADR 0222); empty when the operation takes no body.
 	bodyType string
 	effect   effect
 }
@@ -249,7 +248,6 @@ func addBody(op *operation, args *arguments, body *openapi3.RequestBody) error {
 	if media == nil || media.Schema == nil {
 		return errors.New("request body is not application/json or application/merge-patch+json")
 	}
-	op.hasBody = true
 	resolved := media.Schema.Value
 	if resolved == nil || resolved.Properties == nil {
 		op.bodyWhole = true

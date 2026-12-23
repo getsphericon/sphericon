@@ -13,7 +13,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -21,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -34,8 +32,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
-	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -44,13 +40,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
-	"github.com/getsphericon/sphericon/internal/usecase/senderattention"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
-	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
-	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
-	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -70,20 +62,15 @@ type Shared struct {
 	// Two-factor requirement's grace among others (ADR 0020). Required; tests inject one to move
 	// past a session's lifetime or a grace period.
 	Clock func() time.Time
-	Bus   *events.Bus
 	// Audit reads the Audit log (ADR 0022).
 	Audit *auditlog.Log
-	// Workspaces is the Workspace with its settings.
-	Workspaces *workspaces.Module
 	// WorkspaceView reads a Workspace as its members and its agents see it (a use case, ADR 0111):
 	// its Holds come from the module the send path reads, so the same license gate applies (ADR 0009).
 	WorkspaceView *workspaceview.UseCase
 	// Revenues reads revenue from the Order Movements: the Control group report (ADR 0163).
 	Revenues *orders.Revenues
 	// SendingRules are the Workspace's Frequency caps and Sending windows (ADR 0134, ADR 0137).
-	SendingRules *sendingrules.Module
-	// ControlGroups is the Workspace's Control group as a setting (ADR 0163).
-	ControlGroups  *eligibility.ControlGroups
+	SendingRules   *sendingrules.Module
 	Contacts       *contacts.Module
 	Erasure        *contacterasure.UseCase
 	Segments       *segments.Module
@@ -94,13 +81,8 @@ type Shared struct {
 	Topics *topics.Module
 	// TopicArchiving archives a Topic unless an Automation still sends under it (a use case, ADR 0276).
 	TopicArchiving *topicarchiving.UseCase
-	// TopicReading reads a Topic with the Automations that belong to it (a use case, ADR 0276).
-	TopicReading *topicreading.UseCase
-	Tags         *tags.Module
-	TagDeletion  *tagdeletion.UseCase
-	// TeamMembers lists the members and changes a Membership with the credentials and the Join link
-	// that go with it (a use case, ADRs 0318 and 0325).
-	TeamMembers *teammembers.UseCase
+	Tags           *tags.Module
+	TagDeletion    *tagdeletion.UseCase
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
 	CustomFieldRetyping *customfieldretyping.UseCase
 	// Unsubscribe records an opt-out (a use case, ADR 0102).
@@ -116,12 +98,7 @@ type Shared struct {
 	// Consent reads a Contact's consent on every Channel with what it names (ADR 0141, ADR 0213).
 	Consent   *consentview.UseCase
 	Templates *emailtemplates.Module
-	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
-	BrandKitSaving *brandkitsaving.UseCase
-	// TemplateEditing edits a Template, refused to an Agent connection without mcp:send once a
-	// Transactional send used it (a use case, ADR 0132).
-	TemplateEditing *templateediting.UseCase
-	Webhooks        *webhookendpoints.Module
+	Webhooks  *webhookendpoints.Module
 	// WebhookEditing creates and edits a Webhook endpoint (a use case, ADR 0187).
 	WebhookEditing *webhookendpointediting.UseCase
 	Outbound       *outboundmessages.Module
@@ -129,11 +106,9 @@ type Shared struct {
 	// Integrations, SendingDomains and TrackingDomains are the Workspace's sending setup;
 	// IntegrationDeletion and SendingDomainDeletion the use cases behind deleting an Integration or
 	// a Sending domain (ADR 0102).
-	Integrations        *integrations.Module
-	StartLinks          *integrations.StartLinks
-	IntegrationDeletion *integrationdeletion.UseCase
-	// SenderAttention reads and writes senders with the setup attention the Workspace decides.
-	SenderAttention       *senderattention.UseCase
+	Integrations          *integrations.Module
+	StartLinks            *integrations.StartLinks
+	IntegrationDeletion   *integrationdeletion.UseCase
 	SendingDomains        *sendingdomains.Module
 	SendingDomainDeletion *sendingdomaindeletion.UseCase
 	TrackingDomains       *trackingdomains.Module
