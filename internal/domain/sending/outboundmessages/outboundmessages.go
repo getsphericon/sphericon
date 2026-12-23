@@ -856,7 +856,7 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 		if isContentError(err) {
 			return delivery{skip: d.skip, err: err}
 		}
-		return delivery{skip: d.skip, err: providerError{dest: t.dest, err: err}}
+		return delivery{skip: d.skip, err: providerError{err: err}}
 	}
 	if d.first == nil && refused != nil && !d.unanswered {
 		d.err = contentError{errors.New(refused.description)}

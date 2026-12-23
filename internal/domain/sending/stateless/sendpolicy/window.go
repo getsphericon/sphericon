@@ -77,7 +77,7 @@ func (r WindowRule) Judge(number string, contactZone *string, at time.Time) (Jud
 	for _, name := range names {
 		loc, err := timezone.Load(name)
 		if err != nil {
-			return Judgement{}, fmt.Errorf("sendpolicy: a zone of %s: %w", number, err)
+			return Judgement{}, fmt.Errorf("sendpolicy: a zone of the number: %w", err)
 		}
 		locs = append(locs, loc)
 	}

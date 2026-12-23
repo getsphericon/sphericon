@@ -99,9 +99,26 @@ func (e *boundedEngine) render(source string, bindings map[string]any) (out stri
 		if overBudget(rerr) {
 			return "", tooMuchWorkError{rerr}
 		}
-		return "", rerr
+		return "", withoutValue(rerr)
 	}
 	return b.String(), nil
+}
+
+// withoutValue is err without the value it quotes: a filter or a conversion names the value it could
+// not take, which is the recipient's, and the error is kept past them. The filter and the place in the
+// template stay, and so do the words of a filter that name no value: a wrong number of arguments and a
+// division by zero.
+func withoutValue(err error) error {
+	if fe, ok := errors.AsType[expressions.FilterError](err); ok {
+		if _, parity := errors.AsType[*values.CallParityError](fe.Err); parity || strings.HasSuffix(fe.Err.Error(), "division by zero") {
+			return err
+		}
+		return errors.New(strings.Replace(err.Error(), fe.Error(), fmt.Sprintf("filter %q cannot take a value it is given", fe.FilterName), 1))
+	}
+	if te, ok := errors.AsType[values.TypeError](err); ok {
+		return errors.New(strings.Replace(err.Error(), te.Error(), "a value is not of the type it is used as", 1))
+	}
+	return err
 }
 
 // tooMuchWorkError is a render error a bound caused, kept as the library worded it (with the place

@@ -107,10 +107,9 @@ hex SHA-256 of the E.164 number that the Erasure record already keeps as its pho
   (recorded before any Contact had the number, by the API or a START), and so do their
   `sms.confirmed` Events.
 - **SMS Outbound messages** lose their destination and the provider's reference (Twilio's SID,
-  which names the number and the text in Twilio's log), and the number where Twilio's words on a
-  refused text quote it. A delivery report that arrives after the Erasure finds no message and
-  records nothing. Every anonymized Event loses its source id, which may carry the SID of an SMS
-  report or the address of an email notice. `sms.received` (the person's words) is deleted; `sms.sent`,
+  which names the number and the text in Twilio's log). A delivery report that arrives after the
+  Erasure finds no message and records nothing. Every anonymized Event loses its source id, which may
+  carry the SID of an SMS report or the address of an email notice. `sms.received` (the person's words) is deleted; `sms.sent`,
   `sms.delivered`, `sms.undelivered` and `sms.clicked` are anonymized like their email twins; the
   short links of the Contact's texts are deleted. A Test send's links name no message and carry
   sample data only, and a Test send keeps no number.
@@ -119,6 +118,15 @@ hex SHA-256 of the E.164 number that the Erasure record already keeps as its pho
 - **Twilio's copy is not in sphericon's control.** sphericon does not delete messages in Twilio:
   Twilio's message log keeps the number and the text under the Workspace's own account, and the
   Workspace erases them there.
+
+## Amendment: a failure names no one
+
+What a failed Outbound message failed with stays after the Erasure, so it is written without the
+person: no Destination, and no merge value a template could not render. A provider's refusal reaches
+it as a diagnostic of the integration contract or a sentence of ours with the provider's error code,
+never in the provider's words. The Erasure has nothing to clear there, and an attempt that fails after
+the Erasure writes nothing back. The message names its Destination in its own column, which the
+Erasure clears.
 
 ## Amendment: queued work is left to its workers
 
