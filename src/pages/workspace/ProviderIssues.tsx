@@ -1,5 +1,4 @@
 import { HoverCard, Modal, Stack, Text } from '@mantine/core'
-import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
@@ -95,20 +94,27 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
   return issues
 }
 
+// The sender's one status: the first thing wrong with it, which opens the list of what is, or
+// whether it is on.
 export function ProviderIssueStatus({
   workspaceId,
   record,
   onOpen,
-  fallback,
 }: {
   workspaceId: string
   record: SiteIntegrationResource
   onOpen: () => void
-  fallback?: ReactElement | false
 }) {
+  const { t } = useTranslation()
   const [first] = useProviderIssues(workspaceId, record)
   if (!first) {
-    return fallback ?? null
+    return (
+      <StatusIndicator type={record.enabled ? 'success' : 'stopped'}>
+        {record.enabled
+          ? t(($) => $.settings.integrations.senderStatus.enabled)
+          : t(($) => $.settings.integrations.senderStatus.disabled)}
+      </StatusIndicator>
+    )
   }
   return (
     <StatusIndicator type={first.type}>

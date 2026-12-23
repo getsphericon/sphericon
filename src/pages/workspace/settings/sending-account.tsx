@@ -52,7 +52,7 @@ function usePageAccess({ workspace, connection, senders }: AccountPage) {
     connection,
     workspaceId: workspace.id,
     canCheck: can(workspace, 'integrations:manage'),
-    bot: senders.find((sender) => sender.channel === 'telegram' && sender.enabled),
+    senders,
   })
 }
 
@@ -132,15 +132,11 @@ function SendingAccount() {
   const { workspaceId, providerId, accountId } = Route.useParams()
   const navigate = Route.useNavigate()
   const { t } = useTranslation()
-  const path = { workspaceId }
   const [{ data: connection }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
-      getSiteConnectionsGetSuspenseQueryOptions(
-        { ...path, connectionId: accountId }.workspaceId,
-        accountId,
-      ),
-      getSiteConnectionsCatalogSuspenseQueryOptions(path.workspaceId),
-      getSiteIntegrationsListSuspenseQueryOptions(path.workspaceId),
+      getSiteConnectionsGetSuspenseQueryOptions(workspaceId, accountId),
+      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+      getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
     ],
   })
   const provider = catalogEntry(catalog, connection.providerId)
@@ -222,7 +218,7 @@ function AccountSections({
           steps={provider?.setupSteps ?? []}
         />
       </QueryBoundary>
-      <SendingAccountSenders {...section} access={access} />
+      <SendingAccountSenders {...section} access={access} senders={senders} />
     </Stack>
   )
 }

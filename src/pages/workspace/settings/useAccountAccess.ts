@@ -59,15 +59,17 @@ export function useAccountAccess({
   connection: { id: connectionId, settingsVersion },
   workspaceId,
   canCheck,
-  bot,
+  senders,
 }: {
   connection: Pick<ConnectionResource, 'id' | 'settingsVersion'>
   workspaceId: string
   canCheck: boolean
-  bot: SiteIntegrationResource | undefined
+  // The account's own senders.
+  senders: SiteIntegrationResource[]
 }) {
   const { t } = useTranslation()
   const notify = useNotify()
+  const bot = senders.find((sender) => sender.channel === 'telegram' && sender.enabled)
   const check = useQuery(
     getSiteConnectionsCheckQueryOptions(workspaceId, connectionId, {
       query: {

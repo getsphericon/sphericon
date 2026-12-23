@@ -41,6 +41,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import {
   connection,
@@ -193,28 +194,26 @@ test('draws the account of a made-up Provider: status with its popover, findings
 })
 
 test('checks again keeping the last report on screen while the button spins, and says the outcome in a toast', async () => {
-  // The reports come in turn; the gate holds the answers back once it is closed.
-  let gate: Promise<unknown> = Promise.resolve()
-  const nextReport = inTurn(
+  // The reports come in turn; the gate holds the second one back.
+  const gate = requestGate()
+  const nextReport = inTurn<Response | Promise<Response>>(
     () => HttpResponse.json(available),
-    () => HttpResponse.json(refused),
+    async () => {
+      await gate.hold()
+      return HttpResponse.json(refused)
+    },
   )
-  serve([news], async () => {
-    await gate
-    return nextReport()
-  })
+  serve([news], nextReport)
   const { screen } = await renderAccount()
 
   const access = screen.getByRole('region', { name: 'Access' })
   await expect.element(access.getByText('Available', { exact: true })).toBeVisible()
   const again = access.getByRole('button', { name: 'Check again' })
-  const { promise, resolve: release } = Promise.withResolvers<null>()
-  gate = promise
   await again.click()
   await expect.element(again).toHaveAttribute('data-loading', 'true')
   await expect.element(access.getByText('Available', { exact: true })).toBeVisible()
 
-  release(null)
+  gate.release()
   await expect.element(screen.getByText('The access check finished.')).toBeVisible()
   await expect.element(access.getByText('Unavailable')).toBeVisible()
   await expect.element(again).not.toHaveAttribute('data-loading')
@@ -226,10 +225,7 @@ test('adds a sender in a modal at its own address and goes back to the account',
   worker.use(
     http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
       getSiteIntegrationsCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        created.push(await request.json())
-        return HttpResponse.json(news, { status: 201 })
-      },
+      recording(created, news, 201),
     ),
   )
   const { screen, router } = await renderWithRouter(<NewSenderModal />, {
@@ -264,18 +260,12 @@ test('adds a sender in a modal at its own address and goes back to the account',
 
 test('changes a sender in its modal at its own address, with its status, default and Provider limit', async () => {
   const saved: unknown[] = []
-  const second = { ...news, id: testId(2), name: 'Second', isDefault: false }
-  const defaults: unknown[] = []
-  serve([news, second], () => HttpResponse.json(available))
+  serve([news], () => HttpResponse.json(available))
   worker.use(
     getSiteIntegrationsGetMockHandler(news),
     http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
       getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
       recording(saved, news),
-    ),
-    http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
-      getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
-      recording(defaults, second),
     ),
   )
   const { screen, router } = await renderWithRouter(<SenderModal />, {

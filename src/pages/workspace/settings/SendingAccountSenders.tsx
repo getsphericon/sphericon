@@ -1,5 +1,4 @@
 import { EmptyState } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,14 +9,13 @@ import { RowLink } from '../../../components/RowLink.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { senderCapability } from '../../../components/sending-setup/providerSetup.ts'
 import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
-import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { ProviderIssueStatus, ProviderIssuesModal } from '../ProviderIssues.tsx'
-import { accountSenders, addableChannels } from './accountSenders.ts'
+import { addableChannels } from './accountSenders.ts'
 import { SenderRowActions } from './SenderRowActions.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
@@ -32,15 +30,13 @@ export function SendingAccountSenders({
   provider,
   canManage,
   access,
-}: SendingAccountSectionProps & { access: AccountAccess }) {
+  senders,
+}: SendingAccountSectionProps & { access: AccountAccess; senders: SiteIntegrationResource[] }) {
   const { t } = useTranslation()
   const channelLabels = useChannelLabels()
-  const listOptions = getSiteIntegrationsListSuspenseQueryOptions(workspace.id)
-  const { data: all } = useSuspenseQuery(listOptions)
-  const rows = accountSenders(all, connection.id)
-  const historyOffered = useAuditLogOffered(workspace.id, rows.length > 0)
+  const historyOffered = useAuditLogOffered(workspace.id, senders.length > 0)
   const [issuesId, setIssuesId] = useState<string | null>(null)
-  const selected = rows.find((record) => record.id === issuesId)
+  const selected = senders.find((record) => record.id === issuesId)
   const providerId = connection.providerId
   const params = { workspaceId: workspace.id, providerId, accountId: connection.id }
   const link = (record: SiteIntegrationResource) =>
@@ -50,13 +46,13 @@ export function SendingAccountSenders({
     !connection.paused &&
     provider !== undefined &&
     (!access.checking || access.report !== undefined) &&
-    addableChannels(provider, rows, access.report).length > 0
+    addableChannels(provider, senders, access.report).length > 0
   return (
     <SendingAccountSection
       title={t(($) => $.settings.sendingProviders.account.sendersHeading)}
       actions={
         canAdd &&
-        rows.length > 0 && (
+        senders.length > 0 && (
           <AddButtonLink
             variant="default"
             label={t(($) => $.settings.sendingProviders.addSender)}
@@ -67,8 +63,8 @@ export function SendingAccountSenders({
       }
     >
       <DataTable
-        refreshQueryKey={listOptions.queryKey}
-        data={rows}
+        refreshQueryKey={getSiteIntegrationsListSuspenseQueryOptions(workspace.id).queryKey}
+        data={senders}
         getRowId={(record) => record.id}
         rowClick={{ link }}
         emptyState={
@@ -110,13 +106,6 @@ export function SendingAccountSenders({
                 workspaceId={workspace.id}
                 record={record}
                 onOpen={() => setIssuesId(record.id)}
-                fallback={
-                  <StatusIndicator type={record.enabled ? 'success' : 'stopped'}>
-                    {record.enabled
-                      ? t(($) => $.settings.integrations.senderStatus.enabled)
-                      : t(($) => $.settings.integrations.senderStatus.disabled)}
-                  </StatusIndicator>
-                }
               />
             ),
           },

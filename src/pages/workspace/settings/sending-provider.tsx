@@ -8,23 +8,22 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { Icon } from '../../../components/Icon.tsx'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
-import { AddButton, AddButtonLink } from '../../../components/PageHeader.tsx'
+import { AddButton, AddButtonLink, EmptyAddLink } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { providerGroups, senderAddress } from '../../../components/sending-setup/providerGroups.ts'
-import type {
-  ProviderAccount,
-  ProviderGroup,
-} from '../../../components/sending-setup/providerGroups.ts'
+import type { ProviderAccount } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
-import { senderUseSchema } from '../../../components/sending-setup/providerSetup.ts'
+import {
+  genericSenderChannels,
+  senderUseSchema,
+} from '../../../components/sending-setup/providerSetup.ts'
 import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { schemaDefaults } from '../../../forms/schemaForm.ts'
-import { IntegrationChannel as zIntegrationChannel } from '../../../generated/site-orval/forms.ts'
 import type {
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
@@ -81,17 +80,7 @@ function ProviderPage() {
   }
   const group = providerGroups(connections, catalog, senders).find(
     (candidate) => candidate.providerId === providerId,
-  ) ?? {
-    providerId,
-    provider,
-    name: provider.displayName,
-    builtIn: provider.builtIn,
-    accounts: [],
-    senders: [],
-    channels: [],
-    paused: 0,
-    attention: 0,
-  }
+  )
   return (
     <SettingsFrame
       workspaceId={workspaceId}
@@ -117,13 +106,13 @@ function ProviderPage() {
             <BuiltInSenders
               workspaceId={workspaceId}
               provider={provider}
-              senders={group.senders}
+              senders={group?.senders ?? []}
               canManage={can(workspace, 'integrations:manage')}
             />
           ) : (
             <AccountsTable
               workspaceId={workspaceId}
-              group={group}
+              accounts={group?.accounts ?? []}
               provider={provider}
               canManage={can(workspace, 'integrations:manage')}
             />
@@ -181,9 +170,7 @@ function useAddBuiltInSender(workspaceId: string, provider: SiteProviderCatalogE
         ),
     },
   })
-  const channel = zIntegrationChannel.options.find(
-    (candidate) => senderUseSchema(provider, candidate) !== '',
-  )
+  const [channel] = genericSenderChannels(provider)
   return {
     pending: mutation.isPending,
     add: () => {
@@ -207,12 +194,12 @@ function useAddBuiltInSender(workspaceId: string, provider: SiteProviderCatalogE
 
 function AccountsTable({
   workspaceId,
-  group,
+  accounts,
   provider,
   canManage,
 }: {
   workspaceId: string
-  group: ProviderGroup
+  accounts: ProviderAccount[]
   provider: SiteProviderCatalogEntry
   canManage: boolean
 }) {
@@ -227,7 +214,7 @@ function AccountsTable({
     })
   return (
     <DataTable
-      data={group.accounts}
+      data={accounts}
       getRowId={({ connection }) => connection.id}
       rowClick={{ link }}
       refreshQueryKey={getSiteConnectionsListSuspenseQueryOptions(workspaceId).queryKey}
@@ -240,13 +227,14 @@ function AccountsTable({
         >
           {canManage && (
             <EmptyState.Actions>
-              <ButtonLink
-                variant="default"
+              <EmptyAddLink
+                label={t(($) => $.settings.sendingProviders.addNoun, {
+                  noun: provider.accountNoun,
+                })}
                 to={newAccountRoute.to}
+                resetScroll
                 params={{ workspaceId, providerId: provider.providerId }}
-              >
-                {t(($) => $.settings.sendingProviders.addNoun, { noun: provider.accountNoun })}
-              </ButtonLink>
+              />
             </EmptyState.Actions>
           )}
         </EmptyState>

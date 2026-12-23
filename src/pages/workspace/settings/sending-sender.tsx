@@ -7,7 +7,6 @@ import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { getSiteIntegrationsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
@@ -90,8 +89,7 @@ function SenderDetails({
   )
 }
 
-// The sender's one status: the first thing wrong with it, which opens the list of what is, or
-// whether it is on.
+// The sender's status, with the modal of what is wrong with it.
 function SenderHealth({
   workspaceId,
   sender,
@@ -101,22 +99,10 @@ function SenderHealth({
   sender: SiteIntegrationResource
   canManage: boolean
 }) {
-  const { t } = useTranslation()
   const [showIssues, issues] = useDisclosure()
   return (
     <>
-      <ProviderIssueStatus
-        workspaceId={workspaceId}
-        record={sender}
-        onOpen={issues.open}
-        fallback={
-          <StatusIndicator type={sender.enabled ? 'success' : 'stopped'}>
-            {sender.enabled
-              ? t(($) => $.settings.integrations.senderStatus.enabled)
-              : t(($) => $.settings.integrations.senderStatus.disabled)}
-          </StatusIndicator>
-        }
-      />
+      <ProviderIssueStatus workspaceId={workspaceId} record={sender} onOpen={issues.open} />
       {showIssues && (
         <ProviderIssuesModal
           workspaceId={workspaceId}
