@@ -1,4 +1,3 @@
-import { Box, Button, Group } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -9,6 +8,7 @@ import { useAppForm } from '../../../forms/useAppForm.ts'
 import { SiteTestSendSmsBroadcastInput as zSiteTestSendSmsBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import { useSiteSmsBroadcastsTestSend } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { TestSendRow } from '../TestSendForm.tsx'
 
 type SmsTestSendValues = z.input<typeof zSiteTestSendSmsBroadcastInput>
 
@@ -42,11 +42,7 @@ export function SmsTestSendForm({ path }: { path: { workspaceId: string; broadca
     },
   })
   async function send(value: SmsTestSendValues) {
-    await mutation.mutateAsync({
-      workspaceId: path.workspaceId,
-      broadcastId: path.broadcastId,
-      data: value,
-    })
+    await mutation.mutateAsync({ ...path, data: value })
   }
   return (
     <SaveForm form={form} pending={mutation.isPending}>
@@ -56,12 +52,7 @@ export function SmsTestSendForm({ path }: { path: { workspaceId: string; broadca
             label={t(($) => $.broadcasts.testSendPhoneLabel)}
             description={t(($) => $.broadcasts.testSendPhoneHint)}
             inputContainer={(input) => (
-              <Group gap="xs" wrap="nowrap">
-                <Box flex={1}>{input}</Box>
-                <Button type="submit" variant="default" loading={mutation.isPending}>
-                  {t(($) => $.broadcasts.testSendButton)}
-                </Button>
-              </Group>
+              <TestSendRow pending={mutation.isPending}>{input}</TestSendRow>
             )}
           />
         )}

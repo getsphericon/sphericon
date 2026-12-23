@@ -15,11 +15,12 @@ import {
   getSiteCapturedMessagesGetSuspenseQueryOptions,
   useSiteCapturedMessagesDelete,
 } from '../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
+import { formatMailbox } from '../../utils/emailAddress.ts'
 
 export function CapturedMessagePage() {
   const { t } = useTranslation()
@@ -44,7 +45,6 @@ function CapturedMessage() {
   const message = useSuspenseQuery(
     getSiteCapturedMessagesGetSuspenseQueryOptions(workspaceId, messageId),
   ).data
-  const confirm = useConfirmation()
   const deleteMessage = useSiteCapturedMessagesDelete({
     mutation: {
       onSuccess: async () => {
@@ -57,6 +57,12 @@ function CapturedMessage() {
           t(($) => $.capturedMessages.deleteError),
         ),
     },
+  })
+
+  const remove = useDeleteResource({
+    title: t(($) => $.capturedMessages.deleteTitle),
+    consequence: t(($) => $.capturedMessages.deleteDescription),
+    remove: (id) => deleteMessage.mutate({ workspaceId, capturedMessageId: id }),
   })
 
   return (
@@ -75,14 +81,7 @@ function CapturedMessage() {
           <Menu.Item
             leftSection={<Icon icon={IconTrash} />}
             disabled={deleteMessage.isPending}
-            onClick={() =>
-              confirm({
-                title: t(($) => $.capturedMessages.deleteTitle),
-                description: t(($) => $.capturedMessages.deleteDescription),
-                onConfirm: () =>
-                  deleteMessage.mutate({ workspaceId, capturedMessageId: message.id }),
-              })
-            }
+            onClick={() => remove(message.id)}
           >
             {t(($) => $.actions.delete)}
           </Menu.Item>
@@ -91,9 +90,7 @@ function CapturedMessage() {
       <DataList>
         <DataList.Item>
           <DataList.ItemLabel>{t(($) => $.capturedMessages.from)}</DataList.ItemLabel>
-          <DataList.ItemValue>
-            {message.fromName ? `${message.fromName} <${message.from}>` : message.from}
-          </DataList.ItemValue>
+          <DataList.ItemValue>{formatMailbox(message.fromName, message.from)}</DataList.ItemValue>
         </DataList.Item>
         <DataList.Item>
           <DataList.ItemLabel>{t(($) => $.capturedMessages.recipient)}</DataList.ItemLabel>
@@ -142,12 +139,11 @@ function CapturedMessage() {
         </Tabs.Panel>
         <Tabs.Panel value="links" pt="md">
           <Stack gap="xs">
-            {message.links.length === 0 ? (
-              <Text size="sm">{t(($) => $.capturedMessages.noLinks)}</Text>
-            ) : null}
-            {message.links.length > 0 ? (
-              <Text size="sm">{t(($) => $.capturedMessages.trackedLinkHint)}</Text>
-            ) : null}
+            <Text size="sm">
+              {message.links.length === 0
+                ? t(($) => $.capturedMessages.noLinks)
+                : t(($) => $.capturedMessages.trackedLinkHint)}
+            </Text>
             {message.links.map((link, index) => (
               <Anchor
                 // oxlint-disable-next-line react/no-array-index-key -- a message may link one URL twice; its links are only read, in its order

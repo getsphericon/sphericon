@@ -28,12 +28,19 @@ const page = (expired: boolean): SiteConfirmationPage => ({
   },
 })
 
-test('pressing Confirm performs the confirmation through the contract and thanks the user', async () => {
-  const calls: string[] = []
+// The page's read of its link, open unless it has expired.
+function serveLink(expired = false) {
   worker.use(
     http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
-      HttpResponse.json(page(false)),
+      HttpResponse.json(page(expired)),
     ),
+  )
+}
+
+test('pressing Confirm performs the confirmation through the contract and thanks the user', async () => {
+  const calls: string[] = []
+  serveLink()
+  worker.use(
     http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () => {
       calls.push('performed')
       return new HttpResponse(null, { status: 204 })
@@ -53,10 +60,8 @@ test('pressing Confirm performs the confirmation through the contract and thanks
 })
 
 test('shows the error state when the confirmation fails', async () => {
+  serveLink()
   worker.use(
-    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
-      HttpResponse.json(page(false)),
-    ),
     http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () =>
       siteRefusal(500, { fields: {}, form: 'Internal Server Error' }),
     ),
@@ -69,10 +74,8 @@ test('shows the error state when the confirmation fails', async () => {
 })
 
 test('a link that expires before the button is pressed offers a new one', async () => {
+  serveLink()
   worker.use(
-    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
-      HttpResponse.json(page(false)),
-    ),
     http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () =>
       siteRefusal(410, { fields: {}, form: 'Gone' }),
     ),
@@ -86,10 +89,8 @@ test('a link that expires before the button is pressed offers a new one', async 
 })
 
 test('a rate-limited confirmation shows the localized too-many-requests message', async () => {
+  serveLink()
   worker.use(
-    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
-      HttpResponse.json(page(false)),
-    ),
     http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () =>
       siteRefusal(429, { fields: {}, form: 'Too Many Requests' }),
     ),
@@ -105,10 +106,8 @@ test('a rate-limited confirmation shows the localized too-many-requests message'
 
 test('an expired link asks for a new one instead of confirming', async () => {
   const calls: string[] = []
+  serveLink(true)
   worker.use(
-    http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
-      HttpResponse.json(page(true)),
-    ),
     http.post<{ token: string }>(getSitePublicConfirmationsCreateRenewalUrl(':token'), () => {
       calls.push('renewed')
       return HttpResponse.json({ outcome: 'sent' })

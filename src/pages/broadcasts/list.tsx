@@ -30,23 +30,17 @@ import {
   BroadcastSendState as zBroadcastSendState,
 } from '../../generated/site-orval/forms.ts'
 import type { SiteBroadcastSummary } from '../../generated/site-orval/models.ts'
-import {
-  useSiteBroadcastsArchive,
-  useSiteBroadcastsUnarchive,
-  getSiteBroadcastsListQueryOptions,
-} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { getSiteBroadcastsListQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { broadcastsListParams } from '../../utils/listParams.ts'
+import { isArchivable, useArchiveBroadcast } from './archiveBroadcast.ts'
 import { useCancelBroadcast } from './cancelBroadcast.tsx'
 import { useUnscheduleBroadcast } from './unscheduleBroadcast.tsx'
 
 export function BroadcastsListPage() {
-  const actionFeedback = useMutationFeedback()
-
   const { t } = useTranslation()
   const { workspaceId } = broadcastsRoute.useParams()
   const broadcastReport = (record: SiteBroadcastSummary) =>
@@ -55,26 +49,7 @@ export function BroadcastsListPage() {
       params: { workspaceId, broadcastId: record.id },
     })
 
-  const archiveBroadcast = useSiteBroadcastsArchive({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastArchived)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.broadcastArchiveErrorTitle),
-        ),
-    },
-  })
-  const restoreBroadcast = useSiteBroadcastsUnarchive({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastRestored)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.broadcastRestoreErrorTitle),
-        ),
-    },
-  })
+  const { archive, restore } = useArchiveBroadcast()
   const cancelBroadcast = useCancelBroadcast(workspaceId)
   const unscheduleBroadcast = useUnscheduleBroadcast(workspaceId)
   const search = broadcastsRoute.useSearch()
@@ -226,23 +201,18 @@ export function BroadcastsListPage() {
                     {t(($) => $.broadcasts.cancel.action)}
                   </Menu.Item>
                 )}
-                {record.sendState !== 'scheduled' &&
-                  record.sendState !== 'sending' &&
+                {isArchivable(record.sendState) &&
                   (record.archivedAt ? (
                     <Menu.Item
                       leftSection={<Icon icon={IconArchiveOff} />}
-                      onClick={() =>
-                        restoreBroadcast.mutate({ workspaceId, broadcastId: record.id })
-                      }
+                      onClick={() => restore.mutate({ workspaceId, broadcastId: record.id })}
                     >
                       {t(($) => $.actions.unarchive)}
                     </Menu.Item>
                   ) : (
                     <Menu.Item
                       leftSection={<Icon icon={IconArchive} />}
-                      onClick={() =>
-                        archiveBroadcast.mutate({ workspaceId, broadcastId: record.id })
-                      }
+                      onClick={() => archive.mutate({ workspaceId, broadcastId: record.id })}
                     >
                       {t(($) => $.actions.archive)}
                     </Menu.Item>

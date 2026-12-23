@@ -12,6 +12,7 @@ import { withForm } from '../../../forms/useAppForm.ts'
 import { SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import type { SiteEmailBroadcastResource } from '../../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../../routes/workspaces/$workspaceId/route.tsx'
+import { formatMailbox } from '../../../utils/emailAddress.ts'
 import { NOTHING_BOUND } from '../../../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../../../utils/messageStyle.ts'
 import { BASICS, BroadcastShell, checklistProps } from '../BroadcastForm.tsx'
@@ -98,7 +99,7 @@ export const EmailBroadcastForm = withForm({
       sender.resolved && !throughInbox,
     )
     const override = fromEmail !== '' || fromName !== ''
-    const effectiveFrom = effectiveName ? `${effectiveName} <${effectiveEmail}>` : effectiveEmail
+    const effectiveFrom = formatMailbox(effectiveName, effectiveEmail)
 
     return (
       <BroadcastShell

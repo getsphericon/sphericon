@@ -42,6 +42,13 @@ const HELD = {
   stats: UNCOUNTED,
 }
 
+type Screen = Awaited<ReturnType<typeof renderWithRouter>>['screen']
+
+// The actions menu of the row by that name.
+function rowActions(screen: Screen, name: RegExp) {
+  return screen.getByRole('row', { name }).getByRole('button', { name: 'More actions' })
+}
+
 // A row says when it is about by its state: a draft when it was last edited, a sent one when it
 // went out, a failed one when it failed. Recipients are a count once the audience is counted, and
 // progress while it sends; the click rate is a sent one's.
@@ -180,18 +187,13 @@ test('a held broadcast says so, Report and Edit link with the broadcast id, and 
     .toBeInTheDocument()
   await expectAccessible()
 
-  const heldActions = screen
-    .getByRole('row', { name: /Autumn digest/ })
-    .getByRole('button', { name: 'More actions' })
+  const heldActions = rowActions(screen, /Autumn digest/)
   await heldActions.click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
     .toHaveAttribute('data-disabled')
   await heldActions.click()
-  await screen
-    .getByRole('row', { name: /Spring launch/ })
-    .getByRole('button', { name: 'More actions' })
-    .click()
+  await rowActions(screen, /Spring launch/).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
     .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/report`)
@@ -211,33 +213,31 @@ test('each broadcast links to the pages of its own Channel', async () => {
   )
 
   const { screen, router } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
-  const menu = async (name: RegExp) =>
-    screen.getByRole('row', { name }).getByRole('button', { name: 'More actions' }).click()
 
-  await menu(/Flash sale/)
+  await rowActions(screen, /Flash sale/).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
     .toHaveAttribute('href', `/workspaces/101/sms-broadcasts/${testId(3)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
     .toHaveAttribute('href', `/workspaces/101/sms-broadcasts/${testId(3)}/edit`)
-  await menu(/Flash sale/)
-  await menu(/Spring launch/)
+  await rowActions(screen, /Flash sale/).click()
+  await rowActions(screen, /Spring launch/).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
     .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
     .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(1)}/edit`)
-  await menu(/Spring launch/)
-  await menu(/Course news/)
+  await rowActions(screen, /Spring launch/).click()
+  await rowActions(screen, /Course news/).click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Report' }))
     .toHaveAttribute('href', `/workspaces/101/telegram-broadcasts/${testId(4)}/report`)
   await expect
     .element(screen.getByRole('menuitem', { name: 'Edit' }))
     .toHaveAttribute('href', `/workspaces/101/telegram-broadcasts/${testId(4)}/edit`)
-  await menu(/Course news/)
+  await rowActions(screen, /Course news/).click()
 
   await screen
     .getByRole('row', { name: /Flash sale/ })
@@ -270,10 +270,7 @@ test('a draft has no Delete: archiving it calls archive and refreshes the list',
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   await expect.element(screen.getByText('Spring launch')).toBeInTheDocument()
 
-  await screen
-    .getByRole('row', { name: /Spring launch/ })
-    .getByRole('button', { name: 'More actions' })
-    .click()
+  await rowActions(screen, /Spring launch/).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Delete' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
@@ -326,19 +323,17 @@ test('a scheduled broadcast is unscheduled from its row, which becomes a draft',
 
   const { screen } = await renderWithRouter(<BroadcastsListPage />, LIST_ROUTE)
   const row = screen.getByRole('row', { name: /Summer sale/ })
-  const actions = (name: RegExp) =>
-    screen.getByRole('row', { name }).getByRole('button', { name: 'More actions' })
   const unschedule = screen.getByRole('menuitem', { name: 'Unschedule' })
 
-  await actions(/Spring launch/).click()
+  await rowActions(screen, /Spring launch/).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Report' })).toBeInTheDocument()
   await expect.element(unschedule).not.toBeInTheDocument()
-  await actions(/Spring launch/).click()
-  await actions(/Autumn digest/).click()
+  await rowActions(screen, /Spring launch/).click()
+  await rowActions(screen, /Autumn digest/).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Report' })).toBeInTheDocument()
   await expect.element(unschedule).not.toBeInTheDocument()
-  await actions(/Autumn digest/).click()
-  await actions(/Summer sale/).click()
+  await rowActions(screen, /Autumn digest/).click()
+  await rowActions(screen, /Summer sale/).click()
   await unschedule.click()
 
   await expect.poll(() => unscheduled).toEqual([testId(3)])

@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next'
 
 import { MessageFrame } from '../../../components/MessageFrame.tsx'
 import type { SiteEmailBroadcastContent } from '../../../generated/site-orval/models.ts'
+import { formatMailbox } from '../../../utils/emailAddress.ts'
 
 // What an email Broadcast says: its sender, its subject and its body in its frame. Merge tags stay
 // as written: each Recipient got their own values.
 export function EmailMessage({ content }: { content: SiteEmailBroadcastContent }) {
   const { t } = useTranslation()
-  const from = content.fromName ? `${content.fromName} <${content.fromEmail}>` : content.fromEmail
+  const from = formatMailbox(content.fromName, content.fromEmail)
   return (
     <Stack gap="xs">
       <Text size="sm">
