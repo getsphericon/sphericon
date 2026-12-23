@@ -27,19 +27,6 @@ func PinOf(segmentID, number *int64) Pin {
 	return Pin{SegmentID: *segmentID, Number: *number}
 }
 
-// Holding is the rows, in the order given, whose pinned version exists and has a Condition that
-// satisfies holds. It reads the versions in one query.
-func Holding[T any](ctx context.Context, ws *ent.Scoped, rows []T, pinOf func(T) Pin, holds func(conditiontree.Segment) bool) ([]T, error) {
-	conditions, err := NewVersions().PinnedConditions(ctx, ws, lo.Uniq(lo.Map(rows, func(r T, _ int) Pin { return pinOf(r) })))
-	if err != nil {
-		return nil, err
-	}
-	return lo.Filter(rows, func(r T, _ int) bool {
-		c, ok := conditions[pinOf(r)]
-		return ok && holds(c)
-	}), nil
-}
-
 // Versions reads the versions of Segments that uses pin. It holds nothing, so its zero value is
 // ready: the readers of what a use pins build no Module, which needs the bus and the clock.
 type Versions struct{}
@@ -67,6 +54,16 @@ func (*Versions) PinnedConditions(ctx context.Context, ws *ent.Scoped, pins []Pi
 		out[Pin{r.SegmentID, r.Number}] = r.Condition
 	}
 	return out, nil
+}
+
+// Holding says of each pin whose version exists whether its Condition satisfies holds. It reads the
+// versions in one query.
+func (v *Versions) Holding(ctx context.Context, ws *ent.Scoped, pins []Pin, holds func(conditiontree.Segment) bool) (map[Pin]bool, error) {
+	conditions, err := v.PinnedConditions(ctx, ws, lo.Uniq(pins))
+	if err != nil {
+		return nil, err
+	}
+	return lo.MapValues(conditions, func(c conditiontree.Segment, _ Pin) bool { return holds(c) }), nil
 }
 
 // ConditionOf is the Condition of the version of a Segment a use reads: the pinned one, or the

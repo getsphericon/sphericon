@@ -82,7 +82,7 @@ func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *in
 // and an Automation's email step are linted by it; a message that cannot render is the report's
 // Error.
 func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailContent, integrationID *int64) (emailrender.Report, error) {
-	return m.EmailLinter(s).Lint(ctx, content, integrationID)
+	return NewEmailLinter(m, s).Lint(ctx, content, integrationID)
 }
 
 // EmailLinter lints several emails of one Workspace as LintEmail lints one: it reads the Brand kit
@@ -101,8 +101,8 @@ type senderChoice struct {
 	own         emailaddress.Address
 }
 
-// EmailLinter returns a linter of the emails of the scope s.
-func (m *Module) EmailLinter(s *ent.Scoped) *EmailLinter {
+// NewEmailLinter returns a linter of the emails of the scope s.
+func NewEmailLinter(m *Module, s *ent.Scoped) *EmailLinter {
 	return &EmailLinter{m: m, s: s, fromOf: map[senderChoice]emailaddress.Address{}}
 }
 

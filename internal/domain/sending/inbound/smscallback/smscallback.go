@@ -40,7 +40,7 @@ func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (i
 		ProviderId: p.ID, SettingsVersion: p.Version, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
 	}
 	req.Headers = inbound.Headers(in.Header, p.Headers)
-	reply, err := inbound.Verify(ctx, h.executor, req)
+	reply, err := inbound.NewVerifier(h.executor).Verify(ctx, req)
 	if err != nil {
 		return inboundfacts.Result{}, err
 	}
