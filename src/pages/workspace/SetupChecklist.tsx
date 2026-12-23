@@ -53,14 +53,19 @@ interface ChecklistProps {
   checklist: SiteSetupProgress
 }
 
+const sendingReady = ({ senders }: SiteSetupProgress) =>
+  senders.some(({ status, transactionalReady }) => status === 'ready' || transactionalReady)
+
 // A manager of integrations is sent on from a sender to its account's page, so the senders are
 // read before the block shows: a link that first led to the list would change under the cursor.
 export function SetupChecklist(props: ChecklistProps) {
   const { data: workspace } = useSuspenseQuery(workspaceOptions(props.workspaceId))
-  return can(workspace, 'integrations:manage') ? (
+  const canManage = can(workspace, 'integrations:manage')
+  // Only an unfinished sender's link reads the integrations.
+  return canManage && !sendingReady(props.checklist) && props.checklist.senders.length > 0 ? (
     <ManagerChecklist {...props} />
   ) : (
-    <ChecklistBlock {...props} canManage={false} senders={[]} />
+    <ChecklistBlock {...props} canManage={canManage} senders={[]} />
   )
 }
 
@@ -121,9 +126,7 @@ function ChecklistBlock({
         ),
     },
   })
-  const ready = checklist.senders.some(
-    ({ status, transactionalReady }) => status === 'ready' || transactionalReady,
-  )
+  const ready = sendingReady(checklist)
   // A done step only says so: its senders are looked after in the settings.
   const unfinishedSenders = ready ? [] : checklist.senders
   const progress = t(($) => $.setupChecklist.progress, { completed: Number(ready), total: 2 })
@@ -146,7 +149,7 @@ function ChecklistBlock({
                 aria-label={dismissLabel}
                 title={dismissLabel}
                 loading={dismiss.isPending}
-                onClick={() => dismiss.mutate({ workspaceId: params.workspaceId })}
+                onClick={() => dismiss.mutate(params)}
               >
                 <Icon icon={IconX} />
               </ActionIcon>
