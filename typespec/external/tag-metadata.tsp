@@ -84,7 +84,7 @@ const referenceTags = #[
   },
   #{
     name: "Integrations",
-    description: "The routes messages go out through, each for one Channel: an SMTP server, an Amazon SES account, a Telegram bot, or the built-in Test inbox, which delivers nothing.",
+    description: "The routes messages go out through, each for one Channel: an account at an email or SMS provider, a Telegram bot, or the built-in Test inbox, which delivers nothing.",
   },
   #{
     name: "Connections",
