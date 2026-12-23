@@ -60,8 +60,8 @@ func (*Versions) ConditionOf(ctx context.Context, ws *ent.Scoped, id int64, vers
 	v, err := ws.SegmentVersion().Query().Where(segmentversion.SegmentID(id), segmentversion.Number(*version)).
 		Select(segmentversion.FieldCondition).Only(ctx)
 	if ent.IsNotFound(err) {
-		if _, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).OnlyID(ctx); err != nil {
-			return conditiontree.Segment{}, db.NotFoundAs(err, ErrNotFound)
+		if err := exists(ctx, ws, id); err != nil {
+			return conditiontree.Segment{}, err
 		}
 		return conditiontree.Segment{}, ErrVersionNotFound
 	}

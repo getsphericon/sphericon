@@ -13,6 +13,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -116,10 +118,7 @@ func (m *Module) ByNames(ctx context.Context, s *ent.Scoped, names []string) (ma
 	if err != nil {
 		return nil, fmt.Errorf("look up tags by name: %w", err)
 	}
-	byKey := make(map[string]*ent.Tag, len(found))
-	for _, t := range found {
-		byKey[t.NameKey] = t
-	}
+	byKey := lo.KeyBy(found, func(t *ent.Tag) string { return t.NameKey })
 	for i, name := range names {
 		if t, ok := byKey[keys[i]]; ok {
 			byName[name] = t

@@ -62,6 +62,11 @@ func originKey(ws int64, origin orderorigin.Origin) string {
 	return financialKey(ws, "origin", fmt.Sprintf("%q:%q", origin.System, origin.Store))
 }
 
+// eventIdentityKey is the financial identity of the Event with the client's or the bus's id.
+func eventIdentityKey(ws int64, id string) string {
+	return financialKey(ws, "event", id)
+}
+
 func orderKey(ws int64, orderID, origin string) string {
 	if origin == "" {
 		return financialKey(ws, "order", orderID)

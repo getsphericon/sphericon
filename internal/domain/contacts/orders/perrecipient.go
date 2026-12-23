@@ -86,20 +86,9 @@ func byColumn(column string) grouping[int64] {
 	}
 }
 
-// byStep groups a per-recipient sum by the version and the Step of the clicked message, which every
-// Automation credit names (Credit).
-var byStep = grouping[automationstep.VersionStep]{
-	columns: []groupColumn{
-		{column: order.FieldCreditedVersionID, as: "version_id"},
-		{column: order.FieldCreditedStepID, as: "step_id"},
-	},
-	key: func(g countedGroup) automationstep.VersionStep {
-		return automationstep.VersionStep{VersionID: g.VersionID, StepID: g.StepID}
-	},
-}
-
-// byStepMessage groups a per-recipient sum by the version, the Step and the clicked message: the
-// samples of a Step's per-message revenue (Spread).
+// byStepMessage groups a per-recipient sum by the version and the Step of the clicked message, which
+// every Automation credit names (Credit), and by the message: the samples of a Step's per-message
+// revenue (Spread), whose amounts add up to the Step's.
 var byStepMessage = grouping[stepMessage]{
 	columns: []groupColumn{
 		{column: order.FieldCreditedVersionID, as: "version_id"},
@@ -138,8 +127,7 @@ func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *
 	err := s.OrderMovement().Query().
 		Where(ordermovement.HasOrderWith(of, order.Currency(*cur), countsPerRecipient())).
 		Modify(func(sel *sql.Selector) {
-			o := sql.Table(order.Table)
-			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
+			o := joinOrder(sel)
 			sel.Select(sql.As(sql.Sum(sel.C(ordermovement.FieldAmount)), "amount"), sql.As(sql.Count(sql.Distinct(o.C(order.FieldID))), "orders"))
 			for _, c := range by.columns {
 				sel.AppendSelectAs(o.C(c.column), c.as).GroupBy(o.C(c.column))
@@ -206,11 +194,6 @@ func amounts[K comparable](ctx context.Context, s *ent.Scoped, of predicate.Orde
 	if err != nil {
 		return Amounts[K]{}, err
 	}
-	return amountsIn(ctx, s, ws, of, by)
-}
-
-// amountsIn is amounts for the Workspace ws the caller has read.
-func amountsIn[K comparable](ctx context.Context, s *ent.Scoped, ws *ent.Workspace, of predicate.Order, by grouping[K]) (Amounts[K], error) {
 	sums, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, of, by)
 	if err != nil {
 		return Amounts[K]{}, err
@@ -386,21 +369,20 @@ func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id i
 	if err != nil {
 		return AutomationRevenue{}, err
 	}
-	steps, err := amountsIn(ctx, s, ws, order.AutomationID(id), byStep)
-	if err != nil {
-		return AutomationRevenue{}, err
-	}
 	messages, err := perRecipientAmounts(ctx, s, ws.ReportingCurrency, order.AutomationID(id), byStepMessage)
 	if err != nil {
 		return AutomationRevenue{}, err
 	}
+	counted := map[automationstep.VersionStep]int64{}
 	spreads := map[automationstep.VersionStep]Spread{}
 	for k, v := range messages {
+		counted[k.Step] += v.amount
 		sp := spreads[k.Step]
 		sp.Orders += v.orders
 		sp.SumSquares += float64(v.amount) * float64(v.amount)
 		spreads[k.Step] = sp
 	}
+	steps := Amounts[automationstep.VersionStep]{currency: ws.ReportingCurrency, windowDays: ws.AttributionWindowDays, counted: counted}
 	return AutomationRevenue{Figures: h, Steps: steps, Spreads: spreads}, nil
 }
 

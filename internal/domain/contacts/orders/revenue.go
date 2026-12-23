@@ -120,8 +120,7 @@ func (c creditedSelection) rows(ctx context.Context, s *ent.Scoped, ws *ent.Work
 		Where(ordermovement.HasOrderWith(c.orders, order.Currency(*out.Currency))).
 		Where(within...).
 		Modify(func(sel *sql.Selector) {
-			o := sql.Table(order.Table)
-			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
+			o := joinOrder(sel)
 			netAndCompleted(sel)
 			if extra != nil {
 				extra(sel, o)
@@ -279,8 +278,7 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		Where(inWindow...).
 		Where(ordermovement.HasOrderWith(order.Currency(*cur), creditedToMessages())).
 		Modify(func(sel *sql.Selector) {
-			o := sql.Table(order.Table)
-			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
+			o := joinOrder(sel)
 			netAndCompleted(sel)
 			sel.AppendSelectAs(o.C(order.FieldCreditedChannel), "channel").GroupBy(o.C(order.FieldCreditedChannel))
 		}).Scan(ctx, &credited)
@@ -357,6 +355,13 @@ func creditedToMessages() predicate.Order {
 // between is the Movements that fell in [since, until).
 func between(since, until time.Time) []predicate.OrderMovement {
 	return []predicate.OrderMovement{ordermovement.OccurredAtGTE(since), ordermovement.OccurredAtLT(until)}
+}
+
+// joinOrder joins the Movements of sel to their Orders and returns the joined table.
+func joinOrder(sel *sql.Selector) *sql.SelectTable {
+	o := sql.Table(order.Table)
+	sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
+	return o
 }
 
 // netAndCompleted selects, of the Movements of sel, their net amount as `amount` and the Orders

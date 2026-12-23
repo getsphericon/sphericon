@@ -182,8 +182,7 @@ func sidesOf(ctx context.Context, s *ent.Scoped, p *ent.ControlGroupPeriod, cur 
 	err = s.OrderMovement().Query().
 		Where(inPeriod...).
 		Modify(func(sel *sql.Selector) {
-			o := sql.Table(order.Table)
-			sel.Join(o).On(sel.C(ordermovement.FieldOrderID), o.C(order.FieldID))
+			o := joinOrder(sel)
 			netAndCompleted(sel)
 			sel.AppendSelectExprAs(eligibility.Drawn(p.Salt, p.Share, o.C(order.FieldContactID)), "control")
 			sel.GroupBy(o.C(order.FieldContactID))

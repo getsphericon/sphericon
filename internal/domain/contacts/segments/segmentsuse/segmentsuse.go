@@ -13,12 +13,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/segment"
-	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
-	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
 // Module is the Segments' reader of their Definition use (docs/architecture/modules.md, the
@@ -70,9 +68,7 @@ func (m *Module) holding(ctx context.Context, l *ent.WorkspaceLocked, holds func
 // erasing returns the Segments, in id order, of a running or stopping erasure whose pinned
 // version's Condition holds.
 func (m *Module) erasing(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditiontree.Group) bool) ([]*ent.Segment, error) {
-	jobs, err := l.SegmentErasure().Query().Where(segmenterasure.ProgressStateIn(
-		erasureprogress.Running, erasureprogress.Stopping,
-	)).All(ctx)
+	jobs, err := l.SegmentErasure().Query().Where(segments.UnsettledErasure()).All(ctx)
 	if err != nil {
 		return nil, err
 	}

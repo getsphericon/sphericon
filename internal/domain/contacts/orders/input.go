@@ -66,7 +66,7 @@ func FinancialInputOf(p events.Published) (FinancialInput, error) {
 	case in.RefundKey != "":
 		in.EventKey = in.RefundKey
 	default:
-		in.EventKey = financialKey(ws, "event", cmp.Or(p.Envelope.DedupKey, p.Envelope.ID))
+		in.EventKey = eventIdentityKey(ws, cmp.Or(p.Envelope.DedupKey, p.Envelope.ID))
 	}
 	if action == ActionCompleted {
 		// The recorder reads the Contact off the Event's row: an anonymous one may have been
