@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import type { AutomationStep, AutomationStepInput } from '../../generated/site-orval/models.ts'
+import type { AutomationStep } from '../../generated/site-orval/models.ts'
 import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteTelegramPreviewCreateMockHandler } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.msw.ts'
 import {
@@ -17,18 +17,6 @@ import { pickPicture, servePictureUploads, UPLOADED_PICTURE } from '../../test/p
 import { worker } from '../../test/worker.ts'
 
 const STEP: AutomationStep = {
-  id: stepId(11),
-  type: 'telegram',
-  text: 'Hi <b>there</b>',
-  buttons: [],
-  linkPreview: true,
-  integrationId: testId(31),
-  unsubscribeButton: '',
-  imageUrl: '',
-}
-
-// STEP as a save sends it: as it was read.
-const SENT: AutomationStepInput = {
   id: stepId(11),
   type: 'telegram',
   text: 'Hi <b>there</b>',
@@ -79,7 +67,7 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
   await expect.element(screen.getByText('7 / 4,096')).toBeVisible()
   await save(screen)
 
-  await expect.poll(saved).toEqual([[{ ...SENT, text: 'Welcome' }]])
+  await expect.poll(saved).toEqual([[{ ...STEP, text: 'Welcome' }]])
 })
 
 test('an image, buttons and the preview switch round-trip', async () => {
@@ -106,7 +94,7 @@ test('an image, buttons and the preview switch round-trip', async () => {
   await expect.poll(saved).toEqual([
     [
       {
-        ...SENT,
+        ...STEP,
         text: 'Hello {{ first_name }}',
         imageUrl: UPLOADED_PICTURE,
         buttons: [{ label: 'Open', url: 'https://example.com/a' }],
@@ -131,7 +119,7 @@ test('the unsubscribe button of a Telegram step is switched on with a label and 
   await label.fill('Stop messages')
   await save(screen)
 
-  await expect.poll(saved).toEqual([[{ ...SENT, unsubscribeButton: 'Stop messages' }]])
+  await expect.poll(saved).toEqual([[{ ...STEP, unsubscribeButton: 'Stop messages' }]])
 })
 
 test('a Telegram step with an unsubscribe button loads its label, and switching it off drops it', async () => {
@@ -144,7 +132,7 @@ test('a Telegram step with an unsubscribe button loads its label, and switching 
   await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
   await save(screen)
 
-  await expect.poll(saved).toEqual([[SENT]])
+  await expect.poll(saved).toEqual([[{ ...STEP, unsubscribeButton: '' }]])
 })
 
 // The text editor reads its text once: opening another Telegram step straight from this one shows
@@ -163,8 +151,8 @@ test('switching from one Telegram step to another shows and edits the other text
 
   await expect.poll(saved).toEqual([
     [
-      { ...SENT, text: 'First' },
-      { ...SENT, id: stepId(12), text: 'Edited' },
+      { ...STEP, text: 'First' },
+      { ...STEP, id: stepId(12), text: 'Edited' },
     ],
   ])
 })

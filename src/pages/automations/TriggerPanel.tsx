@@ -10,6 +10,7 @@ import type {
   AutomationStructuralWarning,
   AutomationTriggerInput,
 } from '../../generated/site-orval/models.ts'
+import { isOneOf } from '../../utils/oneOf.ts'
 import type { TriggerDraft } from './definition.ts'
 import { ExitEventsControl, GoalEventControl } from './EndEventControls.tsx'
 import { CooldownControl, EnrollmentKeyControl, EntryPolicyControl } from './EntryControls.tsx'
@@ -67,9 +68,8 @@ export function TriggerPanel({
           data={TRIGGER_KINDS.map((kind) => ({ value: kind, label: kinds[kind] }))}
           value={trigger.kind}
           onChange={(picked) => {
-            const kind = TRIGGER_KINDS.find((candidate) => candidate === picked)
-            if (kind !== undefined) {
-              change(null, { kind })
+            if (isOneOf(TRIGGER_KINDS, picked)) {
+              change(null, { kind: picked })
             }
           }}
         />
@@ -97,10 +97,6 @@ export function TriggerPanel({
             value={trigger.filter}
             onChange={(filter) => change('filter', { filter })}
           />
-        </>
-      )}
-      {trigger.kind !== 'date' && (
-        <>
           <EntryPolicyControl
             value={trigger.entryPolicy}
             error={errorOf('entryPolicy')}
@@ -114,10 +110,6 @@ export function TriggerPanel({
               onChange={(cooldownHours) => change('cooldownHours', { cooldownHours })}
             />
           )}
-        </>
-      )}
-      {trigger.kind === 'event' && (
-        <>
           <EnrollmentKeyControl
             action={trigger.action}
             value={trigger.enrollmentKey}

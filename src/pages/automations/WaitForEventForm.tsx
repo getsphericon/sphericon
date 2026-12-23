@@ -13,6 +13,7 @@ import {
   waitForEventStepInputTimeoutSecondsMin,
 } from '../../generated/site-orval/forms.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { isOneOf } from '../../utils/oneOf.ts'
 import { awaitedBefore } from './awaitedNames.ts'
 import { AWAITED_FORMS } from './definition.ts'
 import type {
@@ -112,9 +113,8 @@ export function WaitForEventForm({
           // the form as it was.
           value={step.draft.form}
           onChange={(picked) => {
-            const awaited = AWAITED_FORMS.find((candidate) => candidate === picked)
-            if (awaited !== undefined) {
-              onForm(awaited)
+            if (isOneOf(AWAITED_FORMS, picked)) {
+              onForm(picked)
             }
           }}
         />

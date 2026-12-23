@@ -181,16 +181,7 @@ const NUDGE: AutomationStep = {
   linkTracking: false,
   integrationId: null,
 }
-const LATER: EmailStep = {
-  id: stepId(32),
-  type: 'email',
-  subject: 'Later',
-  previewText: '',
-  style: DEFAULT_STYLE,
-  body: '<p></p>',
-  integrationId: null,
-  doc: null,
-}
+const LATER: EmailStep = { ...WELCOME, id: stepId(32), subject: 'Later' }
 
 // The email steps as a Save sends them: the document, never the body read beside it (ADR 0216).
 const WELCOME_SENT = omit(WELCOME, ['body'])
@@ -262,23 +253,7 @@ test('switching back to an Event with Steps in the unknown path asks first, nami
     .fill('order.created')
   await save(screen)
 
-  await expect.poll(saved).toEqual([
-    [
-      WELCOME_SENT,
-      {
-        id: stepId(20),
-        type: 'wait_for_event',
-        name: 'opened',
-        timeoutSeconds: 86_400,
-        awaits: {
-          kind: 'event',
-          matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
-        },
-        arrived: { id: stepId(21), steps: [] },
-        timedOut: { id: stepId(22), steps: [] },
-      },
-    ],
-  ])
+  await expect.poll(saved).toEqual([[WELCOME_SENT, { ...purchase(), name: 'opened' }]])
 })
 
 // One stored without its unknown path switches to an Event as well: no path goes with it.
@@ -292,21 +267,5 @@ test('a wait for an open stored without its unknown path switches to an Event', 
     .fill('order.created')
   await save(screen)
 
-  await expect.poll(saved).toEqual([
-    [
-      WELCOME_SENT,
-      {
-        id: stepId(20),
-        type: 'wait_for_event',
-        name: 'opened',
-        timeoutSeconds: 86_400,
-        awaits: {
-          kind: 'event',
-          matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
-        },
-        arrived: { id: stepId(21), steps: [] },
-        timedOut: { id: stepId(22), steps: [] },
-      },
-    ],
-  ])
+  await expect.poll(saved).toEqual([[WELCOME_SENT, { ...purchase(), name: 'opened' }]])
 })

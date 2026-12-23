@@ -1,6 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { beforeEach, expect, test } from 'vitest'
-import { page } from 'vitest/browser'
+import { expect, test } from 'vitest'
 
 import type {
   SiteAutomationResource,
@@ -8,47 +7,19 @@ import type {
   SiteUpdateAutomationInput,
   RevisionInput,
 } from '../../generated/site-orval/models.ts'
-import {
-  getSiteAutomationReportsGetMockHandler,
-  getSiteEnrollmentsListMockHandler,
-  getSiteAutomationsGetMockHandler,
-  getSiteAutomationsReviewMockHandler,
-} from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import { getSiteAutomationsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
 import {
   getSiteAutomationsGetUrl,
   getSiteAutomationsUpdateUrl,
   getSiteAutomationsRevertUrl,
   getSiteAutomationsPublishUrl,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
-import {
-  getSiteEventsPropertyKeysMockHandler,
-  getSiteEventsActionsMockHandler,
-} from '../../generated/site-orval/site-events/site-events.msw.ts'
-import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
-import { AUTOMATION_EDIT, eventTrigger, nodeButton } from '../../test/automationEditor.tsx'
+import { eventTrigger, nodeButton, renderEditor } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import {
-  eventActions,
-  NO_AUTOMATION_REPORT,
-  EMPTY_PUBLICATION_REVIEW,
-  page as pageOf,
-  stepId,
-  testId,
-  TIMESTAMPS,
-} from '../../test/payloads.ts'
+import { stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
-import { worker } from '../../test/worker.ts'
-import { AutomationEditPage } from './edit.tsx'
-
-beforeEach(async () => {
-  // The editor is a desktop tool: its side panel sits beside the canvas, not over it.
-  await page.viewport(1280, 900)
-  // The canvas shows the figures of the Automation's report: none here.
-  worker.use(getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT))
-})
 
 const LIVE: AutomationVersion = {
   number: 1,
@@ -74,16 +45,6 @@ const STORED: SiteAutomationResource = {
   ...TIMESTAMPS,
 }
 
-// No Enrollments, Integrations or recent property keys of the Trigger's action.
-function noEnrollmentsOrIntegrations() {
-  worker.use(
-    getSiteIntegrationsListMockHandler([]),
-    getSiteEventsPropertyKeysMockHandler({ keys: [] }),
-    getSiteEventsActionsMockHandler(eventActions()),
-    getSiteEnrollmentsListMockHandler(pageOf([])),
-  )
-}
-
 test.each([
   { label: 'the first draft', draft: null, decision: 'nothingToPublish' as const },
   { label: 'an existing draft', draft: DRAFT, decision: 'publish' as const },
@@ -96,8 +57,8 @@ test.each([
       draft,
       publicationDecision: decision,
     }
-    noEnrollmentsOrIntegrations()
-    worker.use(
+    const { screen } = await renderEditor(
+      STORED,
       http.get<{ workspaceId: string; automationId: string }>(
         getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
         () => HttpResponse.json(stored),
@@ -120,7 +81,6 @@ test.each([
         },
       ),
     )
-    const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
     await nodeButton(screen, 'Trigger').click()
     await screen.getByRole('combobox', { name: 'Trigger event' }).fill('course_completed')
     await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
@@ -149,8 +109,8 @@ test.each([
 
 test('a refused save keeps the canvas as it was sent', async () => {
   const gate = requestGate()
-  noEnrollmentsOrIntegrations()
-  worker.use(
+  const { screen } = await renderEditor(
+    STORED,
     getSiteAutomationsGetMockHandler({ ...STORED, publicationDecision: 'publish', draft: DRAFT }),
     http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
       getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
@@ -160,7 +120,6 @@ test('a refused save keeps the canvas as it was sent', async () => {
       },
     ),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
   await screen.getByRole('button', { name: 'Save' }).click()
   await gate.received
@@ -182,14 +141,14 @@ test('a refused save keeps the canvas as it was sent', async () => {
 
 test('Revert waits for the canvas to be saved, then puts the live version on it', async () => {
   const gate = requestGate()
-  noEnrollmentsOrIntegrations()
   // The stored automation, which the Revert sets back to its live version.
   let current: SiteAutomationResource = {
     ...STORED,
     publicationDecision: 'publish',
     draft: { ...DRAFT, trigger: eventTrigger('course_completed') },
   }
-  worker.use(
+  const { screen } = await renderEditor(
+    STORED,
     http.get<{ workspaceId: string; automationId: string }>(
       getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
       () => HttpResponse.json(current),
@@ -203,7 +162,6 @@ test('Revert waits for the canvas to be saved, then puts the live version on it'
       },
     ),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await screen.getByLabelText('Name', { exact: false }).fill('Unsaved local name')
   await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeDisabled()
   await screen.getByLabelText('Name', { exact: false }).fill('Welcome flow')
@@ -237,16 +195,15 @@ test('Publish serializes operations and preserves the current canvas', async () 
     ...DRAFT,
     trigger: eventTrigger('course_completed'),
   }
-  noEnrollmentsOrIntegrations()
   // The stored automation, whose draft the Publish makes live: the editor reads it again once the
   // Publish is in.
   let current: SiteAutomationResource = { ...STORED, draft, publicationDecision: 'publish' }
-  worker.use(
+  const { screen } = await renderEditor(
+    STORED,
     http.get<{ workspaceId: string; automationId: string }>(
       getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
       () => HttpResponse.json(current),
     ),
-    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
     http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
       getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
       async () => {
@@ -256,7 +213,6 @@ test('Publish serializes operations and preserves the current canvas', async () 
       },
     ),
   )
-  const { screen } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await nodeButton(screen, 'Trigger').click()
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, 'Publish this automation?')
@@ -277,15 +233,12 @@ test('Publish serializes operations and preserves the current canvas', async () 
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
 })
 
-// What a pending Save carries is not lost by leaving (the write outlives the editor), and the
-// editor takes no edit until it is answered.
 // The editor with a Save of a new name pending: the test answers the write once it is done with
 // it.
 async function savingName() {
   const gate = requestGate()
-  noEnrollmentsOrIntegrations()
-  worker.use(
-    getSiteAutomationsGetMockHandler(STORED),
+  const rendered = await renderEditor(
+    STORED,
     http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
       getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
       async () => {
@@ -294,7 +247,6 @@ async function savingName() {
       },
     ),
   )
-  const rendered = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
   await rendered.screen.getByLabelText('Name', { exact: false }).fill('Submitted name')
   await rendered.screen.getByRole('button', { name: 'Save' }).click()
   await gate.received
@@ -302,9 +254,7 @@ async function savingName() {
 }
 
 test('leaving with a change not saved asks first', async () => {
-  noEnrollmentsOrIntegrations()
-  worker.use(getSiteAutomationsGetMockHandler(STORED))
-  const { screen, router } = await renderWithRouter(<AutomationEditPage />, AUTOMATION_EDIT)
+  const { screen, router } = await renderEditor(STORED)
   await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
   router.history.push('/workspaces/101')
 
@@ -312,6 +262,8 @@ test('leaving with a change not saved asks first', async () => {
   await expectAccessible()
 })
 
+// What a pending Save carries is not lost by leaving (the write outlives the editor), and the
+// editor takes no edit until it is answered.
 test('a pending Save takes no edit, and leaving meanwhile does not ask', async () => {
   const { screen, router, answer } = await savingName()
   await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()

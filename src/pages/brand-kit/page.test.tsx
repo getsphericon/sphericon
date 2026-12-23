@@ -22,7 +22,12 @@ import { getSiteImagesCreateUrl } from '../../generated/site-orval/site-images/s
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { DEFAULT_FOOTER, hex, workspace as workspacePayload } from '../../test/payloads.ts'
+import {
+  DEFAULT_FOOTER,
+  hex,
+  UNSAVED_BRAND_KIT,
+  workspace as workspacePayload,
+} from '../../test/payloads.ts'
 import { pickPicture, UPLOADED_IMAGE, UPLOADED_PICTURE } from '../../test/pictureUpload.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -41,8 +46,11 @@ const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
     role: 'member',
   })
 
-const renderPage = async (permissions: Permission[]) => {
-  worker.use(getSiteWorkspacesListMockHandler([workspace(permissions)]))
+const renderPage = async (
+  permissions: Permission[],
+  overrides: Partial<SiteWorkspaceResource> = {},
+) => {
+  worker.use(getSiteWorkspacesListMockHandler([{ ...workspace(permissions), ...overrides }]))
   return renderWithRouter(<BrandKitPage />, routeMount(brandKitRoute, { workspaceId: '1' }))
 }
 
@@ -75,22 +83,10 @@ const KIT: BrandKitResource = {
   revision: 2,
 }
 
-const UNSAVED: BrandKitResource = {
-  ...KIT,
-  saved: false,
-  accentColor: hex('2563eb'),
-  logoUrl: '',
-  websiteUrl: '',
-  footer: DEFAULT_FOOTER,
-  footerWarnings: [],
-  updatedAt: null,
-  revision: 1,
-}
-
 test('brand_kit:manage saves the Brand kit and the first save announces the starter templates', async () => {
   const bodies: unknown[] = []
   worker.use(
-    getSiteBrandKitGetMockHandler(UNSAVED),
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
     http.put<{ workspaceId: string }, SiteSaveBrandKitInput>(
       getSiteBrandKitSaveUrl(':workspaceId'),
       recording(bodies, KIT),
@@ -107,7 +103,9 @@ test('brand_kit:manage saves the Brand kit and the first save announces the star
   await screen.getByRole('button', { name: 'Save' }).click()
 
   // The kit goes as read with the edits, the website as typed: the server trims it (ADR 0206).
-  await expect.poll(() => bodies).toEqual([{ ...UNSAVED, websiteUrl: ' https://acme.co/shop ' }])
+  await expect
+    .poll(() => bodies)
+    .toEqual([{ ...UNSAVED_BRAND_KIT, websiteUrl: ' https://acme.co/shop ' }])
 })
 
 // The Brand kit's style is the fields a message's Style panel edits (ADR 0218): each shows the
@@ -206,7 +204,7 @@ test('without brand_kit:manage the Brand kit shows but does not change', async (
 
 // The footer is written in the message editor (ADR 0255): what a new message starts with.
 test('the footer shows the default while none is set, and says a change applies to new messages only', async () => {
-  worker.use(getSiteBrandKitGetMockHandler(UNSAVED))
+  worker.use(getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT))
   const { screen } = await renderPage(['brand_kit:manage'])
 
   await expect
@@ -331,15 +329,7 @@ test('an uploaded logo fills the logo address, shows, and is saved', async () =>
 // An instance with no storage for uploads leaves the logo to its address, and says why.
 test('without storage the Brand kit has only the logo address', async () => {
   worker.use(getSiteBrandKitGetMockHandler(KIT))
-  worker.use(
-    getSiteWorkspacesListMockHandler([
-      { ...workspace(['brand_kit:manage']), imageUploadAvailable: false },
-    ]),
-  )
-  const { screen } = await renderWithRouter(
-    <BrandKitPage />,
-    routeMount(brandKitRoute, { workspaceId: '1' }),
-  )
+  const { screen } = await renderPage(['brand_kit:manage'], { imageUploadAvailable: false })
 
   await expect.element(screen.getByLabelText('Logo address')).toBeEnabled()
   await expect

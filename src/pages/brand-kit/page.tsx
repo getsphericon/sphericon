@@ -1,6 +1,5 @@
 import { Button, Fieldset, Group, Image, Input, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { modals } from '@mantine/modals'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { isEqual } from 'es-toolkit'
@@ -26,6 +25,7 @@ import {
   useSiteBrandKitRecreateStarterTemplates,
   useSiteBrandKitSave,
 } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
+import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
@@ -65,6 +65,7 @@ function BrandKitActions({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const confirm = useConfirmation()
   const recreateMutation = useSiteBrandKitRecreateStarterTemplates({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.brandKit.recreated)),
@@ -77,13 +78,10 @@ function BrandKitActions({
   })
 
   const confirmRecreate = () => {
-    modals.openConfirmModal({
+    confirm({
       title: t(($) => $.brandKit.recreateTitle),
-      children: <Text>{t(($) => $.brandKit.recreateDescription)}</Text>,
-      labels: {
-        cancel: t(($) => $.actions.cancel),
-        confirm: t(($) => $.brandKit.recreateConfirm),
-      },
+      description: t(($) => $.brandKit.recreateDescription),
+      confirmLabel: t(($) => $.brandKit.recreateConfirm),
       onConfirm: () => recreateMutation.mutate({ workspaceId }),
     })
   }
@@ -113,6 +111,19 @@ function BrandKitActions({
         {t(($) => $.brandKit.recreateButton)}
       </Button>
     </Group>
+  )
+}
+
+// The logo at the address the form holds. The picture follows the address once typing pauses, so
+// each keystroke fetches nothing.
+function LogoPreview({ url }: { url: string }) {
+  const { t } = useTranslation()
+  const [shown] = useDebouncedValue(url, 400)
+  if (!isPictureAddress(shown)) {
+    return null
+  }
+  return (
+    <Image src={shown.trim()} alt={t(($) => $.brandKit.logoAlt)} h={48} w="auto" fit="contain" />
   )
 }
 
@@ -177,11 +188,6 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
   const [restores, setRestores] = useState(0)
   // The footer is drawn in the style the form holds, as a message is in its own.
   const style = useSelector(form.store, (state) => brandStyle(state.values), { compare: isEqual })
-  // The picture follows the address once typing pauses, so each keystroke fetches nothing.
-  const [logoUrl] = useDebouncedValue(
-    useSelector(form.store, (state) => state.values.logoUrl),
-    400,
-  )
 
   if (!workspace) {
     return null
@@ -219,15 +225,9 @@ function BrandKit({ workspaceId }: { workspaceId: string }) {
                       onUploaded={(url) => form.setFieldValue('logoUrl', url)}
                     />
                   )}
-                  {isPictureAddress(logoUrl) && (
-                    <Image
-                      src={logoUrl.trim()}
-                      alt={t(($) => $.brandKit.logoAlt)}
-                      h={48}
-                      w="auto"
-                      fit="contain"
-                    />
-                  )}
+                  <form.Subscribe selector={(state) => state.values.logoUrl}>
+                    {(logoUrl) => <LogoPreview url={logoUrl} />}
+                  </form.Subscribe>
                 </Group>
               </Stack>
               <form.AppField name="websiteUrl">

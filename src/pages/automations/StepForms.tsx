@@ -16,6 +16,7 @@ import type { WaitUntilMomentInput } from '../../generated/site-orval/models.ts'
 import { boundsOf, maxItemsOf } from '../../utils/bounds.ts'
 import { CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
+import { isOneOf } from '../../utils/oneOf.ts'
 import type { EditedKind, EditedStep } from './definition.ts'
 import { EnrollForm, NotifyForm, RecordOptOutForm, SetFieldForm } from './EffectForms.tsx'
 import type { EffectFormProps } from './EffectForms.tsx'
@@ -258,11 +259,10 @@ function WaitUntilForm({ step, onEdit }: StepFormProps<'wait_until'>) {
           data={WAIT_UNTIL_FORMS.map((form) => ({ value: form, label: forms[form] }))}
           value={draft.form}
           onChange={(picked) => {
-            const form = WAIT_UNTIL_FORMS.find((candidate) => candidate === picked)
-            if (form !== undefined) {
+            if (isOneOf(WAIT_UNTIL_FORMS, picked)) {
               // The other form shows other fields: what was refused of this one is no more.
               edited(null)
-              edit({ form })
+              edit({ form: picked })
             }
           }}
         />
