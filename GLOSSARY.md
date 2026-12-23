@@ -866,13 +866,14 @@ _Avoid_: Version (that is an Automation's), A/B version, path (that is a Split's
 A Broadcast with several Variants, tried on a test share of its Recipients (split evenly between
 them, by Contact) for a fixed time, after which the **Winner** goes to the rest. Its winner metric,
 chosen before it is armed, is the click rate or the **Revenue per recipient**, counted over tracked
-messages only, never opens. At a test share of 100% there is no rest.
+messages only, never opens. At a test share of 100% there is no rest. On `site` it is always 100%, for 7 days or until
+the Expiry (ADR 0364).
 _Avoid_: A/B test (as a synonym), experiment, campaign test, Split (that is an Automation Step)
 
 **Winner**:
 The Variant of a Split test that goes to the rest of its Recipients: picked when the test ends by the
 winner metric, or by hand before. The leader goes to the rest even below 95% confidence, but the
-report then names no Winner.
+report then names no Winner. On `site` it is only named in the report and goes to nobody.
 _Avoid_: Champion, best variant
 
 **Broadcast recipient**:
@@ -1724,8 +1725,8 @@ _Avoid_: Dashboard (that is the page), metrics, Telemetry report (that is the In
 
 **Engagement rates**:
 The ratios of one Channel's messages in the analytics reports over a chosen window (7, 30 or 90
-**Report days**): the click rate on every Channel, and the open and click-to-open rates on email,
-the one Channel with opens. A **send cohort**: the denominator is the tracked Broadcast and
+**Report days**): the click rate on every Channel, the open and click-to-open rates on email,
+the one Channel with opens, and the view and click-to-view rates on `site`. A **send cohort**: the denominator is the tracked Broadcast and
 Automation Outbound messages of that Channel sent in the window (a Transactional one is left out,
 and so is one sent untracked for want of **Engagement tracking consent** or whose tracking was
 withdrawn since, which the reports count beside the rates; each message counts once, not each

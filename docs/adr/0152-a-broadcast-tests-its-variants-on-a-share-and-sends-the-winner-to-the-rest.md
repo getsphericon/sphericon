@@ -5,6 +5,9 @@ build: [1597, 1598, 1599]
 
 # A Broadcast tests its Variants on a share and sends the Winner to the rest
 
+> **Amended by [[0364-a-site-messages-report-is-emails-with-views-and-its-split-test-reaches-everyone-at-once]]:**
+> on `site` every Recipient gets a Variant at once, the test lasts 7 days, and its Winner is not sent.
+
 > **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** there is no Retry, so the rule on a Retry's Variant falls.
 
 > **Amended by [[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]:**
