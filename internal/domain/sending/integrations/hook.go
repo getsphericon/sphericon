@@ -386,27 +386,27 @@ func (m *Module) hookSecret(row *ent.Integration, field string) (string, error) 
 
 // repoint registers the hook of a sender that holds it at the URL of a new key, keeping what is
 // pending; the Provider's refusal refuses the new key. The config stays as it is.
-func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, key string) (*string, error) {
+func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, key string) error {
 	if !holdsHook(row) {
-		return nil, nil
+		return nil
 	}
 	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	values, err := m.valuesOf(row.ConfigEncrypted)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	secret, err := m.hookSecret(row, h.secret)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	call := hookCall{
 		module: m, sender: h, version: account.Version, credentials: account.SendCredentials(), values: values,
 		action: integrationv1.HookAction_HOOK_ACTION_REGISTER, key: key, previousKey: row.IngestKey, secret: secret,
 	}
-	return nil, call.run(ctx)
+	return call.run(ctx)
 }
 
 // release lets the Provider go of the hook of a sender that is no longer kept or enabled.
